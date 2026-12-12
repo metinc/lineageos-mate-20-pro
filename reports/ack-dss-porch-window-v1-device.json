@@ -1,0 +1,228 @@
+{
+  "status": "opt_in_booted_fallback_verified_no_programming_opportunity_accepted",
+  "label": "user-261118155235649008",
+  "identity": {
+    "boot_id": "31b89d01-bf8b-46ff-b941-1c5933815522",
+    "build_id": "e82815d7a014013eb4edf51da963f4a46e560b95",
+    "notes_sha256": "546bf062781d77cc861c1802a89ddac62ad016106960e58e4168b4dbee8ca434",
+    "uid": "0"
+  },
+  "image_sha256": "153977ef7e17aa17bb8b72fbacbdd5506501f333e03314e4caee94713edb4f0a",
+  "launcher": {
+    "path": "reports/user-android17-261118155235649008.json",
+    "sha256": "f0c9e8bb4fcb9ffddec2d332d173907da50d209c8a9ccffe0aad77c25d307692"
+  },
+  "build_manifest": {
+    "path": "work/lya-wifi-private-build/user-261118155235649008-manifest.json",
+    "sha256": "c55470440c98aaaa2696a9c7ca0dbac34d5fe97ea4ab4e7fa47530d98e753811"
+  },
+  "packaged_changed_sources_match": true,
+  "changed_sources": [
+    {
+      "path": "device/huawei/lya/ack/display/lya-dss-display.c",
+      "sha256": "993213d6412e675aef0d8a5bc48e5afffe4a50749e3e8048769612dc3cfef922"
+    },
+    {
+      "path": "device/huawei/lya/ack/display/lya-dss-kms-direct.inc",
+      "sha256": "fd501b7cb09bbf5d4eb039a13edeb66b0459b5acffff849f3cc87be7f051e1cf"
+    },
+    {
+      "path": "device/huawei/lya/ack/display/lya-dss-vblank.inc",
+      "sha256": "59f2d478a23507fd875c222128eff54cafaa07e547ddebb8b68c42c39dbedd7c"
+    },
+    {
+      "path": "device/huawei/lya/ack/display/lya-dss-irq.c",
+      "sha256": "a9d85bc70a30e5e4bab70726416fe8354c019a873322df3bde1781cb7a5d7ca7"
+    },
+    {
+      "path": "device/huawei/lya/ack/display/lya-dss-irq.h",
+      "sha256": "807e11f130a6a7368af24ed4a30cb20a5d10268c48262366c7c4acee97a8bdcc"
+    },
+    {
+      "path": "device/huawei/lya/ack/display/lya-dss-porch-window.h",
+      "sha256": "597fc6f1877ad46568668fc009552c03d047134703e4a615b3156e94c2df103d"
+    }
+  ],
+  "default_enabled": false,
+  "opt_in": "LYA_PORCH_WINDOW=1",
+  "protocol": [
+    "Token is recorded only after matching completed frame, successful NoC drain and ordinary replacement retirement.",
+    "Window age is at most 500us from the frame-end IRQ timestamp, with matching address/end/active/drain sequences and enabled VFP0x40 state.",
+    "IRQ-gated observation preserves the pending status before its ordinary clear, then resamples before and after stopping LDI. TE, active-start, frame-end and underflow reject the opportunity.",
+    "Rejected stopped attempts restart LDI and restore the gate; IO failure faults the normal transaction. A successful opportunity joins the existing stopped programming path.",
+    "No buffer or fence is released by this protocol. New-address latch, separate matching completed frame and fresh drain remain required for retirement.",
+    "Probe rejects incompatible clock/stop/retirement configurations and requires native panel/channel/clock-provider setup."
+  ],
+  "source_comparison": {
+    "path": "work/display-reliability/porch-window/source-comparison.json",
+    "sha256": "962afa8cadcba3fdab8f5bd75483ab1630ee162d442ff52b896878906a7f836b"
+  },
+  "host_checks": {
+    "path": "work/display-reliability/porch-window/host-tests.txt",
+    "sha256": "d75d1c41db2b926a522f1995133df037a05e0946b1080032076fa0662d6bc7e4"
+  },
+  "ui": {
+    "script": {
+      "path": "work/display-reliability/porch-window/ui-test.sh",
+      "sha256": "ba1319247f386eabd26bd1bc29bf83f5dfa52a672bb03076769bfe92e78970a5"
+    },
+    "run": {
+      "path": "work/display-reliability/porch-window/ui-run.log",
+      "sha256": "33018f436a41041b1408817e9e42f233e3fa95b209e8bd5a3a4e49bfa02989c6"
+    },
+    "pacing": {
+      "trace": "work/display-reliability/porch-window/ui-trace.txt",
+      "sha256": "873c26ee861644a209f8fe9e36bf2799d853c9f051b5b9cae16a206e1004b3fc",
+      "retained_written": [
+        3601,
+        3601
+      ],
+      "latch_to_retire": {
+        "count": 194,
+        "median_ms": 15.13,
+        "p90_ms": 15.15,
+        "max_ms": 15.186
+      },
+      "latch_interval": {
+        "count": 193,
+        "median_ms": 32.329,
+        "p90_ms": 32.346,
+        "max_ms": 64.662
+      },
+      "retire_interval": {
+        "count": 193,
+        "median_ms": 32.329,
+        "p90_ms": 32.357,
+        "max_ms": 64.666
+      },
+      "irq_intervals": {
+        "TE": {
+          "count": 442,
+          "median_ms": 16.165,
+          "p90_ms": 16.169,
+          "max_ms": 16.177
+        },
+        "frame_end": {
+          "count": 442,
+          "median_ms": 16.165,
+          "p90_ms": 16.17,
+          "max_ms": 16.186
+        }
+      },
+      "paired_retirements": 194,
+      "limits": [
+        "Observed IRQ/register/driver trace order, not optical FPS or an independent hardware retirement proof.",
+        "Every traced retirement follows matching completed-frame observation and NoC drain. This verifies observed ordering, not untraced workloads.",
+        "Presentation pacing remains open; removing a wait requires source and device evidence, not inference from this latency alone."
+      ],
+      "porch_accepted": 0
+    },
+    "pacing_evidence": {
+      "path": "work/display-reliability/porch-window/ui-pacing.json",
+      "sha256": "364479f7dfb135de0fac5e11df84ac76a083a0cee5cad0bbad0e50480c5ee6bd"
+    },
+    "analysis": {
+      "path": "work/display-reliability/porch-window/analyze-ui.py",
+      "sha256": "5799ce19641a3d605af7bd70d0bd9bfba49ead53ad96dea0708d039564ea44ad"
+    },
+    "gfxinfo_report": {
+      "path": "reports/ack-porch-window-gfxinfo.json",
+      "sha256": "1896f5eda0143ba030b3b19c8dcdc7a64c8b33de4cf8ae26bc0c88c1911a8b2a"
+    },
+    "kernel_log": {
+      "path": "work/display-reliability/porch-window/post-ui.txt",
+      "sha256": "21ee94f365ff4e559081d9703aaf9c0f416cd175655fc4ecec6ad730626b2414"
+    },
+    "surfaceflinger_pid": 3068,
+    "taint": 0,
+    "baseline_pacing": {
+      "path": "work/display-reliability/channel-reset-buffer/ui-pacing.json",
+      "sha256": "526d6f2bd5cc46bbe704229c704825b349b8b8adcd06be8b946048365bfb7912"
+    },
+    "camera": {
+      "path": "work/display-reliability/porch-window/ui.mkv",
+      "sha256": "a4c09ab1876d8ea26c2b6c5cd198433aad4276d7ddd7f1e73e663a2a8fc154c9"
+    },
+    "camera_state": {
+      "path": "work/display-reliability/porch-window/ui.mkv.capture.json",
+      "sha256": "77b6061a89567a4d101161ba22ad2f8bbb7dbefb8ed4d96e6334586637c1cd28"
+    },
+    "contact": {
+      "path": "work/display-reliability/porch-window/ui-contact.jpg",
+      "sha256": "23ff3046c51658d9fe9189700674e1f320e7da49e792cdd69596e388ff080d0f"
+    },
+    "visual_inspection": "Settings reached and rows changed; optical bands/moving-text appearances are not independent corruption proof."
+  },
+  "off_on": {
+    "script": {
+      "path": "work/display-reliability/porch-window/cycles.sh",
+      "sha256": "5e69b5b2b6243a90d5baed038e38cafbdf6dd8b8c23a1e63e55335ea659768a7"
+    },
+    "result": {
+      "path": "work/display-reliability/porch-window/cycles.txt",
+      "sha256": "3cd5807ef44b9e6c76825f65b1a8c3abf996355539980129fc9d153842439d0a"
+    },
+    "cycles": 2,
+    "brightness_each": [
+      1003,
+      0,
+      1003
+    ],
+    "surfaceflinger_pid": 3068,
+    "taint": 0,
+    "camera": {
+      "path": "work/display-reliability/porch-window/cycles.mkv",
+      "sha256": "4f8b0df58f34bf2c74f69c7011c59cea9f4e54964f1a71ad4789f0688177c2a0"
+    },
+    "camera_state": {
+      "path": "work/display-reliability/porch-window/cycles.mkv.capture.json",
+      "sha256": "2d1265ac5d415c356d2a9d244ed144934d0470eee75624ec65fec0c046977f1a"
+    },
+    "contact": {
+      "path": "work/display-reliability/porch-window/cycles-contact.jpg",
+      "sha256": "f10272fa614e6213060904898e5c63af4b8ef2fcbf29b1e9dbd0548bdc5ed504"
+    },
+    "visual_inspection": "Two dark intervals and visible Settings return with changed rows; post-wake native D2 reset/rebuild and completed-frame/drain checks logged."
+  },
+  "archive_verification": {
+    "path": "work/display-reliability/porch-window/archive-verification.json",
+    "sha256": "c5ac8f0d7bddd892c8c5b346cfc12dd334d61e5f3ac81c8b939f3fb5520bf7f4"
+  },
+  "rejected_initial_build": {
+    "label": "user-261118154802268212",
+    "image_sha256": "7de73ad184bdab56e5d396ffb56cf5dedd4984cffeaf8f7c902741d14d89d1fd",
+    "boot_id": "3ad79c15-ee35-4ec9-a4b3-65d2705366db",
+    "result": "New probe guard incorrectly checked native-dss-clocks on the consumer; probe rejected with EINVAL before Android handoff. Corrected to follow huawei,dss-power to its provider.",
+    "launcher_log": {
+      "path": "work/display-reliability/porch-window/android-start.log",
+      "sha256": "cf093850ae9b0d13af9995d47aba9b27fa61733b8decbf4d45e485e85dd4acaa"
+    },
+    "kernel_log": {
+      "path": "work/display-reliability/porch-window/native-failure-full.txt",
+      "sha256": "8baf4e467b26bcae182acd1038b32a62700a0ec2d6ddde95a3bc523b3f111503"
+    },
+    "reference_return": {
+      "path": "work/display-reliability/porch-window/reference-after-rejected-probe.txt",
+      "sha256": "fd10a840810253de2ee78217a1d57eaf2cb210fdc4b7577cd866bcf497040eb1"
+    }
+  },
+  "limits": [
+    "Zero accepted opportunities: hardware programming through the new fast path is untested. The passing UI/off-on results exercise ordinary fallback.",
+    "194 retirement pairs have median latch interval32.329ms, unchanged from baseline. No pacing improvement claimed.",
+    "The first rejection predicate is not instrumented yet; expiry versus hardware state/sequence cannot be distinguished from these traces.",
+    "Trace order is not optical FPS or a new independent proof of DMA safety.",
+    "No automatic suspend trial on this ordinary guarded build; earlier PM evidence remains separate.",
+    "Normal UI pacing, repeated automatic/unplugged recovery and final corruption acceptance remain open; shared AXI policy/full DSS release remain incomplete."
+  ],
+  "next_action": "Observe the first rejected opportunity sample (age, state, address, sequences, availability) before changing bounds or adopting a held stopped-window handoff.",
+  "reference_return": {
+    "path": "work/display-reliability/porch-window/reference-return.txt",
+    "sha256": "e333af20df5fab5fd152edad4b6bdb0574bd1a2380ef57d89b3710beb63cc247",
+    "boot_id": "6039eec4-4f12-4cb5-a9b4-c6b46eed490f",
+    "uid": 0,
+    "boot_completed": 1,
+    "full_kernel_ramdisk_hashes_match": true,
+    "battery_capacity_percent": 100,
+    "battery_temperature_celsius": 33.0
+  }
+}

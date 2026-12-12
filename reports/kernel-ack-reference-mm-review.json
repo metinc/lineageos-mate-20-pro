@@ -1,0 +1,259 @@
+{
+  "status": "independent_sampler_source_host_compiled_client_and_reference_read_review_passed",
+  "reviewed_at_utc": "2026-11-10T17:47:57.791486+00:00",
+  "reviewer": "boot_contract_review",
+  "reviewer_device_actions": 0,
+  "reviewer_builds_or_guest_runs": 0,
+  "host_execution_by_reviewer": {
+    "cases": 10,
+    "assertions": 389,
+    "sanitizers": [
+      "address",
+      "undefined"
+    ],
+    "leak_detector_enabled": false,
+    "first_environment_failure_preserved": {
+      "path": "work/kernel-ack-6.18/reference-mm-sample/host-tests/first-lsan-environment-failure.log",
+      "sha256": "cc18d8bd32fb17a623d16c78697f1387e348b5f318047f31c33dd27c9daf02d3"
+    }
+  },
+  "inputs": {
+    "source": {
+      "path": "work/kernel-ack-6.18/reference-mm-sample/lya_reference_mm_sample.c",
+      "sha256": "ac7823f2068a8879d26c3c91edfde0de0107af7fbc7d8b8fb73391ac9ebe0801"
+    },
+    "builder": {
+      "path": "work/kernel-ack-6.18/reference-mm-sample/build.py",
+      "sha256": "dc791dfc086069987b7ece7aac96d37a3ab41769d85663895648092596dfce44"
+    },
+    "build_report": {
+      "path": "work/kernel-ack-6.18/reference-mm-sample/report.json",
+      "sha256": "e2f67971a984ae5850080f42dce7887888b2bb2d2e71c847da0e2b84e89a0c9b"
+    },
+    "host_report": {
+      "path": "work/kernel-ack-6.18/reference-mm-sample/host-tests/report.json",
+      "sha256": "4fbfa2437c53eade55e296347f4ad47d0ac602468903269e4097d78e3579006c"
+    },
+    "disassembly": {
+      "path": "work/kernel-ack-6.18/reference-mm-sample/runs/20261110T174226.119453Z/disassembly.txt",
+      "sha256": "d731ace4c080430df6a4855787a5ae3d6f831375b3e7a1abba810f5df825d0f0"
+    },
+    "signed_module": {
+      "path": "work/kernel-ack-6.18/reference-mm-sample/runs/20261110T174226.119453Z/lya_reference_mm_sample.ko",
+      "sha256": "de1f164efe01de3fb88c1bf7ac81cf3a7fdb9e50adfc0964ad5c7139a5cd503d"
+    },
+    "client": {
+      "path": "work/kernel-ack-6.18/reference-mm-sample/run-device.py",
+      "sha256": "3792b171bc315047714e001634f66b59dad71ea0e1df19f5a21cb49bcc88c0c5"
+    },
+    "device_report": {
+      "path": "work/kernel-ack-6.18/reference-mm-sample/device/report.json",
+      "sha256": "4876428680c94e72cd04be7bb7ddcd08cb4da2111327b8584286fb281b5caacc"
+    },
+    "device_capture": {
+      "path": "work/kernel-ack-6.18/reference-mm-sample/device/capture.txt",
+      "sha256": "740867f0dd7a9fefe3207a9908a713c75674bb995eae3516071239b901904ec3"
+    }
+  },
+  "source_contract": {
+    "root_gate": "proc0400 and explicit root checks at open and capture/show; fresh show after descriptor transfer to nonroot is rejected.",
+    "current_mm_lifetime": "Current callback task owns current->mm; nullmm fails and restores preemption. No mm or page references retained.",
+    "capture": "One short preempt-disabled section contains caller CPU/PID/PGD, context-before, nine MRS, context-after; compiler barriers bracket group. Formatting/seq_file allocation outside.",
+    "lifecycle": "single_open/single_release/seq callbacks, THIS_MODULE owner and proc_remove; no initial register capture on module load.",
+    "no_sampler_mmu_writes_hvc_hooks_or_pte_walk": true,
+    "limitations": [
+      "Preemption pinning does not prevent interrupts or remote shared-mm generation rollover.",
+      "Root can intentionally delegate already-buffered seq_file bytes through a passed descriptor; the host test covers a fresh show callback, not cached seq buffers."
+    ]
+  },
+  "compiled_review": {
+    "signed_sha256": "de1f164efe01de3fb88c1bf7ac81cf3a7fdb9e50adfc0964ad5c7139a5cd503d",
+    "signature_independently_verified": true,
+    "unsigned_and_signed_content_identical": true,
+    "all_import_crcs_match_trusted_reference": true,
+    "reference_config_symvers_and_signer_match_known_8a54": true,
+    "original_source_and_output_unchanged_evidence": "Builder hashed protected files and compared full metadata inventories; reviewer verified frozen manifest/config/symvers and recorded source identities.",
+    "compiled_mrs_requested": 9,
+    "compiled_additional_mrs": [
+      "sp_el0 for current task",
+      "tpidr_el1 for perCPU metadata"
+    ],
+    "forbidden_instructions_absent": [
+      "MSR",
+      "HVC",
+      "SMC",
+      "TLBI",
+      "DC",
+      "IC",
+      "AT",
+      "DSB",
+      "ISB",
+      "DMB"
+    ],
+    "plugin_abi": "RANDSTRUCT operations/performance and STRUCTLEAK match trusted reference; CFI/SCS disabled exactly as reference.",
+    "module_loading_vendor_hooks": "Ordinary module loader behavior is not claimed read-only; sampler code itself performs register reads only."
+  },
+  "client_review": {
+    "exact_reference_boot_kernel_ramdisk_enforcing_before_load": true,
+    "module_hash_before_insmod": true,
+    "four_fresh_readers_affinity_cpu0_cpu1": true,
+    "ordinary_exit_unload_trap": true,
+    "same_boot_hash_enforcing_and_proc_absence_after": true,
+    "no_flash_or_reboot": true,
+    "minor_limit": "Malformed partial sample may raise KeyError before final report; raw capture is saved first. ADB loss or forced kill cannot guarantee remote cleanup, so actual post-removal proof is required."
+  },
+  "actual_reference_observation": {
+    "capture_checks": {
+      "capture_completed": true,
+      "all_four_samples": true,
+      "distinct_readers": true,
+      "stable_mm_contexts": true,
+      "same_a55_class": true,
+      "expected_cpu_affinity": true,
+      "el1": true,
+      "module_removed": true,
+      "same_boot": true,
+      "partitions_unchanged": true,
+      "android_still_enforcing": true
+    },
+    "samples": {
+      "cpu0_first": {
+        "mm": 18446744008217820160,
+        "pgd_phys": 480329728,
+        "context_before": 66802,
+        "context_after": 66802,
+        "CurrentEL": 4,
+        "TTBR0_EL1": 480329728,
+        "TTBR1_EL1": 356347320566181888,
+        "TCR_EL1": 217790887193,
+        "SCTLR_EL1": 880105757,
+        "CONTEXTIDR_EL1": 7394,
+        "MIDR_EL1": 1092603984,
+        "ID_AA64MMFR0_EL1": 1052962,
+        "ID_AA64MMFR2_EL1": 4113,
+        "pid": 7394,
+        "tgid": 7394,
+        "cpu": 0,
+        "stable": 1,
+        "context_asid": 1266,
+        "observed_ttbr1_asid": 1266,
+        "asid_matches": true
+      },
+      "cpu0_second": {
+        "mm": 18446744008217820160,
+        "pgd_phys": 480329728,
+        "context_before": 66805,
+        "context_after": 66805,
+        "CurrentEL": 4,
+        "TTBR0_EL1": 480329728,
+        "TTBR1_EL1": 357191745496313856,
+        "TCR_EL1": 217790887193,
+        "SCTLR_EL1": 880105757,
+        "CONTEXTIDR_EL1": 7395,
+        "MIDR_EL1": 1092603984,
+        "ID_AA64MMFR0_EL1": 1052962,
+        "ID_AA64MMFR2_EL1": 4113,
+        "pid": 7395,
+        "tgid": 7395,
+        "cpu": 0,
+        "stable": 1,
+        "context_asid": 1269,
+        "observed_ttbr1_asid": 1269,
+        "asid_matches": true
+      },
+      "cpu1_first": {
+        "mm": 18446744008216550912,
+        "pgd_phys": 61423616,
+        "context_before": 66808,
+        "context_after": 66808,
+        "CurrentEL": 4,
+        "TTBR0_EL1": 61423616,
+        "TTBR1_EL1": 358036170426445824,
+        "TCR_EL1": 217790887193,
+        "SCTLR_EL1": 880105757,
+        "CONTEXTIDR_EL1": 7396,
+        "MIDR_EL1": 1092603984,
+        "ID_AA64MMFR0_EL1": 1052962,
+        "ID_AA64MMFR2_EL1": 4113,
+        "pid": 7396,
+        "tgid": 7396,
+        "cpu": 1,
+        "stable": 1,
+        "context_asid": 1272,
+        "observed_ttbr1_asid": 1272,
+        "asid_matches": true
+      },
+      "cpu1_second": {
+        "mm": 18446744008216550912,
+        "pgd_phys": 61423616,
+        "context_before": 66811,
+        "context_after": 66811,
+        "CurrentEL": 4,
+        "TTBR0_EL1": 61423616,
+        "TTBR1_EL1": 358880595356577792,
+        "TCR_EL1": 217790887193,
+        "SCTLR_EL1": 880105757,
+        "CONTEXTIDR_EL1": 7397,
+        "MIDR_EL1": 1092603984,
+        "ID_AA64MMFR0_EL1": 1052962,
+        "ID_AA64MMFR2_EL1": 4113,
+        "pid": 7397,
+        "tgid": 7397,
+        "cpu": 1,
+        "stable": 1,
+        "context_asid": 1275,
+        "observed_ttbr1_asid": 1275,
+        "asid_matches": true
+      }
+    },
+    "all_observed_ttbr1_asids_match_context_low16": true,
+    "all_ttbr0_roots_equal_current_mm_pgd": true,
+    "all_context_reads_stable": true,
+    "el1": true,
+    "tcr": "00000032b5593519",
+    "sctlr": "000000003475591d",
+    "midr": "00000000411fd050",
+    "mmfr0": "0000000000101122",
+    "mmfr2": "0000000000001011",
+    "asid16_operation_observed": "All four hardware ASID fields04f2,04f5,04f8,04fb exceed255 and equal expected context low16.",
+    "cnp": "Both TTBR0 andTTBR1 bit0 are0; ID_AA64MMFR2 CnP field is1.",
+    "contextidr_matches_pid": true,
+    "reader_lifetime_note": "Four distinct sequential reader PIDs. mm/PGD allocation addresses are reused within each CPU pair; these are not four concurrently retained address spaces.",
+    "boot_id": "8ee8b4ca-e393-4c25-893d-d286697e5bc4",
+    "kernel_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+    "ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+    "module_removed": true,
+    "android_boot_complete": true,
+    "selinux": "Enforcing",
+    "taint_before": 512,
+    "taint_after": 4608,
+    "taint_delta": 4096,
+    "taint_interpretation": "Exactly out-of-tree-module bit12 added; prior WARN bit9 retained (kernel.h:508,511). This is not a claim of zero historical warnings."
+  },
+  "comparison_to_ack": {
+    "physical_review": {
+      "path": "work/kernel-ack-6.18/usb2-mm-trace-device/review/physical-mm-review.json",
+      "sha256": "d0eae030f89d987a597ba251a1f21a5c6dda7ef93a88483b3af3f69f3aa8ba0b"
+    },
+    "reference_asid_readback_nonzero_matching": true,
+    "ack_expected_asids": [
+      2,
+      4
+    ],
+    "ack_observed_asid_fields": [
+      0,
+      0
+    ],
+    "same_tcr_sctlr_core_class": true,
+    "different_cnp_contract": "Reference uses CnP0 in both roots; ACK requested/retained TTBR1 CnP1, requested TTBR0 CnP1 but observed it clear.",
+    "ordering_delta": "Reference has ISB after reservedTTBR0 and TTBR1 before finalTTBR0; ACK has only final ISB.",
+    "inference": "The reference falsifies the notion that this hardware always hides all ASID bits from EL1 reads. Together with private physical stack pages, the ACK mismatch supports focusing the next experiment on the modern context-write sequence/CnP contract.",
+    "not_proven": [
+      "Which exact instruction/order/feature causes the mismatch.",
+      "Effective TLB contents at the failing EL0 stack load.",
+      "Firmware/HHEE interception or any specific causal mechanism.",
+      "That all other configuration, memory-layout and process-lifetime differences are irrelevant."
+    ]
+  },
+  "remaining_blockers_in_review_scope": []
+}

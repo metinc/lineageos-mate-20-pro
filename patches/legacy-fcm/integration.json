@@ -1,0 +1,63 @@
+{
+  "status": "applied-and-staged",
+  "main_patch_series_entries": 16,
+  "main_patch_series_check": "validated",
+  "definition_patch": "016-interfaces-restore-fcm3-definitions.patch",
+  "device_files": [
+    {
+      "file": "AndroidProducts.mk",
+      "sha256": "2c36b345968897953dd15dcb037cbce259ada5952d5f0fed78a73a6d59653a70"
+    },
+    {
+      "file": "BoardConfig.mk",
+      "sha256": "f2691650090e5cf067f98adcf26835996eaf51c4c4950355ecca4ef57ac8007a"
+    },
+    {
+      "file": "common.mk",
+      "sha256": "23d56c67dda8d9cb5268d5c9c2b8419bfe6cf8bf97335e4af0f16b018f6d1dfd"
+    },
+    {
+      "file": "fcm/Android.bp",
+      "sha256": "915336be35823528db9aebebbe39fa6e361d0624322ff8b731c2ec9099539105"
+    },
+    {
+      "file": "fcm/compatibility_matrix.3.xml",
+      "sha256": "d0e64bb09b000f215709602ea247e646c643e2978804ce83586f842192a20603"
+    },
+    {
+      "file": "fcm/kernel/p-4.9/android-base-arm.config",
+      "sha256": "d41fbc0214bf03074f0dd23f09233efcbb36916f0bb371dc6b5903da441e5c42"
+    },
+    {
+      "file": "fcm/kernel/p-4.9/android-base-arm64.config",
+      "sha256": "6ba4f4bb1e496e0444b9b10fd352e0a73ea3bc0ed7d84cb24b0b17b052dfab95"
+    },
+    {
+      "file": "fcm/kernel/p-4.9/android-base-conditional.xml",
+      "sha256": "722cf4fa5201f876d2879e1e179d79b973c11b5b7d66d824898456e8ec56f7a2"
+    },
+    {
+      "file": "fcm/kernel/p-4.9/android-base.config",
+      "sha256": "4060ce3beeb85ce69fb1b6904efba0c02cd00817fadfe9656be279761e58f874"
+    },
+    {
+      "file": "fcm/product.mk",
+      "sha256": "b8c3444922093df902049c5259db07681c6c673e258d4fc56b0b86172b1a5657"
+    },
+    {
+      "file": "lineage_lya.mk",
+      "sha256": "dfe46db6d4b7e360a29825a10a875d70a489ea7f539d6d3f3fb6d066a298a07e"
+    },
+    {
+      "file": "lineage_lya_gapps.mk",
+      "sha256": "094679279d03aa5abad865c16a9f07396c4012475da93044d95e06bc19f5a813"
+    }
+  ],
+  "source_staging": "scripts/stage_device.sh now recursively copies maintained device definitions",
+  "host_tests_passed": 11,
+  "xml_schema": "Android17 schema passes",
+  "full_checkvintf": "not-run",
+  "compile": "not-run",
+  "HAL_runtime": "not-tested",
+  "phone_writes": 0
+}

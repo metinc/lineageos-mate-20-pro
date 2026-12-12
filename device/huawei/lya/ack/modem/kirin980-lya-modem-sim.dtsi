@@ -1,0 +1,75 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+
+/ {
+	/* The removable MMC controller is disabled. Route its shared pads to SIM2. */
+	sim2_mux: pinctrl@ff37e000 {
+		compatible = "pinctrl-single";
+		reg = <0 0xff37e000 0 0x18>;
+		pinctrl-single,register-width = <32>;
+		pinctrl-single,function-mask = <7>;
+		#pinctrl-cells = <1>;
+		sim2_pins: sim2-pins {
+			pinctrl-single,pins = <0x00 4 0x04 0 0x08 4 0x0c 4 0x10 0 0x14 0>;
+		};
+	};
+
+	sim2_padctl: pinctrl@ff37e800 {
+		compatible = "pinconf-single";
+		reg = <0 0xff37e800 0 0x18>;
+		pinctrl-single,register-width = <32>;
+		#pinctrl-cells = <1>;
+		sim2_pads: sim2-pads {
+			pinctrl-single,pins = <0x00 0 0x04 0 0x08 0 0x0c 0 0x10 0 0x14 0>;
+			pinctrl-single,bias-pulldown = <0 2 0 2>;
+			pinctrl-single,bias-pullup = <0 1 0 1>;
+			pinctrl-single,drive-strength = <0x10 0x70>;
+			pinctrl-single,slew-rate = <0 0x80>;
+		};
+	};
+
+	/* Physical Slot 1 is SIM index 0 in the Balong protocol. */
+	sim-hotplug-slot1 {
+		compatible = "hisilicon-sim-hotplug0";
+		gpios = <&{/gpio@fff0b000} 7 0>;
+		hisilicon,pmic = <&{/spmi/pmic@9}>;
+		hisilicon,pmic-irqs = <&{/pmic-powerkey}>;
+		sim_id = <0>;
+		func_sel_state = "not_use_multi_func";
+		send_msg_to_cp = <1>;
+		hpd_interrupt_to_close_ldo = <0x0a>;
+		hpd_debounce_wait_time = <0>;
+		send_card_out_msg_when_init = <0>;
+		det_normal_direction = "closed";
+		allocate_gpio = <0>;
+		shared_det_irq = <1>;
+		card_tray_style = <1>;
+		det_high_debounce_wait_time = <400>;
+		det_low_debounce_wait_time = <300>;
+		factory_send_msg_to_cp = <1>;
+		mux_sdsim = <0>;
+	};
+
+	sim-hotplug-slot2 {
+		compatible = "hisilicon-sim-hotplug1";
+		hisilicon,sim-only;
+		pinctrl-names = "default";
+		pinctrl-0 = <&sim2_pins>, <&sim2_pads>;
+		gpios = <&{/gpio@fff0b000} 7 0>;
+		hisilicon,pmic = <&{/spmi/pmic@9}>;
+		hisilicon,pmic-irqs = <&{/pmic-powerkey}>;
+		sim_id = <1>;
+		func_sel_state = "not_use_multi_func";
+		send_msg_to_cp = <1>;
+		hpd_interrupt_to_close_ldo = <0x0a>;
+		hpd_debounce_wait_time = <0>;
+		send_card_out_msg_when_init = <0>;
+		det_normal_direction = "closed";
+		allocate_gpio = <0>;
+		shared_det_irq = <1>;
+		card_tray_style = <1>;
+		det_high_debounce_wait_time = <400>;
+		det_low_debounce_wait_time = <300>;
+		factory_send_msg_to_cp = <1>;
+		mux_sdsim = <0>;
+	};
+};

@@ -1,0 +1,78 @@
+{
+  "status": "persistent_data_verified_across_two_android_boots",
+  "kernel_build_id": "0f5d1157a11b672d37800d3e885e6f87b48d7f13",
+  "kernel_image_sha256": "7f11ea32fc8e157d07890a8d5d302c1024673cdf8ae96cd7ed5fe0911d53b929",
+  "system_image_sha256": "bc05701b858f8bcb12cc945bdcadb86469648834ac75febc5d589d7486185e7e",
+  "userdata_uuid": "fc352a12-0e2d-48f3-89b0-007a62093310",
+  "userdata_bytes": 4294967296,
+  "reference_root_verified": true,
+  "reference_boot_id": "9275ba32-f80f-4ecd-b500-19975f89442e",
+  "flash_readback_verified": true,
+  "android_data_persistence_verified": true,
+  "boot_id": "1d9da5bc-7b66-4cc0-92ff-4a40270cfa5f",
+  "reference_restore_readback_verified": true,
+  "first_mount_error": "Filesystem with quota feature cannot be mounted RDWR without CONFIG_QUOTA",
+  "all_ufs_nodes_readonly_after_failure": true,
+  "first_attempt_filesystem_writes": false,
+  "previous_attempt": {
+    "boot_id": "c69df308-8a91-47bc-ab6c-23df61cd5671",
+    "kernel_build_id": "0a743aa4c22800ae569a481fcabffa02ba56e6b3",
+    "kernel_image_sha256": "f731026a19e050dfdf78b0e298f7115245f8b4f4e7e672cec104b748efb0cc87",
+    "error": "Filesystem with quota feature cannot be mounted RDWR without CONFIG_QUOTA"
+  },
+  "native_userdata_mount_preparation_verified": true,
+  "userdata_ext4_fsck": "clean",
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-16T22:08:21.439815+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "f69384e9bc528d997b6e43b4fd92b348e7b8bd65c11b4fd1feb6c243e1b62335"
+    },
+    "evidence": {
+      "path": "work/ack-persistent-data-v1/profile-second/maintained-bringup-profile.txt",
+      "sha256": "5c8531a652c00d47e4556cb3feb5ab5566be7e219a0453cc7174e109b01e5a94"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "selinux_mode": "Permissive",
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "primary_drm_node": "/dev/dri/card0",
+    "display_node_selector_sha256": "dc619b93c0857880049c219c4426fb8168b32c524b85a0f2af863cc2c9fd78c1",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true,
+    "touch_ui_test_profile": null
+  },
+  "first_android_boot_id": "79d6976b-5228-41ac-8f70-ba0668e7cbd2",
+  "persistence_token": "lya-persistent-v2-79d6976b-5228-41ac-8f70-ba0668e7cbd2",
+  "first_android_data_mount": "/dev/block/loop2 /data ext4 rw,seclabel,nosuid,nodev,noatime",
+  "first_android_setting_written": true,
+  "first_android_pre_return_hashes_verified": true,
+  "reference_after_first_android_boot_id": "3ba82eec-31a0-4121-80b9-9a93316552b5",
+  "reference_after_first_android_root_verified": true,
+  "second_android_boot_id": "1d9da5bc-7b66-4cc0-92ff-4a40270cfa5f",
+  "persistence_file_survived_reboot": true,
+  "android_setting_survived_reboot": true,
+  "second_android_data_mount": "/dev/block/loop2 /data ext4 rw,seclabel,nosuid,nodev,noatime",
+  "second_native_fsck": "clean, 4337 files, 53979 blocks",
+  "limits": [
+    "4-GiB unencrypted EXT4 image inside Huawei F2FS; no repartitioning.",
+    "Short reboot-persistence check only; no endurance or unexpected-power-loss test.",
+    "Default recovery route and watchdog remain; this is still a diagnostic Android boot."
+  ],
+  "first_android_boot_completed": true,
+  "second_android_boot_completed": true,
+  "second_reference_restore_readback_verified": true,
+  "final_device": "Android 17 running with persistent data and return watchdog active",
+  "host_guard_checks": "Actual C++ guard: valid attached/detached backing and 20 rejected states",
+  "host_system_ext4_check": "e2fsck -fn passed",
+  "host_userdata_ext4_check": "Android host e2fsck -fn passed",
+  "inputs": {
+    "device/huawei/lya/ack/android-init/persistent-data.h": "cbf9ac9e38e34ebd5a0e7fadffc7bec4b9b0b6a20162ed62108a69ba8683c9bc",
+    "device/huawei/lya/ack/android-init/diagnostic/init.lya-ack-persistent-platform.rc": "61dc53760bf27298e1e5e8a8c11f41915f9687b68545fcfcc4f01747e66187b4",
+    "scripts/ack_gpu_android_handoff_request.sh": "44a0c85fde330193e3995f0324136f025a5506f598096a4821eba591dcc32d0d",
+    "work/ack-persistent-data-v1/lya-wifi-handoff.cpio": "b85fb6462d83724da271cb2fffa75db761293eecb180fadb90bfd66013ab5fb1",
+    "work/ack-persistent-data-v1/prepare-mounts.sh": "cf9329be7e75a3290a2347f754561f244b04f362d87d902f1710e5485fcc54a1"
+  }
+}

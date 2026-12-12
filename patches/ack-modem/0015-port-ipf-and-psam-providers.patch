@@ -1,0 +1,1089 @@
+--- a/drivers/hisi/modem/drv/n_ipf/ipf_balong.c
++++ b/drivers/hisi/modem/drv/n_ipf/ipf_balong.c
+@@ -78,6 +78,18 @@
+ extern struct ipf_desc_handler_s ipf_desc_handler;
+ extern struct ipf_desc_handler_s ipf_desc64_handler;
+ 
++static bool ipf_ready;
++
++/* ADS owns packet DMA synchronization and consumption. */
++void ipf_note_rx_wakeup(void)
++{
++    if (g_ipf_ctx.status->resume_with_intr)
++    {
++        g_ipf_ctx.stax.wakeup_irq++;
++        g_ipf_ctx.status->resume_with_intr = 0;
++    }
++}
++
+ static void ipf_get_version(void)
+ {
+ 	unsigned int ver;
+@@ -261,11 +273,13 @@
+ static int ipf_ctx_init(void)
+ {
+ 	struct ipf_share_mem_map* sm = bsp_ipf_get_sharemem();
++    int ret;
+ 
+ 	g_ipf_ctx.share_mem = sm;
+ 
+-    g_ipf_ctx.dma_mask = g_ipf_ctx.desc->dma_mask;
+-    dma_set_mask_and_coherent(g_ipf_ctx.dev, g_ipf_ctx.dma_mask);
++    ret = dma_set_mask_and_coherent(g_ipf_ctx.dev, g_ipf_ctx.desc->dma_mask);
++    if (ret)
++        return ret;
+     
+     g_ipf_ctx.ul_info.pstIpfBDQ     = dmam_alloc_coherent(
+                 g_ipf_ctx.dev, 
+@@ -339,8 +353,8 @@
+ ERROR3:
+     dmam_free_coherent(g_ipf_ctx.dev, 
+ 			sizeof(ipf_dad_u),
+-			g_ipf_ctx.ul_info.pstIpfADQ0,
+-			g_ipf_ctx.ul_info.pstIpfPhyADQ0);
++			g_ipf_ctx.dl_info.pstIpfADQ0,
++			g_ipf_ctx.dl_info.pstIpfPhyADQ0);
+ ERROR2:
+     dmam_free_coherent(g_ipf_ctx.dev, 
+ 				sizeof(ipf_drd_u),
+@@ -366,29 +380,17 @@
+ 
+ int ipf_init(void)
+ {
+-	int ret = 0;
++	int ret;
+ 	struct ipf_share_mem_map* sm = bsp_ipf_get_sharemem();
+ 
+ 	ipf_get_version();
++	if (g_ipf_ctx.ipf_version == IPF_VERSION_0000)
++		return -ENODEV;
+ 	g_ipf_ctx.desc = ipf_get_desc_handler(g_ipf_ctx.ipf_version);
+-	
+-   	ret = ipf_ctx_init();
+-   	if(0 != ret) {
+-		bsp_err("ipf_ctx_init failed\n");
+-	}
+-    g_ipf_ctx.desc->config();
+-    
+-	g_ipf_ctx.irq_hd = ipf_int_table;
+-	ret = request_irq(g_ipf_ctx.irq, ipf_interrupt, IRQF_SHARED, "ipf", g_ipf_ctx.dev);
+-	if(0 != ret) {
+-		bsp_err("request irq failed\n");
+-	}
+-
+-    sm->init.status.modem = (unsigned int)IPF_FORRESET_CONTROL_ALLOW;
+-
+-    if(0 != mdrv_sysboot_register_reset_notify("IPF_BALONG",bsp_ipf_reset_ccore_cb, 0, DRV_RESET_CB_PIOR_IPF))
+-    {
+-    	bsp_err("set modem reset call back func failed\n");
++
++    ret = ipf_ctx_init();
++    if (ret) {
++        return ret;
+     }
+ 
+ 	/*acore use first block,ccore use scnd block*/
+@@ -398,7 +400,20 @@
+ 	}
+ 	g_ipf_ctx.status = (struct ipf_debug*)&sm->debug[0] ;
+ 
+-	g_ipf_ctx.desc = ipf_get_desc_handler(g_ipf_ctx.ipf_version);
++    g_ipf_ctx.irq_hd = ipf_int_table;
++    ret = devm_request_irq(g_ipf_ctx.dev, g_ipf_ctx.irq, ipf_interrupt,
++                           IRQF_SHARED, "ipf", g_ipf_ctx.dev);
++    if (ret)
++        return ret;
++
++    ret = mdrv_sysboot_register_reset_notify("IPF_BALONG",
++            bsp_ipf_reset_ccore_cb, 0, DRV_RESET_CB_PIOR_IPF);
++    if (ret)
++        return ret;
++
++    g_ipf_ctx.desc->config();
++    sm->init.status.modem = IPF_FORRESET_CONTROL_ALLOW;
++
+     g_ipf_ctx.status->init_ok = IPF_ACORE_INIT_SUCCESS;
+     g_ipf_ctx.modem_status = IPF_FORRESET_CONTROL_ALLOW;
+ 	g_ipf_ctx.ccore_rst_idle = 0;
+@@ -507,7 +522,7 @@
+     cache_sync();
+ }
+ 
+-unsigned int ipf_ccore_is_down(void)
++static unsigned int ipf_ccore_is_down(void)
+ {
+     struct ipf_share_mem_map* sm = bsp_ipf_get_sharemem();
+ 
+@@ -524,6 +539,9 @@
+     struct ipf_share_mem_map* sm = bsp_ipf_get_sharemem();
+     (void)userdata;
+     
++    if (!smp_load_acquire(&ipf_ready))
++        return -ENODEV;
++
+     if(MDRV_RESET_CB_BEFORE == eparam)
+     {
+         bsp_ipf_set_control_flag_for_ccore_reset(IPF_FORRESET_CONTROL_FORBID);
+@@ -756,6 +774,9 @@
+ }
+ int mdrv_ipf_config_dlad(IPF_AD_TYPE_E eAdType, unsigned int u32AdNum, IPF_AD_DESC_S * pstAdDesc)
+ {
++	if (!smp_load_acquire(&ipf_ready))
++		return -ENODEV;
++
+ #ifdef CONFIG_PSAM
+ 	return psam_config_dlad(eAdType, u32AdNum, pstAdDesc);
+ #else
+@@ -765,6 +786,9 @@
+ 
+ int mdrv_ipf_register_ops(struct mdrv_ipf_ops *ops)
+ {
++	if (!smp_load_acquire(&ipf_ready))
++		return -ENODEV;
++
+ 	if(ops)
+ 	{
+ 		if(ipf_register_wakeup_dlcb(ops->rx_complete_cb)!= IPF_SUCCESS)
+@@ -791,7 +815,11 @@
+ 
+ int mdrv_ipf_get_dlad_num (unsigned int* pu32AD0Num, unsigned int* pu32AD1Num)
+ {
+-	struct ipf_share_mem_map* sm = bsp_ipf_get_sharemem();
++	struct ipf_share_mem_map *sm;
++
++    if (!smp_load_acquire(&ipf_ready))
++        return -ENODEV;
++    sm = g_ipf_ctx.share_mem;
+ 	/* if ipf suspended, return fail*/
+ 	if(sm->init.status.acore==IPF_PWR_DOWN){
+ 		return -EINVAL;
+@@ -837,7 +865,7 @@
+     return 0;
+ }
+ 
+-void ipf_om_dump_init(void)
++static void ipf_om_dump_init(void)
+ {
+ 	g_ipf_ctx.dump_area= bsp_dump_register_field(DUMP_MODEMAP_IPF, "IPF_ACPU", 0, 0, IPF_DUMP_SIZE, 0);
+ 	
+@@ -867,9 +895,9 @@
+     {
+         bsp_err("memset_s failed\n");
+     }
+-    g_ipf_ctx.irq = platform_get_irq(pdev, 0);
+-    if (unlikely(g_ipf_ctx.irq == 0))
+-        return -ENXIO;
++	g_ipf_ctx.irq = platform_get_irq(pdev, 0);
++	if (g_ipf_ctx.irq < 0)
++		return g_ipf_ctx.irq;
+ 
+ 	g_ipf_ctx.regs = devm_ioremap_resource(&pdev->dev, regs);
+ 	if (IS_ERR(g_ipf_ctx.regs))
+@@ -881,24 +909,18 @@
+ 	g_ipf_ctx.dev->dma_mask = &g_ipf_ctx.dma_mask;
+ 	spin_lock_init(&g_ipf_ctx.filter_spinlock);
+ 
+-	g_ipf_ctx.clk = devm_clk_get(g_ipf_ctx.dev, "ipf_clk");
+-	if (IS_ERR(g_ipf_ctx.clk)) {
+-		bsp_err("ipf clock not available\n");
+-		return -ENXIO;
+-	} else {
+-		ret = clk_prepare_enable(g_ipf_ctx.clk);
+-		if (ret) {
+-			bsp_err("failed to enable ipf clock\n");
+-			return ret;
+-		}
+-	}
+-
+-    (void)of_property_read_u32_array(pdev->dev.of_node, "rst_crg", g_ipf_ctx.reset_peri_crg, 5);
+-    g_ipf_ctx.peribase = (void *)ioremap_nocache(g_ipf_ctx.reset_peri_crg[0], PERI_CRG_4K);
+-    if(!g_ipf_ctx.peribase)
+-    {
+-        bsp_err("ipf peribase ioremap_nocache failed\n");
+-    }
++	g_ipf_ctx.clk = devm_clk_get_enabled(g_ipf_ctx.dev, "ipf_clk");
++	if (IS_ERR(g_ipf_ctx.clk))
++		return PTR_ERR(g_ipf_ctx.clk);
++
++	ret = of_property_read_u32_array(pdev->dev.of_node, "rst_crg",
++	                                 g_ipf_ctx.reset_peri_crg, 5);
++	if (ret)
++		return ret;
++	g_ipf_ctx.peribase = devm_ioremap(&pdev->dev, g_ipf_ctx.reset_peri_crg[0],
++	                                 PERI_CRG_4K);
++	if (!g_ipf_ctx.peribase)
++		return -ENOMEM;
+ 	g_ipf_ctx.limit_addr = (IPF_LIMIT_ADDR_S *)sm->trans_limit;
+     g_ipf_ctx.memblock_show = (unsigned long *)sm->memlock;
+     if(memset_s((void*)sm->trans_limit, sizeof(sm->trans_limit), 0x0, IPF_TRANS_LIMIT_SIZE))
+@@ -915,19 +937,18 @@
+ 		bsp_err("ipf addr limit func disable\n");
+ 	}
+ 
+-	ipf_init();
++	ret = ipf_init();
++	if (ret)
++		return ret;
+ 
+ 	g_ipf_ctx.pm = &ipf_dev_pm_ops;
+ 	sm->init.status.acore = IPF_PWR_UP;
+     sm->init.status.save = 0;
+ 
+     ipf_om_dump_init();
++    smp_store_release(&ipf_ready, true);
+     
+ 	return 0;
+-}
+-static int ipf_remove(struct platform_device *pdev)
+-{
+-    return IPF_SUCCESS;
+ }
+ 
+ static const struct of_device_id ipf_match[] = {
+@@ -937,9 +958,9 @@
+ 
+ static struct platform_driver ipf_pltfm_driver = {
+ 	.probe		= ipf_probe,
+-	.remove		= ipf_remove,
+ 	.driver		= {
+ 		.name		= "ipf",
++		.suppress_bind_attrs = true,
+ 		.of_match_table	= ipf_match,
+ 		.pm = &ipf_dev_pm_ops,
+ 	},
+--- a/drivers/hisi/modem/drv/n_ipf/ipf_balong.h
++++ b/drivers/hisi/modem/drv/n_ipf/ipf_balong.h
+@@ -199,6 +199,12 @@
+ 
+ 
+ /*ipf test file needs these fucs*/
++__init int ipf_pltfm_driver_init(void);
++int bsp_ipf_rdinfo(IPF_CHANNEL_TYPE_E eChnType, unsigned int u32RdqPtr);
++int bsp_ipf32_info(IPF_CHANNEL_TYPE_E eChnType);
++int bsp_ipf64_info(IPF_CHANNEL_TYPE_E eChnType);
++void ipf_dump_time_stamp(void);
++void bsp_err_statx(void);
+ int ipf_init(void);
+ void bsp_ipf_help(void);
+ int bsp_ipf_dump_bdinfo(IPF_CHANNEL_TYPE_E eChnType);
+@@ -218,7 +224,7 @@
+ //void ipf_write_filter(unsigned int id, ipf_filter_node_s* match_infos);
+ //void ipf_read_filter(unsigned int id, ipf_filter_node_s * filter);
+ void bsp_ipf_ad_status(void);
+-void ipf_pm_print_packet(void *buf, size_t len);
++void ipf_note_rx_wakeup(void);
+ int ipf_rd_rate(unsigned int enable, IPF_CHANNEL_TYPE_E eChnType);
+ int bsp_ipf_bdinfo(IPF_CHANNEL_TYPE_E eChnType, unsigned int u32BdqPtr);
+ int bsp_ipf_adinfo(IPF_CHANNEL_TYPE_E eChnType, unsigned int u32AdqPtr, unsigned int u32AdType);
+--- a/drivers/hisi/modem/drv/n_ipf/ipf_debug.c
++++ b/drivers/hisi/modem/drv/n_ipf/ipf_debug.c
+@@ -644,38 +644,6 @@
+ 	return;
+ }
+ 
+-void ipf_pm_print_packet(void *buf, size_t len)
+-{
+-	void *virt = buf;
+-
+-	if (g_ipf_ctx.status->resume_with_intr){
+-		if (!virt_addr_valid(buf)){//lint !e648
+-			virt = phys_to_virt((unsigned long)buf);
+-			if(!virt_addr_valid(virt)){//lint !e648
+-				return;
+-			}
+-		}
+-
+-		virt = (void *)(((struct sk_buff*)virt)->data);
+-		if (!virt_addr_valid(virt)){//lint !e648
+-			return;
+-		}
+-		
+-		if (len > MAX_PM_OM_SAVE_SIZE) {
+-			len = MAX_PM_OM_SAVE_SIZE;
+-		}
+-		
+-    	dma_unmap_single(g_ipf_ctx.dev, (dma_addr_t)virt_to_phys(virt), len, DMA_FROM_DEVICE);
+-
+-		bsp_pm_log(PM_OM_AIPF, len, virt);
+-
+-		print_hex_dump(KERN_INFO, "", DUMP_PREFIX_ADDRESS, 16, 1, virt, len, 0);
+-
+-		g_ipf_ctx.status->resume_with_intr = 0;
+-	}
+-	return;
+-}
+-
+ int ipf_rd_rate(unsigned int enable, IPF_CHANNEL_TYPE_E eChnType)
+ {
+ 	unsigned int rate = 0;
+--- a/drivers/hisi/modem/drv/n_ipf/ipf_desc.c
++++ b/drivers/hisi/modem/drv/n_ipf/ipf_desc.c
+@@ -56,7 +56,7 @@
+     }
+ }
+ 
+-void ipf_cd_en_set(void* bd_base, unsigned int index, unsigned short en)
++static void ipf_cd_en_set(void* bd_base, unsigned int index, unsigned short en)
+ {
+ 	ipf_bd_s* bd = (ipf_bd_s*)bd_base;
+ 	ipf_desc_attr_t* attrp = (ipf_desc_attr_t*)&bd[index].u16Attribute;
+@@ -64,14 +64,14 @@
+ 	return;
+ }
+ 
+-int ipf_cd_en_get(void* bd_base, unsigned int index){
++static int ipf_cd_en_get(void* bd_base, unsigned int index){
+ 	ipf_bd_s* bd = (ipf_bd_s*)bd_base;
+ 	ipf_desc_attr_t* attrp = (ipf_desc_attr_t*)&bd[index].u16Attribute;
+ 	return attrp->bits.cd_en;
+ }
+ 
+ 
+-void ipf_cd_clear(void* cd_base, unsigned int index)
++static void ipf_cd_clear(void* cd_base, unsigned int index)
+ {
+ 	ipf_cd_s* cd = (ipf_cd_s*)cd_base;
+     if(memset_s(&cd[index], sizeof(cd[index]), 0, sizeof(ipf_cd_s)))
+@@ -80,7 +80,7 @@
+     }   
+ }
+ 
+-void ipf_bd_s2h(IPF_CONFIG_PARAM_S* param, void* bd_base, unsigned int index)
++static void ipf_bd_s2h(IPF_CONFIG_PARAM_S* param, void* bd_base, unsigned int index)
+ {
+ 	ipf_bd_s* bd = (ipf_bd_s*)bd_base;
+     bd[index].u16Attribute.u16 = 0;
+@@ -94,7 +94,7 @@
+     bd[index].u32UsrField3	= param->u32UsrField3;
+ }
+ 
+-void ipf_bd_h2s(IPF_CONFIG_PARAM_S* param, void* bd_base, unsigned int index)
++static void ipf_bd_h2s(IPF_CONFIG_PARAM_S* param, void* bd_base, unsigned int index)
+ {
+ 	ipf_bd_s* bd = (ipf_bd_s*)bd_base;
+ 
+@@ -109,7 +109,7 @@
+     g_ipf_ctx.last_bd = &bd[index];
+ }
+ 
+-void ipf_rd_h2s(IPF_RD_DESC_S* param, void* rd_base, unsigned int index)
++static void ipf_rd_h2s(IPF_RD_DESC_S* param, void* rd_base, unsigned int index)
+ {
+ 	ipf_rd_s* rd = (ipf_rd_s*)rd_base;
+ 	
+@@ -182,20 +182,20 @@
+ }
+ #endif
+ 
+-void ipf_ad_h2s(IPF_AD_DESC_S* param, void* ad_base, unsigned int index)
++static void ipf_ad_h2s(IPF_AD_DESC_S* param, void* ad_base, unsigned int index)
+ {
+ 	ipf_ad_s* ad = (ipf_ad_s*)ad_base;
+ 	param->OutPtr0	= U32_TO_ADDR(ad[index].u32OutPtr0);
+ 	param->OutPtr1	= U32_TO_ADDR(ad[index].u32OutPtr1);
+ }
+ 
+-unsigned int ipf_last_get(void* cd_base, unsigned int index)
++static unsigned int ipf_last_get(void* cd_base, unsigned int index)
+ {
+     ipf_cd_s* cd = (ipf_cd_s*)cd_base;
+     return cd[index].u16Attribute;
+ }
+ 
+-void ipf32_config(void)
++static void ipf32_config(void)
+ {
+     struct ipf_share_mem_map* sm = bsp_ipf_get_sharemem();
+     
+@@ -213,7 +213,7 @@
+ 	return;
+ }
+ 
+-unsigned int ipf32_get_ulbd_num(void)
++static unsigned int ipf32_get_ulbd_num(void)
+ {
+ 	HI_IPF_CH0_DQ_DEPTH_T dq_depth;
+ 
+@@ -221,7 +221,7 @@
+ 	return (unsigned int)(IPF_ULBD_DESC_SIZE - (dq_depth.bits.ul_bdq_depth));
+ }
+ 
+-unsigned int ipf32_get_ulrd_num(void)
++static unsigned int ipf32_get_ulrd_num(void)
+ {
+     HI_IPF_CH0_DQ_DEPTH_T dq_depth;
+ 
+@@ -230,7 +230,7 @@
+ }
+ 
+ 
+-void ipf32_config_bd(unsigned int u32Num, IPF_CONFIG_ULPARAM_S* pstUlParam)
++static void ipf32_config_bd(unsigned int u32Num, IPF_CONFIG_ULPARAM_S* pstUlParam)
+ {
+ 	HI_IPF_CH0_BDQ_WPTR_T bdq_wptr;
+ 	unsigned int u32BD;
+@@ -251,7 +251,7 @@
+     ipf_writel(u32BD, HI_IPF32_CH0_BDQ_WPTR_OFFSET);
+ }
+ 
+-void ipf32_get_dlrd(unsigned int* pu32Num, IPF_RD_DESC_S *pstRd)
++static void ipf32_get_dlrd(unsigned int* pu32Num, IPF_RD_DESC_S *pstRd)
+ {
+     unsigned int u32RdqRptr;
+     unsigned int u32RdqDepth;
+@@ -291,7 +291,7 @@
+             u32CdqRptr = ((u32CdqRptr+1) < IPF_DLCD_DESC_SIZE)?(u32CdqRptr+1):0;
+             *(g_ipf_ctx.dl_info.u32IpfCdRptr) = u32CdqRptr;
+         }
+-		ipf_pm_print_packet((void *)(unsigned long)MDDR_FAMA(pstRd[i].OutPtr), (unsigned int)pstRd[i].u16PktLen);//lint !e747
++		ipf_note_rx_wakeup();
+ 
+         u32RdqRptr = ((u32RdqRptr+1) < IPF_DLRD_DESC_SIZE)?(u32RdqRptr+1):0;
+ 		pstRd[i].u16PktLen > (g_ipf_ctx.status->ad_thred)? g_ipf_ctx.status->get_rd_cnt[IPF_AD_1]++:\
+@@ -307,7 +307,7 @@
+     *pu32Num = u32Num;
+ }
+ 
+-unsigned int ipf32_get_dlrd_num(void)
++static unsigned int ipf32_get_dlrd_num(void)
+ {
+     HI_IPF_CH1_DQ_DEPTH_T dq_depth;
+ 
+@@ -317,7 +317,7 @@
+     return dq_depth.bits.dl_rdq_depth;
+ }
+ 
+-void ipf32_dump_callback(void)
++static void ipf32_dump_callback(void)
+ {
+     unsigned char* p = g_ipf_ctx.dump_area;
+     unsigned int size = IPF_DUMP_SIZE;
+@@ -358,7 +358,7 @@
+     }
+ }
+ 
+-void ipf_acpu_wake_ccpu(void)
++static void ipf_acpu_wake_ccpu(void)
+ {
+     unsigned int reg;
+     UPDATE1(reg, HI_IPF_INT_MASK0, dl_rdq_downoverflow_mask0, 1);
+--- a/drivers/hisi/modem/drv/n_ipf/ipf_desc64.c
++++ b/drivers/hisi/modem/drv/n_ipf/ipf_desc64.c
+@@ -89,7 +89,7 @@
+     }
+ }
+ 
+-void ipf64_cd_en_set(void* bd_base, unsigned int index, unsigned short en)
++static void ipf64_cd_en_set(void* bd_base, unsigned int index, unsigned short en)
+ {
+ 	ipf64_bd_s* bd = (ipf64_bd_s*)bd_base;
+ 	ipf_desc_attr_t* attrp = (ipf_desc_attr_t*)&bd[index].attribute;
+@@ -97,13 +97,13 @@
+ 	return;
+ }
+ 
+-int ipf64_cd_en_get(void* bd_base, unsigned int index){
++static int ipf64_cd_en_get(void* bd_base, unsigned int index){
+ 	ipf64_bd_s* bd = (ipf64_bd_s*)bd_base;
+ 	ipf_desc_attr_t* attrp = (ipf_desc_attr_t*)&bd[index].attribute;
+ 	return attrp->bits.cd_en;
+ }
+ 
+-void ipf64_cd_clear(void* cd_base, unsigned int index)
++static void ipf64_cd_clear(void* cd_base, unsigned int index)
+ {
+     ipf64_cd_s* cd = (ipf64_cd_s*)cd_base;
+     if(memset_s(&cd[index], sizeof(cd[index]), 0, sizeof(ipf64_cd_s)))
+@@ -112,7 +112,7 @@
+     }   
+ }
+ 
+-void ipf64_bd_s2h(IPF_CONFIG_PARAM_S* param, void* bd_base, unsigned int index)
++static void ipf64_bd_s2h(IPF_CONFIG_PARAM_S* param, void* bd_base, unsigned int index)
+ {
+ 	ipf64_bd_s* bd = (ipf64_bd_s*)bd_base;
+ 	bd[index].attribute.u16 = 0;
+@@ -126,7 +126,7 @@
+     bd[index].user_field3	= param->u32UsrField3;
+ }
+ 
+-void ipf64_bd_h2s(IPF_CONFIG_PARAM_S* param, void* bd_base, unsigned int index)
++static void ipf64_bd_h2s(IPF_CONFIG_PARAM_S* param, void* bd_base, unsigned int index)
+ {
+ 	ipf64_bd_s* bd = (ipf64_bd_s*)bd_base;
+ 	
+@@ -142,7 +142,7 @@
+     g_ipf_ctx.last_bd = &bd[index];
+ }
+ 
+-void ipf64_rd_h2s(IPF_RD_DESC_S* param, void* rd_base, unsigned int index)
++static void ipf64_rd_h2s(IPF_RD_DESC_S* param, void* rd_base, unsigned int index)
+ {
+     static ipf64_rd_s tmp;
+     ipf64_rd_s* rd = (ipf64_rd_s*)rd_base;
+@@ -222,20 +222,20 @@
+ }
+ #endif
+ 
+-void ipf64_ad_h2s(IPF_AD_DESC_S* param, void* ad_base, unsigned int index)
++static void ipf64_ad_h2s(IPF_AD_DESC_S* param, void* ad_base, unsigned int index)
+ {
+ 	ipf64_ad_s* ad = (ipf64_ad_s*)ad_base;
+ 	param->OutPtr0	= (modem_phy_addr)(unsigned long)ad[index].output_ptr0.bits.ptr;
+ 	param->OutPtr1	= (modem_phy_addr)(unsigned long)ad[index].output_ptr1.bits.ptr;
+ }
+ 
+-unsigned int ipf64_last_get(void* cd_base, unsigned int index)
++static unsigned int ipf64_last_get(void* cd_base, unsigned int index)
+ {
+     ipf64_cd_s* cd = (ipf64_cd_s*)cd_base;
+     return cd[index].cd_last;
+ }
+ 
+-void ipf64_config(void)
++static void ipf64_config(void)
+ {
+     struct ipf_share_mem_map* sm = bsp_ipf_get_sharemem();
+     
+@@ -261,7 +261,7 @@
+ 	return;
+ }
+ 
+-unsigned int ipf64_get_ulbd_num(void)
++static unsigned int ipf64_get_ulbd_num(void)
+ {
+ 	HI_IPF_CH0_BDQ_DEPTH_T dq_depth;
+ 	
+@@ -270,7 +270,7 @@
+ 		return (unsigned int)(IPF_ULBD_DESC_SIZE - dq_depth.bits.ul_bdq_depth);
+ }
+ 
+-unsigned int ipf64_get_ulrd_num(void)
++static unsigned int ipf64_get_ulrd_num(void)
+ {
+     HI_IPF_CH0_RDQ_DEPTH_T dq_depth;
+ 
+@@ -278,7 +278,7 @@
+     return dq_depth.bits.ul_rdq_depth;
+ }
+ 
+-void ipf64_config_bd(unsigned int u32Num, IPF_CONFIG_ULPARAM_S* pstUlParam)
++static void ipf64_config_bd(unsigned int u32Num, IPF_CONFIG_ULPARAM_S* pstUlParam)
+ {
+ 	HI_IPF_CH0_BDQ_WPTR_T bdq_wptr;
+ 	unsigned int u32BD;
+@@ -301,123 +301,7 @@
+     ipf_writel(u32BD, HI_IPF64_CH0_BDQ_WPTR_OFFSET);
+ }
+ 
+-void __attribute__((weak)) ipf_get_waking_pkt(void* data, unsigned int len)
+-{
+-    return;
+-};
+-
+-void ipf_print_pkt_info(unsigned char* data)
+-{
+-    struct iphdr* iph = (struct iphdr*)data;
+-    struct udphdr *udph;
+-    struct tcphdr *tcph;
+-    struct icmphdr *icmph;
+-    struct ipv6hdr *ip6h;
+-    
+-    pr_err("ipf dl wakeup, ip version=%d\n", iph->version);
+-
+-    if(iph->version == 4)
+-    {
+-        pr_err("src ip:%d.%d.%d.x, dst ip:%d.%d.%d.x\n", iph->saddr&0xff,
+-            (iph->saddr>>8)&0xff, (iph->saddr>>16)&0xff, iph->daddr&0xff,
+-            (iph->daddr>>8)&0xff, (iph->daddr>>16)&0xff);
+-        if(iph->protocol == IPPROTO_UDP)
+-        {
+-            udph = (struct udphdr*)(data + sizeof(struct iphdr));
+-            pr_err("UDP packet, src port:%d, dst port:%d.\n", 
+-                ntohs(udph->source), ntohs(udph->dest));
+-#ifdef CONFIG_HUAWEI_DUBAI
+-            dubai_log_packet_wakeup_stats("DUBAI_TAG_MODEM_PACKET_WAKEUP_UDP_V4", "port", ntohs(udph->dest));
+-#endif
+-        }
+-        else if(iph->protocol == IPPROTO_TCP)
+-        {
+-            tcph = (struct tcphdr*)(data + sizeof(struct iphdr));
+-            pr_err("TCP packet, src port:%d, dst port:%d\n", \
+-                ntohs(tcph->source), ntohs(tcph->dest));
+-#ifdef CONFIG_HUAWEI_DUBAI
+-            dubai_log_packet_wakeup_stats("DUBAI_TAG_MODEM_PACKET_WAKEUP_TCP_V4", "port", ntohs(tcph->dest));
+-#endif
+-        }
+-        else if(iph->protocol == IPPROTO_ICMP)
+-        {
+-            icmph = (struct icmphdr*)(data + sizeof(struct iphdr));
+-            pr_err("ICMP packet, type(%d):%s, code:%d.\n",     \
+-                icmph->type, \
+-                ((icmph->type == 0)?"ping reply":((icmph->type == 8)?"ping request":"other icmp pkt")), \
+-                icmph->code);
+-#ifdef CONFIG_HUAWEI_DUBAI
+-            dubai_log_packet_wakeup_stats("DUBAI_TAG_MODEM_PACKET_WAKEUP", "protocol", (int)iph->protocol);
+-#endif
+-        }
+-        else if(iph->protocol == IPPROTO_IGMP)
+-        {
+-            pr_err("ICMP packet\n");
+-#ifdef CONFIG_HUAWEI_DUBAI
+-            dubai_log_packet_wakeup_stats("DUBAI_TAG_MODEM_PACKET_WAKEUP", "protocol", (int)iph->protocol);
+-#endif
+-        } else {
+-            pr_err("Other IPV4 packet\n");
+-#ifdef CONFIG_HUAWEI_DUBAI
+-            dubai_log_packet_wakeup_stats("DUBAI_TAG_MODEM_PACKET_WAKEUP", "protocol", (int)iph->protocol);
+-#endif
+-        }
+-    }
+-    else if(iph->version == 6)
+-    {
+-        ip6h = (struct ipv6hdr*)data;
+-        pr_err("version: %d, payload length: %d, nh->nexthdr: %d. \n", \
+-            ip6h->version, ntohs(ip6h->payload_len), ip6h->nexthdr);
+-        pr_err("ipv6 src addr:%04x:%x:%xx:x:x:x:x:x  \n", \
+-            ntohs(ip6h->saddr.in6_u.u6_addr16[7]), \
+-            ntohs(ip6h->saddr.in6_u.u6_addr16[6]),
+-            (ip6h->saddr.in6_u.u6_addr8[11]));
+-        pr_err("ipv6 dst addr:%04x:%x:%xx:x:x:x:x:x \n", \
+-            ntohs(ip6h->saddr.in6_u.u6_addr16[7]), \
+-            ntohs(ip6h->saddr.in6_u.u6_addr16[6]),
+-            (ip6h->saddr.in6_u.u6_addr8[11]));
+-#ifdef CONFIG_HUAWEI_DUBAI
+-        dubai_log_packet_wakeup_stats("DUBAI_TAG_MODEM_PACKET_WAKEUP", "protocol", IPPROTO_IPV6);
+-#endif
+-    }
+-}
+-
+-void ipf_waking_pkt_pick(void *buf, size_t len)
+-{
+-    struct sk_buff* skb = NULL;
+-
+-    if (g_ipf_ctx.status->resume_with_intr){
+-        if (!virt_addr_valid(buf)){//lint !e648
+-            skb = phys_to_virt((unsigned long)buf);
+-            if(!virt_addr_valid(skb)){//lint !e648
+-                return;
+-            }
+-        }else
+-        {
+-            return;
+-        }
+-
+-        if (!virt_addr_valid(skb->data)){/*lint !e644 !e648*/
+-            return;
+-        }
+-
+-        dma_unmap_single(g_ipf_ctx.dev, (dma_addr_t)virt_to_phys(skb->data), len, DMA_FROM_DEVICE);
+-
+-        
+-
+-        g_ipf_ctx.stax.pkt_dbg_in = bsp_get_slice_value();
+-        ipf_get_waking_pkt(skb->data, skb->len);
+-        ipf_print_pkt_info(skb->data);
+-        g_ipf_ctx.stax.pkt_dbg_out = bsp_get_slice_value();
+-        
+-        g_ipf_ctx.stax.wakeup_irq++;
+-        g_ipf_ctx.status->resume_with_intr = 0;
+-    }
+-
+-    return;
+-}
+-
+-void ipf64_get_dlrd(unsigned int* pu32Num, IPF_RD_DESC_S *pstRd)
++static void ipf64_get_dlrd(unsigned int* pu32Num, IPF_RD_DESC_S *pstRd)
+ {
+     unsigned int u32RdqRptr;
+     unsigned int u32RdqDepth;
+@@ -459,7 +343,7 @@
+             u32CdqRptr = ((u32CdqRptr+1) < IPF_DLCD_DESC_SIZE)?(u32CdqRptr+1):0;
+             *(g_ipf_ctx.dl_info.u32IpfCdRptr) = u32CdqRptr;
+         }
+-        ipf_waking_pkt_pick((void *)pstRd[i].OutPtr, (size_t)pstRd[i].u16PktLen);
++        ipf_note_rx_wakeup();
+         /* 更新RD读指针 */
+         u32RdqRptr = ((u32RdqRptr+1) < IPF_DLRD_DESC_SIZE)?(u32RdqRptr+1):0;
+         pstRd[i].u16PktLen > (g_ipf_ctx.status->ad_thred)? g_ipf_ctx.status->get_rd_cnt[IPF_AD_1]++:\
+@@ -475,7 +359,7 @@
+     *pu32Num = u32Num;
+ }
+ 
+-unsigned int ipf64_get_dlrd_num(void)
++static unsigned int ipf64_get_dlrd_num(void)
+ {
+     HI_IPF_CH1_RDQ_DEPTH_T dq_depth;
+ 
+@@ -485,7 +369,7 @@
+     return dq_depth.bits.dl_rdq_depth;
+ }
+ 
+-void ipf64_dump_callback(void)
++static void ipf64_dump_callback(void)
+ {
+     unsigned char* p = g_ipf_ctx.dump_area;
+     unsigned int size = IPF_DUMP_SIZE;
+@@ -533,7 +417,7 @@
+     }
+ }
+ 
+-void ipf64_acpu_wake_ccpu(void)
++static void ipf64_acpu_wake_ccpu(void)
+ {
+     unsigned int reg;
+     unsigned long flags;
+--- a/drivers/hisi/modem/drv/n_psam/psam_balong.c
++++ b/drivers/hisi/modem/drv/n_psam/psam_balong.c
+@@ -82,7 +82,7 @@
+ extern struct psam_hal_handle psam64_hal;
+ 
+ 
+-struct psam_hal_handle* psam_get_hal(unsigned int version_id)
++static struct psam_hal_handle* psam_get_hal(unsigned int version_id)
+ {
+ 	if(version_id < PSAM_VERSION_160)
+ 		return &psam32_hal;
+@@ -215,7 +215,9 @@
+ 
+ int psam_register_adq_empty_dlcb(adq_emtpy_cb_t adq_emtpy_cb)
+ {
+-    g_psam_device->adq_emtpy_cb = adq_emtpy_cb;
++    if (!g_psam_device || !smp_load_acquire(&g_psam_device->debug.init_ok))
++        return -ENODEV;
++    WRITE_ONCE(g_psam_device->adq_emtpy_cb, adq_emtpy_cb);
+ 	return 0;
+ }
+ 
+@@ -227,7 +229,7 @@
+     unsigned int tmp;
+     int i;
+ 
+-    if(!g_psam_device->debug.init_ok) {
++    if (!g_psam_device || !smp_load_acquire(&g_psam_device->debug.init_ok)) {
+         return -EINVAL;
+     }
+ 
+@@ -251,32 +253,32 @@
+ 
+ int psam_config_dlad(unsigned int type, unsigned int num, IPF_AD_DESC_S *desc)
+ {
+-	if(bsp_get_init_status()!= PSAM_ACORE_INIT_SUC){
+-		return -EINVAL;
+-	}
+-
+-	if(!desc) {
+-		g_psam_device->debug.dlad_desc_null[type]++;
+-		return -EINVAL;
+-	}
+-
+-	if(!g_psam_device->debug.init_ok) {
+-		return -EINVAL;
+-	}
+-
+-	if(num > g_psam_device->desc_num[type])	{
+-		g_psam_device->debug.cfg_dlad_num_err++;
+-		return -EINVAL;
+-	}
+-
+-	g_psam_device->hal->config_ad((IPF_AD_TYPE_E)type, num, desc);
++    int ret;
++
++    if (!g_psam_device || !smp_load_acquire(&g_psam_device->debug.init_ok))
++        return -ENODEV;
++    if (type >= IPF_AD_MAX || bsp_get_init_status() != PSAM_ACORE_INIT_SUC)
++        return -EINVAL;
++    if (!desc) {
++        g_psam_device->debug.dlad_desc_null[type]++;
++        return -EINVAL;
++    }
++    if (num > g_psam_device->desc_num[type]) {
++        g_psam_device->debug.cfg_dlad_num_err++;
++        return -EINVAL;
++    }
++
++    ret = g_psam_device->hal->config_ad((IPF_AD_TYPE_E)type, num, desc);
++    if (ret)
++        return ret;
+     g_psam_device->ads_up = 1;
+-	return 0;
++    return 0;
+ }
+ 
+ static irqreturn_t psam_interrupt(int irq, void *dev_id)
+ {
+ 	HI_PSAM_INT0_STAT_T int_stat;
++	adq_emtpy_cb_t cb = READ_ONCE(g_psam_device->adq_emtpy_cb);
+ 	(void)irq;
+ 	(void)dev_id;
+ 	int_stat.u32 = readl(g_psam_device->regs + HI_PSAM_INT_STAT_OFFSET(0));
+@@ -284,14 +286,14 @@
+ 
+ 	if(int_stat.bits.adq0_epty_int0){
+ 		g_psam_device->debug.adq0_epty_int1++;
+-		if (g_psam_device->adq_emtpy_cb)
+-			g_psam_device->adq_emtpy_cb(IPF_EMPTY_ADQ0);
++		if (cb)
++			cb(IPF_EMPTY_ADQ0);
+ 	}
+ 
+ 	if(int_stat.bits.adq1_epty_int0){
+ 		g_psam_device->debug.adq1_epty_int1++;
+-		if (g_psam_device->adq_emtpy_cb)
+-			g_psam_device->adq_emtpy_cb(IPF_EMPTY_ADQ1);
++		if (cb)
++			cb(IPF_EMPTY_ADQ1);
+ 	}
+ 
+ 	if(int_stat.bits.lbdq_epty_int0){
+@@ -354,7 +356,7 @@
+ }
+ 
+ 
+-int psam_is_idle(void)
++static int psam_is_idle(void)
+ {
+ 	HI_PSAM_SRST_T srst;
+ 	HI_PSAM_ADQ0_STAT_T adq0_stat;
+@@ -385,7 +387,7 @@
+ 	return 1;
+ }
+ 
+-void psam_save_reg(unsigned int *base)
++static void psam_save_reg(unsigned int *base)
+ {    
+     g_psam_device->hal->save_reg(base);
+ }
+@@ -454,7 +456,7 @@
+     struct resource *regs;
+     int i;
+     int ret;
+-    u64 mask = (u64)-1;
++    u64 mask;
+ 
+     memset_s(&g_psam_ctx, sizeof(g_psam_ctx), 0, sizeof(struct psam_device));
+     g_psam_device = &g_psam_ctx;
+@@ -470,30 +472,26 @@
+     g_psam_device->irq_flags = IRQF_NO_SUSPEND;
+     g_psam_device->dev = &pdev->dev;
+ 
+-    d_psam_mask = (g_psam_device->psam_ver<PSAM_VERSION_160)?0xffffffffULL:0xffffffffffffffff;
++    d_psam_mask = DMA_BIT_MASK(32);
+     g_psam_device->dev->dma_mask = &d_psam_mask;
+     g_psam_device->regs = devm_ioremap_resource(&pdev->dev, regs);
+     if (IS_ERR(g_psam_device->regs))
+         return PTR_ERR(g_psam_device->regs);
+-    g_psam_device->clk = devm_clk_get(g_psam_device->dev, "psam_aclk");
+-    if (IS_ERR(g_psam_device->clk)) {
+-        bsp_err("psam clock not available\n");
+-        return -EPERM;
+-    } else {
+-        ret = clk_prepare_enable(g_psam_device->clk);
+-        if (ret) {
+-            bsp_err("failed to enable psam clock\n");
+-            return ret;
+-        }
+-    }
+-
+-    psam_get_version();
++    g_psam_device->clk = devm_clk_get_enabled(g_psam_device->dev, "psam_aclk");
++    if (IS_ERR(g_psam_device->clk))
++        return PTR_ERR(g_psam_device->clk);
++
++    if (psam_get_version() == PSAM_VERSION_0000)
++        return -ENODEV;
+     g_psam_device->hal = psam_get_hal(g_psam_device->psam_ver);
+     g_psam_device->desc_num[0] = PSAM_DLAD0_DESC_NUM;
+     g_psam_device->desc_num[1] = PSAM_DLAD1_DESC_NUM;
+     g_psam_device->pm = &psam_pm;
+ 
+-    dma_set_mask_and_coherent(g_psam_device->dev, mask);
++    mask = PSAM_IS_32BIT ? DMA_BIT_MASK(32) : DMA_BIT_MASK(48);
++    ret = dma_set_mask_and_coherent(g_psam_device->dev, mask);
++    if (ret)
++        return ret;
+ 
+     for (i = 0; i < PSAM_ADQ_NUM; i++) {
+         g_psam_device->desc[i] = dmam_alloc_coherent(g_psam_device->dev,
+@@ -501,9 +499,16 @@
+         if (g_psam_device->desc[i] == NULL)
+             return -ENOMEM;
+     }
+-    g_psam_device->hal->set_ad_base();
+     g_psam_device->adq0_info.vir_addr = (unsigned int)(unsigned long)(g_psam_device->desc[0]);
+     g_psam_device->adq1_info.vir_addr = (unsigned int)(unsigned long)(g_psam_device->desc[1]);
++
++    /*only dallas platform need to juduge idle by p_ctrl.*/
++    (void)of_property_read_u32_array(pdev->dev.of_node, "idle_ctrl", idle_p_ctrl, 3);
++    if(idle_p_ctrl[0]){
++        p_ctrl_base_addr = devm_ioremap(&pdev->dev, idle_p_ctrl[0], P_CTRL_4K);
++        if (!p_ctrl_base_addr)
++            return -ENOMEM;
++    }
+ 
+     ret = devm_request_irq(g_psam_device->dev, g_psam_device->irq, psam_interrupt,
+                    g_psam_device->irq_flags, "psam", g_psam_device);
+@@ -512,45 +517,25 @@
+         return ret;
+     }
+ 
++    g_psam_device->hal->set_ad_base();
+     platform_set_drvdata(pdev, g_psam_device);
+ 
+     bsp_ipf_set_debug_para(&(g_psam_device->ipf_deb));
+-    /*only dallas platform need to juduge idle by p_ctrl.*/
+-    (void)of_property_read_u32_array(pdev->dev.of_node, "idle_ctrl", idle_p_ctrl, 3);
+-    if(idle_p_ctrl[0]){
+-        p_ctrl_base_addr=(void *)ioremap_nocache(idle_p_ctrl[0], P_CTRL_4K);
+-    }
+-
+     if(tmp_desc_hd){
+         g_psam_device->desc_hd = tmp_desc_hd;
+     }
+     
+-    g_psam_device->debug.init_ok = 1;
++    smp_store_release(&g_psam_device->debug.init_ok, 1);
+     bsp_err("psam init ok!\n");
+ 
+     return 0;
+-}
+-
+-static int psam_remove(struct platform_device *pdev)
+-{
+-	struct psam_device *psam_dev = NULL;
+-
+-	psam_dev = platform_get_drvdata(pdev);
+-	if (!psam_dev)
+-		return -ENOMEM;
+-
+-	platform_set_drvdata(pdev, NULL);
+-
+-	clk_disable_unprepare(psam_dev->clk);
+-
+-	return 0;
+ }
+ 
+ static struct platform_driver psam_pltfm_driver = {
+ 	.probe		= psam_probe,
+-	.remove		= psam_remove,
+ 	.driver		= {
+ 		.name		= "psam",
++		.suppress_bind_attrs = true,
+ 		.of_match_table	= psam_match,
+ 	},
+ };
+--- a/drivers/hisi/modem/drv/n_psam/psam_balong.h
++++ b/drivers/hisi/modem/drv/n_psam/psam_balong.h
+@@ -164,6 +164,10 @@
+ #define psam_readl(x) /*lint -save -e732 */readl((unsigned char*)g_psam_device->regs + (x))/*lint -restore */
+ #define psam_writel(v,a)	writel(v,(unsigned char*)g_psam_device->regs + (a))
+ 
++void psam_restore_reg(unsigned int *base);
++__init int psam_pltfm_driver_init(void);
++int psam_ad_info( unsigned int ad_type, unsigned int adq_ptr);
++int psam_dump_ad_info(unsigned int ad_type);
+ int psam_srset(void);
+ int psam_reinit_regs(void);
+ void psam_help(void);
+--- a/drivers/hisi/modem/drv/n_psam/psam_hal32.c
++++ b/drivers/hisi/modem/drv/n_psam/psam_hal32.c
+@@ -14,7 +14,7 @@
+     {HI_PSAM_ADQ_CTRL_OFFSET, 0xffffffff},
+ };
+ 
+-void psam32_save_reg(unsigned int *base)
++static void psam32_save_reg(unsigned int *base)
+ {    
+     unsigned int i = 0;
+ 
+@@ -24,7 +24,7 @@
+     }
+ }
+ 
+-void psam32_restore_reg(unsigned int *base)
++static void psam32_restore_reg(unsigned int *base)
+ {
+     unsigned int i=0;
+ 
+@@ -34,17 +34,17 @@
+     }
+ }
+ 
+-u64 psam32_get_ad0_base(void)
++static u64 psam32_get_ad0_base(void)
+ {
+ 	return MDDR_FAMA_FROM(psam_readl(HI_PSAM32_ADQ0_BASE_OFFSET));//lint !e571
+ }
+ 
+-u64 psam32_get_ad1_base(void)
++static u64 psam32_get_ad1_base(void)
+ {
+ 	return MDDR_FAMA_FROM(psam_readl(HI_PSAM32_ADQ1_BASE_OFFSET));//lint !e571
+ }
+ 
+-void psam32_set_ad_base(void)
++static void psam32_set_ad_base(void)
+ {
+     HI_PSAM_INT0_MASK_T mask;
+ 	HI_PSAM_ADQ_CTRL_T ctrl;
+@@ -71,7 +71,7 @@
+ 	sm->psam_acore_reg_size = sizeof(g_psam32_setting_table)/sizeof(g_psam32_setting_table[0]);
+ }
+ 
+-int psam32_config_ad(IPF_AD_TYPE_E type, unsigned int n, IPF_AD_DESC_S * param)
++static int psam32_config_ad(IPF_AD_TYPE_E type, unsigned int n, IPF_AD_DESC_S * param)
+ {
+ 	unsigned int i;
+ 	unsigned int wptr;
+--- a/drivers/hisi/modem/drv/n_psam/psam_hal64.c
++++ b/drivers/hisi/modem/drv/n_psam/psam_hal64.c
+@@ -7,7 +7,7 @@
+     PSAM_ADQ_SETTING_TABLE
+ };
+ 
+-void psam64_save_reg(unsigned int *base)
++static void psam64_save_reg(unsigned int *base)
+ {    
+     unsigned int i;
+     
+@@ -17,7 +17,7 @@
+     }
+ }
+ 
+-void psam64_restore_reg(unsigned int *base)
++static void psam64_restore_reg(unsigned int *base)
+ {
+     unsigned int i;
+ 
+@@ -28,19 +28,19 @@
+     }
+ }
+ 
+-u64 psam64_get_ad0_base(void)
++static u64 psam64_get_ad0_base(void)
+ {
+ 	return phy_addr_read((unsigned char*)g_psam_device->regs + HI_PSAM64_ADQ0_BASE_H_OFFSET,
+ 				(unsigned char*)g_psam_device->regs + HI_PSAM64_ADQ0_BASE_L_OFFSET);
+ }
+ 
+-u64 psam64_get_ad1_base(void)
++static u64 psam64_get_ad1_base(void)
+ {
+ 	return phy_addr_read((unsigned char*)g_psam_device->regs + HI_PSAM64_ADQ1_BASE_H_OFFSET,
+ 				(unsigned char*)g_psam_device->regs + HI_PSAM64_ADQ1_BASE_L_OFFSET);
+ }
+ 
+-void psam64_set_ad_base(void)
++static void psam64_set_ad_base(void)
+ {
+     HI_PSAM_INT0_MASK_T mask;
+ 	HI_PSAM_ADQ_CTRL_T ctrl;
+@@ -73,7 +73,7 @@
+ unsigned long long psam_ad_table0[IPF_DLAD0_DESC_SIZE];
+ unsigned long long psam_ad_table1[IPF_DLAD1_DESC_SIZE];
+ 
+-int psam64_config_ad(IPF_AD_TYPE_E type, unsigned int n, IPF_AD_DESC_S * param)
++static int psam64_config_ad(IPF_AD_TYPE_E type, unsigned int n, IPF_AD_DESC_S * param)
+ {
+ 	unsigned int i;
+ 	unsigned int wptr;

@@ -1,0 +1,173 @@
+--- a/classes/com/huawei/camera2/api/internal/CaptureFlowImpl.smali
++++ b/classes/com/huawei/camera2/api/internal/CaptureFlowImpl.smali
+@@ -1711,4 +1711,5 @@
+     :try_end_1d
+     .catch Ljava/io/IOException; {:try_start_0 .. :try_end_1d} :catch_1e
++    .catch Ljava/lang/LinkageError; {:try_start_0 .. :try_end_1d} :catch_1e
+ 
+     :cond_1d
+--- a/classes/com/huawei/camera2/function/resolution/photo/FilterRuleExecutor.smali
++++ b/classes/com/huawei/camera2/function/resolution/photo/FilterRuleExecutor.smali
+@@ -3540,4 +3540,19 @@
+ 
+     :cond_27
++    invoke-interface {p0}, Ljava/util/List;->isEmpty()Z
++    move-result v1
++    if-eqz v1, :done
++
++    invoke-interface {v0}, Ljava/util/List;->size()I
++    move-result v1
++    const/4 v2, 0x1
++    if-ne v1, v2, :done
++
++    const/4 v1, 0x0
++    invoke-interface {v0, v1}, Ljava/util/List;->get(I)Ljava/lang/Object;
++    move-result-object v1
++    invoke-interface {p0, v1}, Ljava/util/List;->add(Ljava/lang/Object;)Z
++
++    :done
+     return-void
+ .end method
+--- a/classes/com/huawei/camera2/function/resolution/uiservice/VideoResolutionSupport.smali
++++ b/classes/com/huawei/camera2/function/resolution/uiservice/VideoResolutionSupport.smali
+@@ -2800,4 +2800,6 @@
+     move-result v0
+ 
++    if-eqz v0, :no_video_profiles
++
+     add-int/lit8 p2, p2, 0x5
+ 
+@@ -2819,4 +2821,5 @@
+     invoke-interface {p3, p1}, Ljava/util/List;->addAll(Ljava/util/Collection;)Z
+ 
++    :no_video_profiles
+     return-void
+ .end method
+--- a/classes2/com/huawei/camera2/utils/AppUtil.smali
++++ b/classes2/com/huawei/camera2/utils/AppUtil.smali
+@@ -764,40 +764,26 @@
+     .registers 2
+ 
+-    .line 1701
+-    new-instance v0, Lcom/huawei/camera2/utils/File;
+-
+-    const-string v1, "/system/priv-app/HwCamera2.hisi"
+-
+-    invoke-direct {v0, v1}, Lcom/huawei/camera2/utils/File;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v0}, Lcom/huawei/camera2/utils/File;->exists()Z
+-
+-    move-result v0
+-
+-    if-nez v0, :cond_1f
+-
+-    new-instance v0, Lcom/huawei/camera2/utils/File;
+-
+-    const-string v1, "/hw_product/app/HwCamera2"
+-
+-    invoke-direct {v0, v1}, Lcom/huawei/camera2/utils/File;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v0}, Lcom/huawei/camera2/utils/File;->exists()Z
+-
+-    move-result v0
+-
+-    if-eqz v0, :cond_1b
+-
+-    goto :goto_1f
+-
+-    :cond_1b
++    invoke-static {}, Lcom/huawei/camera2/utils/AppUtil;->getContext()Landroid/content/Context;
++    move-result-object v0
++
++    const-class v1, Landroid/hardware/camera2/CameraManager;
++    invoke-virtual {v0, v1}, Landroid/content/Context;->getSystemService(Ljava/lang/Class;)Ljava/lang/Object;
++    move-result-object v0
++    check-cast v0, Landroid/hardware/camera2/CameraManager;
++    if-eqz v0, :unsupported
++
++    :try_start
++    invoke-virtual {v0}, Landroid/hardware/camera2/CameraManager;->getCameraIdList()[Ljava/lang/String;
++    move-result-object v0
++    :try_end
++    .catch Landroid/hardware/camera2/CameraAccessException; {:try_start .. :try_end} :unsupported
++
++    array-length v0, v0
++    if-eqz v0, :unsupported
++    const/4 v0, -0x1
++    return v0
++
++    :unsupported
+     const v0, 0x7f12000d
+-
+-    return v0
+-
+-    :cond_1f
+-    :goto_1f
+-    const/4 v0, -0x1
+-
+     return v0
+ .end method
+--- a/classes2/com/huawei/camera2/utils/CameraScene.smali
++++ b/classes2/com/huawei/camera2/utils/CameraScene.smali
+@@ -153,36 +153,6 @@
+ 
+ .method public static cpuBoost()V
+-    .registers 4
+-
+-    .line 252
+-    invoke-static {}, Lcom/huawei/camera2/utils/AppUtil;->isHisiVersion()Z
+-
+-    move-result v0
+-
+-    if-nez v0, :cond_1b
+-
+-    const-string v0, "Camera_Scene"
+-
+-    const-string v1, "cpu boost."
+-
+-    .line 253
+-    invoke-static {v0, v1}, Lcom/huawei/camera2/utils/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+-    .line 255
+-    invoke-static {}, Lcom/huawei/android/iawareperf/UniPerfEx;->getInstance()Lcom/huawei/android/iawareperf/UniPerfEx;
+-
+-    move-result-object v0
+-
+-    const/16 v1, 0x1003
+-
+-    const/4 v2, 0x0
+-
+-    new-array v2, v2, [I
+-
+-    const-string v3, ""
+-
+-    invoke-virtual {v0, v1, v3, v2}, Lcom/huawei/android/iawareperf/UniPerfEx;->uniPerfEvent(ILjava/lang/String;[I)I
+-
+-    :cond_1b
++    .registers 0
++
+     return-void
+ .end method
+--- a/classes2/com/huawei/camera2/storageservice/HwRecorder.smali
++++ b/classes2/com/huawei/camera2/storageservice/HwRecorder.smali
+@@ -355,7 +355,9 @@
+     :cond_1c
+     iget-object v0, p0, Lcom/huawei/camera2/storageservice/HwRecorder;->mediaRecorder:Landroid/media/MediaRecorder;
+ 
+-    const/16 v1, 0x1e
++    iget-object v1, p0, Lcom/huawei/camera2/storageservice/HwRecorder;->profile:Landroid/media/CamcorderProfile;
++
++    iget v1, v1, Landroid/media/CamcorderProfile;->videoFrameRate:I
+ 
+     invoke-virtual {v0, v1}, Landroid/media/MediaRecorder;->setVideoFrameRate(I)V
+ 
+@@ -2248,6 +2250,9 @@
+     :try_start_6
+     invoke-virtual {v0, v1}, Landroid/media/MediaRecorder;->setVideoSource(I)V
+ 
++    # LYA Android 17 currently has no initialized microphone input.
++    const/4 p2, 0x0
++
+     if-eqz p2, :cond_26
+ 
+     .line 193

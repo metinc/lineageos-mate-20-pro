@@ -1,0 +1,4 @@
+# The Wi-Fi module also gates its software PNO implementation with DeviceConfig.
+# This bring-up setting applies to the persistent Android 17 diagnostic profile.
+on property:sys.boot_completed=1
+    exec_background -- /system/bin/cmd device_config put wifi software_pno_enabled true

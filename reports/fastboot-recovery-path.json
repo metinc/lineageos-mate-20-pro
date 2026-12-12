@@ -1,0 +1,91 @@
+{
+  "status": "recovery_reboot_verified_manual_route_pstore_not_retained",
+  "firmware": "readonly archive LoaderLab/artifacts/decrypted-fastboot/fastboot-9.1.0.358-decrypted.bin",
+  "firmware_sha256": "d026aec64e2831480727ccd2a40e1aad5abebae6fbdf4ba60b1d39052675372b",
+  "firmware_base": "0x3a400000",
+  "command_table_reboot_entry": "0x3a726b80",
+  "command_prefix": "reboot",
+  "prefix_length_with_nul": 7,
+  "usb_dispatch": "0x3a40a848..0x3a40a99c compares len-1 bytes and passes input+(len-1) to handler",
+  "handler": "0x3a40a41c",
+  "recovery_comparison": "0x3a40a594..0x3a40a5a8 compares suffix recovery (9 bytes including NUL)",
+  "recovery_reason_write": "0x3a40a5dc..0x3a40a5e4 calls reboot_reason op+8 with value 2",
+  "default_reason_write": "0x3a40a61c..0x3a40a624 calls same operation with value 0x10 (COLDBOOT)",
+  "raw_usb_command": "rebootrecovery",
+  "normal_fastboot_reboot_recovery_command": "reboot-recovery; suffix differs, do not substitute",
+  "helper": "scripts/lya_fastboot_recovery.c",
+  "helper_sha256": "9baaadecde4d8615957957384258dbedc25d25ed49c66f54ad6ebb16be6d6ae5",
+  "helper_limits": [
+    "only pinned USB VID/PID and serial",
+    "single Fastboot interface",
+    "unlocked response required",
+    "fixed get-bootinfo and optional recovery reboot only",
+    "no flash/erase/download/reset/detach commands"
+  ],
+  "firmware_modified": false,
+  "ram_retention_proven": false,
+  "evidence_files": [
+    "work/kernel-early-diag/fastboot-usb-dispatch.asm",
+    "work/kernel-early-diag/fastboot-command-dispatch.asm",
+    "work/kernel-early-diag/fastboot-reboot-handler.asm"
+  ],
+  "control_marker": "LYA_FASTBOOT_RECOVERY_RETAIN_20261108T114511Z",
+  "control_boot_id": "3ec0681b-5a05-457a-8d27-233e153aa422",
+  "marker_confirmed_in_live_dmesg": true,
+  "marker_written_utc": "2026-11-08T11:45:11.974833+00:00",
+  "hardware_identity_check": {
+    "exit_code": 0,
+    "output": "TX oem get-bootinfo\nRX INFO unlocked\nRX OKAY\nPinned serial and unlocked state verified\n"
+  },
+  "hardware_reboot_command": {
+    "started_utc": "2026-11-08T11:49:58.915764+00:00",
+    "exit_code": 0,
+    "output": "TX oem get-bootinfo\nRX INFO unlocked\nRX OKAY\nPinned serial and unlocked state verified\nTX rebootrecovery\nRX OKAY\n"
+  },
+  "helper_binary_sha256": "0fc67885861dcb2e7f14d7ef34f7394bbb2ee68027bd01fbe009c78911c2a715",
+  "post_control_boot_id": "4dae9b62-d739-47cc-b353-57717109ee55",
+  "android_boot_completed": true,
+  "kernel_release": "4.9.148",
+  "selinux": "Enforcing",
+  "partition_hashes": {
+    "/dev/block/by-name/kernel": "464ec8778cc6ea0736dafd82a38f1fc1096e56c544328b85b2ced91e61576bd6",
+    "/dev/block/by-name/recovery_ramdisk": "b3751029679dfcb4a09a5131eeaf269c67cc80408e25c6dd7e5c870425d29183",
+    "/dev/block/by-name/modem_driver": "40590bb074bdb28f9152bb5712854c2dba17f55106ba5a412d0e334d27848d7d"
+  },
+  "partitions_unchanged": true,
+  "early_capture_files": {
+    "balong-fastboot_log": {
+      "bytes": 107806,
+      "sha256": "894fcc677b3465d90526e09022d93cfb7343c9c7fee127cd8a00f75198663def",
+      "control_marker_present": false
+    },
+    "balong-last_fastboot_log": {
+      "bytes": 68529,
+      "sha256": "3d34759c277026551eed7edd608ce305df523aa36edfa095105a9450a536b489",
+      "control_marker_present": false
+    },
+    "capture.txt": {
+      "bytes": 2024,
+      "sha256": "cdf0d7792b88ebcc21591f8fd30d18c495fa744c92cc4e298c4c73200a7cb56e",
+      "control_marker_present": false
+    },
+    "dmesg.txt": {
+      "bytes": 619247,
+      "sha256": "5963ce11b5cd98a3b7aac455471488f9c9a7b264b224f70c085d7d2b2f009665",
+      "control_marker_present": false
+    }
+  },
+  "recovery_reason_confirmed": true,
+  "firmware_recovery_evidence": [
+    "[cpu0][70632 ms]usbloader: usb_rx_cmd_complete() 'rebootrecovery', size is 0x0000000e",
+    "[cpu0][70646 ms]usbloader: reboot recovery ",
+    "[cpu0][70647 ms]reboot_reason: set_reboot_type is 0x00000002."
+  ],
+  "evidence_directory": "work/kernel-early-diag/recovery-control-20261108T115149Z",
+  "collected_utc": "2026-11-08T11:51:50.720182+00:00",
+  "previous_ramoops_files_present": false,
+  "loss_stage_identified": false,
+  "retention_conclusion": "No previous pstore files at early-fs after manual Fastboot entry followed by the verified recovery reboot; the exact clearing/reset stage is not established",
+  "further_same_kernel_test_justified_by_this_result": false,
+  "followup_report": "reports/kernel-visual-diagnostics-feasibility.json"
+}

@@ -1,0 +1,52 @@
+{
+  "boot_id": "250a704d-0c5f-4a9c-a625-cefcdea8d1e6",
+  "kernel_build_id": "e5d9a28b8ea7b68e00f0de9df77dc7b87f057d3e",
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-17T01:08:06.596096+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "f69384e9bc528d997b6e43b4fd92b348e7b8bd65c11b4fd1feb6c243e1b62335"
+    },
+    "evidence": {
+      "path": "work/ack-pno-image-v1/maintained-bringup-profile.txt",
+      "sha256": "514137e124c44e881eb1c19c3cfb0508bce2fb08c4e382d677390282acb6d056"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "selinux_mode": "Permissive",
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "primary_drm_node": "/dev/dri/card0",
+    "display_node_selector_sha256": "dc619b93c0857880049c219c4426fb8168b32c524b85a0f2af863cc2c9fd78c1",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true,
+    "touch_ui_test_profile": null
+  },
+  "status": "image_overlay_and_software_pno_device_verified",
+  "system_image_sha256": "4ca0c1b04eae78eb939c3657e6e6c93f80c52ee27500aa08a90d7bf277ac0e5f",
+  "previous_system_image_sha256": "bc05701b858f8bcb12cc945bdcadb86469648834ac75febc5d589d7486185e7e",
+  "evidence": {
+    "image-check": {
+      "path": "work/ack-pno-image-v1/image-check.txt",
+      "sha256": "7ea7fae8a370593a457f3b3c4e7a76dd6685774cb420f4f564806cedb82c6b23"
+    },
+    "wifi-state": {
+      "path": "work/ack-pno-image-v1/wifi-state.txt",
+      "sha256": "acddc7129837835522e14145fd779d6eb30d3de05444f20fc267723054758661"
+    },
+    "scan-check": {
+      "path": "work/ack-pno-image-v1/scan-check.txt",
+      "sha256": "f3c7a8e27ed3207129786339407efe012d22b16c15a46f4523abe60a70c5ad00"
+    },
+    "network-final": {
+      "path": "work/ack-pno-image-v1/network-final.txt",
+      "sha256": "b7f63d911f778ba4ebfed2e7762a9e46f4965a008cb174c288d0fea0a5f7aa5b"
+    }
+  },
+  "limitations": [
+    "DeviceConfig was already enabled in persistent data; the product init action is not installed or verified in this image.",
+    "One short reconnect with a partial wake lock is not evidence of reliable authentication or real system suspend.",
+    "The prepared image is a signed diagnostic derivative, not a clean product build."
+  ]
+}

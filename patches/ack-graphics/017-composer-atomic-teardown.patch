@@ -1,0 +1,32 @@
+diff --git a/drm/DrmAtomicStateManager.cpp b/drm/DrmAtomicStateManager.cpp
+index 99d646f..4ca1fe7 100644
+--- a/drm/DrmAtomicStateManager.cpp
++++ b/drm/DrmAtomicStateManager.cpp
+@@ -269,6 +269,10 @@ bool DrmAtomicStateManager::SetActiveIfNeeded(const AtomicCommitArgs &args,
+   auto *crtc = pipe_->crtc->Get();
+   auto *connector = pipe_->connector->Get();
+   bool active = *args.power_mode != HwcDisplay::PowerMode::kOff;
++  if (!active && args.teardown && args.composition &&
++      !args.composition->plan.empty()) {
++    return false;
++  }
+   request.new_frame_state.crtc_active_state = active;
+   if (!crtc->GetActiveProperty().AtomicSet(*request.property_set,
+                                            active ? 1 : 0) ||
+@@ -281,6 +285,16 @@ bool DrmAtomicStateManager::SetActiveIfNeeded(const AtomicCommitArgs &args,
+         !crtc->GetModeProperty().AtomicSet(*request.property_set, 0)) {
+       return false;
+     }
++
++    // Detach the planes in the same transaction as the CRTC. Leaving a
++    // framebuffer attached to a CRTC with no mode is rejected by drivers
++    // which cannot update a plane while its CRTC is disabled.
++    for (auto &plane : request.new_frame_state.used_planes) {
++      if (plane->Get()->AtomicDisablePlane(*request.property_set) != 0) {
++        return false;
++      }
++    }
++    request.new_frame_state.used_planes.clear();
+   }
+ 
+   return true;

@@ -1,0 +1,151 @@
+{
+  "status": "default_stopped_handoff_and_latched_present_ui_off_on_verified_automatic_pm_integration_open",
+  "label": "user-261118170235875256",
+  "identity": {
+    "boot_id": "060229dc-1294-4196-9201-a08d3beff75b",
+    "build_id": "b872698fc26284657cb982dae07f82e91d12e36f",
+    "notes_sha256": "155b9e674f17d933d07818f7c60d0402640a55dda73ceec7949141249f7da749",
+    "uid": "0"
+  },
+  "image_sha256": "e1995d088b43916790293b9b1b15b6f27fa6357d7080fce8033b03d06e5883b9",
+  "launcher": {
+    "path": "reports/user-android17-261118170235875256.json",
+    "sha256": "f1f6af0a803930795279917a2e4ba731c04a8fc85f481eecb93e911248f4a1bd"
+  },
+  "build_manifest": {
+    "path": "work/lya-wifi-private-build/user-261118170235875256-manifest.json",
+    "sha256": "d144890188bb8dd0dda0004eb53a59842d7c454ff20728741d7d9faf63bcb137"
+  },
+  "unified_build_script": {
+    "path": "scripts/build_ack_unified_kernel.sh",
+    "sha256": "d47c6594c550dfdc1028fb53a107b478b1a71d4b0f79e8f518294f84de54ceeb"
+  },
+  "display_defaults_enabled": true,
+  "explicit_build_flags": [],
+  "pm_debug_enabled": false,
+  "usb_system_pm_enabled": false,
+  "ufs_system_pm_enabled": false,
+  "packaged_display_inputs_match": true,
+  "host_checks": {
+    "path": "work/display-reliability/latched-present-default/host-checks.txt",
+    "sha256": "27dd00ace33dd49cbde9c0ad940306ac9f6ffc15690c2fd730d1d790336a3f52"
+  },
+  "rollback": "LYA_STOPPED_HANDOFF=0 disables both; LYA_LATCH_PRESENT=0 disables only latch-time event delivery. Explicit presentation with handoff disabled remains invalid.",
+  "ui": {
+    "script": {
+      "path": "work/display-reliability/latched-present-default/ui-test.sh",
+      "sha256": "02dd537670b33c8f8734a5a35917c0b2f900f24ebf526ae03d5a2cc2f744d089"
+    },
+    "log": {
+      "path": "work/display-reliability/latched-present-default/ui-run.log",
+      "sha256": "1530f6ee34765cbd1d1a35fd3ae0bcd07b3125eb4b5b9c5faef79c33a7e46044"
+    },
+    "trace": {
+      "path": "work/display-reliability/latched-present-default/ui-trace.txt",
+      "sha256": "a8dfc23701b23d618218e07d33b019c76ed3d773996b449652e72348e334fe13"
+    },
+    "pacing": {
+      "path": "work/display-reliability/latched-present-default/ui-pacing.json",
+      "sha256": "70fa4115fab833d47cd4bdb63292e5e40644d0a308f47d668b24da32c7e27fdf"
+    },
+    "fences": {
+      "path": "work/display-reliability/latched-present-default/fence-analysis.json",
+      "sha256": "5cda8daac816c0509b35d115df8c79a72b2e6e9b6e0e6aa91ae3c9ff4539c5aa"
+    },
+    "gfxinfo": {
+      "path": "reports/ack-latched-present-default-gfxinfo.json",
+      "sha256": "abce0e98fcbd5efc700b1da491a0c0c6c7d03e9c44423702eb23509a78334945"
+    },
+    "present_read_pairs": 288,
+    "capture_prefix_display_signals_before_first_latch": 1,
+    "latch_spacing_median_ms": 16.165,
+    "latch_spacing_p90_ms": 32.333,
+    "latch_to_present_signal_median_ms": 0.005,
+    "present_to_read_signal_median_ms": 15.11,
+    "bounded_latch_retries": 3,
+    "dequeue_median_ms": 11.133,
+    "intended_to_complete_median_ms": 70.72
+  },
+  "off_on_and_transitions": {
+    "script": {
+      "path": "work/display-reliability/latched-present-default/cycles.sh",
+      "sha256": "9156f016b948fb3f65b9185933673cc3fa5d5c763920079dfdd1b70a490ffc80"
+    },
+    "log": {
+      "path": "work/display-reliability/latched-present-default/cycles.txt",
+      "sha256": "cfde5778d6fbda1e81212d6453f034c340b74974fc0550a5083fa80b53cc988d"
+    },
+    "cycles": 2,
+    "brightness_each_cycle": [
+      1003,
+      0,
+      1003
+    ],
+    "surfaceflinger_pid_before_after": 3091,
+    "taint": 0,
+    "internet_packets_received": 2,
+    "transitions": [
+      "Launcher",
+      "Display Settings",
+      "Launcher",
+      "Wi-Fi Settings",
+      "Launcher",
+      "Settings"
+    ],
+    "no_pc_recovery_during_trial": true,
+    "actual_system_sleep_tested": false
+  },
+  "post_observation": {
+    "path": "work/display-reliability/latched-present-default/post-ui.txt",
+    "sha256": "8d5ede10a22243f97f6d62f316292daf2c3c7d457b6624b595c2a7a91ba13ed6"
+  },
+  "kernel_fault_signatures": [],
+  "camera": {
+    "captures": [
+      {
+        "path": "work/display-reliability/latched-present-default/ui.mkv.capture.json",
+        "sha256": "1be899088c3eabda599b2b13b40b98ca38ae431390a70bb8650c0b91b82a3588"
+      },
+      {
+        "path": "work/display-reliability/latched-present-default/cycles.mkv.capture.json",
+        "sha256": "c94c3ece13b547b8e381c6bf3d81e024c6259c61bd7a57f6cd7be06f27dab830"
+      }
+    ],
+    "contacts": [
+      {
+        "path": "work/display-reliability/latched-present-default/ui-contact.jpg",
+        "sha256": "ad41b6d8dc652c17ed19e1a3a8cf8b4ed9230c5e79f17a8e7b70c21b46908545"
+      },
+      {
+        "path": "work/display-reliability/latched-present-default/cycles-contact.jpg",
+        "sha256": "8d65df92ade21577923f41c2924426b5e19972ba3820d8a51094210887983ef6"
+      }
+    ],
+    "archive": {
+      "path": "work/display-reliability/latched-present-default/archive-verification.json",
+      "sha256": "81791054a9b4ec60f72118a0b0e9fd3ed2735a5902eb4c0a87861a98c5e19b3c"
+    },
+    "observation": "Changed Settings rows, launcher and Settings transitions, dark off intervals and UI return. Optical moving bands also occur on reference; no optical FPS claim."
+  },
+  "prerequisite_combined_acceptance": {
+    "path": "reports/ack-dss-latched-present-integrated-v1-device.json",
+    "sha256": "e206e11994257681b990373642ba0bda3cdc4b53a0cd11a70ffd9a87d5bd5670"
+  },
+  "limits": [
+    "Median/p90 intervals include gesture and idle gaps; no perfect every-frame or optical latency claim.",
+    "One leading display-fence signal belongs to capture boundary before the first captured latch; all288 complete pairs have matching end/drain before read signal.",
+    "Normal USB/UFS guards and manual WLAN PM arming remain; unrestricted default automatic sleep/recovery acceptance is still required.",
+    "Shared display power/clock dependencies remain pinned; full DSS cold release is incomplete."
+  ],
+  "reference_return": {
+    "evidence": {
+      "path": "work/display-reliability/latched-present-default/reference-return.txt",
+      "sha256": "bc8f806f480ce01532db37ef16267524726c10e5500b6338a2b7e7d132d1408b"
+    },
+    "root_uid": 0,
+    "boot_complete": true,
+    "full_kernel_ramdisk_hashes_match": true,
+    "capacity_percent": 100,
+    "temperature_c": 35.0
+  }
+}

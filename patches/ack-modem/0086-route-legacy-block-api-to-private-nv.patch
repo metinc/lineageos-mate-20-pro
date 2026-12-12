@@ -1,0 +1,365 @@
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_emmc.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_emmc.c
+@@ -845,8 +845,8 @@
+     return 0;
+ }
+ 
+-static int nv_storage_io(const char *label, loff_t offset, void *buffer,
+-			 size_t length, bool write)
++int nv_private_storage_io(const char *label, loff_t offset, void *buffer,
++			  size_t length, bool write)
+ {
+ 	int index = nv_private_index(label);
+ 	struct file *file;
+@@ -858,11 +858,6 @@
+ 		return index;
+ 	if (offset < 0 || !buffer)
+ 		return -EINVAL;
+-#ifndef BSP_CONFIG_PHONE_TYPE
+-	if ((!strcmp(label, NV_DLOAD_SEC_NAME) || !strcmp(label, NV_DLOAD_CUST_SEC_NAME)) &&
+-	    check_add_overflow(offset, (loff_t)NV_SEC_VRL_SIZE, &offset))
+-		return -EOVERFLOW;
+-#endif
+ 	capacity = nv_backings[index].size;
+ 	if (offset > capacity || length > (u64)(capacity - offset))
+ 		return -ERANGE;
+@@ -892,6 +887,40 @@
+ out:
+ 	mutex_unlock(&nv_files_lock);
+ 	return ret;
++}
++
++int nv_private_storage_size(const char *label, u32 *size)
++{
++	int index = nv_private_index(label);
++	int ret = 0;
++
++	if (!size)
++		return -EINVAL;
++	if (index < 0)
++		return index;
++
++	mutex_lock(&nv_files_lock);
++	if (!nv_files_ready)
++		ret = -ENODEV;
++	else if (i_size_read(file_inode(nv_files[index])) != nv_backings[index].size)
++		ret = -EIO;
++	else
++		*size = nv_backings[index].size;
++	mutex_unlock(&nv_files_lock);
++	return ret;
++}
++
++/* Only the vendor NV format skips the verification header on non-phone products. */
++static int nv_storage_io(const char *label, loff_t offset, void *buffer,
++			 size_t length, bool write)
++{
++#ifndef BSP_CONFIG_PHONE_TYPE
++	if (label && offset >= 0 &&
++	    (!strcmp(label, NV_DLOAD_SEC_NAME) || !strcmp(label, NV_DLOAD_CUST_SEC_NAME)) &&
++	    check_add_overflow(offset, (loff_t)NV_SEC_VRL_SIZE, &offset))
++		return -EOVERFLOW;
++#endif
++	return nv_private_storage_io(label, offset, buffer, length, write);
+ }
+ 
+ /* The LYA NV data files are accessed only relative to the handoff tree. */
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_private.h
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_private.h
+@@ -26,6 +26,9 @@
+ int nv_private_mark_backup(bool dirty);
+ int nv_private_tree_check(void);
+ bool nv_private_storage_ready(void);
++int nv_private_storage_size(const char *label, u32 *size);
++int nv_private_storage_io(const char *label, loff_t offset, void *buffer,
++			  size_t length, bool write);
+ int modem_nv_init(void);
+ int nv_init_dev(void);
+ 
+--- a/drivers/hisi/modem/drv/adp/adp_blk_mmc.c
++++ b/drivers/hisi/modem/drv/adp/adp_blk_mmc.c
+@@ -1,257 +1,34 @@
++// SPDX-License-Identifier: GPL-2.0-only
++#include <linux/export.h>
++#include <bsp_blk.h>
++#include "../sec_nvim/nv_private.h"
+ 
+-#include <linux/module.h>
+-#include <linux/uaccess.h>
+-#include <linux/syscalls.h>
+-#include <linux/fs.h>
+-#include <linux/file.h>
+-#include <linux/statfs.h>
++/* All legacy MMC callers use the pinned, label-scoped modem NV images. */
++int bsp_blk_size(const char *part_name, u32 *size)
++{
++	return nv_private_storage_size(part_name, size);
++}
++EXPORT_SYMBOL(bsp_blk_size);
+ 
+-#include <product_config.h>
+-#include <bsp_print.h>
+-#define THIS_MODU mod_mmc
+-#include <adrv.h>
++int bsp_blk_read(const char *part_name, loff_t part_offset, void *data_buf,
++		 size_t data_len)
++{
++	return nv_private_storage_io(part_name, part_offset, data_buf, data_len, false);
++}
++EXPORT_SYMBOL(bsp_blk_read);
+ 
+-/*lint --e{585}*/
+-/*****************************************************************************
+-* 函数  : bsp_blk_size
+-* 功能  : 获取一个分区的大小
+-* 输入  : part_name 分区名字
+-* 输出  : size  分区的大小值存放在size
+-* 返回  : 小于0失败，大于等于0成功
+-*****************************************************************************/
+-int bsp_blk_size(const char *part_name, u32 *size)
+-{/*lint --e{501}*/
++int bsp_blk_write(const char *part_name, loff_t part_offset, void *data_buf,
++		  size_t data_len)
++{
++	return nv_private_storage_io(part_name, part_offset, data_buf, data_len, true);
++}
++EXPORT_SYMBOL(bsp_blk_write);
+ 
+-    mm_segment_t fs;
+-    long ret_close, ret, fd;
+-    loff_t isize = 0;
++int bsp_blk_erase(const char *part_name)
++{
++	u32 size;
+ 
+-    char blk_path[128] = "";
+-
+-    /* check param */
+-    if(!part_name || !size)
+-    {
+-        bsp_err("%s:invalid param.\n", __func__);
+-        return -1;
+-    }
+-    ret = (long)flash_find_ptn(part_name, blk_path);
+-    if (ret < 0) {
+-        bsp_err("%s not found from partition table!\n", part_name);
+-        return -1;
+-    }
+-
+-    fs = get_fs();
+-    set_fs((mm_segment_t)KERNEL_DS);
+-
+-    fd = sys_open(blk_path, O_RDONLY, 0600);
+-    if (fd < 0) {
+-        bsp_err("fail to open file %s, ret %ld!\n", blk_path, fd);
+-        goto open_err;
+-    }
+-
+-    ret = sys_ioctl(fd, BLKGETSIZE64, (unsigned long)&isize);
+-    if (ret < 0) {
+-        bsp_err("get %s size is failed, ret %ld!\n",
+-                blk_path, ret);
+-        goto ioctl_err;
+-    }
+-    *size = (u32)isize;
+-    ret = 0;
+-ioctl_err:
+-    ret_close = sys_close(fd);
+-    if(ret_close) {
+-        ret = -1;
+-        bsp_err("%s close failed??, ret %ld\n", blk_path, ret_close);
+-    }
+-
+-open_err:
+-    set_fs(fs);
+-
+-    return ret;
+-
++	/* The reference eMMC implementation leaves the backing data intact. */
++	return nv_private_storage_size(part_name, &size);
+ }
+-
+-/*****************************************************************************
+-* 函数  : bsp_blk_read
+-* 功能  : 读一个分区指定偏移的数据
+-* 输入  : part_name 分区名字
+-* 输入  : part_offset 分区偏移
+-* 输入  : data_len  要读的大小
+-* 输出  : data_buf  存放读出的数据
+-* 返回  : 小于0失败，大于等于0成功
+-*****************************************************************************/
+-int bsp_blk_read(const char *part_name, loff_t part_offset, void *data_buf, size_t data_len)
+-{/*lint --e{838,501}*/
+-    mm_segment_t fs;
+-    long ret_close, ret, len, fd;
+-    loff_t size = 0;
+-
+-    char blk_path[128] = "";
+-
+-    /* check param */
+-    if(!part_name || !data_buf)
+-    {
+-        bsp_err("%s:invalid param.\n", __func__);
+-        return -1;
+-    }
+-
+-    ret = flash_find_ptn(part_name, blk_path);
+-    if (ret < 0) {
+-        bsp_err("%s not found from partition table!\n", part_name);
+-        return -1;
+-    }
+-    fs = get_fs();
+-    set_fs((mm_segment_t)KERNEL_DS);
+-
+-    fd = sys_open(blk_path, O_RDONLY, 0600);
+-    if (fd < 0) {
+-        bsp_err("fail to open file %s, ret %ld!\n", blk_path, fd);
+-        goto open_err;
+-    }
+-
+-    ret = sys_ioctl(fd, BLKGETSIZE64, (unsigned long)&size);
+-    if (ret < 0) {
+-        bsp_err("get %s size is failed, ret %ld!\n",
+-                blk_path, ret);
+-        goto ioctl_err;
+-    }
+-
+-    if (part_offset > size || (part_offset + (loff_t)data_len > size)) {
+-        ret = -1;
+-        bsp_err("%s invalid offset %lld data_len %zu size %lld!\n",
+-                blk_path, part_offset, data_len, size);
+-        goto ioctl_err;
+-    }
+-
+-    ret = sys_lseek(fd, part_offset, SEEK_SET);
+-    if (ret < 0) {
+-        bsp_err("%s lseek %lld failed, ret %ld!\n",
+-                blk_path, part_offset, ret);
+-        goto ioctl_err;
+-    }
+-
+-    len = sys_read(fd, data_buf, data_len);
+-    if (len != data_len)
+-    {
+-        ret = -1;
+-        bsp_err("%s read error, data_len %zu read_len %ld!\n",
+-                blk_path, data_len, len);
+-        goto ioctl_err;
+-    }
+-    ret = 0;
+-
+-ioctl_err:
+-    ret_close = sys_close(fd);
+-    if(ret_close) {
+-        ret = -1;
+-        bsp_err("%s close failed??, ret %ld\n", blk_path, ret_close);
+-    }
+-
+-open_err:
+-    set_fs(fs);
+-
+-    return ret;
+-}
+-
+-/*****************************************************************************
+-* 函数  : bsp_blk_write
+-* 功能  : 对一个分区指定偏移写数据
+-* 输入  : part_name 分区名字
+-* 输入  : part_offset 分区偏移
+-* 输入  : data_len  要写的大小
+-* 输出  : data_buf  存放要写的数据
+-* 返回  : 小于0失败，大于等于0成功
+-*****************************************************************************/
+-int bsp_blk_write(const char *part_name, loff_t part_offset, void *data_buf, size_t data_len)
+-{/*lint --e{838, 501}*/
+-    mm_segment_t fs;
+-    long ret_close, ret, len, fd;
+-    loff_t size = 0;
+-
+-    char blk_path[128] = "";
+-
+-    /* check param */
+-    if(!part_name || !data_buf)
+-    {
+-        bsp_err("%s:invalid param.\n", __func__);
+-        return -1;
+-    }
+-
+-    ret = flash_find_ptn(part_name, blk_path);
+-    if (ret < 0) {
+-        bsp_err("%s not found from partition table!\n", part_name);
+-        return -1;
+-    }
+-
+-    fs = get_fs();
+-    set_fs((mm_segment_t)KERNEL_DS);
+-
+-    fd = sys_open(blk_path, O_WRONLY | O_DSYNC, 0600);
+-    if (fd < 0) {
+-        bsp_err("fail to open file %s, ret %ld!\n", blk_path, fd);
+-        goto open_err;
+-    }
+-
+-    ret = sys_ioctl(fd, BLKGETSIZE64, (unsigned long)&size);
+-    if (ret < 0) {
+-        bsp_err("get %s size is failed, ret %ld!\n",
+-                blk_path, ret);
+-        goto ioctl_err;
+-    }
+-
+-    if (part_offset > size || (part_offset + (loff_t)data_len > size)) {
+-        ret = -1;
+-        bsp_err("%s invalid offset %lld data_len %zu size %lld!\n",
+-                blk_path, part_offset, data_len, size);
+-        goto ioctl_err;
+-    }
+-
+-    ret = sys_lseek(fd, part_offset, SEEK_SET);
+-    if (ret < 0) {
+-        bsp_err("%s lseek %lld failed, ret %ld!\n",
+-                blk_path, part_offset, ret);
+-        goto ioctl_err;
+-    }
+-
+-    len = sys_write(fd, data_buf, data_len);
+-    if (len != data_len)
+-    {
+-        ret = -1;
+-        bsp_err("%s read error, data_len %zu read_len %ld!\n",
+-                blk_path, data_len, len);
+-        goto ioctl_err;
+-    }
+-
+-    ret = sys_fsync(fd);
+-    if (ret < 0) {
+-        bsp_err("%s fsync failed, ret %ld!\n",
+-                blk_path, ret);
+-        goto ioctl_err;
+-    }
+-    ret = 0;
+-
+-ioctl_err:
+-    ret_close = sys_close(fd);
+-    if(ret_close) {
+-        ret = -1;
+-        bsp_err("%s close failed??, ret %ld\n", blk_path, ret_close);
+-    }
+-
+-open_err:
+-    set_fs(fs);
+-
+-    return ret;
+-
+-}
+-
+-
+-int bsp_blk_erase(const char *partition_name)
+-{
+-    return 0;
+-}
+-
+-EXPORT_SYMBOL(bsp_blk_size);
+-EXPORT_SYMBOL(bsp_blk_read);
+-EXPORT_SYMBOL(bsp_blk_write);
+ EXPORT_SYMBOL(bsp_blk_erase);
+-

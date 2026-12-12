@@ -1,0 +1,210 @@
+{
+  "status": "saved_reference_ufs_resource_graph_resolved",
+  "phone_actions": 0,
+  "source_fdt": {
+    "path": "work/kernel-ack-6.18/device-reference/live.dtb",
+    "sha256": "04e0b247b1bc3ece9845afb0f2d3e420a9571d414868a89c473bee03bdb3a779"
+  },
+  "pmic": {
+    "node": "/spmi@FFF24000/pmic@0",
+    "sid": 9,
+    "source_driver": {
+      "path": "work/kernel-screen-log/kernel/source/drivers/mfd/hisi_pmic_spmi.c",
+      "sha256": "34649217d2c67b55f14097956bc687565a5c8049c7c62155ac86af01ae7bb78e"
+    },
+    "ldo15_node": "/spmi@FFF24000/pmic@0/ldo15@24",
+    "ctrl_enable_eco": [
+      36,
+      1,
+      16
+    ],
+    "vset_register_mask": [
+      103,
+      15
+    ],
+    "off_to_on_min_us": 20000,
+    "enable_time_us": 120,
+    "voltage_table_uv": [
+      1800000,
+      1850000,
+      2350000,
+      2400000,
+      2450000,
+      2500000,
+      2550000,
+      2600000,
+      2650000,
+      2700000,
+      2750000,
+      2800000,
+      2850000,
+      2900000,
+      2950000,
+      3000000
+    ]
+  },
+  "clock_roots": {
+    "reference": "/clocks@0/sctrl@0xfff0a000/clk_ufsio_ref",
+    "subsystem": "/clocks@0/sctrl@0xfff0a000/clk_ufs_subsys"
+  },
+  "clock_graph": {
+    "/clocks@0/sctrl@0xfff0a000/clk_ufsio_ref": {
+      "compatible": [
+        "fixed-factor-clock"
+      ],
+      "clock-div": [
+        1
+      ],
+      "clock-mult": [
+        1
+      ],
+      "clock-output-names": [
+        "clk_ufsio_ref"
+      ],
+      "parents": [
+        {
+          "path": "/clocks@0/clkin_sys",
+          "args": []
+        }
+      ]
+    },
+    "/clocks@0/clkin_sys": {
+      "compatible": [
+        "fixed-clock"
+      ],
+      "clock-frequency": [
+        38400000
+      ],
+      "clock-output-names": [
+        "clkin_sys"
+      ],
+      "parents": []
+    },
+    "/clocks@0/sctrl@0xfff0a000/clk_ufs_subsys": {
+      "compatible": [
+        "hisilicon,hi3xxx-clk-gate"
+      ],
+      "hisilicon,hi3xxx-clkgate": [
+        432,
+        16384
+      ],
+      "clock-output-names": [
+        "clk_ufs_subsys"
+      ],
+      "parents": [
+        {
+          "path": "/clocks@0/sctrl@0xfff0a000/clk_ufssub_div",
+          "args": []
+        }
+      ]
+    },
+    "/clocks@0/sctrl@0xfff0a000/clk_ufssub_div": {
+      "compatible": [
+        "hisilicon,hi3xxx-clk-div"
+      ],
+      "hiword": true,
+      "hisilicon,clkdiv": [
+        628,
+        63
+      ],
+      "clock-output-names": [
+        "clk_ufssub_div"
+      ],
+      "parents": [
+        {
+          "path": "/clocks@0/sctrl@0xfff0a000/clk_ufssub_mux",
+          "args": []
+        }
+      ]
+    },
+    "/clocks@0/sctrl@0xfff0a000/clk_ufssub_mux": {
+      "compatible": [
+        "hisilicon,hi3xxx-clk-mux"
+      ],
+      "hiword": true,
+      "hisilicon,clkmux-reg": [
+        628,
+        256
+      ],
+      "clock-output-names": [
+        "clk_ufssub_mux"
+      ],
+      "parents": [
+        {
+          "path": "/clocks@0/crgctrl@0xfff35000/clk_sys_ini",
+          "args": []
+        },
+        {
+          "path": "/clocks@0/sctrl@0xfff0a000/clk_ap_ppll0",
+          "args": []
+        }
+      ]
+    },
+    "/clocks@0/crgctrl@0xfff35000/clk_sys_ini": {
+      "compatible": [
+        "fixed-factor-clock"
+      ],
+      "clock-div": [
+        2
+      ],
+      "clock-mult": [
+        1
+      ],
+      "clock-output-names": [
+        "clk_sys_ini"
+      ],
+      "parents": [
+        {
+          "path": "/clocks@0/clkin_sys",
+          "args": []
+        }
+      ]
+    },
+    "/clocks@0/sctrl@0xfff0a000/clk_ap_ppll0": {
+      "compatible": [
+        "hisilicon,kirin-ppll-ctrl"
+      ],
+      "clock-output-names": [
+        "clk_ap_ppll0"
+      ],
+      "parents": [
+        {
+          "path": "/clocks@0/clk_ppll0",
+          "args": []
+        }
+      ]
+    },
+    "/clocks@0/clk_ppll0": {
+      "compatible": [
+        "fixed-clock"
+      ],
+      "clock-frequency": [
+        1660000000
+      ],
+      "clock-output-names": [
+        "clk_ppll0"
+      ],
+      "parents": []
+    }
+  },
+  "mphy_options_from_saved_dt": {
+    "internal_mphy": true,
+    "rx_cannot_disable": false,
+    "rx_vco_vref": false,
+    "rhold": "Must be read from powered SCTRL offset0x8 bit22; not determined by DT."
+  },
+  "existing_usb_regmap": {
+    "source": {
+      "path": "device/huawei/lya/ack/usb/hi6421v700-usb-adopt.c",
+      "sha256": "1a25826d5c3d850597474433b6a4a2ca9f8ac72f4184c76133e0d7917d0c9097"
+    },
+    "max_register": 109,
+    "covers_ufs_frequency_register_0x2e3": false
+  },
+  "limitations": [
+    "Historical saved FDT and vendor source, not a fresh firmware register measurement.",
+    "The name pmic@0 is not its SID; vendor slave_id selects SID9.",
+    "Clock parent alternatives are topology, not proof of the selected live mux value.",
+    "No clock, regulator, PMIC or UFS hardware is configured by this inspection."
+  ]
+}

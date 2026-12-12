@@ -1,0 +1,79 @@
+Subject: [PATCH] bpf: expose existing NMI-safe boottime clock as helper 125
+
+Use the existing ktime_get_boot_fast_ns implementation. Preserve all old
+helper IDs and reject the unimplemented gap. Mirror the reviewed 4.14
+helper implementation and GPL-neutral prototype without changing the old
+monotonic helper. Wire both network and tracing dispatchers.
+
+diff --git a/include/uapi/linux/bpf.h b/include/uapi/linux/bpf.h
+--- a/include/uapi/linux/bpf.h
++++ b/include/uapi/linux/bpf.h
+@@ -529,6 +529,11 @@
+ 	 * Clears the destination and returns -EFAULT on invalid input.
+ 	 */
+ 	BPF_FUNC_skb_load_bytes_relative = 68,
++
++	/* CLOCK_BOOTTIME in ns, including suspend; upstream helper ID.
++	 * Helpers 69..124 remain unimplemented.
++	 */
++	BPF_FUNC_ktime_get_boot_ns = 125,
+ 
+ 	__BPF_FUNC_MAX_ID,
+ };
+diff --git a/include/linux/bpf.h b/include/linux/bpf.h
+--- a/include/linux/bpf.h
++++ b/include/linux/bpf.h
+@@ -357,6 +357,7 @@
+ extern const struct bpf_func_proto bpf_get_smp_processor_id_proto;
+ extern const struct bpf_func_proto bpf_tail_call_proto;
+ extern const struct bpf_func_proto bpf_ktime_get_ns_proto;
++extern const struct bpf_func_proto bpf_ktime_get_boot_ns_proto;
+ extern const struct bpf_func_proto bpf_get_current_pid_tgid_proto;
+ extern const struct bpf_func_proto bpf_get_current_uid_gid_proto;
+ extern const struct bpf_func_proto bpf_get_current_comm_proto;
+diff --git a/kernel/bpf/helpers.c b/kernel/bpf/helpers.c
+--- a/kernel/bpf/helpers.c
++++ b/kernel/bpf/helpers.c
+@@ -104,6 +104,18 @@
+ 	.ret_type	= RET_INTEGER,
+ };
+ 
++BPF_CALL_0(bpf_ktime_get_boot_ns)
++{
++	/* NMI safe access to clock boottime */
++	return ktime_get_boot_fast_ns();
++}
++
++const struct bpf_func_proto bpf_ktime_get_boot_ns_proto = {
++	.func		= bpf_ktime_get_boot_ns,
++	.gpl_only	= false,
++	.ret_type	= RET_INTEGER,
++};
++
+ BPF_CALL_0(bpf_get_current_pid_tgid)
+ {
+ 	struct task_struct *task = current;
+diff --git a/net/core/filter.c b/net/core/filter.c
+--- a/net/core/filter.c
++++ b/net/core/filter.c
+@@ -2640,6 +2640,8 @@
+ 		return &bpf_tail_call_proto;
+ 	case BPF_FUNC_ktime_get_ns:
+ 		return &bpf_ktime_get_ns_proto;
++	case BPF_FUNC_ktime_get_boot_ns:
++		return &bpf_ktime_get_boot_ns_proto;
+ 	case BPF_FUNC_trace_printk:
+ 		if (capable(CAP_SYS_ADMIN))
+ 			return bpf_get_trace_printk_proto();
+diff --git a/kernel/trace/bpf_trace.c b/kernel/trace/bpf_trace.c
+--- a/kernel/trace/bpf_trace.c
++++ b/kernel/trace/bpf_trace.c
+@@ -434,6 +434,8 @@
+ 		return &bpf_probe_read_proto;
+ 	case BPF_FUNC_ktime_get_ns:
+ 		return &bpf_ktime_get_ns_proto;
++	case BPF_FUNC_ktime_get_boot_ns:
++		return &bpf_ktime_get_boot_ns_proto;
+ 	case BPF_FUNC_tail_call:
+ 		return &bpf_tail_call_proto;
+ 	case BPF_FUNC_get_current_pid_tgid:

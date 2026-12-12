@@ -1,0 +1,3 @@
+# Read-only AIDL thermal bridge. Kernel thermal governors own all controls.
+allow hal_thermal_default sysfs_thermal:dir { open read getattr search };
+allow hal_thermal_default sysfs_thermal:file { open read getattr };

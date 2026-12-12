@@ -1,0 +1,36 @@
+{
+  "status": "native_wait_registry_wakes_and_lifetimes_passed_host",
+  "output": "TRUSTEDCORE_WAIT_PASS original_wake_cases=59 concurrent_roundtrips=512 poison_sleepers=8 indefinite_wait=8",
+  "original_wake_cases": 59,
+  "concurrent_roundtrips": 512,
+  "poison_sleepers": 8,
+  "indefinite_wait": 8,
+  "inputs": {
+    "scripts/verify_ack_trustedcore_wait.py": "30766e853124f0fc8805ad2254e89ae629a659419576cd47b8eec44305cde8e7",
+    "work/kernel/source-restored/drivers/hisi/tzdriver/smc_smp.c": "b2cb98aa2beb90fc3ece3e912b4dc1ba56897323b658bed0967845210b101aad",
+    "work/kernel-ack-6.18/tee-port/wait-tests/legacy-wait.h": "28c9edd952ba1eaf84eeaa3f19dfec6b7d98450b17e3797e284b6d24534ad131",
+    "device/huawei/lya/ack/tee/lya-trustedcore-wait.c": "44615faf0b1e8b837352ce7a665d190510fde7a16be189f654e57783e4bbfaa8",
+    "device/huawei/lya/ack/tee/lya-trustedcore-wait.h": "53b07235ad791aabb11aba5aada110495fbb345572283845267c762606642c35",
+    "device/huawei/lya/ack/tee/lya-trustedcore-abi.h": "24f472423a5b745510c259b5efe9ebfb72df3bd6bb23bb0a09adff912cb310e6",
+    "scripts/tests/ack-trustedcore-wait-test.c": "7e7f7e32962f415938925c4545054aafead1435f52186601f6d3b7e81ee5284f",
+    "work/kernel-ack-6.18/tee-port/wait-tests/include/linux/types.h": "51c1cb67faa9efab0e3fdc22fa94569def64e53e50e79ffc74e9390132fbe954",
+    "work/kernel-ack-6.18/tee-port/wait-tests/include/linux/errno.h": "4ee384515a4325315992e61dd957f0fa91f3858fe7c079de59f56edded51de86",
+    "work/kernel-ack-6.18/tee-port/wait-tests/include/linux/atomic.h": "c2365b10689349798c15e5aad7341b6a4e2627ff85ed91448e2e82a51f8c8c80",
+    "work/kernel-ack-6.18/tee-port/wait-tests/include/linux/spinlock.h": "0d63e8b011b61e6e3790f0f0b76141ffa65b983614168519f3b701d1306b4807",
+    "work/kernel-ack-6.18/tee-port/wait-tests/include/linux/jiffies.h": "02cdcdd9b3c1672203aa8f7c7f806b8e3c1e8c57b35a7603003221734cba5c5d",
+    "work/kernel-ack-6.18/tee-port/wait-tests/include/linux/sched.h": "df65976f116bef1bc5ec9144d838420926ef8236b1a7fa504b9d90e5bf2631b0",
+    "work/kernel-ack-6.18/tee-port/wait-tests/include/linux/wait.h": "1ee6bec2d129fa37d356334dae84f7091e58fcce69c66b5bdb4dbe302725e690"
+  },
+  "sanitizers": [
+    "address",
+    "undefined"
+  ],
+  "firmware_calls_made": false,
+  "hardware_tested": false,
+  "limits": [
+    "Actual registry source uses pthread-backed host models of wait queues, atomics and spinlocks; native Linux scheduling still needs device evidence.",
+    "Waiters must be attached before publication and retained across PENDING. Detach is caller-proven quiescence, not cancellation.",
+    "Shadow-exit is latched with priority instead of being overwritten by a later ordinary wake as in the vendor helper.",
+    "Native IRQ, notification routing and dispatcher binding remain to be connected; no automatic activation is installed."
+  ]
+}

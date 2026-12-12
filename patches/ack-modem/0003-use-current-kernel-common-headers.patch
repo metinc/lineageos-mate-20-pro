@@ -1,0 +1,50 @@
+--- a/drivers/hisi/modem/platform/common/kirin980/soc/soc_memmap_comm.h
++++ b/drivers/hisi/modem/platform/common/kirin980/soc/soc_memmap_comm.h
+@@ -17,7 +17,7 @@
+ #define SZ_3M (0x00300000)
+ #endif
+ #ifdef __KERNEL__
+-#include <asm-generic/sizes.h>
++#include <linux/sizes.h>
+ #else
+ #ifndef SZ_512
+ #define SZ_512 (0x00000200)
+--- a/drivers/hisi/modem/drv/common/include/bsp_om.h
++++ b/drivers/hisi/modem/drv/common/include/bsp_om.h
+@@ -59,7 +59,11 @@
+ 
+ #include "product_config.h"
+ #include "osl_common.h"
++#ifdef __KERNEL__
++#include <linux/stdarg.h>
++#else
+ #include <stdarg.h>
++#endif
+ #include "drv_comm.h"
+ 
+ #if defined(__OS_RTOSCK__) || defined(__OS_RTOSCK_SMP__) ||defined(__OS_RTOSCK_TVP__) ||defined(__OS_RTOSCK_TSP__)
+--- a/drivers/hisi/modem/drv/common/include/bsp_diag.h
++++ b/drivers/hisi/modem/drv/common/include/bsp_diag.h
+@@ -64,7 +64,11 @@
+   1 Include Headfile
+ *****************************************************************************/
+ #include <product_config.h>
++#ifdef __KERNEL__
++#include <linux/stdarg.h>
++#else
+ #include <stdarg.h>
++#endif
+ #include "osl_types.h"
+ #include "bsp_diag_frame.h"
+ /*****************************************************************************
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_comm.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_comm.c
+@@ -46,7 +46,7 @@
+  *
+  */
+ 
+-#include <stdarg.h>
++#include <linux/stdarg.h>
+ #include <linux/string.h>
+ #include <linux/slab.h>
+ #include <linux/vmalloc.h>

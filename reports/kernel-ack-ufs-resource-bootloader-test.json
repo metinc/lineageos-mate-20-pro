@@ -1,0 +1,37 @@
+{
+  "status": "restart_reached_ack_again_not_fastboot",
+  "before_boot_id": "17609be9-b3c1-4ed9-8c95-08b26b657ba2",
+  "requested_utc": "2026-11-11T09:40:50.676222+00:00",
+  "helper_sha256": "e6c8913fddf45b2fca25418ace8bb30f25a5c4822dfe882fa353e34edb0871bf",
+  "shell_returncode": 255,
+  "shell_output": "LYA ACK: sync and request bootloader via RESTART2\n",
+  "first_attempt": {
+    "returncode": 1,
+    "output": "sh: <stdin>[4]: cut: inaccessible or not found\n",
+    "interpretation": "preflight stopped before reboot: cut applet not linked"
+  },
+  "retry_requested_utc": "2026-11-11T09:41:15.064958+00:00",
+  "after_boot_id": "964ef99f-c393-4430-a467-3273ffe55444",
+  "observed_utc": "2026-11-11T09:42:17.778313+00:00",
+  "fastboot_reached": false,
+  "usb_adb_reconnected": true,
+  "evidence": {
+    "work/kernel-ack-6.18/ufs-resource-bootloader-test/restart-final.jpg": "0b82083c17b54ac26117b2d24c4eed89f55e83c8ef0d5da845fecb005df0f7a2",
+    "work/kernel-ack-6.18/ufs-resource-bootloader-test/state.txt": "cf72a9e2ef336aeaa3d8d7d3f3e4e572e12ed77667b8cf642cb59bb178867b11",
+    "work/kernel-ack-6.18/ufs-resource-bootloader-test/restart-live.jpg": "14341a27fe37df9f15278757efde0d4c0a1111ca244b93077bbf5a072c3dc24c",
+    "work/kernel-ack-6.18/ufs-resource-bootloader-test/after-reboot-dmesg.txt": "7bba3c1fe9aba12be0202c980362fdfc79b285381de1630c55eb0627f40c3ff8",
+    "work/kernel-ack-6.18/ufs-resource-bootloader-test/restart.sh": "049c582957b96528b9a61f850005ade705fc8b8b325f0166df3d163025716f1d",
+    "work/kernel-ack-6.18/ufs-resource-bootloader-test/restart-reason.jpg": "c8ebdb4c6b50bc2a1ba670cec7177f1be08fe825548b164a0586999d91feb457",
+    "work/kernel-ack-6.18/ufs-resource-bootloader-test/restart.mkv": "4c689ded7ce749dfc777b9f0c27dbd9f84bd0f5c3d07d9bfb621b93c24f07621"
+  },
+  "limits": [
+    "The software reboot was verified by a changed ACK boot ID; Fastboot was not observed.",
+    "The recording ends before the renewed ACK userspace; later state and dmesg files prove that boot.",
+    "The reason register write/readback was not recovered from the old boot; no assertion of firmware reason acceptance."
+  ],
+  "helper_provenance": {
+    "static_report": "work/kernel-ack-6.18/usb-active/restart-helper/report.json",
+    "source": "device/huawei/lya/ack/runtime/restart-bootloader.S",
+    "source_sha256": "c09a4784215ffb504ccd0b294b914e836375a38a7a8e21302816c15b804c8e32"
+  }
+}

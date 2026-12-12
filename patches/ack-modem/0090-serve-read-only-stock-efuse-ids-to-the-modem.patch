@@ -1,0 +1,203 @@
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_emmc.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_emmc.c
+@@ -103,6 +103,10 @@
+ static struct file *nv_files[ARRAY_SIZE(nv_backings)];
+ static struct path nv_working_tree;
+ static __le16 nv_dcxo_calibration[3];
++static struct {
++	u8 chip_id[8];
++	u8 die_id[20];
++} nv_efuse_ids;
+ #ifdef CONFIG_COLD_PATCH
+ static_assert(sizeof(struct cold_patch_info_s) == 88);
+ static struct file *nv_cold_patch_file;
+@@ -161,24 +165,37 @@
+ 	       !(inode->i_mode & 0077) && !IS_ENCRYPTED(inode);
+ }
+ 
+-/* CALC1C2 is three fixed little-endian u16 fields. Its last field counts calibrations. */
+-static int nv_load_dcxo_calibration(const struct path *raw)
++static int nv_read_private_snapshot(const struct path *raw, const char *name,
++				    void *data, size_t size)
+ {
+ 	struct file *file;
+ 	loff_t pos = 0;
+ 	ssize_t bytes;
+ 
+-	file = nv_open_backing(raw, "dcxo-calibration.bin",
+-			       sizeof(nv_dcxo_calibration), O_RDONLY);
++	file = nv_open_backing(raw, name, size, O_RDONLY);
+ 	if (IS_ERR(file))
+ 		return PTR_ERR(file);
+-	bytes = kernel_read(file, nv_dcxo_calibration, sizeof(nv_dcxo_calibration), &pos);
++	bytes = kernel_read(file, data, size, &pos);
+ 	fput(file);
+ 	if (bytes < 0)
+ 		return bytes;
+-	return bytes == sizeof(nv_dcxo_calibration) ? 0 : -EIO;
+-}
+-
++	return bytes == size ? 0 : -EIO;
++}
++
++int nv_private_efuse_read(bool die_id, u8 *data, size_t size)
++{
++	size_t max = die_id ? sizeof(nv_efuse_ids.die_id) : sizeof(nv_efuse_ids.chip_id);
++
++	if (!data || !size || size > max)
++		return -EINVAL;
++	if (!nv_private_storage_ready())
++		return -ENODEV;
++
++	memcpy(data, die_id ? nv_efuse_ids.die_id : nv_efuse_ids.chip_id, size);
++	return 0;
++}
++
++/* CALC1C2 is three little-endian u16 fields, ending with a calibration count. */
+ int nv_private_dcxo_read(u16 *ctrim, u16 *c2_fix)
+ {
+ 	if (!ctrim || !c2_fix)
+@@ -205,7 +222,11 @@
+ 		ret = -EALREADY;
+ 		goto unlock;
+ 	}
+-	ret = nv_load_dcxo_calibration(raw);
++	ret = nv_read_private_snapshot(raw, "dcxo-calibration.bin", nv_dcxo_calibration,
++				       sizeof(nv_dcxo_calibration));
++	if (ret)
++		goto unlock;
++	ret = nv_read_private_snapshot(raw, "efuse-ids.bin", &nv_efuse_ids, sizeof(nv_efuse_ids));
+ 	if (ret)
+ 		goto unlock;
+ 	for (; i < ARRAY_SIZE(nv_files); i++) {
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_private.h
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_private.h
+@@ -27,6 +27,7 @@
+ int nv_private_tree_check(void);
+ bool nv_private_storage_ready(void);
+ int nv_private_dcxo_read(u16 *ctrim, u16 *c2_fix);
++int nv_private_efuse_read(bool die_id, u8 *data, size_t size);
+ int nv_private_storage_size(const char *label, u32 *size);
+ int nv_private_storage_io(const char *label, loff_t offset, void *buffer,
+ 			  size_t length, bool write);
+--- a/drivers/hisi/modem/drv/efuse/efuse_balong_ioctl.c
++++ b/drivers/hisi/modem/drv/efuse/efuse_balong_ioctl.c
+@@ -67,6 +67,7 @@
+ #ifdef HI_K3_EFUSE
+ #include <mdrv.h>
+ #include "../../adrv/adrv.h"
++#include "../sec_nvim/nv_private.h"
+ #endif
+ 
+ #include <soc_onchiprom.h>
+@@ -77,7 +78,7 @@
+ int mdrv_efuse_get_dieid(unsigned char* buf,int length)
+ {
+ #ifdef HI_K3_EFUSE
+-    return get_efuse_dieid_value(buf, (unsigned int)length, 0);
++    return nv_private_efuse_read(true, buf, length);
+ #else
+     u32 i = 0;
+     int ret = 0;
+@@ -126,7 +127,7 @@
+ #ifdef HI_K3_EFUSE
+ int mdrv_efuse_get_chipid(unsigned char* buf,int length)
+ {
+-    return get_efuse_chipid_value(buf, (unsigned int)length, 0);
++    return nv_private_efuse_read(false, buf, length);
+ }
+ int mdrv_efuse_ioctl(int cmd, int arg, unsigned char* buf, int len)
+ {
+--- a/drivers/hisi/modem/drv/efuse/efuse_balong_agent.c
++++ b/drivers/hisi/modem/drv/efuse/efuse_balong_agent.c
+@@ -56,6 +56,7 @@
+ #include <linux/module.h>
+ #include <linux/clk.h>
+ #include <linux/slab.h>
++#include <linux/string.h>
+ #include <linux/delay.h>
+ #include <linux/debugfs.h>
+ #include <linux/seq_file.h>
+@@ -79,10 +80,22 @@
+ 
+ #define THIS_MODU mod_efuse
+ #ifdef HI_K3_EFUSE
+-#include <mdrv.h>
+-#include "../../adrv/adrv.h"
+-#endif
++static int bsp_efuse_data_receive(u32 channel_id, u32 len, void *context)
++{
++	EFUSE_DATA_STRU message = {};
++	int received, sent;
+ 
++	received = bsp_icc_read(channel_id, (u8 *)&message, sizeof(message));
++	memzero_explicit(message.buf, sizeof(message.buf));
++	if (len != sizeof(message) || received != sizeof(message))
++		return EFUSE_ERROR_ICC_READ_FAIL;
++	if (message.opt == EFUSE_SEC_READ || message.opt == EFUSE_SEC_WRITE)
++		return EFUSE_OK;
++	message.ret = message.opt == EFUSE_WRITE ? -EOPNOTSUPP : EFUSE_ERROR_ARGS;
++	sent = bsp_icc_send(ICC_CPU_MODEM, channel_id, (u8 *)&message, sizeof(message));
++	return sent == sizeof(message) ? EFUSE_OK : EFUSE_ERROR_ICC_SEND_FAIL;
++}
++#else
+ struct work_struct efuse_work;
+ 
+ EFUSE_DATA_STRU efuse_msg ;
+@@ -99,35 +112,19 @@
+ 
+     if (EFUSE_READ == msg->opt) {
+         efuse_print_info("efuse read start group = %d, length = %d\n", msg->start, msg->len);
+-#ifdef HI_K3_EFUSE
+-        msg->ret = EFUSE_ERROR_ARGS;
+-        efuse_print_error("error group for efuse read, group = %d\n", msg->start);
+-#else
+         msg->ret = bsp_efuse_read(msg->buf, msg->start,msg->len);
+-#endif
+         efuse_print_info("efuse read finish, ret = %d\n", msg->ret);
+     }
+     else if (EFUSE_WRITE == msg->opt) {
+         efuse_print_info("efuse write start group = %d, length = %d\n", msg->start, msg->len);
+-#ifdef HI_K3_EFUSE
+-        if ((msg->start == EFUSE_GRP_HUK) && (!is_in_llt())) {
+-            msg->ret = set_efuse_kce_value((unsigned char *)msg->buf, (unsigned int)msg->len * 4, 0);
+-        } else {
+-            msg->ret = EFUSE_ERROR_ARGS;
+-            efuse_print_error("error group for efuse write, group = %d\n", msg->start);
+-        }
+-#else
+         msg->ret = bsp_efuse_write(msg->buf, msg->start,msg->len);
+-#endif
+         efuse_print_info("efuse write finish, ret = %d\n", msg->ret);
+     }
+-#ifndef HI_K3_EFUSE
+     else if (EFUSE_SEC_READ == msg->opt) {
+         efuse_print_info("efuse read start group = %d, length = %d\n", msg->start, msg->len);
+         msg->ret = bsp_efuse_sec_read(msg->buf, msg->start,msg->len);
+         efuse_print_info("efuse read finish, ret = %d\n", msg->ret);
+     }
+-#endif
+     else {
+         msg->ret = EFUSE_ERROR_ARGS;
+         efuse_print_error("error opt, opt = 0x%08X\n", msg->opt);
+@@ -164,6 +161,8 @@
+     return EFUSE_OK;
+ }
+ 
++#endif
++
+ int __init bsp_efuse_agent_init(void);
+ 
+ int __init bsp_efuse_agent_init(void)
+@@ -171,9 +170,11 @@
+     int ret;
+     u32 chan_id = ICC_CHN_IFC << 16 | IFC_RECV_FUNC_EFUSE;
+ 
++#ifndef HI_K3_EFUSE
+     INIT_WORK(&efuse_work, efuse_handle_work);
+ 
+     memset_s((void*)&efuse_debug_info, sizeof(efuse_debug_info), 0, sizeof(efuse_debug_info));
++#endif
+ 
+     ret = bsp_icc_event_register(chan_id, (read_cb_func)bsp_efuse_data_receive, NULL, NULL, NULL);
+     if (ret) {

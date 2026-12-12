@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/ {
+	aliases {
+		serial4 = &lya_bfgx_uart;
+	};
+
+	lya_bfgx_uart_clk: bfgx-uart-clock {
+		compatible = "huawei,lya-bfgx-uart-clock";
+		#clock-cells = <0>;
+		hisilicon,crg-syscon = <&usb_audit_crg>;
+		hisilicon,pmic = <&{/spmi/pmic@9}>;
+	};
+
+	pinctrl@fff11124 {
+		compatible = "pinctrl-single";
+		reg = <0 0xfff11124 0 0x10>;
+		#pinctrl-cells = <1>;
+		pinctrl-single,register-width = <32>;
+		pinctrl-single,function-mask = <0xf3>;
+
+		lya_bfgx_uart_pad: bfgx-uart-pad {
+			/* Pulls and slew control off, reference drive strength. */
+			pinctrl-single,pins = <0 0x10 4 0x10 8 0x10 0xc 0x10>;
+		};
+	};
+
+	lya_bfgx_uart: serial@fdf01000 {
+		compatible = "arm,pl011", "arm,primecell";
+		reg = <0 0xfdf01000 0 0x1000>;
+		interrupts = <0 77 4>;
+		clocks = <&lya_bfgx_uart_clk>, <&lya_bfgx_uart_clk>;
+		clock-names = "uartclk", "apb_pclk";
+		pinctrl-names = "default";
+		pinctrl-0 = <&lya_bfgx_uart_mux &lya_bfgx_uart_pad>;
+	};
+};

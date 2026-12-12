@@ -1,0 +1,15 @@
+{
+  "status": "host_tests_passed",
+  "tested_utc": "2026-11-09T12:17:05.106413+00:00",
+  "source_sha256": "54426c031d7822a6a06582a214af7698232601a89689713d23de486250d8db05",
+  "text_model_sha256": "bf7700b52824915d58892f018e3d9d339795d5d404c34ae68c2499185be55fbd",
+  "font_sha256": "1883cc606c1640b900736a3ad141b0b5e9c24e184caf3fe61a7219093fa42002",
+  "output": "PASS: 3 valid buffers, 23 guard failures, pixel bounds, cyclic text, map cleanup, mode changes, contention and stop lifecycle",
+  "sanitizers": [
+    "AddressSanitizer",
+    "UndefinedBehaviorSanitizer"
+  ],
+  "preview": "work/kernel-ack-6.18/screen-host-tests/preview.ppm",
+  "limitations": "Mocks validate source rendering and mapping lifetime; actual fixmap, display refresh and kernel boot still require device test.",
+  "display_hold_latch_tested": true
+}

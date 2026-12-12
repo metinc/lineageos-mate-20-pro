@@ -1,0 +1,245 @@
+{
+  "status": "soc_rtc_alarms_noirq_and_actual_s2idle_wake_device_verified_wifi_resume_blocked",
+  "boot_report": "reports/user-android17-261117201550661630.json",
+  "boot_id": "52ef7a04-522a-4830-bef1-957dd6080073",
+  "kernel_build_id": "f186fb6107ee9bfe4c68f2d856b59ba773d1effd",
+  "kernel_sha256": "5ec2f5eecb76aff5c0eea7e31761f614e9283c23cf86c50a474e0d3beab282ad",
+  "build_jobs": 24,
+  "build_manifest": {
+    "path": "work/lya-wifi-private-build/user-261117201550661630-manifest.json",
+    "sha256": "3fa50b997d746cd21ca1ffb765362cf2df9169fe87a906820aeb4295447eb151"
+  },
+  "build_inputs": {
+    "path": "work/lya-wifi-private-build/unified-display-inputs.json",
+    "sha256": "137eea0f2d1a6d831f1106682219e865d280880225e75acfbae65ecc442a760e"
+  },
+  "tested_flags": {
+    "LYA_RTC_WAKE": 1,
+    "LYA_UFS_SYSTEM_PM": 1,
+    "LYA_USB_SYSTEM_PM": 1,
+    "LYA_PM_DIAGNOSTIC": 1,
+    "LYA_PSTORE_DIAGNOSTIC": 1
+  },
+  "integration": "Unified wrapper now defaults LYA_RTC_WAKE=1, the same RTC selection tested here. USB/UFS system-PM defaults remain guarded.",
+  "evidence": [
+    {
+      "path": "work/display-reliability/wake/reference-initial.txt",
+      "sha256": "3881181654c0ba43d382be2b6614d8ccbfebfb3a202ea8033ff4e0ed2d8210d1"
+    },
+    {
+      "path": "work/display-reliability/wake/reference-live.dtb",
+      "sha256": "41e4186d9d17f904320c756574839344d0ffac0cd0923b6fae780c3ad28ecefc"
+    },
+    {
+      "path": "work/display-reliability/wake/reference-notes.bin",
+      "sha256": "94c51395b5626df38274c148783e1893cc87f39ed02b707c1e5382665da53abc"
+    },
+    {
+      "path": "work/display-reliability/wake/rtc-start.log",
+      "sha256": "a81b1cc0d86aec4f43be1e94bf957ce3f5810539a8abbd7ad0975f5a95732b69"
+    },
+    {
+      "path": "work/display-reliability/wake/rtc-notes.bin",
+      "sha256": "df0581242710d79843859d8176341e710524ce3b6af424e105f670954a5c4dfa"
+    },
+    {
+      "path": "work/display-reliability/wake/rtc-awake-alarm.sh",
+      "sha256": "536d41577568447760f1bea9b10148b46236c88af301dd45812a41971f98c785"
+    },
+    {
+      "path": "work/display-reliability/wake/rtc-awake-alarm.txt",
+      "sha256": "f1f5ed05cfcd19f0ee553c9af0f7ec5fac7d5c16396a9d82ebbd8a5aa79793c5"
+    },
+    {
+      "path": "work/display-reliability/wake/rtc-platform-test.sh",
+      "sha256": "37d96552b1a76148852299d77cc3cefb348142089b27521a728b953318796067"
+    },
+    {
+      "path": "work/display-reliability/wake/rtc-platform-test.txt",
+      "sha256": "30e3a2750e93ebb4b3aeb3c147e3897b2920a24a24927997eac0ef7a44de37d7"
+    },
+    {
+      "path": "work/display-reliability/wake/rtc-platform-android.mkv",
+      "sha256": "a2dcff097c71c7c6d3e9b2f01a99aa75190024c9bc97c38b302ae8da09253146"
+    },
+    {
+      "path": "work/display-reliability/wake/rtc-platform-android.mkv.capture.json",
+      "sha256": "66ba1fe89c5a361f91ffa13d2f5d53407209bfab6dbb667d496a0de88fbbc21e"
+    },
+    {
+      "path": "work/display-reliability/wake/rtc-s2idle-active-test.sh",
+      "sha256": "5bb664d990e70e33fb95ea54632cae40ac96e52dbad6718097bff965a9dbd013"
+    },
+    {
+      "path": "work/display-reliability/wake/rtc-s2idle-test.txt",
+      "sha256": "f7bb8f3d7585ace85f66eeca06ee42b2aa9177d8350f308aaea15e1f4b96f16c"
+    },
+    {
+      "path": "work/display-reliability/wake/rtc-s2idle-trace.txt",
+      "sha256": "dd9cabf545a442be16242b074c56d765ff67d388a22c72669d7168bb4bf72d0f"
+    },
+    {
+      "path": "work/display-reliability/wake/rtc-s2idle-run-android.mkv",
+      "sha256": "164337bbe3fa4618899ddd8316bc382e06524111df39c3e9d173012e6236c963"
+    },
+    {
+      "path": "work/display-reliability/wake/rtc-s2idle-run-android.mkv.capture.json",
+      "sha256": "229191f24bf5e3576d559fc8d263e8824871f918948f25a3b0333d9e4aff4136"
+    },
+    {
+      "path": "work/display-reliability/wake/rtc-s2idle-contact.jpg",
+      "sha256": "45eb278ced14a5d1125f341a6821e279d48db498d4b6c40ee6b1980bdc3bc7d0"
+    },
+    {
+      "path": "work/display-reliability/wake/rtc-postcheck.txt",
+      "sha256": "160f66f7219b75b67eb1939a9e87c396716622a0c41a7f8425b47c2b2fd3af72"
+    },
+    {
+      "path": "work/display-reliability/wake/rtc-post-dmesg.txt",
+      "sha256": "2d35ecfc7134b3edad7e709ada302fb3f20bd43ca003740e22bc4a463d1f90bf"
+    },
+    {
+      "path": "work/display-reliability/wake/rtc-reference-return.txt",
+      "sha256": "d77145a3c6a47b6d887ce05c88afe3a7bc7d6217336d0b800674eae0c941859d"
+    },
+    {
+      "path": "work/display-reliability/wake/host-usb-cycle.txt",
+      "sha256": "1fcb7605137b8e1a8fbbedd87abfc21889afa77929fbc73cc25028f82fb02495"
+    },
+    {
+      "path": "work/display-reliability/wake/rtc-usb-cycle-recovery.log",
+      "sha256": "6e8d48e6d9896aa8a57a6a93735ba00947d3ae0d5b54c5c9c465b1a9696d10f1"
+    },
+    {
+      "path": "work/display-reliability/wake/rtc-usb-cycle-postcheck.txt",
+      "sha256": "3a98a921b7b1c03f8fadd512a10aa44d062a882b77366ee85198e5e638b142eb"
+    },
+    {
+      "path": "work/display-reliability/wake/rtc-usb-cycle-dmesg.txt",
+      "sha256": "b88312c361017a52f30ebc9e5ffdf31e00407cf91bb7907036d2285b965e711a"
+    }
+  ],
+  "sources": [
+    {
+      "path": "device/huawei/lya/ack/rtc/rtc-lya.c",
+      "sha256": "d2426ac18a64f5944535ec10e66af98ccc9033511eb0d6cd184ed6d80a813ba3"
+    },
+    {
+      "path": "scripts/ack_unified_display_overlay.py",
+      "sha256": "be4e71fd3e72ec0513748a79e7ef5df7a6c66d5059526a95c270b7f4b21faf35"
+    },
+    {
+      "path": "scripts/build_ack_wifi_kbuild_check.sh",
+      "sha256": "8d637d49716cd236a7ebf0222fc59df39fe6a77437264a00b3ab14190d04a677"
+    },
+    {
+      "path": "scripts/build_ack_unified_kernel.sh",
+      "sha256": "3e88dbac4ce3ebae4d99451663ea996fe45d78f27838a46ec5b2d0e19a1c82cd"
+    },
+    {
+      "path": "scripts/test_ack_rtc.py",
+      "sha256": "2c2cb6b4c38949b14c6436edc196fa10313aea6f1d4e6b6c65b64b210a73869a"
+    },
+    {
+      "path": "scripts/test_ack_unified_display_overlay.py",
+      "sha256": "7e555ab25b92e0cedbfcf2a317e1d531b1ecb1b2de079a5f5e5cd513e1aa9356"
+    }
+  ],
+  "references": [
+    {
+      "path": "work/reference/huawei-lya-harmony4/wake-selected/Code_Opensource/kernel/drivers/rtc/rtc_hisi_pmic_spmi.c",
+      "sha256": "b6107931b19cb9e44cd46e53f62411b30fa87d0585e5b17fd94cf27393ef153b"
+    },
+    {
+      "path": "work/reference/huawei-lya-harmony4/wake-selected/Code_Opensource/kernel/drivers/rtc/rtc-pl031.c",
+      "sha256": "ad98abcf4445338c401fe3250b5df0dee09efcc3f22844b19d91accb0503adda"
+    },
+    {
+      "path": "work/kernel/source/drivers/rtc/rtc-hisi-pmic-spmi.c",
+      "sha256": "7cb87797e23025e0a7ec91f797f1f1de402612a76e6dfe45b1baaf4ae2f85763"
+    },
+    {
+      "path": "work/kernel-ack-6.18/keymint-kernel/drivers/rtc/rtc-pl031.c",
+      "sha256": "3178d83f57c426bccb1a96cdceb3298b34651cc04c58b53c07a5dfc69bc94f76"
+    }
+  ],
+  "reference_contract": {
+    "soc_rtc_address": "0xfff04000",
+    "spi": 46,
+    "gic_hardware_irq": 78,
+    "live_dt_node": "/spmi@FFF24000/pmic@0/pmic_rtc@a0/soc_rtc@a0",
+    "modern_functions": [
+      "soc_rtc_read_time",
+      "soc_rtc_set_alarmtime",
+      "soc_rtc_alarm_irq_enable",
+      "soc_rtc_interrupt",
+      "rtc_suspend",
+      "rtc_resume"
+    ],
+    "port_decision": "Use identical SoC alarm/time register sequence with managed ACK RTC/wake-IRQ APIs; preserve firmware PMIC time/alarm/NV state."
+  },
+  "observed": {
+    "awake_alarm_irq_counts": [
+      0,
+      1,
+      2
+    ],
+    "platform_test_rc": 0,
+    "platform_test_delay_seconds": 1,
+    "actual_s2idle_pm_test": "none",
+    "actual_pm_write_rc": 0,
+    "rtc_alarm_delay_seconds": 6,
+    "machine_suspend_begin": 862.387651,
+    "machine_suspend_end": 867.504888,
+    "machine_suspend_seconds": 5.117237,
+    "rtc_irq_before": 2,
+    "rtc_irq_after": 3,
+    "wake_reason": "13 lya-soc-rtc",
+    "surfaceflinger_pid_before_and_after": 3061,
+    "tainted": 0,
+    "android_boot_completed": 1,
+    "aligned_sample_bytes": 65536,
+    "aligned_sample_crc32": "15d59234",
+    "userdata_sample_sha256": "d61dd98b17d2b91c9af8716cbc0bac74cad3dfb2ff86df6bb2d2ebc97efc8b3f",
+    "kernel_partition_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+    "ramdisk_partition_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+    "battery_capacity_percent": 100,
+    "battery_temperature_tenths_c": 313,
+    "camera_inspected": "Contact sheet: dark interval, Settings recovery, changed rows after scrolling, subsequent dark interval and redrawn UI. Camera started after script launch; it does not show initial awake setup.",
+    "explicit_s2idle_new_kernel_faults": []
+  },
+  "host_validation": [
+    "ACK_RTC_CALLBACKS_HOST_PASS: actual callbacks, alarm rearm/cancel, reserved mask bits, invalid ranges, match/mask readback errors and interrupt-storm fail-stop",
+    "ACK_UNIFIED_DISPLAY_OVERLAY_HOST_PASS: source/DT staging and restoration",
+    "24-job unified build and actual root/boot/build-ID-verified hardware trial",
+    "bash syntax and git diff whitespace checks"
+  ],
+  "remaining_issues": [
+    {
+      "issue": "Wi-Fi reopen fails after late/noirq PM",
+      "evidence": "PCIe reports Gen2 x1 link up; oal_pcie_reinit reads PCI_COMMAND 0xffff and version 0xffffffff, then power-on fails.",
+      "next_action": "Inspect PCI root saved configuration and restore while native DBI is clock-gated.",
+      "inference": "The affected PCI configuration path needs diagnosis; root-state corruption is not yet proven."
+    },
+    {
+      "issue": "Automatic bounded PM loops disrupt USB access while Android is asleep",
+      "evidence": "Host repeated enumeration/disconnect and kernel one-second PM loops; authenticated transient shell switched to freezer and woke UI without physical reset.",
+      "diagnostic_resolution": "Keep UI awake between explicit tests; temporary timeout 1800000 restored to 60000 before controlled return."
+    }
+  ],
+  "reference_return": {
+    "boot_id": "248fc737-bcd0-447d-b413-3da7204ad7c4",
+    "root": true,
+    "boot_completed": true,
+    "full_kernel_ramdisk_hashes_match": true,
+    "battery_capacity_percent": 100,
+    "battery_temperature_tenths_c": 320
+  },
+  "limits": [
+    "One explicit RTC-woken s2idle cycle, not general suspend reliability or low-power residency/power-consumption acceptance.",
+    "Wi-Fi was closed during actual s2idle; reopening after noirq PM remains broken.",
+    "Physical power-key wake is not implemented.",
+    "RTC adopts a running firmware counter; PMIC persistence and cold time initialization are outside this port.",
+    "Cold DSS/DSI/DSC setup and visual corruption/stutter acceptance remain incomplete."
+  ]
+}

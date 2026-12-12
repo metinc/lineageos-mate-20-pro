@@ -1,0 +1,75 @@
+{
+  "status": "rnic_appvcom_objects_compile_passed",
+  "archive_sha256": "3101918165557079aff31d3839b32f398cca5e1a7d481cc41cca4c7d741d9286",
+  "reference_config_sha256": "9c315e9752ed7452a03ba1ec2cff6007b8b5962126e03e0d981cc9d70ab07fba",
+  "unified_config_sha256": "17ce730705433c66f237089405a0aef8e5c42ac78de2addce155e4f210672c8a",
+  "compiler_command_input_sha256": "7c2fef8042725b57ce9b2b1df3853b31f77408ea3f09daab6e336bd746e5ea85",
+  "patches": {
+    "patches/ack-modem/0001-port-rnic-netdevice-apis.patch": "76efe6e5676c63c1b536e420ac3db496d56791ceb16cdd13cb14a65409ae182a",
+    "patches/ack-modem/0002-port-appvcom-startup.patch": "8f6b184286e85425ad98e7d6760e1f44f1b71352be9ff0001ced2788cae36a5e"
+  },
+  "commands": "work/ack-appvcom-build-v1/commands.json",
+  "commands_sha256": "3b8e08538632aca0dac9c95bce5d79afac4ccf9e9637868429ef8c0a3d3ca0d4",
+  "objects": [
+    {
+      "source": "drivers/hisi/modem/tafnew/acore/rnic/driver/rnic_dev_main.c",
+      "original_sha256": "28398ac815b95224d2a149ef86c43bab4b4f33945a2f92e56e7da1c3575a152a",
+      "patched_sha256": "70bb44e3a006a0cb8dc384ef5d0e3294cbfb222edbeffdd39b5bffd539f49868",
+      "exit_code": 0,
+      "log": "work/ack-appvcom-build-v1/rnic_dev_main.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "569292b76106fd46eb259ed48143a876351496531619ced914892c14f85ecacc"
+    },
+    {
+      "source": "drivers/hisi/modem/tafnew/acore/rnic/driver/rnic_dev_handle.c",
+      "original_sha256": "ea60283ed6608b8ab738952a251107e7636ae93daaa9df0d9fb8ea6c078c4501",
+      "patched_sha256": "522e21d319f988eaad65f2662b04ec7050fe20dfa88a42280db6b064b582e081",
+      "exit_code": 0,
+      "log": "work/ack-appvcom-build-v1/rnic_dev_handle.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "9ae6143ab6ef38384f910c49bd8a6f55184bb08bf6007de30aa19a8115b5dab4"
+    },
+    {
+      "source": "drivers/hisi/modem/tafnew/acore/rnic/driver/rnic_dev_config.c",
+      "original_sha256": "54ec93a68644c16bd5aa6031330999e43fe221ef5a0c3c6f791205053180437b",
+      "patched_sha256": "95b72bd345c4867b5ff64b64d5854f9fee4fb8573026c7d48595cd883755e4dc",
+      "exit_code": 0,
+      "log": "work/ack-appvcom-build-v1/rnic_dev_config.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "5fb7f4e222a1a724489ef09898d6cccebfffdc58afc44ca75cd569751d501ab7"
+    },
+    {
+      "source": "drivers/hisi/modem/tafnew/acore/rnic/driver/rnic_ondemand.c",
+      "original_sha256": "f5dabc116609f57a4a0eca1dacd7a7664489b927cd9a9c1d3c02aff48a5a11ce",
+      "patched_sha256": "a6de462f8f9324d567b339a691e63b45894dda1a96fa7e302ebcc28f3efcc590",
+      "exit_code": 0,
+      "log": "work/ack-appvcom-build-v1/rnic_ondemand.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "02c07d41313afa895931898c04898b449d9fb7192fc6540612c936a2c4bcf7a4"
+    },
+    {
+      "source": "drivers/hisi/modem/tafnew/acore/appvcom/src/AppVcomDev.c",
+      "original_sha256": "96fe7b87e29685e9d7fe052eb3ea00c511dae559237fac64dd292be9dd933b75",
+      "patched_sha256": "28238133e9c7377106f84ef1818c019b6064a7764f9e7825ba1eac7d7e9ff100",
+      "exit_code": 0,
+      "log": "work/ack-appvcom-build-v1/AppVcomDev.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "995ed3ed738b07ab08df03ba3d65ecad58339840ef46b051fd542ba99e6e6ed9"
+    },
+    {
+      "source": "appvcom-layout.c",
+      "original_sha256": null,
+      "patched_sha256": "fda0bdb9483d7326468aa7395a2d47aac33cb16ffbe8f990ab83efa48dc533cd",
+      "exit_code": 0,
+      "log": "work/ack-appvcom-build-v1/appvcom-layout.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "94a14c328aaaabd364a04264ba42a780aa3ffce08d6a38bdd6a03bfbbd05dee8"
+    }
+  ],
+  "limitations": [
+    "Object-only, no complete modem link, image build or device boot.",
+    "NetMgrCtrlVcom, RNIC manager and IPC/IPF transport remain unported.",
+    "No cellular interfaces or traffic established on ACK.",
+    "Current unified ACK configuration; optional offload configurations are not tested."
+  ]
+}

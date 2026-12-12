@@ -1,0 +1,79 @@
+{
+  "status": "system_surfaceflinger_derivative_built_not_device_tested",
+  "image": {
+    "path": "work/ack-client-fence-diagnostic-system/system.img",
+    "sha256": "29b7df04fc46d9fb04665eda0dc32ed27bf55bc1992393267927e1bd3f3845f2",
+    "bytes": 3741319168
+  },
+  "base_image": {
+    "path": "work/ack-client-release-system-v2/system.img",
+    "sha256": "14f7fd086097d64f237b5a37659a884d27a5e6852cf61c13167518cbce4c7d28",
+    "bytes": 3741319168
+  },
+  "files": {
+    "/system/bin/surfaceflinger": {
+      "old_sha256": "89a827f50918819f621e6d00bf31d3d36206bb587bb68750d71e2732890d50b6",
+      "new_sha256": "69a45117659bd63a6477e782ed6901d3720faeba7d3bfcd375a0c109bc07160f",
+      "label": "u:object_r:surfaceflinger_exec:s0",
+      "mode": "0o755",
+      "needed": [
+        "android.adpf.sessionmanager_aidl-ndk.so",
+        "android.hardware.common-V2-ndk.so",
+        "android.hardware.common.fmq-V1-ndk.so",
+        "android.hardware.drm.common-V1-ndk.so",
+        "android.hardware.graphics.allocator@2.0.so",
+        "android.hardware.graphics.allocator@3.0.so",
+        "android.hardware.graphics.common@1.2.so",
+        "android.hardware.graphics.composer3-V5-ndk.so",
+        "android.hardware.graphics.composer@2.1.so",
+        "android.hardware.graphics.composer@2.2.so",
+        "android.hardware.graphics.composer@2.3.so",
+        "android.hardware.graphics.composer@2.4.so",
+        "libEGL.so",
+        "libGLESv1_CM.so",
+        "libGLESv2.so",
+        "libSurfaceFlingerProp.so",
+        "libaconfig_storage_read_api_cc.so",
+        "libbase.so",
+        "libbinder.so",
+        "libbinder_ndk.so",
+        "libc++.so",
+        "libc.so",
+        "libcrypto.so",
+        "libcutils.so",
+        "libdl.so",
+        "libfmq.so",
+        "libgui.so",
+        "libhidlbase.so",
+        "liblog.so",
+        "libm.so",
+        "libnativewindow.so",
+        "libperfetto_c.so",
+        "libpng.so",
+        "libpowermanager.so",
+        "libprocessgroup.so",
+        "libprotobuf-cpp-lite-6.33.5.so",
+        "libstatslog_surfaceflinger_bootstrap.so",
+        "libsync.so",
+        "libtimestats_atoms_proto.so",
+        "libtracing_perfetto.so",
+        "libui.so",
+        "libutils.so",
+        "libvulkan.so",
+        "libz.so",
+        "server_configurable_flags.so"
+      ]
+    }
+  },
+  "inputs": {
+    "scripts/prepare_ack_client_fence_diagnostic_system.py": "bdaef2ee89add5ed428f04f327eab8d5fa073b860f224a799ed12dbe08c44b54",
+    "reports/ack-client-release-system-v2.json": "e99c9d0d2f18aa0c918f899a769da9b1e6397288a6760520aebb6ceff9be0f4e",
+    "work/ack-client-fence-diagnostic-system/commands": "bbb21f7bb7812cb80e095e70d08be01a5af444073a72e7d44b84f458360ad7b8",
+    "work/ack-client-fence-diagnostic-system/debugfs.log": "6e38e40e94b59467fac225b9c25cf9b973892a14cc584e58cdd573953d5dbb6b",
+    "work/ack-client-fence-diagnostic-system/e2fsck.log": "b0e02d4c1510d3c901998b30e0a043c129e66f40cf165b9766fb4ae0509cfcd4"
+  },
+  "limitations": [
+    "Only dependency names compared; full ABI compatibility is not established.",
+    "No Android boot or complete system/vendor compatibility check."
+  ]
+}

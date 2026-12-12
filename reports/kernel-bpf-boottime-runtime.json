@@ -1,0 +1,34 @@
+{
+  "status": "device_probe_passed",
+  "created_utc": "2026-11-08T19:03:48.259318+00:00",
+  "previous_attempt": {
+    "status": "device_probe_failed",
+    "created_utc": "2026-11-08T19:02:44.350945+00:00",
+    "boot_id": "2449f655-c3e1-42a6-b852-3fdee13642c5",
+    "kernel_sha256": "638d2f284c927bdd7c2c66b8a2bfb0a285448cf1c097bbb83a149f7c0d9e7aaf",
+    "binary_sha256": "b672badd8eb9fa64df114341e70a590700d33de0d544bc36c13232cef087360a",
+    "executed_on_device": true,
+    "returncode": 1,
+    "output": "BOOTTIME_PROBE_BEGIN\nBPF boottime probe: temporary maps and process-local socket filter\nPASS LPM map syscalls, capacity, prefix matching and iteration\nChecking verifier program type 8\nChecking verifier program type 3\nChecking verifier program type 1\nChecking verifier program type 6\nFAIL boottime helper load result=-22 expected=0\n",
+    "error": "",
+    "finished_utc": "2026-11-08T19:02:44.758521+00:00",
+    "limitations": [
+      "No suspend/resume exercised.",
+      "No concurrent stress test.",
+      "No network interface or cgroup attachment; only three datagrams on a process-private AF_UNIX socket pair."
+    ]
+  },
+  "boot_id": "2449f655-c3e1-42a6-b852-3fdee13642c5",
+  "kernel_sha256": "638d2f284c927bdd7c2c66b8a2bfb0a285448cf1c097bbb83a149f7c0d9e7aaf",
+  "binary_sha256": "cef446c5cc2e2594271f710fb3cbe83a6043ed4673f0f63b700fbb6a752f8d0b",
+  "executed_on_device": true,
+  "returncode": 0,
+  "output": "BOOTTIME_PROBE_BEGIN\nBPF boottime probe: temporary maps and process-local socket filter\nPASS LPM map syscalls, capacity, prefix matching and iteration\nChecking verifier program type 8\nChecking verifier program type 3\nChecking verifier program type 1\nChecking verifier program type 6\nChecking boottime program type 1\nChecking boottime program type 3\nChecking boottime program type 6\nChecking boottime program type 8\nPASS boottime helper in four enabled program types; reserved IDs rejected\nKprobe program type unavailable as expected (CONFIG_KPROBES=n)\nCLOCK before=163235183830 helper=163235192684 after=163235200496\nCLOCK before=163235402580 helper=163235407788 after=163235412996\nCLOCK before=163235588517 helper=163235592163 after=163235596850\nPASS actual helper execution on three private datagrams\nSuspend/resume and concurrent execution are not tested.\nBOOTTIME_PROBE_PASSED\n",
+  "error": "",
+  "finished_utc": "2026-11-08T19:03:48.659242+00:00",
+  "limitations": [
+    "No suspend/resume or concurrency stress exercised.",
+    "Kprobes are disabled in the unchanged device configuration; tracing dispatcher only host-tested.",
+    "No network interface or cgroup attachment; private AF_UNIX datagrams only."
+  ]
+}

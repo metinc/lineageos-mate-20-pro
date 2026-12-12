@@ -1,0 +1,50 @@
+{
+  "status": "two_cpus_online_hotplug_others_timed_out_reference_restored",
+  "before_boot_id": "cc073f31-4801-4f91-9a4e-c21f6ba354ea",
+  "battery_capacity": 100,
+  "battery_temperature": 250,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "7b6fe4c791920b2e49c3bfdf090017c52564521c1e67a6ac6ccf56a9f63814ce",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-f025363ff01b/kernel.img",
+  "kernel_sha256": "f025363ff01bb33de0820b10adb86a22097bbd1b21e8d2afffb64c3e018f7191",
+  "kernel_build_id": "7842ddaf09479d70a7faf83a0e3892e7ca51bc98",
+  "system_image": {
+    "path": "artifacts/android17-ack-graphics-system-8f57c7619366/system.img",
+    "sha256": "8f57c76193667dc932bac9cda3e487d6dcc98f7537018e09674f11c69ce5de72",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "e2ae683acf3edca557e7df94e42a7c1d3c3034c2d686b0c592a69f7a4bd83207",
+  "battery_nv_preflight": {
+    "boot_id": "cc073f31-4801-4f91-9a4e-c21f6ba354ea",
+    "cycle_hundredths": 53,
+    "learned_full_uah": 3897301,
+    "helper_sha256": "f8cb4b6d6a6db2e475308d92bd3552194312e021ca7b9408677fcd2520488387",
+    "raw_sha256": "335a65cc72a074e250419dd956c6461ada527d929e018fba61c4f183bb8a7007",
+    "path": "work/kernel-ack-6.18/keymint-test-v43-device/preflight-battery-nv.bin"
+  },
+  "graphics_vendor_image": {
+    "path": "artifacts/android17-ack-graphics-vendor-4e4ac2d25de5/vendor.img",
+    "sha256": "4e4ac2d25de58fe6cd6655f994eaa3acdd925e89fa4cbd20665123f72225c08b",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-13T18:55:32.060459+00:00",
+  "flash_returncode": 0,
+  "flash_output": "cc073f31-4801-4f91-9a4e-c21f6ba354ea\n100\n250\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.173 secs (145467190 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "d41b99f5-4753-424b-9c7e-5002fd23797f",
+  "online_cpus": "0-1",
+  "cpu2_through_7_hotplug": "timed out",
+  "reference_kernel_restored": true,
+  "reference_return_boot_id": "6b7ffa7b-c072-4527-8817-3abd0088d1e6",
+  "reference_android_boot_completed": true,
+  "android_handoff_tested": false,
+  "ufs_hs_tested": false,
+  "cpu_frequency_tested": false,
+  "dmesg_evidence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v43-device/full-dmesg.txt",
+    "sha256": "e0916f7e10f4d2dda091690358c93a9bce9092a0714010f3a30ca72fe5063588"
+  }
+}

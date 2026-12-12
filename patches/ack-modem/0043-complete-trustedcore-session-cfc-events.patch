@@ -1,0 +1,262 @@
+--- a/drivers/hisi/tzdriver/core/teek_client_api.c
++++ b/drivers/hisi/tzdriver/core/teek_client_api.c
+@@ -34,6 +34,8 @@
+ #include "gp_ops.h"
+ #include "session_manager.h"
+ #include "tc_client_driver.h"
++#include "lya-trustedcore-cfc.h"
++#include "lya-trustedcore-cfc-markers.h"
+ 
+ static void encode_for_part_mem(struct tc_ns_client_context *context,
+ 	const struct teec_operation *oper, uint32_t idex, uint32_t *param_type)
+@@ -466,6 +468,10 @@
+ 	return teec_ret;
+ }
+ 
++LYA_TC_CFC_DEFINE_MARKER(record_teek_entry, LYA_TC_CFC_ENTRY_SYM(TEEK_OpenSession))
++LYA_TC_CFC_DEFINE_MARKER(record_teek_success, LYA_TC_CFC_SUCC_SYM(TEEK_OpenSession, 0))
++LYA_TC_CFC_DEFINE_MARKER(record_teek_failure, LYA_TC_CFC_FAIL_SYM(TEEK_OpenSession, 0))
++
+ static uint32_t proc_teek_open_session(struct teec_context *context,
+ 	struct teec_session *session, const struct teec_uuid *destination,
+ 	uint32_t connection_method, const void *connection_data,
+@@ -475,6 +481,10 @@
+ 	uint32_t origin = TEEC_ORIGIN_API;
+ 	struct tc_ns_client_context cli_context;
+ 	struct tc_ns_client_login cli_login = {0};
++	int trace_ret;
++
++	if (lya_tc_cfc_record(record_teek_entry, 0))
++		goto trace_failure;
+ 
+ 	tlogd("teek_open_session Started:\n");
+ 
+@@ -518,7 +528,21 @@
+ #endif
+ 	teec_ret = open_session_and_switch_ret(session, context,
+ 		destination, &cli_context, &origin);
++	/* The installed marker distinguishes an attempted open from local rejection. */
++	trace_ret = lya_tc_cfc_record(record_teek_success, 0);
++	if (!trace_ret)
++		goto out;
++	if (teec_ret == TEEC_SUCCESS)
++		teek_close_session(session);
++	goto trace_failure;
++
+ set_ori:
++	if (!lya_tc_cfc_record(record_teek_failure, 0))
++		goto out;
++trace_failure:
++	teec_ret = TEEC_ERROR_COMMUNICATION;
++	origin = TEEC_ORIGIN_COMMS;
++out:
+ 	if (teec_ret != TEEC_SUCCESS && return_origin != NULL)
+ 		*return_origin = origin;
+ 
+--- a/drivers/hisi/tzdriver/core/tc_client_driver.c
++++ b/drivers/hisi/tzdriver/core/tc_client_driver.c
+@@ -67,6 +67,8 @@
+ #include "tz_spi_notify.h"
+ #include "cmdmonitor.h"
+ #include "lya-trustedcore-exchange.h"
++#include "lya-trustedcore-cfc.h"
++#include "lya-trustedcore-cfc-markers.h"
+ #include "static_ion_mem.h"
+ #include "teec_daemon_auth.h"
+ #include "security_auth_enhance.h"
+@@ -748,6 +750,8 @@
+ 	return uid;
+ }
+ 
++LYA_TC_CFC_DEFINE_MARKER(record_open_ioctl_entry, LYA_TC_CFC_ENTRY_SYM(tc_client_ioctl))
++
+ static long tc_client_ioctl(struct file *file, unsigned int cmd,
+ 	unsigned long arg)
+ {
+@@ -758,6 +762,10 @@
+ 
+ 	switch (cmd) {
+ 	case TC_NS_CLIENT_IOCTL_SES_OPEN_REQ:
++		ret = lya_tc_cfc_record(record_open_ioctl_entry, 0);
++		if (ret)
++			break;
++		fallthrough;
+ 	case TC_NS_CLIENT_IOCTL_SES_CLOSE_REQ:
+ 	case TC_NS_CLIENT_IOCTL_SEND_CMD_REQ:
+ 		ret = tc_client_session_ioctl(file, cmd, arg);
+--- a/drivers/hisi/tzdriver/core/session_manager.c
++++ b/drivers/hisi/tzdriver/core/session_manager.c
+@@ -1224,6 +1224,16 @@
+ 	return ret;
+ }
+ 
++LYA_TC_CFC_DEFINE_MARKER(record_session_ioctl_entry,
++	LYA_TC_CFC_ENTRY_SYM(tc_client_session_ioctl))
++LYA_TC_CFC_DEFINE_MARKER(record_open_ioctl_success, LYA_TC_CFC_SUCC_SYM(tc_client_ioctl, 0))
++LYA_TC_CFC_DEFINE_MARKER(record_open_ioctl_failure, LYA_TC_CFC_FAIL_SYM(tc_client_ioctl, 0))
++
++static int record_open_ioctl_result(int ret)
++{
++	return lya_tc_cfc_record(ret ? record_open_ioctl_failure : record_open_ioctl_success, 0);
++}
++
+ int tc_client_session_ioctl(struct file *file, unsigned int cmd,
+ 	 unsigned long arg)
+ {
+@@ -1231,26 +1241,40 @@
+ 	void *argp = (void __user *)(uintptr_t)arg;
+ 	struct tc_ns_dev_file *dev_file = NULL;
+ 	struct tc_ns_client_context context;
++	bool opening = cmd == TC_NS_CLIENT_IOCTL_SES_OPEN_REQ;
++	int trace_ret;
+ 
+ 	if (!argp || !file) {
+ 		tloge("invalid params\n");
+-		return -EINVAL;
++		goto bad_input;
+ 	}
+ 
+ 	dev_file = file->private_data;
+ 	if (copy_from_user(&context, argp, sizeof(context))) {
+ 		tloge("copy from user failed\n");
+-		return -EFAULT;
++		ret = -EFAULT;
++		goto bad_input;
+ 	}
+ 
+ 	context.returns.origin = TEEC_ORIGIN_COMMS;
+ 	switch (cmd) {
+ 	case TC_NS_CLIENT_IOCTL_SES_OPEN_REQ:
++		ret = lya_tc_cfc_record(record_session_ioctl_entry, 0);
++		if (ret)
++			return ret;
+ 		ret = tc_ns_open_session(dev_file, &context);
++		trace_ret = record_open_ioctl_result(ret);
++		if (trace_ret) {
++			if (!ret)
++				tc_ns_close_session(dev_file, &context);
++			return trace_ret;
++		}
+ 		if (ret)
+ 			tloge("open session failed ret is %d\n", ret);
+-		if (copy_to_user(argp, &context, sizeof(context)) && !ret)
++		if (copy_to_user(argp, &context, sizeof(context)) && !ret) {
++			tc_ns_close_session(dev_file, &context);
+ 			ret = -EFAULT;
++		}
+ 		break;
+ 	case TC_NS_CLIENT_IOCTL_SES_CLOSE_REQ:
+ 		ret = tc_ns_close_session(dev_file, &context);
+@@ -1287,4 +1311,8 @@
+ 			return restart_syscall();
+ 	}
+ 	return ret;
+-}
++
++bad_input:
++	trace_ret = opening ? record_open_ioctl_result(ret) : 0;
++	return trace_ret ? trace_ret : ret;
++}
+--- a/drivers/hisi/tzdriver/auth/auth_base_impl.c
++++ b/drivers/hisi/tzdriver/auth/auth_base_impl.c
+@@ -30,6 +30,7 @@
+ #include <linux/cred.h>
+ #include <linux/slab.h>
+ #include <linux/sched/mm.h>
++#include <linux/random.h>
+ 
+ #ifdef CONFIG_SECURITY_SELINUX
+ #include <linux/security.h>
+@@ -40,6 +41,8 @@
+ #include "tc_ns_client.h"
+ #include "agent.h" /* for get_proc_dpath */
+ #include "ko_adapt.h"
++#include "lya-trustedcore-cfc.h"
++#include "lya-trustedcore-cfc-markers.h"
+ 
+ /* for crypto */
+ struct crypto_shash *g_shash_handle;
+@@ -340,8 +343,29 @@
+ 	return rc;
+ }
+ 
+-int calc_task_hash(unsigned char *digest, uint32_t dig_len,
+-	struct task_struct *cur_struct)
++LYA_TC_CFC_DEFINE_DATA(record_fixed_task_hash, tee_calc_task_hash_fix_val)
++LYA_TC_CFC_DEFINE_DATA(record_salted_task_hash, tee_calc_task_hash_rand_val)
++
++static int rehash_session_task(struct shash_desc *desc, unsigned char *digest)
++{
++	u32 salt = get_random_u32();
++	__le32 wire_salt = cpu_to_le32(salt);
++	int ret;
++
++	ret = crypto_shash_init(desc);
++	if (ret)
++		return ret;
++	ret = crypto_shash_update(desc, digest, MAX_SHA_256_SZ);
++	if (ret)
++		return ret;
++	ret = crypto_shash_finup(desc, (const u8 *)&wire_salt, sizeof(wire_salt), digest);
++	if (ret)
++		return ret;
++	return lya_tc_cfc_record(record_salted_task_hash, salt);
++}
++
++static int calc_task_hash_common(unsigned char *digest, uint32_t dig_len,
++	struct task_struct *cur_struct, bool session)
+ {
+ 	struct mm_struct *mm = NULL;
+ 	struct sdesc *desc = NULL;
+@@ -360,7 +384,7 @@
+ 		if (memset_s(digest, dig_len, 0, MAX_SHA_256_SZ))
+ 			return -EFAULT;
+ 		tloge("kernel proc need not check\n");
+-		return EOK;
++		return session ? lya_tc_cfc_record(record_fixed_task_hash, 0) : EOK;
+ 	}
+ 
+ 	if (prepare_desc(&desc) != EOK) {
+@@ -384,9 +408,20 @@
+ 	mmap_read_unlock(mm);
+ 
+ 	rc = crypto_shash_final(&desc->shash, digest);
++	if (!rc && session)
++		rc = rehash_session_task(&desc->shash, digest);
+ free_res:
+ 	mmput(mm);
+ 	kfree(desc);
+ 	return rc;
+ }
++int calc_task_hash(unsigned char *digest, uint32_t dig_len, struct task_struct *cur_struct)
++{
++	return calc_task_hash_common(digest, dig_len, cur_struct, false);
++}
++
++int calc_session_task_hash(unsigned char *digest, uint32_t dig_len, struct task_struct *cur_struct)
++{
++	return calc_task_hash_common(digest, dig_len, cur_struct, true);
++}
+ /* end: Calculate the SHA256 file digest */
+--- a/drivers/hisi/tzdriver/auth/auth_base_impl.h
++++ b/drivers/hisi/tzdriver/auth/auth_base_impl.h
+@@ -41,6 +41,8 @@
+ int calc_path_hash(bool is_hidl_srvc, unsigned char *digest, unsigned int dig_len);
+ int calc_task_hash(unsigned char *digest, uint32_t dig_len,
+ 	struct task_struct *cur_struct);
++int calc_session_task_hash(unsigned char *digest, uint32_t dig_len,
++	struct task_struct *cur_struct);
+ 
+ int tee_init_shash_handle(char *hash_type);
+ void tee_exit_shash_handle(void);
+--- a/drivers/hisi/tzdriver/auth/client_hash_auth.c
++++ b/drivers/hisi/tzdriver/auth/client_hash_auth.c
+@@ -370,7 +370,7 @@
+ 	}
+ 
+ 
+-	rc = calc_task_hash(session->auth_hash_buf + MAX_SHA_256_SZ * NUM_OF_SO,
++	rc = calc_session_task_hash(session->auth_hash_buf + MAX_SHA_256_SZ * NUM_OF_SO,
+ 		(uint32_t)SHA256_DIGEST_LENTH, cur_struct);
+ 	if (rc) {
+ 		mutex_crypto_hash_unlock();

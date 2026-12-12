@@ -1,0 +1,626 @@
+diff --git a/drivers/hisi/modem/drv/common/include/bsp_sysctrl.h b/drivers/hisi/modem/drv/common/include/bsp_sysctrl.h
+--- a/drivers/hisi/modem/drv/common/include/bsp_sysctrl.h
++++ b/drivers/hisi/modem/drv/common/include/bsp_sysctrl.h
+@@ -91,6 +91,9 @@
+ extern void* bsp_sysctrl_addr_get(void* phy_addr);
+ extern void* bsp_sysctrl_addr_byindex(BSP_SYSCTRL_INDEX index);
+ extern void* bsp_sysctrl_addr_phy_byindex(BSP_SYSCTRL_INDEX index);
++#ifdef __KERNEL__
++void __iomem *bsp_sysctrl_word_byindex(BSP_SYSCTRL_INDEX index, u32 offset);
++#endif
+ #else /* CONFIG_SYSCTRL */
+ static inline void* bsp_sysctrl_addr_get(void* phy_addr){
+     return 0;
+diff --git a/drivers/hisi/modem/drv/sysctrl/sysctrl.c b/drivers/hisi/modem/drv/sysctrl/sysctrl.c
+--- a/drivers/hisi/modem/drv/sysctrl/sysctrl.c
++++ b/drivers/hisi/modem/drv/sysctrl/sysctrl.c
+@@ -99,6 +99,19 @@
+ }
+ EXPORT_SYMBOL_GPL(bsp_sysctrl_addr_phy_byindex);
+ 
++void __iomem *bsp_sysctrl_word_byindex(BSP_SYSCTRL_INDEX index, u32 offset)
++{
++	const struct sysctrl_region *region;
++
++	if ((unsigned int)index >= smp_load_acquire(&sysctrl_count))
++		return NULL;
++	region = &sysctrl[index];
++	if (!IS_ALIGNED(offset, sizeof(u32)) || offset >= region->size ||
++	    region->size - offset < sizeof(u32))
++		return NULL;
++	return region->virt + offset;
++}
++
+ int sysctrl_init(void)
+ {
+ 	struct device_node *node;
+diff --git a/drivers/hisi/modem/drv/common/include/bsp_reset.h b/drivers/hisi/modem/drv/common/include/bsp_reset.h
+--- a/drivers/hisi/modem/drv/common/include/bsp_reset.h
++++ b/drivers/hisi/modem/drv/common/include/bsp_reset.h
+@@ -195,19 +195,25 @@
+ #if defined(CONFIG_BALONG_MODEM_RESET) || defined(CONFIG_BALONG_MODEM_GLOBAL_RESET) || defined(CONFIG_BALONG_MODEM_RESET_CTRL)
+ 
+ unsigned long get_scbakdata13(void);
+-#define bsp_reset_bootflag_set(value)    \
+-do{ 	\
+-	writel((value), (volatile void *)get_scbakdata13()); \
+-}while(0)
+-
++#ifdef __KERNEL__
++bool bsp_reset_ready(void);
++#endif
++#define bsp_reset_bootflag_set(value) do { \
++	unsigned long address = get_scbakdata13(); \
++	if (address) \
++		writel((value), (volatile void *)address); \
++} while (0)
++
++#ifdef __KERNEL__
++u32 bsp_reset_ccore_is_reboot(void);
++#else
+ static inline u32 bsp_reset_ccore_is_reboot(void)
+ {
+-#ifdef __KERNEL__
+-	return (u32)(CCORE_IS_REBOOT == (readl((const volatile void *)get_scbakdata13()))? 1: 0);
+-#else
+-	return (u32)((u32)CCORE_IS_REBOOT == (readl((void*)get_scbakdata13()))? 1UL: 0UL);
++	unsigned long address = get_scbakdata13();
++
++	return address && CCORE_IS_REBOOT == readl((const volatile void *)address);
++}
+ #endif
+-}
+ 
+ /**
+ *
+@@ -225,6 +231,9 @@
+ u32 bsp_reset_is_successful(u32 timeout_ms);
+ 
+ #else /* !CONFIG_BALONG_MODEM_RESET */
++#ifdef __KERNEL__
++static inline bool bsp_reset_ready(void) { return true; }
++#endif
+ 
+ #define bsp_reset_bootflag_set(value)((value)=(value))
+ static inline u32 bsp_reset_ccore_is_reboot(void)
+@@ -328,6 +337,7 @@
+  返 回 值  : s32, RESET_OK: 初始化成功；其他值: 初始化失败
+ *****************************************************************************/
+ s32 bsp_reset_init(void);
++s32 bsp_reset_ccpu_status_get(void);
+ 
+ int reset_of_node_init(void);
+ 
+diff --git a/drivers/hisi/modem/drv/reset/reset_balong.h b/drivers/hisi/modem/drv/reset/reset_balong.h
+--- a/drivers/hisi/modem/drv/reset/reset_balong.h
++++ b/drivers/hisi/modem/drv/reset/reset_balong.h
+@@ -203,7 +203,7 @@
+ 	struct work_struct  work_reset;
+ 	struct work_struct  work_power_off;
+ 	struct work_struct  work_power_on;
+-	struct wakeup_source wake_lock;
++	struct wakeup_source *wake_lock;
+ 	struct notifier_block pm_notify;
+ 	struct completion suspend_completion;
+ 	IPC_INT_LEV_E ipc_send_irq_wakeup_ccore;
+@@ -279,6 +279,11 @@
+ 
+ /* 函数声明 */
+ struct modem_reset_ctrl *bsp_reset_control_get(void);
++void reset_reboot_system(enum RESET_TYPE type);
++void reset_feature_on(u32 sw);
++void reset_ril_on(u32 sw);
++void reset_ctrl_debug_show(void);
++u32 bsp_reset_is_feature_on(void);
+ s32 send_sync_msg_to_mcore(u32 reset_info, u32 *ack_val);
+ s32 reset_pm_notify(struct notifier_block *notify_block,unsigned long mode, void *unused);
+ 
+diff --git a/drivers/hisi/modem/drv/reset/reset_balong.c b/drivers/hisi/modem/drv/reset/reset_balong.c
+--- a/drivers/hisi/modem/drv/reset/reset_balong.c
++++ b/drivers/hisi/modem/drv/reset/reset_balong.c
+@@ -68,13 +68,15 @@
+ #include <bsp_nvim.h>
+ #include <bsp_hardtimer.h>
+ #include <bsp_reset.h>
++#include <bsp_sysctrl.h>
+ #include <bsp_sec_call.h>
+ #include <bsp_llt_gcov.h>
+ #include "../loadm/load_image.h"
+ #include "reset_balong.h"
+ #include <securec.h>
+ /*lint --e{746, 732, 516, 958, 666} */
+-static unsigned int scbakdata13_offset = 0;
++static void __iomem *scbakdata13;
++static atomic_t reset_init_started = ATOMIC_INIT(0);
+ extern int bsp_sync_reset(SYNC_MODULE_E u32Module);
+ static modem_reset_e modem_reset_fail_id = MODEM_RESET_DRV_ERR;
+ #define LPM3_RRPOC_ID HISI_RPROC_LPM3_MBX16
+@@ -123,7 +125,7 @@
+ 	osl_sem_up(&(g_modem_reset_ctrl.action_sem));
+ }
+ 
+-s32 reset_prepare(enum MODEM_ACTION action)
++static s32 reset_prepare(enum MODEM_ACTION action)
+ {
+ 	unsigned long flags = 0;
+ 	u32 current_action = (u32)action;
+@@ -150,7 +152,7 @@
+ 	g_modem_reset_ctrl.modem_action = action;
+ 	spin_unlock_irqrestore(&g_modem_reset_ctrl.action_lock, flags);
+ 	cp_reset_timestamp_dump(RESET_DUMP_PREPARE);
+-	__pm_stay_awake(&(g_modem_reset_ctrl.wake_lock));
++	__pm_stay_awake(g_modem_reset_ctrl.wake_lock);
+ 	reset_print_debug("(%d) wake_lock\n", ++g_reset_debug.main_stage);
+ 
+ 	if ((MODEM_POWER_OFF ==  current_action) || (MODEM_RESET ==  current_action))
+@@ -175,7 +177,7 @@
+ static inline s32 bsp_loadps_reset_cb(DRV_RESET_CB_MOMENT_E eparam, s32 userdata){return 0;}
+ #endif
+ 
+-s32 icc_channel_reset (DRV_RESET_CB_MOMENT_E stage, int userdata)
++static s32 icc_channel_reset (DRV_RESET_CB_MOMENT_E stage, int userdata)
+ {
+ 	s32 ret;
+ 
+@@ -199,7 +201,7 @@
+ 	return RESET_OK;
+ }
+ 
+-s32 drv_reset_cb (DRV_RESET_CB_MOMENT_E stage, int userdata)
++static s32 drv_reset_cb (DRV_RESET_CB_MOMENT_E stage, int userdata)
+ {
+ 	s32 ret;
+ 
+@@ -269,7 +271,7 @@
+ 	return RESET_ERROR;
+ }
+ 
+-s32 invoke_reset_cb(DRV_RESET_CB_MOMENT_E stage)
++static s32 invoke_reset_cb(DRV_RESET_CB_MOMENT_E stage)
+ {
+ 	struct reset_cb_list *p = g_modem_reset_ctrl.list_head;
+ 	int ret = RESET_OK;
+@@ -332,7 +334,7 @@
+ 
+ #endif
+ 
+-s32 send_msg_to_hifi(DRV_RESET_CB_MOMENT_E stage)
++static s32 send_msg_to_hifi(DRV_RESET_CB_MOMENT_E stage)
+ {
+ 	s32 ret = RESET_ERROR;
+ 	u32 val = ~0x0;
+@@ -378,7 +380,7 @@
+ 	return ret;
+ }
+ 
+-s32 wait_for_ccore_reset_done(u32 timeout)
++static s32 wait_for_ccore_reset_done(u32 timeout)
+ {
+ 	reset_print_debug("(%d) waiting the reply from modem A9\n", ++g_reset_debug.main_stage);
+ 
+@@ -392,7 +394,7 @@
+ 	return RESET_OK;
+ }
+ 
+-void master_in_idle_timestamp_dump(void)
++static void master_in_idle_timestamp_dump(void)
+ {
+ 	int ret = 0;
+     reset_print_shorterr( "[indedicator   ]0x%-8x [fiq_cnt       ]0x%-8x [fail_cnt     ]0x%-8x [flow_begin   ]0x%-8x\n",
+@@ -430,7 +432,7 @@
+     }
+ }
+ 
+-s32 do_power_off(u16 action)
++static s32 do_power_off(u16 action)
+ {
+ 	u32 msg = 0;
+ 	s32 ret;
+@@ -537,7 +539,7 @@
+ 	return RESET_OK;
+ }
+ 
+-s32 do_power_on(u16 action)
++static s32 do_power_on(u16 action)
+ {
+ 	u32 msg = 0;
+ 	s32 ret;
+@@ -655,7 +657,7 @@
+ 	return RESET_OK;
+ }
+ 
+-s32 do_reset(u16 action)
++static s32 do_reset(u16 action)
+ {
+ 	s32 ret;
+ 
+@@ -674,7 +676,7 @@
+ 	return RESET_OK;
+ }
+ 
+-int modem_reset_task(void *arg)
++static int modem_reset_task(void *arg)
+ {
+ 	u16 action = 0;
+ 	unsigned long flags = 0;
+@@ -709,7 +711,7 @@
+ 		spin_unlock_irqrestore(&g_modem_reset_ctrl.action_lock, flags);
+ 
+ 		osl_sem_up(&(g_modem_reset_ctrl.action_sem));
+-		__pm_relax(&(g_modem_reset_ctrl.wake_lock));/*lint !e455 */
++		__pm_relax(g_modem_reset_ctrl.wake_lock);/*lint !e455 */
+ 
+ 		cp_reset_timestamp_dump(RESET_DUMP_END);
+ 		g_modem_reset_ctrl.exec_time = get_timer_slice_delta(g_modem_reset_ctrl.exec_time, bsp_get_slice_value());
+@@ -718,7 +720,7 @@
+ 
+ }
+ 
+-struct reset_cb_list *sort_list_insert(struct reset_cb_list *list, struct reset_cb_list *node)
++static struct reset_cb_list *sort_list_insert(struct reset_cb_list *list, struct reset_cb_list *node)
+ {
+ 	struct reset_cb_list *head = list;
+     struct reset_cb_list *curr = list;
+@@ -755,7 +757,7 @@
+     return head;
+ }
+ 
+-struct reset_cb_list *do_cb_func_register(struct reset_cb_list * list_head, const char* func_name, pdrv_reset_cbfun func, int user_data, int prior)
++static struct reset_cb_list *do_cb_func_register(struct reset_cb_list * list_head, const char* func_name, pdrv_reset_cbfun func, int user_data, int prior)
+ {
+     struct reset_cb_list *cb_func_node = NULL;
+ 	u32 name_len = 0;
+@@ -808,7 +810,7 @@
+     return list_head;
+ }
+ 
+-void modem_reset_do_work(struct work_struct *work)
++static void modem_reset_do_work(struct work_struct *work)
+ {
+ 	reset_print_debug("\n");
+ 	g_modem_reset_ctrl.exec_time = bsp_get_slice_value();
+@@ -823,7 +825,7 @@
+ 	reset_prepare(MODEM_RESET);
+ }
+ 
+-void modem_power_off_do_work(struct work_struct *work)
++static void modem_power_off_do_work(struct work_struct *work)
+ {
+ 	reset_print_debug("\n");
+ 	if (1 == g_modem_reset_ctrl.in_suspend_state)
+@@ -879,7 +881,7 @@
+ 	reset_print_err("state           : 0x%x\n", g_modem_reset_ctrl.state);
+ }
+ 
+-void modem_power_on_do_work(struct work_struct *work)
++static void modem_power_on_do_work(struct work_struct *work)
+ {
+ 	reset_print_debug("\n");
+ 	if (1 == g_modem_reset_ctrl.in_suspend_state)
+@@ -894,13 +896,13 @@
+ 		reset_prepare(MODEM_POWER_ON);
+ }
+ 
+-void reset_ipc_isr_idle(u32 data)
++static void reset_ipc_isr_idle(u32 data)
+ {
+ 	reset_print_debug("\n");
+ 	osl_sem_up(&(g_modem_reset_ctrl.wait_modem_master_in_idle_sem));
+ }
+ 
+-void reset_ipc_isr_reboot(u32 data)
++static void reset_ipc_isr_reboot(u32 data)
+ {
+ 	reset_print_debug("\n");
+ 	osl_sem_up(&(g_modem_reset_ctrl.wait_ccore_reset_ok_sem));
+@@ -918,7 +920,7 @@
+ 
+ int bsp_cp_reset(void)
+ {
+-	if (0 == g_modem_reset_ctrl.state)
++	if (!bsp_reset_ready())
+ 	{
+ 		reset_print_err("reset is not init\n");
+ 		return -1;
+@@ -945,7 +947,7 @@
+ void bsp_modem_power_off(void)
+ {
+ 	reset_print_debug("\n");;
+-	if (g_modem_reset_ctrl.nv_config.is_feature_on)
++	if (bsp_reset_ready() && g_modem_reset_ctrl.nv_config.is_feature_on)
+ 	{
+ 		queue_work(g_modem_reset_ctrl.reset_wq, &(g_modem_reset_ctrl.work_power_off));
+ 	}
+@@ -958,7 +960,7 @@
+ void bsp_modem_power_on(void)
+ {
+ 	reset_print_debug("\n");;
+-	if (g_modem_reset_ctrl.nv_config.is_feature_on)
++	if (bsp_reset_ready() && g_modem_reset_ctrl.nv_config.is_feature_on)
+ 	{
+ 		queue_work(g_modem_reset_ctrl.reset_wq, &(g_modem_reset_ctrl.work_power_on));
+ 	}
+@@ -988,17 +990,22 @@
+ 	return &g_modem_reset_ctrl;
+ }
+ 
++bool bsp_reset_ready(void)
++{
++	return smp_load_acquire(&g_modem_reset_ctrl.state) != 0;
++}
++
+ s32 bsp_reset_ccpu_status_get(void)
+ {
+ 	enum RESET_MULTICORE_CHANNEL_STATUS channel_status = CCORE_STATUS;
+ 
+-	if (0 == g_modem_reset_ctrl.state)
++	if (!bsp_reset_ready())
+ 	{
+ 		return 1;
+ 	}
+ 	else
+ 	{
+-		return (g_modem_reset_ctrl.multicore_msg_switch & channel_status) ? 1 : 0;
++		return (READ_ONCE(g_modem_reset_ctrl.multicore_msg_switch) & channel_status) ? 1 : 0;
+ 	}
+ }
+ 
+@@ -1030,40 +1037,69 @@
+ 
+ unsigned long get_scbakdata13(void)
+ {
+-	return ((unsigned long)bsp_sysctrl_addr_byindex(sysctrl_ao) + scbakdata13_offset);
++	return (unsigned long)READ_ONCE(scbakdata13);
++}
++
++u32 bsp_reset_ccore_is_reboot(void)
++{
++	void __iomem *word = READ_ONCE(scbakdata13);
++
++	return word && CCORE_IS_REBOOT == readl(word);
+ }
+ 
+ int __init reset_of_node_init(void)
+ {
+-	struct device_node *node = NULL;
+-	int ret = RESET_OK;
++	struct device_node *node;
++	void __iomem *word;
++	u32 offset;
++	int ret;
+ 
+ 	node = of_find_compatible_node(NULL, NULL, "hisilicon,cp_reset_app");
+ 	if (!node)
+-	{
+-		reset_print_err("dts node not found!\n");
+-		return RESET_ERROR;
+-	}
+-
+-	ret = of_property_read_u32(node, "scbakdata13", &scbakdata13_offset);
+-	if(ret)
+-	{
+-		reset_print_err("read scbakdata13 from dts is failed,ret = %d!\n", ret);
+-		return RESET_ERROR;
+-	}
+-
+-	return RESET_OK;
++		return -ENODEV;
++	ret = of_device_is_available(node) ? of_property_read_u32(node, "scbakdata13", &offset) : -ENODEV;
++	of_node_put(node);
++	if (ret)
++		return ret;
++
++	word = bsp_sysctrl_word_byindex(sysctrl_ao, offset);
++	if (!word)
++		return -EINVAL;
++	WRITE_ONCE(scbakdata13, word);
++	return 0;
++}
++
++static int reset_connect_ipc(IPC_INT_LEV_E irq, voidfuncptr handler)
++{
++	int ret;
++
++	ret = bsp_ipc_int_connect(irq, handler, 0);
++	if (ret)
++		return ret;
++	ret = bsp_ipc_int_enable(irq);
++	if (ret)
++		bsp_ipc_int_disconnect(irq);
++	return ret;
++}
++
++static void reset_disconnect_ipc(IPC_INT_LEV_E irq)
++{
++	bsp_ipc_int_disable(irq);
++	bsp_ipc_int_disconnect(irq);
+ }
+ 
+ int __init bsp_reset_init(void)
+ {
++	struct reset_cb_list *callback;
+ 	s32 ret;
+ 
+-	if (RESET_OK != reset_of_node_init())
+-	{
+-		reset_print_err("reset_of_node_init fail!\n");
+-		return RESET_ERROR;
+-	}
++	if (!bsp_icc_ready())
++		return -EAGAIN;
++	if (atomic_xchg(&reset_init_started, 1))
++		return -EALREADY;
++	ret = reset_of_node_init();
++	if (ret)
++		return ret;
+ 
+ 	ret = memset_s(&(g_modem_reset_ctrl), sizeof(struct modem_reset_ctrl), 0, sizeof(g_modem_reset_ctrl));
+ 	if (ret)
+@@ -1086,8 +1122,6 @@
+ 		reset_print_err("nv read fail, use default value\n");
+ 	}
+ 
+-
+-	bsp_reset_bootflag_set(CCORE_BOOT_NORMAL);
+ 
+ 	/* 置上acore与ccore之间通信状态可用标识 */
+ 	g_modem_reset_ctrl.multicore_msg_switch = 1;
+@@ -1101,60 +1135,43 @@
+ 	osl_sem_init(0, &g_modem_reset_ctrl.wait_ccore_reset_ok_sem);
+ 	osl_sem_init(0, &g_modem_reset_ctrl.wait_modem_master_in_idle_sem);
+ 
+-	wakeup_source_init(&g_modem_reset_ctrl.wake_lock, "modem_reset wake");
+ 	spin_lock_init(&g_modem_reset_ctrl.action_lock);
+-
+-    g_modem_reset_ctrl.task = kthread_run(modem_reset_task,  NULL, "modem_reset");
+-	if(!g_modem_reset_ctrl.task)
+-	{
+-		reset_print_err("create modem_reset thread fail!\n");
+-		return RESET_ERROR;
+-	}
+-
+-	ret = bsp_reset_cb_func_register("drv", drv_reset_cb, 0, DRV_RESET_CB_PIOR_ALL);
+-	if(ret !=  RESET_OK)
+-	{
+-		reset_print_err("register drv reset callback fail!\n");
+-		return RESET_ERROR;
+-	}
+-
+-	init_completion(&(g_modem_reset_ctrl.suspend_completion));
++	init_completion(&g_modem_reset_ctrl.suspend_completion);
+ 	g_modem_reset_ctrl.pm_notify.notifier_call = reset_pm_notify;
+-	register_pm_notifier(&g_modem_reset_ctrl.pm_notify);
+-
+-	g_modem_reset_ctrl.reset_wq = create_singlethread_workqueue("reset_wq");
+-	if(!g_modem_reset_ctrl.reset_wq)
+-	{
+-		reset_print_err("create reset wq fail!\n");
+-		system_error(DRV_ERRNO_MODEM_RST_FAIL, 0, 0, NULL, 0);
+-	}
+-	INIT_WORK(&(g_modem_reset_ctrl.work_reset), modem_reset_do_work);
+-	INIT_WORK(&(g_modem_reset_ctrl.work_power_off), modem_power_off_do_work);
+-	INIT_WORK(&(g_modem_reset_ctrl.work_power_on), modem_power_on_do_work);
+-
+ 	g_modem_reset_ctrl.ipc_recv_irq_idle = IPC_ACPU_INT_SRC_CCPU_RESET_IDLE;
+ 	g_modem_reset_ctrl.ipc_recv_irq_reboot = IPC_ACPU_INT_SRC_CCPU_RESET_SUCC;
+ 	g_modem_reset_ctrl.ipc_send_irq_wakeup_ccore = IPC_CCPU_INT_SRC_ACPU_RESET;
+-	if (bsp_ipc_int_connect(g_modem_reset_ctrl.ipc_recv_irq_idle, (voidfuncptr)reset_ipc_isr_idle, 0))
+-	{
+-		reset_print_err("connect idle ipc fail!\n");
+-		return RESET_ERROR;
+-	}
+-	if (bsp_ipc_int_enable(g_modem_reset_ctrl.ipc_recv_irq_idle))
+-	{
+-		reset_print_err("enable idle ipc fail!\n");
+-		return RESET_ERROR;
+-	}
+-
+-	if (bsp_ipc_int_connect(g_modem_reset_ctrl.ipc_recv_irq_reboot, (voidfuncptr)reset_ipc_isr_reboot, 0))
+-	{
+-		reset_print_err("connect reboot ipc fail!\n");
+-		return RESET_ERROR;
+-	}
+-	if (bsp_ipc_int_enable(g_modem_reset_ctrl.ipc_recv_irq_reboot))
+-	{
+-		reset_print_err("enable reboot ipc fail!\n");
+-		return RESET_ERROR;
++
++	g_modem_reset_ctrl.wake_lock = wakeup_source_register(NULL, "modem_reset wake");
++	if (!g_modem_reset_ctrl.wake_lock)
++		return -ENOMEM;
++	g_modem_reset_ctrl.reset_wq = create_singlethread_workqueue("reset_wq");
++	if (!g_modem_reset_ctrl.reset_wq) {
++		ret = -ENOMEM;
++		goto unregister_wake;
++	}
++	INIT_WORK(&g_modem_reset_ctrl.work_reset, modem_reset_do_work);
++	INIT_WORK(&g_modem_reset_ctrl.work_power_off, modem_power_off_do_work);
++	INIT_WORK(&g_modem_reset_ctrl.work_power_on, modem_power_on_do_work);
++
++	ret = bsp_reset_cb_func_register("drv", drv_reset_cb, 0, DRV_RESET_CB_PIOR_ALL);
++	if (ret)
++		goto destroy_workqueue;
++	ret = register_pm_notifier(&g_modem_reset_ctrl.pm_notify);
++	if (ret)
++		goto free_callback;
++	ret = reset_connect_ipc(g_modem_reset_ctrl.ipc_recv_irq_idle, reset_ipc_isr_idle);
++	if (ret)
++		goto unregister_pm;
++	ret = reset_connect_ipc(g_modem_reset_ctrl.ipc_recv_irq_reboot, reset_ipc_isr_reboot);
++	if (ret)
++		goto disconnect_idle;
++
++	g_modem_reset_ctrl.task = kthread_run(modem_reset_task, NULL, "modem_reset");
++	if (IS_ERR(g_modem_reset_ctrl.task)) {
++		ret = PTR_ERR(g_modem_reset_ctrl.task);
++		g_modem_reset_ctrl.task = NULL;
++		goto disconnect_reboot;
+ 	}
+ 
+ 	g_reset_debug.dump_info.base_addr = (void *)bsp_dump_register_field(DUMP_MODEMAP_CPRESET, "CP_RESET", 0, 0, CP_RESET_DUMP_SIZE, 0);
+@@ -1187,11 +1204,30 @@
+ 		}
+ 	}
+ 
+-	g_modem_reset_ctrl.state = 1;
+-
++	bsp_reset_bootflag_set(CCORE_BOOT_NORMAL);
++	smp_store_release(&g_modem_reset_ctrl.state, 1);
+ 	reset_print_err("ok\n");
+-
+ 	return 0;
++
++disconnect_reboot:
++	reset_disconnect_ipc(g_modem_reset_ctrl.ipc_recv_irq_reboot);
++disconnect_idle:
++	reset_disconnect_ipc(g_modem_reset_ctrl.ipc_recv_irq_idle);
++unregister_pm:
++	unregister_pm_notifier(&g_modem_reset_ctrl.pm_notify);
++free_callback:
++	while ((callback = g_modem_reset_ctrl.list_head)) {
++		g_modem_reset_ctrl.list_head = callback->next;
++		kfree(callback);
++	}
++	g_modem_reset_ctrl.list_use_cnt = 0;
++destroy_workqueue:
++	destroy_workqueue(g_modem_reset_ctrl.reset_wq);
++	g_modem_reset_ctrl.reset_wq = NULL;
++unregister_wake:
++	wakeup_source_unregister(g_modem_reset_ctrl.wake_lock);
++	g_modem_reset_ctrl.wake_lock = NULL;
++	return ret;
+ }
+ 
+ EXPORT_SYMBOL(bsp_cp_reset); /*lint !e19 */
+diff --git a/drivers/hisi/modem/drv/loadm/loadm_phone.c b/drivers/hisi/modem/drv/loadm/loadm_phone.c
+--- a/drivers/hisi/modem/drv/loadm/loadm_phone.c
++++ b/drivers/hisi/modem/drv/loadm/loadm_phone.c
+@@ -70,6 +70,7 @@
+ #include <bsp_shared_ddr.h>
+ #include <bsp_hardtimer.h>
+ #include <bsp_icc.h>
++#include <bsp_reset.h>
+ #include <bsp_nvim.h>
+ #include <securec.h>
+ #include "load_image.h"
+@@ -168,7 +169,7 @@
+         result = -EPERM;
+         goto unlock;
+     }
+-    if (!bsp_shared_mem_ready() || !bsp_icc_ready() ||
++    if (!bsp_shared_mem_ready() || !bsp_icc_ready() || !bsp_reset_ready() ||
+         !nv_private_storage_ready() ||
+         !modem_working_tree_ready(NV_DATA_ROOT_PATH) ||
+         !modem_working_tree_ready("/mnt/modem/modem_secure")) {
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_base.c b/drivers/hisi/modem/drv/sec_nvim/nv_base.c
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_base.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_base.c
+@@ -630,6 +630,8 @@
+ *************************************************************************/
+ u32 bsp_nvm_mreset_load(void)
+ {
++    if (!bsp_reset_ready())
++        return -ENODEV;
+     if(bsp_reset_ccore_is_reboot() != 0)
+     {
+         nv_printf("modem reset, need reload nv file from modemnvm_img!\n");

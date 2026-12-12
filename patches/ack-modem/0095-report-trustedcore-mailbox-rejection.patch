@@ -1,0 +1,15 @@
+--- a/drivers/hisi/tzdriver/core/mailbox_mempool.c
++++ b/drivers/hisi/tzdriver/core/mailbox_mempool.c
+@@ -553,8 +553,10 @@
+ 	smc_cmd->operation_phys = virt_to_phys(operation);
+ 	smc_cmd->operation_h_phys = virt_to_phys(operation) >> ADDR_TRANS_NUM;
+ 
+-	if (tc_ns_submit_mailbox_command(smc_cmd, mb_pack, TC_NS_MAILBOX_ONCE)) {
+-		tloge("resigter mailbox failed\n");
++	ret = tc_ns_submit_mailbox_command(smc_cmd, mb_pack, TC_NS_MAILBOX_ONCE);
++	if (ret) {
++		tloge("register mailbox command failed: %#x origin %#x\n",
++		      (unsigned int)ret, smc_cmd->err_origin);
+ 		ret = -EIO;
+ 	}
+ 

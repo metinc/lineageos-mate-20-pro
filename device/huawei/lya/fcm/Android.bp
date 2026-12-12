@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: Apache-2.0
+// Installing a historical contract does not restore HAL clients.
+
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+// Installed only when the LYA product explicitly selects this module.
+// Keep the standard stem so libvintf finds the genuine level-3 matrix.
+vintf_compatibility_matrix {
+    name: "lya_framework_compatibility_matrix.3.xml",
+    stem: "compatibility_matrix.3.xml",
+    srcs: ["compatibility_matrix.3.xml"],
+    kernel_configs: ["lya_kernel_config_p_4.9"],
+}
+
+// Preserve every historical P/4.9 requirement, including disabled options,
+// architecture conditions and the qtaguid/BPF networking alternatives.
+// Do not restore other kernel branches that this device does not use.
+kernel_config {
+    name: "lya_kernel_config_p_4.9",
+    srcs: [
+        "kernel/p-4.9/android-base.config",
+        "kernel/p-4.9/android-base-arm.config",
+        "kernel/p-4.9/android-base-arm64.config",
+    ],
+    meta: "kernel/p-4.9/android-base-conditional.xml",
+}

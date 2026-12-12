@@ -1,0 +1,53 @@
+{
+  "status": "v135_cpu_write_wait_test_passed_reference_restored",
+  "before_boot_id": "5cf7f8c3-7536-41a1-ac70-3ad81be284c4",
+  "battery_capacity": 100,
+  "battery_temperature": 280,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "2ba4d5c2a9efcb9dc259ff1b03f4869b95e94b82cea0503cdabdbfce3caaf332",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-62f2c5b49757/kernel.img",
+  "kernel_sha256": "62f2c5b49757069e992f65db93979dab75127e94f343284e42cc8c9a7f39fc76",
+  "kernel_build_id": "87a4b24a12adefda69db00c8dfa23f45fe716c37",
+  "system_image": {
+    "path": "artifacts/android17-ack-mali-diag-2d8c1a6b5f58/system.img",
+    "sha256": "2d8c1a6b5f585c4826ec46f1fa1065467508fe0a1aaba0233cb1625a59d4e60c",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "ee9c329cc0e3d7b9ab3371be69de0173ab4152fee175783a71635c5e64a8dc0f",
+  "graphics_vendor_image": {
+    "path": "artifacts/android17-ack-mali-cpusync-vendor-6b9b181bc0a3/vendor.img",
+    "sha256": "6b9b181bc0a385258a16aea90b7071edf943e77c331718917111f66e00be6a85",
+    "bytes": 1115684864
+  },
+  "flash_started_utc": "2026-11-15T19:19:47.407589+00:00",
+  "flash_returncode": 0,
+  "flash_output": "5cf7f8c3-7536-41a1-ac70-3ad81be284c4\n100\n280\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.206 secs (122164194 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "01e7ec76-17e3-4f8f-9d2b-d0c20b8d224e",
+  "reference_partitions_readback_verified": true,
+  "gpu_diagnostic_watchdog_armed": true,
+  "cpu_wait_returncode": 0,
+  "cpu_wait_output": "GPU_KMS_FLIP_EVENT sequence=4 timestamp=41.908804\nCPU_WRITE_BLOCKED_WHILE_OLD_BUFFER_RETAINED\nGPU_KMS_FLIP_EVENT sequence=19 timestamp=42.151063\nCPU_WRITE_RELEASED_AFTER_TWO_SUBSEQUENT_FRAMES\n",
+  "cpu_wait_binary_sha256": "2372589825e0c8854b9d4599c2877fbd029a3c94e91ea40f02928fddd9485086",
+  "reference_android_boot_completed": true,
+  "reference_root_verified": true,
+  "reference_partition_hashes_verified": true,
+  "reference_boot_id": "628e9b72-17a2-4eb9-87a9-f82d007f1658",
+  "reference_battery_capacity_percent": 100,
+  "reference_battery_temperature_tenths_celsius": 280,
+  "cpu_wait_files": {
+    "device/huawei/lya/ack/display/lya-scanout-cpu-wait-test.inc": "061ca97141f5713415f589c1ff23f7ccc02c160befd30b48c26197bfa6deb56e",
+    "device/huawei/lya/ack/display/lya-gpu-scanout-test.c": "d7ff1b92c6686959b6941c15220c2a89007a9573c900fb5d26415c6d178184d4",
+    "device/huawei/lya/ack/display/lya-gpu-dmabuf-test.c": "624b1fb191f03591acfe63ded196dff9bd3efd78e89eaf227f4533a2efe1496d",
+    "work/ack-ahb-cpu-test/scanout-cpu-wait": "2372589825e0c8854b9d4599c2877fbd029a3c94e91ea40f02928fddd9485086",
+    "work/kernel-ack-6.18/keymint-test-v135-cpuwait-device/cpu-wait-test.txt": "0ed205116fd74570be66845a9cff79e03e6d519afac283f5340567cae6f3e977"
+  },
+  "cpu_wait_limitations": [
+    "The test directly invokes DMA_BUF_IOCTL_SYNC on a GEM-exported buffer; it does not run the Android minigbm mapper.",
+    "It proves the observed software fence behavior for this short run, not physical DMA quiescence.",
+    "The worker was observed in the correct ioctl before the next submission."
+  ]
+}

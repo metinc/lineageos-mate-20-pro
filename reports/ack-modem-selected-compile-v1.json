@@ -1,0 +1,783 @@
+{
+  "status": "selected_ap_modem_compile_incomplete",
+  "archive_sha256": "3101918165557079aff31d3839b32f398cca5e1a7d481cc41cca4c7d741d9286",
+  "reference_config_sha256": "9c315e9752ed7452a03ba1ec2cff6007b8b5962126e03e0d981cc9d70ab07fba",
+  "unified_config_sha256": "17ce730705433c66f237089405a0aef8e5c42ac78de2addce155e4f210672c8a",
+  "compiler_command_input_sha256": "7c2fef8042725b57ce9b2b1df3853b31f77408ea3f09daab6e336bd746e5ea85",
+  "patches": {
+    "patches/ack-modem/0001-port-rnic-netdevice-apis.patch": "76efe6e5676c63c1b536e420ac3db496d56791ceb16cdd13cb14a65409ae182a",
+    "patches/ack-modem/0002-port-appvcom-startup.patch": "8f6b184286e85425ad98e7d6760e1f44f1b71352be9ff0001ced2788cae36a5e",
+    "patches/ack-modem/0003-use-current-kernel-common-headers.patch": "a9c038b4823579f4c32b9eeca95c53c25c009c57dc4286a0902554be1287f296",
+    "patches/ack-modem/0004-port-icc-ipc-control-apis.patch": "30d71963ea2af56bba70f30937af55ea7995f504b9ff737c5a8e219986e5adf4",
+    "patches/ack-modem/0005-restore-secure-phy-loading.patch": "92a00371f0ae2254096ed55e5a7da0507f0bc5b8e304f7a4a2cb3ead32921dd4",
+    "patches/ack-modem/0006-port-network-manager-control.patch": "28a0f4c2f14252d6099b3561e5a9e991dab9f5b354642fc46ebc5e094835106c",
+    "patches/ack-modem/0007-port-vos-declarations-and-task-entry-types.patch": "c95bab84473b819e14474e993ee20f4076a0af2c9419a1adb3ff4d8bddb4b39d",
+    "patches/ack-modem/0008-balance-protocol-header-packing.patch": "96470b10582500c6402c134fa27faac22ecf900e14bfabdc3caf6e0b7f15f2f3",
+    "patches/ack-modem/0009-balance-remaining-protocol-scopes.patch": "c81af48583d001649b78fa26a00cc3532744ca733450eaf0ff27c8b76b65d5bd",
+    "patches/ack-modem/0010-port-rnic-manager-startup.patch": "093aede211d09b736c19a74f4f79f8ef50c1073deaca57754e618630d00ce7f5",
+    "patches/ack-modem/0011-port-ads-startup-and-callbacks.patch": "650eee37385b2c88cb7b265fca61a04c6458073dc7ecfa2096d9f4862dffe3a5",
+    "patches/ack-modem/0012-gate-ads-downlink-and-preserve-nv-defaults.patch": "4a67a17c68e142149cf6b705ddc830f367e048126fe9fbfddaaeca6e662d6cc9",
+    "patches/ack-modem/0013-check-ads-streaming-dma-lifetime.patch": "6c1d9610c4dbdcfe06ad05ea6f0630c10170b76ba53e964603789b3c90b043d5",
+    "patches/ack-modem/0014-track-ads-downlink-buffer-ownership.patch": "61e592a420ea99fb8e58387e673120ec31fdf07738b99c1aac5c737f26992a75",
+    "patches/ack-modem/0015-port-ipf-and-psam-providers.patch": "56bc9046ffd334d2d2c7454265dbd16cfd6f2f881ac0d6c02a8c6619ea1f075a",
+    "patches/ack-modem/0016-port-modem-memory-prerequisites.patch": "9ad6afdcbb388f2cbb1259a45861f4401cbb5c0d979958b7f8d2d5efc615cbc9",
+    "patches/ack-modem/0017-gate-modem-startup-on-ipc-probe.patch": "0999e840d9813ee23e4536a276ff667fff2def6e592ae68b1b7331eed937b35d",
+    "patches/ack-modem/0018-bound-secure-firmware-staging.patch": "673cde73b24549ebdda79e1c9d86641e0b1b7b747c3e2bf7a3f85923e51585ee",
+    "patches/ack-modem/0019-route-raw-nv-operations-to-private-files.patch": "49596bd1bae784e486ae75c80142f70c480f5b2640374c0a8afb4004fdda8381"
+  },
+  "selected_modem_kconfig": {
+    "HISI_BALONG_MODEM": "m",
+    "HISI_BALONG_MODEM_HI3650": "y",
+    "BALONG_OAM_PS": "y",
+    "IPC_DRIVER": "y",
+    "ICC_BALONG": "y",
+    "SEC_CALL": "y",
+    "BALONG_MODEM_RESET": "y",
+    "RFILE_SUPPORT": "y",
+    "NVIM": "y",
+    "HW_IP_BASE_ADDR": "y",
+    "BALONG_MODEM_ONOFF": "y",
+    "EFUSE_BALONG_AGENT": "y",
+    "IMAGE_LOAD": "y",
+    "COLD_PATCH": "y",
+    "UDI_SUPPORT": "y",
+    "MEM_BALONG": "y",
+    "MEM_BALONG_TEST": "y",
+    "SYNC_BALONG": "y",
+    "IPF_SUPPORT": "y",
+    "PSAM_SUPPORT": "y",
+    "BALONG_EASY_SHELL": "y",
+    "PM_OM_BALONG": "y",
+    "PMIC_OCP": "y",
+    "PMIC_DCXO": "y",
+    "HISI_SIM_HOTPLUG_SPMI": "y",
+    "BBP_ACORE": "y"
+  },
+  "secure_loader_flags": [
+    "CONFIG_TZDRIVER",
+    "CONFIG_HISI_SECBOOT_IMG"
+  ],
+  "selected_ap_objects": 336,
+  "sources_present": 336,
+  "objects_compiled": 169,
+  "appvcom_native_layout_compile": true,
+  "most_common_first_errors": [
+    {
+      "count": 3,
+      "error": "'linux/mtd/hisi_nve_interface.h' file not found"
+    },
+    {
+      "count": 2,
+      "error": "a function declaration without a prototype is deprecated in all versions of C [-Werror,-Wstrict-prototypes]"
+    },
+    {
+      "count": 2,
+      "error": "declaration of 'struct timeval' will not be visible outside of this function [-Werror,-Wvisibility]"
+    },
+    {
+      "count": 2,
+      "error": "expected identifier or '('"
+    },
+    {
+      "count": 1,
+      "error": "'SZ_3M' macro redefined [-Werror,-Wmacro-redefined]"
+    },
+    {
+      "count": 1,
+      "error": "'linux/hisi-spmi.h' file not found"
+    },
+    {
+      "count": 1,
+      "error": "'linux/mfd/hisi_pmic.h' file not found"
+    },
+    {
+      "count": 1,
+      "error": "'string.h' file not found"
+    },
+    {
+      "count": 1,
+      "error": "call to undeclared function 'sys_access'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]"
+    },
+    {
+      "count": 1,
+      "error": "call to undeclared function 'vmalloc'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]"
+    }
+  ],
+  "critical_components": {
+    "drivers/hisi/modem/drv/icc/icc_core.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/drv/icc/icc_core.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "13c9b2aa9a55c4892c214244a8995ebf67d1fcf7b3dc3e91029420815ad8a4db"
+    },
+    "drivers/hisi/modem/drv/icc/icc_linux.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/drv/icc/icc_linux.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "e5b1033ecca35e557dfff02e52a938e56e11c8caa46d17e420983c4afea3071f"
+    },
+    "drivers/hisi/modem/drv/icc/icc_debug.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/drv/icc/icc_debug.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "535129a1560e4cb94dc39354bd4994cc1ddfba483b3c76a90063da6cd4d3b4ec"
+    },
+    "drivers/hisi/modem/drv/ipc/ipc_balong.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/drv/ipc/ipc_balong.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "e673cbc0676af9bada22d86afb094b2194267413915ac15cf3be1db111f4789e"
+    },
+    "drivers/hisi/modem/drv/loadm/load_image.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/drv/loadm/load_image.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "a35be38cefa50be0efc5075fcb4163c718c6f5ce2b2dcb50944550ee00ae81f5"
+    },
+    "drivers/hisi/modem/drv/rfile/rfile_balong.c": {
+      "exit_code": 1,
+      "first_error": "no previous prototype for function 'rfile_lpmcallback' [-Werror,-Wmissing-prototypes]",
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/drv/rfile/rfile_balong.log",
+      "log_sha256": "27b8430720a959b9713cc85e3d8c5e3be7343c97c48ca112e1acaef9c9a201d2",
+      "object_sha256": null
+    },
+    "drivers/hisi/modem/drv/sec_nvim/nv_comm.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/drv/sec_nvim/nv_comm.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "9779f83321a2eb2cba818d1d2ec4d729d7daf5f34cb42219c6d90c68db55b95d"
+    },
+    "drivers/hisi/modem/oam/gu/../gu/comm/osa/v_blkmem.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/oam/gu/../gu/comm/osa/v_blkmem.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "9f9710290b7f549fc76ca6ce7d685b97d5823ad73586bdb6bd172d90127e2ca0"
+    },
+    "drivers/hisi/modem/oam/gu/../gu/comm/osa/v_timer.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/oam/gu/../gu/comm/osa/v_timer.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "5b109146a5718df66625fe31ca8e804e9696207f8733038926d5da7cb0d305ff"
+    },
+    "drivers/hisi/modem/oam/gu/../gu/comm/osa/vos_Id.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/oam/gu/../gu/comm/osa/vos_Id.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "2b4f5f04ab2b1a925b0757cbf8d181a1288379600c418cf8ba0831d43e60dc65"
+    },
+    "drivers/hisi/modem/tafnew/acore/rnic/driver/NetMgrCtrlVcom.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/tafnew/acore/rnic/driver/NetMgrCtrlVcom.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "1a3514c4ec929cc45c765a8c713e562b85fd9148bd6c349714e4ad3097c36764"
+    },
+    "drivers/hisi/modem/tafnew/acore/rnic/manager/src/RnicMsgProc.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/tafnew/acore/rnic/manager/src/RnicMsgProc.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "c6dc50b71dc896192230924edabd19a83f9dcf3bd1526301e73a5dfc00e385f1"
+    },
+    "drivers/hisi/modem/tafnew/acore/rnic/manager/src/RnicTimerMgmt.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/tafnew/acore/rnic/manager/src/RnicTimerMgmt.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "a8d46e57102ae1942dc6bcb2c43e05bcd08d8bafc6f1673b13200965788b7a7b"
+    },
+    "drivers/hisi/modem/tafnew/acore/rnic/manager/src/RnicEntity.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/tafnew/acore/rnic/manager/src/RnicEntity.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "67acb99b69bd463eda0d15a0264a05896891fad9a9d629d7e92191c3fca39670"
+    },
+    "drivers/hisi/modem/tafnew/acore/rnic/manager/src/RnicIfaceCfg.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/tafnew/acore/rnic/manager/src/RnicIfaceCfg.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "bf46e57ed5d8488856af70956fb6505f418b9ff21a74592454ef6c9f5974622b"
+    },
+    "drivers/hisi/modem/tafnew/acore/rnic/manager/src/RnicIfaceOndemand.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/tafnew/acore/rnic/manager/src/RnicIfaceOndemand.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "dffb8fd4fb0849bcb4eadae9dab5937c6b4bae24c0af6b6987348c2934c841fc"
+    },
+    "drivers/hisi/modem/tafnew/acore/rnic/manager/src/RnicMain.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/tafnew/acore/rnic/manager/src/RnicMain.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "af52b204a60ed8b9948aac160e485ebc37f8c3d38b1c1da1cd972517f908080d"
+    },
+    "drivers/hisi/modem/tafnew/acore/rnic/manager/src/RnicMntn.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/tafnew/acore/rnic/manager/src/RnicMntn.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "fc0ee8a7ff583865cbe9a4d27aff738255ba209bb931945862df82cc4a1d0d0f"
+    },
+    "drivers/hisi/modem/tafnew/acore/ads/src/AdsCtx.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/tafnew/acore/ads/src/AdsCtx.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "ad3b2e5069fdf7d6a4f61170f0b40e0e22e27d59127fbf2e7cf1abfa4b73ed7e"
+    },
+    "drivers/hisi/modem/tafnew/acore/ads/src/AdsDownLink.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/tafnew/acore/ads/src/AdsDownLink.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "6c1ddcb5e16b382786d2c38525e7afa40d44c78619815423c61d53b526dde35b"
+    },
+    "drivers/hisi/modem/tafnew/acore/ads/src/AdsInit.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/tafnew/acore/ads/src/AdsInit.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "48380a5c9285e02f03975bca5b23b47837ea73ed7d2899ef6cf78f71964863ea"
+    },
+    "drivers/hisi/modem/tafnew/acore/ads/src/AdsTimerMgmt.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/tafnew/acore/ads/src/AdsTimerMgmt.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "2987543dfada05e69c1fd8c301e141a6de892be96cdbcaf353f9b9594727ffaf"
+    },
+    "drivers/hisi/modem/tafnew/acore/ads/src/AdsUpLink.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/tafnew/acore/ads/src/AdsUpLink.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "ecd8e077951e66014b796b7c08e7b3acaf3ef6f8adc9150e2eb610612f7dc841"
+    },
+    "drivers/hisi/modem/tafnew/acore/ads/src/AdsDebug.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/tafnew/acore/ads/src/AdsDebug.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "87cb63adc8bdf6e7def6ac060b698718b30d01c39ae48de010d2e5a26da253ed"
+    },
+    "drivers/hisi/modem/tafnew/acore/ads/src/AdsFilter.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/tafnew/acore/ads/src/AdsFilter.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "3cee8e814fed9a6655bb8b985f7902e4f220ce076c6e43943aa81b2351e902a7"
+    },
+    "drivers/hisi/modem/tafnew/acore/ads/src/AdsMntn.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/tafnew/acore/ads/src/AdsMntn.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "66b4537299076066f97c2c86c7fb973007e19d1c0646f8c9d1752d4763d9fd45"
+    },
+    "drivers/hisi/modem/drv/n_ipf/ipf_balong.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/drv/n_ipf/ipf_balong.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "bdfdd3d764ee1ae8b3c569a0330f315e774f8d4691987b84389e534eac4bbc1b"
+    },
+    "drivers/hisi/modem/drv/n_psam/psam_hal32.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/drv/n_psam/psam_hal32.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "53eb0c950fd7dd7ddc170e9806a837192bc952c801a5da3ccf91ed875c6c2846"
+    },
+    "drivers/hisi/modem/drv/n_ipf/ipf_filter.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/drv/n_ipf/ipf_filter.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "b8724f0e754ed609f12e638a273a40b1687cb1c562b000047667911f82824a3e"
+    },
+    "drivers/hisi/modem/drv/n_psam/psam_hal64.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/drv/n_psam/psam_hal64.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "599cfe2a3f116f6a62b6c403752747dc9b7a63fdebda537dbd8f4a5172ab1473"
+    },
+    "drivers/hisi/modem/drv/n_ipf/ipf_desc.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/drv/n_ipf/ipf_desc.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "a5c7ccb9865fed9e50f56399c421163d8416d133bb496e17e21f71844580eaeb"
+    },
+    "drivers/hisi/modem/drv/n_psam/psam_balong.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/drv/n_psam/psam_balong.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "8cc5e7c757506aeb5a6452731f6d67ca6921733d1076ecd8c853d55f5681aa57"
+    },
+    "drivers/hisi/modem/drv/n_psam/psam_debug.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/drv/n_psam/psam_debug.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "dc00ded895128fad686e3dd1e77354c3eaeede2254a01989f09b4a16340c1e9b"
+    },
+    "drivers/hisi/modem/drv/n_ipf/ipf_debug.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/drv/n_ipf/ipf_debug.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "5d38ddd131ab3489ecd61e36657a99149e81712d9b2136a18871f62a4333b42b"
+    },
+    "drivers/hisi/modem/drv/n_ipf/ipf_desc64.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/drv/n_ipf/ipf_desc64.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "ecf49e6229179443199a9b7fa3f33052d9c0e2f50df996d1428aaadfb6e01656"
+    },
+    "drivers/hisi/modem/drv/n_ipf/ipf_pm.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/drv/n_ipf/ipf_pm.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "fd96bde426230c54d58088988decc1d311b8354dbb7af387f3e4fd60e41237c0"
+    },
+    "drivers/hisi/modem/drv/s_memory/s_memory.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/drv/s_memory/s_memory.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "7d21ed481420b9235a3b5151c959a4b13ee17b2d1eec50fcf1e8f611fe076608"
+    },
+    "drivers/hisi/modem/drv/sysboot/sysboot_balong.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/drv/sysboot/sysboot_balong.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "5976dd405b7f4c2a3f0cb4b177b69cc9da120273bc1510611879e3dd6cdb1043"
+    },
+    "drivers/hisi/modem/drv/sysctrl/sysctrl.c": {
+      "exit_code": 0,
+      "first_error": null,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/drv/sysctrl/sysctrl.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object_sha256": "bbe83282ea6622d3163c4cc6d8f08f86ac3be11d18ebe48317af9e6c823db1d4"
+    },
+    "drivers/hisi/modem/drv/sec_nvim/nv_emmc.c": {
+      "exit_code": 0,
+      "log": "work/ack-modem-all-v37/objects/drivers/hisi/modem/drv/sec_nvim/nv_emmc.log",
+      "first_error": null,
+      "object_sha256": "9c3b0f3316d2abace7d2a72ff00cf5a00ac922159efecb44d2b5efc467a464c9",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "full_probe": "work/ack-modem-all-v37-report.json",
+  "full_probe_sha256": "85543b9dd1fa61a373f49f6086a15de9b42e502175d47ff719ce341ff1bf929b",
+  "commands": "work/ack-modem-all-v37/commands.json",
+  "commands_sha256": "96671c44145149af7610c18bce0664711b079834bd18400256b56ec8a2b14d6d",
+  "scope": "Newer Makefile object selection under captured Kirin980/user config. Modem-local captured selectors and secure-image enum are explicit compile-only inputs; standard Linux config/headers come from unified ACK. Captured module selector includes CONFIG_HISI_BALONG_MODEM_MODULE; KBUILD_MODFILE identifies the aggregate module for object metadata.",
+  "limitations": [
+    "Compile probe fails; no complete AP modem link or kernel image exists.",
+    "A successful object can still need external providers and runtime integration; symbol/link/firmware compatibility is unproven.",
+    "No warning suppression, stub kernel APIs, device boot or cellular traffic acceptance in this probe."
+  ],
+  "nmctrl_native_layout_compile": true,
+  "vos_runtime_compile": {
+    "objects": 14,
+    "passed": 14,
+    "sources": [
+      "drivers/hisi/modem/oam/gu/../gu/acore/osa/linux_sem.c",
+      "drivers/hisi/modem/oam/gu/../gu/acore/osa/linux_task.c",
+      "drivers/hisi/modem/oam/gu/../gu/comm/osa/v_blkmem.c",
+      "drivers/hisi/modem/oam/gu/../gu/comm/osa/v_private.c",
+      "drivers/hisi/modem/oam/gu/../gu/comm/osa/v_int.c",
+      "drivers/hisi/modem/oam/gu/../gu/comm/osa/rtc_timer.c",
+      "drivers/hisi/modem/oam/gu/../gu/comm/osa/v_queue.c",
+      "drivers/hisi/modem/oam/gu/../gu/comm/osa/v_timer.c",
+      "drivers/hisi/modem/oam/gu/../gu/comm/osa/v_msg.c",
+      "drivers/hisi/modem/oam/gu/../gu/comm/osa/v_lib.c",
+      "drivers/hisi/modem/oam/gu/../gu/comm/osa/vos_Id.c",
+      "drivers/hisi/modem/oam/gu/../gu/comm/osa/vos_main.c",
+      "drivers/hisi/modem/oam/gu/../gu/comm/osa/v_nsprintf.c",
+      "drivers/hisi/modem/oam/gu/../gu/comm/osa/v_sprintf.c"
+    ]
+  },
+  "vos_reference_comparison": {
+    "old_source": "work/kernel/source/drivers/hisi/modem/oam/gu/comm/osa/vos_Id.c",
+    "old_source_sha256": "172d0372ce1a2b6adde2bc94d10381075b49ae806f2c7631ed95489a57044ea5",
+    "modern_source": "work/ack-modem-all-v9/source/drivers/hisi/modem/oam/gu/comm/osa/vos_Id.c",
+    "modern_source_sha256": "5efc91f1b994de82126c6c0a8d19497a34d8fe6b24e44c502f4c45d6dc13cf93",
+    "registration_function_identical_before_port": true,
+    "old_registration_function_sha256": "567b5fc7e3512de360316a6deb4b1b1f0ce36d3e1dd9c1c8aafcd689a0ea1e1b",
+    "modern_registration_function_sha256": "567b5fc7e3512de360316a6deb4b1b1f0ce36d3e1dd9c1c8aafcd689a0ea1e1b"
+  },
+  "packing_reference_comparison": {
+    "headers": 91,
+    "working_emui9_paths_present": 89,
+    "before_packing_headers_identical_after_lf_normalization": 69,
+    "manifest": "work/ack-packing-v1/reference-comparison.json",
+    "manifest_sha256": "fdea4c0c23d0b8cda1a3f3db04f4891087962175a5831c8a7c4d836218958260"
+  },
+  "remaining_packing_reference_comparison": {
+    "headers": 140,
+    "working_emui9_paths_present": 134,
+    "before_packing_headers_identical_after_lf_normalization": 97,
+    "manifest": "work/ack-packing-v4/reference-comparison.json",
+    "manifest_sha256": "c93b1fd0673bbf9846410745f6837a10ab6aaeb0945eaf2d96d2c4485da54350"
+  },
+  "rnic_manager_native_layout_compile": true,
+  "rnic_manager_compile": {
+    "objects": 7,
+    "passed": 7,
+    "startup_checks": "reports/ack-rnic-manager-startup-v1.json",
+    "shared_layout_checks": "reports/ack-rnic-manager-layout-v1.json"
+  },
+  "rnic_manager_reference_comparison": {
+    "working_emui9_source": "work/kernel/source/drivers/hisi/modem/tafnew/acore/rnic/manager/src/RnicMain.c",
+    "working_emui9_source_sha256": "1022cd579e7e256917366ec7ffbaa747d79ca9d6e3a3a2351685d86f17294b31",
+    "modern_source_before_runtime_port": "work/ack-modem-all-v18/source/drivers/hisi/modem/tafnew/acore/rnic/manager/src/RnicMain.c",
+    "modern_source_sha256": "b51e5b9785c6ec8ecac93a94efa9e5028692da07d38ac14c35d59949d0a0971b",
+    "functions": [
+      {
+        "name": "RNIC_InitCtx",
+        "working_sha256": "a6ea7d972785dd759641688f38d4e3ba74821c0971103d5999bdd3aa82046a8c",
+        "modern_sha256": "ca2a8aa1bfdb0c29dbb1883bc3fee2695e6f10ecc7b588c7fb615e257f4d83a0",
+        "identical_after_lf_normalization": false
+      },
+      {
+        "name": "RNIC_InitResetSem",
+        "working_sha256": "f5de43606e6c1d12a73dac8b4bdbf9ad27bbfa09c1b14c2fc0ef6c40233c5baa",
+        "modern_sha256": "f5de43606e6c1d12a73dac8b4bdbf9ad27bbfa09c1b14c2fc0ef6c40233c5baa",
+        "identical_after_lf_normalization": true
+      },
+      {
+        "name": "RNIC_InitOnDemandDialInfo",
+        "working_sha256": "e05aeb548f3db75241873dbb817db4029ac0b4724cfce476f18b5e747e990bfb",
+        "modern_sha256": "bb5960fc67822a02ae6f4844f8fe7a9ec99cbf95bdd285c782683cf0faddb68f",
+        "identical_after_lf_normalization": false
+      },
+      {
+        "name": "RNIC_PidInit",
+        "working_sha256": "fdf1dd7247117902043dc4f56d82d22da96c4c44e01b8010215abcac4f8857f4",
+        "modern_sha256": "139ed6fadd210fea2a4991ee14212c564c458a1482cc2bd6433d50d3a2af5faf",
+        "identical_after_lf_normalization": false
+      },
+      {
+        "name": "RNIC_CCpuResetCallback",
+        "working_sha256": "f21b62d078727b9ba5e84fddbaa42e6ec135779dee2fb719b3d5d2306f609856",
+        "modern_sha256": "f21b62d078727b9ba5e84fddbaa42e6ec135779dee2fb719b3d5d2306f609856",
+        "identical_after_lf_normalization": true
+      }
+    ]
+  },
+  "rnic_manager_previous_probe_comparison": {
+    "previous_commands_sha256": "4c40b48bf55af39ccbec506249414877c13134f4d8ea1b530a43e4999a4f881e",
+    "newly_compiling_ap_objects": [
+      "drivers/hisi/modem/tafnew/acore/rnic/manager/src/RnicEntity.c",
+      "drivers/hisi/modem/tafnew/acore/rnic/manager/src/RnicIfaceCfg.c",
+      "drivers/hisi/modem/tafnew/acore/rnic/manager/src/RnicMain.c",
+      "drivers/hisi/modem/tafnew/acore/rnic/manager/src/RnicMntn.c",
+      "drivers/hisi/modem/tafnew/acore/rnic/manager/src/RnicMsgProc.c"
+    ],
+    "previously_passing_objects_now_failing": []
+  },
+  "ads_native_layout_compile": true,
+  "ads_compile": {
+    "objects": 8,
+    "passed": 8,
+    "startup_checks": "reports/ack-ads-startup-v1.json",
+    "shared_layout_checks": "reports/ack-ads-layout-v1.json",
+    "initialization_checks": "reports/ack-ads-initialization-v1.json"
+  },
+  "ads_previous_probe_comparison": {
+    "previous_commands_sha256": "2d731d479ed001d631ee9508203acaa8a8a62a60150627ac7cf59c9d094e5a5e",
+    "newly_compiling_ap_objects": [
+      "drivers/hisi/modem/tafnew/acore/ads/src/AdsCtx.c",
+      "drivers/hisi/modem/tafnew/acore/ads/src/AdsDownLink.c",
+      "drivers/hisi/modem/tafnew/acore/ads/src/AdsInit.c",
+      "drivers/hisi/modem/tafnew/acore/ads/src/AdsTimerMgmt.c",
+      "drivers/hisi/modem/tafnew/acore/ads/src/AdsUpLink.c",
+      "drivers/hisi/modem/tafnew/acore/ads/src/AdsDebug.c",
+      "drivers/hisi/modem/tafnew/acore/ads/src/AdsMntn.c"
+    ],
+    "previously_passing_objects_now_failing": []
+  },
+  "ads_reference_comparison": [
+    {
+      "working_source": "work/kernel/source/drivers/hisi/modem/tafnew/acore/ads/src/AdsCtx.c",
+      "working_source_sha256": "c868d2e28d06e7f45b5b9469b45af5999fdd065d00a435193ab1b270d389e08a",
+      "modern_source_before_ads_port": "work/ack-modem-all-v20/source/drivers/hisi/modem/tafnew/acore/ads/src/AdsCtx.c",
+      "modern_source_sha256": "e009d1625b060750661acbe412fb95a3a6c56960cff441c605761970352803ea",
+      "functions": [
+        {
+          "declaration": "VOS_VOID ADS_InitIpfCtx(",
+          "working_sha256": "b264ca64ae911769259ee1b28430cf38bdb1e16d6d10a22884949f6f4e6151bf",
+          "modern_sha256": "609395ac210003f7b13aa20fac4b79bcd14360b8acb5bc50efad6b4d03d4dee6",
+          "identical_after_lf_normalization": false
+        },
+        {
+          "declaration": "VOS_VOID ADS_InitResetSem(",
+          "working_sha256": "dae61f666cbe9ba40f51ddd37ceee0e72ecbb0a01c3d4a39591d91c642e3c1e2",
+          "modern_sha256": "dae61f666cbe9ba40f51ddd37ceee0e72ecbb0a01c3d4a39591d91c642e3c1e2",
+          "identical_after_lf_normalization": true
+        },
+        {
+          "declaration": "VOS_VOID ADS_InitCtx(",
+          "working_sha256": "6749dbdc2e1f85366aa40000bcdfb92119ed569c64db1e0366a812f29a021de4",
+          "modern_sha256": "96953ebabf93539ddf7fb05c1c0384bcdf08dee0f1b800f2f6d3f98478a67e7e",
+          "identical_after_lf_normalization": false
+        },
+        {
+          "declaration": "VOS_INT32 ADS_PlatDevProbe(",
+          "working_sha256": "e37d208b289f53cb1f261f3cddad04b23545e445d30bb0cfae83d7d6b8665c35",
+          "modern_sha256": "e37d208b289f53cb1f261f3cddad04b23545e445d30bb0cfae83d7d6b8665c35",
+          "identical_after_lf_normalization": true
+        }
+      ]
+    },
+    {
+      "working_source": "work/kernel/source/drivers/hisi/modem/tafnew/acore/ads/src/AdsInit.c",
+      "working_source_sha256": "e42909b14610905e0b7d68cffe469ca179d6dbf51b42484064bf6d9bf8646a7c",
+      "modern_source_before_ads_port": "work/ack-modem-all-v20/source/drivers/hisi/modem/tafnew/acore/ads/src/AdsInit.c",
+      "modern_source_sha256": "3fadb31369b1cbc1d1a0ec5cd4d274202de569400be452efb2700bffd76020f3",
+      "functions": [
+        {
+          "declaration": "VOS_UINT32 ADS_UL_PidInit(",
+          "working_sha256": "a529ec95187e0a96932c6d1a1eb87ecd5237280bc70be5d2ca5b3c6fb2d4d94a",
+          "modern_sha256": "a529ec95187e0a96932c6d1a1eb87ecd5237280bc70be5d2ca5b3c6fb2d4d94a",
+          "identical_after_lf_normalization": true
+        },
+        {
+          "declaration": "VOS_UINT32 ADS_UL_FidInit(",
+          "working_sha256": "ecd80ab8a4f27e1b47839ac6fe064e01ab37e26f4d7fed23816acc3760d6de87",
+          "modern_sha256": "fb662f33c2315e1486b98fd20f9086e0a9e679735660329a03267011a8b9f2b1",
+          "identical_after_lf_normalization": false
+        }
+      ]
+    }
+  ],
+  "ads_initialization_previous_probe_comparison": {
+    "previous_commands_sha256": "8896bb033a980f18aaffa964b0387c876dbd0705dba50806e5f6980e070eb437",
+    "previously_passing_objects_now_failing": []
+  },
+  "ads_initialization_reference_comparison": {
+    "functions": [
+      {
+        "working_source": "work/kernel/source/drivers/hisi/modem/tafnew/acore/ads/src/AdsCtx.c",
+        "working_source_sha256": "c868d2e28d06e7f45b5b9469b45af5999fdd065d00a435193ab1b270d389e08a",
+        "modern_source_before_initialization_fix": "work/ack-modem-all-v23/source/drivers/hisi/modem/tafnew/acore/ads/src/AdsCtx.c",
+        "modern_source_sha256": "8911b2a7a2348ed80613ad7ced2f37ab0fe150445ebe491eb4eef2aa6ecefa6e",
+        "functions": [
+          {
+            "declaration": "VOS_VOID ADS_InitIpfCtx(",
+            "working_sha256": "b264ca64ae911769259ee1b28430cf38bdb1e16d6d10a22884949f6f4e6151bf",
+            "modern_sha256": "8409775a55fc66a8ffc56b2889b98135014dcce4c48c2016c9471a1ef2ed6bca",
+            "identical_after_lf_normalization": false
+          }
+        ]
+      },
+      {
+        "working_source": "work/kernel/source/drivers/hisi/modem/tafnew/acore/ads/src/AdsDownLink.c",
+        "working_source_sha256": "f66091c7b0b9c420469c64990c2b4914fb85bb946148637785a0352788998ee5",
+        "modern_source_before_initialization_fix": "work/ack-modem-all-v23/source/drivers/hisi/modem/tafnew/acore/ads/src/AdsDownLink.c",
+        "modern_source_sha256": "70ccb3988009654dfc20b3d8b9b1166e60d0f4406201227cb8f661e7ba37702d",
+        "functions": [
+          {
+            "declaration": "VOS_VOID ADS_DL_AllocMemForAdq(",
+            "working_sha256": "dccc58f176bfa9b82b105c12574b8767a1ea3f762373fa23337e7bfbd721eb03",
+            "modern_sha256": "dccc58f176bfa9b82b105c12574b8767a1ea3f762373fa23337e7bfbd721eb03",
+            "identical_after_lf_normalization": true
+          }
+        ]
+      },
+      {
+        "working_source": "work/kernel/source/drivers/hisi/modem/tafnew/acore/ads/src/AdsInit.c",
+        "working_source_sha256": "e42909b14610905e0b7d68cffe469ca179d6dbf51b42484064bf6d9bf8646a7c",
+        "modern_source_before_initialization_fix": "work/ack-modem-all-v23/source/drivers/hisi/modem/tafnew/acore/ads/src/AdsInit.c",
+        "modern_source_sha256": "316fd4920f3a5a7dade87f2d8f7e3842f33b175f1c2a1443c2fafeaca9b24dfc",
+        "functions": [
+          {
+            "declaration": "VOS_UINT32 ADS_UL_PidInit(",
+            "working_sha256": "a529ec95187e0a96932c6d1a1eb87ecd5237280bc70be5d2ca5b3c6fb2d4d94a",
+            "modern_sha256": "6565485bd34d36d976e282dfbdf11f9e298b291a4b0e19cc39a7f857c9569b83",
+            "identical_after_lf_normalization": false
+          },
+          {
+            "declaration": "VOS_UINT32 ADS_DL_PidInit(",
+            "working_sha256": "b52446dfce419a3be8dfc04fcccfdd401e3c57b4c7ca5eb2203072c5fcde8a4e",
+            "modern_sha256": "b52446dfce419a3be8dfc04fcccfdd401e3c57b4c7ca5eb2203072c5fcde8a4e",
+            "identical_after_lf_normalization": true
+          },
+          {
+            "declaration": "VOS_UINT32 ADS_DL_FidInit(",
+            "working_sha256": "edeea64480be9a960d447e3548cf989e4130d4506dd8a8e4969b5b88abd4d674",
+            "modern_sha256": "31f457c8838db70ec1f88bd4171983b61b9f9799dc80783a8f1a1bb3e302203f",
+            "identical_after_lf_normalization": false
+          }
+        ]
+      }
+    ],
+    "nv_threshold_block": {
+      "working_sha256": "f010140c9654ac0eb94bb81421ebfdd684ea95e20e3152ad804722b7db32db6f",
+      "modern_sha256": "f010140c9654ac0eb94bb81421ebfdd684ea95e20e3152ad804722b7db32db6f",
+      "identical_after_lf_normalization": true
+    },
+    "provider_sources": {
+      "drivers/hisi/modem/drv/n_ipf/ipf_balong.c": "0da8a20fa82c760a721435c9cff9f2c06f2d1c4301941748714e9ec9a20bf218",
+      "drivers/hisi/modem/drv/n_psam/psam_balong.c": "4ad3f7c0fdb25b741f911d600556066fed02528d03db241dc9909358672b383c",
+      "drivers/hisi/modem/oam/gu/comm/osa/vos_main.c": "7340a59b8c1c82668ffb35c31639de18ce89eec4927659f5a4d623c9a499c5c7",
+      "drivers/hisi/modem/oam/gu/comm/osa/vos_Id.c": "e8d1d85f67d4527752f5dbacc05fe02e4ac082969bb65b6482260abe88435e2d"
+    },
+    "source_findings": [
+      "VOS startup performs FID registration, task creation, then PID initialization; PID failure counts do not stop later PIDs in that phase.",
+      "Both older and newer NV blocks overwrite fallback values after a failed read.",
+      "IPF and PSAM ISR callback sites check for null pointers before dispatch.",
+      "IPF operations registration may retain the first callback when a later registration fails; adapters therefore remain gated after failure."
+    ],
+    "limitations": [
+      "Source ordering and host stand-ins do not qualify actual provider initialization, DMA or SMP/IRQ behavior."
+    ]
+  },
+  "ads_dma_checks": {
+    "emui9_ads_context_sha256": "c868d2e28d06e7f45b5b9469b45af5999fdd065d00a435193ab1b270d389e08a",
+    "harmony4_ads_context_before_dma_port_sha256": "27d49cfa3cb84d7eff47bf373b7759379a0f42c647dea587b8c5fc3df6d2b907",
+    "unchecked_mapping_helper_identical_in_references": true,
+    "checked_ads_context_sha256": "e6f0f23405886b00fb735b4c5efd925bce74425c1428ee39c83a9ee7fc0115db",
+    "native_layout_probe_passed": true,
+    "previously_passing_objects_now_failing": [],
+    "host_test": "scripts/test_ack_ads_dma.py",
+    "host_test_sha256": "32043316cd2f0829219f4fb231d66f54d0fc6e62df6a0ae1f727c11c2d6b910f",
+    "host_result": "passed with ASan/UBSan using non-identity DMA stand-ins",
+    "scope": "Streaming DMA buffer bounds, failed maps, headroom and exact unmap lengths. No modem boot, descriptor execution or real DMA."
+  },
+  "ads_downlink_ownership": {
+    "emui9_ads_source_sha256": "f66091c7b0b9c420469c64990c2b4914fb85bb946148637785a0352788998ee5",
+    "harmony4_ads_source_before_ownership_port_sha256": "96a66bd19bba89e57fd8917962ad70f30c015a677f6d2222abcc7220b5102ebe",
+    "harmony4_ipf64_descriptor_header_sha256": "fb1e38616c171a429ef1845ea31bd1ca2a1e4f7bdd7a4f2909c62ef6c217e94d",
+    "harmony4_psam64_submission_sha256": "615856e7a9755af8f6d7f20bf5307703bd93de11cea797984094ffc2874ffa5a",
+    "harmony4_ipf64_completion_sha256": "3d085ee10ac26be1933fa607a9a5ea3c86aa2cddca987f4a291d6d02219ca86c",
+    "patched_ads_source_sha256": "66570215f5c639fe04f8fa68b307f37ab9ba67cf5f1346c29f90a526815a4ef0",
+    "host_test": "scripts/test_ack_ads_ownership.py",
+    "host_test_sha256": "21a0a83cb450244728bbad7c3b286a9267c52897705946319b089c6319bb1dde",
+    "host_result": "passed with ASan/UBSan in both descriptor modes using provider stand-ins",
+    "previously_passing_objects_now_failing": [],
+    "scope": "Physical return cookie preserved. Only outstanding ADS buffers may be consumed. Actual hardware mode, repeated cookies across reset, and IRQ ordering remain unverified."
+  },
+  "ipf_psam_providers": {
+    "compiled": 10,
+    "selected": 10,
+    "regressions": [],
+    "reference_probes": {
+      "drivers/hisi/modem/drv/n_ipf/ipf_balong.c": {
+        "emui9": "65c99f420849a29256a131422a61dbbe49067b5c75a4ae44d9cd01bb9e84dd91",
+        "harmony4_before_port": "0da8a20fa82c760a721435c9cff9f2c06f2d1c4301941748714e9ec9a20bf218",
+        "patched": "6fbdcf9b124f967323f6cbc3a2bd1ab88d43a831fe7b6a42c9208637a5f94ee2"
+      },
+      "drivers/hisi/modem/drv/n_psam/psam_balong.c": {
+        "emui9": "548ed0b883ad88e30be794e1ee4683e964a2f89878c5ffc120135e6a099504a6",
+        "harmony4_before_port": "4ad3f7c0fdb25b741f911d600556066fed02528d03db241dc9909358672b383c",
+        "patched": "4cff154d5b3ca5a274d335116916a9d4a382f5bc4ebac350fb83c34cfa37b77a"
+      }
+    },
+    "partial_link_sha256": "772dd6dd9d5d4d974e1530b9384be81fcf4fd3b900ebac71c648ee61700ff454",
+    "partial_link_unresolved_symbols_sha256": "89a5a9a47dcfb925bd4893cf67487a4d7e2b17f4976dcbc801ca4a9ce64cdb26",
+    "partial_link_scope": "All ten IPF/PSAM objects and eight ADS objects. Internal IPF/PSAM APIs resolve. Other modem and kernel providers remain external.",
+    "limitations": [
+      "No firmware exchange, DMA, IRQ or reset trial. Boot-lifetime providers do not support dynamic unbind."
+    ]
+  },
+  "memory_prerequisites": {
+    "previous_probe": "work/ack-modem-all-v29-report.json",
+    "newly_compiling_ap_objects": [
+      "drivers/hisi/modem/drv/s_memory/s_memory.c",
+      "drivers/hisi/modem/drv/sysboot/sysboot_balong.c",
+      "drivers/hisi/modem/drv/sysctrl/sysctrl.c"
+    ],
+    "previously_passing_objects_now_fail": [],
+    "compiler_argv_match_after_staging_path_replacement": true,
+    "partial_link": "work/ack-modem-all-v31/memory-prerequisites.o",
+    "partial_link_sha256": "a5aa4841e3220a8967d58c3431c4892d33034bab6bd2362b17a2a2268188bcdc",
+    "partial_link_undefined_symbols": "work/ack-modem-all-v31/memory-prerequisites-undefined.txt",
+    "reference_live_dtb": "work/kernel-ack-6.18/device-reference/live.dtb",
+    "reference_live_dtb_sha256": "04e0b247b1bc3ece9845afb0f2d3e420a9571d414868a89c473bee03bdb3a779",
+    "ack_baseline_dtb": "artifacts/kernel-ack-keymint-test-5f831082ca48/embedded.dtb",
+    "ack_baseline_dtb_sha256": "da057ff0f43f6259437cb13ce34186bfe1248e6b0c00740bd7921504cb8d2ff3",
+    "shared_reservations_in_both": {
+      "modem-nsro-share-mem": {
+        "base": "0x10000000",
+        "size": "0x980000",
+        "no_map": true
+      },
+      "modem-share-mem": {
+        "base": "0x10980000",
+        "size": "0x180000",
+        "no_map": true
+      }
+    },
+    "reference_sysctrl_reg": "0 fff0a000 0 1000 0 fff0a000 0 1000 0 e0200000 0 1000",
+    "ack_baseline_sysctrl_compatible_present": false
+  },
+  "ipc_startup_gate": {
+    "previous_full_probe": "work/ack-modem-all-v31-report.json",
+    "changed_object_statuses": [],
+    "same_compiler_arguments_after_staging_path_replacement": true,
+    "test_script": "scripts/test_ack_modem_ipc_startup.py",
+    "test_result": {
+      "result": "5 prerequisite and IPC registration failures unwound; success binds once",
+      "sources": {
+        "drivers/hisi/modem/drv/ipc/ipc_balong.c": "26b72eccd4070e02f88ba04f2fe3a227216edebe26090554a71c2afd11c01c31",
+        "drivers/hisi/modem/drv/sysboot/sysboot_balong.c": "6972359277810644dbe9ab8e7641f6e07ef2b14df64c06fa5c7ca80f8b335a61"
+      },
+      "fixture_sha256": "91eaf21514a554b7885a95aa9a638b852f9315f9552eb493f6e39121bcf6433b",
+      "test_binary_sha256": "077c2b8db849448dd8011b6e31665f674f55e5b92ea923dfd57809af123577d5"
+    },
+    "optional_ipc_msg_arm64_compile": {
+      "enabled_in_selected_profile": false,
+      "object_sha256": "1078ba56c486dc9fe04c34d06698178409040f4b84b0af1836263e9350d7e031",
+      "diagnostics": ""
+    },
+    "partial_link": "work/ack-modem-all-v33/control-prerequisites.o",
+    "partial_link_sha256": "9411b67d23efc1e11a069d464d9c321f7c13c2d76e8010487cf1bd43378a49d2",
+    "partial_link_undefined_symbols": "work/ack-modem-all-v33/control-prerequisites-undefined.txt",
+    "working_emui9_ipc_balong_sha256": "4d034869d98ab3456970230fabd3c58c14a4e11015695ff00e4affc82c56066f",
+    "harmony4_ipc_balong_sha256": "6e359df7864ced7b98706203ac171920e7ae8d7ef814a500e8b66a6006151d8a"
+  },
+  "secure_loader_bounds": {
+    "previous_full_probe": "work/ack-modem-all-v33-report.json",
+    "changed_object_statuses": [],
+    "same_compiler_arguments_after_staging_path_replacement": true,
+    "host_report": "reports/ack-modem-loader-host-v1.json",
+    "host_report_sha256": "9126ef317870df95bd6afb2fc8d666df62ca1da850b2631054e423826897227b"
+  },
+  "private_raw_nv": {
+    "previous_probe": "work/ack-modem-all-v34-report.json",
+    "newly_compiling_ap_objects": [
+      "drivers/hisi/modem/drv/sec_nvim/nv_emmc.c"
+    ],
+    "previously_passing_objects_now_fail": [],
+    "arm64_raw_block_imports": [],
+    "test": {
+      "result": "Private NV binding, unwind, range, short I/O and sync checks passed",
+      "source_sha256": "6bbdb806c107c35d4b0e5fdff6f31a99eaa5c0f68622213255ffed70a2d18b09",
+      "test_fixture_sha256": "66f71d43f7e0a620d36e2c6961a302c22108d1ff28e42fd150c5d63ed8438967"
+    },
+    "harmony4_reference_sha256": "51eae9851f9a300e57f1ef0413ca293dad2cec2a4c3b0228f34a2577200a478e",
+    "emui9_reference_sha256": "fa71f4ea17705ce17e54aeac3844398a785e20e29014f1749407c3e34c3012f3",
+    "measured_storage": "reports/ack-cellular-reference-storage-v1.json",
+    "bound_to_live_handoff": false
+  }
+}

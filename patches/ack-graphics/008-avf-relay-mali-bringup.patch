@@ -1,0 +1,13 @@
+diff --git a/build/apex/product_packages.mk b/build/apex/product_packages.mk
+--- a/build/apex/product_packages.mk
++++ b/build/apex/product_packages.mk
+@@ -38,7 +38,9 @@
+ PRODUCT_SYSTEM_EXT_PROPERTIES := ro.config.isolated_compilation_enabled=true
+ 
+ # Keep in sync with build/microdroid/build.prop
++ifneq ($(TARGET_PRODUCT),lineage_lya_ack_mali_gapps)
+ PRODUCT_PRODUCT_PROPERTIES := traced.relay_producer_port=vsock://-1:2010
++endif
+ 
+ PRODUCT_FSVERITY_GENERATE_METADATA := true
+ 

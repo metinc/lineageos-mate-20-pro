@@ -1,0 +1,53 @@
+diff --git a/src/java/com/android/internal/telephony/data/PhoneSwitcher.java b/src/java/com/android/internal/telephony/data/PhoneSwitcher.java
+index 6d2e77d..c1152da 100644
+--- a/src/java/com/android/internal/telephony/data/PhoneSwitcher.java
++++ b/src/java/com/android/internal/telephony/data/PhoneSwitcher.java
+@@ -1914,7 +1914,10 @@ public class PhoneSwitcher extends Handler {
+                     hold the retry until sim gets ready */
+                     logl("onDdsSwitchResponse: Wait for SIM to get READY");
+                     return;
+-                } else if (error == CommandException.Error.RADIO_NOT_AVAILABLE) {
++                } else if (error == CommandException.Error.RADIO_NOT_AVAILABLE
++                        && mHalCommandToUse == HAL_COMMAND_PREFERRED_DATA) {
++                    // Fall back once. An unavailable radio can fail ALLOW_DATA
++                    // synchronously too, so let that failure use the delayed retry.
+                     logl("onDdsSwitchResponse: Falling back to HAL_COMMAND_ALLOW_DATA");
+                     mHalCommandToUse = HAL_COMMAND_ALLOW_DATA;
+                     sendRilCommands(phoneId);
+diff --git a/tests/telephonytests/src/com/android/internal/telephony/data/PhoneSwitcherTest.java b/tests/telephonytests/src/com/android/internal/telephony/data/PhoneSwitcherTest.java
+index 0ebb1f3..da55dbb 100644
+--- a/tests/telephonytests/src/com/android/internal/telephony/data/PhoneSwitcherTest.java
++++ b/tests/telephonytests/src/com/android/internal/telephony/data/PhoneSwitcherTest.java
+@@ -1531,6 +1531,32 @@ public class PhoneSwitcherTest extends TelephonyTest {
+         verify(mMockRadioConfig, times(1)).setPreferredDataModem(eq(0), any());
+     }
+ 
++    @Test
++    public void testUnavailableRadioFallsBackOnlyOnce() throws Exception {
++        doReturn(true).when(mMockRadioConfig).isSetPreferredDataCommandSupported();
++        mActiveModemCount = 2;
++        initialize();
++        setSlotIndexToSubId(0, 1);
++        setDefaultDataSubId(1);
++        clearInvocations(mCommandsInterface0);
++
++        CommandException unavailable =
++                new CommandException(CommandException.Error.RADIO_NOT_AVAILABLE);
++        Message.obtain(mPhoneSwitcherUT, EVENT_MODEM_COMMAND_DONE,
++                new AsyncResult(0, null, unavailable)).sendToTarget();
++        processAllMessages();
++        verify(mCommandsInterface0, times(1)).setDataAllowed(anyBoolean(), any());
++
++        Message.obtain(mPhoneSwitcherUT, EVENT_MODEM_COMMAND_DONE,
++                new AsyncResult(0, null, unavailable)).sendToTarget();
++        processAllMessages();
++        verify(mCommandsInterface0, times(1)).setDataAllowed(anyBoolean(), any());
++
++        moveTimeForward(5000);
++        processAllMessages();
++        verify(mCommandsInterface0, times(2)).setDataAllowed(anyBoolean(), any());
++    }
++
+     @Test
+     public void testScheduledRetryWhileMultiSimConfigChange() throws Exception {
+         doReturn(true).when(mMockRadioConfig).isSetPreferredDataCommandSupported();

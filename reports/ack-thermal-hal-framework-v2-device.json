@@ -1,0 +1,53 @@
+{
+  "boot_id": "25f995f0-1d49-42c4-852d-a8e6499329b9",
+  "kernel_build_id": "9d51f4d8107e49fc4d4f766101cdb576c7bb80b6",
+  "kernel_sha256": "43274e3e3cf67679aee1b3066a79216664c9f3cf6fdf36483828b60ffa7a02bc",
+  "status": "android_framework_aidl_v3_real_telemetry_and_cpu_gpu_callback_recovery_verified",
+  "framework_hal_ready": true,
+  "real_vendor_binder_transactions": true,
+  "thermal_emulation_used": true,
+  "real_overtemperature_tested": false,
+  "kernel_emulation_cleared": true,
+  "cpu_all_three_policies_capped_and_recovered": true,
+  "gpu_capped_and_recovered": true,
+  "android_framework_cached_severity_hysteresis_verified": true,
+  "callback_cpu_type_filter_verified": true,
+  "callback_gpu_cooling_filter_verified": true,
+  "taint": 0,
+  "selinux": "Permissive diagnostic profile; enforcing qualification remains open.",
+  "initial_hal_celsius": {
+    "cluster0": 46.0,
+    "cluster1": 46.0,
+    "gpu": 43.0,
+    "battery": 30.9
+  },
+  "kernel_celsius": {
+    "cluster0": 46.0,
+    "cluster1": 45.0,
+    "gpu": 43.0,
+    "battery": 30.9
+  },
+  "snapshots": [
+    "hot",
+    "hysteresis",
+    "recovered",
+    "final"
+  ],
+  "inputs": {
+    "scripts/verify_ack_thermal_hal_device.py": "86f9abb319b007b89ac3f641c61ba8541db512293d3f7571a2d27b84806ec7da",
+    "reports/user-android17-261119043321013630.json": "df3b0e072a4d4399b969b41e784729a202bee7f3d195186579a8370585911036",
+    "work/ack-thermal-hal-integration-v2/manifest.json": "f7f334e6c3009d4c96af2ff1c6b6d6db9f4a2699a3fd448606ff0dd7db64f8d5",
+    "reports/ack-thermal-hal-client-build-v2.json": "45f09a0603ffafd89440cd3b6be702117e8f0e5173fef336445bded54fdf0f7d"
+  },
+  "evidence": {
+    "work/ack-thermal-hal-v2/framework-acceptance/hysteresis.txt": "daa68ac5af169405cec54450ec65e7d8c82c8298ffa3c2be4a8167e2a89de5c4",
+    "work/ack-thermal-hal-v2/framework-acceptance/binder-query.txt": "f62008c02971f29044ea45138d7fd1c70aa7f1506fc461c2d277f0c7165e30b5",
+    "work/ack-thermal-hal-v2/framework-acceptance/framework-before.txt": "122882e75c9d4454de18caf68124c16e7c8ee749a0b432a3957fd4bfce7ddc85",
+    "work/ack-thermal-hal-v2/framework-acceptance/recovered.txt": "060c8e18a60d8b61c5a3e17617898ea29dbb6f442e97307d67fc135973660bef",
+    "work/ack-thermal-hal-v2/framework-acceptance/final.txt": "9333b4cf84bdffaf9b93278472ddba599658773d0a207b8f341abccda6a4431d",
+    "work/ack-thermal-hal-v2/framework-acceptance/hot.txt": "87e35edb41dcbbb428248bfe7650c08c9dfcfb22eca28c749314ec446a197e7c",
+    "work/ack-thermal-hal-v2/framework-acceptance/final-identity.txt": "2b0e37796bcfb298bb4a11af13db9eab6dff2b0dd11fccf01fff49bcd5525932",
+    "work/ack-thermal-hal-v2/framework-acceptance/process.txt": "bbdec74d064db1bc74b2f442ac4f85e4106f9b3e905d9293f58214b1de5fccd7",
+    "work/ack-thermal-hal-v2/framework-acceptance/binder-callbacks.txt": "72d2a226c6d092b2bdb0c14a2d02a330147bd0d2d96fa2d1a62f56ca7413d239"
+  }
+}

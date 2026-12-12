@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/include/ "kirin980-lya-screen.dts"
+
+/ {
+	/* Bare register descriptions: no clock/reset providers are registered. */
+	usb_audit_crg: syscon@fff35000 {
+		compatible = "syscon";
+		reg = <0 0xfff35000 0 0x1000>;
+	};
+
+	usb_audit_sctrl: syscon@fff0a000 {
+		compatible = "syscon";
+		reg = <0 0xfff0a000 0 0x1000>;
+	};
+
+	usb_audit_pctrl: syscon@e8a09000 {
+		compatible = "syscon";
+		reg = <0 0xe8a09000 0 0x1000>;
+	};
+
+	usb_audit_misc: syscon@ff200000 {
+		compatible = "syscon";
+		reg = <0 0xff200000 0 0x1000>;
+	};
+
+	usb-state-audit {
+		compatible = "hisilicon,kirin980-usb-state-audit";
+		hisilicon,pericrg-syscon = <&usb_audit_crg>;
+		hisilicon,sctrl-syscon = <&usb_audit_sctrl>;
+		hisilicon,pctrl-syscon = <&usb_audit_pctrl>;
+		hisilicon,usb-misc-syscon = <&usb_audit_misc>;
+	};
+
+	/* The secure firmware owns the SPMI MMIO controller. The Linux adapter
+	 * uses its measured byte-access SMC ABI. Writes remain disabled.
+	 */
+	spmi {
+		compatible = "hisilicon,kirin980-spmi-secure";
+		#address-cells = <2>;
+		#size-cells = <0>;
+
+		pmic@9 {
+			compatible = "hisilicon,hi6421v700-usb-regulator";
+			reg = <9 0>;
+			hisilicon,observe-only;
+
+			/* No supply consumer or voltage change in the observation stage. */
+			regulators {
+				ldo23 {
+					regulator-name = "ldo23";
+					regulator-min-microvolt = <2500000>;
+					regulator-max-microvolt = <3300000>;
+				};
+			};
+		};
+	};
+};

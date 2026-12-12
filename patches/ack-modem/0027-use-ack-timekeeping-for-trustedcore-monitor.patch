@@ -1,0 +1,179 @@
+--- a/drivers/hisi/tzdriver/core/cmdmonitor.c
++++ b/drivers/hisi/tzdriver/core/cmdmonitor.c
+@@ -24,7 +24,7 @@
+ #include <linux/mutex.h>
+ #include <linux/timer.h>
+ #include <linux/kernel.h>
+-#include <linux/version.h>
++#include <linux/timekeeping.h>
+ #include <securec.h>
+ #include <linux/sched/task.h>
+ 
+@@ -171,7 +171,7 @@
+ {
+ 	struct imonitor_eventobj *memstat = NULL;
+ 	uint32_t result = 0;
+-	struct timespec nowtime = current_kernel_time();
++	time64_t nowtime = ktime_get_real_seconds();
+ 	int ret;
+ 
+ 	memstat = imonitor_create_eventobj(IMONITOR_MEMSTAT_EVENT_ID);
+@@ -190,7 +190,7 @@
+ 		"freememmin", meminfo->free_mem_min);
+ 	result |= (uint32_t)imonitor_set_param_integer_v2(memstat,
+ 		"tanum", meminfo->ta_num);
+-	result |= (uint32_t)imonitor_set_time(memstat, nowtime.tv_sec);
++	result |= (uint32_t)imonitor_set_time(memstat, nowtime);
+ 	if (result) {
+ 		tloge("set param integer1 failed ret=%u\n", result);
+ 		imonitor_destroy_eventobj(memstat);
+@@ -213,7 +213,7 @@
+ 	uint32_t result = 0;
+ 	uint32_t i;
+ 	struct imonitor_eventobj *pamemobj = NULL;
+-	struct timespec nowtime = current_kernel_time();
++	time64_t nowtime = ktime_get_real_seconds();
+ 
+ 	if (!meminfo)
+ 		return;
+@@ -241,7 +241,7 @@
+ 		result |= (uint32_t)imonitor_set_param_integer_v2(pamemobj,
+ 			"MEMLIMIT", meminfo->ta_mem_info[i].pmem_limit);
+ 		result |= (uint32_t)imonitor_set_time(pamemobj,
+-			nowtime.tv_sec);
++			nowtime);
+ 		if (result) {
+ 			tloge("set param integer2 failed ret=%d\n", result);
+ 			imonitor_destroy_eventobj(pamemobj);
+@@ -296,7 +296,7 @@
+ 	mutex_lock(&g_cmd_monitor_lock);
+ 	list_for_each_entry(monitor, &g_cmd_monitor_list, list) {
+ 		if (monitor->pid == pid && monitor->tid == tid) {
+-			monitor->sendtime = current_kernel_time();
++			monitor->sendtime = ktime_get_boottime();
+ 			if (monitor->agent_call_count + 1 < 0)
+ 				tloge("agent call count add overflow\n");
+ 			else
+@@ -308,22 +308,15 @@
+ }
+ 
+ #ifdef CONFIG_TEE_LOG_EXCEPTION
+-static struct timespec g_memstat_check_time;
++static ktime_t g_memstat_check_time;
+ static bool g_after_loader = false;
+ 
+ static void auto_report_memstat(void)
+ {
+ 	long long timedif;
+-	struct timespec nowtime = current_kernel_time();
+-
+-	/*
+-	 * get time value D (timedif=nowtime-sendtime),
+-	 * we do not care about overflow
+-	 * 1 year means 1000 * (60*60*24*365) = 0x757B12C00
+-	 * only 5bytes, will not overflow
+-	 */
+-	timedif = S_TO_MS * (nowtime.tv_sec - g_memstat_check_time.tv_sec) +
+-		(nowtime.tv_nsec - g_memstat_check_time.tv_nsec) / S_TO_US;
++	ktime_t nowtime = ktime_get_boottime();
++
++	timedif = ktime_ms_delta(nowtime, g_memstat_check_time);
+ 	if (timedif > g_memstat_report_freq && g_after_loader) {
+ 		tloge("cmdmonitor auto report memstat\n");
+ 		memstat_report();
+@@ -342,7 +335,7 @@
+ 	long long timedif;
+ 	struct cmd_monitor *monitor = NULL;
+ 	struct cmd_monitor *tmp = NULL;
+-	struct timespec nowtime = current_kernel_time();
++	ktime_t nowtime = ktime_get_boottime();
+ 
+ 	mutex_lock(&g_cmd_monitor_lock);
+ 	list_for_each_entry_safe(monitor, tmp, &g_cmd_monitor_list, list) {
+@@ -357,15 +350,7 @@
+ 			kfree(monitor);
+ 			continue;
+ 		}
+-		/*
+-		 * not return, we need to check
+-		 * get time value D (timedif=nowtime-sendtime)
+-		 * we do not care about overflow
+-		 * 1 year means 1000 * (60*60*24*365) = 0x757B12C00
+-		 * only 5bytes, will not overflow
+-		 */
+-		timedif = S_TO_MS * (nowtime.tv_sec - monitor->sendtime.tv_sec) +
+-			(nowtime.tv_nsec - monitor->sendtime.tv_nsec) / S_TO_US;
++		timedif = ktime_ms_delta(nowtime, monitor->sendtime);
+ 
+ 		/* timeout to 25s, we log the teeos log,and report */
+ 		if ((timedif > 25 * S_TO_MS) && (!monitor->is_reported)) {
+@@ -432,7 +417,7 @@
+ 		return NULL;
+ 	}
+ 
+-	newitem->sendtime = current_kernel_time();
++	newitem->sendtime = ktime_get_boottime();
+ 	newitem->count = 1;
+ 	newitem->agent_call_count = 0;
+ 	newitem->returned = false;
+@@ -469,7 +454,7 @@
+ 			if (monitor->pid == pid && monitor->tid == tid) {
+ 				found_flag = true;
+ 				/* restart */
+-				monitor->sendtime = current_kernel_time();
++				monitor->sendtime = ktime_get_boottime();
+ 				monitor->count++;
+ 				monitor->returned = false;
+ 				monitor->is_reported = false;
+@@ -505,21 +490,14 @@
+ 
+ void cmd_monitor_logend(struct cmd_monitor *item)
+ {
+-	struct timespec nowtime;
++	ktime_t nowtime;
+ 	long long timedif;
+ 
+ 	if (!item)
+ 		return;
+ 
+-	nowtime = current_kernel_time();
+-	/*
+-	 * get time value D (timedif=nowtime-sendtime),
+-	 * we do not care about overflow
+-	 * 1 year means 1000000 * (60*60*24*365) = 0x1CAE8C13E000
+-	 * only 6bytes, will not overflow
+-	 */
+-	timedif = S_TO_US * (nowtime.tv_sec - item->sendtime.tv_sec) +
+-		(nowtime.tv_nsec - item->sendtime.tv_nsec) / S_TO_MS;
++	nowtime = ktime_get_boottime();
++	timedif = ktime_us_delta(nowtime, item->sendtime);
+ 	item->timetotal += timedif;
+ 	item->returned = true;
+ }
+--- a/drivers/hisi/tzdriver/core/cmdmonitor.h
++++ b/drivers/hisi/tzdriver/core/cmdmonitor.h
+@@ -17,12 +17,13 @@
+ #ifndef CMD_MONITOR_H
+ #define CMD_MONITOR_H
+ 
++#include <linux/ktime.h>
+ #include "tzdebug.h"
+ #include "teek_ns_client.h"
+ 
+ struct cmd_monitor {
+ 	struct list_head list;
+-	struct timespec sendtime;
++	ktime_t sendtime;
+ 	int count;
+ 	bool returned;
+ 	bool is_reported;
+--- a/drivers/hisi/tzdriver/core/tzdebug.c
++++ b/drivers/hisi/tzdriver/core/tzdebug.c
+@@ -26,7 +26,6 @@
+ #include <linux/uaccess.h>
+ #include <linux/debugfs.h>
+ #include <linux/module.h>
+-#include <stdarg.h>
+ #include <linux/mm.h>
+ #include <asm/tlbflush.h>
+ #include <asm/cacheflush.h>

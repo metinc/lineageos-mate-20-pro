@@ -1,0 +1,87 @@
+{
+  "trace": "work/kernel-ack-6.18/keymint-test-v84-device/display-irq-trace.txt",
+  "trace_sha256": "4d4f87c0906d38f08a4b1f99e4abe5539143d1b781ed9c1b31f9a8f367d4038b",
+  "frames": [
+    {
+      "address": "0x90a00000",
+      "start_s": 96.751256,
+      "first_end_s": 96.768713,
+      "active_to_end_ms": 17.457
+    },
+    {
+      "address": "0x91c00000",
+      "start_s": 97.332817,
+      "first_end_s": 97.350273,
+      "active_to_end_ms": 17.456
+    },
+    {
+      "address": "0x90a00000",
+      "start_s": 97.429734,
+      "first_end_s": 97.447191,
+      "active_to_end_ms": 17.457
+    },
+    {
+      "address": "0x91c00000",
+      "start_s": 97.688207,
+      "first_end_s": 97.705663,
+      "active_to_end_ms": 17.456
+    },
+    {
+      "address": "0x90a00000",
+      "start_s": 97.946669,
+      "first_end_s": 97.964125,
+      "active_to_end_ms": 17.456
+    },
+    {
+      "address": "0x91c00000",
+      "start_s": 98.205099,
+      "first_end_s": 98.222555,
+      "active_to_end_ms": 17.456
+    },
+    {
+      "address": "0x90a00000",
+      "start_s": 98.463572,
+      "first_end_s": 98.481029,
+      "active_to_end_ms": 17.457
+    },
+    {
+      "address": "0x91c00000",
+      "start_s": 98.722028,
+      "first_end_s": 98.739483,
+      "active_to_end_ms": 17.455
+    }
+  ],
+  "active_to_end_median_ms": 17.456,
+  "event_periods": {
+    "te": {
+      "count": 453,
+      "short_interval_count": 452,
+      "short_interval_median_ms": 16.153
+    },
+    "active_start": {
+      "count": 26,
+      "short_interval_count": 19,
+      "short_interval_median_ms": 32.31
+    },
+    "frame_end": {
+      "count": 226,
+      "short_interval_count": 225,
+      "short_interval_median_ms": 32.306
+    }
+  },
+  "address_change_intervals_ms": [
+    581.561,
+    96.917,
+    258.473,
+    258.462,
+    258.43,
+    258.473,
+    258.456
+  ],
+  "simultaneous_active_start_and_frame_end_count": 0,
+  "limits": [
+    "Diagnostic trace is not Android frame timing.",
+    "IRQ/address observations alone do not prove previous DMA reads have retired.",
+    "Test deliberately retains the extra refresh before releasing the previous buffer."
+  ]
+}

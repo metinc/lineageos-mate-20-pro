@@ -1,0 +1,214 @@
+{
+  "status": "read_only_post_physical_context_contract_audit_complete",
+  "reviewed_at_utc": "2026-11-10T17:38:25.068652+00:00",
+  "no_device_actions_builds_or_source_edits": true,
+  "physical_evidence": {
+    "path": "work/kernel-ack-6.18/usb2-mm-trace-device/review/physical-mm-review.json",
+    "sha256": "d0eae030f89d987a597ba251a1f21a5c6dda7ef93a88483b3af3f69f3aa8ba0b"
+  },
+  "source_inputs": [
+    {
+      "path": "work/kernel-screen-log/kernel/source/arch/arm64/mm/proc.S",
+      "sha256": "e2757ef5783e2444dfd4063e2d382d234cf7c167b3bd3753b7095d7711c09581"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/arch/arm64/mm/context.c",
+      "sha256": "fde9a41ddbc5a792106772229890e911705af64f55977e1f76e8cd4aa5419743"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/arch/arm64/include/asm/mmu_context.h",
+      "sha256": "d1cef8dc9a9341ffa00d0f8640d2f8845637918c3ac9741f446cc8aaaccf58af"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/arch/arm64/kernel/entry.S",
+      "sha256": "52c8864c85772f2dd203743972150130a0b7e0cfec8aa1492997b9aee7b87206"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/drivers/hisi/hhee/hkip/critdata.c",
+      "sha256": "9bff03dc9474e7472dc5ee2d613348e1361cabae13c0f72b833e269ec34f7638"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/include/linux/hisi/hisi_hhee.h",
+      "sha256": "f52e8e736505a5b73a84270ceb99d0fb23e228b37c8c6966db75036be69c5589"
+    },
+    {
+      "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/mm/context.c",
+      "sha256": "79450eb933f434c4fe851195a527c2ff973ce7566ab1e88dc60a5294773f817a"
+    },
+    {
+      "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/mm/proc.S",
+      "sha256": "4baf740743e51448160911a9b512c35ad337869cfcc254759bbaac703ce111e8"
+    },
+    {
+      "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/mmu_context.h",
+      "sha256": "f636996df82d060f597c41981a2e27903588aa977f9835ad660d83c548d8e0ff"
+    },
+    {
+      "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/mmu.h",
+      "sha256": "f7276e9c46f7c02b291c979517aa91ff3ce918b71a8e9e09966bf949957f063f"
+    },
+    {
+      "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/kernel/cpufeature.c",
+      "sha256": "6554aa4188aab76eb85dc9fdfee47472056bb85bd9410c6322a75930e36b613f"
+    }
+  ],
+  "compiled_evidence": {
+    "reference": {
+      "elf": {
+        "path": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/vmlinux",
+        "sha256": "947837a7232f7243d380145396ff012136085b9787dcdf9f19422d0e4313ed16"
+      },
+      "disassembly": {
+        "path": "work/kernel-ack-6.18/usb2-mm-trace-device/review/reference-cpu_do_switch_mm.txt",
+        "sha256": "e4c9f657b010f0b5953f804da25bdf29c6732da42c3b29d50841d2246304dca3"
+      }
+    },
+    "ack": {
+      "elf": {
+        "path": "artifacts/kernel-ack-usb-mm-trace-test-edb354aba21b/vmlinux",
+        "sha256": "0e06d867fbe57490b343b92c3eb4d6bde8c567749d89285a364750ae7ef97592"
+      },
+      "disassembly": {
+        "path": "work/kernel-ack-6.18/usb2-mm-trace-device/review/ack-cpu_do_switch_mm.txt",
+        "sha256": "5cb566b877fced85a3b62bccc8a2f687115c55e94233491193d39e80c44e9993"
+      }
+    }
+  },
+  "findings": [
+    {
+      "id": "ordered_writes",
+      "references": [
+        "old arch/arm64/include/asm/mmu_context.h:46",
+        "old arch/arm64/mm/proc.S:140",
+        "new arch/arm64/mm/context.c:375"
+      ],
+      "fact": "Working4.9 caller writes reserved TTBR0 then ISB. Its linked low-level function writes TTBR1 then ISB, target TTBR0 then ISB. ACK candidate emits reserved TTBR0, TTBR1, target TTBR0 and one final ISB; existing post-update workaround follows.",
+      "reference_actual_addresses": [
+        "ffffff80080a197c MSR TTBR1,x2",
+        "ffffff80080a1980 ISB",
+        "ffffff80080a1984 MSR TTBR0,x0",
+        "ffffff80080a1988 ISB"
+      ],
+      "ack_actual_addresses": [
+        "ffffffc08003b88c MSR TTBR0,x8",
+        "ffffffc08003b890 MSR TTBR1,x19",
+        "ffffffc08003b894 MSR TTBR0,x22",
+        "ffffffc08003b898 ISB",
+        "ffffffc08003b8ac MRS x5,TTBR0",
+        "ffffffc08003b8b0 MRS x6,TTBR1"
+      ],
+      "limit": "On-disk sequence delta is concrete. No proof that upstream grouped writes are invalid, nor that additional ISBs repair this platform."
+    },
+    {
+      "id": "cnp",
+      "references": [
+        "old arch/arm64/mm/proc.S:140",
+        "new arch/arm64/mm/context.c:356",
+        "new arch/arm64/kernel/cpufeature.c:1775"
+      ],
+      "fact": "Old user-MM switch does not set CnP. ACK conditionally sets TTBR0 bit0 for nonzero ASID and active CnP capability; physical expected TTBR0 bit0=1 demonstrates this branch was active. Both observed TTBR0 readbacks clear that bit. Existing TTBR1 CnP1 remains in expected and observed values.",
+      "limit": "A stripped TTBR0 bit does not identify filtering, unsupported hardware, runtime rewriting or firmware as cause."
+    },
+    {
+      "id": "asid_width_and_location",
+      "references": [
+        "old arch/arm64/mm/context.c:54",
+        "old arch/arm64/mm/proc.S:416",
+        "new arch/arm64/mm/context.c:43",
+        "new arch/arm64/mm/proc.S:507",
+        "new arch/arm64/include/asm/mmu.h:63"
+      ],
+      "fact": "Both put ASID in TTBR1 bits63:48 with TCR.A1 and request TCR.AS16. Old measured boot allocator reports65536 entries. Current physical TCR32b5593519 has A1=1 and AS=1. ASIDs2 and4 fit either8 or16 bits; a width-size disagreement by itself cannot explain both captured ASID fields being zero.",
+      "limit": "Reference normal-runtime register sampling remains needed; prior boot-entry snapshots do not measure user-MM ASID switching."
+    },
+    {
+      "id": "even_asids_not_runtime_kpti_proof",
+      "references": [
+        "new arch/arm64/mm/context.c:80",
+        "new arch/arm64/mm/context.c:413",
+        "new arch/arm64/kernel/cpufeature.c:1794"
+      ],
+      "fact": "ACK initial allocator reserves paired ASIDs when KPTI is compiled, before capabilities finalize. Therefore observed context IDs10002/10004 do not establish runtime KPTI activity. Cortex-A55 is source-safe-listed, but direct capability measurements are preferable. Both exact configs disable software TTBR0 PAN."
+    },
+    {
+      "id": "no_found_per_mm_hvc",
+      "references": [
+        "old arch/arm64/kernel/entry.S:252",
+        "old drivers/hisi/hhee/hkip/critdata.c:129",
+        "old include/linux/hisi/hisi_hhee.h:43"
+      ],
+      "fact": "Audited working switch path uses direct MSR. The HHEE exception-return block applies to EL1 return and restores task addr_limit bookkeeping; hkip_init_task records uid/gid root and addr_limit. Header declarations for HHEE_HCR_EL2/VTTBR_EL2/RET_TO_USER are not found as callsites in this path. No user-MM pgd/ASID HVC protocol was found.",
+      "limit": "Absence of a source callsite does not exclude undocumented external behavior. Do not call guessed HVC IDs."
+    },
+    {
+      "id": "pid_contextidr_delta",
+      "references": [
+        "old arch/arm64/include/asm/mmu_context.h:34",
+        "new arch/arm64/include/asm/mmu_context.h:31"
+      ],
+      "fact": "Reference CONFIG_PID_IN_CONTEXTIDR=y writes PID+ISB; ACK config disables it. PID and ASID are distinct state. Include CONTEXTIDR in baseline sample; no evidence yet that changing it repairs isolation."
+    }
+  ],
+  "reference_module_feasibility": {
+    "conclusion": "Practical without a new kernel image or reboot once the verified reference is reachable; development/loading is separate authorization owned by parent.",
+    "source_alias": "/tmp/lyaref",
+    "source": "work/kernel-reference-capture/kernel/source",
+    "build": "work/kernel-reference-capture/out",
+    "config": {
+      "path": "work/kernel-reference-capture/out/.config",
+      "sha256": "aee9f910330a5d15ada2c06642b7849b6391730dbecea05922c03ac1e4d4787d"
+    },
+    "symvers": {
+      "path": "work/kernel-reference-capture/out/Module.symvers",
+      "sha256": "57d458cba4d752d14f5de60a59a7f8f221d9a3dcbdddff19164094b98e109ae8"
+    },
+    "screen_log_abi_identity": "Same config, Module.symvers, mm_types.h, sched.h, context/proc/mmu headers and RANDSTRUCT seed as existing successful external-module infrastructure.",
+    "toolchain": "work/kernel-experimental/toolchain-review/bin/aarch64-linux-gnu-",
+    "python2": "work/kernel-experimental/toolchain-review/bin/python2",
+    "template_builder": {
+      "path": "scripts/build_clat_checksum_module.py",
+      "sha256": "ee98bad4312409465dfdedee32e296e0ad44d8839f2cc9fa87ce42adef84a664"
+    },
+    "plugin_checker": {
+      "path": "scripts/prepare_reference_boot_capture.py",
+      "sha256": "304b5c674ad037d954ffb6cf6c056e9f962b8882342b243ed8a3b4b82b5703a5"
+    },
+    "public_certificate": "artifacts/kernel-diag-20261108/module-signing.crt",
+    "configured_private_key_exists": true,
+    "private_key_material_accessed": false,
+    "required_guards": [
+      "Exact reference manifest config/symvers/Image and kernel release.",
+      "Original plugin binaries/parameters/seed identity retained; do not print seed.",
+      "All global undefined imports versioned and matching trusted Module.symvers.",
+      "Existing SHA512 PKCS7 signature verifies against certificate contained in trusted reference Image.",
+      "Protected source/output hashes unchanged before/after external build."
+    ],
+    "proposed_api": "Root-only proc read callback; current caller mm and registers captured during a short preempt-disabled region, output formatted afterwards. No hooks, runtime text patch, MMU writes, HVC calls or page-table traversal.",
+    "snapshot_fields": [
+      "CPU",
+      "PID",
+      "CurrentEL",
+      "MIDR_EL1",
+      "ID_AA64MMFR0_EL1",
+      "ID_AA64MMFR2_EL1",
+      "current mm pointer",
+      "pgd physical address",
+      "context.id before",
+      "TTBR0_EL1",
+      "TTBR1_EL1",
+      "TCR_EL1",
+      "SCTLR_EL1",
+      "CONTEXTIDR_EL1",
+      "context.id after"
+    ],
+    "guard": "Reject current->mm==NULL. Sample context.id before/after for concurrent SMP ASID-generation changes; preemption pinning does not stop remote CPUs. Keep raw fields rather than label every mismatch a fault.",
+    "not_available": "KPROBES disabled; cpu_do_switch_mm and post_ttbr_update_workaround unexported. Neither is necessary for the read callback."
+  },
+  "prioritized_next_checks": [
+    "After verified rollback, sample multiple normal-reference caller processes, preferably CPU0 first, with root-only read-only module. Compare nonzero expected context ASID with observed TTBR1 while checking stable context/root/EL.",
+    "If reference ASIDs read back correctly, next ACK compatibility experiment can isolate the measured ordering delta by adding the two old ISBs while keeping CnP/runtime/DT unchanged and retaining the same first-clone oracle. Capture intermediate values only with explicit recognition that added reads/barriers perturb the sequence.",
+    "If old ordering does not change readback, separately evaluate old-style CnP-off behavior using the same oracle. Do not combine unrelated CPU/config changes if attribution is the aim.",
+    "If reference also reports zero ASID despite normal isolation, treat readback as an incomplete view and compare additional runtime state/code bytes before claiming actual ASID reuse."
+  ],
+  "proof_boundary": "The physical data show missing expected ASID bits in captured TTBR1 and distinct software COW backing. They do not yet prove the effective hardware TLB context or identify firmware/HHEE causation."
+}

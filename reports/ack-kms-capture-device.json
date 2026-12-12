@@ -1,0 +1,54 @@
+{
+  "status": "static_capture_device_verified_motion_snapshot_unstable",
+  "boot_report": "reports/user-android17-261117212220573321.json",
+  "boot_uuid": "585c0426-fd87-4608-8276-c892fc5a07d2",
+  "kernel_build_id": "dbdd085f138f529c916bd20bd9d44725b9c9538e",
+  "build_report": "reports/ack-kms-capture-build.json",
+  "captures": {
+    "static": "KMS_CAPTURE device=/dev/dri/card0 crtc=35 fb=46 width=1440 height=3120 pitch=5888 offset=0 format=0x34324241 crc32=a415d173 resample=a415d173 stable=1",
+    "motion": "714.99 5530.75\nKMS_CAPTURE device=/dev/dri/card0 crtc=35 fb=44 width=1440 height=3120 pitch=5888 offset=0 format=0x34324241 crc32=64fd1452 resample=23dfdcd2 stable=0"
+  },
+  "observations": [
+    "Inspected static KMS PPM: clean Settings text; 5888-byte pitch, ABGR8888; copy/resample CRC equal.",
+    "Inspected held Settings software screenshot and optical video: stationary text clean. Settings alone was briefly stopped and resumed; SurfaceFlinger remained running.",
+    "Motion KMS copy/resample CRC differ: buffer changed during CPU access; cannot certify a coherent displayed frame.",
+    "Short-exposure optical video at V4L2 exposure 3 (0.3 ms) has strong bands on stationary as well as moving content; insufficient to classify scrolling artifacts.",
+    "SurfaceFlinger PID3062 and taint 0 after scrolling; final dmesg contains no BUG, WARNING, Oops, SError Interrupt or Kernel panic signatures.",
+    "Inspected matched EMUI 9 reference scrolling video and 3.5-second detail: duplicated moving text also occurs at 5 ms camera exposure; strong diagonal bands occur at 0.3 ms. These appearances are not specific evidence of an ACK regression."
+  ],
+  "limitations": [
+    "GETFB2 identifies the KMS software primary state, not a hardware-latched frame.",
+    "DMA-BUF CPU access waits for fences but does not publish a reader fence; CRC equality is a stability check, not proof of an atomic snapshot.",
+    "No corruption-free scrolling or normal-use acceptance is claimed."
+  ],
+  "artifacts": {
+    "work/display-reliability/scroll/kms-static.txt": "a6ca00fe9e2235a16ad1b6813ff714fadb12cd57cc84bb4a1e2d459c74a37d11",
+    "work/display-reliability/scroll/kms-static.ppm": "d1310c06913818e5b7eb72098851ba43edd62277f462260d8908fae8410b0623",
+    "work/display-reliability/scroll/kms-motion.txt": "8d2a595ce203c13b99cedc1a696d56e6cc8cd0fc6654771b79aba1c999d0c16f",
+    "work/display-reliability/scroll/kms-motion.ppm": "5b123232a05edb9f5cd758e8f8b7eaabb96f648a1039cbf6c8dacd800a6373b1",
+    "work/display-reliability/scroll/android-held.png": "0ffcdd8f76143655f450f4c31cbe9e4c8f14181da05a682015992f3f1a73dbef",
+    "work/display-reliability/scroll/android-held-frame.mkv": "29d8b21245586565ad8b4c750dfac9cab169098cd70b6b161f7379747170e379",
+    "work/display-reliability/scroll/android-short-motion.mkv": "57a4a51cd693257072d588c2cc5d18bc82f699f2d5b3722df1a57c417b6b4159",
+    "work/display-reliability/scroll/android-final-dmesg.txt": "24f336599fff0a9e3c965cbf8e46b3acb345164d73bbce80eeeb52fe5c9a1866",
+    "work/display-reliability/scroll/reference-matched-motion.mkv": "a74fa5bf0f7b4a5a83afce390756f54d41b235e0f24cc4baa3c8779a72f142be",
+    "work/display-reliability/scroll/reference-motion-detail.jpg": "55d5720b15d0893e274d3339b4e0594d9f283cde55fb6e22f5bab333aff94233",
+    "work/display-reliability/scroll/reference-clear.png": "4b13f91f7539b86d75637c8b5a5fdc872fc2558493de68134834a467f3781bb1",
+    "work/display-reliability/scroll/reference-short-phase.txt": "d1bb353c240390e48ea2b502835d9310e49330e9ba271ec10916457de4db776f"
+  },
+  "reference_control": {
+    "boot_uuid": "ad18f63c-3bb4-45eb-8260-1e4c1bc72ebd",
+    "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+    "root_uid": 0,
+    "boot_completed": "1",
+    "sdd40_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+    "sdd42_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+    "battery_capacity": 100,
+    "battery_temp_deci_c": 330,
+    "brightness_during_control": 8,
+    "brightness_restored": 11,
+    "automatic_brightness_restored": 1,
+    "screen_timeout_ms_unchanged": 600000,
+    "camera_exposure_units_restored": 50,
+    "limitation": "Same phone and camera, different UI/theme and brightness; control does not prove every ACK motion frame is clean."
+  }
+}

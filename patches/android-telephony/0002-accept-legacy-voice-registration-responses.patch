@@ -1,0 +1,142 @@
+diff --git a/src/java/com/android/internal/telephony/CellularNetworkService.java b/src/java/com/android/internal/telephony/CellularNetworkService.java
+index 39ec1fe..1599120 100644
+--- a/src/java/com/android/internal/telephony/CellularNetworkService.java
++++ b/src/java/com/android/internal/telephony/CellularNetworkService.java
+@@ -292,29 +292,38 @@ public class CellularNetworkService extends NetworkService {
+             } else if (result instanceof android.hardware.radio.V1_2.VoiceRegStateResult) {
+                 android.hardware.radio.V1_2.VoiceRegStateResult voiceRegState =
+                         (android.hardware.radio.V1_2.VoiceRegStateResult) result;
+-                int regState = getRegStateFromHalRegState(voiceRegState.regState);
+-                int networkType = ServiceState.rilRadioTechnologyToNetworkType(voiceRegState.rat);
+-                int reasonForDenial = voiceRegState.reasonForDenial;
+-                boolean emergencyOnly = isEmergencyOnly(voiceRegState.regState);
+-                boolean cssSupported = voiceRegState.cssSupported;
+-                int roamingIndicator = voiceRegState.roamingIndicator;
+-                int systemIsInPrl = voiceRegState.systemIsInPrl;
+-                int defaultRoamingIndicator = voiceRegState.defaultRoamingIndicator;
+-                List<Integer> availableServices = getAvailableServices(
+-                        regState, domain, emergencyOnly);
+-                CellIdentity cellIdentity =
+-                        RILUtils.convertHalCellIdentity(voiceRegState.cellIdentity);
+-                final String rplmn = getPlmnFromCellIdentity(cellIdentity);
+-
+-                return new NetworkRegistrationInfo(domain, transportType, regState,
+-                        networkType, reasonForDenial, emergencyOnly, availableServices,
+-                        cellIdentity, rplmn, cssSupported, roamingIndicator, systemIsInPrl,
+-                        defaultRoamingIndicator);
++                return createLegacyVoiceRegistrationInfo(domain, transportType,
++                        voiceRegState.regState, voiceRegState.rat, voiceRegState.reasonForDenial,
++                        voiceRegState.cssSupported, voiceRegState.roamingIndicator,
++                        voiceRegState.systemIsInPrl, voiceRegState.defaultRoamingIndicator,
++                        RILUtils.convertHalCellIdentity(voiceRegState.cellIdentity));
++            } else if (result instanceof android.hardware.radio.V1_0.VoiceRegStateResult) {
++                android.hardware.radio.V1_0.VoiceRegStateResult voiceRegState =
++                        (android.hardware.radio.V1_0.VoiceRegStateResult) result;
++                return createLegacyVoiceRegistrationInfo(domain, transportType,
++                        voiceRegState.regState, voiceRegState.rat, voiceRegState.reasonForDenial,
++                        voiceRegState.cssSupported, voiceRegState.roamingIndicator,
++                        voiceRegState.systemIsInPrl, voiceRegState.defaultRoamingIndicator,
++                        RILUtils.convertHalCellIdentity(voiceRegState.cellIdentity));
+             }
+ 
+             return null;
+         }
+ 
++        private NetworkRegistrationInfo createLegacyVoiceRegistrationInfo(int domain,
++                int transportType, int halRegState, int rat, int reasonForDenial,
++                boolean cssSupported, int roamingIndicator, int systemIsInPrl,
++                int defaultRoamingIndicator, CellIdentity cellIdentity) {
++            int regState = getRegStateFromHalRegState(halRegState);
++            int networkType = ServiceState.rilRadioTechnologyToNetworkType(rat);
++            boolean emergencyOnly = isEmergencyOnly(halRegState);
++            List<Integer> availableServices = getAvailableServices(regState, domain, emergencyOnly);
++            return new NetworkRegistrationInfo(domain, transportType, regState, networkType,
++                    reasonForDenial, emergencyOnly, availableServices, cellIdentity,
++                    getPlmnFromCellIdentity(cellIdentity), cssSupported, roamingIndicator,
++                    systemIsInPrl, defaultRoamingIndicator);
++        }
++
+         private NetworkRegistrationInfo createRegistrationStateFromDataRegState(Object result) {
+             final int domain = NetworkRegistrationInfo.DOMAIN_PS;
+             final int transportType = AccessNetworkConstants.TRANSPORT_TYPE_WWAN;
+diff --git a/src/java/com/android/internal/telephony/RILUtils.java b/src/java/com/android/internal/telephony/RILUtils.java
+index 861bc76..1f498a9 100644
+--- a/src/java/com/android/internal/telephony/RILUtils.java
++++ b/src/java/com/android/internal/telephony/RILUtils.java
+@@ -2647,6 +2647,56 @@ public class RILUtils {
+         return null;
+     }
+ 
++    /** Convert legacy voice registration cell identity using the shared HIDL converters. */
++    public static CellIdentity convertHalCellIdentity(android.hardware.radio.V1_0.CellIdentity ci) {
++        if (ci == null) return null;
++        switch (ci.cellInfoType) {
++            case CellInfo.TYPE_GSM:
++                if (ci.cellIdentityGsm.size() == 1) {
++                    android.hardware.radio.V1_2.CellIdentityGsm cell =
++                            new android.hardware.radio.V1_2.CellIdentityGsm();
++                    cell.base = ci.cellIdentityGsm.get(0);
++                    return convertHalCellIdentityGsm(cell);
++                }
++                break;
++            case CellInfo.TYPE_CDMA:
++                if (ci.cellIdentityCdma.size() == 1) {
++                    android.hardware.radio.V1_2.CellIdentityCdma cell =
++                            new android.hardware.radio.V1_2.CellIdentityCdma();
++                    cell.base = ci.cellIdentityCdma.get(0);
++                    return convertHalCellIdentityCdma(cell);
++                }
++                break;
++            case CellInfo.TYPE_LTE:
++                if (ci.cellIdentityLte.size() == 1) {
++                    android.hardware.radio.V1_2.CellIdentityLte cell =
++                            new android.hardware.radio.V1_2.CellIdentityLte();
++                    cell.base = ci.cellIdentityLte.get(0);
++                    cell.bandwidth = CellInfo.UNAVAILABLE;
++                    return convertHalCellIdentityLte(cell);
++                }
++                break;
++            case CellInfo.TYPE_WCDMA:
++                if (ci.cellIdentityWcdma.size() == 1) {
++                    android.hardware.radio.V1_2.CellIdentityWcdma cell =
++                            new android.hardware.radio.V1_2.CellIdentityWcdma();
++                    cell.base = ci.cellIdentityWcdma.get(0);
++                    return convertHalCellIdentityWcdma(cell);
++                }
++                break;
++            case CellInfo.TYPE_TDSCDMA:
++                if (ci.cellIdentityTdscdma.size() == 1) {
++                    android.hardware.radio.V1_2.CellIdentityTdscdma cell =
++                            new android.hardware.radio.V1_2.CellIdentityTdscdma();
++                    cell.base = ci.cellIdentityTdscdma.get(0);
++                    cell.uarfcn = CellInfo.UNAVAILABLE;
++                    return convertHalCellIdentityTdscdma(cell);
++                }
++                break;
++        }
++        return null;
++    }
++
+     /**
+      * Convert a CellIdentity defined in CellIdentity.aidl to CellInfo
+      * @param ci CellIdentity defined in CellIdentity.aidl
+diff --git a/src/java/com/android/internal/telephony/RadioResponse.java b/src/java/com/android/internal/telephony/RadioResponse.java
+index ada45ec..b1db86d 100644
+--- a/src/java/com/android/internal/telephony/RadioResponse.java
++++ b/src/java/com/android/internal/telephony/RadioResponse.java
+@@ -337,7 +337,14 @@ public class RadioResponse extends IRadioResponse.Stub {
+      */
+     public void getVoiceRegistrationStateResponse(RadioResponseInfo responseInfo,
+             VoiceRegStateResult voiceRegResponse) {
+-        responseNotSupported(responseInfo);
++        // Huawei's HIDL 1.4 service returns voice registration through the 1.0 callback.
++        RILRequest rr = mRil.processResponse(responseInfo);
++        if (rr != null) {
++            if (responseInfo.error == RadioError.NONE) {
++                sendMessageResponse(rr.mResult, voiceRegResponse);
++            }
++            mRil.processResponseDone(rr, responseInfo, voiceRegResponse);
++        }
+     }
+ 
+     /**

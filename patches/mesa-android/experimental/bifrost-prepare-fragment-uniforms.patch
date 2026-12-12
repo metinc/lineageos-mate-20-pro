@@ -1,0 +1,398 @@
+diff --git a/src/panfrost/compiler/pan_compiler.h b/src/panfrost/compiler/pan_compiler.h
+--- a/src/panfrost/compiler/pan_compiler.h
++++ b/src/panfrost/compiler/pan_compiler.h
+@@ -143,6 +143,8 @@
+  */
+ #define PAN_MAX_PUSH 128
+ 
++#include "pan_uniform_prepare.h"
++
+ /* Architectural invariants (Midgard and Bifrost): UBO must be <= 2^16 bytes so
+  * an offset to a word must be < 2^16. There are less than 2^8 UBOs */
+ 
+@@ -159,6 +161,8 @@
+ struct pan_fau_layout {
+    union pan_fau_entry words[PAN_MAX_PUSH];
+    BITSET_DECLARE(is_const, PAN_MAX_PUSH);
++   unsigned prepared_count;
++   struct pan_uniform_expression prepared[PAN_MAX_PREPARED_UNIFORMS];
+ 
+    /* FAU space reserved by the driver, in units of 32-bit words.
+     * This always goes at the start of the FAU and its contents are
+diff --git a/src/panfrost/compiler/bifrost/bifrost_compile.c b/src/panfrost/compiler/bifrost/bifrost_compile.c
+--- a/src/panfrost/compiler/bifrost/bifrost_compile.c
++++ b/src/panfrost/compiler/bifrost/bifrost_compile.c
+@@ -4229,6 +4229,86 @@
+    return va - vb;
+ }
+ 
++/* Promote ordered, uniform-only FP32 expressions into additional FAU words.
++ * The draw computes these words before the fragment uses them. Run after the
++ * raw UBO words have been assigned and reordered, but before FAU legalization.
++ */
++static void
++bi_prepare_fragment_uniforms(bi_context *ctx)
++{
++   if (ctx->rtz_fp32 || ctx->ftz_fp32 ||
++       nir_is_denorm_preserve(ctx->nir->info.float_controls_execution_mode, 32))
++      return;
++
++   struct pan_fau_layout *fau = ctx->info.fau;
++   bi_index *outputs = calloc(ctx->ssa_alloc, sizeof(*outputs));
++
++   bi_foreach_instr_global(ctx, I) {
++      if (I->op == BI_OPCODE_PHI)
++         continue;
++
++      bi_foreach_ssa_src(I, s) {
++         bi_index replacement = outputs[I->src[s].value];
++         if (!bi_is_null(replacement) && !bi_is_staging_src(I, s))
++            bi_replace_src(I, s, replacement);
++      }
++
++      if ((I->op != BI_OPCODE_FMA_F32 && I->op != BI_OPCODE_FADD_F32) ||
++          I->round != BI_ROUND_NONE || I->clamp != BI_CLAMP_NONE ||
++          fau->prepared_count == PAN_MAX_PREPARED_UNIFORMS ||
++          !pan_fau_available(fau))
++         continue;
++
++      struct pan_uniform_expression expr = {0};
++      if (I->op == BI_OPCODE_FMA_F32)
++         expr.flags = PAN_PREPARE_FMA;
++
++      bool valid = true, has_uniform = false;
++      bi_foreach_src(I, s) {
++         bi_index src = I->src[s];
++         if (src.swizzle != BI_SWIZZLE_H01) {
++            valid = false;
++            break;
++         }
++         if (src.type == BI_INDEX_CONSTANT) {
++            expr.flags |= PAN_PREPARE_IMMEDIATE(s);
++            expr.src[s] = src.value;
++         } else if (src.type == BI_INDEX_FAU && (src.value & BIR_FAU_UNIFORM)) {
++            unsigned word = (src.value & ~BIR_FAU_UNIFORM) * 2 + src.offset;
++            if (word < fau->reserved || word >= fau->count) {
++               valid = false;
++               break;
++            }
++            expr.src[s] = word;
++            has_uniform = true;
++         } else {
++            valid = false;
++            break;
++         }
++         if (src.abs)
++            expr.flags |= PAN_PREPARE_ABS(s);
++         if (src.neg)
++            expr.flags |= PAN_PREPARE_NEG(s);
++      }
++      if (!valid || !has_uniform)
++         continue;
++
++      if (I->op == BI_OPCODE_FADD_F32)
++         expr.flags |= PAN_PREPARE_IMMEDIATE(2);
++
++      /* The literal is initialized on the CPU and overwritten by the
++       * preparation job. No fragment can read it before that job completes.
++       */
++      unsigned slot = pan_fau_emit_const(fau, 0);
++      expr.dst = slot;
++      fau->prepared[fau->prepared_count++] = expr;
++      outputs[I->dest[0].value] = bi_fau(BIR_FAU_UNIFORM | (slot >> 1), slot & 1);
++   }
++
++   free(outputs);
++   bi_opt_dce(ctx, false);
++}
++
+ static bi_context *
+ bi_compile_variant_nir(nir_shader *nir,
+                        const struct pan_compile_inputs *inputs,
+@@ -4442,6 +4522,10 @@
+       bi_opt_fuse_dual_texture(ctx);
+    }
+ 
++   if (ctx->arch == 7 && ctx->stage == MESA_SHADER_FRAGMENT &&
++       !ctx->inputs->is_blend && ctx->inputs->prefer_full_occupancy)
++      bi_prepare_fragment_uniforms(ctx);
++
+    /* Lower FAU after fusing dual texture, because fusing dual texture
+     * creates new immediates that themselves may need lowering.
+     */
+diff --git a/src/panfrost/compiler/bifrost/bi_ra.c b/src/panfrost/compiler/bifrost/bi_ra.c
+--- a/src/panfrost/compiler/bifrost/bi_ra.c
++++ b/src/panfrost/compiler/bifrost/bi_ra.c
+@@ -1291,14 +1291,6 @@
+          bi_print_shader(ctx, stderr);
+       }
+       unsigned register_demand = bi_calc_register_demand(ctx);
+-      /* Test a small amount of spilling near the full-occupancy boundary.
+-       * Leave shaders further from that boundary on their normal path.
+-       */
+-      if (ctx->arch == 7 && ctx->stage == MESA_SHADER_FRAGMENT &&
+-          !ctx->inputs->is_blend && ctx->inputs->prefer_full_occupancy &&
+-          register_demand == 34)
+-         regs_to_use = MIN2(33, regs_to_use);
+-
+       if (register_demand > regs_to_use) {
+          /* spill registers if we can */
+          if (ctx->inputs->is_blend)
+diff --git a/src/panfrost/libpan/libpan_copy.cl b/src/panfrost/libpan/libpan_copy.cl
+--- a/src/panfrost/libpan/libpan_copy.cl
++++ b/src/panfrost/libpan/libpan_copy.cl
+@@ -5,6 +5,7 @@
+  */
+ #include "compiler/libcl/libcl.h"
+ #include "libpan_copy.h"
++#include "panfrost/compiler/pan_uniform_prepare.h"
+ 
+ KERNEL(32)
+ panlib_fill(global uint32_t *address, uint32_t value)
+@@ -68,6 +69,15 @@
+ }
+ 
+ #if PAN_ARCH == 7
++static inline void
++copy_uniform_words(uintptr_t src, uintptr_t dst)
++{
++   if (src & 1)
++      *(global uint2 *)dst = *(global const uint2 *)(src & ~1ul);
++   else
++      *(global uint32_t *)dst = *(global const uint32_t *)src;
++}
++
+ /* The first 64-bit entry is the number of source/destination pairs. */
+ KERNEL(32)
+ panlib_gather_uniform_batch(global const uint64_t *words)
+@@ -77,10 +87,57 @@
+    for (uint i = cl_global_id.x; i < count; i += stride) {
+       uintptr_t src = words[2 * i + 1];
+       uintptr_t dst = words[2 * i + 2];
+-      if (src & 1)
+-         *(global uint2 *)dst = *(global const uint2 *)(src & ~1ul);
++      copy_uniform_words(src, dst);
++   }
++}
++
++/* Keep fused rounding through the generic libpan importer. */
++float nir_ffma(float a, float b, float c);
++
++static inline float
++uniform_operand(uint64_t src, uint flags, uint operand)
++{
++   uint bits = (flags & PAN_PREPARE_IMMEDIATE(operand))
++      ? (uint)src : *(global const volatile uint *)(uintptr_t)src;
++   if (flags & PAN_PREPARE_ABS(operand))
++      bits &= 0x7fffffffu;
++   if (flags & PAN_PREPARE_NEG(operand))
++      bits ^= 0x80000000u;
++   return as_float(bits);
++}
++
++static inline void
++evaluate_uniforms(global const uint64_t *table)
++{
++   uint count = (uint)table[0];
++   global const struct pan_uniform_evaluation *ops =
++      (global const struct pan_uniform_evaluation *)(table + 1);
++
++   /* One work item owns the derived words for this draw. Earlier
++    * results can be read by the same work item in descriptor order.
++    */
++   for (uint i = 0; i < count; ++i) {
++      uint flags = ops[i].flags;
++      float a = uniform_operand(ops[i].src[0], flags, 0);
++      float b = uniform_operand(ops[i].src[1], flags, 1);
++      float result = (flags & PAN_PREPARE_FMA)
++         ? nir_ffma(a, b, uniform_operand(ops[i].src[2], flags, 2)) : a + b;
++      *(global volatile uint *)(uintptr_t)ops[i].dst = as_uint(result);
++   }
++}
++
++KERNEL(32)
++panlib_prepare_uniform_batch(global const uint64_t *words)
++{
++   uint count = (uint)words[0];
++   uint stride = 32 * cl_num_groups.x;
++   for (uint i = cl_global_id.x; i < count; i += stride) {
++      uintptr_t src = words[2 * i + 1];
++      uintptr_t dst = words[2 * i + 2];
++      if (src & 2)
++         evaluate_uniforms((global const uint64_t *)(src & ~3ul));
+       else
+-         *(global uint32_t *)dst = *(global const uint32_t *)src;
++         copy_uniform_words(src, dst);
+    }
+ }
+ 
+diff --git a/src/gallium/drivers/panfrost/pan_cmdstream.c b/src/gallium/drivers/panfrost/pan_cmdstream.c
+--- a/src/gallium/drivers/panfrost/pan_cmdstream.c
++++ b/src/gallium/drivers/panfrost/pan_cmdstream.c
+@@ -1501,10 +1501,44 @@
+  * use a table queues its job, and every consumer depends on that same job.
+  * Only append reads from BOs with no preceding writer in the batch.
+  */
++static uint64_t
++panfrost_emit_uniform_evaluations(struct panfrost_batch *batch, uint64_t push,
++                                   const uint64_t *gpu_sources,
++                                   const struct pan_fau_layout *fau)
++{
++   STATIC_ASSERT(sizeof(struct pan_uniform_evaluation) == 40);
++   size_t bytes = sizeof(uint64_t) +
++                  fau->prepared_count * sizeof(struct pan_uniform_evaluation);
++   struct pan_ptr table = pan_pool_alloc_aligned(&batch->pool.base, bytes, 8);
++   if (!table.cpu)
++      return 0;
++
++   uint64_t *count = table.cpu;
++   *count = fau->prepared_count;
++   struct pan_uniform_evaluation *ops = (void *)(count + 1);
++
++   for (unsigned i = 0; i < fau->prepared_count; ++i) {
++      const struct pan_uniform_expression *expr = &fau->prepared[i];
++      ops[i] = (struct pan_uniform_evaluation) {
++         .dst = push + 4 * expr->dst,
++         .flags = expr->flags,
++      };
++      for (unsigned s = 0; s < ARRAY_SIZE(expr->src); ++s) {
++         unsigned word = expr->src[s];
++         if (expr->flags & PAN_PREPARE_IMMEDIATE(s))
++            ops[i].src[s] = word;
++         else
++            ops[i].src[s] = gpu_sources[word] ?: (push + 4 * word);
++      }
++   }
++
++   return table.gpu;
++}
++
+ static unsigned
+ panfrost_gather_uniform_batch(struct panfrost_batch *batch, uint64_t destination,
+                              const uint64_t *sources, unsigned first,
+-                             unsigned last)
++                             unsigned last, uint64_t evaluations, bool reusable)
+ {
+    /* Each low-bit tag describes an aligned copy of two adjacent words.
+     * Unbound slots and CPU-supplied values stay out of the table.
+@@ -1512,7 +1546,7 @@
+    const unsigned capacity = 512;
+    struct {
+       uint64_t source, destination;
+-   } entries[PAN_MAX_PUSH];
++   } entries[PAN_MAX_PUSH + 1];
+    unsigned count = 0;
+    for (unsigned i = first; i <= last; ++i) {
+       uint64_t src = sources[i];
+@@ -1527,27 +1561,42 @@
+       i += pair;
+    }
+ 
+-   uint64_t *words = batch->uniform_batch_words;
++   if (evaluations) {
++      entries[count].source = evaluations | 2;
++      entries[count++].destination = 0;
++   }
++
++   uint64_t *words = reusable ? batch->uniform_batch_words : NULL;
++   unsigned dependency = batch->uniform_batch_dep;
+    if (!words || words[0] + count > capacity) {
++      unsigned table_capacity = reusable ? capacity : count;
+       struct pan_ptr transfer = pan_pool_alloc_aligned(
+-         &batch->pool.base, (1 + 2 * capacity) * sizeof(*words), 16);
++         &batch->pool.base, (1 + 2 * table_capacity) * sizeof(*words), 16);
+       if (!transfer.cpu)
+          return 0;
+ 
+       words = transfer.cpu;
+       words[0] = 0;
+-      batch->uniform_batch_words = words;
+ 
+-      panlib_gather_uniform_batch(batch, panlib_1d(2), PANLIB_BARRIER_NONE,
+-                                 transfer.gpu);
+-      batch->uniform_batch_dep = batch->jm.jobs.vtc_jc.job_index;
++      unsigned barrier = reusable ? PANLIB_BARRIER_NONE : PANLIB_BARRIER_JM_BARRIER;
++      if (batch->ctx->prefer_full_fragment_occupancy) {
++         panlib_prepare_uniform_batch(batch, panlib_1d(2), barrier, transfer.gpu);
++      } else {
++         panlib_gather_uniform_batch(batch, panlib_1d(2), barrier, transfer.gpu);
++      }
++
++      dependency = batch->jm.jobs.vtc_jc.job_index;
++      if (reusable) {
++         batch->uniform_batch_words = words;
++         batch->uniform_batch_dep = dependency;
++      }
+    }
+ 
+    static_assert(sizeof(entries[0]) == 2 * sizeof(*words),
+                  "staging table entry");
+    memcpy(&words[2 * words[0] + 1], entries, count * sizeof(entries[0]));
+    words[0] += count;
+-   return batch->uniform_batch_dep;
++   return dependency;
+ }
+ #endif
+ 
+@@ -1733,9 +1782,26 @@
+       push_cpu[i] = fau->words[i].constant;
+ 
+ #if PAN_ARCH == 7
+-   if (first_gpu_word != PAN_MAX_PUSH && can_batch_gpu_sources)
++   if (fau->prepared_count) {
++      uint64_t evaluations = panfrost_emit_uniform_evaluations(
++         batch, push_transfer.gpu, gpu_sources, fau);
++      if (!evaluations)
++         return 0;
++
+       batch->fragment_uniform_dep = panfrost_gather_uniform_batch(
+-         batch, push_transfer.gpu, gpu_sources, first_gpu_word, last_gpu_word);
++         batch, push_transfer.gpu, gpu_sources, first_gpu_word, last_gpu_word,
++         evaluations, can_batch_gpu_sources);
++      if (!batch->fragment_uniform_dep && can_batch_gpu_sources)
++         batch->fragment_uniform_dep = panfrost_gather_uniform_batch(
++            batch, push_transfer.gpu, gpu_sources, first_gpu_word, last_gpu_word,
++            evaluations, false);
++      if (!batch->fragment_uniform_dep)
++         return 0;
++   } else if (first_gpu_word != PAN_MAX_PUSH && can_batch_gpu_sources) {
++      batch->fragment_uniform_dep = panfrost_gather_uniform_batch(
++         batch, push_transfer.gpu, gpu_sources, first_gpu_word, last_gpu_word,
++         0, true);
++   }
+ 
+    if (first_gpu_word != PAN_MAX_PUSH && !batch->fragment_uniform_dep) {
+       unsigned count = last_gpu_word - first_gpu_word + 1;
+diff --git a/src/panfrost/compiler/pan_uniform_prepare.h b/src/panfrost/compiler/pan_uniform_prepare.h
+new file mode 100644
+--- /dev/null
++++ b/src/panfrost/compiler/pan_uniform_prepare.h
+@@ -0,0 +1,28 @@
++/*
++ * SPDX-License-Identifier: MIT
++ */
++
++#pragma once
++
++#include <stdint.h>
++
++#define PAN_MAX_PREPARED_UNIFORMS 16
++#define PAN_PREPARE_FMA           (1u << 0)
++#define PAN_PREPARE_IMMEDIATE(s)  (1u << (1 + (s)))
++#define PAN_PREPARE_ABS(s)        (1u << (4 + (s)))
++#define PAN_PREPARE_NEG(s)        (1u << (7 + (s)))
++
++/* Compiler records contain FAU word indices or literal bits. */
++struct pan_uniform_expression {
++   uint32_t src[3];
++   uint16_t flags;
++   uint8_t dst;
++};
++
++/* The draw resolves each FAU word index to a GPU address. */
++struct pan_uniform_evaluation {
++   uint64_t dst;
++   uint64_t src[3];
++   uint32_t flags;
++   uint32_t padding;
++};

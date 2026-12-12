@@ -1,0 +1,15 @@
+{
+  "status": "official_huawei_usb_power_policy_compared_with_current_ack",
+  "archive_sha256": "3101918165557079aff31d3839b32f398cca5e1a7d481cc41cca4c7d741d9286",
+  "source": {
+    "path": "work/reference/huawei-lya-harmony4/selected/Code_Opensource/kernel/drivers/usb/dwc3/hisi/dwc3-mar.c",
+    "sha256": "d6c5c935bcde0bdf9b06e53d2bf105fb157360f2907f73cf0cb9b31f83321059"
+  },
+  "ack": {
+    "path": "device/huawei/lya/ack/usb/lya-usb2-phy-core.h",
+    "sha256": "626412ec1b61344300268875d0a70c6552fff6969d0af5dcb6da4523418a0460"
+  },
+  "confirmed_match": "Both clear SCTRL+0x60c bit12 VREGBYPASS during PHY power-on; ACK requires enabled board supply before clearing it.",
+  "scope": "One power-init policy comparison only; no claim that complete USB3, Type-C or runtime power paths match.",
+  "ack_driver_changed": false
+}

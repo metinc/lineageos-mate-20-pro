@@ -1,0 +1,96 @@
+{
+  "status": "android_mali_direct_scanout_boot_animation_verified_app_allocation_blocked",
+  "before_boot_id": "3f1d45ef-e301-4020-9eaf-954dff92fd93",
+  "battery_capacity": 100,
+  "battery_temperature": 270,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "af1962504dcaed48e2577fdcdd3025b792fe00b1b5c822cb87cf95636b9383fb",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-24b6298ce0ef/kernel.img",
+  "kernel_sha256": "24b6298ce0effcffb9c3adca7da30ba8f75688059291a2ddc0784c5b88a0a075",
+  "kernel_build_id": "63670191c88576d91d74f5f644abb523dc185594",
+  "system_image": {
+    "path": "work/ack-mali-images-v1/system.img",
+    "sha256": "39c5b205a2d1c22162f5a8f975ec5200a85ed7df883962a0010dcc52cfeef658",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "d6a744d3d8dbcd031a9326bed720c52d68ccd0a61df1546f9018f44e81c69fd3",
+  "graphics_vendor_image": {
+    "path": "work/ack-mali-images-v1/vendor.img",
+    "sha256": "b86801c729e3fe6b2cbca38ca9aa2a67fb2da91eb896f2447b99707724cde526",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-14T09:41:10.093922+00:00",
+  "flash_returncode": 0,
+  "flash_output": "3f1d45ef-e301-4020-9eaf-954dff92fd93\n100\n270\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.202 secs (124583287 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "25348104-e3b6-4c3a-8c33-577899d485d8",
+  "reference_restored_and_ramdisk_unchanged": true,
+  "diagnostic_bundle_staged": true,
+  "watchdog_gate_armed": true,
+  "graphics_images_readonly_mounted": true,
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-14T09:44:33.331214+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "19037220bbbe363573a4e8b3669222286b40d82b6f7a526b81eb5bf981e720ad"
+    },
+    "evidence": {
+      "path": "work/kernel-ack-6.18/keymint-test-v86-device/maintained-bringup-profile.txt",
+      "sha256": "dddc166face168b3cb4d5542542e403029befab4eedf22dd4a43d6f065ab54e4"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true,
+    "touch_ui_test_profile": {
+      "requested": true,
+      "settings_provider_ready": true,
+      "all_actions_succeeded": false,
+      "legacy_app_attach_requested": false,
+      "actions": [
+        {
+          "action": "screen_timeout",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "stay_awake_on_power",
+          "returncode": 224,
+          "stdout": "cmd: Failure calling service settings: Broken pipe (32)\n",
+          "stderr": ""
+        }
+      ],
+      "applied_utc": "2026-11-14T09:44:33.320676+00:00",
+      "evidence": {
+        "path": "work/kernel-ack-6.18/keymint-test-v86-device/touch-ui-test-profile.json",
+        "sha256": "7d7edd2969cf5f612339332a111794f4c4966813bb9e2687b0f8615072058484"
+      },
+      "helper": {
+        "path": "scripts/ack_touch_ui_profile.py",
+        "sha256": "91161bc7efd70b54539aea4ccc3f71a44e135dc58db94fe98108f1e48732ffc1"
+      },
+      "google_play_services_left_available": true,
+      "does_not_prove_responsive_ui": true
+    }
+  },
+  "mali_renderer": "Mesa, Mali-G76 MC10 (Panfrost), OpenGL ES 3.1 Mesa 26.1.0-devel",
+  "selinux_permissive_for_diagnostic": true,
+  "display_direct_scanout": "repeated three-buffer direct RDMA programming and boot animation visible",
+  "temporary_vendor_lib32_copy_with_system_libz": true,
+  "app_blocker": "128 MiB CMA exhausted; 1440x3120 buffer allocation returns ENOMEM",
+  "evidence": {
+    "android-mali-renderer.txt": "947f236d8b4224c654b1a458b1a68bb8acc93136202f46452e5d724cc01c1af2",
+    "android-kernel.txt": "7d6f97b2977b6909d4b2f5a1d4a4351f1ef902080061b5f848bb4a1c5ecde5d4",
+    "android-logcat.txt": "688129c40137d691817bbf080eb58c6685c499ac1a4302761dd64d10a1ba082d",
+    "android-logcat-libz.txt": "51233fc8cde618c10ce7bd6d078b90ee2ad5d10c7fb27a21d647c60e815b54a7",
+    "android-logcat-libz-exec.txt": "8246f73e747100b9d42b0933a11721923bd31b54b8df04ea918dc5aa85017409",
+    "android-mali.jpg": "f15c6cdee21ae32ff79d7afa516e364f4158c99033d9902db88f4945cf4a5371"
+  }
+}

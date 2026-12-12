@@ -1,0 +1,225 @@
+{
+  "status": "gpu_vote_caps_gles_dmabuf_readback_and_hysteresis_verified_with_emulated_heat",
+  "boot_id": "e4ff67d7-c29f-4665-a2e0-9c5cb9afd913",
+  "kernel_build_id": "6c6f01d2a5aeafa633b5cc1cdf9f2a5f3ecef877",
+  "root_verified": true,
+  "taint": 0,
+  "real_overtemperature_tested": false,
+  "physical_frequency_measured": false,
+  "voltages_changed": false,
+  "render_bundle_manifest_sha256": "b5aa233e442d7f51ea3f8ba8e8694c4cc4a6154469717c7b1864e7f8b5a6e32a",
+  "emulation_and_settings_restored": true,
+  "events": [
+    {
+      "label": "baseline",
+      "gpu": {
+        "enabled": 1,
+        "faulted": 0,
+        "cooling_state": 0,
+        "sensor_limited": 0,
+        "target_khz": 208000,
+        "last_result_khz": 208000
+      },
+      "renders": [
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT",
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT",
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT",
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT"
+      ],
+      "post_gpu": "enabled=1 faulted=0 cooling_state=0 sensor_limited=0 target_khz=208000 last_result_khz=208000"
+    },
+    {
+      "label": "gpu_emulated_hot",
+      "gpu": {
+        "enabled": 1,
+        "faulted": 0,
+        "cooling_state": 1,
+        "sensor_limited": 0,
+        "target_khz": 139000,
+        "last_result_khz": 128000
+      },
+      "renders": [
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT",
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT",
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT",
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT"
+      ],
+      "post_gpu": "enabled=1 faulted=0 cooling_state=1 sensor_limited=0 target_khz=139000 last_result_khz=128000"
+    },
+    {
+      "label": "gpu_hysteresis",
+      "gpu": {
+        "enabled": 1,
+        "faulted": 0,
+        "cooling_state": 1,
+        "sensor_limited": 0,
+        "target_khz": 139000,
+        "last_result_khz": 128000
+      },
+      "post_gpu": "enabled=1 faulted=0 cooling_state=1 sensor_limited=0 target_khz=139000 last_result_khz=128000"
+    },
+    {
+      "label": "gpu_released",
+      "gpu": {
+        "enabled": 1,
+        "faulted": 0,
+        "cooling_state": 0,
+        "sensor_limited": 0,
+        "target_khz": 208000,
+        "last_result_khz": 208000
+      },
+      "renders": [
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT",
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT",
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT",
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT"
+      ],
+      "post_gpu": "enabled=1 faulted=0 cooling_state=0 sensor_limited=0 target_khz=208000 last_result_khz=208000"
+    },
+    {
+      "label": "cluster0_emulated_hot",
+      "gpu": {
+        "enabled": 1,
+        "faulted": 0,
+        "cooling_state": 1,
+        "sensor_limited": 0,
+        "target_khz": 139000,
+        "last_result_khz": 128000
+      },
+      "renders": [
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT",
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT",
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT",
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT"
+      ],
+      "post_gpu": "enabled=1 faulted=0 cooling_state=1 sensor_limited=0 target_khz=139000 last_result_khz=128000"
+    },
+    {
+      "label": "cluster0_hysteresis",
+      "gpu": {
+        "enabled": 1,
+        "faulted": 0,
+        "cooling_state": 1,
+        "sensor_limited": 0,
+        "target_khz": 139000,
+        "last_result_khz": 128000
+      },
+      "post_gpu": "enabled=1 faulted=0 cooling_state=1 sensor_limited=0 target_khz=139000 last_result_khz=128000"
+    },
+    {
+      "label": "cluster0_released",
+      "gpu": {
+        "enabled": 1,
+        "faulted": 0,
+        "cooling_state": 0,
+        "sensor_limited": 0,
+        "target_khz": 208000,
+        "last_result_khz": 208000
+      },
+      "renders": [
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT",
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT",
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT",
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT"
+      ],
+      "post_gpu": "enabled=1 faulted=0 cooling_state=0 sensor_limited=0 target_khz=208000 last_result_khz=208000"
+    },
+    {
+      "label": "cluster1_emulated_hot",
+      "gpu": {
+        "enabled": 1,
+        "faulted": 0,
+        "cooling_state": 1,
+        "sensor_limited": 0,
+        "target_khz": 139000,
+        "last_result_khz": 128000
+      },
+      "renders": [
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT",
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT",
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT",
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT"
+      ],
+      "post_gpu": "enabled=1 faulted=0 cooling_state=1 sensor_limited=0 target_khz=139000 last_result_khz=128000"
+    },
+    {
+      "label": "cluster1_hysteresis",
+      "gpu": {
+        "enabled": 1,
+        "faulted": 0,
+        "cooling_state": 1,
+        "sensor_limited": 0,
+        "target_khz": 139000,
+        "last_result_khz": 128000
+      },
+      "post_gpu": "enabled=1 faulted=0 cooling_state=1 sensor_limited=0 target_khz=139000 last_result_khz=128000"
+    },
+    {
+      "label": "cluster1_released",
+      "gpu": {
+        "enabled": 1,
+        "faulted": 0,
+        "cooling_state": 0,
+        "sensor_limited": 0,
+        "target_khz": 208000,
+        "last_result_khz": 208000
+      },
+      "renders": [
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT",
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT",
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT",
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT"
+      ],
+      "post_gpu": "enabled=1 faulted=0 cooling_state=0 sensor_limited=0 target_khz=208000 last_result_khz=208000"
+    },
+    {
+      "label": "battery_emulated_hot",
+      "gpu": {
+        "enabled": 1,
+        "faulted": 0,
+        "cooling_state": 1,
+        "sensor_limited": 0,
+        "target_khz": 139000,
+        "last_result_khz": 128000
+      },
+      "renders": [
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT",
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT",
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT",
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT"
+      ],
+      "post_gpu": "enabled=1 faulted=0 cooling_state=1 sensor_limited=0 target_khz=139000 last_result_khz=128000"
+    },
+    {
+      "label": "battery_hysteresis",
+      "gpu": {
+        "enabled": 1,
+        "faulted": 0,
+        "cooling_state": 1,
+        "sensor_limited": 0,
+        "target_khz": 139000,
+        "last_result_khz": 128000
+      },
+      "post_gpu": "enabled=1 faulted=0 cooling_state=1 sensor_limited=0 target_khz=139000 last_result_khz=128000"
+    },
+    {
+      "label": "battery_released",
+      "gpu": {
+        "enabled": 1,
+        "faulted": 0,
+        "cooling_state": 0,
+        "sensor_limited": 0,
+        "target_khz": 208000,
+        "last_result_khz": 208000
+      },
+      "renders": [
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT",
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT",
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT",
+        "GPU_TEST_RENDERER Mali-G76 MC10 (Panfrost)\nGPU_TEST_RENDERED_SHARED_DMABUF_NO_SCANOUT"
+      ],
+      "post_gpu": "enabled=1 faulted=0 cooling_state=0 sensor_limited=0 target_khz=208000 last_result_khz=208000"
+    }
+  ],
+  "script_sha256": "8e66b43b9248b553403a2bd2e56bdbdeef94edbd6047bb8e4ac36d790610f7e1"
+}

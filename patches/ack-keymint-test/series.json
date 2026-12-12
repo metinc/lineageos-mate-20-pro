@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "scope": "Optional StrongBox provider lookup for isolated ACK boot trial; no fake hardware provider.",
+  "patches": [
+    {
+      "file": "001-optional-strongbox-independent-lookup.patch",
+      "project": "system/security",
+      "sha256": "b2bc25d28a5a393a87e6baf9611f70a0765af780543e95294f74d610f5931c79",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "123cc4af487922618cd99f28d05736e47eba7b00"
+        }
+      },
+      "reason": "Avoid opening legacy default Keymaster when only the optional StrongBox provider was requested; preserve the default/TEE lookup."
+    }
+  ]
+}

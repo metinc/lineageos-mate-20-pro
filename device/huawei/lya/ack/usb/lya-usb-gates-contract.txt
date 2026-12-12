@@ -1,0 +1,192 @@
+LYA USB clock provider integration and evidence
+
+Build/API
+  CONFIG_HUAWEI_LYA_USB_GATES: bool, depends ARM64 && OF && COMMON_CLK &&
+  HUAWEI_LYA_USB_VOLTAGE. Build lya-usb-gates.o; copy gates.h, gates-core.h,
+  voltage.h beside source. Builtin only; no unload or sysfs unbind.
+  Compatible: hisilicon,kirin980-usb-clocks; #clock-cells = <1>.
+  Extended compatible: hisilicon,kirin980-usb-ufs-clocks, same resources.
+  The original compatible still exposes exactly five outputs. The extended
+  compatible additionally exposes 5 PPLL0, 6 sys_ini (oscillator /2), and
+  7 UFS_SUBSYS (PPLL0 /8, SCTRL1b0 bit14).
+  Outputs 5/6 are aliases of existing clk_hw nodes, not duplicated clock trees;
+  private enum values are not public output indices. Health queries accept
+  the aliases and report the same sticky provider-wide fault.
+  lya_ufs_subsystem_clock_health accepts only the actual extended UFS output;
+  a USB or PLL handle is rejected even when its generic health query succeeds.
+  The UFS output's first prepare performs Huawei's gate-off, masked /8 write,
+  gate-on prefix. Both samples of SCTRL274 must already select PPLL0 /8
+  (masked value107); a different parent/divisor is rejected without writes.
+  A sole quiesced UFS consumer must own the subsystem before requesting it.
+  Its extra real CCF parent pin survives automatic CCF failure unwind.
+  Every mutated failure is terminal and retains the pin, even if restoring
+  the inherited gate state appears successful. Successful release preserves
+  an inherited on gate or restores an initially off gate. No PLL, mux, USB2
+  gate bit18, or voltage is programmed by this path. No set_rate is provided.
+  Probe only registers the new node; it never prepares it or pulses the gate.
+  No UFS controller is instantiated yet; the new branch is not device tested.
+  Required input clocks/clock-names: real 38.4 MHz oscillator named "osc".
+  Optional input: real ABB CCF provider named "abb" (38.4 MHz). Omit this input
+  for the initial four-clock USB2 experiment. TCXO output then returns -ENOENT.
+  Required phandles:
+    hisilicon,pericrg-syscon: physical fff35000 size1000
+    hisilicon,sctrl-syscon: physical fff0a000 size1000
+    hisilicon,pctrl-syscon: physical e8a09000 size1000
+    hisilicon,usb-voltage: lya-usb-voltage provider
+  Public C API: int lya_usb_clocks_health(struct clk *known_output).
+  Install gates.h as include/linux/soc/hisilicon/lya-usb-gates.h for the PHY.
+  Checks output clk_hw identity (different struct clk handles are accepted),
+  then reads a monotonic provider-wide transition-failure flag. No MMIO, writes,
+  CCF operations or direct private-state container casting in this query. The
+  provider pointer is release-published only after successful registration and
+  acquire-loaded; builtin fixed-DT lifetime/suppressed unbind is required.
+  Any actual prepare/unprepare transaction failure sets the flag, conservatively
+  including clean rollbacks and failed voltage requests. A voltage-enable error
+  may itself have left an uncertain firmware vote; no safe-clean assumption is
+  made from its errno. Read-only parent validation rejection sets no new flag.
+  PHY must check health after every clock callback (including failed prepares)
+  and before releasing remaining resources or reporting clean shutdown.
+  Onecell outputs (also lya-usb-gates.h):
+    0 HCLK    hclk_usb3otg      CRG000 bit25 W1set/clear
+    1 TCXO    clk_usb3_tcxo_en  PCTRL010 bit1 hiword (optional ABB parent)
+    2 ACLK    aclk_usb3otg      CRG040 bit1 W1set/clear
+    3 REF     clk_usb3phy_ref   CRG040 bit0 W1set/clear
+    4 USB2REF clk_usb2phy_ref   SCTRL1b0 bit18 W1set/clear
+
+Graph and ownership
+  osc -> measured PPLL0 -> selected sysbus /7 -> HCLK
+                            -> sysbus auto-reduce bypass -> MMC0 auto-reduce
+                               bypass -> ACLK
+  osc -> hardwired /2 sys_ini -> REF
+  osc -> hardwired /2 sys_div and sys_ini -> actual SCTRL264 bit14 mux -> USB2REF
+  optional ABB -> TCXO
+  Both USB2-reference mux inputs are 19.2 MHz. REF and USB2REF do not depend on
+  TCXO, PMIC ABB enable, TCA, combo PHY, or PCTRL reference mux programming.
+  The two bypass votes use CRG404 hiword bits5 then1; these suppress automatic
+  bus rate reduction. They are NOT ordinary downstream clock gates. The unused
+  autodiv_usb3otg sibling and programmable MMC bus divider are never touched.
+  Existing enabled shared bypass bits are preserved on release. Exclusive
+  leaves inherited enabled fail -EBUSY rather than silently claiming ownership.
+  The USB paths never write PLL, sysbus selection/rate, USB2 mux selection,
+  shared divider, reset, isolation, PHY, or PMIC registers. The separate UFS
+  path writes only its dedicated gate bit14 and divisor bits5:0 at SCTRL274.
+  The PHY manager must establish the cold USB lease before requesting clocks.
+  The selected vendor PPLL0 callback explicitly does no enable/disable work;
+  firmware leaves it running. This provider validates it and holds real CCF
+  parent references; it does not invent a PLL firmware hold command.
+
+Read-only parent validation and remaining hardware assumption
+  At probe and before any sysbus-dependent prepare: read PPLL0 CTRL0/CTRL1/STAT
+  twice (up to three attempts), rejecting changes in relevant fields. Require
+  PLL enabled, not bypassed, gate enabled, locked status, all divisors nonzero,
+  sysbus selector1 (PPLL0). Derive frequency from fields instead of registering
+  a fixed-rate programmable PLL. Accept only 1659..1661 MHz, enclosing the live
+  vendor nominal1660 MHz and fractional rounding. No alternative parent selected.
+  Exact Kirin980 field positions are present in Huawei's register header. The
+  arithmetic is the standard direct-divisor fractional-PLL equation also used
+  by the primary upstream HiSilicon Hi3559A driver; applying that equation and
+  the board's 38.4 MHz crystal to Kirin980 PPLL0 is an explicit interpretation.
+  Actual Kirin980 CTRL0/1/STAT were NOT in the saved cold capture or accessible
+  through a vetted running-reference interface. The next ACK probe logs all
+  three words and computed rate before any writes. Unexpected configuration or
+  equation mismatch fails closed; it does NOT trigger a speculative PLL write.
+  The inherited firmware contract that PPLL0 stays running cannot prevent
+  unrelated firmware changes after validation. No full power-management or
+  suspend/resume support is claimed for this bring-up-only clock provider.
+
+Transitions and error containment
+  Probe only reads/registers CCF nodes. CLK_IGNORE_UNUSED prevents late cleanup
+  from touching inherited state. No automatic .prepare occurs at registration.
+  Sleepable .prepare/.unprepare perform register work; .enable/.disable have no
+  hardware callbacks. Therefore consumers must use clk_prepare_enable and
+  clk_disable_unprepare, not expect clk_disable alone to gate hardware.
+  Voltage PERI_VOLT_3 is acquired at the first bypass parent, before either
+  CRG404 bypass write and before the ACLK leaf. It is released only after the
+  leaf and both changed bypasses are confirmed clear. ACLK preparation errors
+  unwind the CCF parent graph in reverse order.
+  Each changing gate takes an extra explicit parent prepare+enable reference.
+  This pin survives CCF's unconditional automatic parent unwind when a gate
+  write/rollback cannot be confirmed. The common clock framework prepare lock
+  is recursive; these callbacks acquire prepare then enable, never vice versa.
+  Normal release balances the extra reference. Pins do not create graph cycles.
+  Unconfirmed gate-off attempts restore on and retain parent/voltage references;
+  uncertain rollback poisons the local gate, preventing another activation.
+  If voltage release fails after gate-off, voltage remains held and the node is
+  poisoned. Normal-unprepare failure also retains its parent pin; clean failed-
+  prepare rollback may already have released the pin, with the gate proven off.
+  The provider leaks safe dependencies on uncertain hardware state rather than
+  cutting supply to a potentially live consumer. Consumer must treat this as a
+  failed hardware experiment, not a successful clean power-off.
+  Readback waits are bounded at100 one-microsecond delays each (plus IO costs).
+  Gate writes are W1set/W1clear or hiword masks, never shared-register RMW.
+
+Primary evidence (all paths repo-relative; hashes in work/kernel-ack-6.18/usb-gates/audit.json)
+  work/kernel-reference-capture/kernel/source/arch/arm64/boot/dts/auto-generate/
+    config/kirin980/kirin980_clock_cs.dtsi:
+    9..35 oscillator and vendor nominal PLL0;
+    389 selected kirin-ppll-ctrl parent;
+    879..908 USB2 /2 mux and gate;
+    1445..1464 sysbus selection and /7;
+    1750..1792 HCLK, two auto-reduce bypass votes, ACLK;
+    exact live.dtb clock tuples independently checked during source audit.
+  .../drivers/clk/hisi/hisi-kirin-ppll.c:171..208: PPLL0 callbacks no-op.
+  .../drivers/clk/hisi/hisi-clkgate.c:180..308: W1 gate programming.
+  .../drivers/clk/hisi/clk-kirin-common.c:621..671: hiword positive gates.
+  .../drivers/hisi/ap/platform/kirin980/soc_crgperiph_interface.h:8273..8284:
+    exact CRG404 automatic-reduction-bypass AP votes.
+  .../drivers/hisi/ap/platform/kirin980/soc_sctrl_interface.h:1535..1629:
+    exact PPLL0 control and status fields.
+  work/kernel-ack-6.18/lya-kernel/drivers/clk/hisilicon/clk-hi3559a.c:410..444:
+    primary fractional-PLL equation used as interpretation, not silicon proof.
+  work/kernel-ack-6.18/lya-kernel/drivers/clk/clk.c:223..246,1042..1149:
+    recursive prepare lock and automatic parent error unwind.
+  work/kernel-ack-6.18/usb-observe-device/video-usb-review.json:
+    actual cold USB clocks off, CRG404=0, CRG0ac=00002101, SC264=0000803f.
+
+Verification boundary
+  lya-usb-gates-test.py executes the exact production inline gate/dependency
+  transaction logic and PLL arithmetic with mocked IO and parent/voltage calls.
+  It checks all seven gates, preserved neighboring bits, inherited shared/exclusive
+  ownership, partial failures/timeouts, rollback poison, balanced or retained
+  dependencies, callback ordering, and integer/fractional PLL cases under ASan
+  and UBSan. It does not emulate actual CCF bookkeeping or hardware clock timing.
+  Additional cases compile the actual provider prepare/unprepare and health API
+  bodies extracted verbatim from gates.c against minimal host type/CCF stubs.
+  These check distinct clk handles for the same output hw, unknown handles,
+  failed prepare with retained resources, clean but conservatively failed
+  prepare, failed release, voltage-only failure, and sticky fault after retry.
+  Full kernel compilation, CCF integration and physical USB2 remain separate
+  validation steps owned by the parent task.
+
+CFC inherited-clock extension (not activated on hardware)
+-------------------------------------------------------
+Only the shared USB/UFS compatible accepts hisilicon,enable-cfc-clock.
+Without this explicit property the output count remains8; existing indices
+0..7 are unchanged. With it, index8 is the CFC AT clock, parented by the
+existing AUTODIV_SYS owner, with CRG0ec bit13=1 interpreted as divider2.
+The CFC leaf validates this state twice, takes an extra parent reference,
+requests its independent ID19 voltage field, then validates the divider again.
+It never writes the CSSYS divider, mux or PLL. Parent preparation can perform
+the existing shared sysbus autodiv/USB voltage transactions; the whole tree
+is not read-only. Voltage or post-vote validation uncertainty retains the
+extra reference and latches a provider-wide fault. Unprepare requires the
+trace already stopped and restores the CFC field before the extra parent pin.
+No enabled CFC board node or enabling property is added to the current DT.
+
+LDI inherited PPLL2 diagnostic extension (no board activation)
+-------------------------------------------------------------
+Only the shared USB/UFS compatible may opt in with
+hisilicon,enable-ldi-ppll2 and hisilicon,ldi-pmctrl-syscon pointing to the
+0xfff31000 PMCTRL node. Existing outputs retain their indices; index 9 is the
+new PPLL2 CCF output. If CFC is disabled, index 8 is an explicit error entry.
+Two consecutive snapshots must match the Huawei PPLL2 CRG vote bits, the
+PMCTRL lock and 1.92 GHz integer settings, and the CRG media gate status.
+Prepare validates the inherited state and reasserts only the already-set AP
+enable/gate vote bits and already-clear bypass bit using Huawei's hiword mask.
+It verifies the state again and retains those votes even after unprepare or an
+error; it never disables an inherited vote or starts an inactive PLL. Health
+rechecks the local lease and current registers. This is an AP vote, not proof
+that firmware cannot alter the PLL or that a mux switch is safe. No DTS
+property or consumer is added by this change. A diagnostic consumer must
+preserve the reference image, enforce the stopped-display window and monitor
+health; persistent operation needs a complete shared-clock ownership model.

@@ -1,0 +1,29 @@
+{
+  "status": "android_built_mali_system_image_graphics_properties_checked_not_device_tested",
+  "image": {
+    "path": "work/android/out/gapps/target/product/lya_ack/system.img",
+    "sha256": "2d8c1a6b5f585c4826ec46f1fa1065467508fe0a1aaba0233cb1625a59d4e60c",
+    "bytes": 3741319168,
+    "format": "raw_ext4"
+  },
+  "inputs": {
+    "scripts/check_ack_mali_systemimage.py": "279fb27ba4dd47d2d70d8cf0e9dba824f880af283b34bdaadfc75c03b45a83cd",
+    "work/ack-mali-systemimage-build.status": "53ff9a884822616083194b9782eecaac200af8501a8c3d7d1f24faeb22cfc71d",
+    "work/ack-mali-systemimage-build.log": "52d6f137e5f5bca83f219255977d282a4a3020628b1ac48e521af926c079fdf7",
+    "work/out-gapps/soong.log": "555b61a701619de06d7d1a46e11d0ffcfb67cb534f5fc1ead065c505f128ac22",
+    "work/out-gapps/.ninja_log": "cadff18a10578b487991bccefd592ae40cfc67d57c61f3e8b0690d00d8a5f858",
+    "work/ack-mali-systemimage-check/e2fsck.log": "72dd568e2de27a34b0f0d55fcbee8f4ac230e45533471a3e69408ebc6c829100"
+  },
+  "graphics_properties": [
+    "ro.hardware.egl=mesa",
+    "ro.hardware.vulkan=pastel",
+    "ro.surface_flinger.max_frame_buffer_acquired_buffers=4",
+    "drm.gpu.vendor_name=panfrost",
+    "debug.renderengine.backend=skiaglthreaded"
+  ],
+  "limitations": [
+    "Graphics properties and a successful build do not prove a bootable system.",
+    "GApps, combined init, SELinux and VINTF require separate image checks.",
+    "The output image and build logs are mutable; freeze them before reuse."
+  ]
+}

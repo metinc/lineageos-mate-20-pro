@@ -1,0 +1,424 @@
+{
+  "status": "trustedcore_bootstrap_and_sequence_linked_not_device_activated",
+  "target": "//devices/huawei/lya/tee:lya_tc_bootstrap_compile",
+  "ack_commit": "ecdaacc9a0ee87eaf9544e1836d86bd9d590312e",
+  "compiled_configuration_verified": true,
+  "callback_cfi_traps_present": true,
+  "cfc_voltage_api_linked": true,
+  "cfc_power_host_regressions_verified": true,
+  "bootstrap_protocol_linked": true,
+  "ring_protocol_linked": true,
+  "smc_backend_linked": true,
+  "secs_power_owner_linked": true,
+  "startup_coordinator_linked": true,
+  "session_crypto_linked": true,
+  "session_params_linked": true,
+  "mailbox_owner_linked": true,
+  "command_dispatch_linked": true,
+  "notification_wire_linked": true,
+  "notification_waiters_linked": true,
+  "notification_irq_worker_linked": true,
+  "raw_shadow_start_linked": true,
+  "shadow_lifecycle_linked": true,
+  "agent_service_linked": true,
+  "token_command_auth_linked": true,
+  "session_token_owner_linked": true,
+  "bootstrap_firmware_calls_made": false,
+  "shadow_call_stack_prologue_and_epilogue_present": true,
+  "device_tree_matches_prior_android_candidate": true,
+  "cfc_device_tree_node_present": false,
+  "prior_board_preserved_except_explicit_cfc_additions": true,
+  "cfc_linker_regions": {
+    "__cfc_area_start": "0xffffffc080780000",
+    "__cfc_audit_start": "0xffffffc080780000",
+    "__cfc_audit_stop": "0xffffffc080780000",
+    "__cfc_code_end": "0xffffffc080789530",
+    "__cfc_area_stop": "0xffffffc080800000",
+    "__cfc_rules_start": "0xffffffc080a59000",
+    "__cfc_rules_stop": "0xffffffc080a59000"
+  },
+  "protected_functions": [
+    "cfc_read32",
+    "cfc_relax",
+    "cfc_sync_data",
+    "cfc_sync_instruction",
+    "cfc_write32",
+    "cfc_write64",
+    "lya_tc_agent_descriptor",
+    "lya_tc_agent_find",
+    "lya_tc_agent_process",
+    "lya_tc_agent_register",
+    "lya_tc_agent_respond",
+    "lya_tc_agent_submit",
+    "lya_tc_agent_unregister",
+    "lya_tc_agent_wait",
+    "lya_tc_agents_init",
+    "lya_tc_agents_poison",
+    "lya_tc_auth_checksum",
+    "lya_tc_auth_counter",
+    "lya_tc_auth_match",
+    "lya_tc_auth_sync",
+    "lya_tc_auth_timestamp",
+    "lya_tc_auth_verify",
+    "lya_tc_cfc_begin",
+    "lya_tc_cfc_bind_bootstrap",
+    "lya_tc_cfc_end",
+    "lya_tc_cfc_etf_stop",
+    "lya_tc_cfc_etm_stop",
+    "lya_tc_cfc_probe",
+    "lya_tc_cfc_ready",
+    "lya_tc_cfc_sequence_run",
+    "lya_tc_cfc_start",
+    "lya_tc_cfc_startup_ready",
+    "lya_tc_crypto_cbc",
+    "lya_tc_crypto_native_init",
+    "lya_tc_crypto_pad",
+    "lya_tc_crypto_random",
+    "lya_tc_crypto_session",
+    "lya_tc_dispatch_enqueue",
+    "lya_tc_dispatch_init",
+    "lya_tc_dispatch_read",
+    "lya_tc_dispatch_resume",
+    "lya_tc_dispatch_run",
+    "lya_tc_dispatch_start",
+    "lya_tc_mailbox_address",
+    "lya_tc_mailbox_alloc",
+    "lya_tc_mailbox_complete",
+    "lya_tc_mailbox_finish",
+    "lya_tc_mailbox_free",
+    "lya_tc_mailbox_native_discard",
+    "lya_tc_mailbox_native_init",
+    "lya_tc_mailbox_native_prepare",
+    "lya_tc_mailbox_poison",
+    "lya_tc_mailbox_prepare",
+    "lya_tc_mailbox_publish",
+    "lya_tc_mailbox_releasable",
+    "lya_tc_mailbox_submit",
+    "lya_tc_notify_activate",
+    "lya_tc_notify_drain",
+    "lya_tc_notify_handled",
+    "lya_tc_notify_handled_missed",
+    "lya_tc_notify_irq_arm",
+    "lya_tc_notify_irq_handler",
+    "lya_tc_notify_irq_init",
+    "lya_tc_notify_irq_work",
+    "lya_tc_notify_poison",
+    "lya_tc_notify_prepare",
+    "lya_tc_notify_process",
+    "lya_tc_notify_publish",
+    "lya_tc_notify_releasable",
+    "lya_tc_notify_take",
+    "lya_tc_notify_take_missed",
+    "lya_tc_notify_worker_fault",
+    "lya_tc_notify_worker_init",
+    "lya_tc_ring_authenticate_and_publish",
+    "lya_tc_ring_copy_out",
+    "lya_tc_ring_copy_shadow_agent",
+    "lya_tc_ring_enqueue",
+    "lya_tc_ring_init",
+    "lya_tc_ring_lock",
+    "lya_tc_ring_release_terminal",
+    "lya_tc_ring_reuse",
+    "lya_tc_ring_wire_barrier",
+    "lya_tc_ring_wire_lock",
+    "lya_tc_ring_wire_unlock",
+    "lya_tc_secs_firmware",
+    "lya_tc_secs_get",
+    "lya_tc_secs_init",
+    "lya_tc_secs_native_io",
+    "lya_tc_secs_put",
+    "lya_tc_session_clear",
+    "lya_tc_session_get_request",
+    "lya_tc_session_get_response",
+    "lya_tc_session_open_params",
+    "lya_tc_shadow_finish",
+    "lya_tc_shadow_init",
+    "lya_tc_shadow_poison",
+    "lya_tc_shadow_queue",
+    "lya_tc_shadow_service_init",
+    "lya_tc_shadow_step",
+    "lya_tc_shadow_thread",
+    "lya_tc_smc_arch_enter",
+    "lya_tc_smc_config_call",
+    "lya_tc_smc_exchange",
+    "lya_tc_smc_native_init",
+    "lya_tc_smc_send",
+    "lya_tc_smc_shadow_start",
+    "lya_tc_startup_alloc",
+    "lya_tc_startup_clean",
+    "lya_tc_startup_complete",
+    "lya_tc_startup_describe",
+    "lya_tc_startup_free",
+    "lya_tc_startup_invalidate",
+    "lya_tc_startup_layout_valid",
+    "lya_tc_startup_native_init",
+    "lya_tc_startup_native_run",
+    "lya_tc_startup_ready",
+    "lya_tc_startup_run",
+    "lya_tc_startup_worker",
+    "lya_tc_token_abort",
+    "lya_tc_token_init",
+    "lya_tc_token_prepare",
+    "lya_tc_token_publish",
+    "lya_tc_token_receive",
+    "lya_tc_token_resume",
+    "lya_tc_token_view",
+    "lya_tc_wait",
+    "lya_tc_wait_attach",
+    "lya_tc_wait_broadcast",
+    "lya_tc_wait_detach",
+    "lya_tc_wait_init",
+    "lya_tc_wait_poison",
+    "lya_tc_wait_wake",
+    "mb_handle"
+  ],
+  "protected_code_bytes": 524288,
+  "actual_function_span_bytes": 38192,
+  "elf_cfc_text_executable_not_writable": true,
+  "markers_and_rules_linked": false,
+  "physical_firmware_registration_verified": false,
+  "artifacts": {
+    "Image": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/Image",
+      "sha256": "439e39b0af90f15ec960a0f0e4cf6f6f2d54ccef6355ce69784e5ffb8d7875dd"
+    },
+    "Image.gz": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/Image.gz",
+      "sha256": "4997055932f238e0d846dd8e21a71752907010a2fe8ba3a32b688c5c4dccbbe4"
+    },
+    "vmlinux": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/vmlinux",
+      "sha256": "54e796d4c7258a0707a5cb2bf66aa19c166ffd17487a5f8f17aaba23647344df"
+    },
+    "System.map": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/System.map",
+      "sha256": "7462386ae7e228eec9f588f2a5f5aaa2089f9873b795429ba7b15df596596ace"
+    },
+    "kernel.config": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/kernel.config",
+      "sha256": "70365e48f21ef545d70c88e2b76b80ea3a6e8fbf4507409d15eab649d799a378"
+    },
+    "kernel-inputs.json": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/kernel-inputs.json",
+      "sha256": "85cc903ca650e83fbc4f6891d7451ad0e342f9470d3828888f532b88c7346c5d"
+    },
+    "build.log": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/build.log",
+      "sha256": "bb447f1df51271c231cdc718b3d5b44eab8fa10b57881cb1c6fa6d5855136e45"
+    },
+    "cfc-tests.json": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/cfc-tests.json",
+      "sha256": "a23114793e95fa58fe2188c2e36b9da5b8a1befa6d8b9aca3d6ba31c6e3c937b"
+    },
+    "cfc-power-tests.json": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/cfc-power-tests.json",
+      "sha256": "fecd5225ca2cc55ed534ad14b77ed0f92ff71877de227c18dc28183b789678a6"
+    },
+    "cfc-begin.asm": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/cfc-begin.asm",
+      "sha256": "d5e9cb3d30c5f3de0af454a80b98eb825a83cce70a19de43f916105c7897dbc7"
+    },
+    "cfc-code.asm": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/cfc-code.asm",
+      "sha256": "fcd8ebb48376d3dc5746b5a9001c40ba16861f85fa2a42ffdb43d29a277a7fd5"
+    },
+    "protocol-tests.json": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/protocol-tests.json",
+      "sha256": "461cbb59b9f59d31296289baa71e092d3570861333a7453f25b42209e33ffa4b"
+    },
+    "protocol.asm": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/protocol.asm",
+      "sha256": "804522631d6349623f3f7ad56dfe188c3e55f82a4801e550246498069effcd98"
+    },
+    "ring-tests.json": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/ring-tests.json",
+      "sha256": "9ba916f8b99ed53ac56c48c4376e9c0fb30a97b930112618861cae46b7aa835f"
+    },
+    "smc-tests.json": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/smc-tests.json",
+      "sha256": "617cfad7ca7439b2ae8873991920e660c8506ee65451de7a8b96a6a8b1b9dfd2"
+    },
+    "smc-native.asm": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/smc-native.asm",
+      "sha256": "5195d68bc860a38a78504711a00abfff36601b6179f2604fb215ee78afb0cebf"
+    },
+    "secs-tests.json": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/secs-tests.json",
+      "sha256": "d1dc9c22bb185060a73a457b4c818f3b3a45c00a314848770e77fca0cf8947c5"
+    },
+    "secs-native.asm": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/secs-native.asm",
+      "sha256": "168b5dea4883c28bc114f28671899cbb92ce1b8eeb25a4f58d107d7099b0a659"
+    },
+    "startup-tests.json": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/startup-tests.json",
+      "sha256": "c3d77b0a3dcaf1600b111c480b469664b051209378fe29c27599d8188c1b6042"
+    },
+    "startup-native.asm": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/startup-native.asm",
+      "sha256": "789d0b7d1319996a357276b0b5ad410d44737a35615b08ab0ddef9c33f2b714d"
+    },
+    "crypto-tests.json": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/crypto-tests.json",
+      "sha256": "e8b644eef183838f6e65e782af547f780332cd49df7a51c721fcc52908e6e84e"
+    },
+    "crypto-native.asm": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/crypto-native.asm",
+      "sha256": "2f1aff5e215eb2d84bf7d1a922e690fbe31fdd30a4ae5c87dab5330ba7787389"
+    },
+    "session-tests.json": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/session-tests.json",
+      "sha256": "0ebb8d2611b9ab493cbcb49927392fc9b85fc927a91bfafa3137bce423f6b325"
+    },
+    "session-native.asm": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/session-native.asm",
+      "sha256": "b071e501020ec26755994adfd5fb55f8a6988abc2cabe85bc6b42ee93699c549"
+    },
+    "mailbox-tests.json": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/mailbox-tests.json",
+      "sha256": "796fb19e637cb676965ecef535dbbb9856f328dfeea0d1791c1d6db553297f38"
+    },
+    "mailbox-native.asm": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/mailbox-native.asm",
+      "sha256": "367c383ac5a2aeba8fb88ba0395390b541223649814a9a975cee110f81aed45d"
+    },
+    "dispatch-tests.json": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/dispatch-tests.json",
+      "sha256": "2b723fd3304bbc5987600437558fb5e546be6fa13253b610f6d9def02ded40c1"
+    },
+    "dispatch-native.asm": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/dispatch-native.asm",
+      "sha256": "23568d57e29e005b419f247b21cdfe5cf5db9396c39e5491055603ce86db1793"
+    },
+    "notify-tests.json": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/notify-tests.json",
+      "sha256": "2cd8d06b55caae03a2f5f4d831e237f96278ae992384841bffeab251a9d91b84"
+    },
+    "notify-native.asm": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/notify-native.asm",
+      "sha256": "f92b3fbcab8fd44f489fa959ab114a3250c304cc2450fa1d247b2ced21d0ac94"
+    },
+    "wait-tests.json": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/wait-tests.json",
+      "sha256": "0f859526bd583670977b8f085dd742c8b120554eebfedd82628425ed1e9fc94a"
+    },
+    "wait-native.asm": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/wait-native.asm",
+      "sha256": "1541913009796f15c62a732fe52ffca82cc9c9b61a1a3369b699706d559d9f8c"
+    },
+    "notify-worker-tests.json": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/notify-worker-tests.json",
+      "sha256": "85ee67d1b286a13b199e321b588c287ca6919909934ec40384d464f13bdad622"
+    },
+    "notify-worker-native.asm": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/notify-worker-native.asm",
+      "sha256": "9ef60f347b9237a17c4fa487f694af31077c4f34c5784ae827ccfd91f73c3d28"
+    },
+    "shadow-start-tests.json": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/shadow-start-tests.json",
+      "sha256": "14527a488ceeb4b37fe54cd632d40adb0ac3586eff6eb8226f680a97eca50a3f"
+    },
+    "shadow-tests.json": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/shadow-tests.json",
+      "sha256": "707323ef3dcf480962541145c8bfb5f35239eeb526cd215f5ae91873a9efad9e"
+    },
+    "shadow-native.asm": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/shadow-native.asm",
+      "sha256": "cebe6b8e504f77ebfd28a9db7d42256efb1ab313f266f9fb9effd0743924c6ff"
+    },
+    "agent-tests.json": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/agent-tests.json",
+      "sha256": "f6beae6d27494915b868dcc08a822362bc2bb8d51c041c7317812b53ab371a8b"
+    },
+    "agent-native.asm": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/agent-native.asm",
+      "sha256": "09633996a2995e87186ea59db9c1d0b90a55d3d276adaa5ce2f7e408ee523357"
+    },
+    "auth-tests.json": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/auth-tests.json",
+      "sha256": "497ad0a0a1b8419afe6d1bb6a1c48dce308fa58ede1a7318c912c4dc7e514942"
+    },
+    "auth-native.asm": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/auth-native.asm",
+      "sha256": "45402140c64e9b5cd643e19909aa9a801bc78d92b668ecd28964a975bda0614e"
+    },
+    "token-tests.json": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/token-tests.json",
+      "sha256": "10b050cd9bf1ae1782e81fd0ff7a10c2e3b1bff6230e3faf7be559a9838db438"
+    },
+    "token-native.asm": {
+      "path": "artifacts/kernel-ack-bootstrap-compile-439e39b0af90-7718aa7d4eea/token-native.asm",
+      "sha256": "2380deb319b2829b47f07b87210c6158888e6cadd27f9925280df0ab4e4922df"
+    }
+  },
+  "inputs": {
+    "scripts/verify_ack_trustedcore_kernel.py": "d454717a5768635b843b90c398f0a3cc0690f32f3b67aef77fff3b659cc3ff3b",
+    "work/kernel-ack-6.18/tee-port/kernel-inputs.json": "85cc903ca650e83fbc4f6891d7451ad0e342f9470d3828888f532b88c7346c5d",
+    "work/kernel-ack-6.18/tee-port/bootstrap-kernel-build.log": "bb447f1df51271c231cdc718b3d5b44eab8fa10b57881cb1c6fa6d5855136e45",
+    "reports/kernel-ack-trustedcore-cfc-tests.json": "a23114793e95fa58fe2188c2e36b9da5b8a1befa6d8b9aca3d6ba31c6e3c937b",
+    "reports/kernel-ack-trustedcore-power-tests.json": "fecd5225ca2cc55ed534ad14b77ed0f92ff71877de227c18dc28183b789678a6",
+    "work/kernel-ack-6.18/bazel-bin/devices/huawei/lya/tee/lya_tc_bootstrap_compile_config/out_dir/.config": "70365e48f21ef545d70c88e2b76b80ea3a6e8fbf4507409d15eab649d799a378",
+    "artifacts/kernel-ack-android-init-61642fa6a4c4/embedded.dtb": "97d1d0cd2f094fde07059c9652b9b5def6f151b7c885be6a170a49d2efce2a98",
+    "scripts/prepare_ack_ufs_native_test.py": "a4f6a2cf6dd5160843e9309a1c98e18c94797264cf4533ccf660c4beaa44c2fa",
+    "scripts/ack_geometry.py": "5cadbf5ed183bde5e2fdc7032a4284e05eec48d3ced32501a1a701254444b586",
+    "work/kernel-ack-6.18/tee-port/bootstrap-code.asm": "fcd8ebb48376d3dc5746b5a9001c40ba16861f85fa2a42ffdb43d29a277a7fd5",
+    "work/kernel-ack-6.18/tee-port/bootstrap-begin.asm": "d5e9cb3d30c5f3de0af454a80b98eb825a83cce70a19de43f916105c7897dbc7",
+    "reports/kernel-ack-trustedcore-token-tests.json": "10b050cd9bf1ae1782e81fd0ff7a10c2e3b1bff6230e3faf7be559a9838db438",
+    "work/kernel-ack-6.18/tee-port/token-native.asm": "2380deb319b2829b47f07b87210c6158888e6cadd27f9925280df0ab4e4922df",
+    "reports/kernel-ack-trustedcore-command-auth-tests.json": "497ad0a0a1b8419afe6d1bb6a1c48dce308fa58ede1a7318c912c4dc7e514942",
+    "work/kernel-ack-6.18/tee-port/auth-native.asm": "45402140c64e9b5cd643e19909aa9a801bc78d92b668ecd28964a975bda0614e",
+    "work/kernel-ack-6.18/tee-kernel/include/linux/crc32.h": "1e9d1d38fecd017f477975f5da59a6ae6c81e9b55274c33dc1f39302ac6ce9ca",
+    "reports/kernel-ack-trustedcore-agent-tests.json": "f6beae6d27494915b868dcc08a822362bc2bb8d51c041c7317812b53ab371a8b",
+    "work/kernel-ack-6.18/tee-port/agent-native.asm": "09633996a2995e87186ea59db9c1d0b90a55d3d276adaa5ce2f7e408ee523357",
+    "work/kernel-ack-6.18/tee-kernel/include/linux/mutex.h": "0a2d01622c134acf57bcf8381e44821b5c058b51ea983eaf304f5085cd51b3e9",
+    "reports/kernel-ack-trustedcore-shadow-tests.json": "707323ef3dcf480962541145c8bfb5f35239eeb526cd215f5ae91873a9efad9e",
+    "work/kernel-ack-6.18/tee-port/shadow-native.asm": "cebe6b8e504f77ebfd28a9db7d42256efb1ab313f266f9fb9effd0743924c6ff",
+    "reports/kernel-ack-trustedcore-shadow-start-tests.json": "14527a488ceeb4b37fe54cd632d40adb0ac3586eff6eb8226f680a97eca50a3f",
+    "reports/kernel-ack-trustedcore-bootstrap-tests.json": "461cbb59b9f59d31296289baa71e092d3570861333a7453f25b42209e33ffa4b",
+    "work/kernel-ack-6.18/tee-port/bootstrap-protocol.asm": "804522631d6349623f3f7ad56dfe188c3e55f82a4801e550246498069effcd98",
+    "reports/kernel-ack-trustedcore-ring-tests.json": "9ba916f8b99ed53ac56c48c4376e9c0fb30a97b930112618861cae46b7aa835f",
+    "reports/kernel-ack-trustedcore-smc-tests.json": "617cfad7ca7439b2ae8873991920e660c8506ee65451de7a8b96a6a8b1b9dfd2",
+    "work/kernel-ack-6.18/tee-port/smc-native.asm": "5195d68bc860a38a78504711a00abfff36601b6179f2604fb215ee78afb0cebf",
+    "reports/kernel-ack-trustedcore-secs-tests.json": "d1dc9c22bb185060a73a457b4c818f3b3a45c00a314848770e77fca0cf8947c5",
+    "work/kernel-ack-6.18/tee-port/secs-native.asm": "168b5dea4883c28bc114f28671899cbb92ce1b8eeb25a4f58d107d7099b0a659",
+    "reports/kernel-ack-trustedcore-notify-worker-tests.json": "85ee67d1b286a13b199e321b588c287ca6919909934ec40384d464f13bdad622",
+    "work/kernel-ack-6.18/tee-port/notify-worker-native.asm": "9ef60f347b9237a17c4fa487f694af31077c4f34c5784ae827ccfd91f73c3d28",
+    "work/kernel-ack-6.18/tee-kernel/include/linux/kthread.h": "9208cb960a53e6aa64f5578c225eb118f649bee407cdb7ab12d684a8c4e1248d",
+    "work/kernel-ack-6.18/tee-kernel/include/linux/interrupt.h": "5369ba14d16ea747d8da2a4f3ca068fb3170b082609e8a6597cd01651e0650d4",
+    "reports/kernel-ack-trustedcore-wait-tests.json": "0f859526bd583670977b8f085dd742c8b120554eebfedd82628425ed1e9fc94a",
+    "work/kernel-ack-6.18/tee-port/wait-native.asm": "1541913009796f15c62a732fe52ffca82cc9c9b61a1a3369b699706d559d9f8c",
+    "work/kernel-ack-6.18/tee-kernel/include/linux/wait.h": "e58d60cd21588656486a1a018dda13a53288f252bcf7f58a78dc07eb4b9f384f",
+    "reports/kernel-ack-trustedcore-notify-tests.json": "2cd8d06b55caae03a2f5f4d831e237f96278ae992384841bffeab251a9d91b84",
+    "work/kernel-ack-6.18/tee-port/notify-native.asm": "f92b3fbcab8fd44f489fa959ab114a3250c304cc2450fa1d247b2ced21d0ac94",
+    "reports/kernel-ack-trustedcore-dispatch-tests.json": "2b723fd3304bbc5987600437558fb5e546be6fa13253b610f6d9def02ded40c1",
+    "work/kernel-ack-6.18/tee-port/dispatch-native.asm": "23568d57e29e005b419f247b21cdfe5cf5db9396c39e5491055603ce86db1793",
+    "reports/kernel-ack-trustedcore-mailbox-tests.json": "796fb19e637cb676965ecef535dbbb9856f328dfeea0d1791c1d6db553297f38",
+    "work/kernel-ack-6.18/tee-port/mailbox-native.asm": "367c383ac5a2aeba8fb88ba0395390b541223649814a9a975cee110f81aed45d",
+    "work/kernel-ack-6.18/tee-kernel/include/linux/gfp.h": "09617d24f49ac01bb89919239e5c4d819156179c54626f10ae1b4951f6980906",
+    "reports/kernel-ack-trustedcore-session-tests.json": "0ebb8d2611b9ab493cbcb49927392fc9b85fc927a91bfafa3137bce423f6b325",
+    "work/kernel-ack-6.18/tee-port/session-native.asm": "b071e501020ec26755994adfd5fb55f8a6988abc2cabe85bc6b42ee93699c549",
+    "reports/kernel-ack-trustedcore-crypto-tests.json": "e8b644eef183838f6e65e782af547f780332cd49df7a51c721fcc52908e6e84e",
+    "work/kernel-ack-6.18/tee-port/crypto-native.asm": "2f1aff5e215eb2d84bf7d1a922e690fbe31fdd30a4ae5c87dab5330ba7787389",
+    "work/kernel-ack-6.18/tee-kernel/include/crypto/skcipher.h": "a85e03203531ea0f2a18d48f304beea3e966bc4e35a352d74bd232e07a90ca6d",
+    "reports/kernel-ack-trustedcore-startup-tests.json": "c3d77b0a3dcaf1600b111c480b469664b051209378fe29c27599d8188c1b6042",
+    "work/kernel-ack-6.18/tee-port/startup-native.asm": "789d0b7d1319996a357276b0b5ad410d44737a35615b08ab0ddef9c33f2b714d",
+    "device/huawei/lya/ack/tee/lya-trustedcore-startup-native.c": "230f33d9ee3bc62ec989dd5cd04ebf6f57f6559e6ee760062c9da933239d378a",
+    "work/kernel-ack-6.18/tee-kernel/arch/arm64/include/asm/cacheflush.h": "a72bba6f82b3bc904db88f9b7bf64c0c5cc9a545662ab225dff0ec7633f3bd70",
+    "work/kernel-ack-6.18/tee-kernel/include/linux/arm-smccc.h": "1473d0f836da2a5338efeaa2bc251e960dc8a59383c1f183f8a80c504900e105",
+    "work/kernel-ack-6.18/tee-kernel/arch/arm64/kernel/smccc-call.S": "3b4068804287a6f675cc6d85795e3f2f03bf0ae8075b34e44624b36c51bf7421"
+  },
+  "existing_diagnostic_section_warnings": [
+    "WARNING: modpost: vmlinux: section mismatch in reference: lya_ack_pre_begin+0x5c0 (section: .text) -> __primary_switched (section: .init.text)",
+    "WARNING: modpost: vmlinux: section mismatch in reference: lya_ack_pre_begin+0x5c4 (section: .text) -> __primary_switched (section: .init.text)"
+  ],
+  "hardware_tested": false,
+  "flash_image_produced": false,
+  "limits": [
+    "The provider is linked but cannot probe because this profile deliberately adds no CFC board node.",
+    "Clock provider/voltage votes and hardware timeout budgets are not verified on ACK.",
+    "Provider uses boot-lifetime clock holds; hot removal, multicore and runtime PM are unimplemented.",
+    "Protected linker regions exist, but the marker/rules intervals are empty and the provider rejects empty or caller-selected audit intervals.",
+    "Actual client markers/graph, registered rules-page seqlock binding, physical firmware registration and full TrustedCore sessions remain missing.",
+    "No new phone boot, TEE interoperability, Keymaster, Android UI or goal-completion proof."
+  ]
+}

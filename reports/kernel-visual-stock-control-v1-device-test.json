@@ -1,0 +1,54 @@
+{
+  "status": "stock_control_passed_guard_rejected_no_pixel_or_refresh_write",
+  "staged_utc": "2026-11-08T12:41:47.487518+00:00",
+  "previous_boot_id": "4dae9b62-d739-47cc-b353-57717109ee55",
+  "baseline_partition_and_rollback_hashes": {
+    "/dev/block/by-name/kernel": "464ec8778cc6ea0736dafd82a38f1fc1096e56c544328b85b2ced91e61576bd6",
+    "/dev/block/by-name/recovery_ramdisk": "b3751029679dfcb4a09a5131eeaf269c67cc80408e25c6dd7e5c870425d29183",
+    "/dev/block/by-name/modem_driver": "40590bb074bdb28f9152bb5712854c2dba17f55106ba5a412d0e334d27848d7d",
+    "/data/local/tmp/lya-kernel-test/rollback-kernel.img": "464ec8778cc6ea0736dafd82a38f1fc1096e56c544328b85b2ced91e61576bd6"
+  },
+  "candidate_sha256": "1b9a5d5be8cf153946a7a2b51e06b46a83e924d95041da8511e010390cd67ea6",
+  "staged_hash_verified": true,
+  "manual_fastboot_rollback_helper": "work/kernel-visual-diag/restore-original-kernel.py",
+  "stock_control_manifest": "reports/kernel-visual-stock-control.json",
+  "write_started_utc": "2026-11-08T12:46:30.220939+00:00",
+  "flash_output": "VISUAL_STOCK_KERNEL_WRITE_VERIFIED\n6144+0 records in\n6144+0 records out\n25165824 bytes transferred in 0.168 secs (149796571 bytes/sec)\n",
+  "flash_returncode": 0,
+  "reboot_returncode": 0,
+  "reboot_output": "",
+  "reboot_requested_utc": "2026-11-08T12:46:42.373872+00:00",
+  "control_boot_id": "582f39a4-902c-4f32-bc3b-0bed5e2589fd",
+  "control_kernel": "4.9.148",
+  "android_boot_completed": true,
+  "selinux": "Enforcing",
+  "partition_and_module_hashes": {
+    "/dev/block/by-name/kernel": "1b9a5d5be8cf153946a7a2b51e06b46a83e924d95041da8511e010390cd67ea6",
+    "/dev/block/by-name/recovery_ramdisk": "b3751029679dfcb4a09a5131eeaf269c67cc80408e25c6dd7e5c870425d29183",
+    "/dev/block/by-name/modem_driver": "40590bb074bdb28f9152bb5712854c2dba17f55106ba5a412d0e334d27848d7d",
+    "/vendor/lib/modules/hisi_dummy_ko.ko": "4652e7b8f687b48ac0c194b59d69de1ccbc9ab7e8ac281b98a733f7b23cd262f",
+    "/vendor/lib/modules/sw.ko": "ed74ba00b649fe255bbdc0bbfedb8139d3eb96a618d582238eb5f4f14491f9e3",
+    "/vendor/modem/modem_driver/balong_modem.ko": "8a0c8ff94045c5356a9378a8708bcfa3eab443a5c17c7d156cd8760a442f88bd"
+  },
+  "entry_records": [
+    {
+      "file": "work/kernel-visual-diag/control-582f39a4-902c-4f32-bc3b-0bed5e2589fd/boot-logs/early/sys-pstore-console-ramoops-0",
+      "text": "LYA_VISUAL_V1 status=S\nctrl=00000028 addr=37623800 stride=00000168\nx0=00000000 y0=00000000 x1=00000167 y1=00000c2f\nchctl=0000f001 secure=00000000\n"
+    }
+  ],
+  "control_evidence": "work/kernel-visual-diag/control-582f39a4-902c-4f32-bc3b-0bed5e2589fd",
+  "verified_utc": "2026-11-08T12:47:54.850262+00:00",
+  "user_observation": {
+    "green_bar_seen": false,
+    "android_started": true,
+    "text": "Kein gr\u00fcner Balken, Android startet",
+    "received_utc": "2026-11-08T12:48:14.028398+00:00"
+  },
+  "guard_failure": {
+    "register": "CH_CTL",
+    "address": "0xe86500d4",
+    "expected": "0x00000001",
+    "observed": "0x0000f001",
+    "source_evidence": "drivers/video/fbdev/hisi/dss/hisi_fb_video_idle.c:645 uses (0xF << 12) | 0x1 for linear RDMA"
+  }
+}

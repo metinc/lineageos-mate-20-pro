@@ -1,0 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* Diagnostic reads only; these unknown fields do not control buffer release. */
+&{/boot-display@e8650000} {
+	huawei,diagnostic-rdma-debug;
+};

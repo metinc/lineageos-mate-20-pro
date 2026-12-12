@@ -1,0 +1,89 @@
+{
+  "status": "shared_pmic_and_exclusive_vcc_helpers_linked_not_device_tested",
+  "target": "//devices/huawei/lya/ufs:lya_ufs_resources",
+  "source_manifest": {
+    "path": "work/kernel-ack-6.18/ufs-port/kernel-inputs.json",
+    "sha256": "b09076dc89437ee2aaf81bb895b80e34c36cac6afe2fd4a96c11c77f685f3a22"
+  },
+  "host_tests": {
+    "path": "reports/kernel-ack-ufs-host-tests.json",
+    "sha256": "fedb80a7a20168f9c8c22e9b0c2a4109e2347e7147a0e37c23f5e23da89952c5"
+  },
+  "baseline_dtb": {
+    "path": "artifacts/kernel-ack-ufs-resources-63ba4fdc1777/embedded.dtb",
+    "sha256": "98d8c26ac9f5e5c57a92802587ffeb924e8ffd090574bac4f1ba579b19dc6e9e"
+  },
+  "dt_only_change": "/usb-clocks:compatible",
+  "build_log": {
+    "path": "work/kernel-ack-6.18/ufs-port/power-lifecycle-build.log",
+    "sha256": "896232da708a89feca7692cf99345496f2749634689f798663c961a005ebd9f7"
+  },
+  "build_warnings": [
+    "WARNING: modpost: vmlinux: section mismatch in reference: lya_ack_pre_begin+0x5c0 (section: .text) -> __primary_switched (section: .init.text)",
+    "WARNING: modpost: vmlinux: section mismatch in reference: lya_ack_pre_begin+0x5c4 (section: .text) -> __primary_switched (section: .init.text)"
+  ],
+  "artifacts": {
+    "Image": {
+      "path": "work/kernel-ack-6.18/bazel-bin/devices/huawei/lya/ufs/lya_ufs_resources/Image",
+      "sha256": "9bc6eb6256d5f239cc3052b6b83f53bdfd9d955b15f86b6ea33f520f8291410f"
+    },
+    "Image.gz": {
+      "path": "work/kernel-ack-6.18/bazel-bin/devices/huawei/lya/ufs/lya_ufs_resources/Image.gz",
+      "sha256": "0427c94f783642aa83de59cc06b5ec71b6fd336ce7fb34a5db3e5b0e5bc45aa6"
+    },
+    "vmlinux": {
+      "path": "work/kernel-ack-6.18/bazel-bin/devices/huawei/lya/ufs/lya_ufs_resources/vmlinux",
+      "sha256": "9f0289bcd4232096adc1ff09a4e6519cb5b60bb9520860e4a6954d8f6d9d7137"
+    },
+    "System.map": {
+      "path": "work/kernel-ack-6.18/bazel-bin/devices/huawei/lya/ufs/lya_ufs_resources/System.map",
+      "sha256": "c9a80a7cf1210da3b8bfc4bb47851f1954b4e50c38d5464710977d5f213066f5"
+    }
+  },
+  "hardware_tested": false,
+  "flash_package_created": false,
+  "ufs_gate_divider_transactions_host_tested": true,
+  "ufs_clock_api_linked": true,
+  "adapter_compile": {
+    "path": "reports/kernel-ack-ufs-adapter-compile.json",
+    "sha256": "803ca1d6346caeaa7f6cbf8e96fefd4ecd020daed643b22bfa28b0f468bbd7af"
+  },
+  "soc_reset_tests": {
+    "path": "reports/kernel-ack-ufs-reset-tests.json",
+    "sha256": "bd0ed5ea17b03a6dc1bd7c5c036a88cd496d2b4ff7d2228d560045840f0d1fc3"
+  },
+  "limits": [
+    "No sole-controller ownership or HCI/link/DMA quiescence proven on hardware.",
+    "No UFS controller node or storage I/O.",
+    "Unreferenced SoC helpers may be eliminated by LTO; separate objects compile.",
+    "Host stubs do not emulate CCF reference counting.",
+    "No early-boot emulation for this new image; not prepared for flashing.",
+    "Host helpers are linked but no variant invokes them yet.",
+    "Hardware integration of the shared PMIC/supply lifecycle, IRQ and DMA remains open.",
+    "Exclusive regulator acquisition and supplier device link remain platform-variant obligations.",
+    "The SPMI write gate and active provider are intentionally absent from this resource DT.",
+    "Regmap locking does not establish exclusion against external firmware writers."
+  ],
+  "verifier": {
+    "path": "scripts/verify_ack_ufs_power.py",
+    "sha256": "0589ef375bfe2693400e96b5a27469663e69775f65f553babcff8742ef952b3f"
+  },
+  "core_tests": {
+    "path": "reports/kernel-ack-ufs-vops-error-tests.json",
+    "sha256": "6f17f39be22299dbbcc16fa540f7d6498a449c99292f318b849630974cb137be"
+  },
+  "linked_host_helpers": [
+    "lya_ufs_host_ack_init",
+    "lya_ufs_host_ack_hce_notify"
+  ],
+  "tested_core_matches_built_source": true,
+  "platform_driver_registered": false,
+  "storage_io_tested": false,
+  "supply_tests": {
+    "path": "reports/kernel-ack-ufs-supply-tests.json",
+    "sha256": "1f94317f1e639913b81094a78775b9beca2cb4150b6c38e1f614feaf5bbf7484"
+  },
+  "exclusive_regulator_core_body_host_tested": true,
+  "regulator_vcc_cycle_linked": true,
+  "pmic_writes_enabled_by_dtb": false
+}

@@ -1,0 +1,189 @@
+{
+  "status": "joint_kernel_modules_and_ramdisk_host_verified_not_device_tested",
+  "created_utc": "2026-11-09T01:09:05.902469+00:00",
+  "kernel_release": "4.9.148-lya-diag-20261108+",
+  "build_report": "reports/kernel-bpf-atomic-align-build.json",
+  "callback_test_report": "reports/kernel-ufs-abi-after-tests.json",
+  "console_test_report": "reports/kernel-screen-console-host-tests.json",
+  "jit_test_report": "reports/kernel-bpf-xadd-jit-regression.json",
+  "hhee_test_report": "reports/kernel-bpf-xadd-hhee-regression.json",
+  "tailcall_test_report": "reports/kernel-bpf-xadd-tailcall-regression.json",
+  "source_state": {
+    "created_utc": "2026-11-09T01:01:54.982806+00:00",
+    "parent_source_state": "work/kernel-bpf-xadd/source-state.json",
+    "parent_source_state_sha256": "f02eacb2816268e52acea1ba2a6d983d58a94da814cc5d98678c608b541061e8",
+    "changed_source_hashes": {
+      "kernel/bpf/verifier.c": "f58a44d28741884adec1bed099493c3ec820ebad63276e48210320af7b39bae8"
+    },
+    "before_source_hashes": {
+      "kernel/bpf/verifier.c": "573cf73b62fa224d07bfdafb91942d7e072430b414c49768103f31451eed2966"
+    },
+    "preserved_feature_sources": {
+      "include/linux/filter.h": "52459dee6c78629caf66ddc5758df04981300b3e27e9ab2ec8c6a0f50afbf5a2",
+      "kernel/bpf/core.c": "b7acae8f39af91286fefcc40a5a2ce6fa858456c6504bea7e9de533784effa96",
+      "kernel/kallsyms.c": "4f2e17f65ae9daabd6b6dbdc40bb87e20c303d5058ed901793540d68f8417b0c",
+      "net/core/sysctl_net_core.c": "1426e18ab916ea7394556d557cab7f7c28304f607b43d934d49e21be8b3c2564",
+      "kernel/bpf/lpm_trie.c": "aa3caf08fd00f1f9de486eb3d5b83f48a3aa9f5e604cd653e57eb6d76d88ac2d",
+      "kernel/bpf/helpers.c": "399544b64b366848329dd38cb29adceb4a7a4ddca40769ba1fb7e6d4837678a6",
+      "kernel/trace/bpf_trace.c": "585a5a0346269af2d7c4498f227a514775815cd68c4030051dd7d154c64163ad",
+      "kernel/bpf/bpf_lru_list.c": "8de4c45881bd8bdca258575e4ebe315d33097bde2cc3f76054230f304d160839",
+      "kernel/bpf/bpf_lru_list.h": "d30b1fb6fd1dab4427db1d796f9eabf6aee3b5e902cc77cd95e359be617c93d3",
+      "kernel/bpf/hashtab_lru.c": "c287b1540140c9585d174a2ba6bdf35a99ab65b4b0a9c5b9906992269411b25d",
+      "include/linux/list.h": "67fa1d6d046109d0886c08571b9454e32c208db2f2ada955828e2feaf2a99d69",
+      "include/linux/list_nulls.h": "6156d63ab837304b2e688907d9fb72e91aa7233ed1d2011b7e75db028d078c6f",
+      "include/linux/rculist_nulls.h": "32a2466a7eaafcc664d54210408279d0f4acdac0ee56d679fcdb3c490385e055",
+      "include/linux/module.h": "fb2848fc891af96ef778d34b546a84261535bfa6c005bacb2fbe674337a9915d",
+      "kernel/module.c": "678e1234a1d95a356985509196a3a03956b58443da445e9e06fabec0859359c7",
+      "include/linux/bpf.h": "3c1f1fc1954895110e1bd61d9cb69b9a712028552b67ada61030e44dddb437ed",
+      "kernel/bpf/syscall.c": "30bc154d29520d0bec2fca4df3adecaeaef809be0dfa6fff2adbf21496405500",
+      "net/Makefile": "8627193a49cba837d2a0b7e7d312abf95e53a27aadbec44ee8df08129d95068f",
+      "net/bpf/Makefile": "3423aa265b4df9e11f2c74c4ede38142e21fe62d65398d90e06d83c9ebf9b4a5",
+      "net/bpf/test_run.c": "17aa8072ac841865beb56b6d7379181808a711698e7768f1cd763cb3e6af79ef",
+      "net/core/filter.c": "4d1c1a0ad0d418a88d3883cb711f8760b10f443c0e5e99ea95ad6a1b664ef8dc",
+      "include/uapi/linux/bpf.h": "7aa96fe43e5013a542c09995c7f4357da4a4e7c9c329ad6281f6778cc5ebb9b1",
+      "arch/arm64/net/bpf_jit_comp.c": "fd841f5ddf6e24dfc4a97a5794bc7046587ba8b686f06ae2333b681e4b39dc42",
+      "arch/arm64/net/bpf_jit.h": "9adc4ae6a2ac01f91a96be24d94ba5bf400bee2059bb72821cacf7b7c1043eb2",
+      "arch/arm64/kernel/insn.c": "a99f289be74baa5b50fbe63549b0bf07351563b4f9663ae1df21fb8a0c000d39",
+      "arch/arm64/include/asm/insn.h": "61fda288a3085b447dca3ef2ef7982522256502db66d548e7389c04ec4a7a482"
+    },
+    "patch": "patches/kernel-features/0016-bpf-enforce-legacy-atomic-alignment.patch",
+    "patch_sha256": "21748db6f7a04f5ef2c1e892ca98113b4547564f301f7a6f085ce243d15c3b8a",
+    "patch_roundtrip_verified": true,
+    "configuration_delta": {},
+    "config_sha256": "aee9f910330a5d15ada2c06642b7849b6391730dbecea05922c03ac1e4d4787d",
+    "scope": "Reject packet XADD and adjusted-map XADD without one known naturally aligned offset; ordinary accesses and original map/stack checks unchanged.",
+    "limitations": [
+      "Conservative interval-based rule rejects some dynamically aligned offsets; no tnum backport or general verifier-safety claim."
+    ],
+    "reference": "work/kernel-4.14-review/source/kernel/bpf/verifier.c check_xadd and strict_alignment_once",
+    "unchanged_api_dependencies": {
+      "kernel/bpf/core.c": "b7acae8f39af91286fefcc40a5a2ce6fa858456c6504bea7e9de533784effa96",
+      "include/linux/filter.h": "52459dee6c78629caf66ddc5758df04981300b3e27e9ab2ec8c6a0f50afbf5a2",
+      "include/linux/bpf.h": "3c1f1fc1954895110e1bd61d9cb69b9a712028552b67ada61030e44dddb437ed",
+      "include/uapi/linux/bpf.h": "7aa96fe43e5013a542c09995c7f4357da4a4e7c9c329ad6281f6778cc5ebb9b1",
+      "net/core/filter.c": "4d1c1a0ad0d418a88d3883cb711f8760b10f443c0e5e99ea95ad6a1b664ef8dc"
+    }
+  },
+  "atomic_alignment_host_report": "reports/kernel-bpf-atomic-align-host-tests.json",
+  "xadd_host_report": "reports/kernel-bpf-xadd-host-tests.json",
+  "helper_host_report": "reports/kernel-bpf-atomic-align-adjust-room-regression.json",
+  "change_head_host_report": "reports/kernel-bpf-atomic-align-change-head-regression.json",
+  "test_run_host_report": "reports/kernel-bpf-atomic-align-test-run-regression.json",
+  "prior_source_preservation": {
+    "kernel/bpf/lpm_trie.c": "aa3caf08fd00f1f9de486eb3d5b83f48a3aa9f5e604cd653e57eb6d76d88ac2d",
+    "kernel/bpf/helpers.c": "399544b64b366848329dd38cb29adceb4a7a4ddca40769ba1fb7e6d4837678a6",
+    "net/core/filter.c": "4d1c1a0ad0d418a88d3883cb711f8760b10f443c0e5e99ea95ad6a1b664ef8dc",
+    "kernel/trace/bpf_trace.c": "585a5a0346269af2d7c4498f227a514775815cd68c4030051dd7d154c64163ad",
+    "kernel/bpf/bpf_lru_list.c": "8de4c45881bd8bdca258575e4ebe315d33097bde2cc3f76054230f304d160839",
+    "kernel/bpf/bpf_lru_list.h": "d30b1fb6fd1dab4427db1d796f9eabf6aee3b5e902cc77cd95e359be617c93d3",
+    "kernel/bpf/hashtab_lru.c": "c287b1540140c9585d174a2ba6bdf35a99ab65b4b0a9c5b9906992269411b25d",
+    "include/linux/list.h": "67fa1d6d046109d0886c08571b9454e32c208db2f2ada955828e2feaf2a99d69",
+    "include/linux/list_nulls.h": "6156d63ab837304b2e688907d9fb72e91aa7233ed1d2011b7e75db028d078c6f",
+    "include/linux/rculist_nulls.h": "32a2466a7eaafcc664d54210408279d0f4acdac0ee56d679fcdb3c490385e055",
+    "arch/arm64/net/bpf_jit_comp.c": "fd841f5ddf6e24dfc4a97a5794bc7046587ba8b686f06ae2333b681e4b39dc42",
+    "include/linux/bpf.h": "3c1f1fc1954895110e1bd61d9cb69b9a712028552b67ada61030e44dddb437ed",
+    "include/linux/filter.h": "52459dee6c78629caf66ddc5758df04981300b3e27e9ab2ec8c6a0f50afbf5a2",
+    "kernel/bpf/core.c": "b7acae8f39af91286fefcc40a5a2ce6fa858456c6504bea7e9de533784effa96",
+    "kernel/bpf/syscall.c": "30bc154d29520d0bec2fca4df3adecaeaef809be0dfa6fff2adbf21496405500",
+    "kernel/kallsyms.c": "4f2e17f65ae9daabd6b6dbdc40bb87e20c303d5058ed901793540d68f8417b0c",
+    "net/core/sysctl_net_core.c": "1426e18ab916ea7394556d557cab7f7c28304f607b43d934d49e21be8b3c2564",
+    "include/uapi/linux/bpf.h": "7aa96fe43e5013a542c09995c7f4357da4a4e7c9c329ad6281f6778cc5ebb9b1",
+    "include/linux/module.h": "fb2848fc891af96ef778d34b546a84261535bfa6c005bacb2fbe674337a9915d",
+    "kernel/module.c": "678e1234a1d95a356985509196a3a03956b58443da445e9e06fabec0859359c7",
+    "net/Makefile": "8627193a49cba837d2a0b7e7d312abf95e53a27aadbec44ee8df08129d95068f",
+    "net/bpf/Makefile": "3423aa265b4df9e11f2c74c4ede38142e21fe62d65398d90e06d83c9ebf9b4a5",
+    "net/bpf/test_run.c": "17aa8072ac841865beb56b6d7379181808a711698e7768f1cd763cb3e6af79ef",
+    "arch/arm64/net/bpf_jit.h": "9adc4ae6a2ac01f91a96be24d94ba5bf400bee2059bb72821cacf7b7c1043eb2",
+    "arch/arm64/kernel/insn.c": "a99f289be74baa5b50fbe63549b0bf07351563b4f9663ae1df21fb8a0c000d39",
+    "arch/arm64/include/asm/insn.h": "61fda288a3085b447dca3ef2ef7982522256502db66d548e7389c04ec4a7a482"
+  },
+  "module_report": "reports/kernel-bpf-atomic-align-modules.json",
+  "linked_scsi_mq_ops": "585a5a0346269af2d7c4498f227a514775815cd68c4030051dd7d154c64163ad",
+  "linked_object_symbols": {
+    "map_idr": 18446743524124329384,
+    "prog_idr": 18446743524124329280,
+    "htab_lru_map_alloc": 18446743524089694280,
+    "bpf_lru_pop_free": 18446743524089697000,
+    "bpf_jit_compile": 18446743524088619376,
+    "bpf_int_jit_compile": 18446743524088619384,
+    "bpf_prog_kallsyms_add": 18446743524089634160,
+    "bpf_prog_kallsyms_del": 18446743524089634648,
+    "bpf_jit_current": 18446743524130599480,
+    "bpf_jit_limit": 18446743524124130840,
+    "bpf_jit_kallsyms": 18446743524124130828,
+    "hhee_lkm_text_update": 18446743524089326520,
+    "bpf_prog_test_run_skb": 18446743524106942928,
+    "bpf_skb_change_head": 18446743524106886544,
+    "bpf_skb_adjust_room": 18446743524106887640
+  },
+  "jit_hhee_call_relocation": [
+    "2f00: R_AARCH64_CALL26\thhee_lkm_text_update"
+  ],
+  "raw_image_sha256": "6d6374ffe2af32cf892e9b018d66318d1ad769eec204905d71cd4cb7c6499818",
+  "patches": {
+    "patches/kernel/0021-lya-early-screen-console.patch": "2368c733fbea2cceab487f2b60dbe534211d09725dab616a55b9909cd542c6c0",
+    "patches/kernel/0022-lya-screen-console-handoff.patch": "ddf349c126a2cb49e16d653ec972d7f11c245d0cf867526d37ab691b0383e29d",
+    "patches/kernel/0024-hisi-block-fixed-callback-abi.patch": "85df0d7a3b122c2bbb6cec1426328e6b7e31e7f0252540ef4b8cde36d18c4802",
+    "patches/kernel/0025-modem-restore-phy-firmware-load.patch": "c512aabdd9b376e5ffb9ca6140d3e2df4ed5a34feede9cfdae16d7907f7315f3"
+  },
+  "required_ramdisk_sha256": "8ebb7b94c47344460619f3b9167540f277f1f3b16aa9e0f8a6f859973d55a7d6",
+  "previous_ramdisk_sha256": "8ebb7b94c47344460619f3b9167540f277f1f3b16aa9e0f8a6f859973d55a7d6",
+  "required_modem_driver_sha256": "40590bb074bdb28f9152bb5712854c2dba17f55106ba5a412d0e334d27848d7d",
+  "ramdisk_changed_members": {},
+  "ramdisk_other_entries_preserved": 1707,
+  "module_imports_verified": 389,
+  "diagnostic_only_behavior": "Early text console; native display and late power cleanup enabled.",
+  "feature_patch": {
+    "path": "patches/kernel-features/0016-bpf-enforce-legacy-atomic-alignment.patch",
+    "sha256": "21748db6f7a04f5ef2c1e892ca98113b4547564f301f7a6f085ce243d15c3b8a"
+  },
+  "limitations": [
+    "Legacy XADD rejects packet targets and requires one known aligned adjusted-map offset; conservative interval rule without tnum tracking. Hardware validation pending; full Android17 loader and networking remain open."
+  ],
+  "files": {
+    "module-signing.crt": {
+      "bytes": 1883,
+      "sha256": "03a665481ac4c4d58bf20e0caea702a96a48891baa72dfb8915a287e807074f4"
+    },
+    ".config": {
+      "bytes": 167705,
+      "sha256": "aee9f910330a5d15ada2c06642b7849b6391730dbecea05922c03ac1e4d4787d"
+    },
+    "Module.symvers": {
+      "bytes": 733598,
+      "sha256": "de9b18f5d2020ccccc4d04ae3ad3a3953518e47a1bcee2899fb072a82feeae82"
+    },
+    "Image.gz": {
+      "bytes": 15204328,
+      "sha256": "2c4abda39fadbfe45128dfa041c813e90f0f66080684604f97354327073aea86"
+    },
+    "kernel.img": {
+      "bytes": 25165824,
+      "sha256": "4792739fa8929806fc61f776bc85f1c9f05d7c07f12242958881d6d2d0859764"
+    },
+    "recovery_ramdisk.img": {
+      "bytes": 33554432,
+      "sha256": "8ebb7b94c47344460619f3b9167540f277f1f3b16aa9e0f8a6f859973d55a7d6"
+    },
+    "System.map": {
+      "bytes": 7119158,
+      "sha256": "4241a4687a05a4e62e2d2cb0a227424462e67d63610876b77d5389d378bd8746"
+    },
+    "vmlinux": {
+      "bytes": 422176312,
+      "sha256": "8d3edc4a97b12de9654fe3206cb03881f9c99a79e9485450cacca2f06917eded"
+    },
+    "modules/hisi_dummy_ko.ko": {
+      "bytes": 3987,
+      "sha256": "b9ea7c113f38e49ff2ae8482a3744612392027ad7c557bce24856e8095591f1e"
+    },
+    "modules/sw.ko": {
+      "bytes": 87083,
+      "sha256": "abec1a6ec475f2b8ae6a603fd7d0a2e32829d1f68c49360d3c76d4a200f6c827"
+    },
+    "modules/balong_modem.ko": {
+      "bytes": 5391203,
+      "sha256": "ede7ca977f6dfa2a427500ba5926998a1d6aedb677047104f1d48df6ed203531"
+    }
+  }
+}

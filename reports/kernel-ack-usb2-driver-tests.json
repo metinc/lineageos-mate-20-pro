@@ -1,0 +1,125 @@
+{
+  "status": "passed_current_sources_verified",
+  "created_utc": "2026-11-10T15:08:49.060191+00:00",
+  "device_execution": false,
+  "suites": {
+    "clocks": {
+      "evidence_report": "work/kernel-ack-6.18/usb-gates/host-tests.json",
+      "evidence_report_sha256": "60049db0b991847eb1e002520c4e92eb5a8f2f9ebf2f51fe9fb5f91f2a50cabe",
+      "saved_report_reused_after_all_source_hashes_verified": true,
+      "result": {
+        "result": "pass",
+        "cases": 67,
+        "assertions": 151009,
+        "core_cases": 60,
+        "core_assertions": 150973,
+        "provider_adapter_health": {
+          "result": "pass",
+          "cases": 7,
+          "assertions": 36
+        },
+        "files_sha256": {
+          "lya-usb-gates-contract.txt": "fc1dbc6918c5f2ee86094a8bcf46834512bdf99c716340bede85899842d9ca88",
+          "lya-usb-gates-core.h": "6a2504e3514a2f3e84975ebccfe2c892f7f1236779ed5b16ae09efa7a8d58c12",
+          "lya-usb-gates-health-test.c": "796ea8a7be748aee021d2e6f81c24c014bc887a0ebf9050611953f2ceacc616a",
+          "lya-usb-gates-test.c": "8b76bf49c6ef00f9d8e22a65dc61cccab95cad61604fed2b59d132ffc03751f9",
+          "lya-usb-gates-test.py": "1ddd57c737a4ec464983f4232577cf174d956da59a04cc5b652e3c65c2216100",
+          "lya-usb-gates.c": "4a3b94c8658f1b52fd99614e6c089b5eeb996f4586231d0fe509bbf556ed895a",
+          "lya-usb-gates.h": "1704e2f82be14d58add63b39134e63770d217f6a1bd44f7ab25d6b0cce5e1ee4"
+        },
+        "sanitizers": [
+          "address",
+          "undefined"
+        ],
+        "scope": "Actual production gate and dependency transactions and PLL arithmetic; mocked MMIO/CCF calls, no kernel or hardware execution."
+      },
+      "current_source_hashes_verified": true
+    },
+    "phy": {
+      "evidence_report": "work/kernel-ack-6.18/usb-active/usb2-host-tests.json",
+      "evidence_report_sha256": "b17eed40356b97eda0977733c2404ec858a178261584fed88399faec03802a74",
+      "saved_report_reused_after_all_source_hashes_verified": true,
+      "result": {
+        "status": "passed",
+        "cases": 255,
+        "enable_operations": 63,
+        "enable_disable_operations": 94,
+        "actual_adapter_mmio_functions": {
+          "status": "passed",
+          "cases": 25925
+        },
+        "actual_adapter_ccf_retention": {
+          "status": "passed",
+          "cases": 10,
+          "exact_adapter_callbacks_composed_with_production_core": true
+        },
+        "source_sha256": {
+          "lya-usb2-glue.c": "1ecf40c40c8ee2f644debb4e6e88dace88fc03a3e4ab88c2445dfec70f831eab",
+          "lya-usb2-phy-core.h": "626412ec1b61344300268875d0a70c6552fff6969d0af5dcb6da4523418a0460",
+          "lya-usb2-phy-design.json": "ec0005351213b6b3d61e6788b07546f95fe7f9a70a8386eea3eefe23f363e266",
+          "lya-usb2-phy-test.py": "155aa137c0f58cd678279a4a283f76ef2d496726cab36ac148837b600b47b749",
+          "lya-usb2-phy.c": "2100f91a7dcfc11601153b976fd4e442323305cab73a1001a72aaa9ecca79f3d"
+        },
+        "scope": "Actual production transaction and exact adapter MMIO functions compiled against mocks; complete kernel adapter/glue build and hardware remain separate gates."
+      },
+      "current_source_hashes_verified": true
+    },
+    "adoption": {
+      "command": [
+        "python3",
+        "device/huawei/lya/ack/usb/test-usb-adopt.py"
+      ],
+      "rerun_for_current_source": true,
+      "result": {
+        "status": "passed_full_driver_adoption_mocks",
+        "cases": 22,
+        "register_write_callbacks": 0,
+        "readonly_regmap_addresses_checked_per_registration": 65536,
+        "driver_sha256": "1a25826d5c3d850597474433b6a4a2ca9f8ac72f4184c76133e0d7917d0c9097",
+        "test_sha256": "40010776ec917b261847bcb5f8a74953017544c943dcac6cd252cc13b34deecc",
+        "scope": "Complete production driver against mocked kernel APIs; no real regulator core, firmware or device execution."
+      },
+      "sanitizers": [
+        "address",
+        "undefined"
+      ],
+      "current_source_hashes_verified": true,
+      "supersedes_stale_evidence_path": "work/kernel-ack-6.18/usb-runtime/ldo-adoption-tests.json"
+    }
+  },
+  "limitations": [
+    "Mocked IO and kernel/CCF API stubs do not prove hardware behavior or full CCF/regulator-core execution.",
+    "Clock and PHY suites count different scenario types; their case counts must not be added as a homogeneous test count.",
+    "PHY source hash includes glue source for provenance, but this is not a complete glue-probe execution test.",
+    "No ASan/UBSan claim is made for the PHY suite: its current host command uses optimized warning-clean compilation."
+  ],
+  "count_summary": {
+    "clocks": {
+      "cases": 67,
+      "assertions": 151009,
+      "gate_and_dependency_core_cases": 60,
+      "provider_adapter_and_health_cases": 7
+    },
+    "phy": {
+      "core_transaction_scenarios": 255,
+      "exact_adapter_mmio_cases": 25925,
+      "exact_adapter_ccf_retention_cases": 10,
+      "reference_enable_sequence_operations": 63,
+      "reference_enable_disable_sequence_operations": 94
+    },
+    "adoption": {
+      "full_driver_mock_cases": 22,
+      "write_callbacks": 0,
+      "regmap_addresses_rejected_for_write_per_registration": 65536
+    }
+  },
+  "production_driver_hashes": {
+    "lya-usb-gates.c": "4a3b94c8658f1b52fd99614e6c089b5eeb996f4586231d0fe509bbf556ed895a",
+    "lya-usb-gates-core.h": "6a2504e3514a2f3e84975ebccfe2c892f7f1236779ed5b16ae09efa7a8d58c12",
+    "lya-usb-gates.h": "1704e2f82be14d58add63b39134e63770d217f6a1bd44f7ab25d6b0cce5e1ee4",
+    "lya-usb2-phy.c": "2100f91a7dcfc11601153b976fd4e442323305cab73a1001a72aaa9ecca79f3d",
+    "lya-usb2-phy-core.h": "626412ec1b61344300268875d0a70c6552fff6969d0af5dcb6da4523418a0460",
+    "lya-usb2-glue.c": "1ecf40c40c8ee2f644debb4e6e88dace88fc03a3e4ab88c2445dfec70f831eab",
+    "hi6421v700-usb-adopt.c": "1a25826d5c3d850597474433b6a4a2ca9f8ac72f4184c76133e0d7917d0c9097"
+  }
+}

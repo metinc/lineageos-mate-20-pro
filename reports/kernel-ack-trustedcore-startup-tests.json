@@ -1,0 +1,57 @@
+{
+  "status": "composed_startup_cache_order_binding_and_page_lifetime_passed_host",
+  "output": "TRUSTEDCORE_STARTUP_PASS complete_paths=1 retained_and_unpublished_failures=18 invalid_cases=4",
+  "complete_paths": 1,
+  "retained_and_unpublished_failures": 18,
+  "invalid_cases": 4,
+  "successful_callback_order": "describe,ready,allocate,clean_code,clean_rules,clean_queue,SMC,invalidate_queue,clean_wiped_queue,bind_CFC",
+  "actual_production_components": [
+    "startup coordinator",
+    "bootstrap codec",
+    "SMC config retry engine",
+    "CFC readiness/binding functions"
+  ],
+  "sanitizers": [
+    "address",
+    "undefined",
+    "leak"
+  ],
+  "inputs": {
+    "scripts/verify_ack_trustedcore_startup.py": "3cf564a5d704db74230662ec5326015be0bf0d45c7e33cb1f4835e1e0f4eb505",
+    "scripts/tests/ack-trustedcore-startup-test.c": "93fab232fdd7e97ef269d778831aa14ca538beb6bf74f23a92e33b6dd4ded19f",
+    "device/huawei/lya/ack/tee/lya-trustedcore-cfc.c": "22e966cf68332ae0642409ae2c283a3dcfe5a8a2cf944d0d2822808c87d8283c",
+    "work/kernel-ack-6.18/tee-port/startup-tests/cfc-binding.inc": "1e03b31ed79d9ba28091d9bc94aa3e8985a088482e4f3a9dee4d92c6fb81d089",
+    "work/kernel-ack-6.18/tee-port/bootstrap-tests/bootstrap-fixtures.h": "9573d28fb9b77c1ebb926fa06e94b90677438a3ddfa2c59e7dacecac49c22aad",
+    "reports/kernel-ack-trustedcore-bootstrap-tests.json": "461cbb59b9f59d31296289baa71e092d3570861333a7453f25b42209e33ffa4b",
+    "device/huawei/lya/ack/tee/lya-trustedcore-startup.c": "ea89ce32ccc66ab7a25f5bf77d26fcba6a76f2b6db3222019352e27dcf9bd663",
+    "device/huawei/lya/ack/tee/lya-trustedcore-bootstrap.c": "bd0f1f9a07b7217a7f9805140346851e8470d21cda6f06f8c23fd57d5715222d",
+    "device/huawei/lya/ack/tee/lya-trustedcore-smc.c": "c1d0d963258fcadf1abf8f1bc341326536f91ecb6a8eee5b14c3562942cdad7c",
+    "device/huawei/lya/ack/tee/lya-trustedcore-startup.h": "f857536492e53fc4e381281e03411170f51ec20796fe6cd44673f576565cf1b1",
+    "device/huawei/lya/ack/tee/lya-trustedcore-bootstrap.h": "d5d169c9ab729c8eb27df9ff037652e99e94441cae0e03f34c7261ba9a7ff5e9",
+    "device/huawei/lya/ack/tee/lya-trustedcore-abi.h": "24f472423a5b745510c259b5efe9ebfb72df3bd6bb23bb0a09adff912cb310e6",
+    "device/huawei/lya/ack/tee/lya-trustedcore-smc.h": "a991b881df6bf21be7d0324ccef374c699bc99389a4e95bf30bee7f1ae6e0f64",
+    "work/kernel-ack-6.18/tee-port/startup-tests/include/linux/types.h": "e43453a62ac36db923fd54574d70162861c8db020141c83dc7a9a429ec946f40",
+    "work/kernel-ack-6.18/tee-port/startup-tests/include/linux/errno.h": "60175ecaba002923fb6c1369b6ea2a789501132b04d8109c0d5e3a390514dd53",
+    "work/kernel-ack-6.18/tee-port/startup-tests/include/linux/mutex.h": "a987a6f6d8be2c19023a80e9196b0abbfca8adb808b6082eebeb8b6cccc0cb04",
+    "work/kernel-ack-6.18/tee-port/startup-tests/include/linux/string.h": "306d80adea0cf3e88e60c759836487904972534dfc7344a290d71851ccde06e0",
+    "work/kernel-ack-6.18/tee-port/startup-tests/include/linux/crc32.h": "ed478d4f26decb32c6712c3f545ba13216c8f4edcbd7944bb98bb6d11f2b3fb1",
+    "work/kernel-ack-6.18/tee-port/startup-tests/include/linux/smp.h": "a28b6516335e9b18f5f3889d11929a1914d8f858a53e25e949dc22bc855fa796",
+    "work/kernel-ack-6.18/tee-port/startup-tests/include/linux/preempt.h": "8bb2ee3af94229463a4ad45ddf645ada81dbf27aba89276a2cae83774f000a10",
+    "work/kernel-ack-6.18/tee-port/startup-tests/include/asm/barrier.h": "a53e672b678d1bd60a447b63d6a9b90f047850168b1e2c5d58d3f3629f842156",
+    "work/kernel-ack-6.18/tee-port/startup-tests/include/linux/arm-smccc.h": "97fdf9fd69ac5a0b7e2723b05590dc2f6eaf90ca32c3a43af37991077dd21e34",
+    "scripts/tests/trustedcore-include/linux/cpu.h": "7326d07004a0d0123f2aad0e6f14590a3ecbd3872dfb8aea5da872bc2d6fe235",
+    "scripts/tests/trustedcore-include/linux/jiffies.h": "5fd266b363881113ac073036b17f347e22ead1cd0b48a23534d8eebbf5769e9f",
+    "scripts/tests/trustedcore-include/linux/printk.h": "edc954e88284b1b8f15b62b1facbb975af7f9b19695b376a6d39921b6d8d6ec1",
+    "scripts/tests/trustedcore-include/linux/workqueue.h": "3466d2720df0ef5abaa65e386625343912b2ed96414cfbfd00d4338b572b82e0",
+    "device/huawei/lya/ack/tee/lya-trustedcore-cpu0.h": "f4d97a0dbef0d3c85230f0b6ff6eb87a9dda1deb771dcc6c5b9ce0ce00eb481e"
+  },
+  "hardware_tested": false,
+  "firmware_calls_made": false,
+  "limits": [
+    "Host CFC anchors and firmware/root replies are synthetic and never linked into the phone kernel.",
+    "Native allocation, __pa_symbol, workqueue and PoC cache instructions need full-kernel verification; host callbacks only check their required order.",
+    "Only pre-publication failures free a page. Post-publication failures keep it and erase only the private root copy when shared memory is uncertain.",
+    "Synthetic peers are explicitly torn down after assertions; production exposes no release path for a published queue.",
+    "Real client markers/rules, session crypto and user/IRQ/agent transport remain required before hardware activation."
+  ]
+}

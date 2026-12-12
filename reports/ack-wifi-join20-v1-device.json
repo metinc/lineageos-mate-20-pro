@@ -1,0 +1,48 @@
+{
+  "boot_id": "adc9fbcd-3997-4eb8-8838-89aae038a3e5",
+  "kernel_build_id": "c50c22ec722a7f8417c1e9bfdcf8f8e9928a1627",
+  "launcher_report": "reports/user-android17-261117122558961358.json",
+  "build": "24 jobs; fresh matching battery captures; 574-file staging audit",
+  "experiment": "Default-off module parameter wifi_1105.lya_join20 caps the private 5-GHz join request before MIB/channel programming. Scan cache and RF limits are not modified.",
+  "observed_join": {
+    "uptime": 96.072532,
+    "channel": 36,
+    "band": 1,
+    "bandwidth": 0,
+    "index": 0,
+    "rate_hex": "0e000b00",
+    "result": "five 5251 authentication failures"
+  },
+  "radio": {
+    "ap_beacons": 868,
+    "other_filtered_management_frames": 0,
+    "kernel_drops": 0
+  },
+  "restored": {
+    "parameter": "N",
+    "partial_wakelock": "held=false",
+    "wlan_vap_recreated": true,
+    "saved_network_bssid_pin_removed": true,
+    "final_status": "disconnected"
+  },
+  "limits": [
+    "The 20-MHz join still failing rules out the earlier 40-MHz setting as a sufficient explanation, not all channel/RF errors.",
+    "Initial and later 2.4-GHz failures persist; no reliability claim.",
+    "The initial reference calibration preflight aborted before build/flash; after checking all guards individually, the next run completed."
+  ],
+  "next": "Audit remaining calibration/customization wire layouts, beginning with dynamic calibration, against the EMUI 9 host and installed firmware.",
+  "captures": {
+    "work/wifi-join20-trial-20261117/automatic-reconnect.txt": "61b8faeb0a1c597ed61f9bb1156dc041395f1165eb9fe0a440b5a2ce25dd04d8",
+    "work/wifi-join20-trial-20261117/radio-capture.log": "61d65a36e58a125a6b6e835ad27e79267eff79fc48dacbdfea7bb8c2473f0c00",
+    "work/wifi-join20-trial-20261117/initial.txt": "9d6ace2a28c149a3903d530ccb50d02347ddbfda30e46641694695202a9e5497",
+    "work/wifi-join20-trial-20261117/radio.pcap.adapter.txt": "e96025abecf37e2d4adeb4c791ee59a059d4aec1336b8cebe1bc0897ce402cc5",
+    "work/wifi-join20-trial-20261117/trial.log": "bc76f3e6b1c5f12534079984977bbc8bc8c55ee4e8e9f15f86a514291a2b853c",
+    "work/wifi-join20-trial-20261117/trial.py": "45baf851f753714968ce9b20dfa3afe74189871f581a5e0ea880e77411575ec9",
+    "work/wifi-join20-trial-20261117/join-control.txt": "f2dc5cd5f0c4d7e65030875b0c2e0b48c39f4ab121bf0a609ef20a4554ebc93c",
+    "work/wifi-join20-trial-20261117/wifi-dump.txt": "cc8069ce512e6dfad3eb02f88e8b4791933f06a34b10d949330895ffb17ae354",
+    "work/wifi-join20-trial-20261117/direct-5ghz.txt": "cc6a76933d036349d587f88c315da555c961e556c5bd30eb328f7c2ca367f0e0",
+    "work/wifi-join20-trial-20261117/restoration-check.txt": "e78dbc366a3ac6e55e3e46a989fc68197168c780e9a4ad11934660a053481ebe",
+    "work/wifi-join20-trial-20261117/unpinned-final.txt": "1686150cc49ba7510dfeab37668a462972c30e502eca40589e3185ff15bcb9ec",
+    "work/wifi-join20-trial-20261117/radio.pcap": "fdece3ca70be9a60d15ec682102331d400eb48f2ba36c7bec7ffcc6dc4ef5c08"
+  }
+}

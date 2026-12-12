@@ -1,0 +1,151 @@
+{
+  "status": "host_change_head_checks_passed",
+  "output": "59611 assertions passed; 1855 tracked allocations released; 217 controlled COW allocation attempts.\n",
+  "source_sha256": {
+    "net/core/filter.c": "4d1c1a0ad0d418a88d3883cb711f8760b10f443c0e5e99ea95ad6a1b664ef8dc",
+    "kernel/bpf/verifier.c": "f58a44d28741884adec1bed099493c3ec820ebad63276e48210320af7b39bae8",
+    "include/linux/filter.h": "52459dee6c78629caf66ddc5758df04981300b3e27e9ab2ec8c6a0f50afbf5a2",
+    "include/linux/skbuff.h": "c31ccf38293689d4d5b248db1707e5b52ea1d6229955e62bd6dcf90528097544",
+    "include/linux/bpf.h": "3c1f1fc1954895110e1bd61d9cb69b9a712028552b67ada61030e44dddb437ed",
+    "include/linux/bpf_verifier.h": "2cb3d76cde34b299fa2ab19f02c82a812384be24f90927a4b0fa5656291d61d8",
+    "include/uapi/linux/bpf.h": "7aa96fe43e5013a542c09995c7f4357da4a4e7c9c329ad6281f6778cc5ebb9b1"
+  },
+  "test_sha256": {
+    "patches/kernel-features/verify_bpf_change_head.py": "feba81cc51a694f0e5cd9f9b2c487c82f256e12767d8a38e5abc23b1f5776f64",
+    "patches/kernel-features/tests/change_head_host_shim.h": "e1c4c18d678348fa1fdfece53f69ba0e974b4de334f970dc00a44af93f12559c",
+    "patches/kernel-features/tests/change_head_verifier_shim.h": "e31b678dcb2f4a9927fbfbd81f3dbf772137a6292c9149c5fe8eb6c1f4ebede8",
+    "patches/kernel-features/tests/change_head_cases.c": "50c11330cc3fbb34b7a6a74e741884d2fd0a9733665607258dae172a97c04ecd"
+  },
+  "compiler_flags": [
+    "-std=gnu11",
+    "-O1",
+    "-g",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-Wno-unused-function",
+    "-Wno-unused-parameter",
+    "-Wno-sign-compare",
+    "-Wno-implicit-fallthrough",
+    "-fno-strict-aliasing",
+    "-fno-pie",
+    "-no-pie",
+    "-fsanitize=address,undefined"
+  ],
+  "sanitizers": [
+    "address",
+    "undefined"
+  ],
+  "extracted_functions": [
+    "skb_headlen",
+    "skb_headroom",
+    "skb_cloned",
+    "skb_is_gso",
+    "__skb_cow",
+    "skb_cow",
+    "__skb_push",
+    "skb_reset_mac_header",
+    "skb_reset_mac_len",
+    "bpf_compute_data_end",
+    "__bpf_skb_change_head",
+    "bpf_skb_change_head",
+    "bpf_helper_changes_skb_data",
+    "sk_filter_func_proto",
+    "tc_cls_act_func_proto",
+    "xdp_func_proto",
+    "cg_skb_func_proto",
+    "__mark_reg_unknown_value",
+    "mark_reg_unknown_value",
+    "bpf_size_to_bytes",
+    "is_spillable_regtype",
+    "check_stack_write",
+    "check_stack_read",
+    "check_map_access",
+    "may_access_direct_pkt_data",
+    "check_packet_access",
+    "__is_pointer_value",
+    "is_pointer_value",
+    "check_ptr_alignment",
+    "check_mem_access",
+    "check_func_arg",
+    "check_map_func_compatibility",
+    "check_raw_mode",
+    "clear_all_pkt_pointers",
+    "check_call"
+  ],
+  "actual_BPF_CALL_macros": true,
+  "actual_helper_id": 43,
+  "actual_program_type_registration_checked": {
+    "sk_filter": [
+      "SOCKET_FILTER",
+      "sk_filter"
+    ],
+    "sched_cls": [
+      "SCHED_CLS",
+      "tc_cls_act"
+    ],
+    "sched_act": [
+      "SCHED_ACT",
+      "tc_cls_act"
+    ],
+    "xdp": [
+      "XDP",
+      "xdp"
+    ],
+    "cg_skb": [
+      "CGROUP_SKB",
+      "cg_skb"
+    ]
+  },
+  "mutation_tests": {
+    "missing_changes_data_classification": {
+      "rejected": true,
+      "returncode": -6,
+      "first_error": "FAIL /tmp/lya-change-head-host-hkxl98mf/missing_changes_data_classification.c:1776 bpf_helper_changes_skb_data(bpf_skb_change_head)"
+    },
+    "missing_check_call_invalidation": {
+      "rejected": true,
+      "returncode": -6,
+      "first_error": "FAIL /tmp/lya-change-head-host-hkxl98mf/missing_check_call_invalidation.c:1785 e.cur_state.regs[6].type==UNKNOWN_VALUE && e.cur_state.regs[6].id==0 && e.cur_state.regs[6].imm==0"
+    },
+    "missing_spill_invalidation": {
+      "rejected": true,
+      "returncode": -6,
+      "first_error": "FAIL /tmp/lya-change-head-host-hkxl98mf/missing_spill_invalidation.c:1790 e.cur_state.regs[9].type==UNKNOWN_VALUE"
+    },
+    "missing_headroom_bound": {
+      "rejected": true,
+      "returncode": -6,
+      "first_error": "FAIL /tmp/lya-change-head-host-hkxl98mf/missing_headroom_bound.c:1711 run_helper(s,growth,flags)==wanted"
+    },
+    "missing_u32_overflow_guard": {
+      "rejected": true,
+      "returncode": -6,
+      "first_error": "FAIL /tmp/lya-change-head-host-hkxl98mf/missing_u32_overflow_guard.c:1710 run_helper(s,growth,flags)==wanted"
+    },
+    "missing_zero_initialization": {
+      "rejected": true,
+      "returncode": -6,
+      "first_error": "FAIL /tmp/lya-change-head-host-hkxl98mf/missing_zero_initialization.c:1681 s->data[i]==0"
+    },
+    "missing_data_end_refresh": {
+      "rejected": true,
+      "returncode": -6,
+      "first_error": "FAIL /tmp/lya-change-head-host-hkxl98mf/missing_data_end_refresh.c:1689 data_end(s)==s->tail"
+    },
+    "missing_mac_length_reset": {
+      "rejected": true,
+      "returncode": -6,
+      "first_error": "FAIL /tmp/lya-change-head-host-hkxl98mf/missing_mac_length_reset.c:1684 s->mac_len==growth+old_network"
+    }
+  },
+  "allocation_leak_tracking": "Explicit backing, clone ownership, and allocation counters. LeakSanitizer disabled because sandbox tracing prevents it from running.",
+  "limitations": [
+    "Host simulation of pskb_expand_head, backing storage, clone data references, fragmented/GSO metadata and allocation failure; real kernel allocator, fragment ownership, segmentation, networking and concurrency are not executed.",
+    "SKB_MAX_ALLOC uses its production macro with a deliberately synthetic host skb_shared_info layout; its exact device numeric value is not claimed.",
+    "Actual check_call, check_func_arg, packet invalidation, stack spill/fill, and check_mem_access are executed from source. This is not the whole BPF program-load verifier or its instruction/control-flow analysis.",
+    "A new data reload/bounds proof is supplied as controlled verifier state; acceptance of a complete BPF instruction program is left to device tests.",
+    "Actual dispatch functions execute; unrelated helper implementations/prototypes are placeholders. Unused ctx-access and stack-boundary branches fail closed.",
+    "No actual BPF interpreter/JIT execution, BPF_PROG_TEST_RUN usercopy, live TC attachment, or device execution. Existing TEST_RUN harness covers its own output-capacity behavior."
+  ]
+}

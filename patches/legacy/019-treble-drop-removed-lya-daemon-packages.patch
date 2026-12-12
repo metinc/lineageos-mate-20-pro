@@ -1,0 +1,20 @@
+diff --git a/base.mk b/base.mk
+--- a/base.mk
++++ b/base.mk
+@@ -207,10 +207,12 @@
+     android.hardware.biometrics.fingerprint@2.1-service.oppo.compat \
+     android.hardware.biometrics.fingerprint@2.1-service.oplus.compat \
+ 
+-PRODUCT_PACKAGES += \
+-    vr_hwc \
+-    curl \
+-    healthd \
++# LYA has a vendor health@2.0/default HAL; Android17 removed standalone
++# healthd and the obsolete VR compositor. Retain the current charger binary.
++PRODUCT_PACKAGES += curl
++ifeq ($(filter lineage_lya lineage_lya_gapps lineage_lya_ack_gapps,$(TARGET_PRODUCT)),)
++PRODUCT_PACKAGES += vr_hwc healthd
++endif
+ 
+ PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
+     debug.fdsan=warn_once \

@@ -1,0 +1,349 @@
+diff --git a/src/compiler/nir/nir.h b/src/compiler/nir/nir.h
+--- a/src/compiler/nir/nir.h
++++ b/src/compiler/nir/nir.h
+@@ -7117,6 +7117,7 @@
+ bool nir_opt_licm(nir_shader *shader,
+                   nir_opt_licm_filter_cb filter);
+ bool nir_opt_loop(nir_shader *shader);
++bool nir_opt_loop_with_fp32_rotation(nir_shader *shader, bool rotate_float_loop);
+
+ bool nir_opt_loop_unroll(nir_shader *shader);
+ bool nir_opt_loop_unroll_group_alu(nir_shader *shader);
+diff --git a/src/compiler/nir/nir_opt_loop.c b/src/compiler/nir/nir_opt_loop.c
+--- a/src/compiler/nir/nir_opt_loop.c
++++ b/src/compiler/nir/nir_opt_loop.c
+@@ -7,7 +7,6 @@
+ #include "nir.h"
+ #include "nir_control_flow.h"
+ #include "nir_loop_analyze.h"
+-#include "util/u_debug.h"
+
+ static bool
+ is_block_empty(nir_block *block)
+@@ -727,7 +726,7 @@
+
+ static bool
+ opt_loop_cf_list(nir_builder *b, struct exec_list *cf_list,
+-                 nir_loop *current_loop)
++                 nir_loop *current_loop, bool rotate_float_loop)
+ {
+    bool progress = false;
+    foreach_list_typed_safe(nir_cf_node, cf_node, node, cf_list) {
+@@ -740,8 +739,8 @@
+
+       case nir_cf_node_if: {
+          nir_if *nif = nir_cf_node_as_if(cf_node);
+-         progress |= opt_loop_cf_list(b, &nif->then_list, current_loop);
+-         progress |= opt_loop_cf_list(b, &nif->else_list, current_loop);
++         progress |= opt_loop_cf_list(b, &nif->then_list, current_loop, rotate_float_loop);
++         progress |= opt_loop_cf_list(b, &nif->else_list, current_loop, rotate_float_loop);
+          progress |= opt_loop_merge_break_continue(nif);
+          progress |= opt_loop_terminator(nif);
+          progress |= opt_loop_merge_terminators(b, nif, current_loop);
+@@ -751,10 +750,8 @@
+       case nir_cf_node_loop: {
+          nir_loop *loop = nir_cf_node_as_loop(cf_node);
+          assert(!nir_loop_has_continue_construct(loop));
+-         progress |= opt_loop_cf_list(b, &loop->body, loop);
++         progress |= opt_loop_cf_list(b, &loop->body, loop, rotate_float_loop);
+          progress |= opt_loop_last_block(nir_loop_last_block(loop), true, false);
+-         bool rotate_float_loop = b->shader->info.stage == MESA_SHADER_FRAGMENT &&
+-                                  debug_get_bool_option("PAN_TEST_ROTATE_FLOAT_LOOP", false);
+          progress |= opt_loop_peel_initial_break(loop, rotate_float_loop);
+          break;
+       }
+@@ -772,7 +769,7 @@
+  * of break and continue statements.
+  */
+ bool
+-nir_opt_loop(nir_shader *shader)
++nir_opt_loop_with_fp32_rotation(nir_shader *shader, bool rotate_float_loop)
+ {
+    bool progress = false;
+
+@@ -780,7 +777,7 @@
+       nir_builder b = nir_builder_create(impl);
+
+       /* First we run the simple pass to get rid of pesky continues */
+-      if (opt_loop_cf_list(&b, &impl->body, NULL)) {
++      if (opt_loop_cf_list(&b, &impl->body, NULL, rotate_float_loop)) {
+          nir_progress(true, impl, nir_metadata_none);
+
+          /* If that made progress, we're no longer really in SSA form. */
+@@ -793,3 +790,9 @@
+
+    return progress;
+ }
++
++bool
++nir_opt_loop(nir_shader *shader)
++{
++   return nir_opt_loop_with_fp32_rotation(shader, false);
++}
+diff --git a/src/gallium/drivers/panfrost/pan_context.c b/src/gallium/drivers/panfrost/pan_context.c
+--- a/src/gallium/drivers/panfrost/pan_context.c
++++ b/src/gallium/drivers/panfrost/pan_context.c
+@@ -1089,10 +1089,12 @@
+       debug_get_bool_option("PAN_RESTRICT_FRAGMENT_IF_CONVERSION", false);
+    ctx->prefer_full_fragment_occupancy = ctx->restrict_fragment_if_conversion &&
+       debug_get_bool_option("PAN_PREFER_FULL_FRAGMENT_OCCUPANCY", false);
++   ctx->specialize_uniform_loops = ctx->prefer_full_fragment_occupancy &&
++      debug_get_bool_option("PAN_SPECIALIZE_UNIFORM_LOOPS", false);
+    if (dev->arch == 7 && debug_get_bool_option("PAN_VERIFY_USER_UBOS", false))
+-      mesa_logi("Panfrost fragment policy: UBO staging=%u restricted if-conversion=%u full occupancy=%u",
++      mesa_logi("Panfrost fragment policy: UBO staging=%u restricted if-conversion=%u full occupancy=%u loop specialization=%u",
+                 ctx->push_user_ubos, ctx->restrict_fragment_if_conversion,
+-                ctx->prefer_full_fragment_occupancy);
++                ctx->prefer_full_fragment_occupancy, ctx->specialize_uniform_loops);
+
+    int ret;
+
+diff --git a/src/gallium/drivers/panfrost/pan_context.h b/src/gallium/drivers/panfrost/pan_context.h
+--- a/src/gallium/drivers/panfrost/pan_context.h
++++ b/src/gallium/drivers/panfrost/pan_context.h
+@@ -129,6 +129,7 @@
+    bool push_user_ubos;
+    bool restrict_fragment_if_conversion;
+    bool prefer_full_fragment_occupancy;
++   bool specialize_uniform_loops;
+
+    /* Dirty global state */
+    enum pan_dirty_3d dirty;
+@@ -389,6 +390,7 @@
+    bool push_user_ubos;
+    bool restrict_if_conversion;
+    bool prefer_full_occupancy;
++   bool specialize_uniform_loops;
+
+    /* The VS varying layout determines how the FS is compiled (LD_VAR vs
+     * LD_VAR_BUF and byte offsets). Include the full layout in the key so
+diff --git a/src/gallium/drivers/panfrost/pan_shader.c b/src/gallium/drivers/panfrost/pan_shader.c
+--- a/src/gallium/drivers/panfrost/pan_shader.c
++++ b/src/gallium/drivers/panfrost/pan_shader.c
+@@ -142,6 +142,7 @@
+       inputs.fragcolor_nr_cbufs = key->fs.nr_cbufs_for_fragcolor;
+       inputs.restrict_if_conversion = key->fs.restrict_if_conversion;
+       inputs.prefer_full_occupancy = key->fs.prefer_full_occupancy;
++      inputs.specialize_uniform_loops = key->fs.specialize_uniform_loops;
+
+       if (key->fs.sprite_coord_enable) {
+          NIR_PASS(_, s, nir_lower_texcoord_replace_late,
+@@ -375,6 +376,7 @@
+       key->fs.push_user_ubos = ctx->push_user_ubos;
+       key->fs.restrict_if_conversion = ctx->restrict_fragment_if_conversion;
+       key->fs.prefer_full_occupancy = ctx->prefer_full_fragment_occupancy;
++      key->fs.specialize_uniform_loops = ctx->specialize_uniform_loops;
+       break;
+    default:
+       break;
+@@ -506,6 +508,7 @@
+       key.fs.push_user_ubos = ctx->push_user_ubos;
+       key.fs.restrict_if_conversion = ctx->restrict_fragment_if_conversion;
+       key.fs.prefer_full_occupancy = ctx->prefer_full_fragment_occupancy;
++      key.fs.specialize_uniform_loops = ctx->specialize_uniform_loops;
+    }
+
+    return key;
+diff --git a/src/panfrost/compiler/bifrost/bifrost_nir.c b/src/panfrost/compiler/bifrost/bifrost_nir.c
+--- a/src/panfrost/compiler/bifrost/bifrost_nir.c
++++ b/src/panfrost/compiler/bifrost/bifrost_nir.c
+@@ -11,7 +11,6 @@
+ #include "panfrost/compiler/pan_compiler.h"
+ #include "panfrost/compiler/pan_nir.h"
+ #include "util/perf/cpu_trace.h"
+-#include "util/u_debug.h"
+
+ #include "panfrost/model/pan_model.h"
+ #include "valhall/valhall.h"
+@@ -234,7 +233,7 @@
+
+ static void
+ bi_optimize_loop(nir_shader *nir, unsigned arch, bool allow_copies,
+-                 bool restrict_if_conversion)
++                 bool restrict_if_conversion, bool specialize_uniform_loops)
+ {
+    bool progress;
+
+@@ -279,7 +278,8 @@
+       NIR_PASS(progress, nir, nir_opt_dead_cf);
+
+       bool loop_progress = false;
+-      NIR_PASS(loop_progress, nir, nir_opt_loop);
++      NIR_PASS(loop_progress, nir, nir_opt_loop_with_fp32_rotation,
++               specialize_uniform_loops);
+       progress |= loop_progress;
+
+       if (loop_progress) {
+@@ -315,10 +315,12 @@
+
+ static void
+ bi_optimize_late(nir_shader *nir, unsigned arch,
+-                 const struct pan_shader_info *info, bool restrict_if_conversion)
++                 const struct pan_shader_info *info, bool restrict_if_conversion,
++                 bool specialize_uniform_loops)
+ {
+    NIR_PASS(_, nir, nir_opt_shrink_stores, false /* shrink_image_store */);
+-   bi_optimize_loop(nir, arch, false /* allow_copies */, restrict_if_conversion);
++   bi_optimize_loop(nir, arch, false /* allow_copies */, restrict_if_conversion,
++                    specialize_uniform_loops);
+
+    NIR_PASS(_, nir, nir_opt_shrink_vectors, false);
+
+@@ -442,7 +444,7 @@
+    /* Get rid of any global vars before we lower to scratch. */
+    NIR_PASS(_, nir, nir_lower_global_vars_to_local);
+
+-   bi_optimize_loop(nir, arch, true /* allow_copies */, restrict_if_conversion);
++   bi_optimize_loop(nir, arch, true /* allow_copies */, restrict_if_conversion, false);
+
+    NIR_PASS(_, nir, nir_lower_var_copies);
+ }
+@@ -1074,7 +1076,8 @@
+    NIR_PASS(_, nir, nir_lower_load_const_to_scalar);
+    NIR_PASS(_, nir, nir_lower_phis_to_scalar, bi_vectorize_filter, &gpu_arch);
+
+-   bi_optimize_loop(nir, gpu_arch, false /* allow_copies */, inputs->restrict_if_conversion);
++   bi_optimize_loop(nir, gpu_arch, false /* allow_copies */,
++                    inputs->restrict_if_conversion, false);
+ }
+
+ static bool
+@@ -1469,19 +1472,13 @@
+    ralloc_free(clone);
+ }
+
+-DEBUG_GET_ONCE_BOOL_OPTION(pan_test_fragment_licm,
+-                           "PAN_TEST_FRAGMENT_LICM", false)
+-DEBUG_GET_ONCE_BOOL_OPTION(pan_test_fragment_licm_ubo,
+-                           "PAN_TEST_FRAGMENT_LICM_UBO", false)
+-
+ static bool
+ bi_licm_filter(nir_instr *instr, nir_loop *loop, bool dominates_exit)
+ {
+    if (instr->type == nir_instr_type_alu)
+       return true;
+
+-   if (debug_get_option_pan_test_fragment_licm_ubo() &&
+-       instr->type == nir_instr_type_intrinsic) {
++   if (instr->type == nir_instr_type_intrinsic) {
+       nir_intrinsic_instr *load = nir_instr_as_intrinsic(instr);
+       return load->intrinsic == nir_intrinsic_load_ubo &&
+              (dominates_exit || nir_instr_can_speculate(instr)) &&
+@@ -1491,12 +1488,6 @@
+    return false;
+ }
+
+-DEBUG_GET_ONCE_BOOL_OPTION(pan_test_uniform_unswitch,
+-                           "PAN_TEST_UNIFORM_UNSWITCH", false)
+-
+-DEBUG_GET_ONCE_BOOL_OPTION(pan_test_uniform_unswitch_three,
+-                           "PAN_TEST_UNIFORM_UNSWITCH_THREE", false)
+-
+ static nir_def *
+ bi_uniform_loop_condition(nir_loop *loop)
+ {
+@@ -1572,9 +1563,6 @@
+ bi_related_uniform_comparison(nir_loop *loop, nir_def *condition,
+                               nir_def *exclude)
+ {
+-   if (!debug_get_option_pan_test_uniform_unswitch_three())
+-      return NULL;
+-
+    nir_alu_instr *first = nir_def_as_alu(condition);
+    if (first->op != nir_op_ieq_pan)
+       return NULL;
+@@ -1710,6 +1698,47 @@
+    return true;
+ }
+
++static bool
++bi_has_loop(nir_shader *nir)
++{
++   nir_foreach_function_impl(impl, nir) {
++      nir_foreach_block(block, impl) {
++         if (block->cf_node.parent->type == nir_cf_node_loop)
++            return true;
++      }
++   }
++   return false;
++}
++
++/* Failed specialization keeps the existing shader and its register budget. */
++static nir_shader *
++bi_prepare_uniform_loop_variant(nir_shader *nir,
++                                const struct pan_compile_inputs *inputs,
++                                const struct pan_shader_info *info)
++{
++   if (!inputs->specialize_uniform_loops || !bi_has_loop(nir))
++      return NULL;
++
++   nir_shader *candidate = nir_shader_clone(NULL, nir);
++   bi_optimize_late(candidate, inputs->arch, info, inputs->restrict_if_conversion, true);
++
++   bool changed = false;
++   NIR_PASS(_, candidate, nir_opt_licm, bi_licm_filter);
++   NIR_PASS(_, candidate, nir_opt_cse);
++   NIR_PASS(changed, candidate, bi_unswitch_uniform_loop);
++   if (!changed) {
++      ralloc_free(candidate);
++      return NULL;
++   }
++
++   NIR_PASS(_, candidate, nir_shader_instructions_pass, bi_fold_uniform_pan_select,
++            nir_metadata_control_flow, NULL);
++   NIR_PASS(_, candidate, nir_opt_dead_cf);
++   NIR_PASS(_, candidate, nir_opt_copy_prop);
++   NIR_PASS(_, candidate, nir_opt_dce);
++   return candidate;
++}
++
+ void
+ bifrost_compile_shader_nir(nir_shader *nir,
+                            const struct pan_compile_inputs *inputs,
+@@ -1729,24 +1758,11 @@
+       bifrost_handle_unified_idvs_shader(nir);
+    }
+
+-   bi_optimize_late(nir, arch, info, inputs->restrict_if_conversion);
+-
+-   if (arch == 7 && nir->info.stage == MESA_SHADER_FRAGMENT &&
+-       debug_get_option_pan_test_fragment_licm()) {
+-      NIR_PASS(_, nir, nir_opt_licm, bi_licm_filter);
+-      NIR_PASS(_, nir, nir_opt_cse);
+-      if (debug_get_option_pan_test_uniform_unswitch()) {
+-         bool changed = false;
+-         NIR_PASS(changed, nir, bi_unswitch_uniform_loop);
+-         if (changed) {
+-            NIR_PASS(_, nir, nir_shader_instructions_pass, bi_fold_uniform_pan_select,
+-                     nir_metadata_control_flow, NULL);
+-            NIR_PASS(_, nir, nir_opt_dead_cf);
+-            NIR_PASS(_, nir, nir_opt_copy_prop);
+-            NIR_PASS(_, nir, nir_opt_dce);
+-         }
+-      }
+-   }
++   nir_shader *specialized = bi_prepare_uniform_loop_variant(nir, inputs, info);
++   if (specialized)
++      nir = specialized;
++   else
++      bi_optimize_late(nir, arch, info, inputs->restrict_if_conversion, false);
+
+    /* Lower constants to scalar but then immediately fold so we get minimum-
+     * width vectors instead of scalars
+@@ -1810,4 +1826,5 @@
+    }
+
+    info->ubo_mask &= (1 << nir->info.num_ubos) - 1;
++   ralloc_free(specialized);
+ }
+diff --git a/src/panfrost/compiler/pan_compiler.h b/src/panfrost/compiler/pan_compiler.h
+--- a/src/panfrost/compiler/pan_compiler.h
++++ b/src/panfrost/compiler/pan_compiler.h
+@@ -39,6 +39,7 @@
+    bool no_idvs;
+    bool restrict_if_conversion;
+    bool prefer_full_occupancy;
++   bool specialize_uniform_loops;
+    uint32_t view_mask;
+
+    /* Number of colour buffers gl_FragColor broadcasts to.  Only useful for

@@ -1,0 +1,1240 @@
+--- a/drivers/hisi/modem/drv/sim_hotplug/hisi_sim_hotplug_spmi.c
++++ b/drivers/hisi/modem/drv/sim_hotplug/hisi_sim_hotplug_spmi.c
+@@ -35,9 +35,9 @@
+ #include <linux/of_address.h>
+ #include <linux/of_device.h>
+ #include <linux/interrupt.h>
+-#include <linux/hisi-spmi.h>
+-#include <linux/of_hisi_spmi.h>
+-#include <linux/mfd/hisi_pmic.h>
++#include <linux/spmi.h>
++#include <linux/gpio.h>
++#include <linux/lya-pmic-vbus.h>
+ #include <linux/pm_wakeup.h>
+ #include "hisi_sim_hotplug.h"
+ 
+@@ -54,6 +54,7 @@
+ #include <linux/poll.h>
+ #include <linux/platform_device.h>
+ #include <linux/of.h>
++#include <linux/property.h>
+ #ifdef CONFIG_COMPAT
+ #include <linux/compat.h>
+ #endif
+@@ -98,22 +99,23 @@
+ 
+ struct hisi_sim_hotplug_info
+ {
+-    struct workqueue_struct *sim_hotplug_hpd_wq;
+     struct workqueue_struct *sim_hotplug_det_wq;
+     struct workqueue_struct *sim_debounce_delay_wq;
+     struct workqueue_struct *sim_sci_msg_wq;
+-    struct mutex            sim_hotplug_lock;
+-    struct wakeup_source    sim_hotplug_wklock;
+-    struct work_struct      sim_hotplug_hpd_work;
++    struct wakeup_source    *sim_hotplug_wklock;
++    struct spmi_device      *pmic;
++    unsigned int            hpd_configured;
++    u8                      hpd_saved[3];
++    bool                    sci_registered;
++    bool                    simhp_created;
++    bool                    sysfs_created;
+     struct work_struct      sim_hotplug_det_work;
+     struct delayed_work     sim_debounce_delay_work;
+     struct work_struct      sim_sci_msg_work;
+ 
+-    int     hpd_irq;
+     int     det_irq;
+     int     det_gpio;
+     int     old_det_gpio_level;
+-    int     det_debounce_checking;  //indicate det debounce is checking or not
+ 
+     u32     sim_id;
+     u32     card_tray_style;
+@@ -129,21 +131,6 @@
+     u32     factory_send_msg_to_cp;
+     u32     mux_sdsim;
+ 
+-    u32     pmu_status1_address;
+-    u32     pmu_irq_address;
+-    u32     pmu_irq_mask_address;
+-    u32     pmu_sim_ctrl_address;
+-    u32     pmu_sim_deb_ctrl_address;
+-    u32     pmu_ldo11_onoff_eco_address;
+-    u32     pmu_ldo11_vset_address;
+-    u32     pmu_ldo12_pull_down;
+-    u32     pmu_ldo12_onoff_eco_address;
+-    u32     pmu_ldo12_vset_address;
+-    u32     pmu_ldo11_onoff_value;
+-    u32     pmu_ldo11_vset_value;
+-    u32     pmu_ldo12_onoff_value;
+-    u32     pmu_ldo12_vset_value;
+-
+     u8      sim_pluged;
+     u8      func_sel_state;         // 1 indicates on, 0 indicates off, 2 indicates no gpio set
+ };
+@@ -212,7 +199,7 @@
+ static char* card_tray_style_to_string(u32 card_tray);
+ static char* card_status_to_string(int status);
+ static u8 get_card1_status(struct hisi_sim_hotplug_info *info);
+-int sim_hotplug_sdmux_init(struct hisi_sim_hotplug_info *info);
++static int sim_hotplug_sdmux_init(struct hisi_sim_hotplug_info *info);
+ static int sd2jtag_enable = 0;
+ 
+ /* funciton implement */
+@@ -298,273 +285,93 @@
+     }
+ }
+ 
+-static void sim_pmu_hpd_read(struct hisi_sim_hotplug_info *info)
+-{
+-    u32 pmu_status1         = 0;
+-    u32 pmu_irq             = 0;
+-    u32 pmu_irq_mask        = 0;
+-    u32 pmu_sim_ctrl        = 0;
+-    u32 pmu_sim_deb_ctrl    = 0;
+-    u32 pmu_ldo11_onoff     = 0;
+-    u32 pmu_ldo11_vset      = 0;
+-    u32 pmu_ldo12_onoff     = 0;
+-    u32 pmu_ldo12_vset      = 0;
+-
+-    pmu_status1         = hisi_pmic_reg_read(info->pmu_status1_address);
+-    pmu_irq             = hisi_pmic_reg_read(info->pmu_irq_address);
+-    pmu_irq_mask        = hisi_pmic_reg_read(info->pmu_irq_mask_address);
+-    pmu_sim_ctrl        = hisi_pmic_reg_read(info->pmu_sim_ctrl_address);
+-    pmu_sim_deb_ctrl    = hisi_pmic_reg_read(info->pmu_sim_deb_ctrl_address);
+-    pmu_ldo11_onoff     = hisi_pmic_reg_read(info->pmu_ldo11_onoff_eco_address);
+-    pmu_ldo11_vset      = hisi_pmic_reg_read(info->pmu_ldo11_vset_address);
+-    pmu_ldo12_onoff     = hisi_pmic_reg_read(info->pmu_ldo12_onoff_eco_address);
+-    pmu_ldo12_vset      = hisi_pmic_reg_read(info->pmu_ldo12_vset_address);
+-
+-    LOGI("pmu_status1: 0x%02X, pmu_irq: 0x%02X, pmu_irq_mask: 0x%02X, "
+-            "pmu_sim_ctrl: 0x%02X, pmu_sim_deb_ctrl: 0x%02X\n",
+-            pmu_status1, pmu_irq, pmu_irq_mask, pmu_sim_ctrl, pmu_sim_deb_ctrl);
+-
+-    LOGI("pmu_ldo11_onoff: 0x%02X, pmu_ldo11_vset: 0x%02X, "
+-            "pmu_ldo12_onoff: 0x%02X, pmu_ldo12_vset: 0x%02X\n",
+-            pmu_ldo11_onoff, pmu_ldo11_vset, pmu_ldo12_onoff, pmu_ldo12_vset);
+-}
+-
+-static void sim_pmu_hpd_write(struct hisi_sim_hotplug_info *info)
+-{
+-    if (NULL == info)
+-    {
+-        LOGE("info is null.\n");
+-        return;
+-    }
+-
+-    if (0xFF == info->hpd_interrupt_to_close_ldo || 0x00 == info->hpd_interrupt_to_close_ldo)
+-    {
+-        LOGE("hpd_interrupt_to_close_ldo: 0x%02X\n", info->hpd_interrupt_to_close_ldo);
+-        return;
+-    }
+-
+-    // set close ldo when interrupt happened
+-    if (SIM1 == info->sim_id)
+-    {
+-        if (1 == info->mux_sdsim)
+-        {
+-            if (sd2jtag_enable)
+-            {
+-                LOGI("HIMNTN_SD2JTAG is 1\n");
+-                //disable ldo12, ldo16
+-                hisi_pmic_reg_write(info->pmu_sim_ctrl_address, HI6421_IRQ_LDO_DISABLE);
+-                hisi_pmic_reg_write(PMU_SIM_CTRL1_ADDRESS,      HI6421_IRQ_LDO_DISABLE);
+-            }
+-            else
+-            {
+-                LOGI("HIMNTN_SD2JTAG is 0\n");
+-                //enable ldo12, ldo16, means falling edge hardware close ldo
+-                if(info->pmu_ldo12_pull_down == 1)
+-                {
+-                    hisi_pmic_reg_write(info->pmu_sim_ctrl_address, info->hpd_interrupt_to_close_ldo);
+-                }
+-                else
+-                {
+-                    hisi_pmic_reg_write(info->pmu_sim_ctrl_address, 0x02);
+-                }
+-                hisi_pmic_reg_write(PMU_SIM_CTRL1_ADDRESS,      HI6421_IRQ_LDO16_ENABLE);
+-            }
+-        }
+-        else
+-        {
+-            hisi_pmic_reg_write(info->pmu_sim_ctrl_address, info->hpd_interrupt_to_close_ldo);
+-        }
+-    }
+-    else
+-    {
+-        hisi_pmic_reg_write(info->pmu_sim_ctrl_address,         info->hpd_interrupt_to_close_ldo);
+-    }
+-    // set debounce waiting time
+-    hisi_pmic_reg_write(info->pmu_sim_deb_ctrl_address,     info->hpd_debounce_wait_time);
+-}
+-
+-static int sim_read_pmu_dts(struct hisi_sim_hotplug_info *info, struct device_node *np)
+-{
+-    int ret                         = 0;
+-    u32 hpd_interrupt_to_close_ldo  = 0;
+-    u32 hpd_debounce_wait_time      = 0;
+-    u32 pmu_status1_address         = 0;
+-    u32 pmu_irq_address             = 0;
+-    u32 pmu_irq_mask_address        = 0;
+-    u32 pmu_sim_ctrl_address        = 0;
+-    u32 pmu_sim_deb_ctrl_address    = 0;
+-    u32 pmu_ldo11_onoff_eco_address = 0;
+-    u32 pmu_ldo11_vset_address      = 0;
+-    u32 pmu_ldo11_onoff_value       = 0;
+-    u32 pmu_ldo11_vset_value        = 0;
+-    u32 pmu_ldo12_onoff_eco_address = 0;
+-    u32 pmu_ldo12_vset_address      = 0;
+-    u32 pmu_ldo12_onoff_value       = 0;
+-    u32 pmu_ldo12_vset_value        = 0;
+-    u32 pmu_ldo12_pull_down         = 1;
+-    ret = of_property_read_u32(np, "hpd_interrupt_to_close_ldo", &hpd_interrupt_to_close_ldo);
+-    if (ret < 0)
+-    {
+-        LOGE("failed to read hpd_interrupt_to_close_ldo.\n");
++static const u16 sim_hpd_regs[] = { 0x244, 0x245, 0x246 };
++static DEFINE_MUTEX(sim_hpd_config_lock);
++
++static void sim_put_pmic(void *data)
++{
++    put_device(data);
++}
++
++static int sim_get_pmic(struct device *dev, struct hisi_sim_hotplug_info *info)
++{
++    struct device_node *irq_provider __free(device_node) =
++        of_parse_phandle(dev->of_node, "hisilicon,pmic-irqs", 0);
++    struct device_node *np __free(device_node) =
++        of_parse_phandle(dev->of_node, "hisilicon,pmic", 0);
++    struct device_node *irq_pmic __free(device_node) = NULL;
++    int ret;
++
++    if (!of_device_is_compatible(irq_provider, "huawei,lya-pmic-powerkey") ||
++        !of_device_is_compatible(np, "hisilicon,hi6421v700-lya-usb-ufs-active"))
++        return -EINVAL;
++    irq_pmic = of_parse_phandle(irq_provider, "hisilicon,pmic", 0);
++    if (irq_pmic != np)
++        return -EINVAL;
++    info->pmic = spmi_find_device_by_of_node(np);
++    if (!info->pmic)
++        return -EPROBE_DEFER;
++    ret = devm_add_action_or_reset(dev, sim_put_pmic, &info->pmic->dev);
++    if (ret)
+         return ret;
+-    }
+-    info->hpd_interrupt_to_close_ldo = hpd_interrupt_to_close_ldo;
+-
+-    ret = of_property_read_u32(np, "hpd_debounce_wait_time", &hpd_debounce_wait_time);
+-    if (ret < 0)
+-    {
+-        LOGE("failed to read hpd_debounce_wait_time.\n");
+-        return ret;
+-    }
+-    info->hpd_debounce_wait_time = hpd_debounce_wait_time;
+-
+-    LOGI("hpd_interrupt_to_close_ldo: 0x%02X, hpd_debounce_wait_time: 0x%02X\n",
+-            hpd_interrupt_to_close_ldo, hpd_debounce_wait_time);
+-
+-    ret = of_property_read_u32(np, "pmu_status1_address", &pmu_status1_address);
+-    if (ret < 0)
+-    {
+-        LOGE("failed to read pmu_status1_address.\n");
+-        return ret;
+-    }
+-    info->pmu_status1_address = pmu_status1_address;
+-
+-    ret = of_property_read_u32(np, "pmu_irq_address", &pmu_irq_address);
+-    if (ret < 0)
+-    {
+-        LOGE("failed to read pmu_irq_address.\n");
+-        return ret;
+-    }
+-    info->pmu_irq_address = pmu_irq_address;
+-
+-    ret = of_property_read_u32(np, "pmu_irq_mask_address", &pmu_irq_mask_address);
+-    if (ret < 0)
+-    {
+-        LOGE("failed to read pmu_irq_mask_address.\n");
+-        return ret;
+-    }
+-    info->pmu_irq_mask_address = pmu_irq_mask_address;
+-
+-    ret = of_property_read_u32(np, "pmu_sim_ctrl_address", &pmu_sim_ctrl_address);
+-    if (ret < 0)
+-    {
+-        LOGE("failed to read pmu_sim_ctrl_address.\n");
+-        return ret;
+-    }
+-    info->pmu_sim_ctrl_address = pmu_sim_ctrl_address;
+-
+-    ret = of_property_read_u32(np, "pmu_sim_deb_ctrl_address", &pmu_sim_deb_ctrl_address);
+-    if (ret < 0)
+-    {
+-        LOGE("failed to read pmu_sim_deb_ctrl_address.\n");
+-        return ret;
+-    }
+-    info->pmu_sim_deb_ctrl_address = pmu_sim_deb_ctrl_address;
+-
+-    ret = of_property_read_u32(np, "pmu_ldo11_onoff_eco_address", &pmu_ldo11_onoff_eco_address);
+-    if (ret < 0)
+-    {
+-        LOGE("failed to read pmu_ldo11_onoff_eco_address.\n");
+-        return ret;
+-    }
+-    info->pmu_ldo11_onoff_eco_address = pmu_ldo11_onoff_eco_address;
+-
+-    ret = of_property_read_u32(np, "pmu_ldo11_vset_address", &pmu_ldo11_vset_address);
+-    if (ret < 0)
+-    {
+-        LOGE("failed to read pmu_ldo11_vset_address.\n");
+-        return ret;
+-    }
+-    info->pmu_ldo11_vset_address = pmu_ldo11_vset_address;
+-
+-    ret = of_property_read_u32(np, "pmu_ldo12_onoff_eco_address", &pmu_ldo12_onoff_eco_address);
+-    if (ret < 0)
+-    {
+-        LOGE("failed to read pmu_ldo12_onoff_eco_address.\n");
+-        return ret;
+-    }
+-    info->pmu_ldo12_onoff_eco_address = pmu_ldo12_onoff_eco_address;
+-
+-    ret = of_property_read_u32(np, "pmu_ldo12_vset_address", &pmu_ldo12_vset_address);
+-    if (ret < 0)
+-    {
+-        LOGE("failed to read pmu_ldo12_vset_address.\n");
+-        return ret;
+-    }
+-    info->pmu_ldo12_vset_address = pmu_ldo12_vset_address;
+-
+-    ret = of_property_read_u32(np, "pmu_ldo11_onoff_value", &pmu_ldo11_onoff_value);
+-    if (ret < 0)
+-    {
+-        LOGE("failed to read pmu_ldo11_onoff_value.\n");
+-        return ret;
+-    }
+-    info->pmu_ldo11_onoff_value = pmu_ldo11_onoff_value;
+-
+-    ret = of_property_read_u32(np, "pmu_ldo11_vset_value", &pmu_ldo11_vset_value);
+-    if (ret < 0)
+-    {
+-        LOGE("failed to read pmu_ldo11_vset_value.\n");
+-        return ret;
+-    }
+-    info->pmu_ldo11_vset_value = pmu_ldo11_vset_value;
+-
+-    ret = of_property_read_u32(np, "pmu_ldo12_onoff_value", &pmu_ldo12_onoff_value);
+-    if (ret < 0)
+-    {
+-        LOGE("failed to read pmu_ldo12_onoff_value.\n");
+-        return ret;
+-    }
+-    info->pmu_ldo12_onoff_value = pmu_ldo12_onoff_value;
+-
+-    ret = of_property_read_u32(np, "pmu_ldo12_vset_value", &pmu_ldo12_vset_value);
+-    if (ret < 0)
+-    {
+-        LOGE("failed to read pmu_ldo12_vset_value.\n");
+-        return ret;
+-    }
+-    info->pmu_ldo12_vset_value = pmu_ldo12_vset_value;
+-
+-    /*为了区分v4和v4之前的版本，默认配置为1，v4分支以后由终端定制DTS,根据DTS实际情况赋值*/
+-    ret = of_property_read_u32(np, "pmu_ldo12_pull_down", &pmu_ldo12_pull_down);
+-    if (ret < 0)
+-    {
+-        LOGI("read pmu_ldo12_pull_down fail, ldo12 pull down default.\n");
+-        info->pmu_ldo12_pull_down = 1;
+-    }
+-    else
+-    {
+-        LOGI("read pmu_ldo12_pull_down use dts value 0x%x\n",pmu_ldo12_pull_down);
+-        info->pmu_ldo12_pull_down = pmu_ldo12_pull_down;
+-    }
+-    /*最后一个分支可能读不到对应的dts，不判断ret，能走到最后说明前面已经返回成功*/
+-    LOGI("pmu_status1_address: 0x%02X, pmu_irq_address: 0x%02X, pmu_irq_mask_address: 0x%02X, "
+-            "pmu_sim_ctrl_address: 0x%02X, pmu_sim_deb_ctrl_address: 0x%02X\n",
+-            pmu_status1_address, pmu_irq_address, pmu_irq_mask_address, pmu_sim_ctrl_address, pmu_sim_deb_ctrl_address);
+-
+-    LOGI("pmu_ldo11_onoff_eco_address: 0x%02X, pmu_ldo11_vset_address: 0x%02X, "
+-            "pmu_ldo12_onoff_eco_address: 0x%02X, pmu_ldo12_vset_address: 0x%02X\n",
+-            pmu_ldo11_onoff_eco_address, pmu_ldo11_vset_address, pmu_ldo12_onoff_eco_address, pmu_ldo12_vset_address);
+-
+-    LOGI("pmu_ldo11_onoff_value: 0x%02X, pmu_ldo11_vset_value: 0x%02X, "
+-            "pmu_ldo12_onoff_value: 0x%02X, pmu_ldo12_vset_value: 0x%02X\n",
+-            pmu_ldo11_onoff_value, pmu_ldo11_vset_value, pmu_ldo12_onoff_value, pmu_ldo12_vset_value);
+-
+-    LOGI("pmu_ldo12_pull_down: 0x%02X", info->pmu_ldo12_pull_down);
++    if (info->pmic->usid != 9 || !device_is_bound(&info->pmic->dev))
++        return info->pmic->usid != 9 ? -EINVAL : -EPROBE_DEFER;
++    if (!device_property_read_bool(&info->pmic->ctrl->dev, "hisilicon,allow-writes"))
++        return -EPERM;
++    if (!device_link_add(dev, &info->pmic->dev, DL_FLAG_AUTOREMOVE_CONSUMER))
++        return -ENOMEM;
+ 
+     return 0;
+ }
+ 
+-static int sim_pmu_hpd_init(struct hisi_sim_hotplug_info *info, struct device_node *np)
+-{
+-    int ret = -1;
+-
+-    LOGI("hpd initializing.\n");
+-
+-    ret = sim_read_pmu_dts(info, np);
+-    sim_pmu_hpd_write(info);
+-    sim_pmu_hpd_read(info);
+-
++static void sim_restore_hpd(void *data)
++{
++    struct hisi_sim_hotplug_info *info = data;
++    unsigned int i;
++
++    mutex_lock(&sim_hpd_config_lock);
++    for (i = ARRAY_SIZE(sim_hpd_regs); i-- > 0;) {
++        if (!(info->hpd_configured & BIT(i)))
++            continue;
++        if (spmi_ext_register_writel(info->pmic, sim_hpd_regs[i], &info->hpd_saved[i], 1))
++            dev_err(&info->pmic->dev, "cannot restore SIM HPD register %#x\n", sim_hpd_regs[i]);
++    }
++    info->hpd_configured = 0;
++    mutex_unlock(&sim_hpd_config_lock);
++}
++
++static int sim_pmu_hpd_init(struct hisi_sim_hotplug_info *info)
++{
++    const u8 values[] = {
++        info->mux_sdsim ? (sd2jtag_enable ? 0 : 0x02) : 0x0a,
++        sd2jtag_enable ? 0 : 0x08,
++        0,
++    };
++    unsigned int i;
++    u8 readback;
++    int ret = 0;
++
++    if (info->hpd_interrupt_to_close_ldo != 0x0a || info->hpd_debounce_wait_time != 0)
++        return -EINVAL;
++
++    mutex_lock(&sim_hpd_config_lock);
++    for (i = 0; i < ARRAY_SIZE(sim_hpd_regs); i++) {
++        if (i == 1 && !info->mux_sdsim)
++            continue;
++        ret = spmi_ext_register_readl(info->pmic, sim_hpd_regs[i], &info->hpd_saved[i], 1);
++        if (ret)
++            break;
++        info->hpd_configured |= BIT(i);
++        ret = spmi_ext_register_writel(info->pmic, sim_hpd_regs[i], &values[i], 1);
++        if (ret)
++            break;
++        ret = spmi_ext_register_readl(info->pmic, sim_hpd_regs[i], &readback, 1);
++        if (!ret && readback != values[i])
++            ret = -EIO;
++        if (ret)
++            break;
++    }
++    mutex_unlock(&sim_hpd_config_lock);
+     return ret;
+ }
+ 
+@@ -680,11 +487,8 @@
+     int retval;
+     LOGI("adding sim sys node.\n");
+ 
+-    /* wait for kernel_kobj node ready: */
+-    while (NULL == kernel_kobj)
+-    {
+-        msleep(1000);
+-    }
++    if (!kernel_kobj)
++        return -EPROBE_DEFER;
+ 
+     /* Create kobject named "sim",located under /sys/kernel/ */
+     sim_kobj = kobject_create_and_add("sim", kernel_kobj);
+@@ -846,7 +650,7 @@
+     return 0;
+ }
+ 
+-void send_det_msg_to_core(struct hisi_sim_hotplug_info *info, u32 channel_id, u32 sim_pluged)
++static void send_det_msg_to_core(struct hisi_sim_hotplug_info *info, u32 channel_id, u32 sim_pluged)
+ {
+     int ret = 0;
+     u8 sim1_type = STATUS_NO_CARD;
+@@ -924,6 +728,8 @@
+     }
+ 
+     det_gpio_level = gpio_get_value(info->det_gpio);
++    if (det_gpio_level < 0)
++        return;
+     LOGI("sim%d, old_det_gpio_level: %d, det_gpio_level: %d\n",
+             info->sim_id, info->old_det_gpio_level, det_gpio_level);
+     if (det_gpio_level == info->old_det_gpio_level)
+@@ -1048,43 +854,22 @@
+ static void inquiry_sim_det_irq_reg(struct work_struct *work)
+ {
+     struct hisi_sim_hotplug_info *info =
+-            container_of(work, struct hisi_sim_hotplug_info, sim_hotplug_det_work);
+-    int det_gpio_level = 0;
+-    u32 debounce_wait_time = 0;
+-
+-    det_gpio_level = gpio_get_value(info->det_gpio);
+-    LOGI("sim%d, old sim_pluged: %s, det_gpio_level: %d\n",
+-            info->sim_id, simplug_to_string(info->sim_pluged), det_gpio_level);
+-
+-    if (1 == info->send_msg_to_cp)
+-    {
+-        if (0 == info->det_debounce_checking && NULL != info->sim_debounce_delay_wq)
+-        {
+-            info->det_debounce_checking = 1;
+-            if (1 == det_gpio_level)
+-            {
+-                debounce_wait_time = info->det_high_debounce_wait_time;
+-            }
+-            else
+-            {
+-                debounce_wait_time = info->det_low_debounce_wait_time;
+-            }
+-            __pm_wakeup_event(&info->sim_hotplug_wklock, jiffies_to_msecs(debounce_wait_time + 5));
+-
+-            queue_delayed_work(info->sim_debounce_delay_wq,
+-                               &info->sim_debounce_delay_work,
+-                               msecs_to_jiffies(debounce_wait_time));
+-            LOGI("sim%d, det level %d debounce check begin.\n", info->sim_id, det_gpio_level);
+-        }
+-        else
+-        {
+-            LOGI("sim%d, det debounce check is ongoing.\n", info->sim_id);
+-        }
+-    }
+-    else
+-    {
+-        sim_manage_sim_state(det_gpio_level, info);
+-    }
++        container_of(work, struct hisi_sim_hotplug_info, sim_hotplug_det_work);
++    int level;
++    u32 wait_ms;
++
++    level = gpio_get_value(info->det_gpio);
++    if (level < 0)
++        return;
++    if (!info->sim_debounce_delay_wq) {
++        sim_manage_sim_state(level, info);
++        return;
++    }
++
++    wait_ms = level ? info->det_high_debounce_wait_time : info->det_low_debounce_wait_time;
++    __pm_wakeup_event(info->sim_hotplug_wklock, wait_ms + 5);
++    mod_delayed_work(info->sim_debounce_delay_wq, &info->sim_debounce_delay_work,
++                     msecs_to_jiffies(wait_ms));
+ }
+ 
+ static irqreturn_t sim_det_irq_handler(int irq, void *data)
+@@ -1110,74 +895,19 @@
+     int det_gpio_level = 0;
+ 
+     det_gpio_level = gpio_get_value(info->det_gpio);
++    if (det_gpio_level < 0)
++        return;
+ 
+     LOGI("sim%d, old sim_pluged: %s, det_gpio_level: %d, det debounce check end.\n",
+             info->sim_id, simplug_to_string(info->sim_pluged), det_gpio_level);
+     sim_manage_sim_state(det_gpio_level, info);
+-    info->det_debounce_checking = 0;
+-
+-}
+-
+-static void sim_hpd_mask_irq(struct hisi_sim_hotplug_info *info, bool mask)
+-{
+-    struct irq_desc *sim_hpd_irq_desc;
+-
+-    sim_hpd_irq_desc = irq_to_desc(info->hpd_irq);
+-    if (!sim_hpd_irq_desc)
+-    {
+-        LOGE("sim_hpd_irq_desc error\n");
+-        return;
+-    }
+-
+-    if (mask)
+-    {
+-        /* mask interrupts */
+-        sim_hpd_irq_desc->irq_data.chip->irq_mask(&sim_hpd_irq_desc->irq_data);
+-    }
+-    else
+-    {
+-        /* unmask interrupts */
+-        sim_hpd_irq_desc->irq_data.chip->irq_unmask(&sim_hpd_irq_desc->irq_data);
+-    }
++
+ }
+ 
+ static irqreturn_t sim_hpd_irq_handler(int irq, void *data)
+ {
+-    struct hisi_sim_hotplug_info *info = data;
+-    if (NULL == info)
+-    {
+-        LOGE("info is NULL.\n");
+-        return IRQ_HANDLED;
+-    }
+-
+-    LOGI("sim%d sim_hotplug_hpd_work.\n", info->sim_id);
+-
+-    sim_hpd_mask_irq(info, 1);
+-
+-    if (SIM0 == info->sim_id)
+-    {
+-        /* close ldo11 */
+-        //hisi_pmic_reg_write(info->pmu_ldo11_onoff_eco_address, HI6421_IRQ_LDO11_VALUE);
+-        LOGI("IRQ HPD0 happend\n");
+-    }
+-    else if (SIM1 == info->sim_id)
+-    {
+-        /* close ldo12 */
+-        //hisi_pmic_reg_write(info->pmu_ldo12_onoff_eco_address, HI6421_IRQ_LDO12_VALUE);
+-        LOGI("IRQ HPD1 happend\n");
+-    }
+-
+-    queue_work(info->sim_hotplug_hpd_wq, &info->sim_hotplug_hpd_work);
++    hisi_sim_hpd_msg_to_ccore(data);
+     return IRQ_HANDLED;
+-}
+-
+-static void inquiry_sim_hpd_irq_reg(struct work_struct *work)
+-{
+-    struct hisi_sim_hotplug_info *info =
+-            container_of(work, struct hisi_sim_hotplug_info, sim_hotplug_hpd_work);
+-
+-    hisi_sim_hpd_msg_to_ccore(info);
+-    sim_hpd_mask_irq(info, 0);
+ }
+ 
+ static int sim_init_debounce_check_wq(struct hisi_sim_hotplug_info *info)
+@@ -1195,7 +925,6 @@
+ 
+         if (1 == info->send_msg_to_cp)
+         {
+-            info->det_debounce_checking = 0;
+             info->sim_debounce_delay_wq = create_singlethread_workqueue(work_name[info->sim_id]);
+             if (NULL == info->sim_debounce_delay_wq)
+             {
+@@ -1228,7 +957,6 @@
+     u32 det_low_debounce_wait_time  = 0;
+     const char *str_func_sel_state = NULL;
+     const char *str_det_normal_direction = NULL;
+-    enum of_gpio_flags flags;
+ 
+     LOGI("loading dts.\n");
+ 
+@@ -1238,6 +966,8 @@
+         LOGE("no sim hotplug sim_id, so return.\n");
+         return ret;
+     }
++    if (sim_id > SIM1)
++        return -EINVAL;
+     info->sim_id = sim_id;
+ 
+     ret = of_property_read_string(np, "func_sel_state", &str_func_sel_state);
+@@ -1294,7 +1024,7 @@
+     }
+ 
+     /* read det pin gpio number */
+-    info->det_gpio = of_get_gpio_flags(np, 0, &flags);
++    info->det_gpio = of_get_named_gpio(np, "gpios", 0);
+     if (info->det_gpio < 0)
+     {
+         LOGE("det_gpio number: %d, error.\n", info->det_gpio);
+@@ -1307,6 +1037,14 @@
+         return -EINVAL;
+     }
+     info->det_irq = gpio_to_irq(info->det_gpio);
++    if (info->det_irq < 0)
++        return info->det_irq;
++    ret = of_property_read_u32(np, "hpd_interrupt_to_close_ldo", &info->hpd_interrupt_to_close_ldo);
++    if (ret)
++        return ret;
++    ret = of_property_read_u32(np, "hpd_debounce_wait_time", &info->hpd_debounce_wait_time);
++    if (ret)
++        return ret;
+ 
+     if (of_property_read_u32(np, "allocate_gpio", &allocate_gpio))
+     {
+@@ -1411,17 +1149,6 @@
+         sim_plug_state.sim1_det_cnt     = 0;
+     }
+ 
+-    if (1 == info->allocate_gpio)
+-    {
+-        LOGI("sim%d, gpio_request_one, det_gpio: %d\n", info->sim_id, info->det_gpio);
+-        ret = gpio_request_one(info->det_gpio, GPIOF_IN, "sim_det");
+-        if (ret < 0)
+-        {
+-            LOGE("failed to gpio_request_one for sim%d det_gpio: %d.\n", info->sim_id, info->det_gpio);
+-            return ret;
+-        }
+-    }
+-
+     /* create det workqueue */
+     info->sim_hotplug_det_wq = create_singlethread_workqueue("sim_hotplug_det");
+     if (NULL == info->sim_hotplug_det_wq)
+@@ -1431,7 +1158,7 @@
+     }
+ 
+     /*lint -e611 -esym(611,*)*/
+-    INIT_WORK(&info->sim_hotplug_det_work, (void *)inquiry_sim_det_irq_reg);
++    INIT_WORK(&info->sim_hotplug_det_work, inquiry_sim_det_irq_reg);
+     /*lint -e611 +esym(611,*)*/
+ 
+     ret = sim_init_debounce_check_wq(info);
+@@ -1448,31 +1175,16 @@
+         return ret;
+     }
+ 
+-    if (1 == info->shared_det_irq)
+-    {
+-        ret = request_threaded_irq(info->det_irq, sim_det_irq_handler, NULL,
+-                IRQF_TRIGGER_RISING | IRQF_TRIGGER_FALLING | IRQF_NO_SUSPEND | IRQF_SHARED,
+-                "sim_det", info);
+-    }
+-    else
+-    {
+-        ret = request_threaded_irq(info->det_irq, sim_det_irq_handler, NULL,
+-                IRQF_TRIGGER_RISING | IRQF_TRIGGER_FALLING | IRQF_NO_SUSPEND,
+-                "sim_det", info);
+-    }
+-    if (ret < 0)
+-    {
+-        LOGE("request_threaded_irq failed, ret: %d\n", ret);
+-    }
+-
+-    return ret;
++    return 0;
+ }
+ 
+ static int sim_state_init(struct hisi_sim_hotplug_info *info, struct device *dev)
+ {
+-    LOGI("state initializing.\n");
+-
+-    if (0 == gpio_get_value(info->det_gpio))
++    int level = gpio_get_value(info->det_gpio);
++
++    if (level < 0)
++        return level;
++    if (level == 0)
+     {
+         info->old_det_gpio_level = 0;
+         if (NORMAL_CLOSE == info->det_normal_direction)
+@@ -1515,65 +1227,11 @@
+         }
+     }
+ 
+-    mutex_init(&(info->sim_hotplug_lock));
+-    wakeup_source_init(&info->sim_hotplug_wklock, "android-simhotplug");
+ 
+     return 0;
+ }
+ 
+-static int sim_hpd_init(struct hisi_sim_hotplug_info *info, struct spmi_device *pdev)
+-{
+-    int ret = 0;
+-
+-    LOGI("hpd initializing.\n");
+-
+-    if (NULL == pdev)
+-    {
+-        LOGE("pdev is NULL.\n");
+-        return -1;
+-    }
+-
+-    if (SIM0 == info->sim_id)
+-    {
+-        info->hpd_irq = spmi_get_irq_byname(pdev, NULL, "hpd0_falling");
+-    }
+-    else if (SIM1 == info->sim_id)
+-    {
+-        info->hpd_irq = spmi_get_irq_byname(pdev, NULL, "hpd1_falling");
+-    }
+-    else
+-    {
+-        LOGE("sim%d, wrong sim id.\n", info->sim_id);
+-        return -EINVAL;
+-    }
+-
+-    if (info->hpd_irq < 0)
+-    {
+-        return -ENOENT;
+-    }
+-
+-    /* create hpd workqueue */
+-    info->sim_hotplug_hpd_wq = create_singlethread_workqueue("sim_hotplug_hpd");
+-    if (NULL == info->sim_hotplug_hpd_wq)
+-    {
+-        LOGE("sim_hotplug_hpd_wq failed to create work queue.\n");
+-        return -EINVAL;
+-    }
+-
+-    /*lint -e611 -esym(611,*)*/
+-    INIT_WORK(&info->sim_hotplug_hpd_work, (void *)inquiry_sim_hpd_irq_reg);
+-    /*lint -e611 +esym(611,*)*/
+-
+-    ret = request_threaded_irq(info->hpd_irq, sim_hpd_irq_handler, NULL,
+-            IRQF_NO_SUSPEND, "sim_hpd", info);
+-    if (ret < 0)
+-    {
+-        LOGE("sim%d hpd_irq failed to request_threaded_irq, ret: %d\n", info->sim_id, ret);
+-    }
+-
+-    LOGI("sim%d hpd_irq: %d\n", info->sim_id, info->hpd_irq);
+-    return ret;
+-}
++void notify_card_status(int32_t card_status);
+ 
+ void notify_card_status(int32_t card_status)
+ {
+@@ -1628,12 +1286,15 @@
+     return status;
+ }
+ 
+-s32 handle_msg_from_sci(u32 channel_id, u32 len, void *context)
++static struct hisi_sim_hotplug_info *sim_sci_info;
++static DEFINE_SPINLOCK(sim_sci_lock);
++
++static s32 handle_msg_from_sci(u32 channel_id, u32 len, void *context)
+ {
+ 
+     u32 request_id  = 0;
+     s32 read_len    = 0;
+-    struct hisi_sim_hotplug_info *info = context;
++    unsigned long flags;
+ 
+     if (len != sizeof(request_id))
+     {
+@@ -1647,15 +1308,11 @@
+         return -1;
+     }
+ 
+-    LOGI("request_id: %d for simid: %d, mux_sdsim: %d.\n", request_id, info->sim_id, info->mux_sdsim);
+-    switch (request_id)
+-    {
+-        case REQUEST_CARD_STATUS:
+-            queue_work(info->sim_sci_msg_wq, &info->sim_sci_msg_work);
+-            break;
+-
+-        default:
+-            break;
++    if (request_id == REQUEST_CARD_STATUS) {
++        spin_lock_irqsave(&sim_sci_lock, flags);
++        if (sim_sci_info)
++            queue_work(sim_sci_info->sim_sci_msg_wq, &sim_sci_info->sim_sci_msg_work);
++        spin_unlock_irqrestore(&sim_sci_lock, flags);
+     }
+ 
+     return 0;
+@@ -1832,6 +1489,7 @@
+         goto fail_region;
+     }
+ 
++    spin_lock_init(&simhotplug_data.read_lock);
+     cdev_init(&simhotplug_data.simhp_cdev, &simhp_dev_fops);
+     simhotplug_data.simhp_cdev.owner = THIS_MODULE;
+ 
+@@ -1842,10 +1500,11 @@
+         goto fail_cdev_add;
+     }
+ 
+-    simhotplug_data.simhp_class = class_create(THIS_MODULE, simhp_dev_name);
++    simhotplug_data.simhp_class = class_create(simhp_dev_name);
+     if (IS_ERR(simhotplug_data.simhp_class))
+     {
+         LOGE("class_create failed\n");
++        ret = PTR_ERR(simhotplug_data.simhp_class);
+         goto fail_class_create;
+     }
+ 
+@@ -1853,10 +1512,10 @@
+     if (IS_ERR(dev))
+     {
+         LOGE("device_create failed\n");
++        ret = PTR_ERR(dev);
+         goto fail_device_create;
+     }
+ 
+-    spin_lock_init(&simhotplug_data.read_lock);
+ 
+     return 0;
+ 
+@@ -1871,7 +1530,7 @@
+     return ret;
+ }
+ 
+-void remove_simhp_node(int sim_id)
++static void remove_simhp_node(int sim_id)
+ {
+     spin_lock_bh(&simhotplug_data.read_lock);
+     simhotplug_data.simhp_dev_en = false;
+@@ -1887,7 +1546,7 @@
+     LOGE("remove simhp node\n");
+ }
+ 
+-int sim_hotplug_sdmux_init(struct hisi_sim_hotplug_info *info)
++static int sim_hotplug_sdmux_init(struct hisi_sim_hotplug_info *info)
+ {
+     int     ret = 0;
+ 
+@@ -1909,10 +1568,11 @@
+         else
+         {
+             /*lint -e611 -esym(611,*)*/
+-            INIT_WORK(&info->sim_sci_msg_work, (void *)sim_sci_msg_proc);
++            INIT_WORK(&info->sim_sci_msg_work, sim_sci_msg_proc);
+             /*lint -e611 +esym(611,*)*/
+     
+             ret = create_simhp_node(info->sim_id);
++            info->simhp_created = ret == 0;
+         }
+     }
+ #endif
+@@ -1921,203 +1581,118 @@
+ }
+ 
+ 
+-static int hisi_sim_hotplug_probe(struct spmi_device *pdev)
+-{
+-    struct device *dev                  = NULL;
+-    struct device_node *np              = NULL;
+-    struct hisi_sim_hotplug_info *info  = NULL;
+-    int     ret = 0;
+-
+-    LOGI("probe simhotplug\n");
+-
+-    if (NULL == pdev)
+-    {
+-        LOGE("pdev is NULL.\n");
++static void sim_hotplug_release(void *data)
++{
++    struct hisi_sim_hotplug_info *info = data;
++    unsigned long flags;
++
++    if (info->sci_registered) {
++        spin_lock_irqsave(&sim_sci_lock, flags);
++        sim_sci_info = NULL;
++        spin_unlock_irqrestore(&sim_sci_lock, flags);
++        bsp_icc_event_unregister(SIM1_CHANNEL_ID);
++    }
++    if (info->sim_hotplug_det_wq)
++        destroy_workqueue(info->sim_hotplug_det_wq);
++    if (info->sim_debounce_delay_wq) {
++        cancel_delayed_work_sync(&info->sim_debounce_delay_work);
++        destroy_workqueue(info->sim_debounce_delay_wq);
++    }
++    if (info->sim_sci_msg_wq)
++        destroy_workqueue(info->sim_sci_msg_wq);
++    if (info->simhp_created)
++        remove_simhp_node(info->sim_id);
++    if (info->sysfs_created) {
++        kobject_put(sim_kobj);
++        sim_kobj = NULL;
++    }
++    wakeup_source_unregister(info->sim_hotplug_wklock);
++}
++
++static int hisi_sim_hotplug_probe(struct platform_device *pdev)
++{
++    struct device *dev = &pdev->dev;
++    struct hisi_sim_hotplug_info *info;
++    unsigned long flags;
++    int ret;
++
++    if (!of_machine_is_compatible("huawei,lya"))
++        return -ENODEV;
++    if (!bsp_icc_ready())
++        return -EPROBE_DEFER;
++
++    info = devm_kzalloc(dev, sizeof(*info), GFP_KERNEL);
++    if (!info)
++        return -ENOMEM;
++    ret = sim_hotplug_dts_read(info, dev->of_node);
++    if (ret)
++        return ret;
++    if (info->sim_id != (of_device_is_compatible(dev->of_node, HISILICON_SIM_HOTPLUG1) ? SIM1 : SIM0))
+         return -EINVAL;
+-    }
+-
+-    dev = &pdev->dev;
+-    np = dev->of_node;
+-
+-    info = devm_kzalloc(&pdev->dev, sizeof(*info), GFP_KERNEL);
+-    if (!info)
+-    {
+-        LOGE("failed to allocate memory.\n");
++    if (info->mux_sdsim && !IS_ENABLED(CONFIG_MMC_DW_MUX_SDSIM))
++        return -EOPNOTSUPP;
++
++    ret = sim_get_pmic(dev, info);
++    if (ret)
++        return ret;
++
++    if (info->allocate_gpio) {
++        ret = devm_gpio_request_one(dev, info->det_gpio, GPIOF_IN, "sim_det");
++        if (ret)
++            return ret;
++    }
++
++    info->sim_hotplug_wklock = wakeup_source_register(dev, "android-simhotplug");
++    if (!info->sim_hotplug_wklock)
+         return -ENOMEM;
+-    }
+-
+-    ret = sim_hotplug_dts_read(info, np);
++    ret = devm_add_action_or_reset(dev, sim_hotplug_release, info);
++    if (ret)
++        return ret;
++
++    ret = devm_add_action_or_reset(dev, sim_restore_hpd, info);
++    if (ret)
++        return ret;
++    ret = sim_hotplug_init(info);
++    if (ret)
++        return ret;
++    ret = sim_state_init(info, dev);
++    if (ret)
++        return ret;
++
++    flags = IRQF_TRIGGER_RISING | IRQF_TRIGGER_FALLING | IRQF_NO_SUSPEND;
++    if (info->shared_det_irq)
++        flags |= IRQF_SHARED;
++    ret = devm_request_irq(dev, info->det_irq, sim_det_irq_handler, flags, "sim_det", info);
++    if (ret)
++        return ret;
++    ret = devm_lya_pmic_sim_request_irq(dev, info->sim_id, sim_hpd_irq_handler, info);
+     if (ret < 0)
+-    {
+-        LOGE("sim_hotplug_dts_read failed, ret: %d\n", ret);
+-        goto free_info;
+-    }
+-
+-    ret = sim_hotplug_init(info);
+-    if (ret < 0)
+-    {
+-        LOGE("sim_hotplug_init failed, ret: %d\n", ret);
+-        goto free_sim_det_wq;
+-    }
+-
+-    ret = sim_pmu_hpd_init(info, np);
+-    if (ret < 0)
+-    {
+-        LOGE("sim_pmu_hpd_init failed, ret: %d\n", ret);
+-        goto free_sim_det_wq;
+-    }
+-
+-
+-    ret = sim_state_init(info, dev);
+-    if (ret < 0)
+-    {
+-        LOGE("sim_state_init failed, ret: %d\n", ret);
+-        goto free_sim_lock;
+-    }
+-
+-    ret = sim_hpd_init(info, pdev);
+-    if (ret < 0)
+-    {
+-        LOGE("sim_hpd_init failed, ret: %d\n", ret);
+-        goto free_sim_lock;
+-    }
+-
+-    if (SIM0 == info->sim_id)
+-    {
+-        sys_add_sim_node();
+-    }
+-    else if (SIM1 == info->sim_id)
+-    {
+-#ifdef CONFIG_MMC_DW_MUX_SDSIM
+-        if (1 == info->mux_sdsim)
+-        {
+-            ret = sd_sim_detect_run(NULL, !(info->sim_pluged), MODULE_SIM, 0);
+-            LOGI("sd_sim_detect_run ret: %d\n", ret);
+-        }
+-#endif
+-        ret = bsp_icc_event_register(SIM1_CHANNEL_ID, handle_msg_from_sci, info, NULL, NULL);
+-        if (ret != 0)
+-        {
+-            LOGE("bsp_icc_event_register failed, ret: %d\n", ret);
+-            goto free_sim_lock;
+-        }
+-    }
+-
+-    dev_set_drvdata(&pdev->dev, info);
+-
+-    return ret;
+-
+-free_sim_lock:
+-    wakeup_source_trash(&info->sim_hotplug_wklock);
+-    mutex_destroy(&info->sim_hotplug_lock);
+-
+-free_sim_det_wq:
+-    if (info->sim_hotplug_det_wq)
+-    {
+-        destroy_workqueue(info->sim_hotplug_det_wq);
+-    }
+-    if (info->sim_hotplug_hpd_wq)
+-    {
+-        destroy_workqueue(info->sim_hotplug_hpd_wq);
+-    }
+-    if (info->sim_sci_msg_wq)
+-    {
+-        destroy_workqueue(info->sim_sci_msg_wq);
+-    }
+-
+-free_info:
+-    devm_kfree(&pdev->dev, info);
+-
+-    return ret;
+-}
+-
+-static int hisi_sim_hotplug_remove(struct spmi_device *pdev)
+-{
+-    struct hisi_sim_hotplug_info *info;
+-
+-    info = dev_get_drvdata(&pdev->dev);
+-    if (NULL == info)
+-    {
+-        LOGE("dev_get_drvdata is NULL.\n");
+-        return -1;
+-    }
+-
+-    mutex_destroy(&info->sim_hotplug_lock);
+-    wakeup_source_trash(&info->sim_hotplug_wklock);
+-
+-    if (info->sim_hotplug_det_wq)
+-    {
+-        destroy_workqueue(info->sim_hotplug_det_wq);
+-    }
+-    if (info->sim_hotplug_hpd_wq)
+-    {
+-        destroy_workqueue(info->sim_hotplug_hpd_wq);
+-    }
+-    if (info->sim_sci_msg_wq)
+-    {
+-        destroy_workqueue(info->sim_sci_msg_wq);
+-    }
+-
+-    if (1 == info->send_msg_to_cp && info->sim_debounce_delay_wq)
+-    {
+-        LOGI("remove delay work for sim%d\n", info->sim_id);
+-        cancel_delayed_work(&info->sim_debounce_delay_work);
+-        flush_workqueue(info->sim_debounce_delay_wq);
+-        destroy_workqueue(info->sim_debounce_delay_wq);
+-    }
+-
+-    if(SIM1 == info->sim_id)
+-    {
+-        remove_simhp_node(info->sim_id);
+-    }
+-
+-    devm_kfree(&pdev->dev, info);
+-    dev_set_drvdata(&pdev->dev, NULL);
++        return ret;
++
++    if (info->sim_id == SIM0) {
++        ret = sys_add_sim_node();
++        if (ret)
++            return ret;
++        info->sysfs_created = true;
++    } else if (info->sim_sci_msg_wq) {
++        ret = bsp_icc_event_register(SIM1_CHANNEL_ID, handle_msg_from_sci, NULL, NULL, NULL);
++        if (ret)
++            return -EIO;
++        info->sci_registered = true;
++        spin_lock_irqsave(&sim_sci_lock, flags);
++        sim_sci_info = info;
++        spin_unlock_irqrestore(&sim_sci_lock, flags);
++    }
++
++    ret = sim_pmu_hpd_init(info);
++    if (ret)
++        return ret;
++    queue_work(info->sim_hotplug_det_wq, &info->sim_hotplug_det_work);
+ 
+     return 0;
+ }
+ 
+-#ifdef CONFIG_PM
+-static int hisi_sim_hotplug_suspend(struct spmi_device *pdev, pm_message_t state)
+-{
+-    struct hisi_sim_hotplug_info *info;
+-
+-    info = dev_get_drvdata(&pdev->dev);
+-    if (NULL == info)
+-    {
+-        LOGE("dev_get_drvdata is NULL.\n");
+-        return -1;
+-    }
+-
+-    if (!mutex_trylock(&info->sim_hotplug_lock))
+-    {
+-        LOGE("mutex_trylock failed.\n");
+-        return -EAGAIN;
+-    }
+-
+-    return 0;
+-}
+-
+-static int hisi_sim_hotplug_resume(struct spmi_device *pdev)
+-{
+-    struct hisi_sim_hotplug_info *info;
+-
+-    info = dev_get_drvdata(&pdev->dev);
+-    if (NULL == info)
+-    {
+-        LOGE("dev_get_drvdata is NULL.\n");
+-        return -1;
+-    }
+-
+-    /*lint -e455 -esym(455,*)*/
+-    mutex_unlock(&(info->sim_hotplug_lock));
+-    /*lint -e455 +esym(455,*)*/
+-
+-    return 0;
+-}
+-#endif
+-
+-static struct of_device_id hisi_sim_hotplug_of_match[] =
++static const struct of_device_id hisi_sim_hotplug_of_match[] =
+ {
+     { .compatible = HISILICON_SIM_HOTPLUG0, },
+     { .compatible = HISILICON_SIM_HOTPLUG1, },
+@@ -2126,30 +1701,27 @@
+ 
+ MODULE_DEVICE_TABLE(of, hisi_sim_hotplug_of_match);
+ 
+-static struct spmi_driver hisi_sim_hotplug_driver =
++static struct platform_driver hisi_sim_hotplug_driver =
+ {
+     .probe      = hisi_sim_hotplug_probe,
+-    .remove     = hisi_sim_hotplug_remove,
+     .driver     =
+     {
+         .owner      = THIS_MODULE,
+         .name       = "hisi-sim_hotplug",
+         .of_match_table = of_match_ptr(hisi_sim_hotplug_of_match),
+     },
+-#ifdef CONFIG_PM
+-    .suspend        = hisi_sim_hotplug_suspend,
+-    .resume         = hisi_sim_hotplug_resume,
+-#endif
+ };
+ 
++int hisi_sim_hotplug_init(void);
++
+ int __init hisi_sim_hotplug_init(void)
+ {
+-    return spmi_driver_register(&hisi_sim_hotplug_driver);
++    return platform_driver_register(&hisi_sim_hotplug_driver);
+ }
+ 
+ static void __exit hisi_sim_hotplug_exit(void)
+ {
+-    spmi_driver_unregister(&hisi_sim_hotplug_driver);
++    platform_driver_unregister(&hisi_sim_hotplug_driver);
+ }
+ 
+ #ifndef CONFIG_HISI_BALONG_MODEM_MODULE

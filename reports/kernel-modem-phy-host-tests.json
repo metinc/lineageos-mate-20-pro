@@ -1,0 +1,44 @@
+{
+  "status": "firmware_sequence_and_table_checks_passed",
+  "tests": [
+    {
+      "case": "before",
+      "result": "before passed"
+    },
+    {
+      "case": "success",
+      "result": "success passed"
+    },
+    {
+      "case": "dsp-failure",
+      "result": "dsp-failure passed"
+    },
+    {
+      "case": "modem-failure",
+      "result": "modem-failure passed"
+    },
+    {
+      "case": "dt-failure",
+      "result": "dt-failure passed"
+    },
+    {
+      "case": "nv-failure",
+      "result": "nv-failure passed"
+    },
+    {
+      "case": "optional-cert",
+      "result": "optional-cert passed"
+    }
+  ],
+  "source_sha256": "9adf41f873c657763c4df37802bc3b9ccf1c0d5e9a079054893107bcded26eb6",
+  "stock_module_sha256": "8a0c8ff94045c5356a9378a8708bcfa3eab443a5c17c7d156cd8760a442f88bd",
+  "candidate_module_sha256": "3d8a25db2429319e7c6b8432a4bfb0b8a3ccdaa1ddc0adfb06d732c23f7fa870",
+  "firmware_tables_match_stock_by_image_id": true,
+  "dsp_address": "0x29b00000",
+  "dsp_region_size": "0x800000",
+  "limitations": [
+    "Calls into TrustZone are simulated; physical verification remains required."
+  ],
+  "patch_apply_reverse_apply_verified": true,
+  "patch_sha256": "c512aabdd9b376e5ffb9ca6140d3e2df4ed5a34feede9cfdae16d7907f7315f3"
+}

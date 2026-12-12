@@ -1,0 +1,16 @@
+type sysfs_lya_fingerprint_hbm, fs_type, sysfs_type;
+allow system_server sysfs_lya_fingerprint_hbm:file { getattr open read write };
+
+type sysfs_lya_fingerprint, fs_type, sysfs_type;
+type lya_fingerprint_device, dev_type;
+type lya_fingerprinthub_device, dev_type;
+allow hal_fingerprint_default sysfs_lya_fingerprint:file r_file_perms;
+allow hal_fingerprint_default sysfs_lya_fingerprint_hbm:file r_file_perms;
+allow hal_fingerprint_default lya_fingerprint_device:chr_file rw_file_perms;
+allow hal_fingerprint_default lya_fingerprinthub_device:chr_file rw_file_perms;
+allowxperm hal_fingerprint_default lya_fingerprint_device:chr_file ioctl {
+    0x6601 0x6602 0x6604 0x6605 0x6608-0x660a 0x660c
+};
+allowxperm hal_fingerprint_default lya_fingerprinthub_device:chr_file ioctl {
+    0xb1d1-0xb1d3
+};

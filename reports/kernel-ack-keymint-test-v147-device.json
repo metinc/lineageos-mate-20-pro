@@ -1,0 +1,112 @@
+{
+  "status": "fence_members_observed_reference_android_restored",
+  "before_boot_id": "b1f28093-a838-47dd-a02b-6e846b936d74",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-e268908e8ea9/kernel.img",
+  "kernel_sha256": "e268908e8ea9c6df10735042f2317568614c38c14bb3c01b21e5134710d6a20b",
+  "kernel_build_id": "ca6bab2ed1546d31b6365b7fc6b26562a6419959",
+  "system_sha256": "29b7df04fc46d9fb04665eda0dc32ed27bf55bc1992393267927e1bd3f3845f2",
+  "vendor_sha256": "c955b6e10549a322aa27a0e82a7d9cfb25bc716d5c3dc89472363f0340d06f4a",
+  "reference_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "battery_capacity": 100,
+  "battery_temperature_tenths_c": 270,
+  "flash_and_ramdisk_readback_verified": true,
+  "boot_id": "5424fc41-bdf6-4d46-89ca-752c173e36ef",
+  "live_build_id_verified": true,
+  "reference_partitions_readback_verified": true,
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-15T22:42:45.338574+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "0c3fbceeb85e18cfeee274836fa81e99de2ff0e9ca386683f41e6b221a23b913"
+    },
+    "evidence": {
+      "path": "work/kernel-ack-6.18/keymint-test-v147-device/maintained-bringup-profile.txt",
+      "sha256": "7363b3e8388a781cbc19ab0ce1ecea6ff8e4414d658c3dcb26ebae3bbcd462ec"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "primary_drm_node": "/dev/dri/card0",
+    "display_node_selector_sha256": "dc619b93c0857880049c219c4426fb8168b32c524b85a0f2af863cc2c9fd78c1",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true,
+    "touch_ui_test_profile": {
+      "requested": true,
+      "settings_provider_ready": true,
+      "all_actions_succeeded": true,
+      "legacy_app_attach_requested": false,
+      "actions": [
+        {
+          "action": "screen_timeout",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "stay_awake_on_power",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "stop_play_store",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "disable_animations",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "wake_display",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ],
+      "applied_utc": "2026-11-15T22:42:45.338404+00:00",
+      "evidence": {
+        "path": "work/kernel-ack-6.18/keymint-test-v147-device/touch-ui-test-profile.json",
+        "sha256": "609f3ccf8ba262ba08f35ed7e797e5ec0edec4d90490e8b9a57d3aed72428f53"
+      },
+      "helper": {
+        "path": "scripts/ack_touch_ui_profile.py",
+        "sha256": "96d17fc893eb2ec3d2ab588d726cb2f1505ba598d25903d2323943a916519ee3"
+      },
+      "google_play_services_left_available": true,
+      "does_not_prove_responsive_ui": true
+    }
+  },
+  "android_boot_id": "5424fc41-bdf6-4d46-89ca-752c173e36ef",
+  "graphics_renderer": "Mesa, Mali-G76 MC10 (Panfrost), OpenGL ES 3.1 Mesa 26.1.0-devel",
+  "client_release_sync_property": "1",
+  "observed_fence_samples": {
+    "sample_ids": [
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "reservation_member": "lya-dss / lya-scanout, status 0 (pending)",
+    "merged_members": [
+      "lya-boot-display / CRTC:35-crtc-0, status 0 (pending)",
+      "lya-dss / lya-scanout, status 0 (pending)"
+    ],
+    "source": "Transcribed from adb logcat command output; subsequent attempt to save raw buffer yielded no fence lines, so this is not a preserved raw log.",
+    "limitations": "Identities and status observed at sampling time; no independent physical DMA-retirement proof."
+  },
+  "surfaceflinger_restarted_for_recapture": true,
+  "reference_android_boot_completed": true,
+  "reference_root_uid": 0,
+  "reference_battery_capacity": 100,
+  "reference_battery_temperature_tenths_c": 300,
+  "reference_kernel_readback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "reference_ramdisk_readback_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25"
+}

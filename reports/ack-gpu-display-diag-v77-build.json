@@ -1,0 +1,22 @@
+{
+  "status": "combined_gpu_display_diagnostic_v77_built_host_checks_only",
+  "image_sha256": "167d1c49b53d621fc0d0a0bd4a7e7958eb8cde68dba6d6bbe9491d5fbf24c8b7",
+  "image_gz_sha256": "9c8d1b85a94c987e2ea492242b3fb72cf6f38561824749a0a2bc4395e2ebd659",
+  "image_gz_bytes": 14609962,
+  "embedded_watchdog_sha256": "e7cdc027fe3dcbda8aeeb98cc140518896ba985dd0cf9c1c478d9565e1c5c5a0",
+  "watchdog_seconds": 2400,
+  "symbols": [
+    "lya_gpu_diag_probe_allowed",
+    "lya_gpu_diag_arm",
+    "panfrost_probe",
+    "lya_kms_direct_prepare",
+    "lya_dss_direct_execute"
+  ],
+  "battery_learned_full_uah": 3866458,
+  "hardware_tested": false,
+  "flashed": false,
+  "limits": [
+    "GPU, DSS IRQ and direct scanout have not been tested on hardware.",
+    "The watchdog starts only after reference restoration and explicit gate request."
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "status": "ready_retained_buffer_and_alias_fences_and_clean_android_cycle_verified_queued_producers_pending",
+  "native_boot_report": "reports/user-android17-261117170230247990.json",
+  "native_build_id": "a1f5f58392818c0a3c29cefb6c54fd265dcb0a8d",
+  "native_probe_build_report": "reports/ack-gpu-scanout-retain-test-build.json",
+  "clean_ui_boot_report": "reports/user-android17-261117170955886864.json",
+  "clean_ui_build_id": "b5b7d94d781d0662418a5034659940128f390154",
+  "build_jobs": 24,
+  "evidence": {
+    "retained-native.txt": {
+      "path": "work/display-reliability/retained-native.txt",
+      "sha256": "aa61fc04ad0c4c7a85bba8c35f37f7cc5d3e3b2ac30d2ea5496a9aa2556ba54c"
+    },
+    "retained-ui.txt": {
+      "path": "work/display-reliability/retained-ui.txt",
+      "sha256": "be13a92224a027b34b1cc78e6cf217e96b289281491b0b430d3a4b1d13565b25"
+    },
+    "retained-ui-failure-state.txt": {
+      "path": "work/display-reliability/retained-ui-failure-state.txt",
+      "sha256": "897ea89252ff49862b1bbe8220b6f2cea9c287454e09ef0bd8230d75f1fd9e4c"
+    },
+    "retained-ui-activity-state.txt": {
+      "path": "work/display-reliability/retained-ui-activity-state.txt",
+      "sha256": "4b32681adc12a3f4e5ce14b8cf9905408e9ca063bf2080e9f31caaba656cf8fe"
+    },
+    "retained-reference-return.txt": {
+      "path": "work/display-reliability/retained-reference-return.txt",
+      "sha256": "220e53da29845a9e977069e801310c66f0e267a188d86294e7566ab272103d76"
+    },
+    "retained-ui-clean.txt": {
+      "path": "work/display-reliability/retained-ui-clean.txt",
+      "sha256": "e68ffb5bdd20f6896507278628fd7f46d03302bc57cb6571b074199d47f22b0c"
+    },
+    "retained-ui-clean.mkv": {
+      "path": "work/display-reliability/retained-ui-clean.mkv",
+      "sha256": "bad8b89f58dcaac8a5579587d376c66de0e8050b1a2b4fd173c1374360a92606"
+    },
+    "retained-ui-clean.mkv.capture.json": {
+      "path": "work/display-reliability/retained-ui-clean.mkv.capture.json",
+      "sha256": "a68f0936248b8effa37986b2462b4a1f109ea1fb32e0393a3bc2d0db8bf977ae"
+    },
+    "retained-ui-clean-pre-return.txt": {
+      "path": "work/display-reliability/retained-ui-clean-pre-return.txt",
+      "sha256": "27f4b33f65f310040fc188f5bc5e75f3f640374cd30f54da9905d95c2eb409d4"
+    },
+    "clean_ui_reference_return": {
+      "path": "work/display-reliability/retained-ui-clean-reference-return.txt",
+      "sha256": "60e4e620d7110ce2bda27626b3c34495c9bbdc16b333b1acba1d7fe40a2a8673"
+    }
+  },
+  "implementation": [
+    "The NoC-backed path shares a pending READ fence across ready submissions with the same reservation identity. Each prepared/programmed state retains its own GEM reference and membership.",
+    "Completed predecessor states can be removed after a successful NoC drain, but the shared fence remains pending until its last current/prepared member disappears.",
+    "Pending/failed explicit or implicit producers cannot join an active shared read. Legacy delayed/reboot-only paths retain their alias rejection.",
+    "Reservation snapshots and reassertion happen outside the bookkeeping mutex. Cancellation releases only its own membership; uncertain cancellation faults updates and retains references."
+  ],
+  "host_observations": [
+    "100 alternating ready submissions keep one pending read, one current slot and one allocated epoch. Same-reservation distinct GEM wrappers share that read.",
+    "Tests cover cancellation, pending/failed explicit and implicit producers, interrupted reservation acquisition, replacement during alias preparation, failed merge/cancellation and preservation of potentially programmed buffers.",
+    "Actual reservation helper tests cover parent/leaf pending/error status and lock/allocation failures."
+  ],
+  "device_observations": [
+    "Panfrost rendered and read back both buffers. Twelve presents alternating original and alias framebuffer IDs kept a previously exported pending lya-dss dependency unsignaled. Replacement made that prior export successfully ready while the new current buffer stayed write-blocked.",
+    "Two native disable/resume cycles passed release-fence and GPU redraw checks with taint0.",
+    "The native test stopped/restarted SurfaceFlinger. Subsequent Settings launch returned START_CANCELED with DEAD_OBJECT; saved activity logs and camera boot animation document stale framework SurfaceControl sessions. This disrupted run is not UI acceptance.",
+    "A fresh normal boot without graphics-service interruption visibly woke to Settings and scrolled to different rows. SurfaceFlinger PID3062 unchanged, boot complete1, taint0; captured kernel log contains no direct/panel failure or kernel fault markers.",
+    "The native-test boot returned to reference Android with root, boot completion, full kernel/ramdisk hashes and real battery100%,33.0C verified.",
+    "Clean UI trial returned to reference Android: root, boot completion, full kernel/ramdisk hashes, real battery100%,34.0C verified."
+  ],
+  "limits": [
+    "Queued resubmission with a still-pending producer remains rejected with EBUSY while the old read is active; correct separate producer/read lifetimes remain required.",
+    "Device aliases use different framebuffer IDs over the same GEM object. Distinct GEM wrappers sharing a reservation are covered by the host model.",
+    "Native cold start, Android brightness, suspend/resume and complete visual-corruption acceptance remain open.",
+    "Native KMS probes interrupting SurfaceFlinger can invalidate framework SurfaceControl sessions. Use a fresh normal boot for UI acceptance."
+  ],
+  "build_manifests": {
+    "native": {
+      "path": "work/lya-wifi-private-build/user-261117170230247990-manifest.json",
+      "sha256": "92dcd575bc356c27eb7ebe186205ac8b0add7c04e82150541cc88d4dc462469c"
+    },
+    "clean_ui": {
+      "path": "work/lya-wifi-private-build/user-261117170955886864-manifest.json",
+      "sha256": "8ce01cf4a47ee06bfed0a1697e0cad2127ade4949d5a6eb3c24aa944b35631bf"
+    }
+  }
+}

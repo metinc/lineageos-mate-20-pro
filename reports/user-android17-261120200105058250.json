@@ -1,0 +1,100 @@
+{
+  "boot_id": "ef394dde-95b7-4902-ae82-898753f2228d",
+  "kernel_build_id": "2b810f077104cebbab6486d602cc73a06b992b08",
+  "kernel_sha256": "913aba2d45b5520e8d06359b99cfa25654d2e930bbb34bdb2d4308333f7465f0",
+  "status": "handoff_and_diagnostic_profile_verified",
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-20T20:03:35.434222+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "c214d073c1e5c375f8320899116342aa28fae1d363495abfcd447d6b401bb8a5"
+    },
+    "evidence": {
+      "path": "work/user-android17-261120200105058250/maintained-bringup-profile.txt",
+      "sha256": "9dc53f5bf24cb7be282aee83921abd3e4236ec0af31815015b8c60d89926e756"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "usb_rebind_after_suspend": true,
+    "automatic_system_suspend": {
+      "enabled": true,
+      "helper_sha256": "89de013390580110543b0d6c7f44ce500839dfba7db3f80b3ea3cbcaa4492b17",
+      "evidence": {
+        "path": "work/user-android17-261120200105058250/automatic-system-pm.txt",
+        "sha256": "69797a25a271cc1ed38843d75fc72b6cd3be7d8406328d453a033f731687a712"
+      }
+    },
+    "selinux_mode": "Permissive",
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "primary_drm_node": "/dev/dri/card0",
+    "display_node_selector_sha256": "dc619b93c0857880049c219c4426fb8168b32c524b85a0f2af863cc2c9fd78c1",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true,
+    "touch_ui_test_profile": null
+  },
+  "mtp_system_profile": {
+    "system_name": "system-mtp-v1.img",
+    "system_sha256": "6b3db8a11b2066160275b46237df997b847fec94440b52271804bb4bcfef9447",
+    "vendor_name": "vendor-gnss-v2.img",
+    "vendor_sha256": "fd9cec824a83cbb51937f3cd17e4912a53c5d8006f19e3a4ab5f7fc86eeeeeb1",
+    "handoff_sha256": "0009c5e9fbf77dfa2e6c9b02ad819981a47799c1ef6ae6aba17e3d91c4adf605",
+    "mounts_sha256": "033e92ba3e22f1fed392bc1260e7454565faa6071ba7f640a85c7fbd38c88a81",
+    "configfs_rc_sha256": "897422203d640f18400d0c15a190e8556b6f93a8a9ee7503dac034c3e2c25a22"
+  },
+  "thermal_hal_image_profile": {
+    "vendor_name": "vendor-thermal-v4.img",
+    "vendor_sha256": "466cee1b0dde4457e6ed2ae76a90705416fe61c0403fe55cbc92bfe4d6f1509e",
+    "handoff_sha256": "2957748490397eda65cc7610b1885e11a24f22c322bae31b9c493f15630949c1",
+    "mounts_sha256": "0a88132d2dc0ed50cf45b8c74057dd67236992dc1133ee9059f3ca6dea0e734c"
+  },
+  "framework_speaker_profile": {
+    "inputs": {
+      "vendor": "fd9cec824a83cbb51937f3cd17e4912a53c5d8006f19e3a4ab5f7fc86eeeeeb1",
+      "handoff": "0009c5e9fbf77dfa2e6c9b02ad819981a47799c1ef6ae6aba17e3d91c4adf605",
+      "mounts": "033e92ba3e22f1fed392bc1260e7454565faa6071ba7f640a85c7fbd38c88a81"
+    },
+    "files": {
+      "v-aud-9b32dc4e1752.img": "27925bd58e9f2515d28e9d128cb8b91e526a5c0b8876b3553b78916e0f4d845b",
+      "speaker-handoff.cpio": "22084a3fa75454d6ac72377851d91acbd6708a5fe80d41d7c05b04056c6cc327",
+      "mounts.sh": "7d3e8b047b51c4f316fb3e2a1bdd946e7f8fb5ee9f383920bb66cb02dfedffeb"
+    },
+    "apex_sha256": "ec05982bb4e4ed874eca9d6319db91677c8039736355c217d617ddb3142b796d",
+    "broker_sha256": "7f94da47f616b5efb067abef601f563080d4d7dfc2adf63070f76cca4b25a5f0",
+    "stage": {
+      "boot_id": "28fc7fdb-7efc-49a7-b2e8-040b6f970b00",
+      "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+      "images": [
+        {
+          "path": "/data/unencrypted/lya-ack/v-aud-9b32dc4e1752.img",
+          "sha256": "27925bd58e9f2515d28e9d128cb8b91e526a5c0b8876b3553b78916e0f4d845b",
+          "fscrypt_probe": "FSCRYPT_POLICY_ENODATA"
+        }
+      ]
+    }
+  },
+  "flashlight_profile": {
+    "inputs": {
+      "vendor": "27925bd58e9f2515d28e9d128cb8b91e526a5c0b8876b3553b78916e0f4d845b",
+      "handoff": "22084a3fa75454d6ac72377851d91acbd6708a5fe80d41d7c05b04056c6cc327",
+      "mounts": "7d3e8b047b51c4f316fb3e2a1bdd946e7f8fb5ee9f383920bb66cb02dfedffeb"
+    },
+    "files": {
+      "v-torch-fcc0e381192e.img": "4311e2206e4f2b4e04e16f051564f7cdf45bd08c67d50add8677c2c88e6fea01",
+      "torch-handoff.cpio": "6db1c37c3728a9c9f9f90a9c233af6866432b67a5836e2d3209f15c3823d4975",
+      "mounts.sh": "50b7feb19b10173928ed59f08f606087a830b7c3c4cbd2c21fdf78ae71fc73df"
+    },
+    "stage": {
+      "boot_id": "28fc7fdb-7efc-49a7-b2e8-040b6f970b00",
+      "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+      "images": [
+        {
+          "path": "/data/unencrypted/lya-ack/v-torch-fcc0e381192e.img",
+          "sha256": "4311e2206e4f2b4e04e16f051564f7cdf45bd08c67d50add8677c2c88e6fea01",
+          "fscrypt_probe": "FSCRYPT_POLICY_ENODATA"
+        }
+      ]
+    }
+  }
+}

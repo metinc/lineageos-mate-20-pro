@@ -1,0 +1,91 @@
+{
+  "status": "native_dsc_clear_rebuild_and_android_ui_device_verified",
+  "boot_report": "reports/user-android17-261117223357039646.json",
+  "boot_uuid": "1d365b7e-e4db-4149-9d5a-d41aab7a6407",
+  "kernel_build_id": "918d0a39f66f80c25b4381e64b7336e722fe987f",
+  "image_sha256": "043587fbfc748ef5145240aba8fc5097a513265a16a2ba119b3e1beaddf4956e",
+  "profile": {
+    "width": 1440,
+    "height": 3120,
+    "slice_width": 720,
+    "slice_height": 30,
+    "ifbc_type": 9,
+    "bits_per_component": 8,
+    "bits_per_pixel": 8,
+    "pipes": 2,
+    "rc_timing": "Derived from fixed installed geometry and Huawei RC parameters, not copied from MMIO.",
+    "installed_dt_values": {
+      "lcd-kit,vesa-slice-width": 719,
+      "lcd-kit,vesa-slice-height": 29,
+      "lcd-kit,panel-ifbc-type": 9
+    }
+  },
+  "references": {
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_dpe_utils_dssv501.c": "e77f1472ac304cb051efbf5fa4af4113eb80328f93ef13d90547d3f92f277a79",
+    "work/reference/huawei-lya-harmony4/panel-selected/Code_Opensource/kernel/drivers/devkit/lcdkit/lcdkit3.0/kernel/hisi/src/lcd_kit_utils.c": "4c6175d6b76c912ff05067b01df573117cf414a1317056a2787e8fee7b11d19b",
+    "work/reference/huawei-lya-harmony4/dfc-selected/Code_Opensource/kernel/drivers/hisi/ap/platform/kirin980/soc_dss_interface.h": "51eedcfdc744d98ffe71649a8f8555e7f38d7e39bd8ed5b37d09adb7c0c3a09e",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_dpe_utils_dssv501.c": "dcd5c4c2a1897e14a258ab58fcc8b1d803aa96edce922f03b40fe63902c5d9f2",
+    "work/kernel/source/drivers/devkit/lcdkit/lcdkit3.0/kernel/hisi/src/lcd_kit_utils.c": "a632775f778a4dbdfef9db339ca33b2c9e3d0459b9e65012bffc88a61eff07c0"
+  },
+  "maintained_inputs": {
+    "device/huawei/lya/ack/display/lya-boe-dsc.h": "b91a2d655012d4c589e9985a5152ae04b9c4f49c48796f2803f308d8d14eff21",
+    "device/huawei/lya/ack/display/lya-dss-panel.inc": "f154e39e36e820b0cd175757af13db353c8ba71858571aedd9ae7e2435d6b913",
+    "scripts/test_ack_boe_dsc.py": "64f3c95d7bdd31301f2814405b4f151ba266ff08cf6ed206f0c152e5f37f569d",
+    "scripts/test_ack_dsi_ulps.py": "45e948e25d426bd113fa0d66d7f9dba4ff4ff3840b54f80ed72c4a5b6166b0c0"
+  },
+  "host_validation": [
+    "ACK_BOE_DSC_HOST_PASS: native register image equals actual HarmonyOS4 and EMUI9 init_dsc callbacks; dropped writes, reserved-mask preservation, reset/rebuild and active-LDI rejection.",
+    "ACK_DSI_ULPS_HOST_PASS: actual resume code keeps LDI off and omits panel commands after native DSC failure.",
+    "ACK_UNIFIED_DISPLAY_OVERLAY_HOST_PASS: maintained header and DT flag stage/restore."
+  ],
+  "device_validation": [
+    "All configuration fields matched the source-derived profile at adoption.",
+    "Two explicit off/on cycles cleared functional compression fields and interface routing, with zero readbacks, then reconstructed and checked all fields before panel commands/LDI enable.",
+    "Inspected video shows two dark intervals, Settings recovery and changed rows after scrolling.",
+    "SurfaceFlinger stayed PID3062; actual brightness 1003 awake and0 asleep; taint stayed0.",
+    "Captured dmesg has no BUG/WARNING/Oops/SError Interrupt/Kernel panic signatures."
+  ],
+  "cycle_uptimes": {
+    "before": 132.8,
+    "asleep1": 134.97,
+    "wake1": 137.22,
+    "scrolled1": 139.72,
+    "asleep2": 141.82,
+    "wake2": 144.03,
+    "scrolled2": 146.6
+  },
+  "default": "LYA_BOE_DSC=1 in unified wrapper; set0 to retain the prior DSC path. Trial explicitly selected1.",
+  "limitations": [
+    "DSS clocks and DSI host/PHY configuration remain inherited; this is not full cold host initialization.",
+    "Physical block power gating is not claimed; functional DSC fields are explicitly cleared and reconstructed.",
+    "The successful DSC trial retained the normal USB/UFS PM guards; broader PM integration issues remain.",
+    "Camera motion artifacts remain accounted for by the reference control; no blanket corruption-free normal-use acceptance."
+  ],
+  "artifacts": {
+    "work/display-reliability/dsc/native-probe.txt": "db4b2cf4a3730755674d6af553fddfeea04bfcdebfff47307a32d3aba247eafd",
+    "work/display-reliability/dsc/trial-notes.bin": "ef8ae240b5e42a971b006828870ce5b1278089329d6f93ded245896fbc9f46ea",
+    "work/display-reliability/dsc/initial.txt": "e3f08b6f9ade56076d642141e27d2668655fbe50cb75b76e63d52f85fff5ca86",
+    "work/display-reliability/dsc/cycles-test.sh": "255eca969fdd3d6a6c539cee294592c5c6c7b57425a1b058a78abfe8c57572d5",
+    "work/display-reliability/dsc/cycles-test.txt": "79ea703bfec5e0eafcdac13f542ccbf7a58cd90a8e4687b9e1c09b467e541415",
+    "work/display-reliability/dsc/post-dmesg.txt": "d43d975ee783ed4c64d2da29421403095d675320dbd5bca54b9123fafaab5d86",
+    "work/display-reliability/dsc/native-dsc-cycles.mkv": "a3ca68a04821e4a059d38c703501feaa9c11ae7f879e7aa99c5ebd8fa58a41e8",
+    "work/display-reliability/dsc/cycles-contact.jpg": "52756fdf20c51321ae13e36679b82068b56f375d8c8057cfb186d44fd893b373",
+    "work/display-reliability/dsc/return-reference.txt": "18f53e5cf9bbb14f9db9de572e57886e7d6a787e00c7fb9e0733885518c2683c",
+    "work/display-reliability/dsc/reference-after.jpg": "d7ba3667717ab73f7107be1e97ba3b1938c716bb818a3f15d6fa9f8f521f3af7",
+    "work/display-reliability/dsc/reference-return-recovered.txt": "76923a22f88eada0acbdf5d2e724ca87356fa3def49426d53ae28e91d9fda9a5"
+  },
+  "reference_return": {
+    "status": "verified_after_host_xhci_recovery",
+    "boot_uuid": "044ab114-d625-43ee-8524-ca0b8262e4a5",
+    "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+    "kernel_notes_sha256": "94c51395b5626df38274c148783e1893cc87f39ed02b707c1e5382665da53abc",
+    "root_uid": 0,
+    "boot_completed": "1",
+    "sdd40_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+    "sdd42_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+    "battery_capacity": 100,
+    "battery_temp_deci_c": 270,
+    "recovery": "Rebinding the host USB controller restored reference ADB without a phone reflash or a physical cable change.",
+    "scope": "Host-controller recovery proves restored access; it does not establish the trigger of the host failure or clear Android USB-PM integration issues."
+  }
+}

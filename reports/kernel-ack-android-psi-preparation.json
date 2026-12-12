@@ -1,0 +1,31 @@
+{
+  "status": "psi_enabled_kernel_built_and_host_verified_not_device_tested",
+  "reason": "V6 Android logcat shows repeated lmkd exit because /proc/pressure/memory is absent.",
+  "device_evidence": "reports/kernel-ack-android-core-v6-device.json",
+  "kernel": {
+    "path": "artifacts/kernel-ack-android-init-61642fa6a4c4/kernel.img",
+    "sha256": "61642fa6a4c4ff02ef5cb5a70523116d167136cd8367e96c3454842535d95066",
+    "bytes": 25165824
+  },
+  "kernel_build_id": "99af133756a3bddcf1a62117701d495179478f0c",
+  "config": {
+    "CONFIG_PSI": "y",
+    "CONFIG_PSI_DEFAULT_DISABLED": "n"
+  },
+  "inputs": {
+    "device/huawei/lya/ack/ufs/lya_ufs_android.fragment": "312f4f2c0c93820cb7227bb1ceff91c3ca21bf37d8de233ed36e32639a9ff783",
+    "device/huawei/lya/ack/ufs/lya_android_init_full.fragment": "288ec97bf24136c19b89ec2e61c3c456091fa965d23e2c3968cce29dc87e6a55",
+    "work/kernel-ack-6.18/ufs-port/android-init-psi-build.log": "a6f078970854fb1d85fb7eaaf902e271f4c8dccfc58f65a3e2ef8faa8dd71839",
+    "reports/kernel-ack-android-init-preparation.json": "7da6ef037a0d59bd4a57e42de9f945a8af6dcb4093fa1ce5bce675bf7eaeecd7",
+    "reports/kernel-ack-android-init-mmu-system-tests.json": "e2645d62c5c5fea8254533425b5792bd0ee6ca24dcecc1df55b654337290dbbe",
+    "reports/kernel-ack-android-init-idmap-host-tests.json": "f15f99ae61dce09f99c992504ef4f4750176e15bde7ccaf8b09f686c7d296f61",
+    "reports/kernel-ack-android-init-boot-map-host-tests.json": "7f02037e031f4a7ee8f1ddb85d8dd286dd9ccf7e187b4b56ead939dae7d1eabc",
+    "reports/kernel-ack-android-init-checkpoint-placement.json": "e4850822ec8c07f939e04e894c2437a489d9c7bd769efe90099b31357c051b6a"
+  },
+  "hardware_tested": false,
+  "limits": [
+    "A successful build and MMU emulation do not prove lmkd initialization on the phone.",
+    "No additional phone flash or boot for this PSI-only candidate.",
+    "Keymaster/TEE and Android UI remain separate unresolved requirements."
+  ]
+}

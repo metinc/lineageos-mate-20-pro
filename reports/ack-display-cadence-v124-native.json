@@ -1,0 +1,63 @@
+{
+  "trace": "work/kernel-ack-6.18/keymint-test-v124-device/trace.txt",
+  "trace_sha256": "8d758d201e6290bd5f7024b55a3ad95c4302bbec4a399e212e65f94108fc55d2",
+  "irq_count": 3053,
+  "event_combinations": {
+    "00000102": 1359,
+    "00001000": 1665,
+    "00001080": 29
+  },
+  "cadence": {
+    "te": {
+      "count": 1694,
+      "intervals": 1693,
+      "median_interval_ms": 16.155,
+      "min_interval_ms": 16.148,
+      "max_interval_ms": 16.168
+    },
+    "frame_end": {
+      "count": 1359,
+      "intervals": 1358,
+      "median_interval_ms": 16.153,
+      "min_interval_ms": 16.148,
+      "max_interval_ms": 32.329
+    },
+    "active_start": {
+      "count": 29,
+      "intervals": 28,
+      "median_interval_ms": 16.159,
+      "min_interval_ms": 16.151,
+      "max_interval_ms": 1551.322
+    },
+    "active_end": {
+      "count": 1359,
+      "intervals": 1358,
+      "median_interval_ms": 16.153,
+      "min_interval_ms": 16.148,
+      "max_interval_ms": 32.329
+    }
+  },
+  "te_events_between_consecutive_frame_ends": {
+    "1": 1023,
+    "2": 335
+  },
+  "separate_start_to_end_same_address": {
+    "pairs": 29,
+    "overwritten_starts": 0,
+    "mismatched_ends": 0,
+    "coalesced_start_end_irqs": 0,
+    "pending_at_end": false,
+    "te_strictly_inside_counts": {
+      "0": 26,
+      "1": 3
+    },
+    "median_start_to_end_ms": 15.093,
+    "median_start_to_first_inside_te_ms": 16.162,
+    "inside_te_count": 3
+  },
+  "limitations": [
+    "IRQ cadence is not physical presentation rate or proof of DMA retirement.",
+    "Trace gating, lost events, and workload influence observed intervals.",
+    "An IRQ status bit can be reported together with another bit."
+  ]
+}

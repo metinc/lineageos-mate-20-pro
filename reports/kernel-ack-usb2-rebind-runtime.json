@@ -1,0 +1,203 @@
+{
+  "status": "device_rebind_and_fresh_native_host_reopen_verified",
+  "generated_utc": "2026-11-10T22:16:13.789560+00:00",
+  "target": "lya_usb2_rebind",
+  "kernel_image_sha256": "756988ac66fb9f42b1e28243f08865fd9a62315fc275730d421778fb2a0f85a5",
+  "identity": {
+    "boot_id": "864637e9-2715-4854-8f39-7d32bd46d662",
+    "adbd_pid": 32,
+    "adbd_starttime": 342
+  },
+  "runtime_config_exact": true,
+  "runtime_elf_notes_exact": true,
+  "phases": {
+    "baseline": {
+      "verified": true,
+      "identity": {
+        "boot_id": "864637e9-2715-4854-8f39-7d32bd46d662",
+        "adbd_pid": 32,
+        "adbd_starttime": 342
+      },
+      "logger_survived_launch_shell": true,
+      "transfer": {
+        "bytes": 8388608,
+        "source_sha256": "34678fe3e45a24d1e1eb3d72da8f9c980d5dd9e2ba1189996c813f7c0129f013",
+        "pulled_sha256": "34678fe3e45a24d1e1eb3d72da8f9c980d5dd9e2ba1189996c813f7c0129f013",
+        "compression_disabled": true
+      },
+      "source": {
+        "path": "work/kernel-ack-6.18/usb2-rebind-device/adb/baseline-source.bin",
+        "sha256": "34678fe3e45a24d1e1eb3d72da8f9c980d5dd9e2ba1189996c813f7c0129f013",
+        "bytes": 8388608
+      },
+      "pulled": {
+        "path": "work/kernel-ack-6.18/usb2-rebind-device/adb/baseline-pulled.bin",
+        "sha256": "34678fe3e45a24d1e1eb3d72da8f9c980d5dd9e2ba1189996c813f7c0129f013",
+        "bytes": 8388608
+      }
+    },
+    "physical": {
+      "verified": true,
+      "identity": {
+        "boot_id": "864637e9-2715-4854-8f39-7d32bd46d662",
+        "adbd_pid": 32,
+        "adbd_starttime": 342
+      },
+      "same_boot_and_daemon_starttime": true,
+      "transfer": {
+        "bytes": 8388608,
+        "source_sha256": "8b6e1d85c5fb91e7702b9ec53f927989a7c78078daa91b7dada473dbf9703375",
+        "pulled_sha256": "8b6e1d85c5fb91e7702b9ec53f927989a7c78078daa91b7dada473dbf9703375",
+        "compression_disabled": true
+      },
+      "source": {
+        "path": "work/kernel-ack-6.18/usb2-rebind-device/adb/physical-source.bin",
+        "sha256": "8b6e1d85c5fb91e7702b9ec53f927989a7c78078daa91b7dada473dbf9703375",
+        "bytes": 8388608
+      },
+      "pulled": {
+        "path": "work/kernel-ack-6.18/usb2-rebind-device/adb/physical-pulled.bin",
+        "sha256": "8b6e1d85c5fb91e7702b9ec53f927989a7c78078daa91b7dada473dbf9703375",
+        "bytes": 8388608
+      }
+    },
+    "isolated-reopen": {
+      "verified": true,
+      "identity": {
+        "boot_id": "864637e9-2715-4854-8f39-7d32bd46d662",
+        "adbd_pid": 32,
+        "adbd_starttime": 342
+      },
+      "same_boot_and_daemon_starttime": true,
+      "server_port": 5038,
+      "transfer": {
+        "bytes": 8388608,
+        "source_sha256": "e84be534f6284eecafd5a7bbdef55c4ee6300877d9f371c806fc68d335128b01",
+        "pulled_sha256": "e84be534f6284eecafd5a7bbdef55c4ee6300877d9f371c806fc68d335128b01",
+        "compression_disabled": true
+      },
+      "source": {
+        "path": "work/kernel-ack-6.18/usb2-rebind-device/adb/isolated-reopen-source.bin",
+        "sha256": "e84be534f6284eecafd5a7bbdef55c4ee6300877d9f371c806fc68d335128b01",
+        "bytes": 8388608
+      },
+      "pulled": {
+        "path": "work/kernel-ack-6.18/usb2-rebind-device/adb/isolated-reopen-pulled.bin",
+        "sha256": "e84be534f6284eecafd5a7bbdef55c4ee6300877d9f371c806fc68d335128b01",
+        "bytes": 8388608
+      }
+    }
+  },
+  "existing_native_server_reconnect": {
+    "passed": false,
+    "failed_state_queries": 46,
+    "failure": {
+      "phase": "host-reconnect",
+      "exception": "RuntimeError('USB did not return within45s')"
+    }
+  },
+  "fresh_native_server_reopen": {
+    "passed": true,
+    "port": 5038,
+    "usb_backend": "NATIVE",
+    "backend_changed": false,
+    "physical_replug_between_kick_and_reopen": false,
+    "device_reboot_required": false,
+    "adbd_restart_required": false,
+    "other_adb_server_stopped": false,
+    "transition": {
+      "path": "work/kernel-ack-6.18/usb2-rebind-device/native-isolated-transition.json",
+      "sha256": "479fab02ef1238cbe7be6b7f38afcf1c0c1e9fe14546a3bde642744c728fb07b",
+      "bytes": 727
+    }
+  },
+  "dmesg_review": {
+    "evidence": {
+      "path": "work/kernel-ack-6.18/usb2-rebind-device/adb/068-isolated-reopen-dmesg.stdout",
+      "sha256": "c2868fe2d2be0ec58465b0647bb1c972c8fe89066153fdf72bd1c0b49f55c4cf",
+      "bytes": 87762
+    },
+    "fatal_patterns_found": [],
+    "ep0_request_not_queued_count": 3,
+    "ep0_messages": [
+      "[  135.695669] dwc3 ff100000.dwc3: request 000000001e97f43c was not queued to ep0out",
+      "[  247.815774] dwc3 ff100000.dwc3: request 0000000003dda97c was not queued to ep0out",
+      "[  434.407673] dwc3 ff100000.dwc3: request 000000003cc2eb5e was not queued to ep0out"
+    ],
+    "scope": "Saved dmesg through successful isolated reopen; no claim about later operation."
+  },
+  "lifecycle": {
+    "evidence": {
+      "path": "work/kernel-ack-6.18/usb2-rebind-device/adb/069-isolated-reopen-lifecycle.stdout",
+      "sha256": "d0516ad32a05be3d68f74acefccec142c1cbc4a5c53a9a9e2c6818c8701c3221",
+      "bytes": 356269
+    },
+    "complete_samples": 495,
+    "last_complete_sample": 494,
+    "limitations": [
+      "Sampling does not directly resolve the short empty-UDC rebind interval.",
+      "Final retrieved log has a partial trailing sample; only SAMPLE_END records are complete."
+    ]
+  },
+  "host_source_interpretation": {
+    "inference": "Fresh initial scan restores access in the same NATIVE backend; local source scans initially and on USB add events, whereas the recorded software reset produced no remove/add pair.",
+    "limitations": [
+      "Local AOSP source has not been proven byte-identical to the installed host adb binary.",
+      "Device rebind success does not mean the existing host server reconnect succeeds."
+    ],
+    "source": {
+      "path": "work/android/packages/modules/adb/client/usb_linux.cpp",
+      "sha256": "e4e281adc906a3f838ad3ed928484f59c78d26dc392f43635d00f090902efc38",
+      "bytes": 24529
+    }
+  },
+  "evidence": {
+    "test": {
+      "path": "work/kernel-ack-6.18/usb2-rebind-device/adb/usb-test.json",
+      "sha256": "ea4878dff8aceb7fc13262f72cb08a6588b5faa3fdde210d1771af6cd135aca3",
+      "bytes": 33234
+    },
+    "initial": {
+      "path": "work/kernel-ack-6.18/usb2-rebind-device/adb/initial-report.json",
+      "sha256": "e79fcf2c4541445dd22027c999286d1989f3b92a8f0594e0de29410c9adab4cd",
+      "bytes": 1298
+    },
+    "independent_first_phase_review": {
+      "path": "work/kernel-ack-6.18/usb2-rebind-device/review/report.json",
+      "sha256": "52248fa29cdb42635e465df94e0630e521683a7ed4c8e5fdc026c09e7538fb5f",
+      "bytes": 53934
+    },
+    "host_journal": {
+      "path": "work/kernel-ack-6.18/usb2-rebind-device/host-kernel-journal-resume.txt",
+      "sha256": "f8a8cf1f3e56f18b7495113ec830a2d9818a9f98c47f92e9e94dcc2c468b852e",
+      "bytes": 2287
+    },
+    "host_adb_usb": {
+      "path": "work/kernel-ack-6.18/usb2-rebind-device/host-adb-usb-excerpt.txt",
+      "sha256": "b3a6be87a62e3569990354b4b995a66ae95aee6031a0a406519c286a8f771581",
+      "bytes": 150302
+    },
+    "isolated_server_status": {
+      "path": "work/kernel-ack-6.18/usb2-rebind-device/host-isolated-server-status.txt",
+      "sha256": "1b2b22a3baaffaf230d1eca10bdf445979d787c5e64665a3eb1361fa0a12d151",
+      "bytes": 391
+    },
+    "resume_display": {
+      "path": "work/kernel-ack-6.18/usb2-rebind-device/resume-display.jpg",
+      "sha256": "44b9db3935dbe6f84e96d9d3adce5adbe12c1217eb0632e5bce6860ca098f257",
+      "bytes": 279303
+    }
+  },
+  "last_observation": {
+    "state": "eRecovery visible; no USB or Fastboot transport",
+    "cause": "Not established; no continuous diagnostic access through the interruption.",
+    "reference_restore_verified": false
+  },
+  "remaining": [
+    "Reliable reuse of an existing host adb process after software reconnect",
+    "Long-run stability and complete power/charging support",
+    "UFS storage",
+    "Android display stack",
+    "Android/LineageOS framework boot and Google Apps"
+  ]
+}

@@ -1,0 +1,276 @@
+{
+  "allowed_header_changes": [
+    [
+      8,
+      12
+    ],
+    [
+      576,
+      608
+    ]
+  ],
+  "artifact": "artifacts/kernel-reference-capture-137717b10c7b88cb4ad68f850a7679927e1b4f589d7a8b6f05e5b7ff44a4886d",
+  "boot_layout": {
+    "metadata_offset": 15888384,
+    "original_gzip_bytes": 15204095,
+    "page_bytes": 2048,
+    "partition_bytes": 25165824,
+    "payload_offset": 2048,
+    "tail_sha256": "622bdbe940c4becfb9d146bb904d56cc2d574ecdf87b988e0bae4ed6da5719a7"
+  },
+  "compiler_plugins": {
+    "command_file_sha256": "03d0d9958e108d8ad6c4b377309c7faad399d3a647b9ba4418461c42ad933676",
+    "normalized_identity_sha256": "f3546340ba78cbe449d82de35e5e47bc775f4d54b51a6f519f15ca046cac4553",
+    "option_values_sha256": "c24b58eecc819ae04b97363b32f5aad20c0cec5786ce3a56f7fc13773c65078c",
+    "plugin_files_sha256": {
+      "randomize_layout.so": "b672e86c82ac97c008477b7d87d3d77399bfa409d47fd8b130910845f411c15f",
+      "structleak.so": "63cc52019a391726635b198f6089ab12fd1c84d53dc2ad66b931d0a329ef6d27"
+    },
+    "seed_and_option_values_recorded": false
+  },
+  "emulation": {
+    "case_count": 6,
+    "image_sha256": "a3555b30d76fd9f7ea5750818095efdb7c784310b5cb2f28761d5689da3807fd",
+    "limitations": [
+      "Flat RAM QEMU A55/A76; no Kirin devices, secure monitor, HHEE, caches or power behavior modeled.",
+      "EL1 entry only. The bootstrap supplies no DTB; kaslr_early_init alone is skipped and its result injected.",
+      "Before kernel execution a separate MRS fixture reads immutable MIDR/MPIDR, which QEMU omits from its GDB register export.",
+      "Actual page-table rebuild, both MMU transitions, relocations and BSS clearing execute; stop before start_kernel.",
+      "Sentinel cases replay capture macros in MMU-off EL1 RAM; they do not model hardware cache coherency.",
+      "No hardware boot, Android startup or firmware compatibility is established by these tests."
+    ],
+    "path": "work/kernel-reference-capture/system-tests/report.json",
+    "sha256": "dddd9aa61a44634fcaf47589d6494fa6329f7f17058b8e814d222a45c681de26",
+    "source_hashes": {
+      "device/huawei/lya/boot-capture/lya-boot-capture-asm.h": "7d9d1baa647012551d9071f85a4b3396e8115e7c007d9228423b26af7e1ab1c5",
+      "device/huawei/lya/boot-capture/lya-boot-capture-dump.h": "7822d1b48f8147ced8ee5e40bb8932c86fa61a1da05f07686b18490a57b4ee2c",
+      "device/huawei/lya/boot-capture/lya-boot-capture-layout.h": "0f0d76e41e00db76f3110408448da84ef3138b8ad71db5911dbb1a097556636b",
+      "device/huawei/lya/boot-capture/lya-boot-capture-tables.h": "173edb43b8fa86a43468e031c217f0da3d6dab6a5807710984b226b669ae3c2a",
+      "scripts/tests/ack-mmu-bootstrap.S": "a5248cade7dc1a41e724492d335b2d7c48f9a89d8678dbebb49993c804a817ff",
+      "scripts/tests/reference-boot-capture-gdb.py": "761cb5cfb54694506e3a34cefaf11b549b77199a7a9d9066f806f003cc92316b",
+      "scripts/tests/reference-boot-capture-ident.S": "299f7b570e9bc9958a7cb19bf1bfef6936c08ea8eac959be350079b0fcfa8ff3",
+      "scripts/tests/reference-boot-capture-tables.py": "22725229dc023c9694d80d80b5513a5f464d21ddb3459e42ec7f5e5fc779393f",
+      "scripts/verify_reference_boot_capture.py": "07a87f85f0a72849d29dc7133975330ec8768e89f061ebb1226c7720596d27f9"
+    },
+    "status": "passed_reference_capture_emulation",
+    "tables_enabled": true,
+    "vmlinux_sha256": "a9ef81b8cb9e3ab5e89c5ec56ef362c205bf443069ecec4f5a1d3ef48d1c89f4"
+  },
+  "files": {
+    ".config": {
+      "bytes": 167705,
+      "sha256": "aee9f910330a5d15ada2c06642b7849b6391730dbecea05922c03ac1e4d4787d"
+    },
+    "Image": {
+      "bytes": 41000968,
+      "sha256": "a3555b30d76fd9f7ea5750818095efdb7c784310b5cb2f28761d5689da3807fd"
+    },
+    "Image.gz": {
+      "bytes": 15206976,
+      "sha256": "1066311f06c9713bd4cd33e259c0048c9e538cbca2a96dcca4d5fb6c67ea79be"
+    },
+    "Module.symvers": {
+      "bytes": 733598,
+      "sha256": "57d458cba4d752d14f5de60a59a7f8f221d9a3dcbdddff19164094b98e109ae8"
+    },
+    "System.map": {
+      "bytes": 7119727,
+      "sha256": "9829289401c1ebb5a2f708d906c9d4278db585be9066ce6683f7d756212d4bef"
+    },
+    "kernel.img": {
+      "bytes": 25165824,
+      "sha256": "137717b10c7b88cb4ad68f850a7679927e1b4f589d7a8b6f05e5b7ff44a4886d"
+    },
+    "vmlinux": {
+      "bytes": 422140928,
+      "sha256": "a9ef81b8cb9e3ab5e89c5ec56ef362c205bf443069ecec4f5a1d3ef48d1c89f4"
+    }
+  },
+  "gzip_bytes": 15206976,
+  "integration": {
+    "build": "work/kernel-reference-capture/out",
+    "config_sha256": "aee9f910330a5d15ada2c06642b7849b6391730dbecea05922c03ac1e4d4787d",
+    "kernel_release": "4.9.148-lya-diag-20261108+",
+    "module_symvers_sha256": "57d458cba4d752d14f5de60a59a7f8f221d9a3dcbdddff19164094b98e109ae8",
+    "pre_enable_routes": {
+      "kaslr": "direct_branch_before_mmu_enable",
+      "pre": "direct_branch_before_mmu_enable"
+    },
+    "preserved_feature_sources": {
+      "arch/arm64/include/asm/insn.h": "61fda288a3085b447dca3ef2ef7982522256502db66d548e7389c04ec4a7a482",
+      "arch/arm64/kernel/insn.c": "a99f289be74baa5b50fbe63549b0bf07351563b4f9663ae1df21fb8a0c000d39",
+      "arch/arm64/net/bpf_jit.h": "9adc4ae6a2ac01f91a96be24d94ba5bf400bee2059bb72821cacf7b7c1043eb2",
+      "arch/arm64/net/bpf_jit_comp.c": "fd841f5ddf6e24dfc4a97a5794bc7046587ba8b686f06ae2333b681e4b39dc42",
+      "include/linux/bpf-cgroup.h": "75723c9eb5978c707b79e586dbeefc36e74ca7f60b2952263bcc847e6755b924",
+      "include/linux/bpf.h": "3c1f1fc1954895110e1bd61d9cb69b9a712028552b67ada61030e44dddb437ed",
+      "include/linux/filter.h": "52459dee6c78629caf66ddc5758df04981300b3e27e9ab2ec8c6a0f50afbf5a2",
+      "include/linux/list.h": "67fa1d6d046109d0886c08571b9454e32c208db2f2ada955828e2feaf2a99d69",
+      "include/linux/list_nulls.h": "6156d63ab837304b2e688907d9fb72e91aa7233ed1d2011b7e75db028d078c6f",
+      "include/linux/module.h": "fb2848fc891af96ef778d34b546a84261535bfa6c005bacb2fbe674337a9915d",
+      "include/linux/rculist_nulls.h": "32a2466a7eaafcc664d54210408279d0f4acdac0ee56d679fcdb3c490385e055",
+      "include/uapi/linux/bpf.h": "b0a868078859a5beaf2d928df7da7476e73a69fc46bac38b92ebef755c2de8c9",
+      "kernel/bpf/bpf_lru_list.c": "8de4c45881bd8bdca258575e4ebe315d33097bde2cc3f76054230f304d160839",
+      "kernel/bpf/bpf_lru_list.h": "d30b1fb6fd1dab4427db1d796f9eabf6aee3b5e902cc77cd95e359be617c93d3",
+      "kernel/bpf/cgroup.c": "d3a3a49082f118f7364a099266e76e54f95a568c32de10a373c35abc370caa54",
+      "kernel/bpf/core.c": "b7acae8f39af91286fefcc40a5a2ce6fa858456c6504bea7e9de533784effa96",
+      "kernel/bpf/hashtab_lru.c": "c287b1540140c9585d174a2ba6bdf35a99ab65b4b0a9c5b9906992269411b25d",
+      "kernel/bpf/helpers.c": "399544b64b366848329dd38cb29adceb4a7a4ddca40769ba1fb7e6d4837678a6",
+      "kernel/bpf/lpm_trie.c": "aa3caf08fd00f1f9de486eb3d5b83f48a3aa9f5e604cd653e57eb6d76d88ac2d",
+      "kernel/bpf/syscall.c": "64c500e0685076466fd3c1f34f4b8d7a1f090ea1f310edb4783066c92b1bf05d",
+      "kernel/bpf/verifier.c": "f58a44d28741884adec1bed099493c3ec820ebad63276e48210320af7b39bae8",
+      "kernel/cgroup.c": "aeb0cf44e086991e8c55165b405808cc4a2897cd951dacd30d1b196f448083e8",
+      "kernel/kallsyms.c": "4f2e17f65ae9daabd6b6dbdc40bb87e20c303d5058ed901793540d68f8417b0c",
+      "kernel/module.c": "678e1234a1d95a356985509196a3a03956b58443da445e9e06fabec0859359c7",
+      "kernel/trace/bpf_trace.c": "585a5a0346269af2d7c4498f227a514775815cd68c4030051dd7d154c64163ad",
+      "net/Makefile": "8627193a49cba837d2a0b7e7d312abf95e53a27aadbec44ee8df08129d95068f",
+      "net/bpf/Makefile": "3423aa265b4df9e11f2c74c4ede38142e21fe62d65398d90e06d83c9ebf9b4a5",
+      "net/bpf/test_run.c": "17aa8072ac841865beb56b6d7379181808a711698e7768f1cd763cb3e6af79ef",
+      "net/core/filter.c": "4d1c1a0ad0d418a88d3883cb711f8760b10f443c0e5e99ea95ad6a1b664ef8dc",
+      "net/core/sysctl_net_core.c": "1426e18ab916ea7394556d557cab7f7c28304f607b43d934d49e21be8b3c2564"
+    },
+    "scope": "Source/config/module CRC checks; linked execution and hardware are not tested here.",
+    "shared_headers": {
+      "lya-boot-capture-asm.h": {
+        "bytes": 6833,
+        "path": "work/kernel-reference-capture/kernel/source/arch/arm64/kernel/lya-boot-capture-asm.h",
+        "sha256": "7d9d1baa647012551d9071f85a4b3396e8115e7c007d9228423b26af7e1ab1c5"
+      },
+      "lya-boot-capture-dump.h": {
+        "bytes": 2697,
+        "path": "work/kernel-reference-capture/kernel/source/arch/arm64/kernel/lya-boot-capture-dump.h",
+        "sha256": "7822d1b48f8147ced8ee5e40bb8932c86fa61a1da05f07686b18490a57b4ee2c"
+      },
+      "lya-boot-capture-layout.h": {
+        "bytes": 2301,
+        "path": "work/kernel-reference-capture/kernel/source/arch/arm64/kernel/lya-boot-capture-layout.h",
+        "sha256": "0f0d76e41e00db76f3110408448da84ef3138b8ad71db5911dbb1a097556636b"
+      },
+      "lya-boot-capture-tables.h": {
+        "bytes": 9777,
+        "path": "work/kernel-reference-capture/kernel/source/arch/arm64/kernel/lya-boot-capture-tables.h",
+        "sha256": "173edb43b8fa86a43468e031c217f0da3d6dab6a5807710984b226b669ae3c2a"
+      }
+    },
+    "source": "work/kernel-reference-capture/kernel/source",
+    "source_files": {
+      "work/kernel-reference-capture/kernel/source/arch/arm64/kernel/head.S": "19b7cbd3152a0fcdbba38ad3166e046e7dfbcc5c68ead577ba52463275b84034",
+      "work/kernel-reference-capture/kernel/source/arch/arm64/kernel/setup.c": "4f7b70c04adba294137444f9bf0b694c8036e234b6381797ae8ac72117697734"
+    },
+    "status": "source_integration_verified",
+    "tables_enabled": true
+  },
+  "kernel_image": "artifacts/kernel-reference-capture-137717b10c7b88cb4ad68f850a7679927e1b4f589d7a8b6f05e5b7ff44a4886d/kernel.img",
+  "kernel_release": "4.9.148-lya-diag-20261108+",
+  "kernel_sha256": "137717b10c7b88cb4ad68f850a7679927e1b4f589d7a8b6f05e5b7ff44a4886d",
+  "limitations": [
+    "Diagnostic Huawei 4.9 reference capture; this is not the ACK port.",
+    "Inherited AVB metadata is retained byte-for-byte, not regenerated or newly verified.",
+    "Passing QEMU/GDB tests do not establish Kirin firmware/cache behavior or Android startup."
+  ],
+  "linked": {
+    "allocated_sections_match_raw_image": [
+      ".head.text",
+      ".text",
+      "__start_hwlog_tag",
+      ".cfc.text",
+      ".ro_after_init_data",
+      ".rodata",
+      "__perivolt_of_table",
+      "__bug_table",
+      ".pci_fixup",
+      "__ksymtab",
+      "__ksymtab_gpl",
+      "__kcrctab",
+      "__kcrctab_gpl",
+      "__ksymtab_strings",
+      "__param",
+      "__modver",
+      "__ex_table",
+      ".notes",
+      ".cfc.data",
+      ".init.text",
+      ".exit.text",
+      ".init.data",
+      ".data..percpu",
+      ".altinstructions",
+      ".altinstr_replacement",
+      ".rela",
+      ".data",
+      ".got.plt",
+      "__perivolt_of_table_end",
+      ".mmuoff.data.write",
+      ".mmuoff.data.read"
+    ],
+    "pre_enable_routes": {
+      "kaslr": "direct_branch_before_mmu_enable",
+      "pre": "direct_branch_before_mmu_enable"
+    },
+    "scope": "Linked byte/layout checks, not execution or hardware tests.",
+    "slot_guards_verified": 7,
+    "storage_bytes": 14336,
+    "storage_initialized_outside_bss": true,
+    "storage_section": ".mmuoff.data.write",
+    "symbols": {
+      "__bss_start": "0xffffff800a79a008",
+      "__bss_stop": "0xffffff800b023598",
+      "__primary_switched": "0xffffff8009e9043c",
+      "_edata": "0xffffff800a79a008",
+      "_end": "0xffffff800b029000",
+      "_text": "0xffffff8008080000",
+      "el2_setup": "0xffffff8009415010",
+      "lya_boot_capture_slots": "0xffffff800a796800",
+      "lya_boot_capture_slots_end": "0xffffff800a79a000",
+      "lya_ref_entry_begin": "0xffffff8009e90000",
+      "lya_ref_entry_end": "0xffffff8009e9015c",
+      "lya_ref_kaslr_begin": "0xffffff8009e91a78",
+      "lya_ref_kaslr_end": "0xffffff8009e92d3c",
+      "lya_ref_kaslr_sctlr_write": "0xffffff80094152f8",
+      "lya_ref_post_el_begin": "0xffffff8009e90164",
+      "lya_ref_post_el_end": "0xffffff8009e902c0",
+      "lya_ref_pre_begin": "0xffffff8009e907a4",
+      "lya_ref_pre_end": "0xffffff8009e91a68",
+      "lya_ref_sctlr_write": "0xffffff8009415240",
+      "lya_ref_virtual_begin": "0xffffff8009e9043c",
+      "lya_ref_virtual_end": "0xffffff8009e906f8",
+      "preserve_boot_args": "0xffffff8009e902d8",
+      "stext": "0xffffff8009e90000"
+    },
+    "trusted_certificate_list_sha256": "60f49e82bc77d021f6764cc831e0b03e10a012981a82098f055d43615b20d2c5"
+  },
+  "metadata_preserved_not_resigned": true,
+  "preparation_script_sha256": "dd152964aee61e6a3d9c29243c48fae3f644bc5b5cd1c1d71bfef524b8570d0b",
+  "raw_image_sha256": "a3555b30d76fd9f7ea5750818095efdb7c784310b5cb2f28761d5689da3807fd",
+  "required_modem_driver_sha256": "40590bb074bdb28f9152bb5712854c2dba17f55106ba5a412d0e334d27848d7d",
+  "required_ramdisk": "artifacts/kernel-bpf-query-20261109/recovery_ramdisk.img",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "retained_files": {
+    "module-signing.crt": {
+      "bytes": 1883,
+      "path": "artifacts/kernel-bpf-query-20261109/module-signing.crt",
+      "sha256": "03a665481ac4c4d58bf20e0caea702a96a48891baa72dfb8915a287e807074f4"
+    },
+    "modules/balong_modem.ko": {
+      "bytes": 5391203,
+      "path": "artifacts/kernel-bpf-query-20261109/modules/balong_modem.ko",
+      "sha256": "3727b03787a02cf33bf1ff7d4cca94b8a72c8c99be4ad002b8a3887bbfa96fc3"
+    },
+    "modules/hisi_dummy_ko.ko": {
+      "bytes": 3987,
+      "path": "artifacts/kernel-bpf-query-20261109/modules/hisi_dummy_ko.ko",
+      "sha256": "a1941e59681ca9cca4e51624d60fcbe7b0da9a2846a3fccefbc8070a4eb8aec7"
+    },
+    "modules/sw.ko": {
+      "bytes": 87083,
+      "path": "artifacts/kernel-bpf-query-20261109/modules/sw.ko",
+      "sha256": "b194afed86b03ee8402c6ce8ecec673a207dd669abb3eb1e5cebd27eeeabe77a"
+    },
+    "recovery_ramdisk.img": {
+      "bytes": 33554432,
+      "path": "artifacts/kernel-bpf-query-20261109/recovery_ramdisk.img",
+      "sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25"
+    }
+  },
+  "rollback_image": "artifacts/kernel-bpf-query-20261109/kernel.img",
+  "rollback_sha256": "bada79b05371660434529fad61ca825bc063bf6f71b449371d40d6b03bd32e5c",
+  "status": "packaged_linked_bytes_and_emulation_verified_not_device_tested"
+}

@@ -1,0 +1,97 @@
+{
+  "status": "performance_causes_from_actual_v41_runtime_and_pinned_sources",
+  "ack_boot_id": "fe4fb425-de7d-4d5e-b3a9-2e7945779a22",
+  "live_device_now": "reference Android9, not a fresh ACK performance run",
+  "reference_boot_id": "cd939119-9cbe-485d-be1f-9b73902b1844",
+  "cpu": {
+    "configured_smp": true,
+    "compiled_nr_cpus": 8,
+    "cmdline_maxcpus": 1,
+    "activated_cpus_in_actual_ack_boot": 1,
+    "boot_midr": "0x411fd050",
+    "boot_core": "Cortex-A55",
+    "cpufreq_enabled": false,
+    "linux_thermal_enabled": false,
+    "ack_actual_cpu_frequency_measured": false,
+    "thermal_throttling_proven": false,
+    "reference_online": "0-7",
+    "reference_cluster_max_khz": [
+      1805000,
+      1920000,
+      2600000
+    ]
+  },
+  "storage": {
+    "forced_mode": "PWM G1; platform rejects HS power mode",
+    "observed_device": "sdd",
+    "interval_seconds": 115.58000000000004,
+    "read_sectors_delta": 221856,
+    "read_bytes": 113590272,
+    "read_mib_per_second": 0.9372566620522579,
+    "blocked_runtime_state": "zygote64 and later system_server in folio_wait_bit_common",
+    "causal_scope": "strong evidence for cold-load/boot I/O bottleneck; not an isolated benchmark or percentage attribution"
+  },
+  "graphics": {
+    "actual_surfaceflinger_renderer": "ANGLE Vulkan SwiftShader Device LLVM16",
+    "hardware_mali_rendering": false,
+    "display_output_only_is_not_gpu_acceleration": true,
+    "older_v34_frame_metrics": {
+      "frames": 109,
+      "janky_frames": 106,
+      "median_ms": 1150,
+      "p90_ms": 2700,
+      "high_input_latency_counter": 0
+    },
+    "v34_metrics_are_not_v41_measurements": true
+  },
+  "boot_workflow": {
+    "android_handoff_requested_at_uptime": 398.57,
+    "return_watchdog_armed_at_uptime": 526.632439,
+    "handoff_verification_interval_seconds": 128.06243899999998,
+    "android_userdata": "fresh 1GiB RAM ext4 each trial",
+    "normal_persistent_second_boot_tested": false
+  },
+  "clock_check": {
+    "samples": 74,
+    "median_guest_to_host_elapsed_ratio": 0.9999338190039563,
+    "scope": "rules out a gross constant clock-scale error in these samples, not a CPU-frequency measurement"
+  },
+  "memory_sample": {
+    "ack_total_kib": 4046048,
+    "ack_available_kib": 2941080,
+    "interpretation": "substantial memory available in this sample; no basis to blame immediate RAM exhaustion"
+  },
+  "secondary_factors": [
+    "AOSP audio-effect HAL EventFlagGroup abort and audioserver restart loop",
+    "background-app and SystemUI service startup ANRs",
+    "verbose diagnostics before first DRM presentation; display console stops on handoff"
+  ],
+  "limits": [
+    "ACK CPU MHz and per-cause speedup were not measured.",
+    "No new flash, stress benchmark or controlled governor change was performed.",
+    "Additional cores need functional SMP/platform initialization; merely enabling cpufreq does not add cores."
+  ],
+  "priorities": [
+    "CPU secondary-core bring-up (SMP) and actual CPU-clock/DVFS support",
+    "UFS HS-mode port to remove the measured cold-load bottleneck",
+    "retain app caches/persistent Android test data when storage-write support is ready",
+    "hardware Mali graphics for sustained UI performance; reduce ancillary service failures"
+  ],
+  "inputs": {
+    "work/performance-diagnosis-v41/analyze.py": "8dd5048fdf4312fa4b799e57ea3f57b2f1b2ea60050052523c7f1e417ddf4653",
+    "artifacts/kernel-ack-keymint-test-91819abed66c/kernel.config": "551c08161f9660b45360ce9498bcb54c00e7477fb52923787d11008912fca7bf",
+    "work/kernel-ack-6.18/keymint-test-v41-device/native-handoff-stream.txt": "251e38fa890bcdaebba0e8534a0ae001372b6341315660b0d539461e209ff471",
+    "work/kernel-ack-6.18/keymint-test-v41-device/android-status-samples.txt": "5fe75174163107e7c9184c433c28a57892ad010dde7a3bc565514fcac185a705",
+    "work/kernel-ack-6.18/keymint-test-v41-device/android-runtime-progress-2.txt": "fb0ec9614110fbbfa19f8401efecc4ee12a6c71b923e0bd618767bad386d53ea",
+    "work/kernel-ack-6.18/keymint-test-v41-device/android-console-quiet-and-progress.txt": "90cf23217696bd1977567d162a3600b1a970b94b1daafcc7e1d6a38ec3ddd48d",
+    "work/kernel-ack-6.18/keymint-test-v41-device/android-logcat-stream.txt": "e6140acc7c6fa9cd6d95a5fef350c68588dfc9282b6864e268f2a5a51f3287ea",
+    "work/kernel-ack-6.18/keymint-test-v41-device/handoff-request.txt": "10c489b34206dcce256e1b116d67e12ee94f6051092daf9db9067a134e1b3acf",
+    "work/performance-diagnosis-v41/reference-cpu.txt": "9fb456c2b278f54dd93b5bb9f157a6f9ba1fc50384af999be842d69e6e339424",
+    "reports/kernel-ack-settings-frame-latency-v34.json": "bd7f3a6c5b4be9cbe2a0a3fbd35ed09dcc078705359181b78f9106fb419b0548",
+    "device/huawei/lya/ack/ufs/lya-ufs-platform.c": "b2e943773590ed23e6fc1d4d2209589f7c0dfdf94f5163ff96c115e06d78bcd1",
+    "scripts/prepare_ack_diag_dts.py": "3f4e5a5a23fadf96acb35c2148d61777c1025a0a012f2051d34ce4d236f33068",
+    "device/huawei/lya/ack/display/lya-boot-display.c": "9912091637dc41a92be2121715c4c7ce395ee2c4fda23a26b1b6a34ee1fad3ff",
+    "work/kernel-ack-6.18/keymint-test-v41/kernel-inputs.json": "22596f0f56c346aaa258a5ebd9f30335584e1616c8a22d1a9008039f956ecf9e",
+    "work/kernel-ack-6.18/keymint-test-v41/runtime/android-handoff.h": "0ef2f737b9753b7fabc2ed820ca8579bd04245370d3b859c1faaf7a126c3a739"
+  }
+}

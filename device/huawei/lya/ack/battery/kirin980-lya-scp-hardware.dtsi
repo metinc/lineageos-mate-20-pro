@@ -1,0 +1,106 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/ {
+	pinctrl@e896c010 {
+		compatible = "pinctrl-single";
+		reg = <0 0xe896c010 0 8>;
+		pinctrl-single,register-width = <32>;
+		pinctrl-single,function-mask = <7>;
+		#pinctrl-cells = <1>;
+		lya_scp_i2c3_pins: i2c3-pins {
+			pinctrl-single,pins = <0 1 4 1>;
+		};
+	};
+
+	pinctrl@e896c814 {
+		compatible = "pinconf-single";
+		reg = <0 0xe896c814 0 8>;
+		pinctrl-single,register-width = <32>;
+		#pinctrl-cells = <1>;
+		lya_scp_i2c3_pads: i2c3-pads {
+			pinctrl-single,pins = <0 0 4 0>;
+			pinctrl-single,bias-pulldown = <0 2 0 2>;
+			pinctrl-single,bias-pullup = <0 1 0 1>;
+			pinctrl-single,drive-strength = <0x10 0x70>;
+			pinctrl-single,slew-rate = <0 0x80>;
+		};
+	};
+
+	pinctrl@fff110c8 {
+		compatible = "pinctrl-single";
+		reg = <0 0xfff110c8 0 4>;
+		pinctrl-single,register-width = <32>;
+		pinctrl-single,function-mask = <7>;
+		#pinctrl-cells = <1>;
+		lya_scp_rt9748_pins: enable-pin {
+			pinctrl-single,pins = <0 0>;
+		};
+	};
+
+	pinctrl@ff37e028 {
+		compatible = "pinctrl-single";
+		reg = <0 0xff37e028 0 4>;
+		pinctrl-single,register-width = <32>;
+		pinctrl-single,function-mask = <7>;
+		#pinctrl-cells = <1>;
+		lya_scp_ncp3902_pins: cutoff-pin {
+			pinctrl-single,pins = <0 0>;
+		};
+	};
+
+	lya_scp_gpio21: gpio@e8a20000 {
+		compatible = "arm,pl061", "arm,primecell";
+		reg = <0 0xe8a20000 0 0x1000>;
+		interrupts = <0 105 4>;
+		gpio-controller;
+		#gpio-cells = <2>;
+		interrupt-controller;
+		#interrupt-cells = <2>;
+		clock-names = "apb_pclk";
+	};
+
+	lya_scp_i2c3: i2c@fdf0c000 {
+		compatible = "snps,designware-i2c";
+		reg = <0 0xfdf0c000 0 0x1000>;
+		interrupts = <0 81 4>;
+		clock-names = "i2c", "pclk";
+		resets = <&lya_touch_resources 2>;
+		clock-frequency = <100000>;
+		i2c-sda-hold-time-ns = <300>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&lya_scp_i2c3_pins>, <&lya_scp_i2c3_pads>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		typec-controller@4e {
+			compatible = "huawei,lya-rt1711h-scp-observer";
+			reg = <0x4e>;
+		};
+
+		lya_scp_bq25970: charger@65 {
+			compatible = "ti,bq25970";
+			reg = <0x65>;
+		};
+
+		lya_scp_rt9748: load-switch@67 {
+			compatible = "richtek,rt9748";
+			reg = <0x67>;
+			pinctrl-names = "default";
+			pinctrl-0 = <&lya_scp_rt9748_pins>;
+			enable-gpios = <&{/gpio@fff00000} 1 0>;
+		};
+	};
+};
+
+&lya_wifi_mux31_33 {
+	lya_scp_ncp3902_flag: reverse-flag-pin {
+		pinctrl-single,pins = <0x30 0>;
+	};
+};
+
+&{/i2c@fdf0a000/charger@6b} {
+	pinctrl-names = "scp-isolation";
+	pinctrl-0 = <&lya_scp_ncp3902_pins>, <&lya_scp_ncp3902_flag>;
+	normal-path-cutoff-gpios = <&lya_scp_gpio21 2 0>;
+	reverse-path-enable-gpios = <&lya_wifi_gpio33 0 0>;
+	huawei,direct-charge-devices = <&lya_scp_bq25970>, <&lya_scp_rt9748>;
+};

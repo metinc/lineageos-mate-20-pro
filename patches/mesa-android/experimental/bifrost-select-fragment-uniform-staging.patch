@@ -1,0 +1,126 @@
+diff --git a/src/gallium/drivers/panfrost/pan_cmdstream.c b/src/gallium/drivers/panfrost/pan_cmdstream.c
+--- a/src/gallium/drivers/panfrost/pan_cmdstream.c
++++ b/src/gallium/drivers/panfrost/pan_cmdstream.c
+@@ -1564,13 +1564,18 @@
+       return 0;
+ 
+ #if PAN_ARCH == 7
+-   uint64_t gpu_sources[PAN_MAX_PUSH] = {0};
++   bool push_user_ubos = stage == MESA_SHADER_FRAGMENT && ss->key.fs.push_user_ubos;
++   uint64_t gpu_sources[PAN_MAX_PUSH];
+    unsigned first_gpu_word = PAN_MAX_PUSH;
+    unsigned last_gpu_word = 0;
+    bool can_batch_gpu_sources = true;
+-   uint64_t gpu_bases[PIPE_MAX_CONSTANT_BUFFERS] = {0};
++   uint64_t gpu_bases[PIPE_MAX_CONSTANT_BUFFERS];
+    if (stage == MESA_SHADER_FRAGMENT)
+       batch->fragment_uniform_dep = 0;
++   if (push_user_ubos) {
++      memset(gpu_sources, 0, sizeof(gpu_sources));
++      memset(gpu_bases, 0, sizeof(gpu_bases));
++   }
+ #endif
+ 
+    /* Allocate room for the sysval and the uniforms */
+@@ -1687,7 +1692,7 @@
+ 
+          struct pipe_constant_buffer *cb = &buf->cb[ubo_adj];
+ #if PAN_ARCH == 7
+-         if (stage == MESA_SHADER_FRAGMENT && ubo_adj != 0) {
++         if (push_user_ubos && ubo_adj != 0) {
+             if (!(buf->enabled_mask & BITFIELD_BIT(ubo_adj)) ||
+                 src.offset + sizeof(uint32_t) > cb->buffer_size) {
+                push_cpu[i] = 0;
+diff --git a/src/gallium/drivers/panfrost/pan_context.c b/src/gallium/drivers/panfrost/pan_context.c
+--- a/src/gallium/drivers/panfrost/pan_context.c
++++ b/src/gallium/drivers/panfrost/pan_context.c
+@@ -1080,6 +1080,14 @@
+    struct pipe_context *gallium = (struct pipe_context *)ctx;
+    struct panfrost_device *dev = pan_device(screen);
+ 
++   /* Read per context so Android app children can select a policy after
++    * zygote has loaded the driver. This is fixed for the context lifetime.
++    */
++   ctx->push_user_ubos =
++      dev->arch == 7 && debug_get_bool_option("PAN_PUSH_USER_UBOS", false);
++   if (dev->arch == 7 && debug_get_bool_option("PAN_VERIFY_USER_UBOS", false))
++      mesa_logi("Panfrost application UBO staging: %u", ctx->push_user_ubos);
++
+    int ret;
+ 
+    /* Create a syncobj in a signaled state. Will be updated to point to the
+diff --git a/src/gallium/drivers/panfrost/pan_context.h b/src/gallium/drivers/panfrost/pan_context.h
+--- a/src/gallium/drivers/panfrost/pan_context.h
++++ b/src/gallium/drivers/panfrost/pan_context.h
+@@ -126,6 +126,7 @@
+ 
+    /* Context flags */
+    unsigned flags;
++   bool push_user_ubos;
+ 
+    /* Dirty global state */
+    enum pan_dirty_3d dirty;
+@@ -383,6 +384,7 @@
+    uint8_t clip_plane_enable;
+ 
+    bool line_smooth;
++   bool push_user_ubos;
+ 
+    /* The VS varying layout determines how the FS is compiled (LD_VAR vs
+     * LD_VAR_BUF and byte offsets). Include the full layout in the key so
+diff --git a/src/gallium/drivers/panfrost/pan_shader.c b/src/gallium/drivers/panfrost/pan_shader.c
+--- a/src/gallium/drivers/panfrost/pan_shader.c
++++ b/src/gallium/drivers/panfrost/pan_shader.c
+@@ -204,7 +204,7 @@
+ 
+    /* Bifrost fragment uniforms backed by resources are staged by a
+     * compute job in the draw's job chain. */
+-   if (dev->arch == 7 && s->info.stage == MESA_SHADER_FRAGMENT) {
++   if (s->info.stage == MESA_SHADER_FRAGMENT && key->fs.push_user_ubos) {
+       unsigned nr = MIN2(s->info.num_ubos, 32);
+       inputs.fau.pushable_ubos |= BITFIELD_MASK(nr) &
+                                   ~BITFIELD_BIT(PAN_UBO_SYSVALS);
+@@ -370,6 +370,7 @@
+       break;
+    case MESA_SHADER_FRAGMENT:
+       panfrost_build_fs_key(ctx, &key->fs, uncompiled);
++      key->fs.push_user_ubos = ctx->push_user_ubos;
+       break;
+    default:
+       break;
+@@ -481,7 +482,8 @@
+ }
+ 
+ static struct panfrost_shader_key
+-panfrost_default_shader_key(struct panfrost_uncompiled_shader *so)
++panfrost_default_shader_key(struct panfrost_context *ctx,
++                             struct panfrost_uncompiled_shader *so)
+ {
+    struct panfrost_shader_key key = {0};
+ 
+@@ -497,6 +499,7 @@
+          key.fs.nr_cbufs_for_fragcolor = 1;
+ 
+       key.fs.vs_varying_layout = so->vs_varying_layout;
++      key.fs.push_user_ubos = ctx->push_user_ubos;
+    }
+ 
+    return key;
+@@ -643,7 +646,7 @@
+     * keys, but we can still compile with a default key that will work most
+     * of the time.
+     */
+-   struct panfrost_shader_key key = panfrost_default_shader_key(so);
++   struct panfrost_shader_key key = panfrost_default_shader_key(ctx, so);
+ 
+    /* Creating a CSO is single-threaded, so it's ok to use the
+     * locked function without explicitly taking the lock. Creating a
+@@ -705,7 +708,7 @@
+ 
+    simple_mtx_lock(&fs->lock);
+ 
+-   struct panfrost_shader_key key = panfrost_default_shader_key(fs);
++   struct panfrost_shader_key key = panfrost_default_shader_key(ctx, fs);
+    panfrost_new_variant_locked(ctx, fs, &key);
+ 
+    simple_mtx_unlock(&fs->lock);

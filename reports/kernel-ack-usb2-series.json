@@ -1,0 +1,748 @@
+{
+  "status": "fresh_patch_roundtrip_passed",
+  "started_utc": "2026-11-10T15:08:07.494787+00:00",
+  "base_commit": "ecdaacc9a0ee87eaf9544e1836d86bd9d590312e",
+  "series_sha256": "cf390d342b047e9c4b66639b22513e334ab26fa44a7d01f380690f27ccad5d5d",
+  "patches": 17,
+  "files": 65,
+  "copies_count": 37,
+  "archive_scope": "complete pristine common commit tree",
+  "patch_results": [
+    {
+      "path": "patches/kernel-ack/0001-lya-early-text-console.patch",
+      "sha256": "fd6c9b1c26254dc7a8133b83e6bf3463a50ea6c8ec518d7bf9f5b58c238b58e6",
+      "check_exit": 0,
+      "apply_exit": 0,
+      "touched_files": [
+        "arch/arm64/include/asm/fixmap.h",
+        "arch/arm64/kernel/Makefile",
+        "arch/arm64/kernel/setup.c",
+        "arch/arm64/Kconfig",
+        "arch/arm64/kernel/lya_screen_console.c",
+        "arch/arm64/kernel/lya_screen_font.h",
+        "arch/arm64/kernel/lya_screen_text.h",
+        "include/linux/lya_screen_console.h"
+      ]
+    },
+    {
+      "path": "patches/kernel-ack/0002-lya-pmic-lpm3-restart.patch",
+      "sha256": "49b5d4b42f5d5361e8d431fd476b35f5d3788c911cdea5a8bdcf6e7cbab20e3f",
+      "check_exit": 0,
+      "apply_exit": 0,
+      "touched_files": [
+        "drivers/power/reset/Makefile",
+        "drivers/power/reset/lya-restart.c"
+      ]
+    },
+    {
+      "path": "patches/kernel-ack/0003-lya-built-in-dt-boot-handoff.patch",
+      "sha256": "51e5ff9244fec4bdce1e10d3a331eb5e0238521181c7175000981cd9e4ddb6dd",
+      "check_exit": 0,
+      "apply_exit": 0,
+      "touched_files": [
+        "arch/arm64/Kconfig",
+        "arch/arm64/kernel/setup.c",
+        "arch/arm64/kernel/head.S",
+        "arch/arm64/boot/dts/hisilicon/Makefile"
+      ]
+    },
+    {
+      "path": "patches/kernel-ack/0004-lya-pre-mmu-entry-text.patch",
+      "sha256": "39558636d481c7499fc395164acbb41888e3e398740b9b7ea9d6fc5efa51f686",
+      "check_exit": 0,
+      "apply_exit": 0,
+      "touched_files": [
+        "arch/arm64/kernel/head.S",
+        "arch/arm64/kernel/Makefile"
+      ]
+    },
+    {
+      "path": "patches/kernel-ack/0005-lya-mapped-entry-diagnostics.patch",
+      "sha256": "a98be90679f251dcfc25586fc37b4f0d5269d04e9dcdfa75419f2e8b13995b12",
+      "check_exit": 0,
+      "apply_exit": 0,
+      "touched_files": [
+        "arch/arm64/include/asm/kernel-pgtable.h",
+        "arch/arm64/kernel/pi/map_range.c",
+        "arch/arm64/kernel/head.S",
+        "arch/arm64/Kconfig"
+      ]
+    },
+    {
+      "path": "patches/kernel-ack/0006-lya-mmu-register-checkpoints.patch",
+      "sha256": "24fe1be906bb287424070fd2d3c7ec59ee169084f7cd75fd4e8a1a0f9749273f",
+      "check_exit": 0,
+      "apply_exit": 0,
+      "touched_files": [
+        "arch/arm64/kernel/head.S"
+      ]
+    },
+    {
+      "path": "patches/kernel-ack/0007-lya-early-mmu-fault-report.patch",
+      "sha256": "7326ec7db10cc45430b0a3d07fb166fd3fe101f8608dd9c89eae954c39487730",
+      "check_exit": 0,
+      "apply_exit": 0,
+      "touched_files": [
+        "arch/arm64/kernel/head.S",
+        "arch/arm64/kernel/Makefile"
+      ]
+    },
+    {
+      "path": "patches/kernel-ack/0008-lya-control-register-readback-probe.patch",
+      "sha256": "9481615c538e998aa685f8ff65889b1301eaaa55d9bcd29e4868f759548ec34c",
+      "check_exit": 0,
+      "apply_exit": 0,
+      "touched_files": [
+        "arch/arm64/Kconfig",
+        "arch/arm64/mm/proc.S"
+      ]
+    },
+    {
+      "path": "patches/kernel-ack/0009-lya-legacy-control-boot-trial.patch",
+      "sha256": "95733ccb1964be67c77cb98bf0b0f5b6d78e2f10bb15625e1afe28ffee5e8509",
+      "check_exit": 0,
+      "apply_exit": 0,
+      "touched_files": [
+        "arch/arm64/mm/proc.S",
+        "arch/arm64/kernel/head.S"
+      ]
+    },
+    {
+      "path": "patches/kernel-ack/0010-lya-firmware-event-diagnostics.patch",
+      "sha256": "451c6fc553d9c1317ff20a400dd3dde2fd8cede022eed36528fc587135254b98",
+      "check_exit": 0,
+      "apply_exit": 0,
+      "touched_files": [
+        "arch/arm64/kernel/head.S",
+        "arch/arm64/kernel/Makefile"
+      ]
+    },
+    {
+      "path": "patches/kernel-ack/0011-lya-provisional-kernel-map.patch",
+      "sha256": "50fe474542c3b9edc3fff5e51e1421e8f4e02a131b0e57b616ef255e0e9f4818",
+      "check_exit": 0,
+      "apply_exit": 0,
+      "touched_files": [
+        "arch/arm64/kernel/pi/Makefile",
+        "arch/arm64/kernel/head.S"
+      ]
+    },
+    {
+      "path": "patches/kernel-ack/0012-lya-39bit-boot-geometry.patch",
+      "sha256": "845370544365f155519156ae220a4911eda9ec7b4f817b7acfa20c83e7c4061c",
+      "check_exit": 0,
+      "apply_exit": 0,
+      "touched_files": [
+        "arch/arm64/include/asm/kernel-pgtable.h"
+      ]
+    },
+    {
+      "path": "patches/kernel-ack/0013-lya-paired-boot-capture.patch",
+      "sha256": "c5098103f332661295946df9c9f066f7280a1df3083ab307bc3d89ba3e821572",
+      "check_exit": 0,
+      "apply_exit": 0,
+      "touched_files": [
+        "arch/arm64/kernel/head.S",
+        "arch/arm64/kernel/Makefile",
+        "arch/arm64/kernel/pi/map_range.c"
+      ]
+    },
+    {
+      "path": "patches/kernel-ack/0014-lya-legacy-early-cpu-state.patch",
+      "sha256": "c4e6c9206a318e622577fd2791cf46b7a4e84ee2e137c1d0276211d892e994e4",
+      "check_exit": 0,
+      "apply_exit": 0,
+      "touched_files": [
+        "arch/arm64/kernel/head.S",
+        "arch/arm64/mm/proc.S",
+        "arch/arm64/Kconfig"
+      ]
+    },
+    {
+      "path": "patches/kernel-ack/0015-lya-usb-dependency-observation.patch",
+      "sha256": "1b7a21327c3b1fa56ef1f0a3a22df72fbe372e2e07ac7d7378a1c3f67716652b",
+      "check_exit": 0,
+      "apply_exit": 0,
+      "touched_files": [
+        "drivers/spmi/Kconfig",
+        "drivers/spmi/Makefile",
+        "drivers/regulator/Kconfig",
+        "drivers/regulator/Makefile",
+        "drivers/soc/hisilicon/Kconfig",
+        "drivers/soc/hisilicon/Makefile",
+        "arch/arm64/boot/dts/hisilicon/Makefile",
+        "arch/arm64/Kconfig"
+      ]
+    },
+    {
+      "path": "patches/kernel-ack/0016-lya-usb-voltage-and-shared-abb.patch",
+      "sha256": "323f9bfae4f554c82eca8f3271857143bb420d0c38f3993c9657ac7c8d0717c1",
+      "check_exit": 0,
+      "apply_exit": 0,
+      "touched_files": [
+        "drivers/hwspinlock/Kconfig",
+        "drivers/hwspinlock/Makefile",
+        "drivers/soc/hisilicon/Kconfig",
+        "drivers/soc/hisilicon/Makefile",
+        "drivers/clk/hisilicon/Kconfig",
+        "drivers/clk/hisilicon/Makefile",
+        "arch/arm64/boot/dts/hisilicon/Makefile",
+        "arch/arm64/Kconfig"
+      ]
+    },
+    {
+      "path": "patches/kernel-ack/0017-lya-guarded-usb2-clocks-phy-and-rail-adoption.patch",
+      "sha256": "1413d1a8964b2f1671b590b46bfd6b5d1f88ed7af73795243d678a40c383d908",
+      "check_exit": 0,
+      "apply_exit": 0,
+      "touched_files": [
+        "drivers/soc/hisilicon/Kconfig",
+        "drivers/soc/hisilicon/Makefile",
+        "drivers/phy/hisilicon/Kconfig",
+        "drivers/phy/hisilicon/Makefile",
+        "drivers/regulator/Kconfig",
+        "drivers/regulator/Makefile",
+        "arch/arm64/boot/dts/hisilicon/Makefile",
+        "arch/arm64/Kconfig"
+      ]
+    }
+  ],
+  "copy_results": {
+    "arch/arm64/boot/dts/hisilicon/kirin980-lya-diag.dts": {
+      "source": "device/huawei/lya/ack/kirin980-lya-diag.dts",
+      "sha256": "211c83ea5abe2418f44f0e712b2ce5f6d6352d5a18dbefcecb169af073a3a3e4",
+      "matches_expected": true
+    },
+    "arch/arm64/boot/dts/hisilicon/kirin980-lya-screen.dts": {
+      "source": "device/huawei/lya/ack/kirin980-lya-screen.dts",
+      "sha256": "793de7fe2521c25cc6963b0e6691a8d6c135e584402651ff85eea78e6fe42169",
+      "matches_expected": true
+    },
+    "arch/arm64/kernel/lya-entry-text.S": {
+      "source": "device/huawei/lya/ack/lya-entry-text.S",
+      "sha256": "15749eb9f409746f00b25a5b581d65b08e03d15a2bb8479412b6d2bea19a94dd",
+      "matches_expected": true
+    },
+    "arch/arm64/kernel/lya-entry-text.h": {
+      "source": "device/huawei/lya/ack/lya-entry-text.h",
+      "sha256": "c1e087eca910509d6f991fc2b3271f5d7e94921bdbf2cb6d5d4133db9a1cb1dd",
+      "matches_expected": true
+    },
+    "arch/arm64/kernel/lya-entry-font.inc": {
+      "source": "device/huawei/lya/ack/lya-entry-font.inc",
+      "sha256": "58631b023067d50e1d04bebede0d3b4229c8b0bb3d173c46ccbfb2283628d0eb",
+      "matches_expected": true
+    },
+    "arch/arm64/kernel/pi/lya-idmap.h": {
+      "source": "device/huawei/lya/ack/lya-idmap.h",
+      "sha256": "0b0b4f4d0d92a78b050b55fd92d39adf678bf1ca6042b6c6e88707e6a098293a",
+      "matches_expected": true
+    },
+    "arch/arm64/kernel/lya-mmu-diag.S": {
+      "source": "device/huawei/lya/ack/lya-mmu-diag.S",
+      "sha256": "7df3bf59148db03628d3f8c2ba20c6b01e3f599a010ebd9212d6ef83e011bacd",
+      "matches_expected": true
+    },
+    "arch/arm64/kernel/lya-firmware-events.S": {
+      "source": "device/huawei/lya/ack/lya-firmware-events.S",
+      "sha256": "d9566aaee19d02f11ee5063ae26d1d581ffdc265792d1a98d320c9622e623be6",
+      "matches_expected": true
+    },
+    "arch/arm64/kernel/pi/lya-boot-map.c": {
+      "source": "device/huawei/lya/ack/lya-boot-map.c",
+      "sha256": "00d2807f7880181c7ad97c15efb807a875d996b31960ce5fb8259d5cb448332b",
+      "matches_expected": true
+    },
+    "arch/arm64/kernel/pi/lya-boot-map.h": {
+      "source": "device/huawei/lya/ack/lya-boot-map.h",
+      "sha256": "c5d9c275bb39fec4fb9ddc2ae5c4c1ef63b33d0c18f086f1405cae328ea57034",
+      "matches_expected": true
+    },
+    "arch/arm64/kernel/lya-boot-capture-asm.h": {
+      "source": "device/huawei/lya/boot-capture/lya-boot-capture-asm.h",
+      "sha256": "22f378b933b1a8c035d46c2cf3abe825c2d5c1d08180db2d65e11c7267120a34",
+      "matches_expected": true
+    },
+    "arch/arm64/kernel/lya-boot-capture-layout.h": {
+      "source": "device/huawei/lya/boot-capture/lya-boot-capture-layout.h",
+      "sha256": "0f0d76e41e00db76f3110408448da84ef3138b8ad71db5911dbb1a097556636b",
+      "matches_expected": true
+    },
+    "arch/arm64/kernel/lya-boot-capture-tables.h": {
+      "source": "device/huawei/lya/boot-capture/lya-boot-capture-tables.h",
+      "sha256": "173edb43b8fa86a43468e031c217f0da3d6dab6a5807710984b226b669ae3c2a",
+      "matches_expected": true
+    },
+    "arch/arm64/kernel/lya-ack-boot-capture.h": {
+      "source": "device/huawei/lya/ack/lya-ack-boot-capture.h",
+      "sha256": "747f0b6879df3bbbb7a04325bbc26ab2970c055cda599864dab567943b0e54c3",
+      "matches_expected": true
+    },
+    "arch/arm64/kernel/lya-boot-capture-pages.S": {
+      "source": "device/huawei/lya/ack/lya-boot-capture-pages.S",
+      "sha256": "a5b553b52fbf571306910acfffb9f48360d5c98b5020c424a5f553ba1d9b48cb",
+      "matches_expected": true
+    },
+    "drivers/spmi/hisi-spmi-secure.c": {
+      "source": "device/huawei/lya/ack/usb/hisi-spmi-secure.c",
+      "sha256": "bfcbc2aee1121667cb6b03afc119724bc8e750cdcb952a68095d71d9ce1f81d7",
+      "matches_expected": true
+    },
+    "drivers/spmi/hisi-spmi-secure-abi.h": {
+      "source": "device/huawei/lya/ack/usb/hisi-spmi-secure-abi.h",
+      "sha256": "cb59d7a775e6bc6868bcd02d2a0a267cc3a9f7637c4e70e52baa70d8c78b5544",
+      "matches_expected": true
+    },
+    "drivers/regulator/hi6421v700-usb-regulator.c": {
+      "source": "device/huawei/lya/ack/usb/hi6421v700-usb-regulator.c",
+      "sha256": "cc4e344f6979bdae61cad71481d16971146bda379940589085de8152098cbf4e",
+      "matches_expected": true
+    },
+    "drivers/soc/hisilicon/lya-usb-state-audit.c": {
+      "source": "device/huawei/lya/ack/usb/lya-usb-clocks.c",
+      "sha256": "7b09f631e8af22634de3d5900240549e80e3094244a4e954f3f1db1448969b57",
+      "matches_expected": true
+    },
+    "arch/arm64/boot/dts/hisilicon/kirin980-lya-usb.dts": {
+      "source": "device/huawei/lya/ack/kirin980-lya-usb.dts",
+      "sha256": "dcef68127a2f6585f3756c90336b6b542a2d28ba7406c62a5a301605d1c090b3",
+      "matches_expected": true
+    },
+    "drivers/soc/hisilicon/lya-usb-voltage.c": {
+      "source": "device/huawei/lya/ack/usb/lya-usb-voltage.c",
+      "sha256": "b1f9fb899d012cb200ecde13e80cfaeef1567c443f5e53bb8fa6fb79fc79475c",
+      "matches_expected": true
+    },
+    "drivers/soc/hisilicon/lya-usb-voltage.h": {
+      "source": "device/huawei/lya/ack/usb/lya-usb-voltage.h",
+      "sha256": "f1e5ecddac89bfdd2a777604c3aba5f97708d77839ec1b074355cba68406d090",
+      "matches_expected": true
+    },
+    "drivers/soc/hisilicon/lya-usb-voltage-core.h": {
+      "source": "device/huawei/lya/ack/usb/lya-usb-voltage-core.h",
+      "sha256": "8a8282e7ebdbacf4ce001f9a870783f023e1339653fd6f5aaec22d80345fbe94",
+      "matches_expected": true
+    },
+    "drivers/hwspinlock/lya-usb-voltage-hwspin.c": {
+      "source": "device/huawei/lya/ack/usb/lya-usb-voltage-hwspin.c",
+      "sha256": "65ce29d98ab8bb56aeb3fda0f8b1c5bd10eddb5950b22daa87639edfcb20c8c3",
+      "matches_expected": true
+    },
+    "drivers/hwspinlock/lya-usb-voltage-core.h": {
+      "source": "device/huawei/lya/ack/usb/lya-usb-voltage-core.h",
+      "sha256": "8a8282e7ebdbacf4ce001f9a870783f023e1339653fd6f5aaec22d80345fbe94",
+      "matches_expected": true
+    },
+    "drivers/clk/hisilicon/lya-usb-active-abb.c": {
+      "source": "device/huawei/lya/ack/usb/lya-usb-active-abb.c",
+      "sha256": "31580b191d91e319abb30a248dc0a305aa41ed192faad5686647bab8cd10d43e",
+      "matches_expected": true
+    },
+    "drivers/clk/hisilicon/lya-usb-active-abb.h": {
+      "source": "device/huawei/lya/ack/usb/lya-usb-active-abb.h",
+      "sha256": "1ff48d3fc617d3876b0bba7b647474c6bbd3da5a8c6658b551bf98b88eaf7c0e",
+      "matches_expected": true
+    },
+    "arch/arm64/boot/dts/hisilicon/kirin980-lya-usb-power.dts": {
+      "source": "device/huawei/lya/ack/kirin980-lya-usb-power.dts",
+      "sha256": "30f27f6c2dc3d71621879a727ba413fba2f5eda8c129371af0104cd970d519d8",
+      "matches_expected": true
+    },
+    "drivers/soc/hisilicon/lya-usb-gates.c": {
+      "source": "device/huawei/lya/ack/usb/lya-usb-gates.c",
+      "sha256": "4a3b94c8658f1b52fd99614e6c089b5eeb996f4586231d0fe509bbf556ed895a",
+      "matches_expected": true
+    },
+    "drivers/soc/hisilicon/lya-usb-gates.h": {
+      "source": "device/huawei/lya/ack/usb/lya-usb-gates.h",
+      "sha256": "1704e2f82be14d58add63b39134e63770d217f6a1bd44f7ab25d6b0cce5e1ee4",
+      "matches_expected": true
+    },
+    "drivers/soc/hisilicon/lya-usb-gates-core.h": {
+      "source": "device/huawei/lya/ack/usb/lya-usb-gates-core.h",
+      "sha256": "6a2504e3514a2f3e84975ebccfe2c892f7f1236779ed5b16ae09efa7a8d58c12",
+      "matches_expected": true
+    },
+    "include/linux/soc/hisilicon/lya-usb-gates.h": {
+      "source": "device/huawei/lya/ack/usb/lya-usb-gates.h",
+      "sha256": "1704e2f82be14d58add63b39134e63770d217f6a1bd44f7ab25d6b0cce5e1ee4",
+      "matches_expected": true
+    },
+    "drivers/phy/hisilicon/lya-usb2-phy.c": {
+      "source": "device/huawei/lya/ack/usb/lya-usb2-phy.c",
+      "sha256": "2100f91a7dcfc11601153b976fd4e442323305cab73a1001a72aaa9ecca79f3d",
+      "matches_expected": true
+    },
+    "drivers/phy/hisilicon/lya-usb2-phy-core.h": {
+      "source": "device/huawei/lya/ack/usb/lya-usb2-phy-core.h",
+      "sha256": "626412ec1b61344300268875d0a70c6552fff6969d0af5dcb6da4523418a0460",
+      "matches_expected": true
+    },
+    "drivers/phy/hisilicon/lya-usb2-glue.c": {
+      "source": "device/huawei/lya/ack/usb/lya-usb2-glue.c",
+      "sha256": "1ecf40c40c8ee2f644debb4e6e88dace88fc03a3e4ab88c2445dfec70f831eab",
+      "matches_expected": true
+    },
+    "drivers/regulator/hi6421v700-usb-adopt.c": {
+      "source": "device/huawei/lya/ack/usb/hi6421v700-usb-adopt.c",
+      "sha256": "1a25826d5c3d850597474433b6a4a2ca9f8ac72f4184c76133e0d7917d0c9097",
+      "matches_expected": true
+    },
+    "arch/arm64/boot/dts/hisilicon/kirin980-lya-usb2.dts": {
+      "source": "device/huawei/lya/ack/kirin980-lya-usb2.dts",
+      "sha256": "cb33b023980bdd044bd30c07cfa70881d91e26e59ddffa4d0ff93c75ae020067",
+      "matches_expected": true
+    }
+  },
+  "output_results": {
+    "arch/arm64/include/asm/fixmap.h": {
+      "sha256": "49464175ab18eaa0f395ae8cdcfe40a85fb92911f0ad4adab2a0a79147b9f2d5",
+      "expected_sha256": "49464175ab18eaa0f395ae8cdcfe40a85fb92911f0ad4adab2a0a79147b9f2d5",
+      "match": true
+    },
+    "arch/arm64/kernel/Makefile": {
+      "sha256": "2bba89cf0812de4091ee37b291125f35d62f03726a4f6476e25544d436dd2512",
+      "expected_sha256": "2bba89cf0812de4091ee37b291125f35d62f03726a4f6476e25544d436dd2512",
+      "match": true
+    },
+    "arch/arm64/kernel/setup.c": {
+      "sha256": "adafbc02ee1203f57752076d6fc708ff22ac7f3c1c930f7101f65c3c83f8abca",
+      "expected_sha256": "adafbc02ee1203f57752076d6fc708ff22ac7f3c1c930f7101f65c3c83f8abca",
+      "match": true
+    },
+    "arch/arm64/Kconfig": {
+      "sha256": "396b3116882029b735e74cf27ea80d9266e3663e5a419f94a04becbbb00cdc2b",
+      "expected_sha256": "396b3116882029b735e74cf27ea80d9266e3663e5a419f94a04becbbb00cdc2b",
+      "match": true
+    },
+    "arch/arm64/kernel/lya_screen_console.c": {
+      "sha256": "54426c031d7822a6a06582a214af7698232601a89689713d23de486250d8db05",
+      "expected_sha256": "54426c031d7822a6a06582a214af7698232601a89689713d23de486250d8db05",
+      "match": true
+    },
+    "arch/arm64/kernel/lya_screen_font.h": {
+      "sha256": "1883cc606c1640b900736a3ad141b0b5e9c24e184caf3fe61a7219093fa42002",
+      "expected_sha256": "1883cc606c1640b900736a3ad141b0b5e9c24e184caf3fe61a7219093fa42002",
+      "match": true
+    },
+    "arch/arm64/kernel/lya_screen_text.h": {
+      "sha256": "bf7700b52824915d58892f018e3d9d339795d5d404c34ae68c2499185be55fbd",
+      "expected_sha256": "bf7700b52824915d58892f018e3d9d339795d5d404c34ae68c2499185be55fbd",
+      "match": true
+    },
+    "include/linux/lya_screen_console.h": {
+      "sha256": "6bdfa66784cfdb59acb0751b72a53b4d5ccb7e6f7211a30fa65396b1b4604329",
+      "expected_sha256": "6bdfa66784cfdb59acb0751b72a53b4d5ccb7e6f7211a30fa65396b1b4604329",
+      "match": true
+    },
+    "drivers/power/reset/Makefile": {
+      "sha256": "5f19b3db572bfb6d3e2d72a062fe1703d30212df30ac482ad07131737dd6d598",
+      "expected_sha256": "5f19b3db572bfb6d3e2d72a062fe1703d30212df30ac482ad07131737dd6d598",
+      "match": true
+    },
+    "drivers/power/reset/lya-restart.c": {
+      "sha256": "a6c91dd401e184ef043fd47c5705b4f4beacc2823f72d88e225e1c84dabea312",
+      "expected_sha256": "a6c91dd401e184ef043fd47c5705b4f4beacc2823f72d88e225e1c84dabea312",
+      "match": true
+    },
+    "arch/arm64/kernel/head.S": {
+      "sha256": "691da62dc0817140dcd59c777698d3c42db21a04296abd978086b002f9592d4a",
+      "expected_sha256": "691da62dc0817140dcd59c777698d3c42db21a04296abd978086b002f9592d4a",
+      "match": true
+    },
+    "arch/arm64/boot/dts/hisilicon/Makefile": {
+      "sha256": "f3f3922cd110820e182e3943679e439c415bdc2f33164457648d9ed86d5b8916",
+      "expected_sha256": "f3f3922cd110820e182e3943679e439c415bdc2f33164457648d9ed86d5b8916",
+      "match": true
+    },
+    "arch/arm64/boot/dts/hisilicon/kirin980-lya-diag.dts": {
+      "sha256": "211c83ea5abe2418f44f0e712b2ce5f6d6352d5a18dbefcecb169af073a3a3e4",
+      "expected_sha256": "211c83ea5abe2418f44f0e712b2ce5f6d6352d5a18dbefcecb169af073a3a3e4",
+      "match": true
+    },
+    "arch/arm64/boot/dts/hisilicon/kirin980-lya-screen.dts": {
+      "sha256": "793de7fe2521c25cc6963b0e6691a8d6c135e584402651ff85eea78e6fe42169",
+      "expected_sha256": "793de7fe2521c25cc6963b0e6691a8d6c135e584402651ff85eea78e6fe42169",
+      "match": true
+    },
+    "arch/arm64/kernel/lya-entry-text.S": {
+      "sha256": "15749eb9f409746f00b25a5b581d65b08e03d15a2bb8479412b6d2bea19a94dd",
+      "expected_sha256": "15749eb9f409746f00b25a5b581d65b08e03d15a2bb8479412b6d2bea19a94dd",
+      "match": true
+    },
+    "arch/arm64/kernel/lya-entry-text.h": {
+      "sha256": "c1e087eca910509d6f991fc2b3271f5d7e94921bdbf2cb6d5d4133db9a1cb1dd",
+      "expected_sha256": "c1e087eca910509d6f991fc2b3271f5d7e94921bdbf2cb6d5d4133db9a1cb1dd",
+      "match": true
+    },
+    "arch/arm64/kernel/lya-entry-font.inc": {
+      "sha256": "58631b023067d50e1d04bebede0d3b4229c8b0bb3d173c46ccbfb2283628d0eb",
+      "expected_sha256": "58631b023067d50e1d04bebede0d3b4229c8b0bb3d173c46ccbfb2283628d0eb",
+      "match": true
+    },
+    "arch/arm64/include/asm/kernel-pgtable.h": {
+      "sha256": "0996df4b60eb5baad4be5045a30dd4401c708fb2e857d0d83f9b0489606a6c05",
+      "expected_sha256": "0996df4b60eb5baad4be5045a30dd4401c708fb2e857d0d83f9b0489606a6c05",
+      "match": true
+    },
+    "arch/arm64/kernel/pi/map_range.c": {
+      "sha256": "ab94c912b90b2c6130b44f7d49a7fda08a879c221d16a3965f6502ba2b31df29",
+      "expected_sha256": "ab94c912b90b2c6130b44f7d49a7fda08a879c221d16a3965f6502ba2b31df29",
+      "match": true
+    },
+    "arch/arm64/kernel/pi/lya-idmap.h": {
+      "sha256": "0b0b4f4d0d92a78b050b55fd92d39adf678bf1ca6042b6c6e88707e6a098293a",
+      "expected_sha256": "0b0b4f4d0d92a78b050b55fd92d39adf678bf1ca6042b6c6e88707e6a098293a",
+      "match": true
+    },
+    "arch/arm64/kernel/lya-mmu-diag.S": {
+      "sha256": "7df3bf59148db03628d3f8c2ba20c6b01e3f599a010ebd9212d6ef83e011bacd",
+      "expected_sha256": "7df3bf59148db03628d3f8c2ba20c6b01e3f599a010ebd9212d6ef83e011bacd",
+      "match": true
+    },
+    "arch/arm64/mm/proc.S": {
+      "sha256": "4baf740743e51448160911a9b512c35ad337869cfcc254759bbaac703ce111e8",
+      "expected_sha256": "4baf740743e51448160911a9b512c35ad337869cfcc254759bbaac703ce111e8",
+      "match": true
+    },
+    "arch/arm64/kernel/lya-firmware-events.S": {
+      "sha256": "d9566aaee19d02f11ee5063ae26d1d581ffdc265792d1a98d320c9622e623be6",
+      "expected_sha256": "d9566aaee19d02f11ee5063ae26d1d581ffdc265792d1a98d320c9622e623be6",
+      "match": true
+    },
+    "arch/arm64/kernel/pi/Makefile": {
+      "sha256": "65e56915eaf4eb00f8667d0145c5f11c8e23f68b567f62c7381597ca12e8fce7",
+      "expected_sha256": "65e56915eaf4eb00f8667d0145c5f11c8e23f68b567f62c7381597ca12e8fce7",
+      "match": true
+    },
+    "arch/arm64/kernel/pi/lya-boot-map.c": {
+      "sha256": "00d2807f7880181c7ad97c15efb807a875d996b31960ce5fb8259d5cb448332b",
+      "expected_sha256": "00d2807f7880181c7ad97c15efb807a875d996b31960ce5fb8259d5cb448332b",
+      "match": true
+    },
+    "arch/arm64/kernel/pi/lya-boot-map.h": {
+      "sha256": "c5d9c275bb39fec4fb9ddc2ae5c4c1ef63b33d0c18f086f1405cae328ea57034",
+      "expected_sha256": "c5d9c275bb39fec4fb9ddc2ae5c4c1ef63b33d0c18f086f1405cae328ea57034",
+      "match": true
+    },
+    "arch/arm64/kernel/lya-boot-capture-asm.h": {
+      "sha256": "22f378b933b1a8c035d46c2cf3abe825c2d5c1d08180db2d65e11c7267120a34",
+      "expected_sha256": "22f378b933b1a8c035d46c2cf3abe825c2d5c1d08180db2d65e11c7267120a34",
+      "match": true
+    },
+    "arch/arm64/kernel/lya-boot-capture-layout.h": {
+      "sha256": "0f0d76e41e00db76f3110408448da84ef3138b8ad71db5911dbb1a097556636b",
+      "expected_sha256": "0f0d76e41e00db76f3110408448da84ef3138b8ad71db5911dbb1a097556636b",
+      "match": true
+    },
+    "arch/arm64/kernel/lya-boot-capture-tables.h": {
+      "sha256": "173edb43b8fa86a43468e031c217f0da3d6dab6a5807710984b226b669ae3c2a",
+      "expected_sha256": "173edb43b8fa86a43468e031c217f0da3d6dab6a5807710984b226b669ae3c2a",
+      "match": true
+    },
+    "arch/arm64/kernel/lya-ack-boot-capture.h": {
+      "sha256": "747f0b6879df3bbbb7a04325bbc26ab2970c055cda599864dab567943b0e54c3",
+      "expected_sha256": "747f0b6879df3bbbb7a04325bbc26ab2970c055cda599864dab567943b0e54c3",
+      "match": true
+    },
+    "arch/arm64/kernel/lya-boot-capture-pages.S": {
+      "sha256": "a5b553b52fbf571306910acfffb9f48360d5c98b5020c424a5f553ba1d9b48cb",
+      "expected_sha256": "a5b553b52fbf571306910acfffb9f48360d5c98b5020c424a5f553ba1d9b48cb",
+      "match": true
+    },
+    "drivers/spmi/Kconfig": {
+      "sha256": "4c436334a0d586d39d2095782a5b247ede66bf1f49807ca1804b8d00a7e6d54d",
+      "expected_sha256": "4c436334a0d586d39d2095782a5b247ede66bf1f49807ca1804b8d00a7e6d54d",
+      "match": true
+    },
+    "drivers/spmi/Makefile": {
+      "sha256": "9c89ba41a25b8f15fec5e2652f407982481b5567f57fb873db3007e184d93b39",
+      "expected_sha256": "9c89ba41a25b8f15fec5e2652f407982481b5567f57fb873db3007e184d93b39",
+      "match": true
+    },
+    "drivers/regulator/Kconfig": {
+      "sha256": "8d239f9c65de48bf8a06554c8d39005a3586dfff38c663965869f95ad04f629f",
+      "expected_sha256": "8d239f9c65de48bf8a06554c8d39005a3586dfff38c663965869f95ad04f629f",
+      "match": true
+    },
+    "drivers/regulator/Makefile": {
+      "sha256": "66fd9f8a11da239ea7c41535ba91c9642b5927d76d09ce6e0910a6df529c821c",
+      "expected_sha256": "66fd9f8a11da239ea7c41535ba91c9642b5927d76d09ce6e0910a6df529c821c",
+      "match": true
+    },
+    "drivers/soc/hisilicon/Kconfig": {
+      "sha256": "c912e78043589c6d30bfb27696b6376877338ce3128571159ed5ce0b9bbcbf47",
+      "expected_sha256": "c912e78043589c6d30bfb27696b6376877338ce3128571159ed5ce0b9bbcbf47",
+      "match": true
+    },
+    "drivers/soc/hisilicon/Makefile": {
+      "sha256": "ee6302ed267b83799d3a7c30481a64ee7b0ead895c7de4f29f7e28ecb8f13d1f",
+      "expected_sha256": "ee6302ed267b83799d3a7c30481a64ee7b0ead895c7de4f29f7e28ecb8f13d1f",
+      "match": true
+    },
+    "drivers/spmi/hisi-spmi-secure.c": {
+      "sha256": "bfcbc2aee1121667cb6b03afc119724bc8e750cdcb952a68095d71d9ce1f81d7",
+      "expected_sha256": "bfcbc2aee1121667cb6b03afc119724bc8e750cdcb952a68095d71d9ce1f81d7",
+      "match": true
+    },
+    "drivers/spmi/hisi-spmi-secure-abi.h": {
+      "sha256": "cb59d7a775e6bc6868bcd02d2a0a267cc3a9f7637c4e70e52baa70d8c78b5544",
+      "expected_sha256": "cb59d7a775e6bc6868bcd02d2a0a267cc3a9f7637c4e70e52baa70d8c78b5544",
+      "match": true
+    },
+    "drivers/regulator/hi6421v700-usb-regulator.c": {
+      "sha256": "cc4e344f6979bdae61cad71481d16971146bda379940589085de8152098cbf4e",
+      "expected_sha256": "cc4e344f6979bdae61cad71481d16971146bda379940589085de8152098cbf4e",
+      "match": true
+    },
+    "drivers/soc/hisilicon/lya-usb-state-audit.c": {
+      "sha256": "7b09f631e8af22634de3d5900240549e80e3094244a4e954f3f1db1448969b57",
+      "expected_sha256": "7b09f631e8af22634de3d5900240549e80e3094244a4e954f3f1db1448969b57",
+      "match": true
+    },
+    "arch/arm64/boot/dts/hisilicon/kirin980-lya-usb.dts": {
+      "sha256": "dcef68127a2f6585f3756c90336b6b542a2d28ba7406c62a5a301605d1c090b3",
+      "expected_sha256": "dcef68127a2f6585f3756c90336b6b542a2d28ba7406c62a5a301605d1c090b3",
+      "match": true
+    },
+    "drivers/hwspinlock/Kconfig": {
+      "sha256": "a00b21856cd25322f59b14e9234da3a7ea1651069dfe9cdc78d358e265e50025",
+      "expected_sha256": "a00b21856cd25322f59b14e9234da3a7ea1651069dfe9cdc78d358e265e50025",
+      "match": true
+    },
+    "drivers/hwspinlock/Makefile": {
+      "sha256": "3db57fd7de04e1c57d919348a164b401ed00840eb4e6bb5f02b5bd6aae490cde",
+      "expected_sha256": "3db57fd7de04e1c57d919348a164b401ed00840eb4e6bb5f02b5bd6aae490cde",
+      "match": true
+    },
+    "drivers/clk/hisilicon/Kconfig": {
+      "sha256": "6bb33d158fbfab23d206c512f22ed05c946f5376b5350474a24ad07f9a107667",
+      "expected_sha256": "6bb33d158fbfab23d206c512f22ed05c946f5376b5350474a24ad07f9a107667",
+      "match": true
+    },
+    "drivers/clk/hisilicon/Makefile": {
+      "sha256": "3176e35a8c891e27604b30c29c46b940e091e705ef7b0d59a0c2ae8f1161f2a9",
+      "expected_sha256": "3176e35a8c891e27604b30c29c46b940e091e705ef7b0d59a0c2ae8f1161f2a9",
+      "match": true
+    },
+    "drivers/soc/hisilicon/lya-usb-voltage.c": {
+      "sha256": "b1f9fb899d012cb200ecde13e80cfaeef1567c443f5e53bb8fa6fb79fc79475c",
+      "expected_sha256": "b1f9fb899d012cb200ecde13e80cfaeef1567c443f5e53bb8fa6fb79fc79475c",
+      "match": true
+    },
+    "drivers/soc/hisilicon/lya-usb-voltage.h": {
+      "sha256": "f1e5ecddac89bfdd2a777604c3aba5f97708d77839ec1b074355cba68406d090",
+      "expected_sha256": "f1e5ecddac89bfdd2a777604c3aba5f97708d77839ec1b074355cba68406d090",
+      "match": true
+    },
+    "drivers/soc/hisilicon/lya-usb-voltage-core.h": {
+      "sha256": "8a8282e7ebdbacf4ce001f9a870783f023e1339653fd6f5aaec22d80345fbe94",
+      "expected_sha256": "8a8282e7ebdbacf4ce001f9a870783f023e1339653fd6f5aaec22d80345fbe94",
+      "match": true
+    },
+    "drivers/hwspinlock/lya-usb-voltage-hwspin.c": {
+      "sha256": "65ce29d98ab8bb56aeb3fda0f8b1c5bd10eddb5950b22daa87639edfcb20c8c3",
+      "expected_sha256": "65ce29d98ab8bb56aeb3fda0f8b1c5bd10eddb5950b22daa87639edfcb20c8c3",
+      "match": true
+    },
+    "drivers/hwspinlock/lya-usb-voltage-core.h": {
+      "sha256": "8a8282e7ebdbacf4ce001f9a870783f023e1339653fd6f5aaec22d80345fbe94",
+      "expected_sha256": "8a8282e7ebdbacf4ce001f9a870783f023e1339653fd6f5aaec22d80345fbe94",
+      "match": true
+    },
+    "drivers/clk/hisilicon/lya-usb-active-abb.c": {
+      "sha256": "31580b191d91e319abb30a248dc0a305aa41ed192faad5686647bab8cd10d43e",
+      "expected_sha256": "31580b191d91e319abb30a248dc0a305aa41ed192faad5686647bab8cd10d43e",
+      "match": true
+    },
+    "drivers/clk/hisilicon/lya-usb-active-abb.h": {
+      "sha256": "1ff48d3fc617d3876b0bba7b647474c6bbd3da5a8c6658b551bf98b88eaf7c0e",
+      "expected_sha256": "1ff48d3fc617d3876b0bba7b647474c6bbd3da5a8c6658b551bf98b88eaf7c0e",
+      "match": true
+    },
+    "arch/arm64/boot/dts/hisilicon/kirin980-lya-usb-power.dts": {
+      "sha256": "30f27f6c2dc3d71621879a727ba413fba2f5eda8c129371af0104cd970d519d8",
+      "expected_sha256": "30f27f6c2dc3d71621879a727ba413fba2f5eda8c129371af0104cd970d519d8",
+      "match": true
+    },
+    "drivers/phy/hisilicon/Kconfig": {
+      "sha256": "db2cd16cd373224f31799433f2268a97c5f2c75a4282e152e0a2fa78de8817d9",
+      "expected_sha256": "db2cd16cd373224f31799433f2268a97c5f2c75a4282e152e0a2fa78de8817d9",
+      "match": true
+    },
+    "drivers/phy/hisilicon/Makefile": {
+      "sha256": "0e4866a549043d46d0b8612ebf817fbeef4fa8bc7c0416d7f1a9b7bb9e10a72b",
+      "expected_sha256": "0e4866a549043d46d0b8612ebf817fbeef4fa8bc7c0416d7f1a9b7bb9e10a72b",
+      "match": true
+    },
+    "drivers/soc/hisilicon/lya-usb-gates.c": {
+      "sha256": "4a3b94c8658f1b52fd99614e6c089b5eeb996f4586231d0fe509bbf556ed895a",
+      "expected_sha256": "4a3b94c8658f1b52fd99614e6c089b5eeb996f4586231d0fe509bbf556ed895a",
+      "match": true
+    },
+    "drivers/soc/hisilicon/lya-usb-gates.h": {
+      "sha256": "1704e2f82be14d58add63b39134e63770d217f6a1bd44f7ab25d6b0cce5e1ee4",
+      "expected_sha256": "1704e2f82be14d58add63b39134e63770d217f6a1bd44f7ab25d6b0cce5e1ee4",
+      "match": true
+    },
+    "drivers/soc/hisilicon/lya-usb-gates-core.h": {
+      "sha256": "6a2504e3514a2f3e84975ebccfe2c892f7f1236779ed5b16ae09efa7a8d58c12",
+      "expected_sha256": "6a2504e3514a2f3e84975ebccfe2c892f7f1236779ed5b16ae09efa7a8d58c12",
+      "match": true
+    },
+    "include/linux/soc/hisilicon/lya-usb-gates.h": {
+      "sha256": "1704e2f82be14d58add63b39134e63770d217f6a1bd44f7ab25d6b0cce5e1ee4",
+      "expected_sha256": "1704e2f82be14d58add63b39134e63770d217f6a1bd44f7ab25d6b0cce5e1ee4",
+      "match": true
+    },
+    "drivers/phy/hisilicon/lya-usb2-phy.c": {
+      "sha256": "2100f91a7dcfc11601153b976fd4e442323305cab73a1001a72aaa9ecca79f3d",
+      "expected_sha256": "2100f91a7dcfc11601153b976fd4e442323305cab73a1001a72aaa9ecca79f3d",
+      "match": true
+    },
+    "drivers/phy/hisilicon/lya-usb2-phy-core.h": {
+      "sha256": "626412ec1b61344300268875d0a70c6552fff6969d0af5dcb6da4523418a0460",
+      "expected_sha256": "626412ec1b61344300268875d0a70c6552fff6969d0af5dcb6da4523418a0460",
+      "match": true
+    },
+    "drivers/phy/hisilicon/lya-usb2-glue.c": {
+      "sha256": "1ecf40c40c8ee2f644debb4e6e88dace88fc03a3e4ab88c2445dfec70f831eab",
+      "expected_sha256": "1ecf40c40c8ee2f644debb4e6e88dace88fc03a3e4ab88c2445dfec70f831eab",
+      "match": true
+    },
+    "drivers/regulator/hi6421v700-usb-adopt.c": {
+      "sha256": "1a25826d5c3d850597474433b6a4a2ca9f8ac72f4184c76133e0d7917d0c9097",
+      "expected_sha256": "1a25826d5c3d850597474433b6a4a2ca9f8ac72f4184c76133e0d7917d0c9097",
+      "match": true
+    },
+    "arch/arm64/boot/dts/hisilicon/kirin980-lya-usb2.dts": {
+      "sha256": "cb33b023980bdd044bd30c07cfa70881d91e26e59ddffa4d0ff93c75ae020067",
+      "expected_sha256": "cb33b023980bdd044bd30c07cfa70881d91e26e59ddffa4d0ff93c75ae020067",
+      "match": true
+    }
+  },
+  "generated_file_checks": {
+    "usr/lya-initramfs.cpio": {
+      "existing_tree_path": "work/kernel-ack-6.18/lya-kernel/usr/lya-initramfs.cpio",
+      "sha256": "5067ac7db925c76c89e26db62d9e82d7cb371ffb6aeb432aefc6b1c9be6d4d14",
+      "expected_sha256": "5067ac7db925c76c89e26db62d9e82d7cb371ffb6aeb432aefc6b1c9be6d4d14",
+      "match": true,
+      "required_in_fresh_archive": false
+    },
+    "usr/lya-usb-initramfs.cpio": {
+      "existing_tree_path": "work/kernel-ack-6.18/lya-kernel/usr/lya-usb-initramfs.cpio",
+      "sha256": "6892a94ab827127045643e0a93645e8c984b32a1b26044006d94a0805645c54a",
+      "expected_sha256": "6892a94ab827127045643e0a93645e8c984b32a1b26044006d94a0805645c54a",
+      "match": true,
+      "required_in_fresh_archive": false
+    }
+  },
+  "shared_kernel_worktree_mutated": false,
+  "baseline_tree": "4f09f108f4fbb802748739e4ecf910a602065041",
+  "isolated_directory": "work/kernel-ack-6.18/usb2-series/pristine-v7h4_nj1",
+  "archive_extraction": "passed",
+  "baseline_pristine_before_and_after": true,
+  "matched_expected_files": 65,
+  "elapsed_seconds": 3.422,
+  "completed_utc": "2026-11-10T15:08:10.917040+00:00"
+}

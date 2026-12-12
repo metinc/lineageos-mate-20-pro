@@ -1,0 +1,431 @@
+{
+  "sysctrl_register_cells": [
+    0,
+    4293959680,
+    0,
+    4096,
+    0,
+    4293959680,
+    0,
+    4096,
+    0,
+    3760193536,
+    0,
+    4096
+  ],
+  "ipc_interrupt_cells": [
+    0,
+    154,
+    4,
+    0,
+    155,
+    4
+  ],
+  "ipc_v230": {
+    "register_cells": [
+      0,
+      4294053888,
+      0,
+      4096
+    ],
+    "source_id": 4,
+    "receive_mailbox": 8
+  },
+  "reset_scbakdata13_offset": 1088,
+  "fiq": {
+    "register_cells": [
+      0,
+      4294135808,
+      0,
+      4096
+    ],
+    "chip_type": 0,
+    "cores": [
+      [
+        0,
+        300,
+        12,
+        300,
+        12,
+        300,
+        12
+      ],
+      [
+        1,
+        300,
+        13,
+        300,
+        13,
+        300,
+        13
+      ]
+    ]
+  },
+  "modem_reset_mailboxes": {
+    "lpm3": {
+      "index": 16,
+      "src_bit": 0,
+      "des_bit": 3,
+      "timeout": 300,
+      "used": 1
+    },
+    "hifi": {
+      "index": 29,
+      "src_bit": 0,
+      "des_bit": 4,
+      "timeout": 300,
+      "used": 1
+    }
+  },
+  "trustedcore_interrupt_cells": [
+    0,
+    344,
+    4
+  ],
+  "icc_channel_names_in_fifo_order": [
+    "DRV",
+    "RFILE",
+    "NV",
+    "GUOM0",
+    "GUOM1",
+    "GUOM2",
+    "GUOM3",
+    "GUOM4",
+    "GUOM5",
+    "CSHELL",
+    "PANRPC",
+    "ACMAX",
+    "A-M",
+    "VT_VOIP",
+    "IPC_EXTEND",
+    "DYNAMIC"
+  ],
+  "baseline_nodes_preserved": 207,
+  "packet_engines": {
+    "ipf": {
+      "clock_index": 10,
+      "pericrg_gate_mask": 128
+    },
+    "psam": {
+      "clock_index": 11,
+      "pericrg_gate_mask": 256
+    }
+  },
+  "socp": {
+    "register_cells": [
+      0,
+      4278583296,
+      0,
+      4096
+    ],
+    "interrupt_cells": [
+      0,
+      219,
+      4
+    ],
+    "dst_chan_cfg": [
+      0,
+      10485760,
+      0,
+      0
+    ],
+    "clock_index": 12,
+    "pericrg_gate_offset": 16,
+    "pericrg_gate_mask": 268435456
+  },
+  "modem_timers": {
+    "hardware": {
+      "0": {
+        "request_id": [
+          0
+        ],
+        "reg": [
+          0,
+          4294025248,
+          0,
+          4096
+        ],
+        "interrupts": [
+          0,
+          61,
+          4
+        ],
+        "periphid": [
+          40960
+        ],
+        "clock-frequency": [
+          32764
+        ],
+        "sr_flag": [
+          0
+        ],
+        "wakesrc": [
+          1
+        ],
+        "need_adp_connect_isr": [
+          0
+        ],
+        "timer_name": "asofttimer wake"
+      },
+      "3": {
+        "request_id": [
+          3
+        ],
+        "reg": [
+          0,
+          3902812160,
+          0,
+          4096
+        ],
+        "interrupts": [
+          0,
+          72,
+          4
+        ],
+        "periphid": [
+          40960
+        ],
+        "clock-frequency": [
+          32764
+        ],
+        "sr_flag": [
+          1
+        ],
+        "wakesrc": [
+          0
+        ],
+        "need_adp_connect_isr": [
+          0
+        ],
+        "timer_name": "acpu softtimer_nowake"
+      },
+      "7": {
+        "request_id": [
+          7
+        ],
+        "reg": [
+          0,
+          4294017056,
+          0,
+          4096
+        ],
+        "interrupts": [
+          0,
+          57,
+          4
+        ],
+        "periphid": [
+          40960
+        ],
+        "clock-frequency": [
+          32764
+        ],
+        "sr_flag": [
+          0
+        ],
+        "wakesrc": [
+          1
+        ],
+        "need_adp_connect_isr": [
+          1
+        ],
+        "timer_name": "acpu osa"
+      },
+      "8": {
+        "request_id": [
+          8
+        ],
+        "reg": [
+          0,
+          3902808096,
+          0,
+          4096
+        ],
+        "interrupts": [
+          0,
+          71,
+          4
+        ],
+        "periphid": [
+          40960
+        ],
+        "clock-frequency": [
+          32764
+        ],
+        "sr_flag": [
+          1
+        ],
+        "wakesrc": [
+          0
+        ],
+        "need_adp_connect_isr": [
+          1
+        ],
+        "timer_name": "acpu om_timer"
+      }
+    },
+    "counters_and_capabilities": {
+      "timer_stamp": {
+        "reg": [
+          0,
+          4293961012,
+          0,
+          4096
+        ],
+        "offset": [
+          0,
+          4
+        ],
+        "clock-frequency": [
+          32764
+        ],
+        "increase_count_flag": [
+          1
+        ],
+        "need_map": [
+          1
+        ]
+      },
+      "timer_slice": {
+        "reg": [
+          0,
+          4293961012,
+          0,
+          4096
+        ],
+        "offset": [
+          0,
+          4
+        ],
+        "clock-frequency": [
+          32764
+        ],
+        "increase_count_flag": [
+          1
+        ],
+        "need_map": [
+          1
+        ]
+      },
+      "hrttimer_slice": {
+        "reg": [
+          0,
+          4293951488,
+          0,
+          8192
+        ],
+        "offset": [
+          4104,
+          4108
+        ],
+        "clock-frequency": [
+          1920000
+        ],
+        "increase_count_flag": [
+          1
+        ],
+        "need_map": [
+          1
+        ],
+        "sr_flag": [
+          0
+        ]
+      },
+      "softtimer_support_type": {
+        "support_wake": [
+          1
+        ],
+        "support_unwake": [
+          1
+        ],
+        "wake-frequency": [
+          32764
+        ],
+        "unwake-frequency": [
+          32764
+        ]
+      }
+    }
+  },
+  "modem_hwadp": {
+    "register_entries": 12,
+    "irq_entries": 39,
+    "disabled_entries": 7
+  },
+  "sim_slot1": {
+    "balong_slot": 0,
+    "gpio": [
+      22,
+      7,
+      0
+    ],
+    "spmi_sid": 9,
+    "hpd_index": 11
+  },
+  "modem_ocp": {
+    "spmi_sid": 9,
+    "irq_index": 8,
+    "rail_routes": [
+      {
+        "rail": "ldo1",
+        "id": 1,
+        "register": 694,
+        "bit": 2
+      },
+      {
+        "rail": "ldo3",
+        "id": 2,
+        "register": 694,
+        "bit": 0
+      },
+      {
+        "rail": "ldo14",
+        "id": 5,
+        "register": 696,
+        "bit": 7
+      },
+      {
+        "rail": "ldo22",
+        "id": 6,
+        "register": 696,
+        "bit": 1
+      },
+      {
+        "rail": "ldo28",
+        "id": 7,
+        "register": 697,
+        "bit": 3
+      }
+    ]
+  },
+  "trustedcore_cfc": {
+    "register_cells": [
+      0,
+      3984850944,
+      0,
+      4096,
+      0,
+      3976204288,
+      0,
+      4096,
+      0,
+      3976208384,
+      0,
+      4096,
+      0,
+      3959623680,
+      0,
+      4096
+    ],
+    "clock_indices": [
+      6,
+      8
+    ]
+  },
+  "existing_node_delta": "Enable modem mailbox routes and optional modem and CFC clock outputs.",
+  "dtb_sha256": {
+    "reference": "c955011da0490d7db54d6840820c9d34ae76ee8a0259582fc336d096183d4088",
+    "baseline": "d91084bfa3fc1dac3d9d0e48d2ba75376b738e301a053f344ccee815adc74c3a",
+    "staged": "a4a85a18d063a365a309fb086a79f7bdfa5545c83b4a834e0ef31461ec82a963"
+  }
+}

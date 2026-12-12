@@ -1,0 +1,146 @@
+{
+  "status": "independent_fatal_el0_contract_review_completed_no_blocker_found",
+  "scope": "Read-only source/patch/preparation review. Only this report written; no production changes, kernel build, device actions, or changes to the historical startup review.",
+  "source_hashes": {
+    "work/kernel-ack-6.18/lya-kernel/arch/arm64/mm/fault.c": "a3229fc52f0ad7f38edca604676d4b19143004246bf7c51cf3770edf045a124b",
+    "work/kernel-ack-6.18/common/arch/arm64/mm/fault.c": "0c30997278c4dc38c7bc3568cbc7b84cc545fa8259af09b5f5c4a8e1097ca319",
+    "patches/kernel-ack/0018-lya-fatal-el0-fault-diagnostics.patch": "22fb2f408d9f9f0e40291b9b493ac029a5b5880b7aca6b41d90123c86b8c1804",
+    "scripts/prepare_ack_usb_startup_test.py": "e51347f129cf0230ea7ce9c869a24873debe5c2810a4d37d70d07f8afef83ecf",
+    "device/huawei/lya/ack/lya_usb2_fault.fragment": "18b443257e74f1c2dadcca01169518ecfbe33864e3cd8ff550a049ecb1ce9427",
+    "device/huawei/lya/ack/lya_usb2_startup.fragment": "6d0da43d234df84b441b6569372b9d119c648b1d8f5a7dfa6cbe0c15bb65d310",
+    "device/huawei/lya/ack/runtime/test_el0_fault_diag.py": "24b56bb30215d86b711ea427dae81f542ff91d1e456fe939bd08c4af5233295d",
+    "work/kernel-ack-6.18/usb2-fault/host-tests/report.json": "787c0eff105cf24e0a285f1d6cf0364acd201c86a55ad8332040352bf25ec442",
+    "work/kernel-ack-6.18/usb2-fault-boot/preparation-gate-tests.json": "221e2c253362578aa3c85f658cfd195aeb6897d6af4fd1dcdfeb85722318a314",
+    "patches/kernel-ack/series.json": "c9bc9342eb59099ae97c72f7fb6b0ac3d9f7fb3df04da93b3729594e6c129461",
+    "work/kernel-ack-6.18/lya-kernel/arch/arm64/kernel/traps.c": "3e3561b2134cbbe93589f4cd7df1c7f2559ee41e25a7366644f84ae64b9a6845",
+    "work/kernel-ack-6.18/lya-kernel/arch/arm64/kernel/entry.S": "1db96dc7904e4a1688492b395aea4eb01e6388f516f342e415ce03fd39c1554d",
+    "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/uaccess.h": "979847d2e0aca3728a1c51122fe9b78fde931cd8bf0b01a3071b17354b9bb7f1",
+    "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/asm-uaccess.h": "abc09f1eeda0d583813d1b50fd5313388559ca51d146b94160ffeb2d071b4076"
+  },
+  "independent_checks_executed": {
+    "removing_one_helper_and_three_calls_recovers_exact_pristine_fault_c": true,
+    "actual_series_delta_function_passed": {
+      "patch": {
+        "path": "patches/kernel-ack/0018-lya-fatal-el0-fault-diagnostics.patch",
+        "sha256": "22fb2f408d9f9f0e40291b9b493ac029a5b5880b7aca6b41d90123c86b8c1804"
+      },
+      "source": "arch/arm64/mm/fault.c",
+      "source_sha256": "a3229fc52f0ad7f38edca604676d4b19143004246bf7c51cf3770edf045a124b",
+      "baseline_series": "work/kernel-ack-6.18/usb2-startup-boot/sources-at-test/patches/kernel-ack/series.json",
+      "baseline_series_sha256": "c5d49868726569fb4818414743927b073eb17662c4d90b633072aabbf94d3e16",
+      "previous_kernel_files_unchanged": 65,
+      "runtime_unchanged": true
+    },
+    "fragment_delta_is_only_exact_exception_trace_cmdline_suffix": {
+      "removed": [
+        "CONFIG_CMDLINE=\"loglevel=8 ignore_loglevel initcall_debug keep_bootcon nokaslr maxcpus=1 clk_ignore_unused pd_ignore_unused\""
+      ],
+      "added": [
+        "CONFIG_CMDLINE=\"loglevel=8 ignore_loglevel initcall_debug keep_bootcon nokaslr maxcpus=1 clk_ignore_unused pd_ignore_unused sysctl.debug.exception-trace=1\""
+      ]
+    },
+    "host_source_patch_test_and_log_hashes_match": true
+  },
+  "helper_guard": {
+    "source_line": 220,
+    "conditions": [
+      "CONFIG_HUAWEI_LYA_DIAG",
+      "is_global_init(current)",
+      "user_mode(regs)"
+    ],
+    "before_observation": true
+  },
+  "hook_review": [
+    {
+      "name": "do_bad_area user branch",
+      "source_line": 582,
+      "raw_far_and_esr": true,
+      "before_set_thread_esr": true,
+      "existing_signal_behavior_unchanged": true
+    },
+    {
+      "name": "do_page_fault terminal user-error branch",
+      "source_line": 853,
+      "raw_far_and_esr": true,
+      "before_set_thread_esr": true,
+      "existing_signal_behavior_unchanged": true,
+      "excluded_paths": [
+        "success",
+        "retry",
+        "completed",
+        "OOM return",
+        "kernel-mode no_context"
+      ]
+    },
+    {
+      "name": "do_mem_abort unhandled type",
+      "source_line": 1060,
+      "raw_far_and_esr": true,
+      "before_arm64_notify_die": true,
+      "existing_signal_behavior_unchanged": true
+    }
+  ],
+  "lock_and_state_review": {
+    "max_vma_targets": 2,
+    "equal_far_pc_deduplicated": true,
+    "lock": "mmap_read_trylock only; no blocking lock acquisition",
+    "copies": [
+      "start",
+      "end",
+      "pgoff",
+      "flags",
+      "found"
+    ],
+    "all_vma_dereferences_before_unlock": true,
+    "all_prints_and_pte_walks_after_unlock": true,
+    "sysregs": "Read-only SCTLR_EL1/TCR_EL1/TTBR0_EL1",
+    "no_user_memory_reads_or_writes": true,
+    "no_writes_to_pt_regs_signal_state_pte_vma_flags_or_control_registers": true,
+    "show_pte": "Unchanged existing software-table diagnostic with READ_ONCE/__ptep_get and paired pte_offset_map/pte_unmap; no added hardware translation or recovery changes"
+  },
+  "interpretation_limits": [
+    "TTBR0_EL1 is read after exception entry; software PAN may already have selected reserved tables. It is not proof of the fault-time EL0 root.",
+    "show_pte selects current->active_mm for user addresses or init_mm for kernel addresses; its reported software pgdp is distinct from the EL1 TTBR0 snapshot.",
+    "VMA and PTE output are separate snapshots. The unchanged PTE walker executes without holding mmap_lock and may race another thread changing mappings.",
+    "LYA SI is the local candidate si_code; SIGBUS/HWPOISON branches subsequently choose different final signal/code values. Do not universally equate it with delivered siginfo.si_code.",
+    "Three selected terminal memory-fault sites are covered, not every fatal EL0 handler: the existing direct is_pkvm_stage2_abort signal path, alignment, undefined-instruction and FP handlers remain unchanged.",
+    "Diagnostic printing changes terminal-path timing and can overwrite earlier LCD rows; full video capture remains necessary."
+  ],
+  "host_proof": {
+    "path": "work/kernel-ack-6.18/usb2-fault/host-tests/report.json",
+    "sha256": "787c0eff105cf24e0a285f1d6cf0364acd201c86a55ad8332040352bf25ec442",
+    "cases": 22,
+    "guard_cases": 14,
+    "assertions": 625,
+    "sanitizers": [
+      "address",
+      "undefined"
+    ],
+    "reviewed_not_rerun": true,
+    "scope": "Actual extracted helper/control flow mocked; existing mem_abort_decode/show_pte implementations not exercised by the mock; full compiled kernel gate is separate."
+  },
+  "preparer_review": {
+    "source": "scripts/prepare_ack_usb_startup_test.py",
+    "sha256": "e51347f129cf0230ea7ce9c869a24873debe5c2810a4d37d70d07f8afef83ecf",
+    "requires18patches66files": true,
+    "retains_prior65_source_hashes_and17patches": true,
+    "retains_copies_generated_cpio_and_runtime_identity": true,
+    "only_patch18_and_fault_c_added": true,
+    "requires_exact_prior_embedded_dtb": true,
+    "embedded_config_delta": "Only existing INITRAMFS_SOURCE allowance plus exact sysctl.debug.exception-trace=1 command-line suffix; SYSCTL/EXCEPTION_TRACE must remain enabled.",
+    "fault_host_proof_bound_to_source_patch_base_test_and_logs": true,
+    "requires22cases14guards625assertions": true,
+    "compiled_image_diagnostic_strings_required": true,
+    "original_kernel_host_and_startup_authentication_gates_retained": true,
+    "mutation_tests": {
+      "path": "work/kernel-ack-6.18/usb2-fault-boot/preparation-gate-tests.json",
+      "cases": 19,
+      "reviewed_not_rerun": true
+    }
+  },
+  "recommendation": "No static blocker found. Finish parent-owned compiled-kernel validation before the planned diagnostic boot; interpret raw ESR/FAR/PC jointly with the software table snapshots.",
+  "proof_limits": [
+    "This is not a compiled candidate or physical hardware result.",
+    "No specific instruction-abort cause is established and no CPU-state or signal-recovery behavior change is proposed."
+  ]
+}

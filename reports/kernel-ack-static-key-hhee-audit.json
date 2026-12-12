@@ -1,0 +1,33 @@
+{
+  "status": "source_static_key_text_patch_contract_hypothesis_not_hardware_proven",
+  "observed": {
+    "huawei_reference_jump_label": false,
+    "ack_v13_jump_label": true,
+    "android_netbpfload_passed": true,
+    "android_unprivileged_socket_created": true,
+    "android_unprivileged_custom_getsockopt_result": -92,
+    "native_adbd_seccomp": 2,
+    "native_pid1_seccomp": 0
+  },
+  "hypothesis": "HHEE may prevent late jump-label instruction writes while BPF attachments return success; cgroup hook fast paths can remain disabled.",
+  "candidate": "Opt-in Mate20Pro ARM64 Kconfig/Makefile exception: CONFIG_HUAWEI_LYA_HHEE_STATIC_KEYS_DATA=y and CONFIG_JUMP_LABEL=n; generic counter-backed static keys preserve BPF attachments and tests.",
+  "inputs": {
+    "work/kernel-screen-log/out/.config": "aee9f910330a5d15ada2c06642b7849b6391730dbecea05922c03ac1e4d4787d",
+    "artifacts/kernel-ack-keymint-test-0af02389bdce/kernel.config": "bc15c2ece23d53ca1a76c2d950435c7864324bad97ece339acde5937ae6979ac",
+    "work/kernel-ack-6.18/common/include/linux/bpf-cgroup.h": "03b01466284e18a0b1d91944e20b4ed2350243de3eb9051a02f6e0f489f37542",
+    "work/kernel-ack-6.18/common/include/linux/jump_label.h": "7e58c28561160c0c1daa8d6a70689ffc8a43240e40fa3eb964a34204395be923",
+    "work/kernel-ack-6.18/common/arch/arm64/kernel/jump_label.c": "685b9e10692da8f6ba3a154636f1f79145365226cfd598a7e6316f866616f348",
+    "work/kernel-ack-6.18/common/arch/arm64/kernel/patching.c": "51b04ea31ffdffb7f09ab6bce0f45b4fc8fa56e6c27619dc5a5add4d994e5a31",
+    "reports/kernel-ack-keymint-test-v13-device.json": "cb25713fa05fa97b1f1347309f6b30ad620cfcc551b04fd26ab9d12a66f373bc",
+    "reports/kernel-ack-bpf-sockopt-device.json": "0a2a7f55257700bc8f1fb7d8a650ac7d677e5ae3966de96e88af555d4f70ddf7"
+  },
+  "limits": [
+    "No live jump-label instruction readback was captured.",
+    "ENOPROTOOPT alone does not identify a firmware failure.",
+    "The separate native socket probe was blocked by diagnostic adbd seccomp and did not exercise its socket contract."
+  ],
+  "upstream_arm64_requires_exception": true,
+  "candidate_hardware_verified": true,
+  "candidate_hardware_report": "reports/kernel-ack-keymint-test-v14-device.json",
+  "candidate_result": "Data-static-key profile passes actual Android Netd socket selftest; direct firmware text-write rejection remains unmeasured."
+}

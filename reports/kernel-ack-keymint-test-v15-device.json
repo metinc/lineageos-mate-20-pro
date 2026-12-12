@@ -1,0 +1,88 @@
+{
+  "status": "android17_netfilter_and_bpf_passed_surfaceflinger_missing_egl",
+  "before_boot_id": "d85d52c0-7d7f-44a4-93ba-dacd915ad727",
+  "battery_capacity": 90,
+  "battery_temperature": 250,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "72fed103e53477cfb741635bc3bdd13a0c2b163d65a3e8f476c0325bc87ff448",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-3667e5744b33/kernel.img",
+  "kernel_sha256": "3667e5744b33a12f19577fcd192789fd17ff24dd04b231857cdb3b476ac4edf8",
+  "kernel_build_id": "20079cfcf96bc1b409ee4ba72d4cb527cf86837f",
+  "system_image": {
+    "path": "artifacts/android17-keymint-software-test-317e780c7ef2/system.img",
+    "sha256": "317e780c7ef200cef5d67834a83d1382fa46bb2e32c0bd3c4fe54c7bb8937384",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "186b0bbc4d3b81e4df4b495a696ef806853433b22d83ace7b882f1fca5c53323",
+  "flash_started_utc": "2026-11-12T18:28:11.460559+00:00",
+  "flash_returncode": 0,
+  "flash_output": "d85d52c0-7d7f-44a4-93ba-dacd915ad727\n90\n250\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.195 secs (129055507 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "90e97b3f-d46e-4142-8d6e-a6a405818b74",
+  "live_build_id_verified": true,
+  "live_dtb_verified": true,
+  "kernel_tainted": 0,
+  "root_usb_verified": true,
+  "mount_test_returncode": 0,
+  "mount_test_sha256": "215632aecde35c89b03d8bdd3d6a3c3b5eec96e3c23b45c323c6f1661e68295c",
+  "readonly_mounts_verified": true,
+  "reference_restored_and_ramdisk_unchanged": true,
+  "native_bpf_probe_report": "reports/kernel-ack-bpf-hhee-v15-device.json",
+  "native_bpf_probe_passed": true,
+  "handoff_requested_utc": "2026-11-12T18:32:21.349493+00:00",
+  "handoff_request_returncode": 0,
+  "handoff_request_output": "",
+  "android17_sdk": 37,
+  "android17_pid1_verified": true,
+  "android17_usb_shell_verified": true,
+  "android17_selinux": "Enforcing",
+  "android_netbpfload_verified": true,
+  "android_netbpfload_programs_with_positive_jit_length": 31,
+  "android_netbpfload_max_jit_bytes": 9300,
+  "netd_getsockopt_selftest_passed": true,
+  "netd_firewall_rules_initialization_passed": true,
+  "netd_started_verified": true,
+  "netd_later_restarted_by_surfaceflinger_zygote_restart_chain": true,
+  "android_socket_client_uid": 2000,
+  "android_socket_getsockopt_8_result": 0,
+  "android_socket_getsockopt_8_value": 0,
+  "android_socket_getsockopt_7_result": -22,
+  "zygote_started": true,
+  "surfaceflinger_started": true,
+  "android_boot_completed": false,
+  "next_blocker": "SurfaceFlinger aborts in libEGL: no OpenGL ES implementation. Its onrestart restarts zygote, which restarts netd.",
+  "observed_utc": "2026-11-12T18:39:48.474853+00:00",
+  "runtime_evidence": {
+    "work/kernel-ack-6.18/keymint-test-v15-device/android-final-logcat.txt": {
+      "sha256": "0adc029947d41238b5b7ca9d3f98e56395b8b55796c8a54f1563fcf9ee30e7ce",
+      "bytes": 1287252
+    },
+    "work/kernel-ack-6.18/keymint-test-v15-device/android-logcat-stream-result-snapshot.txt": {
+      "sha256": "c7e34704be8eb59f0a06e0ad9c806918aee15ff4e63609517c3e99a21911fe96",
+      "bytes": 1286538
+    },
+    "work/kernel-ack-6.18/keymint-test-v15-device/android-sockopt-client-result-snapshot.txt": {
+      "sha256": "d3513b9518fbac244c0e01af60b978b12ba9ea82296863a9c9f511a8f307813a",
+      "bytes": 4140
+    },
+    "work/kernel-ack-6.18/keymint-test-v15-device/netd-started-state.txt": {
+      "sha256": "dc59a43722918bb3c42f4dad0e6bac4ac267a167becdeef3df3cc704b1137fea",
+      "bytes": 24927
+    },
+    "work/kernel-ack-6.18/keymint-test-v15-device/netd-later-state.txt": {
+      "sha256": "2b5b605c95ef987aca0a63d48dcfdb6bbd3ab0a8247e6be5dc4855ba3e02217d",
+      "bytes": 8515
+    }
+  },
+  "return_to_reference_requested_via_adb": true,
+  "reference_return_verified": true,
+  "reference_boot_id_after": "a03f0049-5756-4149-9530-13f55afb156e",
+  "reference_return_utc": "2026-11-12T18:41:07.117028+00:00",
+  "reference_return_evidence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v15-device/reference-return-verified.txt",
+    "sha256": "711cbd80dadc3a2c1ee6850f3b711c3db8479cdcd651f22b060648a8b7b8f741"
+  }
+}

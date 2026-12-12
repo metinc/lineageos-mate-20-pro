@@ -1,0 +1,134 @@
+{
+  "status": "usb_cold_system_pm_exit_reentry_and_ui_device_verified_ufs_guard_blocks_devices_test",
+  "boot_report": "reports/user-android17-261117190609719042.json",
+  "boot_id": "562fa9d2-f0a7-43e9-8567-e28e780722ab",
+  "kernel_build_id": "98d7268c475b264fab249d0afdd84d050ded5623",
+  "kernel_sha256": "1db19dd14e3977e856b7d8fb54d7ce0b00294009b79079e53ee5b1ccfea9b65f",
+  "build_jobs": 24,
+  "build_manifest": {
+    "path": "work/lya-wifi-private-build/user-261117190609719042-manifest.json",
+    "sha256": "16dee255d9a0622a69a707ac2dbed50ecdeb12f0aa4b7a0f8b80514a3a14faf1"
+  },
+  "evidence": {
+    "usb-system-pm-start.log": {
+      "path": "work/display-reliability/usb-system-pm-start.log",
+      "sha256": "ecd40e8ff2202e98e6784b4eb8e0cb14ed860a2f17e90cd32d86fc894dc07125"
+    },
+    "usb-system-pm-initial.txt": {
+      "path": "work/display-reliability/usb-system-pm-initial.txt",
+      "sha256": "36e76ea89c009d3b3c2c698815a744febc822cca233cf6aca0e09f65249bf3f3"
+    },
+    "usb-system-pm-notes.bin": {
+      "path": "work/display-reliability/usb-system-pm-notes.bin",
+      "sha256": "099eed591fbe4fa9330c2e5f1fed489e17ba1b576e28107cea66230791760ed0"
+    },
+    "usb-system-pm-phy-host.json": {
+      "path": "work/display-reliability/usb-system-pm-phy-host.json",
+      "sha256": "944d155492f7feac38fdb195111ff5fa5ab0a40d1b8d6b8a768949362d935da4"
+    },
+    "usb-system-pm-test.sh": {
+      "path": "work/display-reliability/usb-system-pm-test.sh",
+      "sha256": "c2869f8dddf8683b1a58f3ebada176131db8d05bcd7c808c2e62d1018a46cb3d"
+    },
+    "usb-system-pm-android.txt": {
+      "path": "work/display-reliability/usb-system-pm-android.txt",
+      "sha256": "d61f8ccc097e351257c797386aaa6febf583af6468f33b2f006e7de1aa8a5def"
+    },
+    "usb-system-pm-android-times.json": {
+      "path": "work/display-reliability/usb-system-pm-android-times.json",
+      "sha256": "3d1ba68a3bdda4c9ebbb189c72a43efe75756bfe6216d8b04f5c0f5fd6929d4f"
+    },
+    "usb-system-pm-android.mkv": {
+      "path": "work/display-reliability/usb-system-pm-android.mkv",
+      "sha256": "b2c42e23f0c003c8e8fff692fed89fe7fcf089fab4bfa25d031a40fa322e2a72"
+    },
+    "usb-system-pm-android.mkv.capture.json": {
+      "path": "work/display-reliability/usb-system-pm-android.mkv.capture.json",
+      "sha256": "cee94dcc44d8b428a0457902074329a34e73b6248430d58ff914b67275fa82f3"
+    },
+    "usb-system-pm-frame-picks.json": {
+      "path": "work/display-reliability/usb-system-pm-frame-picks.json",
+      "sha256": "a98e3a398c952ce29403246b58287350d3214be4ea04125217cc5eb819066369"
+    },
+    "usb-system-pm-postcheck-return.txt": {
+      "path": "work/display-reliability/usb-system-pm-postcheck-return.txt",
+      "sha256": "e22832a8792dcd59e7793ccece2f57133aa8f1ba48bcd81f1e3ed1b8a5245728"
+    },
+    "usb-system-pm-before.jpg": {
+      "path": "work/display-reliability/usb-system-pm-before.jpg",
+      "sha256": "02aaee9fd2cb7be3e65f70c9f283e1d5d93d2633bd3574138158c507a469bad3"
+    },
+    "usb-system-pm-resumed.jpg": {
+      "path": "work/display-reliability/usb-system-pm-resumed.jpg",
+      "sha256": "e50c37998d606e67ce89f30a8001f2d9a8c4035b22bbcf5f24d8bc35022018dc"
+    },
+    "usb-system-pm-scrolled.jpg": {
+      "path": "work/display-reliability/usb-system-pm-scrolled.jpg",
+      "sha256": "1814cbef05479b7e7a3c61a05da476ba25ae76e24631c7a244e78a301e1f0937"
+    },
+    "usb-system-pm-asleep.jpg": {
+      "path": "work/display-reliability/usb-system-pm-asleep.jpg",
+      "sha256": "89a3cedf873e24375fb6ee60e9c8cb2903556919442b6bcb3cc31288a0bf9759"
+    },
+    "usb-system-pm-wake.jpg": {
+      "path": "work/display-reliability/usb-system-pm-wake.jpg",
+      "sha256": "9453cc020503fe544203f43117d99d9afbd6768dac385f38d180de5991e639a9"
+    },
+    "usb-system-pm-redraw.jpg": {
+      "path": "work/display-reliability/usb-system-pm-redraw.jpg",
+      "sha256": "22cf4c2e94b0f92094228340f188620b5164eef78fd841c57078155f33c58396"
+    },
+    "reference_return": {
+      "path": "work/display-reliability/usb-system-pm-reference-return.txt",
+      "sha256": "471186daa4f3b430512207a3f15b1c6bca32f8f43b79d02127ff57c345c463f8"
+    }
+  },
+  "source_contract": {
+    "newer_harmony4": {
+      "path": "work/reference/huawei-lya-harmony4/selected/Code_Opensource/kernel/drivers/usb/dwc3/hisi/dwc3-hisi.c",
+      "sha256": "28e24db6ad51b5c14bbab2a04a27e5ec0d957b64d38e9e83ea0a0ba01d8d2be2"
+    },
+    "working_emui9": {
+      "path": "work/kernel/source/drivers/usb/dwc3/hisi/dwc3-hisi.c",
+      "sha256": "3f7274201eec2de0dafea99f56f4df7df206f04d6afedb4bc49829b91ee74f68"
+    },
+    "ack_dwc3": {
+      "path": "work/kernel-ack-6.18/keymint-kernel/drivers/usb/dwc3/core.c",
+      "sha256": "86029d684206144d1e0ce8dae6b5727dfef887b510da2bc3d44f548bf9a9286f"
+    },
+    "findings": [
+      "Huawei common suspend/shutdown and resume paths bracket PHY shutdown/init; newer dwc3_suspend_process also has an explicit optional keep-U2-power quirk. No host/DP/combophy role switching is transplanted into this fixed-device USB2 path.",
+      "ACK peripheral dwc3_suspend_common stops the gadget, synchronizes its IRQ and dwc3_core_exit drops child PHY and clock references. Platform parent resumes before child dwc3_core_init_for_resume.",
+      "Parent previously retained one extra PHY init/power reference permanently, and returned-EBUSY on system suspend. The new path drops/reacquires that reference and checks physical clocks/resets before controller MMIO.",
+      "PHY init still uses the previously verified LYA USB2 cold transaction, keeps combo PHY reset and the boot-enabled adopted LDO23 rail physically on. No USB firmware/bootloader/cable policy modification."
+    ]
+  },
+  "implementation": [
+    "Generic-PHY mutex protects active/cold checks, reference counts, state/fault latch and clock/reset readback. Controller MMIO remains unmapped until PHY readiness is verified.",
+    "Suspend runs only under the opt-in DT property; cold exit must leave zero references. A remaining owner causes rollback of the parent votes and an error. Uncertain failure latches glue fault and stops re-entry attempts.",
+    "Resume cold-initializes/powers the PHY, validates the saved core ID and restores only DEV_FORCE_20_CLK_FOR_30_CLK with full readback before child resume. No controller MMIO after PHY init/power/readiness failure.",
+    "Unified overlay stages maintained glue/PHY/header inputs and restores generated files. Opt-in LYA_USB_SYSTEM_PM=1 currently requires PM diagnostics. Native pre-handoff script arms pm_test devices and1s delay; default nonselected builds retain the prior guard."
+  ],
+  "observations": [
+    "Protected 24-job unified launch used fresh matching battery calibration, restored/read-back reference partitions and unchanged matched vendor/handoff pair. Devices-test arming marker observed before Android handoff.",
+    "Verified boot562fa9d2-f0a7-43e9-8567-e28e780722ab and build identity. Android boot_completed1; SurfaceFlinger PID3070 unchanged through the trial and subsequent UI/off-on; kernel taint0.",
+    "One explicitly marked serial devices-stage attempt after actual wlan_pm_close success. Parent suspend at231.506867s verified PHY exited and clocks/reset quiescent, ret0. The next failure was ufs_device_wlun0:0:0:49488 at231.638116s, ufshcd_wl_suspend-95; no full devices-stage completion or sleep residency.",
+    "On unwind: PHY stages1/2/3 cold start, core ID0x33313130 and GUCTL1=0x040c018a restored at231.857337s before parent ready marker and DWC3 child resume. DRM resume ret0/saved0/faulted0 at232.206575s; shell sysfs write rc1 for the UFS abort.",
+    "Detached PID5421 logged locally through USB transition. Same Android ADB returned without PC-assisted recovery. No graphics-service restart or runtime vendor override.",
+    "Individually inspected camera RESUMED, SCROLLED, ASLEEP and REDRAW frames show Settings, changed lower rows, dark screen and top rows after later wake. No obvious stale UI/corrupt blocks in inspected frames.",
+    "Postcheck confirmed original brightness0.39763778, automatic mode1, Wi-Fi enabled and pm_async1; devices/1s diagnostic limit intentionally retained until controlled return. Full reference hashes matched before reboot; real ACK battery100%,32.0C.",
+    "Kernel exposes only s2idle in mem_sleep and no RTC class device. Actual suspend residency and independent physical wake remain unverified.",
+    "Returned to reference Android: root, boot completion and matching full kernel/ramdisk partition hashes; actual battery capacity/temperature saved."
+  ],
+  "host_validation": [
+    "test_ack_usb_system_pm.py compiles actual glue PM/get/drop/core functions and PHY-check function. Covers parent/child reference balancing across two cycles, unknown-owner rollback, init/power/health/core-ID/readback failures, sticky failure and no premature controller mapping.",
+    "Existing PHY transaction tests passed255 cases,25925 actual-adapter MMIO cases and10 adapter CCF-retention cases; source hashes and scope saved in the pinned host report.",
+    "Unified overlay staging/restoration test, shell syntax, Python compile and diff checks passed; actual unified kernel built successfully."
+  ],
+  "limitations": [
+    "USB PM remains opt-in and devices-stage-bounded; ordinary launcher defaults still retain the USB guard.",
+    "UFS platform suspend/resume deliberately returns-EOPNOTSUPP. No guard was bypassed; full device PM and actual s2idle await UFS integration and a verified wake source.",
+    "Native cold DSS/DSI/DSC host setup, earlier visual bands and complete corruption/stutter acceptance remain open.",
+    "Permissive SELinux, ART skip and return watchdog remain diagnostic settings."
+  ]
+}

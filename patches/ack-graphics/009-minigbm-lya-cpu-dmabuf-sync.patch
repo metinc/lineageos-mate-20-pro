@@ -1,0 +1,120 @@
+diff --git a/dumb_driver.c b/dumb_driver.c
+--- a/dumb_driver.c
++++ b/dumb_driver.c
+@@ -5,6 +5,9 @@
+  */
+ 
+ #include <errno.h>
++#include <linux/dma-buf.h>
++#include <sys/ioctl.h>
++#include <unistd.h>
+ #include <xf86drm.h>
+ 
+ #include "drv_helpers.h"
+@@ -92,7 +95,55 @@
+ 	return 0;
+ }
+ 
+-INIT_DUMB_DRIVER_WITH_INIT(lya, "lya-boot-display", lya_dumb_init)
++/* CPU access must wait for the scanout/GPU reservation fences and use the
++ * DMA-BUF cache synchronization contract. The temporary PRIME fd refers to
++ * the same GEM object's reservation and is closed on every path. */
++static int lya_bo_cpu_sync(struct bo *bo, struct mapping *mapping, bool start)
++{
++	struct dma_buf_sync sync = { .flags = start ? DMA_BUF_SYNC_START : DMA_BUF_SYNC_END };
++	int fd, ret, saved_errno;
++
++	if (mapping->vma->map_flags & BO_MAP_READ)
++		sync.flags |= DMA_BUF_SYNC_READ;
++	if (mapping->vma->map_flags & BO_MAP_WRITE)
++		sync.flags |= DMA_BUF_SYNC_WRITE;
++	if (!(sync.flags & DMA_BUF_SYNC_RW))
++		return -EINVAL;
++	fd = drv_prime_bo_export(bo, 0);
++	if (fd < 0)
++		return fd;
++	do {
++		ret = ioctl(fd, DMA_BUF_IOCTL_SYNC, &sync);
++	} while (ret && (errno == EINTR || errno == EAGAIN));
++	saved_errno = errno;
++	close(fd);
++	return ret ? -saved_errno : 0;
++}
++
++static int lya_bo_invalidate(struct bo *bo, struct mapping *mapping)
++{
++	return lya_bo_cpu_sync(bo, mapping, true);
++}
++
++static int lya_bo_flush(struct bo *bo, struct mapping *mapping)
++{
++	return lya_bo_cpu_sync(bo, mapping, false);
++}
++
++const struct backend backend_lya = {
++	.name = "lya-boot-display",
++	.init = lya_dumb_init,
++	.bo_create = drv_dumb_bo_create,
++	.bo_create_with_modifiers = dumb_bo_create_with_modifiers,
++	.bo_destroy = drv_dumb_bo_destroy,
++	.bo_import = drv_prime_bo_import,
++	.bo_export = drv_prime_bo_export,
++	.bo_map = drv_dumb_bo_map,
++	.bo_unmap = drv_bo_munmap,
++	.bo_invalidate = lya_bo_invalidate,
++	.bo_flush = lya_bo_flush,
++	.resolve_format_and_use_flags = drv_resolve_format_and_use_flags_helper,
++};
+ 
+ INIT_DUMB_DRIVER(evdi)
+ INIT_DUMB_DRIVER(komeda)
+diff --git a/drv.c b/drv.c
+--- a/drv.c
++++ b/drv.c
+@@ -564,10 +564,19 @@
+ success:
+ 	*map_data = drv_array_append(drv->mappings, &mapping);
+ exact_match:
+-	drv_bo_invalidate(bo, *map_data);
++	/* Our mapping reference keeps both the mapping and VMA alive. Fence
++	 * waits must not hold the process-wide mappings lock: other buffers may
++	 * need CPU access before the display can retire this one. */
++	pthread_mutex_unlock(&drv->mappings_lock);
++	if (drv_bo_invalidate(bo, *map_data)) {
++		struct mapping *failed = *map_data;
++
++		*map_data = NULL;
++		drv_bo_unmap(bo, failed);
++		return MAP_FAILED;
++	}
+ 	addr = (uint8_t *)((*map_data)->vma->addr);
+ 	addr += drv_bo_get_plane_offset(bo, plane);
+-	pthread_mutex_unlock(&drv->mappings_lock);
+ 	return (void *)addr;
+ }
+ 
+diff --git a/cros_gralloc/cros_gralloc_buffer.cc b/cros_gralloc/cros_gralloc_buffer.cc
+--- a/cros_gralloc/cros_gralloc_buffer.cc
++++ b/cros_gralloc/cros_gralloc_buffer.cc
+@@ -359,7 +359,9 @@
+ 
+ 	if (map_flags) {
+ 		if (lock_data_[0]) {
+-			drv_bo_invalidate(bo_, lock_data_[0]);
++			int ret = drv_bo_invalidate(bo_, lock_data_[0]);
++			if (ret)
++				return ret;
+ 			vaddr = lock_data_[0]->vma->addr;
+ 		} else {
+ 			struct rectangle r = *rect;
+@@ -398,8 +400,9 @@
+ 
+ 	if (!--lockcount_) {
+ 		if (lock_data_[0]) {
+-			drv_bo_flush_or_unmap(bo_, lock_data_[0]);
++			int ret = drv_bo_flush_or_unmap(bo_, lock_data_[0]);
+ 			lock_data_[0] = nullptr;
++			return ret;
+ 		}
+ 	}
+ 

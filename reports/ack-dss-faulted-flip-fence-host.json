@@ -1,0 +1,18 @@
+{
+  "status": "failed_flip_out_fence_error_host_model_passed_not_kernel_built",
+  "problem": "A software-completed faulted flip previously signaled an attached output fence with no error.",
+  "change": "Set -EIO on any attached output fence before sending faulted flush/enable events.",
+  "inputs": {
+    "device/huawei/lya/ack/display/lya-dss-vblank.inc": "ec9e5c61e3693d5bea8d7d5e702028410647429532f519451bfddad796daa809",
+    "scripts/test_ack_dss_vblank.py": "3ed82be8cbd7e9701e62d3b91522fdda70c4413d32334c766c3f02dc1ec4efaf",
+    "work/kernel-ack-6.18/keymint-kernel/include/linux/dma-fence.h": "5fd0bb3e8ad45a4c522a2a8fbd8d76bdbd1d40b17ff0cdc557a717572a1769ae",
+    "work/kernel-ack-6.18/keymint-kernel/include/drm/drm_file.h": "3790fd30dd3a061ef909002978705e5f1facb332d923ce7ba500bb9177b8247c",
+    "work/kernel-ack-6.18/keymint-kernel/drivers/gpu/drm/drm_file.c": "dd7230cb5a3748248a58bb9ee12e3ac351ecfb81df99b08fc4cd51b6e12f2a75"
+  },
+  "host_test": "python3 scripts/test_ack_dss_vblank.py",
+  "limitations": [
+    "DRM pageflip events themselves carry no error status; clients must inspect the associated output fence.",
+    "The host model does not establish kernel compilation or device behavior.",
+    "This change does not establish physical DMA retirement."
+  ]
+}

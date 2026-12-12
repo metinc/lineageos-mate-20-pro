@@ -1,0 +1,81 @@
+{
+  "serial": "LYA-ACK-ANDROID17",
+  "boot_id": "ef394dde-95b7-4902-ae82-898753f2228d",
+  "kernel_build_id": "2b810f077104cebbab6486d602cc73a06b992b08",
+  "kernel_sha256": "913aba2d45b5520e8d06359b99cfa25654d2e930bbb34bdb2d4308333f7465f0",
+  "launcher_report": "reports/user-android17-261120200105058250.json",
+  "regulators": {
+    "rt5112-camera-ldo3": {
+      "state": "disabled",
+      "microvolts": 1800000
+    },
+    "rt5112-camera-ldo4": {
+      "state": "disabled",
+      "microvolts": 1800000
+    },
+    "rt5112-camera-buck1": {
+      "state": "disabled",
+      "microvolts": 1100000
+    },
+    "hi6421v700-camera-ldo21": {
+      "state": "disabled",
+      "microvolts": 1500000
+    },
+    "rt5112-camera-ldo1": {
+      "state": "disabled",
+      "microvolts": 2800000
+    },
+    "rt5112-camera-ldo2": {
+      "state": "disabled",
+      "microvolts": 2800000
+    }
+  },
+  "rt5112_raw_idle_selectors": {
+    "ldo1": "0xb0",
+    "ldo2": "0xb0",
+    "ldo3": "0x60",
+    "ldo4": "0x60",
+    "buck1": "0x28"
+  },
+  "torch_idle": 0,
+  "kernel_log": [
+    "[    4.441248] probe of camera-iovdd returned 517 after 21 usecs",
+    "[    7.220265] lya-camera-iovdd camera-iovdd: LDO21 ctrl=0x0 vsel=0x0, 1500000 uV disabled",
+    "[    7.225140] probe of camera-iovdd returned 0 after 5049 usecs",
+    "[    8.724534] lya-pmic-vibrator 2-0020: RT5112 camera ldo1 idle ctrl=0xc selector=0xb0",
+    "[    8.729754] lya-pmic-vibrator 2-0020: RT5112 camera ldo2 idle ctrl=0xc selector=0xb0",
+    "[    8.734977] lya-pmic-vibrator 2-0020: RT5112 camera ldo3 idle ctrl=0xc selector=0x60",
+    "[    8.740193] lya-pmic-vibrator 2-0020: RT5112 camera ldo4 idle ctrl=0xc selector=0x60",
+    "[    8.745407] lya-pmic-vibrator 2-0020: RT5112 camera buck1 idle ctrl=0x4 selector=0x28",
+    "[    8.750142] lya-pmic-vibrator 2-0020: RT5112 revision 0x2, camera regulators registered"
+  ],
+  "torch_controller_readback": [
+    0,
+    1,
+    0
+  ],
+  "reference": {
+    "boot_id": "28fc7fdb-7efc-49a7-b2e8-040b6f970b00",
+    "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+    "active_camera_id": "0",
+    "client": "com.huawei.camera",
+    "ldo21_consumer_microvolts": 1800000,
+    "rt5112_active_register_values": {
+      "ldo1": "0xb0",
+      "ldo2": "0xb0",
+      "ldo3": "0x60",
+      "ldo4": "0xb0",
+      "buck1": "0x28"
+    },
+    "mclk_hz": {
+      "0": 19200000,
+      "2": 19200000
+    },
+    "rxdphy_config_clock_hz": {
+      "0": 80000000,
+      "2": 80000000
+    },
+    "gpio35_laser_shutdown_level": 1
+  },
+  "scope": "Camera regulator registration and idle register readback. The Android 17 rear sensor was not powered."
+}

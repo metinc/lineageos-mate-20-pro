@@ -1,0 +1,171 @@
+{
+  "status": "passed_no_cnp_preparation_scope_and_negative_tests",
+  "case_count": 40,
+  "cases": [
+    {
+      "name": "unchanged_series20_all73_sources",
+      "result": "accepted"
+    },
+    {
+      "name": "new_patch",
+      "result": "rejected"
+    },
+    {
+      "name": "changed_patch20",
+      "result": "rejected"
+    },
+    {
+      "name": "changed_context",
+      "result": "rejected"
+    },
+    {
+      "name": "changed_CPU_state",
+      "result": "rejected"
+    },
+    {
+      "name": "changed_core",
+      "result": "rejected"
+    },
+    {
+      "name": "changed_DT",
+      "result": "rejected"
+    },
+    {
+      "name": "changed_copy",
+      "result": "rejected"
+    },
+    {
+      "name": "changed_generated",
+      "result": "rejected"
+    },
+    {
+      "name": "baseline_identity_changed",
+      "result": "rejected"
+    },
+    {
+      "name": "baseline_artifact_changed",
+      "result": "rejected"
+    },
+    {
+      "name": "runtime_changed",
+      "result": "rejected"
+    },
+    {
+      "name": "historical_context_relabelled",
+      "result": "rejected"
+    },
+    {
+      "name": "historical_system_relabelled",
+      "result": "rejected"
+    },
+    {
+      "name": "historical_host_relabelled",
+      "result": "rejected"
+    },
+    {
+      "name": "only_CNP_disable_accepted",
+      "result": "accepted"
+    },
+    {
+      "name": "CNP_still_enabled",
+      "result": "rejected"
+    },
+    {
+      "name": "duplicate_CNP_off",
+      "result": "rejected"
+    },
+    {
+      "name": "CNP_removed",
+      "result": "rejected"
+    },
+    {
+      "name": "CnP_plus_ASID_CPU_change",
+      "result": "rejected"
+    },
+    {
+      "name": "CnP_plus_AFDBM_change",
+      "result": "rejected"
+    },
+    {
+      "name": "CnP_plus_cmdline_change",
+      "result": "rejected"
+    },
+    {
+      "name": "CnP_plus_CPIO_change",
+      "result": "rejected"
+    },
+    {
+      "name": "historical_order_proofs_preserved",
+      "result": "accepted"
+    },
+    {
+      "name": "historical_CNP_on_system_not_new_CNP_off_proof",
+      "result": "rejected"
+    },
+    {
+      "name": "actual_new_compiled_proof",
+      "result": "accepted"
+    },
+    {
+      "name": "actual_fresh_CNP_off_26_system_proof",
+      "result": "accepted"
+    },
+    {
+      "name": "complete_historical_and_new_proofs",
+      "result": "accepted"
+    },
+    {
+      "name": "compiled_status_wrong",
+      "result": "rejected"
+    },
+    {
+      "name": "compiled_source_wrong",
+      "result": "rejected"
+    },
+    {
+      "name": "compiled_old_host_relabelled",
+      "result": "rejected"
+    },
+    {
+      "name": "compiled_CNP_still_enabled",
+      "result": "rejected"
+    },
+    {
+      "name": "compiled_CNP_insertion_unknown",
+      "result": "rejected"
+    },
+    {
+      "name": "compiled_observers_changed",
+      "result": "rejected"
+    },
+    {
+      "name": "compiled_ASID_not_preserved",
+      "result": "rejected"
+    },
+    {
+      "name": "compiled_ISB_order_wrong",
+      "result": "rejected"
+    },
+    {
+      "name": "compiled_source_unbound",
+      "result": "rejected"
+    },
+    {
+      "name": "compiled_Image_hash_wrong",
+      "result": "rejected"
+    },
+    {
+      "name": "compiled_disassembly_changed",
+      "result": "rejected"
+    },
+    {
+      "name": "compiled_different_candidate",
+      "result": "rejected"
+    }
+  ],
+  "preparer_sha256": "6eeb272d0a7ad5972c8a458cc80782a62833e62be6d6da83dc9dc2bbeb10e0de",
+  "test_script_sha256": "987f4a0839196240210b2dcfa936639de27d514ac0f27a8c973c5028e67037da",
+  "no_device_actions": true,
+  "no_artifacts_packaged": true,
+  "new_compiled_and_system_proofs_tested": true
+}

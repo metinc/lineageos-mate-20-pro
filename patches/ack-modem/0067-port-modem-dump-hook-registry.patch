@@ -1,0 +1,196 @@
+--- a/drivers/hisi/modem/drv/dump/mdmap/dump_hook.c
++++ b/drivers/hisi/modem/drv/dump/mdmap/dump_hook.c
+@@ -47,35 +47,101 @@
+  */
+ 
+ 
+-#include <product_config.h>
+-#include "securec.h"
+-#include <osl_sem.h>
+-#include <osl_malloc.h>
++#include <linux/limits.h>
++#include <linux/module.h>
++#include <linux/rculist.h>
++#include <linux/slab.h>
++#include <linux/spinlock.h>
++#include <linux/srcu.h>
++#include <linux/string.h>
++
+ #include "bsp_dump.h"
+-#include "mdrv_om_common.h"
+ #include "dump_hook.h"
+-#include "dump_config.h"
+ 
+-#undef	THIS_MODU
+-#define THIS_MODU mod_dump
++struct modem_dump_hook {
++	struct list_head node;
++	dump_hook callback;
++	dump_handle handle;
++	char name[16];
++};
++
++static LIST_HEAD(dump_hooks);
++static DEFINE_SPINLOCK(dump_hook_lock);
++DEFINE_STATIC_SRCU(dump_hook_srcu);
++static unsigned int dump_next_handle = 1;
++
++dump_handle bsp_dump_register_hook(char *name, dump_hook callback)
++{
++	struct modem_dump_hook *hook;
++	dump_handle handle = BSP_ERROR;
++	unsigned long flags;
++
++	if (!name || !callback)
++		return BSP_ERROR;
++	hook = kzalloc(sizeof(*hook), GFP_KERNEL);
++	if (!hook)
++		return BSP_ERROR;
++	hook->callback = callback;
++	memcpy(hook->name, name, strnlen(name, sizeof(hook->name)));
++
++	spin_lock_irqsave(&dump_hook_lock, flags);
++	if (dump_next_handle <= INT_MAX) {
++		handle = dump_next_handle++;
++		hook->handle = handle;
++		list_add_rcu(&hook->node, &dump_hooks);
++	}
++	spin_unlock_irqrestore(&dump_hook_lock, flags);
++
++	if (handle == BSP_ERROR)
++		kfree(hook);
++	return handle;
++}
++EXPORT_SYMBOL_GPL(bsp_dump_register_hook);
++
+ s32 bsp_dump_unregister_hook(dump_handle handle)
+ {
+-    return BSP_ERROR;
++	struct modem_dump_hook *hook;
++	unsigned long flags;
++
++	if (handle <= 0)
++		return BSP_ERROR;
++	spin_lock_irqsave(&dump_hook_lock, flags);
++	list_for_each_entry(hook, &dump_hooks, node) {
++		if (hook->handle != handle)
++			continue;
++
++		list_del_rcu(&hook->node);
++		spin_unlock_irqrestore(&dump_hook_lock, flags);
++		synchronize_srcu(&dump_hook_srcu);
++		kfree(hook);
++		return BSP_OK;
++	}
++	spin_unlock_irqrestore(&dump_hook_lock, flags);
++	return BSP_ERROR;
+ }
+-dump_handle bsp_dump_register_hook(char * name, dump_hook func)
++EXPORT_SYMBOL_GPL(bsp_dump_unregister_hook);
++
++void bsp_dump_hook_callback(void)
+ {
+-    return BSP_ERROR;
++	struct modem_dump_hook *hook;
++	int idx;
++
++	might_sleep();
++	idx = srcu_read_lock(&dump_hook_srcu);
++	list_for_each_entry_srcu(hook, &dump_hooks, node, srcu_read_lock_held(&dump_hook_srcu))
++		hook->callback();
++	srcu_read_unlock(&dump_hook_srcu, idx);
+ }
++
+ void bsp_dump_show_exthook(void)
+ {
+-    return ;
++	struct modem_dump_hook *hook;
++	int idx;
++
++	idx = srcu_read_lock(&dump_hook_srcu);
++	list_for_each_entry_srcu(hook, &dump_hooks, node, srcu_read_lock_held(&dump_hook_srcu))
++		pr_info("balong dump hook %d: %.*s\n", hook->handle,
++			(int)sizeof(hook->name), hook->name);
++	srcu_read_unlock(&dump_hook_srcu, idx);
+ }
+-
+-
+-
+-EXPORT_SYMBOL_GPL(bsp_dump_unregister_hook);
+-
+-EXPORT_SYMBOL_GPL(bsp_dump_register_hook);
+-
+ EXPORT_SYMBOL(bsp_dump_show_exthook);
+-
+--- a/drivers/hisi/modem/drv/dump/mdmap/dump_hook.h
++++ b/drivers/hisi/modem/drv/dump/mdmap/dump_hook.h
+@@ -57,25 +57,11 @@
+ #include <osl_spinlock.h>
+ #include "mdrv_om_common.h"
+ 
+-struct dump_hook_s
+-{
+-    struct list_head hook_list;
+-    dump_hook        pfunc;
+-    char             name[16];
+-};
+-
+-
+-struct dump_hook_ctrl_s
+-{
+-    u32         ulInitflag;
+-    struct list_head list_hook;
+-    spinlock_t  spinlock;
+-};
+-
+-dump_handle bsp_dump_register_hook(char * name, dump_hook func);
++/* The dump worker invokes sleepable callbacks. Unregister from outside the worker. */
++dump_handle bsp_dump_register_hook(char *name, dump_hook func);
++s32 bsp_dump_unregister_hook(dump_handle handle);
+ void bsp_dump_hook_callback(void);
+-s32 bsp_dump_hook_init(void);
+-s32 bsp_dump_unregister_hook(dump_handle handle);
++void bsp_dump_show_exthook(void);
+ 
+ #endif /*__DUMP_HOOK_H__*/
+ 
+--- a/drivers/hisi/modem/drv/icc/icc_debug.c
++++ b/drivers/hisi/modem/drv/icc/icc_debug.c
+@@ -271,26 +271,17 @@
+ 
+ static void icc_dump_init(void)
+ {
+-    /* reg the dump callback to om */
+-	if(BSP_ERROR == bsp_dump_register_hook("ICC",(dump_hook)icc_dump_hook))
+-	{
+-	    goto err_ret; /*lint !e801 */
+-	}
+-
+-    g_icc_dbg.dump_buf_addr = (char *)bsp_dump_register_field(ICC_DUMP_SAVE_MOD, "ICC", 0, 0, ICC_DUMP_EXT_SIZE,  0x0001);
+-    if(g_icc_dbg.dump_buf_addr == NULL)
+-    {
+-        goto err_ret; /*lint !e801 */
+-    }
+-    g_icc_dbg.dump_buf_size = ICC_DUMP_EXT_SIZE;
+-
+-    return;
+-
+-err_ret:
+-	g_icc_dbg.dump_buf_addr = NULL;
+-	g_icc_dbg.dump_buf_size = 0;
+-	icc_print_error("try to use dump fail!\n");
+-	return;
++    BUILD_BUG_ON(sizeof(g_icc_dbg.msg_stat) > ICC_DUMP_EXT_SIZE);
++    g_icc_dbg.dump_buf_addr = (char *)bsp_dump_register_field(ICC_DUMP_SAVE_MOD,
++            "ICC", NULL, NULL, ICC_DUMP_EXT_SIZE, 0x0001);
++    if (g_icc_dbg.dump_buf_addr) {
++        g_icc_dbg.dump_buf_size = ICC_DUMP_EXT_SIZE;
++        if (bsp_dump_register_hook("ICC", icc_dump_hook) != BSP_ERROR)
++            return;
++    }
++    g_icc_dbg.dump_buf_addr = NULL;
++    g_icc_dbg.dump_buf_size = 0;
++    icc_print_error("ICC dump registration failed!\n");
+ }
+ 
+  s32  icc_debug_channel_info_init(struct icc_channel *icc_channel)

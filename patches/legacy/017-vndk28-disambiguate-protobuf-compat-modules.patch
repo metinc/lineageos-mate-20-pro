@@ -1,0 +1,27 @@
+diff --git a/Android.bp b/Android.bp
+--- a/Android.bp
++++ b/Android.bp
+@@ -131,7 +131,10 @@
+ 
+ // Defining prebuilt libraries for the compatibility of old vendor modules
+ cc_prebuilt_library_shared {
+-    name: "libprotobuf-cpp-lite-vendorcompat",
++    name: "libprotobuf-cpp-lite-vendorcompat-v28",
++    // Lineage supplies the standalone vendor wrapper; VNDK28 snapshot
++    // variants are separate modules and remain enabled for the APEX.
++    enabled: false,
+     stem: "libprotobuf-cpp-lite",
+     vendor: true,
+     // These are already stripped, and restripping them just issues diagnostics.
+@@ -163,7 +166,10 @@
+ }
+ 
+ cc_prebuilt_library_shared {
+-    name: "libprotobuf-cpp-full-vendorcompat",
++    name: "libprotobuf-cpp-full-vendorcompat-v28",
++    // Lineage supplies the standalone vendor wrapper; VNDK28 snapshot
++    // variants are separate modules and remain enabled for the APEX.
++    enabled: false,
+     stem: "libprotobuf-cpp-full",
+     vendor: true,
+     // These are already stripped, and restripping them just issues diagnostics.

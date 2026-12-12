@@ -1,0 +1,15 @@
+{
+  "status": "fence_and_irq_bridge_host_mock_tested_no_live_consumer",
+  "inputs": {
+    "device/huawei/lya/ack/display/lya-dss-fence.h": "38513e7ea8010a45ad46cd6294315def11375095eb135a25ed587fd6d1523088",
+    "device/huawei/lya/ack/display/lya-dss-fence.c": "1df3cf5def88c0c99d787fd458580b2a52a463650948b26ba3cb94656c353539",
+    "device/huawei/lya/ack/display/lya-dss-irq.h": "e9db5386124d8322bd6814ade105453132b403a249c8653f97f60268f699559d",
+    "scripts/test_ack_dss_fence.py": "31f9477c15d0b454ded5b3065fdccc2804b3d3f7081b0a1ce7a670a1db6135a2"
+  },
+  "limits": [
+    "The timing relationship between start, frame-end and actual buffer release is unverified on hardware.",
+    "Timestamp is assigned in the interrupt handler, not when the hardware latched the event.",
+    "No dma-resv attachment or DRM event integration exists.",
+    "No timeout forcibly signals an armed fence."
+  ]
+}

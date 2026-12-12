@@ -1,0 +1,89 @@
+diff --git a/src/panfrost/compiler/bifrost/bifrost_compile.c b/src/panfrost/compiler/bifrost/bifrost_compile.c
+--- a/src/panfrost/compiler/bifrost/bifrost_compile.c
++++ b/src/panfrost/compiler/bifrost/bifrost_compile.c
+@@ -7,6 +7,7 @@
+
+ #include "compiler/nir/nir_builder.h"
+ #include "panfrost/compiler/pan_compiler.h"
++#include "util/u_debug.h"
+ #include "util/u_hexdump.h"
+ #include "util/u_qsort.h"
+
+@@ -3630,6 +3631,43 @@
+    return ctx->current_block;
+ }
+
++DEBUG_GET_ONCE_BOOL_OPTION(pan_test_fuse_float_branch,
++                           "PAN_TEST_FUSE_FLOAT_BRANCH", false)
++
++static bi_instr *
++emit_fp32_break_branch(bi_builder *b, nir_if *nif)
++{
++   if (b->shader->arch != 7 || b->shader->stage != MESA_SHADER_FRAGMENT ||
++       !debug_get_option_pan_test_fuse_float_branch() ||
++       !exec_list_is_singular(&nif->then_list) ||
++       !exec_list_is_singular(&nif->else_list))
++      return NULL;
++
++   nir_block *then_block = nir_if_first_then_block(nif);
++   nir_block *else_block = nir_if_first_else_block(nif);
++   nir_def *condition = nif->condition.ssa;
++   if (!exec_list_is_singular(&then_block->instr_list) ||
++       !nir_block_ends_in_break(then_block) ||
++       !exec_list_is_empty(&else_block->instr_list) ||
++       !nir_def_is_alu(condition) || !nir_def_only_used_by_if(condition))
++      return NULL;
++
++   nir_alu_instr *cmp = nir_def_as_alu(condition);
++   if ((cmp->op != nir_op_flt_pan && cmp->op != nir_op_fge_pan) ||
++       nir_alu_instr_is_nan_preserve(cmp) ||
++       nir_src_bit_size(cmp->src[0].src) != 32 ||
++       nir_src_bit_size(cmp->src[1].src) != 32)
++      return NULL;
++
++   /* The branch targets the else arm. Reverse the ordered predicate
++    * only when NIR permits ignoring NaNs.
++    */
++   enum bi_cmpf predicate = cmp->op == nir_op_flt_pan ? BI_CMPF_GE : BI_CMPF_LT;
++   bi_index lhs = bi_alu_src_index(b, cmp->src[0], 1);
++   bi_index rhs = bi_alu_src_index(b, cmp->src[1], 1);
++   return bi_branch_f32(b, lhs, rhs, bi_zero(), predicate);
++}
++
+ static void
+ emit_if(bi_context *ctx, nir_if *nif)
+ {
+@@ -3637,9 +3675,11 @@
+
+    /* Speculatively emit the branch, but we can't fill it in until later */
+    bi_builder _b = bi_init_builder(ctx, bi_after_block(ctx->current_block));
+-   bi_instr *then_branch =
+-      bi_branchz_i16(&_b, bi_half(bi_src_index(&nif->condition), false),
+-                     bi_zero(), BI_CMPF_EQ);
++   bi_instr *then_branch = emit_fp32_break_branch(&_b, nif);
++   if (!then_branch) {
++      then_branch = bi_branchz_i16(&_b, bi_half(bi_src_index(&nif->condition), false),
++                                  bi_zero(), BI_CMPF_EQ);
++   }
+
+    /* Emit the two subblocks. */
+    bi_block *then_block = emit_cf_list(ctx, &nif->then_list);
+diff --git a/src/panfrost/compiler/bifrost/bifrost/bi_schedule.c b/src/panfrost/compiler/bifrost/bifrost/bi_schedule.c
+--- a/src/panfrost/compiler/bifrost/bifrost/bi_schedule.c
++++ b/src/panfrost/compiler/bifrost/bifrost/bi_schedule.c
+@@ -2135,7 +2135,14 @@
+          continue;
+
+       bi_foreach_src(ins, s) {
+-         if (bi_check_fau_src(ins, s, constants, &cwords, &fau))
++         /* A floating-point branch reserves FAU for the PC-relative offset.
++          * Put literal operands in registers, including zero, which would
++          * otherwise be indistinguishable from the offset placeholder.
++          */
++         bool branch_literal = ins->op == BI_OPCODE_BRANCH_F32 &&
++                               ins->branch_target && s + 1 < ins->nr_srcs &&
++                               ins->src[s].type == BI_INDEX_CONSTANT;
++         if (!branch_literal && bi_check_fau_src(ins, s, constants, &cwords, &fau))
+             continue;
+
+          bi_index copy = bi_mov_i32(&b, ins->src[s]);

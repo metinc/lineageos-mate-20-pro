@@ -1,0 +1,24 @@
+{
+  "status": "official_harmony4_mif_status_reset_reference_inspected",
+  "archive_sha256": "3101918165557079aff31d3839b32f398cca5e1a7d481cc41cca4c7d741d9286",
+  "sources": [
+    {
+      "path": "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_overlay_cmdlist_utils.c",
+      "sha256": "b4aae0ebb627024c4dfb90062677aabcd86792212cb2757a851fe560488e7333"
+    },
+    {
+      "path": "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_overlay_utils_dssv501.h",
+      "sha256": "f02e79b54690e1ff908516e39299ed5d7744e09fe07b35ce17c2dafa32ba09e4"
+    },
+    {
+      "path": "work/reference/huawei-lya-harmony4/dfc-selected/Code_Opensource/kernel/drivers/hisi/ap/platform/kirin980/soc_dss_interface.h",
+      "sha256": "51eedcfdc744d98ffe71649a8f8555e7f38d7e39bd8ed5b37d09adb7c0c3a09e"
+    }
+  ],
+  "source_observations": [
+    "The Huawei reset path polls four status words per indexed channel and tests their accumulated low five bits.",
+    "The V501 module table associates physical RDMA offset 0x50000 with MIF row 6 while logical D2 is index 0.",
+    "The Huawei reset code accumulates tmp_reg with bitwise OR without clearing it inside the loop; this is not a general live-scanout idle specification."
+  ],
+  "scope": "Source comparison only; no verified meaning for live-scanout bit values."
+}

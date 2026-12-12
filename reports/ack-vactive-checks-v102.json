@@ -1,0 +1,19 @@
+{
+  "source": "work/kernel-ack-6.18/keymint-test-v102-device/paired-display-trace.txt",
+  "sha256": "ea702f4be230dce89780957935d072fc4e15a682a03ac1d0aef153681395e179",
+  "checks": 43,
+  "reasons": {
+    "claimed": 40,
+    "too_old": 3
+  },
+  "age_ms": {
+    "count": 43,
+    "median": 9.239,
+    "max": 21070.102
+  },
+  "limits": [
+    "Checks do not prove hardware is idle or an old buffer is safe to reuse.",
+    "The IRQ gate can expire an initially claimed token after this check.",
+    "Short synthetic samples are not production performance measurements."
+  ]
+}

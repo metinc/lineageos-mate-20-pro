@@ -1,0 +1,26 @@
+{
+  "status": "reference_signed_modem_firmware_identity_measured",
+  "boot_id": "9d6497e3-6f22-49b7-b46f-7dea1fc45f49",
+  "reference_kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+  "partition_node": "/dev/block/sdd47",
+  "partition_bytes": 58720256,
+  "partition_sha256": "9d52fa12ac9ac80a0c3af6a07594f3c6b9656153c86f532996ea8e3977d52bdb",
+  "reference_mount": "/vendor/modem/modem_fw",
+  "reference_filesystem": "ext4",
+  "reference_mount_read_only": true,
+  "signed_images": {
+    "sec_phy.bin": {
+      "bytes": 7272256,
+      "sha256": "1ead6659dcad9a5284eff464662506f6bff31a86c4b0432fb9595c3510561f7e"
+    },
+    "sec_balong_modem.bin": {
+      "bytes": 22234240,
+      "sha256": "45d205325b9e7f1ccf2e56fa4bce9fb11c5b885922a671ccd2f8143637e0c9ee"
+    },
+    "sec_modem_dt.img": {
+      "bytes": 6430720,
+      "sha256": "d5a8e69f13d01cd0064fabe6947d09596c973b627b3626995ab2547cbadbf621"
+    }
+  },
+  "ack_mounted": false
+}

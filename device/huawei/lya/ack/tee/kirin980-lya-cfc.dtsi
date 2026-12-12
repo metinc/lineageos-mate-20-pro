@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: GPL-2.0-only
+
+&usb_clocks {
+	hisilicon,enable-cfc-clock;
+};
+
+/ {
+	trustedcore-cfc@ed840000 {
+		compatible = "huawei,lya-trustedcore-cfc-cpu0";
+		reg = <0 0xed840000 0 0x1000>, <0 0xed001000 0 0x1000>,
+		      <0 0xed002000 0 0x1000>, <0 0xec031000 0 0x1000>;
+		reg-names = "cpu0-etm", "cluster-funnel", "cluster-etf", "top-funnel";
+		clocks = <&usb_clocks 6>, <&usb_clocks 8>;
+		clock-names = "apb", "at";
+		hisilicon,tee-terminal-tmc = <0xec036000>;
+		status = "okay";
+	};
+};

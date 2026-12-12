@@ -1,0 +1,184 @@
+--- a/drivers/hisi/modem/drv/adp/adp_nvim.c
++++ b/drivers/hisi/modem/drv/adp/adp_nvim.c
+@@ -386,7 +386,7 @@
+ * 修改记录  : Yangzhi create
+ *
+ *****************************************************************************/
+-unsigned int mdrv_nv_restore()
++unsigned int mdrv_nv_restore(void)
+ {
+     return 0;
+ }
+@@ -427,7 +427,7 @@
+ * 修改记录  : Yangzhi create
+ *
+ *****************************************************************************/
+-unsigned int mdrv_nv_backup()
++unsigned int mdrv_nv_backup(void)
+ {
+     return bsp_nvm_backup(NV_FLAG_NEED_CRC) & NV_RESULT_CODE;
+ }
+@@ -445,12 +445,12 @@
+ * 修改记录  :
+ *
+ *****************************************************************************/
+-unsigned int mdrv_nv_backup_factorynv()
++unsigned int mdrv_nv_backup_factorynv(void)
+ {
+     return bsp_nvm_update_default();
+ }
+ 
+-unsigned int mdrv_nv_revert_factorynv()
++unsigned int mdrv_nv_revert_factorynv(void)
+ {
+     return bsp_nvm_revert_default();
+ }
+@@ -486,7 +486,7 @@
+ *
+ *
+ *****************************************************************************/
+-unsigned int mdrv_nv_backup()
++unsigned int mdrv_nv_backup(void)
+ {
+    return NV_ERROR;
+ }
+@@ -534,7 +534,7 @@
+     return 0;
+ }
+ 
+-unsigned int mdrv_nv_flush()
++unsigned int mdrv_nv_flush(void)
+ {
+     return 0;
+ }
+@@ -567,7 +567,7 @@
+     return 0;
+ }
+ 
+-unsigned int mdrv_nv_backup()
++unsigned int mdrv_nv_backup(void)
+ {
+     return 0;
+ }
+@@ -577,17 +577,17 @@
+     return 0;
+ }
+ 
+-unsigned int mdrv_nv_restore()
+-{
+-    return 0;
+-}
+-
+-unsigned int mdrv_nv_backup_factorynv()
+-{
+-    return 0;
+-}
+-
+-unsigned int mdrv_nv_revert_factorynv()
++unsigned int mdrv_nv_restore(void)
++{
++    return 0;
++}
++
++unsigned int mdrv_nv_backup_factorynv(void)
++{
++    return 0;
++}
++
++unsigned int mdrv_nv_revert_factorynv(void)
+ {
+     return 0;
+ }
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_base.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_base.c
+@@ -149,6 +149,9 @@
+         return BSP_ERR_NV_INVALID_PARAM;
+     }
+ 
++    if (!nv_read_right())
++        return BSP_ERR_NV_MEM_INIT_FAIL;
++
+     ret = nv_search_iteminfo(itemid, ctrl_info, &item_info);
+     if(ret)
+     {
+@@ -191,7 +194,9 @@
+     rreq.pdata   = pdata;
+     rreq.size    = datalen;
+ 
+-    (void)nv_read_from_mem(&rreq, item_info, ctrl_info);
++    ret = nv_read_from_mem(&rreq, item_info, ctrl_info);
++    if (ret)
++        return ret;
+ 
+     nv_debug_trace(pdata, datalen);
+ 
+@@ -322,6 +327,9 @@
+     u32 ret;
+     nv_ctrl_info_s *ctrl_info = (nv_ctrl_info_s*)NV_GLOBAL_CTRL_INFO_ADDR;
+     nv_item_info_s *item_info;
++
++    if (!nv_read_right())
++        return NULL;
+ 
+     if((modemid == 0) || (modemid > ctrl_info->modem_num))
+     {
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_comm.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_comm.c
+@@ -54,6 +54,7 @@
+ #include <linux/rtc.h>
+ #include <product_config.h>
+ #include <bsp_slice.h>
++#include <bsp_s_memory.h>
+ #include <bsp_blk.h>
+ #include <product_nv_id.h>
+ #include <product_nv_def.h>
+@@ -129,7 +130,11 @@
+  */
+ bool nv_read_right(void)
+ {
+-    nv_global_info_s* ddr_info= (nv_global_info_s*)NV_GLOBAL_INFO_ADDR;
++    nv_global_info_s *ddr_info;
++
++    if (!bsp_shared_mem_ready())
++        return false;
++    ddr_info = (nv_global_info_s *)NV_GLOBAL_INFO_ADDR;
+     if( NV_KERNEL_INIT_DOING > ddr_info->acore_init_state)
+     {
+         return false;
+@@ -150,6 +155,7 @@
+     if(memcpy_s((void*)rreq->pdata, rreq->size, (void*)(mdm_base+rreq->offset), rreq->size))
+     {
+         nv_printf("memcpy error\n");
++        return NV_ERROR;
+     }
+ 
+     return NV_OK;
+--- a/drivers/hisi/modem/drv/adp/adp_icc.c
++++ b/drivers/hisi/modem/drv/adp/adp_icc.c
+@@ -187,7 +187,7 @@
+ }
+ 
+ /* 逻辑通道到物理通道的转换 */
+-int icc_channel_logic2phy(u32 u32ChanId, u32 *channel_id)
++static int icc_channel_logic2phy(u32 u32ChanId, u32 *channel_id)
+ {
+     int i = 0;
+     int loop_cnt = sizeof(g_icc_channel_map_logic2phy)/sizeof(struct icc_channel_map_logic2phy);
+@@ -288,7 +288,7 @@
+ 
+     channel_index = channel_id >> 16;
+ 
+-	if(!pData || channel_index >= ICC_CHN_ID_MAX)
++	if(!pData || s32Size <= 0 || channel_index >= ICC_CHN_ID_MAX)
+ 	{
+ 		icc_print_error("invalid param[%d]\n", channel_index);
+ 		return ICC_INVALID_PARA;
+@@ -312,7 +312,7 @@
+ 
+     channel_index = channel_id >> 16;
+ 
+-    if(!pData || channel_index >= ICC_CHN_ID_MAX)
++    if(!pData || s32Size <= 0 || channel_index >= ICC_CHN_ID_MAX)
+     {
+         icc_print_error("invalid param[%d]\n", channel_index);
+         return ICC_INVALID_PARA;

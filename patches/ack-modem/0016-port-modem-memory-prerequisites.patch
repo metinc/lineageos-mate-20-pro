@@ -1,0 +1,452 @@
+--- a/drivers/hisi/modem/drv/common/include/bsp_s_memory.h
++++ b/drivers/hisi/modem/drv/common/include/bsp_s_memory.h
+@@ -64,4 +64,9 @@
+ 
+ extern struct mem_ctrl g_mem_ctrl;
++
++#ifdef __KERNEL__
++int bsp_shared_mem_init(void);
++void bsp_shared_mem_exit(void);
++#endif
+  
+ struct reserve_mem_node {
+--- a/drivers/hisi/modem/drv/common/include/bsp_sysctrl.h
++++ b/drivers/hisi/modem/drv/common/include/bsp_sysctrl.h
+@@ -117,10 +117,8 @@
+ int get_system_status(void);
+ 
+-#ifndef __KERNEL__
+ #ifdef CONFIG_SYSCTRL
+-extern int sysctrl_init(void);
+-#else /* CONFIG_SYSCTRL */
++int sysctrl_init(void);
++#elif !defined(__KERNEL__)
+ static inline int sysctrl_init(void) {return 0;}
+-#endif
+ #endif
+ 
+--- a/drivers/hisi/modem/drv/s_memory/s_memory.c
++++ b/drivers/hisi/modem/drv/s_memory/s_memory.c
+@@ -47,41 +47,79 @@
+  */
+  
++#include <linux/io.h>
++#include <linux/ioport.h>
++#include <linux/mm.h>
+ #include <linux/module.h>
+-#include <linux/mm.h>
+-#include <linux/io.h>
+-#include <soc_memmap.h>
++#include <linux/of.h>
++#include <linux/of_reserved_mem.h>
++#include <bsp_ddr.h>
+ #include <bsp_s_memory.h>
+ #include <bsp_shared_ddr.h>
+-#include <bsp_ddr.h>
+-#include <linux/of_reserved_mem.h>
+-#include <linux/of_fdt.h>
+-#include <linux/of.h>
+-#include <linux/vmalloc.h>
+-#include <securec.h>
+-#include <bsp_print.h>
++#include <soc_memmap.h>
+ 
+-#undef THIS_MODU
+-#define THIS_MODU mod_s_mem
++struct mem_ctrl g_mem_ctrl;
++EXPORT_SYMBOL_GPL(g_mem_ctrl);
+ 
+-/*lint -e528*/
++static bool modem_reservation_matches(struct device_node *parent, const char *name,
++				      phys_addr_t base, phys_addr_t size)
++{
++	struct device_node *node = of_get_child_by_name(parent, name);
++	struct reserved_mem *region;
++	bool matches = false;
+ 
+-#define  s_mem_pr_err(fmt, ...) \
+-	(bsp_err("<%s> "fmt, __FUNCTION__, ##__VA_ARGS__))
+-struct mem_ctrl g_mem_ctrl;
++	if (node && of_device_is_available(node) && of_property_read_bool(node, "no-map")) {
++		region = of_reserved_mem_lookup(node);
++		matches = region && region->base == base && region->size == size;
++	}
++	of_node_put(node);
++	return matches;
++}
+ 
+ int bsp_shared_mem_init(void)
+ {
+-	memset_s(&g_mem_ctrl, sizeof(struct mem_ctrl), 0x0, sizeof(struct mem_ctrl));
+-	g_mem_ctrl.sddr_phy_addr  = (void*)HI_SHARED_DDR_BASE_ADDR;
+-	g_mem_ctrl.sddr_mem_size  = HI_SHARED_DDR_SIZE;
+-	g_mem_ctrl.sddr_virt_addr = (void*)ioremap_wc((unsigned long)g_mem_ctrl.sddr_phy_addr, g_mem_ctrl.sddr_mem_size);
+-        s_mem_pr_err("shared_ddr phy=%10pK, virt=%10lx, size=%10x\n", g_mem_ctrl.sddr_phy_addr, (unsigned long)g_mem_ctrl.sddr_virt_addr, HI_SHARED_DDR_SIZE);
+-	s_mem_pr_err("ok!\n");
++	const phys_addr_t base = HI_SHARED_DDR_BASE_ADDR;
++	const size_t nsro_size = DDR_SHA_NV_SIZE + DDR_SHA_SEC_ICC_SIZE;
++	const size_t size = HI_SHARED_DDR_SIZE;
++	struct device_node *parent;
++	void __iomem *mapping;
++	bool valid;
++
++	if (g_mem_ctrl.sddr_virt_addr)
++		return 0;
++
++	parent = of_find_node_by_path("/reserved-memory");
++	if (!parent)
++		return -ENODEV;
++
++	valid = modem_reservation_matches(parent, "modem-nsro-share-mem", base, nsro_size) &&
++		modem_reservation_matches(parent, "modem-share-mem", base + nsro_size,
++					  size - nsro_size);
++	of_node_put(parent);
++	if (!valid || region_intersects(base, size, IORESOURCE_SYSTEM_RAM,
++				       IORES_DESC_NONE) != REGION_DISJOINT) {
++		pr_err("balong: incompatible shared DDR reservations\n");
++		return -EINVAL;
++	}
++
++	mapping = ioremap_wc(base, size);
++	if (!mapping)
++		return -ENOMEM;
++
++	g_mem_ctrl.sddr_phy_addr = (void *)(unsigned long)base;
++	g_mem_ctrl.sddr_mem_size = size;
++	g_mem_ctrl.sddr_virt_addr = (__force void *)mapping;
+ 	return 0;
+ }
+ 
++void bsp_shared_mem_exit(void)
++{
++	/* Init failure only, before any dependent driver starts. */
++	iounmap((__force void __iomem *)g_mem_ctrl.sddr_virt_addr);
++	g_mem_ctrl.sddr_virt_addr = NULL;
++	g_mem_ctrl.sddr_phy_addr = NULL;
++	g_mem_ctrl.sddr_mem_size = 0;
++}
++
+ #ifndef CONFIG_HISI_BALONG_MODEM_MODULE
+-core_initcall(bsp_shared_mem_init); /*lint !e528*/
++core_initcall(bsp_shared_mem_init);
+ #endif
+-EXPORT_SYMBOL_GPL(g_mem_ctrl);
+-
+--- a/drivers/hisi/modem/drv/sysctrl/sysctrl.c
++++ b/drivers/hisi/modem/drv/sysctrl/sysctrl.c
+@@ -49,4 +49,5 @@
+ #include <linux/of_address.h>
+ #include <linux/io.h>
++#include <linux/ioport.h>
+ #include <osl_module.h>
+ #include <bsp_sysctrl.h>
+@@ -55,123 +56,100 @@
+ #define THIS_MODU mod_sysctrl
+ 
+-struct sysctrl_tag
++struct sysctrl_region {
++	void __iomem *virt;
++	resource_size_t phys;
++	resource_size_t size;
++};
++
++static struct sysctrl_region sysctrl[sysctrl_max];
++static unsigned int sysctrl_count;
++
++void *bsp_sysctrl_addr_get(void *phy_addr)
+ {
+-	void* addr_virt[sysctrl_max];
+-	unsigned long addr_phy[sysctrl_max];
+-	unsigned int reg_sum;
+-};
+-struct sysctrl_tag sysctrl;
++	resource_size_t addr = (unsigned long)phy_addr;
++	unsigned int count = smp_load_acquire(&sysctrl_count);
++	unsigned int i;
+ 
+-static unsigned long reg_node_info_get(struct device_node *np, unsigned int sc_index)
+-{
+-	const __be32 *spec = NULL;
+-	int len = 0;
+-	int na = 0, ns = 0;
++	for (i = 0; i < count; i++) {
++		const struct sysctrl_region *region = &sysctrl[i];
+ 
+-	na = of_n_addr_cells(np);
+-	ns = of_n_size_cells(np);
+-
+-	spec = of_get_property(np, "reg", &len);
+-
+-	if (!spec || (unsigned int)len < (unsigned int)(na + ns) * sizeof(*spec))
+-	{
+-		sc_err_func("index = %d is out of range\n", sc_index);
+-		return 0;
+-	}
+-
+-	return (unsigned long)of_read_number(spec + sc_index * (unsigned int)(na + ns), na); /*lint !e679 */
+-}
+-
+-static void* virt_addr_lookup(unsigned long phy_addr)
+-{
+-	u32 i = 0;
+-	unsigned long addr = phy_addr & ~0xfff;
+-
+-	for(i = 0; i < sysctrl.reg_sum; i++)
+-	{
+-		if(addr == sysctrl.addr_phy[i])
+-		{
+-			return (void*)((unsigned long)sysctrl.addr_virt[i] + phy_addr - sysctrl.addr_phy[i]);
+-		}
++		if (addr >= region->phys && addr - region->phys < region->size)
++			return (__force void *)(region->virt + (addr - region->phys));
+ 	}
+ 
+ 	return NULL;
+ }
+-
+-void* bsp_sysctrl_addr_get(void* phy_addr)
+-{
+-	return (void*)virt_addr_lookup((unsigned long)phy_addr);
+-}
+ EXPORT_SYMBOL_GPL(bsp_sysctrl_addr_get);
+ 
+-void* bsp_sysctrl_addr_byindex(BSP_SYSCTRL_INDEX sc_index)
++void *bsp_sysctrl_addr_byindex(BSP_SYSCTRL_INDEX sc_index)
+ {
+-	if(sc_index >= sysctrl_max)
++	if ((unsigned int)sc_index >= smp_load_acquire(&sysctrl_count))
+ 		return NULL;
+ 
+-	return (void*)sysctrl.addr_virt[sc_index];
++	return (__force void *)sysctrl[sc_index].virt;
+ }
+ EXPORT_SYMBOL_GPL(bsp_sysctrl_addr_byindex);
+ 
+-void* bsp_sysctrl_addr_phy_byindex(BSP_SYSCTRL_INDEX sc_index)
++void *bsp_sysctrl_addr_phy_byindex(BSP_SYSCTRL_INDEX sc_index)
+ {
+-	if(sc_index >= sysctrl_max)
++	if ((unsigned int)sc_index >= smp_load_acquire(&sysctrl_count))
+ 		return NULL;
+ 
+-	return (void*)sysctrl.addr_phy[sc_index];
++	return (void *)(unsigned long)sysctrl[sc_index].phys;
+ }
+ EXPORT_SYMBOL_GPL(bsp_sysctrl_addr_phy_byindex);
+ 
+-int __init sysctrl_init(void)
++int sysctrl_init(void)
+ {
+-	u32 i;
+-	struct device_node *node = NULL;
+-	int ret = 0;
++	struct device_node *node;
++	unsigned int count, i = 0;
++	int ret;
+ 
+-	sc_err("[init]start\n");
+-
+-	/* 初始化时将结构体中的数组赋值"0"或"NULL"，当底软使用者传入枚举大于reg_num时，返回0地址 */
+-	for(i = 0; i < sysctrl_max; i++)
+-	{
+-		sysctrl.addr_virt[i] = NULL;
+-		sysctrl.addr_phy[i] = 0;
+-	}
++	if (sysctrl_count)
++		return 0;
+ 
+ 	node = of_find_compatible_node(NULL, NULL, "hisilicon,sysctrl_app");
+ 	if (!node)
+-	{
+-		sc_err_func("can't find dts node\n");
+-		return -1;
++		return -ENODEV;
++
++	ret = of_property_read_u32(node, "reg_sum", &count);
++	if (ret)
++		goto out;
++
++	if (!of_device_is_available(node) || !count || count > sysctrl_max) {
++		ret = -EINVAL;
++		goto out;
+ 	}
+ 
+-	ret = of_property_read_u32(node, "reg_sum", &sysctrl.reg_sum);
+-	if(ret)
+-	{
+-		sc_err_func("can't read reg_sum from dts, ret = %d\n", ret);
+-		return -1;
+-	}
++	for (; i < count; i++) {
++		struct resource res;
+ 
+-	sysctrl.reg_sum = (sysctrl.reg_sum <= sysctrl_max) ? sysctrl.reg_sum : sysctrl_max;
+-	for(i = 0; i < sysctrl.reg_sum; i++)
+-	{
+-		sysctrl.addr_virt[i] = of_iomap(node, (int)i);
+-		if (NULL == sysctrl.addr_virt[i])
+-		{
+-			sc_err_func("of iomap error, index = %d\n", i);
+-			return -1;
++		ret = of_address_to_resource(node, i, &res);
++		if (ret)
++			goto out;
++		if (resource_type(&res) != IORESOURCE_MEM || !res.start ||
++		    res.end < res.start) {
++			ret = -EINVAL;
++			goto out;
+ 		}
+-		sysctrl.addr_phy[i] = reg_node_info_get(node, i);
+-		if(0 == sysctrl.addr_phy[i])
+-		{
+-			sc_err_func("can't find reg property, index = %d\n", i);
+-			return -1;
++		sysctrl[i].virt = of_iomap(node, i);
++		if (!sysctrl[i].virt) {
++			ret = -ENOMEM;
++			goto out;
+ 		}
++		sysctrl[i].phys = res.start;
++		sysctrl[i].size = resource_size(&res);
+ 	}
+ 
+ 	system_status_init();
++	smp_store_release(&sysctrl_count, count);
++	of_node_put(node);
++	return 0;
+ 
+-	sc_err("[init]ok\n");
+-
+-	return 0;
++out:
++	while (i)
++		iounmap(sysctrl[--i].virt);
++	of_node_put(node);
++	return ret;
+ }
+ 
+--- a/drivers/hisi/modem/include/drv/acore/mdrv_module_init_soc_modem.h
++++ b/drivers/hisi/modem/include/drv/acore/mdrv_module_init_soc_modem.h
+@@ -57,6 +57,4 @@
+ /* declare function for drv begin */
+ extern int bsp_load_image_init(void);
+-extern int sysctrl_init(void);
+-extern int bsp_shared_mem_init(void);
+ extern int bsp_slice_init(void);
+ extern int bsp_mem_init_mperf_info(void);
+@@ -133,6 +131,4 @@
+ 
+     /* core_initcall */
+-    sysctrl_init,
+-    bsp_shared_mem_init,
+     bsp_slice_init,
+     bsp_load_image_init,
+--- a/drivers/hisi/modem/drv/sysboot/sysboot_balong.c
++++ b/drivers/hisi/modem/drv/sysboot/sysboot_balong.c
+@@ -48,7 +48,8 @@
+ 
+ /*lint --e{528,537,715} */
++#include <linux/completion.h>
+ #include <linux/kernel.h>
++#include <linux/kthread.h>
+ #include <linux/module.h>
+-#include <linux/kthread.h>
+ 
+ #include <product_config.h>
+@@ -57,52 +58,63 @@
+ #include <mdrv_module_init.h>
+ 
+-/* modem driver init in kernel thread to make sure it runs in a kernel domain */
+-#define MODEM_INIT_IN_KERNEL_THREAD
++#ifndef CONFIG_HISI_BALONG_EXTRA_MODEM
++#include <bsp_s_memory.h>
++#include <bsp_sysctrl.h>
+ 
++static int modem_memory_init(void)
++{
++    int ret;
+ 
+-DECLARE_COMPLETION(modem_module_init_done_complete);
+-
+-
+-int modem_module_init_start(void *data)
+-{
+-    u32 i;
+-    int ret = 0;
+-
+-    for (i = 0; i < sizeof(g_modem_module_init_func)/sizeof(g_modem_module_init_func[0]); i++) {
+-        ret = g_modem_module_init_func[i]();
+-        printk(KERN_ERR"module id %u return , ret = %d\n", i, ret);
++    ret = bsp_shared_mem_init();
++    if (ret) {
++        pr_err("balong: shared memory init failed: %d\n", ret);
++        return ret;
+     }
+ 
+-    printk(KERN_ERR"balong modem init done\n");
+-
+-    complete(&modem_module_init_done_complete);
+-
++    ret = sysctrl_init();
++    if (ret) {
++        pr_err("balong: system controller init failed: %d\n", ret);
++        bsp_shared_mem_exit();
++    }
+     return ret;
+ }
++#endif
+ 
+-__init int bsp_modem_module_init(void)
++static DECLARE_COMPLETION(modem_module_init_done_complete);
++
++/* Run the Huawei callbacks in a kernel thread. */
++static int modem_module_init_start(void *data)
+ {
+-    int ret = 0;
++    int *status = data;
++    unsigned int i;
++    int ret;
+ 
+-#ifdef MODEM_INIT_IN_KERNEL_THREAD
+-    struct task_struct *modem_module_kthread;
++#ifndef CONFIG_HISI_BALONG_EXTRA_MODEM
++    *status = modem_memory_init();
++    if (*status)
++        kthread_complete_and_exit(&modem_module_init_done_complete, *status);
++#endif
+ 
+-    modem_module_kthread = kthread_run(modem_module_init_start, NULL, "modem_module_init");
+-    if (!IS_ERR(modem_module_kthread)) {
+-        printk(KERN_ERR"succeed to start balong modem module thread\n");
+-    } else {
+-        ret = (int)PTR_ERR(modem_module_kthread);
+-        printk(KERN_ERR"fail to start balong modem module thread, ret = %d\n", ret);
++    for (i = 0; i < ARRAY_SIZE(g_modem_module_init_func); i++) {
++        ret = g_modem_module_init_func[i]();
++        pr_info("balong: init callback %u returned %d\n", i, ret);
+     }
+ 
++    kthread_complete_and_exit(&modem_module_init_done_complete, *status);
++}
++
++static int __init bsp_modem_module_init(void)
++{
++    struct task_struct *task;
++    int status = 0;
++
++    task = kthread_run(modem_module_init_start, &status, "modem_module_init");
++    if (IS_ERR(task))
++        return PTR_ERR(task);
++
+     wait_for_completion(&modem_module_init_done_complete);
+-#else
+-    ret = modem_module_init_start(NULL);
+-#endif
+-
+-    return ret;
++    return status;
+ }
+ 
+ module_init(bsp_modem_module_init);
+ #endif
+-

@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/include/ "kirin980-lya-diag.dts"
+
+/ {
+	restart-controller@fff0a510 {
+		compatible = "huawei,lya-restart";
+		reg = <0 0xfff0a510 0 4>;
+	};
+};

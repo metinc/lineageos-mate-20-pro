@@ -1,0 +1,43 @@
+{
+  "status": "prepared_with_stock_validated_third_checkpoint",
+  "built_utc": "2026-11-08T16:15:28.538497+00:00",
+  "parent_sha256": "a88c7105c879f3ef68e5588d9a96a261170b67ad24fbfc04147cf057dcfe5985",
+  "stock_control_report": "reports/kernel-visual-kaslr-stock-device-test.json",
+  "hook_offset": "0x138f2ec",
+  "original_instruction": "0xd503379f",
+  "resume_offset": "0x138f2f0",
+  "stage3_offset": "0xc00",
+  "stage3_size": 984,
+  "stage3_sha256": "bf6086b13ce0264b2302d4b2b1778fb3a3778ce02aef79072191fe1a07ca030a",
+  "stage3_object_sha256": "a1c9f10de2f04e87152cd94d4d3f7a667de23b1b1f3269e76e372d46fd50398a",
+  "same_stage3_except_resume_branch": true,
+  "original_barrier_replayed_first": true,
+  "green_and_white_markers_unchanged": true,
+  "additional_raw_changed_ranges": [
+    [
+      3072,
+      4056
+    ],
+    [
+      20509420,
+      20509424
+    ]
+  ],
+  "kernel_release": "4.9.148-lya-diag-20261108+",
+  "module_set_unchanged": true,
+  "required_ramdisk_sha256": "b3751029679dfcb4a09a5131eeaf269c67cc80408e25c6dd7e5c870425d29183",
+  "files": {
+    "kernel.img": {
+      "bytes": 25165824,
+      "sha256": "18298aa919424b6ffbdb4e023f0f1fe117d43a521522c143f8a20b92308b45b4"
+    },
+    "Image.gz": {
+      "bytes": 15195873,
+      "sha256": "bdbf29bb97fb4b5dad14a87ff4ba33ed3e52cfe6e818659707807a97460280b1"
+    }
+  },
+  "limitations": [
+    "Conditional KASLR path: absence alone does not prove MMU failure.",
+    "Diagnostic checkpoint, not a boot fix."
+  ]
+}

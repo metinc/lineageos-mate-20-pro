@@ -1,0 +1,7 @@
+/dev/fingerprint 0660 system system
+/dev/fingerprinthub_ud 0660 system system
+
+# System server controls the panel. The Goodix module reads the sensor status.
+/sys/devices/platform/e8650000.boot-display/backlight/lya-panel fingerprint_hbm 0660 root system
+/sys/devices/platform/fingerprint irq 0440 root system
+/sys/devices/platform/fingerprint ud_fingerprint_chip_info 0440 root system

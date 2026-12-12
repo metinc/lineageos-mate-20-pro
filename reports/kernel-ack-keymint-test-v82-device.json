@@ -1,0 +1,75 @@
+{
+  "status": "native_gpu_two_buffer_direct_scanout_verified_reference_restored",
+  "before_boot_id": "012d18b9-1e2b-425c-801c-b8d402530f53",
+  "battery_capacity": 100,
+  "battery_temperature": 220,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "d96d22ef450c008981726b448f3210f42d36f7c5f7e4d445c9dbf5f5694d8223",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-e40d5c16074b/kernel.img",
+  "kernel_sha256": "e40d5c16074bf8e6c99d7c2e8e13b334cd46a51272d8360cf491559c1e27e4bf",
+  "kernel_build_id": "050592bcec7a9f4d811f7c553e02ba79b8952172",
+  "system_image": {
+    "path": "work/ack-mali-images-v1/system.img",
+    "sha256": "39c5b205a2d1c22162f5a8f975ec5200a85ed7df883962a0010dcc52cfeef658",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "d6a744d3d8dbcd031a9326bed720c52d68ccd0a61df1546f9018f44e81c69fd3",
+  "graphics_vendor_image": {
+    "path": "work/ack-mali-images-v1/vendor.img",
+    "sha256": "b86801c729e3fe6b2cbca38ca9aa2a67fb2da91eb896f2447b99707724cde526",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-14T08:42:19.033415+00:00",
+  "flash_returncode": 0,
+  "flash_output": "012d18b9-1e2b-425c-801c-b8d402530f53\n100\n220\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.160 secs (157286400 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "6929ee07-026f-4c2a-9bb9-20fad07101c3",
+  "live_kernel_build_id_verified": true,
+  "gpu_renderer": "Mali-G76 MC10 (Panfrost)",
+  "gpu_buffers_rendered_read_back": 2,
+  "gpu_job_interrupts": 2,
+  "display_interrupts": 6249,
+  "direct_buffer_addresses": [
+    "0x90a00000",
+    "0x91c00000"
+  ],
+  "pageflip_event": true,
+  "camera_red_green_observed": true,
+  "kernel_taint": 0,
+  "online_cpus": "0-7",
+  "cpu_governors": {
+    "policy0": "schedutil",
+    "policy4": "schedutil",
+    "policy6": "schedutil"
+  },
+  "ufs": {
+    "gear": "HS_GEAR3",
+    "lanes": 2,
+    "mode": "FAST_MODE",
+    "rate": "HS_RATE_B"
+  },
+  "logs": {
+    "path": "work/kernel-ack-6.18/keymint-test-v82-device/gpu-kms-dmesg.txt",
+    "sha256": "0f3b2d45fdadcbdc86fc0b93b1b6b300c67a1841c2a86d235b547efbf903090b"
+  },
+  "test_output": {
+    "path": "work/kernel-ack-6.18/keymint-test-v82-device/gpu-kms-test.txt",
+    "sha256": "ca68f3fc5bfde3cc5e6feb66c31e2211deaf2c8580eed103bd466cd5723fe09d"
+  },
+  "camera_contact": {
+    "path": "work/kernel-ack-6.18/keymint-test-v82-device/gpu-kms-contact.jpg",
+    "sha256": "44e0355eef3ee5b117ad77b3b3b80b194d76005909b4bd17055ea74045e04e5f"
+  },
+  "reference_restored_and_ramdisk_unchanged": true,
+  "reference_android_boot_completed": true,
+  "limitations": [
+    "Two buffers are retained until reboot; safe reuse is not verified.",
+    "Android SurfaceFlinger has not been tested with Panfrost.",
+    "This short diagnostic does not prove absence of display underruns or a sustained frame rate."
+  ],
+  "reference_android_boot_id": "79811f0b-835b-4d52-ad90-c55498cb38a3",
+  "reference_battery_percent": 100
+}

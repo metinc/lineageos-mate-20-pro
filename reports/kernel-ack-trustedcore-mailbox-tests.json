@@ -1,0 +1,43 @@
+{
+  "status": "mailbox_registration_matches_original_and_lifetime_properties_passed_host",
+  "output": "TRUSTEDCORE_MAILBOX_PASS original_registrations=16 mixed_operations=4096 successful_allocations=1283 exhaustion_pages=1024 native_lifetime_cases=6",
+  "original_registrations": 16,
+  "mixed_operations": 4096,
+  "successful_allocations": 1283,
+  "exhaustion_pages": 1024,
+  "native_lifetime_cases": 6,
+  "inputs": {
+    "scripts/verify_ack_trustedcore_mailbox.py": "4fce8a8bd423d0359e7a9313713e45d2c15ebcd5baaec7008a619d824b2e5774",
+    "work/kernel/source-restored/drivers/hisi/tzdriver/mailbox_mempool.c": "87df93b5093dd9f8ffd4ba8b697cd4097ef3c24670b40a8942c9d3d78e1bf975",
+    "work/kernel/source-restored/drivers/hisi/tzdriver/teek_ns_client.h": "42c66d200c586f21b04d1b8814da5daf88c464cb8a9bd38ae0d99d9fa770cdeb",
+    "work/kernel-ack-6.18/tee-port/mailbox-tests/legacy-mailbox-types.h": "58856fea18225af109d20a380430b4dea55b30d5a2f02cc8c0bb3ab369baf762",
+    "work/kernel-ack-6.18/tee-port/mailbox-tests/legacy-mailbox-register.h": "98a46354ac070cd9a4e5ef3a1a6ef95c784a599f57cb0d495ebbe7be9424be8d",
+    "device/huawei/lya/ack/tee/lya-trustedcore-mailbox.c": "ea67bee06b1b329164fe52a810f43a519dca4acac42b30ab6632803927fb2c9d",
+    "device/huawei/lya/ack/tee/lya-trustedcore-mailbox.h": "8fb9d95c0a3e5f78c79af5d5f10a12d317f42b47bad75caec462c62d7eedb4ce",
+    "device/huawei/lya/ack/tee/lya-trustedcore-bootstrap.h": "d5d169c9ab729c8eb27df9ff037652e99e94441cae0e03f34c7261ba9a7ff5e9",
+    "device/huawei/lya/ack/tee/lya-trustedcore-abi.h": "24f472423a5b745510c259b5efe9ebfb72df3bd6bb23bb0a09adff912cb310e6",
+    "device/huawei/lya/ack/tee/lya-trustedcore-mailbox-native.c": "648786e9b67ef5a90219272a50c74a8b8228f7faefb6ee4c97954b14e9fdb794",
+    "work/kernel-ack-6.18/tee-port/mailbox-tests/include/asm/memory.h": "d3fa7ade5a6a47c6e8a9b6664490849c9bea8f50720a728b4737e94393d525d0",
+    "scripts/tests/ack-trustedcore-mailbox-test.c": "f987d743ce4eafd2100289dfbc8c01a7a8b8db50d1bca93aa0eb372023f90668",
+    "work/kernel-ack-6.18/tee-port/mailbox-tests/include/linux/types.h": "2cbc3ed857a117ebcbd85d5453f5c3d726a9be8094f7d4870b26dd8803858d43",
+    "work/kernel-ack-6.18/tee-port/mailbox-tests/include/linux/errno.h": "4ee384515a4325315992e61dd957f0fa91f3858fe7c079de59f56edded51de86",
+    "work/kernel-ack-6.18/tee-port/mailbox-tests/include/linux/mutex.h": "b2f6f4212efa6a153f93142e2911882009e30ee94887bb78e2d7a92863fe9100",
+    "work/kernel-ack-6.18/tee-port/mailbox-tests/include/linux/gfp.h": "b206351be48308dc50a690272fbf53cfda89c3171e829b60b67957ac23917acf",
+    "work/kernel-ack-6.18/tee-port/mailbox-tests/include/linux/mm.h": "9b2f71398ceec0210649b6f569a73dd567c41a648a60223a001d5d58a803df01",
+    "work/kernel-ack-6.18/tee-port/mailbox-tests/include/linux/string.h": "306d80adea0cf3e88e60c759836487904972534dfc7344a290d71851ccde06e0"
+  },
+  "sanitizers": [
+    "address",
+    "undefined",
+    "leak"
+  ],
+  "firmware_calls_made": false,
+  "hardware_tested": false,
+  "limits": [
+    "Registration peer and physical addresses are synthetic. No command is submitted to firmware.",
+    "Aligned first-fit preserves power-of-two buddy extent sizes, not vendor free-list allocation order.",
+    "Caller must serialize operations, synchronize caches and verify terminal replies before releasing ownership.",
+    "Published pools/descriptors remain pinned until reboot, including failed registration.",
+    "Actual native owner runs against host allocation/physical-map fixtures; real order-10 allocation and physical addresses require hardware verification."
+  ]
+}

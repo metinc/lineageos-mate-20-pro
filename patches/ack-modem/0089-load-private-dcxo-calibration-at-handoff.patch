@@ -1,0 +1,175 @@
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_emmc.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_emmc.c
+@@ -102,6 +102,7 @@
+ 
+ static struct file *nv_files[ARRAY_SIZE(nv_backings)];
+ static struct path nv_working_tree;
++static __le16 nv_dcxo_calibration[3];
+ #ifdef CONFIG_COLD_PATCH
+ static_assert(sizeof(struct cold_patch_info_s) == 88);
+ static struct file *nv_cold_patch_file;
+@@ -128,7 +129,7 @@
+ }
+ 
+ static struct file *nv_open_backing(const struct path *root, const char *name,
+-				    loff_t size)
++				    loff_t size, int flags)
+ {
+ 	struct path path;
+ 	struct inode *inode;
+@@ -146,7 +147,7 @@
+ 	    i_size_read(inode) != size || path.mnt != root->mnt) {
+ 		file = ERR_PTR(-EINVAL);
+ 	} else {
+-		file = dentry_open(&path, O_RDWR | O_LARGEFILE, current_cred());
++		file = dentry_open(&path, flags | O_LARGEFILE, current_cred());
+ 	}
+ 	path_put(&path);
+ 	return file;
+@@ -158,6 +159,36 @@
+ 
+ 	return S_ISDIR(inode->i_mode) && uid_eq(inode->i_uid, GLOBAL_ROOT_UID) &&
+ 	       !(inode->i_mode & 0077) && !IS_ENCRYPTED(inode);
++}
++
++/* CALC1C2 is three fixed little-endian u16 fields. Its last field counts calibrations. */
++static int nv_load_dcxo_calibration(const struct path *raw)
++{
++	struct file *file;
++	loff_t pos = 0;
++	ssize_t bytes;
++
++	file = nv_open_backing(raw, "dcxo-calibration.bin",
++			       sizeof(nv_dcxo_calibration), O_RDONLY);
++	if (IS_ERR(file))
++		return PTR_ERR(file);
++	bytes = kernel_read(file, nv_dcxo_calibration, sizeof(nv_dcxo_calibration), &pos);
++	fput(file);
++	if (bytes < 0)
++		return bytes;
++	return bytes == sizeof(nv_dcxo_calibration) ? 0 : -EIO;
++}
++
++int nv_private_dcxo_read(u16 *ctrim, u16 *c2_fix)
++{
++	if (!ctrim || !c2_fix)
++		return -EINVAL;
++	if (!nv_private_storage_ready())
++		return -ENODEV;
++
++	*ctrim = le16_to_cpu(nv_dcxo_calibration[0]);
++	*c2_fix = le16_to_cpu(nv_dcxo_calibration[1]);
++	return 0;
+ }
+ 
+ /* Keep the private files and directory across mount detachment. */
+@@ -174,9 +205,12 @@
+ 		ret = -EALREADY;
+ 		goto unlock;
+ 	}
++	ret = nv_load_dcxo_calibration(raw);
++	if (ret)
++		goto unlock;
+ 	for (; i < ARRAY_SIZE(nv_files); i++) {
+ 		struct file *file = nv_open_backing(raw, nv_backings[i].filename,
+-						    nv_backings[i].size);
++						    nv_backings[i].size, O_RDWR);
+ 
+ 		if (IS_ERR(file)) {
+ 			ret = PTR_ERR(file);
+@@ -186,7 +220,7 @@
+ 	}
+ #ifdef CONFIG_COLD_PATCH
+ 	nv_cold_patch_file = nv_open_backing(raw, "cold-patch.bin",
+-					    sizeof(struct cold_patch_info_s));
++					    sizeof(struct cold_patch_info_s), O_RDWR);
+ 	if (IS_ERR(nv_cold_patch_file)) {
+ 		ret = PTR_ERR(nv_cold_patch_file);
+ 		nv_cold_patch_file = NULL;
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_private.h
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_private.h
+@@ -26,6 +26,7 @@
+ int nv_private_mark_backup(bool dirty);
+ int nv_private_tree_check(void);
+ bool nv_private_storage_ready(void);
++int nv_private_dcxo_read(u16 *ctrim, u16 *c2_fix);
+ int nv_private_storage_size(const char *label, u32 *size);
+ int nv_private_storage_io(const char *label, loff_t offset, void *buffer,
+ 			  size_t length, bool write);
+--- a/drivers/hisi/modem/drv/ocp/pmic_dcxo.c
++++ b/drivers/hisi/modem/drv/ocp/pmic_dcxo.c
+@@ -45,58 +45,38 @@
+  * POSSIBILITY OF SUCH DAMAGE.
+  *
+  */
++#include <linux/init.h>
+ #include <linux/module.h>
+-#include <product_config.h>
+-#include <linux/init.h>
+ #include <nv_stru_drv.h>
+-#include <adrv.h>
+ #include <bsp_nvim.h>
+-#include <bsp_dump.h>
+-#include <bsp_trace.h>
+ 
+-#define  pmic_print_error(fmt, ...)    (bsp_trace(BSP_LOG_LEVEL_ERROR, BSP_MODU_PMU, "[pmu]: <%s> "fmt, __FUNCTION__, ##__VA_ARGS__))
+-#define  NV_Item_DCXO_C_TRIM  10023
+-#define  NV_Item_DCXO_C2_FIX  10071
++#include "../sec_nvim/nv_private.h"
+ 
+-int pmu_dcxo_set(uint16_t dcxo_ctrim, uint16_t dcxo_c2_fix);
+-int pmu_dcxo_get(uint16_t *dcxo_ctrim, uint16_t *dcxo_c2_fix);
++#define NV_ITEM_DCXO_C_TRIM 10023
++#define NV_ITEM_DCXO_C2_FIX 10071
+ 
+-int __init pmic_dcxo_init(void);
++int pmic_dcxo_init(void);
+ 
+ int __init pmic_dcxo_init(void)
+ {
+-	u16 c1_value=0;
+-	u16 c2_value=0;
+-	int iret;
+-    u16 dcxo_ctrim = 0;
+-    u16 dcxo_c2_fix = 0;
++	u16 ap_ctrim, ap_c2_fix, modem_ctrim, modem_c2_fix;
++	int ret;
+ 
+-    iret = bsp_nvm_read(NV_Item_DCXO_C_TRIM, (u8*)&dcxo_ctrim, sizeof(dcxo_ctrim));
+-    iret |= bsp_nvm_read(NV_Item_DCXO_C2_FIX, (u8*)&dcxo_c2_fix, sizeof(dcxo_c2_fix));
++	ret = nv_private_dcxo_read(&ap_ctrim, &ap_c2_fix);
++	if (ret)
++		return ret;
++	if (bsp_nvm_read(NV_ITEM_DCXO_C_TRIM, (u8 *)&modem_ctrim, sizeof(modem_ctrim)) != NV_OK ||
++	    bsp_nvm_read(NV_ITEM_DCXO_C2_FIX, (u8 *)&modem_c2_fix, sizeof(modem_c2_fix)) != NV_OK)
++		return -EIO;
+ 
+-    if(NV_OK != iret)
+-    {
+-        pmic_print_error("pmu dcxo c1c2 read nv error\n");
+-        return -1;
+-    }
+-
+-	pmu_dcxo_get(&c1_value, &c2_value);
+-	if(c1_value != dcxo_ctrim || c2_value != dcxo_c2_fix)
+-	{
+-		pmic_print_error("dcxo nv unequal, [mdm nv]0x%x,0x%x, [ap nv]0x%x,0x%x\n",dcxo_ctrim,dcxo_c2_fix,c1_value,c2_value);
+-		pmu_dcxo_set(dcxo_ctrim, dcxo_c2_fix);
+-	}
+-	else
+-	{
+-		pmic_print_error("ap&modem dcxo nv equal, [mdm nv]0x%x,0x%x, [ap nv]0x%x,0x%x\n",dcxo_ctrim,dcxo_c2_fix,c1_value,c2_value);
+-	}
++	/* The stock mismatch path changes the factory NVE item. Keep it intact. */
++	if (ap_ctrim != modem_ctrim || ap_c2_fix != modem_c2_fix)
++		pr_warn("LYA DCXO trim differs between stock AP calibration and modem NV\n");
+ 	return 0;
+ }
+ 
+ #ifndef CONFIG_HISI_BALONG_MODEM_MODULE
+ #ifdef CONFIG_PHONE_DCXO_AP
+-/*lint -restore +e429*/
+ module_init(pmic_dcxo_init);
+ #endif
+ #endif
+-

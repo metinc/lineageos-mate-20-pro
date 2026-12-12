@@ -1,0 +1,18 @@
+{
+  "status": "surfaceflinger_compiled_not_device_tested",
+  "target": "lineage_lya_ack_mali_gapps-aosp_current-userdebug",
+  "jobs": 24,
+  "binary": {
+    "path": "work/out-gapps/target/product/lya_ack/system/bin/surfaceflinger",
+    "sha256": "d363fedf1f3b7573897c2928bf83d66462e6a22942776e4a9190aa16813b29af",
+    "bytes": 9593400
+  },
+  "patch": {
+    "path": "patches/ack-graphics/015-client-target-dmabuf-release.patch",
+    "sha256": "29ab6f1840c1cbd7c42b5605c6bc9ea31c8e1c324d2dd89d00d762f070f93bd1"
+  },
+  "limitations": [
+    "Product property has not been incorporated into a new device image.",
+    "No runtime DMA-BUF fence or SELinux behavior has been verified."
+  ]
+}

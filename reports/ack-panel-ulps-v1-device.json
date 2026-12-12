@@ -1,0 +1,119 @@
+{
+  "status": "retained_host_ulps_sleep_wake_device_verified_cold_power_pending",
+  "boot_report": "reports/user-android17-261117181302830558.json",
+  "boot_id": "d1ea26ea-62fb-4c9b-b6e7-9930a173aba7",
+  "kernel_build_id": "d0e4e7573f134eaff9a166c180ce2502a19be56a",
+  "kernel_sha256": "6165dd28112b8fdf5ef574883e01f85a4ef658d5bb1db76cee88a3a2e745203f",
+  "build_jobs": 24,
+  "build_manifest": {
+    "path": "work/lya-wifi-private-build/user-261117181302830558-manifest.json",
+    "sha256": "a9bec2cf315487140ec24ab77f47db5eeb30a7dea860e72eb6e2f8b58006f9ea"
+  },
+  "evidence": {
+    "ulps-start.log": {
+      "path": "work/display-reliability/ulps-start.log",
+      "sha256": "19058e84d67d12e4a46d3d1f703e4113289a83b7b1de7c25213431a500a22016"
+    },
+    "ulps-android.txt": {
+      "path": "work/display-reliability/ulps-android.txt",
+      "sha256": "882683c58f52d681e2241ca0815bc8a98f55df4ecd2a4af6392dc95b207cb026"
+    },
+    "ulps-android-times.json": {
+      "path": "work/display-reliability/ulps-android-times.json",
+      "sha256": "954974822373498972ff38d80cf3bf73271f8ab49bf1a5b8439b7887cbc9b47e"
+    },
+    "ulps-android.mkv": {
+      "path": "work/display-reliability/ulps-android.mkv",
+      "sha256": "3f6ce4a0573146d61faf9c173f4efa0cfae94b283c70ccfcb0db9e644a82691f"
+    },
+    "ulps-android.mkv.capture.json": {
+      "path": "work/display-reliability/ulps-android.mkv.capture.json",
+      "sha256": "69df429585c754750b29a88c1608c5d7677a9fa9da756ce8ed8e6a3ab05c8152"
+    },
+    "ulps-frame-picks.json": {
+      "path": "work/display-reliability/ulps-frame-picks.json",
+      "sha256": "19abc4c7cab31ba32a8660a22a06ac5489fed6a803ddfa33555fce3abb5dc001"
+    },
+    "ulps-postcheck-return.txt": {
+      "path": "work/display-reliability/ulps-postcheck-return.txt",
+      "sha256": "cbaea47cd77040279a3bd5018d98bb1b7ea5e40ba949899815b26c2e3baeddc7"
+    },
+    "ulps-before.jpg": {
+      "path": "work/display-reliability/ulps-before.jpg",
+      "sha256": "04a43defd9002b2c654ea7556953d818e6c12d440550ec8360b15bab76821039"
+    },
+    "ulps-asleep1.jpg": {
+      "path": "work/display-reliability/ulps-asleep1.jpg",
+      "sha256": "12eeccd3e8a8bf394dc566c642c4e1e86d0285c590daae96bc00b90ab18b8a19"
+    },
+    "ulps-asleep_changed.jpg": {
+      "path": "work/display-reliability/ulps-asleep_changed.jpg",
+      "sha256": "0de6afe2c53d5c3e9efecdaca830e9ad1f42c1daac9dec10c0888994c98ca210"
+    },
+    "ulps-wake1.jpg": {
+      "path": "work/display-reliability/ulps-wake1.jpg",
+      "sha256": "b1bbd1cea9a8eaa7fcffcec5a3b4aec22ade2fe73d1ec9e7f1d25f2d6bad3a45"
+    },
+    "ulps-scrolled1.jpg": {
+      "path": "work/display-reliability/ulps-scrolled1.jpg",
+      "sha256": "63ba64162b8a1a2d0edc982425fb444f4e26a3d6018212752d455501cc613aeb"
+    },
+    "ulps-asleep2.jpg": {
+      "path": "work/display-reliability/ulps-asleep2.jpg",
+      "sha256": "4822507eec48b254476fb7f4bb440abd75fb605ac7f1b8596c79d990da77d0d9"
+    },
+    "reference_return": {
+      "path": "work/display-reliability/ulps-reference-return.txt",
+      "sha256": "b66be8629fc1bc2c247c3d886f057b89034b38a285f81b4610f482cfb9527dca"
+    }
+  },
+  "source_contract": {
+    "newer_harmony4": {
+      "path": "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_mipi_dsi_v501.c",
+      "sha256": "0ecd8864c3a05c97a0e0b761a0dac62de6eae1c65f5b3779d8059649b50250e3"
+    },
+    "working_emui9": {
+      "path": "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_mipi_dsi_v501.c",
+      "sha256": "85dc7837fc1a9a3869f6da554cf90b959767cfc8ff8fa458667593c53623ce18"
+    },
+    "installed_dt": {
+      "path": "work/kernel-boot-test/early-diag/stock-live.dts",
+      "sha256": "f344728cfe7bc2ad3904bfb3ce5f803f5ff6b21fb4c3492a034ad5b9d3376922"
+    },
+    "functions": [
+      "mipi_dsi_data_clock_lane_enter_ulps / mipi_dsi_ulps_enter",
+      "mipi_dsi_data_clock_lane_exit_ulps / mipi_dsi_ulps_exit"
+    ],
+    "findings": [
+      "Both versions use four data stop bits4/7/9/11, data active-not bits5/8/10/12, clock stop bit2 and clock active-not bit3.",
+      "Data lanes stop before withdrawing HS/automatic requests; ULPS request4 and data acknowledgement precede request5 and clock acknowledgement.",
+      "Exit request15, active/lock verification, 1ms hold, clear0, stop verification, saved LPCLK restore, PWR_UP0/5us/1 precede panel initialization.",
+      "ACK retains clocks, PHY/PLL configuration and rails; Huawei direct CRG/PCTRL gate operations are deliberately not introduced without native ownership. Timeout-and-continue paths become fatal errors.",
+      "Installed BOE uses four-lane DPHY, noncontinuous clock. Cold-power work still needs resetGPIO54, VCI GPIO180, LDO4/1.85V and LDO25/1.25V. No EMUI12 instruction-level corroboration claimed."
+    ]
+  },
+  "observations": [
+    "Protected launcher used opt-in LYA_BOE_ULPS=1, fresh matching calibration captures, 24 build jobs, reference restore and full readback before persistent handoff.",
+    "Android boot_completed1, same SurfaceFlinger PID3093 before and after both requested sleep/wake cycles, kernel taint0. No graphics-service restart, native DRM takeover or PC recovery during the exercise.",
+    "Each successful sleep reports ulps1/PHY_STATUS0x1. Wakes report ulps1/PHY_STATUS0x1fb9 or0x1fbd. The latter differ in clock stop-state bit2, both have all active-not bits restored.",
+    "Android request0.02/native1003 before sleep; request0.06 while asleep did not illuminate panel; wake applied1737 and the next cycle restored1737.",
+    "Individually inspected BEFORE, ASLEEP1, WAKE1, SCROLLED1 frames show Settings, dark sleep, visible wake, changed Settings rows. No obvious stale UI/corrupt blocks in those frames. The45s recording ended before WAKE2 and SCROLLED2; their frame map entries are explicitly uncaptured.",
+    "Original brightness0.39763778 and automatic mode1 restored and confirmed before controlled return. Saved kernel log contains no panel failure, BUG/Oops, SError or WARNING marker.",
+    "Returned to reference Android: root, boot_completed1, full kernel/ramdisk hashes match; real battery capacity and temperature in saved return capture."
+  ],
+  "host_validation": [
+    "Actual ULPS implementation tested with delayed PHY state changes and every entry/exit timeout; unrelated LPCLK bits preserved and no host reset after uncertainty.",
+    "Actual panel resume compiled and exercised for successful exit, restored level700, exit failure leaving LDI off with no panel packets, and clock-acquisition failure.",
+    "test_ack_panel_brightness.py, test_ack_dsi_command.py and test_ack_unified_display_overlay.py passed; shell syntax and diff checks passed."
+  ],
+  "integration": [
+    "After successful device trial, unified default selects ULPS whenever BOE sleep is selected; LYA_BOE_ULPS=0 opts out. Invalid ULPS without panel sleep is rejected before staging.",
+    "Post-trial source guard keeps builds without the LDI clock diagnostic configuration compilable. The selected trial config has that option enabled; its executable branch is unchanged."
+  ],
+  "limitations": [
+    "Panel rails/reset/PHY timing/DSC remain inherited; full cold start and rail power-down remain unfinished.",
+    "No system suspend/resume acceptance and no new native fence probe in this boot. Android UI checks ran without graphics-service interruption.",
+    "Earlier low-exposure diagonal bands and complete stutter/corruption acceptance remain open. These steady camera frames cover a limited exercise.",
+    "Diagnostic permissive/ART-skip/watchdog boot remains in use."
+  ]
+}

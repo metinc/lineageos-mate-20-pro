@@ -1,0 +1,41 @@
+{
+  "status": "reference_clock_read_only_captured",
+  "reference_boot_id": "88665950-ee5e-486a-8e3d-146f346beded",
+  "panel": "BOE_R66451 6.39 CMD 1440 x 3120",
+  "captures": {
+    "reference_asleep": {
+      "path": "work/kernel-ack-6.18/lya-display-reference-20261115/read-only.txt",
+      "sha256": "f2ffec20476fbfcb11e132f3899f79af82c0f76b5fa76ff810a7237eef0eddb6",
+      "clk_ldi0_hz": 276666666,
+      "enable_count": 0,
+      "power_state": "Asleep, display OFF, from immediately following power query"
+    },
+    "reference_awake": {
+      "path": "work/kernel-ack-6.18/lya-display-reference-20261115/awake.txt",
+      "sha256": "61d26cf0e764b7a47c4a4fed110c6beb1b1ceeaf6be2489ac49370045a186cc4",
+      "clk_ldi0_hz": 320000000,
+      "enable_count": 1,
+      "power_state": "Awake, display ON",
+      "pclk_dsi0_hz": 118571428
+    }
+  },
+  "ack_native_previous": {
+    "report": "reports/kernel-ack-keymint-test-v122b-device.json",
+    "ldi_dsi_te_vs_wd": "0x003fc0d5",
+    "low_field": 213
+  },
+  "comparison": "Huawei source sets low field using integer 2 * pxl_clk_rate / pxl_clk_rate_div / 1000000; 320 MHz divided by 3 yields 213. This is a consistency observation conditional on the same source and divisor, not proof of the ACK clock.",
+  "reference_after": {
+    "boot_completed": true,
+    "uid": 0,
+    "battery_percent": 100,
+    "battery_temperature_tenths_c": 250,
+    "kernel_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+    "ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25"
+  },
+  "limitations": [
+    "Clock framework reports configuration, not measured electrical frequency.",
+    "ACK and Huawei values are from separate boots; dynamic clocks and ownership differ.",
+    "The divisor and equivalence of bootloader programming to the selected Huawei source were not independently established."
+  ]
+}

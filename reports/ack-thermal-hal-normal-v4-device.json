@@ -1,0 +1,40 @@
+{
+  "boot_id": "ecb28af8-e33b-4ede-8c9d-bb1d63f77d6c",
+  "kernel_build_id": "eb5a5f24b7e05986c3462ef6aba72f38521a2821",
+  "kernel_sha256": "571ad43479ff344e3cf5711d6de8e3732cfbe6808bdcf091ac76368f1dfdfc9d",
+  "status": "normal_build_android_thermal_hal_real_binder_telemetry_and_narrow_read_policy_verified",
+  "framework_hal_ready": true,
+  "real_vendor_binder_transactions": true,
+  "thermal_emulation_compiled": false,
+  "thermal_labels_verified": true,
+  "hal_selinux_denials": [],
+  "whole_system_enforcing_tested": false,
+  "selinux": "Existing permissive diagnostic profile; thermal HAL read paths require no additional denials.",
+  "taint": 0,
+  "initial_hal_celsius": {
+    "cluster0": 56.0,
+    "cluster1": 57.0,
+    "gpu": 51.0,
+    "battery": 31.0
+  },
+  "kernel_celsius": {
+    "cluster0": 56.0,
+    "cluster1": 54.0,
+    "gpu": 51.0,
+    "battery": 31.0
+  },
+  "inputs": {
+    "scripts/verify_ack_thermal_hal_device.py": "2eb6e8dbe4e96792c50ef2008c7fa4c235909a30f056dc6b2db6ea33c136632d",
+    "reports/user-android17-261119045432754056.json": "fb09c643a214dccceddd7e33f44c307ec89651eb23d267e4fa22ae468b168dad",
+    "work/ack-thermal-hal-integration-v4/manifest.json": "5b97e92ea3a1c4cff775f9e0cf1bc0963515edf85b57eda45e6e1d52db446c10",
+    "reports/ack-thermal-hal-client-build-v2.json": "45f09a0603ffafd89440cd3b6be702117e8f0e5173fef336445bded54fdf0f7d"
+  },
+  "evidence": {
+    "work/ack-thermal-hal-integration-v4/normal-acceptance/binder-query.txt": "c9c6f49d61c81a5d5fa27a5aa18d9fbab08a53c0cdbade1e9635cb2759fe3712",
+    "work/ack-thermal-hal-integration-v4/normal-acceptance/framework-before.txt": "c7e92df313a79a60c97b1ba90f31d36e795e44ddcd69a8950e0c2c0a58909b0f",
+    "work/ack-thermal-hal-integration-v4/normal-acceptance/process.txt": "3134678895629a3f10a8aa4e447362749647c75b783a0376fafddba05c60d66b",
+    "work/ack-thermal-hal-integration-v4/normal-acceptance/normal-health.txt": "ab6c803542c7f5cbd606df9e0ded33d13c0aef2a404e092a7dbf805e5eef2632",
+    "work/ack-thermal-hal-integration-v4/normal-acceptance/thermal-labels.txt": "9f74ba7b0e87e65fcf9616fa1b876ce7c686d8aa6aacbe553cf62e77845c3b6e",
+    "work/ack-thermal-hal-integration-v4/normal-acceptance/dmesg.txt": "79abec79715d6d6d919b75f598581f757a04156f22af332098f68c0ec792b02a"
+  }
+}

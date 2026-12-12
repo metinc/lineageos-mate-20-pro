@@ -1,0 +1,22 @@
+{
+  "status": "gpu_guard_host_mock_tested_and_kernel_linked_not_flashed",
+  "image_sha256": "94c7e1f31981da97a1d1a2b515e0715407999c3b96646585e5290ced022e3768",
+  "input_sha256": {
+    "device/huawei/lya/ack/gpu/lya-gpu-resources.c": "7d79e9dd3eae73480932fd9292cf665622c71ab65e09366a50b23cf0121b937c",
+    "scripts/test_ack_gpu_guard.py": "8c2d92bfd38a96f6e1ca3c265bed01ed70c2a4aea40e589a20929e5833d5e532"
+  },
+  "hardware_tested": false,
+  "gpu_and_irq_nodes_enabled": false,
+  "watchdog_seconds": 2400,
+  "linked_symbols": [
+    "lya_gpu_regulator_enable",
+    "lya_gpu_regulator_disable",
+    "lya_gpu_thermal_poll",
+    "__hw_protection_trigger"
+  ],
+  "limitations": [
+    "GPU sensor, firmware transaction, shutdown and emergency fallback not validated on hardware.",
+    "Existing __primary_switched section mismatch build warnings.",
+    "Display buffer release and GPU rendering remain unverified."
+  ]
+}

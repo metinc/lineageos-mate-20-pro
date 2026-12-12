@@ -1,0 +1,30 @@
+{
+  "status": "gles_kms_retained_buffer_diagnostic_built_not_device_tested",
+  "inputs": {
+    "device/huawei/lya/ack/display/lya-gpu-scanout-test.c": "1bb403674ec1645d074bd7cec4871f3acffd0f9abd065f2616a82f51a89f4842",
+    "device/huawei/lya/ack/display/lya-gpu-dmabuf-test.c": "624b1fb191f03591acfe63ded196dff9bd3efd78e89eaf227f4533a2efe1496d",
+    "work/android/prebuilts/clang/host/linux-x86/clang-r584948b/bin/clang": "15261046b6ea9504da0ae57b9d65ebc869ab1942aecb1af2819762b9b5251957",
+    "work/ack-mesa-host/candidate/lib64/egl/libEGL_mesa.so": "79b1eb0a9a4bc0d11d02f062143452a6921bceddfcc90f7a8987d1889ca4044b",
+    "work/ack-mesa-host/candidate/lib64/egl/libGLESv2_mesa.so": "7e8fa2db46e35d21a803da7695d750b25e1333a1952cca66c135fb16af95234c",
+    "work/ack-mesa-host/candidate/lib64/libgallium_dri.so": "fbbc0da0afb63f16b8594c6ba032ae2b5c415c9ebb361fee4810d012ceeb5f73",
+    "scripts/test_ack_gpu_scanout_event.py": "4a276a226225969cb39877287fca370d1ae265ad361cc2de5faceef7b2739778"
+  },
+  "binary": {
+    "path": "work/ack-mesa-host/lya-gpu-scanout-retain-test",
+    "sha256": "ed35e3d5d6c1a19c7a7ca7657ea77d59264dbee1498eb6846cbe30e4d291cf58"
+  },
+  "needed": [
+    "libEGL_mesa.so",
+    "libGLESv2_mesa.so",
+    "libdl.so",
+    "libc.so"
+  ],
+  "qemu": "frozen_bundle_linker_usage_exit_64; absent_dt_option_rejected",
+  "ack_uapi_layout_sha256": "2ab744d5f2ca669621aa024707ca7918e4aa82975ba612f5410c20e536f636ee",
+  "limits": [
+    "This newly built test has not yet been run on the phone.",
+    "Recycle mode requires its own explicit diagnostic DT property.",
+    "A KMS event alone does not prove the RDMA path, correct displayed pixels or buffer release.",
+    "Native pre-Android execution, return watchdog and GPU/DSS hardware prerequisites remain to be integrated."
+  ]
+}

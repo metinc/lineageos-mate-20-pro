@@ -1,0 +1,18 @@
+{
+  "serial": "LYA-ACK-ANDROID17",
+  "boot_id": "8d60cbdf-092a-4ace-b110-b00c95791c16",
+  "kernel_build_id": "92c7f5a536e5c84a967267f9b291c568df733b98",
+  "image_sha256": "8204ae9f874b143f68e949fbf620816262967b0cc9d2438942ab54c85cf7bf18",
+  "launcher_report": "reports/user-android17-261120190414681770.json",
+  "panic_sha256": "a2186607459a128b7f3ccf5f915d17f6a3e946b883c851caca549ea57fa8b526",
+  "observed_reset_release": false,
+  "kernel_log": [
+    "<2>[   96.674546] SError Interrupt on CPU2, code 0x00000000be000011 -- SError",
+    "<0>[   96.674720] Kernel panic - not syncing: Asynchronous SError Interrupt",
+    "<4>[   96.674890]  hisp200_firmware_cleanup+0x50/0x84 (P)",
+    "<4>[   96.674899]  hisp200_boot_pulse_store+0x168/0x378"
+  ],
+  "faulting_access": "read32 ISP NoC service target 0xe87b000c after domain power-down",
+  "verification": "The fault PC at hisp200_firmware_cleanup+0x50 decodes to ldr w13, [x13], following the first restore write.",
+  "verified_reference_boot": "40eb79fc-4ac5-4c0f-b4fa-61f731ca8821"
+}

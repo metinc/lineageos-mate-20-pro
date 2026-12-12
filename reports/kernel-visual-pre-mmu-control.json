@@ -1,0 +1,60 @@
+{
+  "status": "host_verified_pre_mmu_stock_control_not_device_tested",
+  "built_utc": "2026-11-08T13:09:39.596883+00:00",
+  "parent_control_sha256": "0a2828632cff2f580ea54bf7373840a192e78e187a113c642709dbfd0290503a",
+  "parent_source_sha256": "e19ae6c259f9543523319743400a2a48ffb02a002c9ff54568d23a90eb6d0bdc",
+  "kernel_release": "4.9.148",
+  "original_entry_marker_unchanged": true,
+  "hook_offset": "0x1ea001c",
+  "hook_original_instruction": "0x17d73caa",
+  "original_resume_offset": "0x146f2c4",
+  "stage2_offset": "0x800",
+  "stage2_size": 980,
+  "stage2_sha256": "a5a26eed3251fce153be7b177c894a667226d093d202573bfccb94b4f65135f0",
+  "stage2_object_sha256": "50464bb5e2f9f38c30f1787cd7b812f60060b0ad5e02d16158f05a0425dcf7f4",
+  "stage2_source_sha256": "7f9f24fd5df5860b5eb0dc43113cc5067e5a69a59f48592c83c1466cff5ea730",
+  "stage2_resume_relocation": "0x33c",
+  "additional_raw_changed_ranges": [
+    [
+      2048,
+      3028
+    ],
+    [
+      32112668,
+      32112672
+    ]
+  ],
+  "stage2_marker": {
+    "color_argb": "0xffffffff",
+    "rectangle_xywh": [
+      160,
+      512,
+      1120,
+      128
+    ],
+    "record_prefix": "LYA_VISUAL_S2",
+    "fdt_register": "x21",
+    "preserved_sctlr_value_register": "x0"
+  },
+  "meaning": "Reached __primary_switch after CPU/page-table preparation, before MMU enable",
+  "host_tests": {
+    "cases": 29,
+    "output": "PASS: 29 pre-MMU cases; exact assembly; registers, bounds, guards, pstore, MMIO preservation",
+    "same_object_as_image": true,
+    "checks_x0_sctlr_and_x21_fdt_preservation": true
+  },
+  "files": {
+    "kernel.img": {
+      "bytes": 25165824,
+      "sha256": "17b8bb566ea8e157824f2f4c45d9f9e8e539c7e14634196bf7b02360103c9806"
+    },
+    "Image.gz": {
+      "bytes": 15853917,
+      "sha256": "58b54f746491b9785cce56dd8fdd85bfc9ff432c4508cd44eed929c3717b30dc"
+    }
+  },
+  "limitations": [
+    "Requires a visible stock control before using on the rebuilt kernel.",
+    "Does not establish successful MMU activation or identify the hang."
+  ]
+}

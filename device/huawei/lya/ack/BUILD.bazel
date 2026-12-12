@@ -1,0 +1,187 @@
+# SPDX-License-Identifier: GPL-2.0-only
+load("@rules_devicetree//devicetree:dtb.bzl", "dtb")
+load("//build/kernel/kleaf:kernel.bzl", "kernel_build")
+
+package(default_visibility = ["//visibility:public"])
+
+# Host build target only. This DT is not yet part of a Huawei boot image.
+dtb(
+    name = "lya_diag_dtb",
+    srcs = ["kirin980-lya-diag.dts"],
+    generate_symbols = False,
+)
+
+# Size-bounded early-boot scaffold, not an Android-capable or flash-ready kernel.
+# No Huawei source changes are applied to //common by this target.
+kernel_build(
+    name = "lya_early",
+    srcs = ["//common:common_kernel_sources"],
+    outs = [
+        "Image",
+        "Image.gz",
+        "System.map",
+        "vmlinux",
+    ],
+    arch = "arm64",
+    check_defconfig = "match",
+    defconfig = "lya_early_defconfig",
+    make_goals = ["Image", "Image.gz"],
+    makefile = "//common:Makefile",
+)
+
+kernel_build(
+    name = "lya_screen",
+    srcs = ["//lya-kernel:common_kernel_sources"],
+    outs = ["Image", "Image.gz", "System.map", "vmlinux"],
+    arch = "arm64",
+    check_defconfig = "match",
+    defconfig = "lya_early_defconfig",
+    post_defconfig_fragments = ["lya_screen.fragment"],
+    make_goals = ["Image", "Image.gz"],
+    makefile = "//lya-kernel:Makefile",
+)
+
+# Separate USB dependency-observation build. No USB controller is instantiated
+# until the shared clock, voltage-vote and combo-PHY ownership contracts exist.
+kernel_build(
+    name = "lya_usb",
+    srcs = ["//lya-kernel:common_kernel_sources"],
+    outs = ["Image", "Image.gz", "System.map", "vmlinux"],
+    arch = "arm64",
+    check_defconfig = "match",
+    defconfig = "lya_early_defconfig",
+    post_defconfig_fragments = ["lya_screen.fragment", "lya_usb.fragment"],
+    make_goals = ["Image", "Image.gz"],
+    makefile = "//lya-kernel:Makefile",
+)
+
+# Compile the voltage/lock/ABB dependency slice without a USB/PHY consumer.
+kernel_build(
+    name = "lya_usb_power",
+    srcs = ["//lya-kernel:common_kernel_sources"],
+    outs = ["Image", "Image.gz", "System.map", "vmlinux"],
+    arch = "arm64",
+    check_defconfig = "match",
+    defconfig = "lya_early_defconfig",
+    post_defconfig_fragments = ["lya_screen.fragment", "lya_usb_power.fragment"],
+    make_goals = ["Image", "Image.gz"],
+    makefile = "//lya-kernel:Makefile",
+)
+
+# Unmodified common kernel for isolated RAM userspace/FunctionFS tests on virt.
+# This target is never packed into a Huawei image.
+kernel_build(
+    name = "lya_runtime_test",
+    srcs = ["//common:common_kernel_sources"],
+    outs = ["Image", "Image.gz", "System.map", "vmlinux"],
+    arch = "arm64",
+    check_defconfig = "match",
+    defconfig = "lya_early_defconfig",
+    post_defconfig_fragments = ["lya_runtime_test.fragment"],
+    make_goals = ["Image", "Image.gz"],
+    makefile = "//common:Makefile",
+)
+
+# Explicit cold-handoff USB2 diagnostic; requires its own exact-image tests.
+kernel_build(
+    name = "lya_usb2",
+    srcs = ["//lya-kernel:common_kernel_sources"],
+    outs = ["Image", "Image.gz", "System.map", "vmlinux"],
+    arch = "arm64",
+    check_defconfig = "match",
+    defconfig = "lya_early_defconfig",
+    post_defconfig_fragments = ["lya_usb2.fragment"],
+    make_goals = ["Image", "Image.gz"],
+    makefile = "//lya-kernel:Makefile",
+)
+
+# Same USB2 hardware, separate syscall-first userspace diagnostic.
+kernel_build(
+    name = "lya_usb2_startup",
+    srcs = ["//lya-kernel:common_kernel_sources"],
+    outs = ["Image", "Image.gz", "System.map", "vmlinux"],
+    arch = "arm64",
+    check_defconfig = "match",
+    defconfig = "lya_early_defconfig",
+    post_defconfig_fragments = ["lya_usb2_startup.fragment"],
+    make_goals = ["Image", "Image.gz"],
+    makefile = "//lya-kernel:Makefile",
+)
+
+# Same userspace/hardware; capture a fatal PID1 fault before signal delivery.
+kernel_build(
+    name = "lya_usb2_fault",
+    srcs = ["//lya-kernel:common_kernel_sources"],
+    outs = ["Image", "Image.gz", "System.map", "vmlinux"],
+    arch = "arm64",
+    check_defconfig = "match",
+    defconfig = "lya_early_defconfig",
+    post_defconfig_fragments = ["lya_usb2_fault.fragment"],
+    make_goals = ["Image", "Image.gz"],
+    makefile = "//lya-kernel:Makefile",
+)
+
+# Same fault profile; observe the first fork's page and MMU isolation.
+kernel_build(
+    name = "lya_usb2_mm_trace",
+    srcs = ["//lya-kernel:common_kernel_sources"],
+    outs = ["Image", "Image.gz", "System.map", "vmlinux"],
+    arch = "arm64",
+    check_defconfig = "match",
+    defconfig = "lya_early_defconfig",
+    post_defconfig_fragments = ["lya_usb2_mm_trace.fragment"],
+    make_goals = ["Image", "Image.gz"],
+    makefile = "//lya-kernel:Makefile",
+)
+
+# Same MM trace profile; test two additional legacy-order ISBs.
+kernel_build(
+    name = "lya_usb2_mm_order",
+    srcs = ["//lya-kernel:common_kernel_sources"],
+    outs = ["Image", "Image.gz", "System.map", "vmlinux"],
+    arch = "arm64",
+    check_defconfig = "match",
+    defconfig = "lya_early_defconfig",
+    post_defconfig_fragments = ["lya_usb2_mm_order.fragment"],
+    make_goals = ["Image", "Image.gz"],
+    makefile = "//lya-kernel:Makefile",
+)
+
+# Same MM-order sources; disable only common-not-private translations.
+kernel_build(
+    name = "lya_usb2_no_cnp",
+    srcs = ["//lya-kernel:common_kernel_sources"],
+    outs = ["Image", "Image.gz", "System.map", "vmlinux"],
+    arch = "arm64",
+    check_defconfig = "match",
+    defconfig = "lya_early_defconfig",
+    post_defconfig_fragments = ["lya_usb2_no_cnp.fragment"],
+    make_goals = ["Image", "Image.gz"],
+    makefile = "//lya-kernel:Makefile",
+)
+
+# Same no-CnP profile; use LL/SC instead of LSE atomics.
+kernel_build(
+    name = "lya_usb2_no_lse",
+    srcs = ["//lya-kernel:common_kernel_sources"],
+    outs = ["Image", "Image.gz", "System.map", "vmlinux"],
+    arch = "arm64",
+    check_defconfig = "match",
+    defconfig = "lya_early_defconfig",
+    post_defconfig_fragments = ["lya_usb2_no_lse.fragment"],
+    make_goals = ["Image", "Image.gz"],
+    makefile = "//lya-kernel:Makefile",
+)
+
+# Same no-CnP/no-LSE kernel with supervised RAM-userspace USB rebinding.
+kernel_build(
+    name = "lya_usb2_rebind",
+    srcs = ["//lya-kernel:common_kernel_sources"],
+    outs = ["Image", "Image.gz", "System.map", "vmlinux"],
+    arch = "arm64",
+    check_defconfig = "match",
+    defconfig = "lya_early_defconfig",
+    post_defconfig_fragments = ["lya_usb2_rebind.fragment"],
+    make_goals = ["Image", "Image.gz"],
+    makefile = "//lya-kernel:Makefile",
+)

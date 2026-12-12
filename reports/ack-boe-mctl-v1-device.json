@@ -1,0 +1,122 @@
+{
+  "status": "native_mctl0_adopted_d2_ovl0_routing_device_verified",
+  "boot_id": "f055739e-33aa-4bd1-be73-5c314bc46d29",
+  "kernel_build_id": "c8a97945cbe18fa08bb8a920ac6bdc1ad9a20e36",
+  "kernel_sha256": "8ddff75715a276128a877b012c8536ae61066690bd4da4930ac29cb6fb78c9e5",
+  "kernel_notes_sha256": "1b08032d0318b858738ae029b734b13584bee5b16c1ca6258e5ba7c55ec00e55",
+  "boot_report": "reports/user-android17-261118113420459198.json",
+  "default": "LYA_MCTL_ROUTE follows LYA_DPP_DBUF default1; 0 disables. Corrected trial explicitly selected1; default changed afterward without changing runtime C.",
+  "source_comparison": [
+    "Actual HarmonyOS4 and EMUI9 MCTL source initialization, layer/overlay constructors, controller-on and register writers produce the same19-write sequence for primary direct command mode, physical D2/channel6 -> OVL0 layer0.",
+    "Compile actual V501 module arrays and enum/register definitions: row6 DMA is DSS+0x50000, mutex offset0x48, OV_OEN0x10178 and flush0x10118. Use physical mappings rather than historical logical channel names.",
+    "18 native owned writes match both actual source traces except the deliberate OV_OEN ownership mask0xf00. Source full32 value0x100 selects OVL0; preserve unrelated bits including observed low bit1. Hardware reads0x102 before/after accepted wake checks.",
+    "The nineteenth source write copies back the unused eighth-layer selector. Actual source init samples a nonzero fixture value0x12345678, and writers preserve it. Native leaves this register untouched. Both V501 writers also leave STARTY unchanged despite computing its software value.",
+    "Source controller-on TOP1 precedes the per-overlay TOP2 setting, with DBG0xb13a00. Clear only D2 channel assignments in MCTL1..5, then assign MCTL0. Other channels/controllers are not disabled."
+  ],
+  "ownership_and_behavior": [
+    "Reuse the existing single MCTL mapping/owner; no new raw MMIO interface. Existing stopped/drained LDI, IRQ gate, commit mutex, and DSS power/clock/voltage leases guard initialization.",
+    "First adoption requires installed selector0xffffff6e. Subsequent wakes rebuild that known route without depending on retained route values. OVL/RDMA/DFC and memory-interface geometry remain inherited and independently guarded.",
+    "Controller-on is checked before taking the hardware mutex. Check each owned packet write, restore/unlock on failure and verify release; sticky failures retain buffers and resource leases. Source packet has18 writes plus lock/unlock,20 native writes total.",
+    "Use the existing first-frame MCTL pipeline0xd flush. After completed frame and fresh successful NoC drain, check stable controller/routing fields. Flush requests are not asserted to be stable active status. Existing buffer retirement/fencing is unchanged.",
+    "No sleep-time clearing, full DSS reset, PLL/rate change or resource release is introduced."
+  ],
+  "host_validation": [
+    "Actual old/new source constructors/writers and physical module maps match. Native warm repair from zeroed owned fields, unused-selector preservation and inherited OV_OEN low bits pass.",
+    "Dropped nonredundant owned writes, every stable active-field corruption, mutex acquisition/release failures, adoption/readiness rejection and sticky no-replay pass. The repeated identical DBG write is not claimed independently observable.",
+    "Existing panel fresh-drain guard, direct-present ordering, ULPS, overlay staging/restoration, shell syntax and diff checks pass. Calibrated24-job build, calibration comparison, full image readback/reference restoration and protected persistent handoff pass."
+  ],
+  "device_validation": [
+    "Corrected image booted Android and passed two explicit off/on cycles with source programming and completed-frame/fresh-drain route checks: selector0xffffff6e, OV_OEN0x102 and TOP2 on both wakes.",
+    "Inspected camera video/contact shows two dark intervals, Settings returning and changed rows after scrolling. Brightness1003->0->1003 twice, SurfaceFlinger PID2991 unchanged and kernel taint0. No captured MCTL/DRM/kernel-fault signatures.",
+    "Root, UUID/kernel notes and Android boot_completed1 rechecked. Wi-Fi192.168.5.108; ping1.1.1.1 returned1/1 with0% loss."
+  ],
+  "superseded_trial": {
+    "boot_report": "reports/user-android17-261118112835727887.json",
+    "boot_id": "fc1ab3ca-1f5b-4d3f-ad2b-5cda68be99a3",
+    "kernel_build_id": "51c5d7a157401e54561878ed6b597d69666efed6",
+    "kernel_sha256": "77171648515baafd6d747394d5a051e5e152c4cc73141892c28d97c644c8cba5",
+    "finding": "The first19-write trial passed startup, additional Settings wake and two camera-verified off/on cycles/scrolling, with stable SurfaceFlinger3063 and taint0. Source review then removed the unnecessary write0 to the unused eighth-layer selector; corrected18-write trial is the accepted result.",
+    "evidence": {
+      "reports/user-android17-261118112835727887.json": "d9818b4711a69377b813f22bf67a10fcaf3aedae996fc784674873dadc068988",
+      "work/display-reliability/mctl/revision1/android-start.log": "28cc756c9f127211c2f9e633464f5dbcd2b7880f5a198c6a1f3268e22e398d27",
+      "work/display-reliability/mctl/revision1/contact.jpg": "c11bd3a845f8fc979064fe0f29311e1d161c0969505ddaf7c9763f361a9fec2f",
+      "work/display-reliability/mctl/revision1/cycles.mkv": "de2f6a84a4a15f081e94ba797e68d74c13e9aaaeb0fc581f94dda4ddd3ba16da",
+      "work/display-reliability/mctl/revision1/cycles.mkv.capture.json": "74af58f4c4eb26c3fad73ed7750dea48650757d7c173baa369fb646da992f83b",
+      "work/display-reliability/mctl/revision1/cycles.mkv.helper.log": "2b2d56f2e3ab05d3035725dc4dd782a35b9798c98d021d974e71c1d546853e0e",
+      "work/display-reliability/mctl/revision1/cycles.mkv.supervisor.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "work/display-reliability/mctl/revision1/cycles.sh": "6be44c2c85c37d72b0fa414159ccdecc7c4f0bd1817c72f19810e0d0e0c15130",
+      "work/display-reliability/mctl/revision1/cycles.txt": "53a332bbefdea6c917c5110ada10910e9396474a75628f8476b31e8c25880a3e",
+      "work/display-reliability/mctl/revision1/initial-android-dmesg.txt": "c782b15efa842d05970d151e71115145a015aa2e2cd453f5f352e49b4875e984",
+      "work/display-reliability/mctl/revision1/native-dmesg.txt": "cc1f9da7c736b0050797e776e0aa344498f49673f2568a4d99b02ab7f4384862",
+      "work/display-reliability/mctl/revision1/native-notes.bin": "b63da74cd9d262c51be46e81cee07cb364a37f12b6fb715aad683bd0e945fee1",
+      "work/display-reliability/mctl/revision1/post-dmesg.txt": "6e69c939b3af9ec527fb6e063fc6a06a066686bf4e70c2d68984bdd32dd0f1b2",
+      "work/display-reliability/mctl/revision1/post.sh": "8608b9bd7ab583a0e5619c673fb205ec1a45477c4fcea4e65a0ba3ec4bf3e65f",
+      "work/display-reliability/mctl/revision1/post.txt": "ed7aadafcdf9091f08d56fd1cfcbb384b9d6a2d26f2ebc6151254ceb5d699ae5",
+      "work/display-reliability/mctl/revision1/prepare.sh": "91ae8eabc22f7112d50b8f61765babbc3579f65f762655315e5a5e243371e61f",
+      "work/display-reliability/mctl/revision1/reference-before.txt": "cbc219ee2463f7c68917bcc8fb82801ed504c6989fb75f91bb8a8fff16d739e5",
+      "work/display-reliability/mctl/revision1/reference-return.txt": "41028c5d6f668884c90ea481fc97efc4b978e7ad10ed4886096108b51e7d2862",
+      "work/display-reliability/mctl/revision1/return.sh": "86ea84951101be357aac79c6a6c106cef3dee62d55fa3c1f4cf9283a304b1963",
+      "work/display-reliability/mctl/revision1/return.txt": "8bc6b3bbd462ce9e13c8bcb1e7bdd7190a4116393b50fbce7cf39b93139a81aa",
+      "work/display-reliability/mctl/revision1/source-lya-boe-mctl.h": "09ec539782f9af7b3d31e6d3413d0d61e26c101bfa6704265927c072d3bd57a7",
+      "work/display-reliability/mctl/revision1/source-traces.json": "857267362bde387b47394ad2e524db942b44cdcd321bca269b3d3ec7447bf658"
+    }
+  },
+  "limitations": [
+    "Initial topology is adopted from the installed single-layer route. OVL/RDMA/DFC and memory-interface cold initialization/full DSS reset remain incomplete. No hardware loss-of-routing injection or complete cold-reset success is claimed.",
+    "Unused selectors and non-overlay OV_OEN bits remain inherited. Existing USB/UFS PM guards remain; integrated suspend and final corruption/stutter acceptance are still open."
+  ],
+  "inputs": {
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/overlay/hisi_dss_mctl.c": "0efdc501662953e8e84844a1652447f26e66d5f5c4ff146dad8daa146906c2c0",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_overlay_utils_dssv501.c": "8342e14eaf717841019d074b8e237210b09aa4690850f11ae46e47be3bb3d2ac",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_overlay_utils_dssv501.h": "f02e79b54690e1ff908516e39299ed5d7744e09fe07b35ce17c2dafa32ba09e4",
+    "work/reference/huawei-lya-harmony4/dfc-selected/Code_Opensource/kernel/drivers/hisi/ap/platform/kirin980/soc_dss_interface.h": "51eedcfdc744d98ffe71649a8f8555e7f38d7e39bd8ed5b37d09adb7c0c3a09e",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_overlay_utils.c": "09db90a8dbf5d75e9e9b2386d30fcb80ce3b33556ecdac0b481a86a1e2feb93f",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_overlay_utils_dssv501.c": "6d267af5a124d3306af2e3aa0dfdece4a310695f9c28f9c46ae4629f743b9683",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_overlay_utils_dssv501.h": "5969f36a4f34b5af29c0a0335ed9552027fec153a572a9d0c7134a97c4f0ab10",
+    "work/kernel/source/drivers/hisi/ap/platform/kirin980/soc_dss_interface.h": "c6462025bf21cdf6d2abc5b0d000cb36a567336f93b8e4d3a820555f3a02776d",
+    "device/huawei/lya/ack/display/lya-boe-mctl.h": "0235e54d236841ed431c9ef2c2e95fcf040857c45ed5fd710e8cef1b22fdfe2c",
+    "device/huawei/lya/ack/display/lya-dss-panel.inc": "f402753bdec313e00ca5a131a231d53be84a6e001c8902f2c4659091a9f84f64",
+    "scripts/analyze_ack_mctl_route.py": "b609e9beadab11de8181ab73d65995b19023646b556427f82be271ef82f70237",
+    "scripts/analyze_ack_hiace_init.py": "917083513bbb7bf1d56e824cc28862c5a4535045120abba688797d6709685afc",
+    "scripts/test_ack_boe_mctl.py": "f477e161dc6b2e1e1965fcdf170b3fab6be64d8eedcd84f53a27b8b47dbc8927",
+    "scripts/ack_unified_display_overlay.py": "adbff74885020906de1130e9a47ca322c98d3b501f26b08022285ae5a00fb8b0",
+    "scripts/build_ack_unified_kernel.sh": "d9347deab1c71004ffa3eb40d586c1429431d73ab9c498af156045045da5e963",
+    "scripts/build_ack_wifi_kbuild_check.sh": "3c3060d21d2807265a80b0fcf19ddbbd24418e23bbcac07f94b561c32e055024",
+    "scripts/test_ack_unified_display_overlay.py": "e6e4d27dd6b290bfa875d708183833760c5112439cc207b511e80d7a7e0cd4ea",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_fb_config.h": "8eb1a1839aab977a09576e75c39939891d20a50183281ed27d06bd471cfed038"
+  },
+  "reference_return": {
+    "status": "verified_without_physical_assistance_or_host_reset",
+    "boot_id": "d3ecddb5-7c98-4d34-b0b2-93eaf20f4e50",
+    "root_uid": 0,
+    "boot_completed": 1,
+    "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+    "full_kernel_ramdisk_hashes": "matched",
+    "battery_capacity_percent": 100,
+    "battery_temperature_c": 33.0
+  },
+  "evidence": {
+    "reports/user-android17-261118113420459198.json": "374ea43a780c3c40ef795811ea4fc8789d4daa18ee91212d3811c25ccb05942c",
+    "work/lya-wifi-private-build/user-261118113420459198-manifest.json": "924812a6c0ecc865258ffae19ea5690f831b04cdde45222c97fd1bc6983e75da",
+    "work/display-reliability/mctl/android-start.log": "77415e8432e7f4f72c2ca1e1ce5d02db51c2e765bbcb3d4ad5ce71b2153636c1",
+    "work/display-reliability/mctl/contact.jpg": "c935c61ff74fe9ef51fec80bc0487deeeb3132add4e9083018891eb065fe58d0",
+    "work/display-reliability/mctl/cycles.mkv": "c51bb323776a1d5487195897d7a40958d82ac114078721270125dc17290cf1ae",
+    "work/display-reliability/mctl/cycles.mkv.capture.json": "fb33e995ee5a357795c2cda713dd5e8d4c968e305597c51a861dc94fd1df4573",
+    "work/display-reliability/mctl/cycles.mkv.helper.log": "58331b80a9304e7ae9ae7f83df35ffd198977df3edecbbf9c4a3871d86b06ef4",
+    "work/display-reliability/mctl/cycles.mkv.supervisor.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "work/display-reliability/mctl/cycles.sh": "0f2c640aff23b90da65d70d33f5371765b13d42c2b322578444825c2d47a9487",
+    "work/display-reliability/mctl/cycles.txt": "139f2e23247744748b14d2b0e19b39afee019d40e7b72533802aa3761c3d7992",
+    "work/display-reliability/mctl/host-tests.txt": "da8ee361032b187f2c6f7918a6b583eca6520845aaab9d8a03cee71d54e67f94",
+    "work/display-reliability/mctl/initial-android-dmesg.txt": "f6a9b6968ed3c37fd11235b65098d4e7746c947b8d51f325507276643d738f96",
+    "work/display-reliability/mctl/native-dmesg.txt": "5a0461c340d2d2582a6104edb18fa0cf9c72dda27b37b4e06067f8a2efbbc83e",
+    "work/display-reliability/mctl/native-notes.bin": "1b08032d0318b858738ae029b734b13584bee5b16c1ca6258e5ba7c55ec00e55",
+    "work/display-reliability/mctl/post-dmesg.txt": "1ffbe1cd66401d06af45ab8d273126c3e0bd6955c3030c52f51d37aaf727dcce",
+    "work/display-reliability/mctl/post.sh": "6461c791c487a744b135406539ef432ed9e78dd7d6f3d6490c090f34dcd5d88d",
+    "work/display-reliability/mctl/post.txt": "173924a7c005136c095badf7de959a4a3829536ecb20d101d30719fceb9fb3f0",
+    "work/display-reliability/mctl/prepare.sh": "192d0f256251003dfa5c32a6e919240cb94e4d7675c92ed1db5b6190426278bd",
+    "work/display-reliability/mctl/reference-return.txt": "3d545abad458e6edadcaca2b951ece2e067e8b87f44c32f8bf4b7a057fa0cbb1",
+    "work/display-reliability/mctl/return.sh": "46df53cb3d6736f77cd4a6478b31589a3106465d76c0eebb243168254995d5ce",
+    "work/display-reliability/mctl/return.txt": "8bc6b3bbd462ce9e13c8bcb1e7bdd7190a4116393b50fbce7cf39b93139a81aa",
+    "work/display-reliability/mctl/source-traces.json": "c24a67fb1756c3d5b0fae107ca7362b61e18a75a744636760909c9a91a49dd53"
+  }
+}

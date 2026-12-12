@@ -1,0 +1,151 @@
+{
+  "status": "built_packaged_and_device_tested",
+  "reference": {
+    "revision": "3a323bc22b881a5bdc1646080f93f5ecb22850bf",
+    "files": [
+      {
+        "url": "https://raw.githubusercontent.com/gregkh/linux/3a323bc22b881a5bdc1646080f93f5ecb22850bf/kernel/bpf/hashtab.c",
+        "path": "work/kernel-bpf-lru/reference/hashtab.c",
+        "sha256": "6cccc7d788cc203c0ac7c99671008ffd5a325ca87dc87c3ffe6a0646e44f164a",
+        "bytes": 56689
+      },
+      {
+        "url": "https://raw.githubusercontent.com/gregkh/linux/3a323bc22b881a5bdc1646080f93f5ecb22850bf/kernel/bpf/bpf_lru_list.c",
+        "path": "work/kernel-bpf-lru/reference/bpf_lru_list.c",
+        "sha256": "8de4c45881bd8bdca258575e4ebe315d33097bde2cc3f76054230f304d160839",
+        "bytes": 18031
+      },
+      {
+        "url": "https://raw.githubusercontent.com/gregkh/linux/3a323bc22b881a5bdc1646080f93f5ecb22850bf/kernel/bpf/bpf_lru_list.h",
+        "path": "work/kernel-bpf-lru/reference/bpf_lru_list.h",
+        "sha256": "d30b1fb6fd1dab4427db1d796f9eabf6aee3b5e902cc77cd95e359be617c93d3",
+        "bytes": 2003
+      },
+      {
+        "url": "https://raw.githubusercontent.com/gregkh/linux/3a323bc22b881a5bdc1646080f93f5ecb22850bf/tools/testing/selftests/bpf/test_lru_map.c",
+        "path": "work/kernel-bpf-lru/reference/test_lru_map.c",
+        "sha256": "6d8d35fafa385886ae50919715942e372ce5ccef8b90cafb4df424aabdbddd83",
+        "bytes": 23939
+      }
+    ]
+  },
+  "huawei_reference_commit": "48bda3e412ba343d546382a5f8dc02a00cbaef99",
+  "algorithm_files_byte_identical_to_stable_and_huawei": true,
+  "source_state": {
+    "changed_source_hashes": {
+      "include/linux/bpf.h": "0e50f6ae8bf033a260b54d7598cfbf5817321a873e8c078539411095d457197e",
+      "include/uapi/linux/bpf.h": "f67ddd04f569cef45a57da7a5bab043e144c2bedb9b0ed579ba9adfc269075d6",
+      "kernel/bpf/Makefile": "fe57d22e43c1893543f7b3b32768834664c87429d9801cc40e60cd3df5ab9a14",
+      "kernel/bpf/syscall.c": "0c8281c7d106553f2aa94d1dbe07637b40c558ecf794cb720343bccb2c8f5348",
+      "kernel/bpf/hashtab_lru.c": "c287b1540140c9585d174a2ba6bdf35a99ab65b4b0a9c5b9906992269411b25d",
+      "kernel/bpf/bpf_lru_list.c": "8de4c45881bd8bdca258575e4ebe315d33097bde2cc3f76054230f304d160839",
+      "kernel/bpf/bpf_lru_list.h": "d30b1fb6fd1dab4427db1d796f9eabf6aee3b5e902cc77cd95e359be617c93d3"
+    },
+    "patch": "patches/kernel-features/0008-bpf-add-isolated-lru-hash.patch",
+    "patch_sha256": "e8f6149dab241b3b4ed8ed01e7ff0f7447ac0033218dbfad363929745daf5d6d",
+    "patch_roundtrip_verified": true,
+    "old_hashtab_unchanged": true
+  },
+  "android_netd_lru_definitions": [
+    {
+      "symbol": "local_net_note_op_cache_map_def",
+      "type": "BPF_MAP_TYPE_LRU_HASH",
+      "flags": 0,
+      "min_api": 3600,
+      "max_api": 65536,
+      "min_kver": 67698688,
+      "max_kver": 4294967295,
+      "pin": "/sys/fs/bpf/netd_shared/map_netd_local_net_note_op_cache_map",
+      "type_absent_from_huawei_uapi": true
+    },
+    {
+      "symbol": "loopback_access_cache_map_def",
+      "type": "BPF_MAP_TYPE_LRU_HASH",
+      "flags": 0,
+      "min_api": 3610,
+      "max_api": 65536,
+      "min_kver": 67698688,
+      "max_kver": 4294967295,
+      "pin": "/sys/fs/bpf/netd_shared/map_netd_loopback_access_cache_map",
+      "type_absent_from_huawei_uapi": true
+    }
+  ],
+  "implemented_map_type": 9,
+  "unimplemented": [
+    "LRU_PERCPU_HASH (10)",
+    "BPF_F_NO_COMMON_LRU",
+    "BPF_F_NO_PREALLOC",
+    "BTF, batch operations and newer map flags"
+  ],
+  "host_tests": "reports/kernel-bpf-lru-host-tests.json",
+  "negative_tests": "reports/kernel-bpf-lru-negative-tests.json",
+  "native_objects": "work/kernel-bpf-lru/compile.json",
+  "scope": "Separate common-LRU shared-value map; existing HASH/PERCPU_HASH unchanged; syscall-only lookup callback added to preserve eviction semantics.",
+  "known_inherited_behavior": "Pinned stable Linux allocates/evicts before existence checking: on a full map it may evict the updated target, including an ENOENT BPF_EXIST result at capacity one. Not a new correctness guarantee.",
+  "source_urls": [
+    "https://github.com/gregkh/linux/blob/3a323bc22b881a5bdc1646080f93f5ecb22850bf/kernel/bpf/hashtab.c",
+    "https://github.com/gregkh/linux/blob/3a323bc22b881a5bdc1646080f93f5ecb22850bf/kernel/bpf/bpf_lru_list.c",
+    "https://www.kernel.org/doc/html/v6.9/bpf/map_hash.html"
+  ],
+  "phone_tested": true,
+  "flash_ready": true,
+  "lpm_regression": "reports/kernel-bpf-lru-lpm-regression.json",
+  "device_probe_build": "reports/kernel-bpf-lru-probe.json",
+  "built_image_android_map_layouts": [
+    {
+      "symbol": "local_net_note_op_cache_map_def",
+      "type": 9,
+      "key_bytes": 4,
+      "value_bytes": 4,
+      "max_entries": 100,
+      "map_flags": 0
+    },
+    {
+      "symbol": "loopback_access_cache_map_def",
+      "type": 9,
+      "key_bytes": 12,
+      "value_bytes": 8,
+      "max_entries": 100,
+      "map_flags": 0
+    }
+  ],
+  "device_test_plan": {
+    "map_create_and_invalid_flags": true,
+    "two_entry_eviction": "BPF socket lookup marks hot entry, ten syscall lookups leave cold entry unmarked; third insert evicts cold entry.",
+    "android_cache_layouts": [
+      {
+        "symbol": "local_net_note_op_cache_map_def",
+        "type": 9,
+        "key_bytes": 4,
+        "value_bytes": 4,
+        "max_entries": 100,
+        "map_flags": 0
+      },
+      {
+        "symbol": "loopback_access_cache_map_def",
+        "type": 9,
+        "key_bytes": 12,
+        "value_bytes": 8,
+        "max_entries": 100,
+        "map_flags": 0
+      }
+    ],
+    "churn_operations_per_layout": 3000,
+    "parallel_writer_processes_max": 4,
+    "parallel_operations_per_process": 5000,
+    "regressions": [
+      "LPM map syscalls",
+      "existing boottime/relative-helper probe"
+    ],
+    "known_full_single_entry_update_behavior_explicitly_checked": true
+  },
+  "build_report": "reports/kernel-bpf-lru-build.json",
+  "module_report": "reports/kernel-bpf-lru-modules.json",
+  "preparation_report": "reports/kernel-bpf-lru-preparation.json",
+  "runtime_report": "reports/kernel-bpf-lru-runtime.json",
+  "device_test_report": "reports/kernel-bpf-lru-device-test.json",
+  "kernel_sha256": "af9d6c070de3da1d7f59c4b8db961d6133c8126f97f10a3c1012dd1aa572295a",
+  "ramdisk_sha256": "7112c33d02c7eb8954ae50ea8eb5ddebb98712b767d587962173e6f999dab4db",
+  "android17_networking_tested": false,
+  "lineage_flash_ready": false
+}

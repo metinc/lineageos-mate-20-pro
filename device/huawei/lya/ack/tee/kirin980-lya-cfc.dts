@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/include/ "kirin980-lya-ufs-native.dts"
+
+/* Separate board trial. Preserve USB/UFS/display and enable only CPU0 CFC
+ * resource/clock preparation; no firmware registration or trace is started.
+ */
+/include/ "kirin980-lya-cfc.dtsi"

@@ -1,0 +1,20 @@
+--- a/arch/arm64/kernel/setup.c
++++ b/arch/arm64/kernel/setup.c
+@@ -349,8 +349,15 @@
+ 	/* Parse the ACPI tables for possible boot-time configuration */
+ 	acpi_boot_table_init();
+ 
+-	if (acpi_disabled)
+-		unflatten_device_tree();
++	if (acpi_disabled) {
++		/* LYA selects __dtb_start in .dtb.init.rodata. Property values
++		 * retained by the live OF tree must survive free_initmem().
++		 */
++		if (IS_ENABLED(CONFIG_HUAWEI_LYA_DIAG))
++			unflatten_and_copy_device_tree();
++		else
++			unflatten_device_tree();
++	}
+ 
+ 	bootmem_init();
+ 

@@ -1,0 +1,87 @@
+--- a/drivers/hisi/modem/drv/diag/comm/diag_comm.c
++++ b/drivers/hisi/modem/drv/diag/comm/diag_comm.c
+@@ -56,4 +56,5 @@
+ #include <linux/module.h>
+ #include <bsp_socp.h>
++#include <bsp_icc.h>
+ #include "OmCommonPpm.h"
+ #include "OmPortSwitch.h"
+@@ -72,4 +73,5 @@
+
+ static bool diag_ready;
++static bool diag_channels_ready;
+
+ bool diag_transport_ready(void)
+@@ -83,8 +85,8 @@
+     int ret;
+
+-    if (diag_transport_ready())
++    if (diag_channels_ready)
+         return -EALREADY;
+
+-    if (!bsp_socp_ready())
++    if (!bsp_socp_ready() || !bsp_icc_ready())
+         return -ENODEV;
+
+@@ -94,4 +96,13 @@
+
+     ret = PPM_InitPhyPort();
++    if (ret == -ENODEV) {
++        /* Firmware-facing channels can run without an external port. */
++        ret = scm_init(false);
++        if (!ret) {
++            diag_channels_ready = true;
++            diag_crit("SOCP diagnostic channels ready without a physical port\n");
++        }
++        goto unregister_wake;
++    }
+     if(ret)
+     {
+@@ -106,5 +117,5 @@
+         goto unregister_ppm;
+     }
+-    ret = scm_init();
++    ret = scm_init(true);
+     if(ret)
+     {
+@@ -116,4 +127,5 @@
+     diag_ServiceInit(wake);
+     msp_ServiceInit();
++    diag_channels_ready = true;
+     smp_store_release(&diag_ready, true);
+
+--- a/drivers/hisi/modem/drv/diag/scm/scm_init.h
++++ b/drivers/hisi/modem/drv/diag/scm/scm_init.h
+@@ -66,5 +66,5 @@
+ u32 scm_src_chan_init(void);
+ void scm_dst_func_reg(void);
+-int scm_init(void);
++int scm_init(bool forward_replies);
+ u32 scm_dst_mem_init(void);
+ u32 scm_dst_chan_init(void);
+--- a/drivers/hisi/modem/include/drv/acore/mdrv_module_init_soc_modem.h
++++ b/drivers/hisi/modem/include/drv/acore/mdrv_module_init_soc_modem.h
+@@ -84,5 +84,5 @@
+ extern int PPM_InitPhyPort(void);
+ extern int CPM_PortAssociateInit(void);
+-extern int scm_init(void);
++extern int scm_init(bool forward_replies);
+ extern int diag_vcom_init(void);
+ extern int bsp_hds_init(void);
+--- a/drivers/hisi/modem/drv/diag/scm/scm_init.c
++++ b/drivers/hisi/modem/drv/diag/scm/scm_init.c
+@@ -152,5 +152,5 @@
+
+
+-int scm_init(void)
++int scm_init(bool forward_replies)
+ {
+     u32 ulRet = 0;
+@@ -175,5 +175,6 @@
+     }
+
+-    scm_dst_func_reg();
++    if (forward_replies)
++        scm_dst_func_reg();
+
+     ulRet = scm_src_buff_init();

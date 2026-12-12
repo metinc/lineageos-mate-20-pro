@@ -1,0 +1,46 @@
+{
+  "status": "official_newer_old_and_installed_dt_vbus_irq_mapping_compared",
+  "hardware_irq_delivery_tested": false,
+  "newer_functions": [
+    "hisi_usb_spmi_vbus_probe",
+    "charger_connect_interrupt",
+    "charger_disconnect_interrupt"
+  ],
+  "comparison": "Both releases request named connect/disconnect IRQs and dispatch USB events. HarmonyOS 4 also samples physical VBUS after IRQ registration to avoid missing the initial state. ACK retains initial PMIC sampling, adopts only the two VBUS IRQs within its existing regmap IRQ owner and uses the existing parent wake IRQ instead of vendor IRQF_NO_SUSPEND and USB event framework.",
+  "installed_dt": {
+    "node": "/spmi@FFF24000/pmic@0/usbvbus",
+    "raw_interrupts": [
+      1,
+      0,
+      2,
+      0
+    ],
+    "names": [
+      "connect",
+      "disconnect"
+    ],
+    "status": "disabled",
+    "meaning": "Confirms board IRQ mapping; not proof that the disabled stock usbvbus driver delivered events."
+  },
+  "ack": {
+    "status_register": "0x2b3",
+    "mask_register": "0x2a2",
+    "rise_bit": 1,
+    "fall_bit": 2,
+    "internal_rise_index": 3,
+    "internal_fall_index": 4,
+    "mask_with_key_and_vbus": "0x39",
+    "other_masks": "0xff",
+    "register_scope": "Existing IRQ mask/status allowlist only; no thresholds, rails, USB firmware or bootloader changes.",
+    "contract": "Every dispatched edge advances an atomic generation before wake and queue-only notification. USB sampling and battery grants must match that generation. Physical wake remains a device acceptance requirement."
+  },
+  "inputs": {
+    "work/reference/huawei-lya-harmony4/selected/Code_Opensource/kernel/drivers/hisi/ap/platform/kirin980/pmic_interface.h": "996d8233221b490b71ea08525d8f714b8acca6996d70baa3ca0ff6ff9333a24b",
+    "work/reference/huawei-lya-harmony4/vbus-selected/Code_Opensource/kernel/drivers/usb/hisi-usb-vbus/hisi-usb-vbus.c": "154fcc27cba8ddfff4b8b8176bb67e6a6b7f39ec181a61c56fb4f6ce79dc982e",
+    "work/reference/huawei-lya-harmony4/wake-selected/Code_Opensource/kernel/drivers/mfd/hisi_pmic_spmi.c": "ebd6480815b247a67bce36720fb30aa714a6d5170777d219f04d1633b2ccb2ef",
+    "work/kernel/source/drivers/hisi/ap/platform/kirin980/pmic_interface.h": "996d8233221b490b71ea08525d8f714b8acca6996d70baa3ca0ff6ff9333a24b",
+    "work/kernel/source/drivers/usb/dwc3/hisi/hisi_usb_vbus.c": "15f07798fe3585ee8eb053b2c41f175911ed3010c5dcc25812707fd8d92f4116",
+    "work/kernel/source/arch/arm64/boot/dts/auto-generate/config/kirin980/hisi_6421v700_pmic_spmi.dtsi": "8bf367dc961ac161809fce358939892d8093ae7f1656dbf842b205783d63685f",
+    "work/touch-battery-reference/live.dtb": "c955011da0490d7db54d6840820c9d34ae76ee8a0259582fc336d096183d4088"
+  }
+}

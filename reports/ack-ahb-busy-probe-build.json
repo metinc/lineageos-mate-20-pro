@@ -1,0 +1,11 @@
+{
+  "status": "android_probe_compiled_not_device_tested",
+  "files": {
+    "device/huawei/lya/ack/display/lya-ahb-busy-test.c": "89fca1ce01516af346a28c71c93a45331e8b7bc7fe8c8c458c3a8cc47cd93061",
+    "work/ack-ahb-cpu-test/lya-ahb-busy-test": "7d83fc2d3dd0d3f6b1190390ccf037527157ec3ba670bbd5a0a255b30d247722"
+  },
+  "limitations": [
+    "Tests overlapping locks and retry, not actual fence contention or display DMA retirement.",
+    "Reports exact status without assuming how the framework maps mapper errors."
+  ]
+}

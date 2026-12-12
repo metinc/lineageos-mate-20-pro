@@ -1,0 +1,53 @@
+{
+  "status": "revision2_device_execution_and_independent_reviews_passed",
+  "created_utc": "2026-11-09T00:25:58.455097+00:00",
+  "xadd_build": "reports/xadd-probe-build.json",
+  "clat_module": "reports/kernel-bpf-xadd-clat-module.json",
+  "clat_probe_reports": [
+    "reports/kernel-bpf-xadd-clat-probe-vanilla.json",
+    "reports/kernel-bpf-xadd-clat-probe-gapps.json"
+  ],
+  "module_sha256": "99741d1b6746777e9b8ffb8fb437e479b2f01352194794bc779d510e3ebe8c4a",
+  "runner": "work/kernel-bpf-xadd/run-device-probes.py",
+  "runner_sha256": "ac9def0281ec625824090e69a670c68785b57564fb722edacf84cca0dcf44aa7",
+  "commands": [
+    "python3 work/kernel-bpf-xadd/run-device-probes.py xadd",
+    "python3 work/kernel-bpf-xadd/run-device-probes.py clat"
+  ],
+  "run_sequentially_with_baseline_regressions": true,
+  "original_clat_module_source_unchanged": true,
+  "original_clat_userprobe_source_unchanged": true,
+  "old_reports_preserved": true,
+  "new_reports": [
+    "reports/kernel-bpf-xadd-runtime.json",
+    "reports/kernel-bpf-xadd-clat-runtime.json"
+  ],
+  "xadd_serial_cases_per_mode": 270,
+  "xadd_programs_per_mode": 271,
+  "clat_runs": 7,
+  "clat_cases": {
+    "helpers": 82,
+    "program_4_9": 38,
+    "program_4_14": 76
+  },
+  "native_probe_review": "Revision2 typed original-map pointer spill/reload reviewed; scalar capture, guards, targets and cleanup retained. The prior revision was rejected by the verifier after XADD at subsequent reverse-address arithmetic, before any program execution.",
+  "runner_review_fix": "Final module cleanup and four sysctl restores attempted independently; unexpected taint bits rejected.",
+  "runner_review": "jit_hhee_integration independently rechecked final cleanup fix, strict actual-JIT gates and expected taint policy; no remaining concrete issue.",
+  "updated_utc": "2026-11-09T00:34:33.662268+00:00",
+  "fixture_revision": 2,
+  "xadd_source_sha256": "3edf6e3d0d1d079d51de21f3b9de396a736f2c232d4cb9ba6ab667c2d2e97d69",
+  "xadd_build_report_sha256": "cfd5875f59cdf171ab570ed69e53d38381536cea0b7efa4d9f63aceffa721393",
+  "revision1_rejection_preserved": "work/kernel-bpf-xadd/fixture-v1-verifier-rejection",
+  "xadd_runtime_report": "reports/kernel-bpf-xadd-runtime.json",
+  "clat_runtime_report": "reports/kernel-bpf-xadd-clat-runtime.json",
+  "runtime_reports_sha256": {
+    "reports/kernel-bpf-xadd-runtime.json": "45ca1f2b37a4675e40931d2b634f3c985804ff25b9bca7dab2a36f7ac9a741cc",
+    "reports/kernel-bpf-xadd-clat-runtime.json": "708ee7419273ec88c48329a4d71cb3d50041e2b070f4592bc8101847e821710a"
+  },
+  "independent_xadd_runtime_review": "work/kernel-bpf-xadd/independent-runtime-review.json",
+  "independent_device_fixture_review": "work/kernel-bpf-xadd/independent-device-probe-review.json",
+  "preparation_phone_operations": 0,
+  "execution_owner": "Parent agent; preparation/review agent performed no device operations.",
+  "independent_clat_runtime_review": "work/kernel-bpf-xadd/independent-clat-runtime-review.json",
+  "independent_clat_runtime_review_sha256": "51a0ae104535b4e7bb983ee3ced99c0584c3ce9115b383e6cbe88eae2feaf8c1"
+}

@@ -1,0 +1,347 @@
+{
+  "status": "automatic_startup_and_repeated_android_managed_sleep_recovery_verified",
+  "label": "user-261118171239290095",
+  "identity": {
+    "boot_id": "817f8a48-6c0e-4633-87a3-672eb5badb47",
+    "build_id": "fc51caf8919e3200e924c72b0cc67241aa8d5851",
+    "notes_sha256": "4c7bad165985c01e9dd02f0441824cd6eb6fa7367a2a85b95bd8d8dd6ce3b00b",
+    "uid": "0"
+  },
+  "image_sha256": "2d7661d760759d07cef1090b16c59dec5ee83f0847f37fd2a56d7bc15d8871fc",
+  "launcher": {
+    "path": "reports/user-android17-261118171239290095.json",
+    "sha256": "aca44fbd8b96f31ca24170de06dfa1687d8afd1a8b27de42b1a0e61b53fbdf28"
+  },
+  "build_manifest": {
+    "path": "work/lya-wifi-private-build/user-261118171239290095-manifest.json",
+    "sha256": "012435baa89d65cee2e805fe23db2b5b77c6fe6a5979a41a6f64fecd7284aa0f"
+  },
+  "packaged_display_inputs_match": true,
+  "tested_invocation": "python3 scripts/start_android17.py --automatic-system-pm",
+  "default_enabled": true,
+  "default_selection_host_verified": true,
+  "bounded_opt_out": "--no-automatic-system-pm",
+  "executed_startup_snapshot": {
+    "path": "work/display-reliability/automatic-pm-startup/executed-startup/manifest.json",
+    "sha256": "98d99bf228d403dbb935ee434b45ebc13b656d08794f06482a2f4f1271f364a2"
+  },
+  "source_contract": {
+    "path": "work/display-reliability/automatic-pm-startup/source-contract.json",
+    "sha256": "306b66a362c0f3aa47a4f776139f2a5e76062ccb1e93f16710ecfab29b6ab515"
+  },
+  "host_checks": {
+    "path": "work/display-reliability/automatic-pm-startup/host-tests.txt",
+    "sha256": "d2c53df2b94a4089d97f322bebdf8b92725d80fe858140cc650b80610ecfb2fc"
+  },
+  "test_source": {
+    "path": "scripts/test_ack_automatic_pm_startup.py",
+    "sha256": "e8f8c319e844525a84be222aa68d9c28c46c57a4f7589d8656e7957d5b7454fc"
+  },
+  "profile_enable_evidence": {
+    "path": "work/user-android17-261118171239290095/automatic-system-pm.txt",
+    "sha256": "69797a25a271cc1ed38843d75fc72b6cd3be7d8406328d453a033f731687a712"
+  },
+  "ui": {
+    "trace": {
+      "path": "work/display-reliability/automatic-pm-startup/ui-trace.txt",
+      "sha256": "4aeeed3356e0a4b0c63679900af1ced1562554dec8060baa832bba41e5d9dd7c"
+    },
+    "pacing": {
+      "path": "work/display-reliability/automatic-pm-startup/ui-pacing.json",
+      "sha256": "b4d96098d6dd632bc0d3ae76e11968e6abed33fcab02c8745daac53bff3a4a99"
+    },
+    "fences": {
+      "path": "work/display-reliability/automatic-pm-startup/fence-analysis.json",
+      "sha256": "0b365c41a1a5926e1950f5072dbce5d9127bf91282e42d66ba1c3ef51a2a82aa"
+    },
+    "script": {
+      "path": "work/display-reliability/automatic-pm-startup/ui-test.sh",
+      "sha256": "5b128cb6df2f18ec5cd832546c0c20a8b8638dd00b4d1720b43c1ecd3e26d5e7"
+    },
+    "log": {
+      "path": "work/display-reliability/automatic-pm-startup/ui-run.log",
+      "sha256": "c126487093e5fe93f4b6f52a9e69317b24d93d67318b055d09f7239ed7fb570c"
+    },
+    "gfxinfo": {
+      "path": "reports/ack-automatic-pm-startup-gfxinfo.json",
+      "sha256": "a038c2a7e998733998ab8a03c57349f61cae31385462cb017a676099ea2060cd"
+    },
+    "present_read_pairs": 276,
+    "latch_spacing_median_ms": 16.167,
+    "read_signal_after_present_median_ms": 15.114
+  },
+  "ordinary_probe": {
+    "path": "work/display-reliability/automatic-pm-startup/ordinary-test.sh",
+    "sha256": "33e455ce61ab05753ef67b661a8b07b4ec51695f5fd479c1aaad8f0426b31827"
+  },
+  "probe_generator": {
+    "path": "scripts/prepare_ack_autosuspend_probe.py",
+    "sha256": "f3219eae5836bb7161cbb4260036b9b2471533f9e5e9296f790cd6f3ab8cf75d"
+  },
+  "cycles": [
+    {
+      "cycle": 1,
+      "machine_interval": [
+        217.830437,
+        231.907458
+      ],
+      "sleep_seconds": 14.077021,
+      "retained_written": [
+        4105,
+        4105
+      ],
+      "request_tid": 5521,
+      "service_tgid": 2593,
+      "wake_irq": 13,
+      "rtc_fallback_seconds": 15,
+      "usb_configured_after_observer_seconds": 1.26,
+      "first_setup_after_machine_end": 0.74003,
+      "sf_pid": 3066,
+      "taint": 0,
+      "suspend_success_count": 1,
+      "suspend_fail_count": 0,
+      "storage_crc32_before_after": "15d59234",
+      "internet_packets_received": 2,
+      "automatic_pm_preserved": true,
+      "wlan_pm_preserved": true,
+      "kernel_fault_signatures": [],
+      "no_pc_recovery": true
+    },
+    {
+      "cycle": 2,
+      "machine_interval": [
+        374.432638,
+        387.907456
+      ],
+      "sleep_seconds": 13.474818,
+      "retained_written": [
+        4366,
+        4366
+      ],
+      "request_tid": 5521,
+      "service_tgid": 2593,
+      "wake_irq": 13,
+      "rtc_fallback_seconds": 15,
+      "usb_configured_after_observer_seconds": 1.3,
+      "first_setup_after_machine_end": 0.745797,
+      "sf_pid": 3066,
+      "taint": 0,
+      "suspend_success_count": 2,
+      "suspend_fail_count": 0,
+      "storage_crc32_before_after": "15d59234",
+      "internet_packets_received": 2,
+      "automatic_pm_preserved": true,
+      "wlan_pm_preserved": true,
+      "kernel_fault_signatures": [],
+      "no_pc_recovery": true
+    }
+  ],
+  "cycle_evidence": [
+    {
+      "cycle": 1,
+      "launch": {
+        "path": "work/display-reliability/automatic-pm-startup/cycle1/launch.sh",
+        "sha256": "1c0c6a59b15f02d4775eca555f245fd92b382fdefd3d11c6105bbd3adbafb595"
+      },
+      "log": {
+        "path": "work/display-reliability/automatic-pm-startup/cycle1/run.log",
+        "sha256": "f470a06b6ad551fbb1b19401351e184e67f0d7a1caf03b83fb19fc7d73795d1d"
+      },
+      "post": {
+        "path": "work/display-reliability/automatic-pm-startup/cycle1/post.txt",
+        "sha256": "218ea73b416ccc144b758b2b0ac887a624030a0a7ced4b225914b3e1549eb7c7"
+      },
+      "usb_analysis": {
+        "path": "work/display-reliability/automatic-pm-startup/cycle1/usb-analysis.json",
+        "sha256": "24442ea77bd3ab0981c2f835cd7150b42f6355f6b7d232c6253aeeb1ade958ed"
+      },
+      "host_usb": {
+        "path": "work/display-reliability/automatic-pm-startup/cycle1/host-usb.txt",
+        "sha256": "9722eb2f8a5a7a73e8db41745c4b669301e7239930195cd67d1de187aa4a54f4"
+      },
+      "capture": {
+        "path": "work/display-reliability/automatic-pm-startup/cycle1/automatic.mkv.capture.json",
+        "sha256": "64de9f9f5f5757ba75ed27099fe4a1775dc23f3f9bb7e22c67ebc2f7c6ee1c1f"
+      },
+      "contact": {
+        "path": "work/display-reliability/automatic-pm-startup/cycle1/contact.jpg",
+        "sha256": "6e03e0220990066f8e7efd273c132bb6ccff898eac51dc6e1a11fbecb10248ef"
+      },
+      "files": {
+        "dmesg.txt": {
+          "path": "work/display-reliability/automatic-pm-startup/cycle1/evidence/dmesg.txt",
+          "sha256": "d511a7a2c201c86ff7c690fa55c677da230ae17a13fedd366083515ef0295784"
+        },
+        "ip.txt": {
+          "path": "work/display-reliability/automatic-pm-startup/cycle1/evidence/ip.txt",
+          "sha256": "8e3584c99a7606b9dbd58891df1cf3c00fe0428ef5ab38afc0131ec91abab25a"
+        },
+        "logcat.txt": {
+          "path": "work/display-reliability/automatic-pm-startup/cycle1/evidence/logcat.txt",
+          "sha256": "97a2a7500ae4d3d29d346549e88c22cc383f46507a1a0c994395264512dbf4d7"
+        },
+        "power-before-recovery.txt": {
+          "path": "work/display-reliability/automatic-pm-startup/cycle1/evidence/power-before-recovery.txt",
+          "sha256": "c2ec6b8fa5806612023d7e93c92808966fc25e06dc74118c5a2cef36b41f8583"
+        },
+        "result-rc": {
+          "path": "work/display-reliability/automatic-pm-startup/cycle1/evidence/result-rc",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "suspend-before-recovery.txt": {
+          "path": "work/display-reliability/automatic-pm-startup/cycle1/evidence/suspend-before-recovery.txt",
+          "sha256": "3fbe37aacf89148d815b8e35caf3e4d6117973a638416c7832bbb2777f1830a4"
+        },
+        "suspend-before.txt": {
+          "path": "work/display-reliability/automatic-pm-startup/cycle1/evidence/suspend-before.txt",
+          "sha256": "c2365e337bf122cd5f2b7899d170035cb4dd1d73079d7c3b1981cefbdaf4ee36"
+        },
+        "trace.txt": {
+          "path": "work/display-reliability/automatic-pm-startup/cycle1/evidence/trace.txt",
+          "sha256": "0132c44b3bd3873bb2fc8a59448fd314c40d6c1f2fe077e5a9fc14d4c2913f9c"
+        },
+        "wifi-dump.txt": {
+          "path": "work/display-reliability/automatic-pm-startup/cycle1/evidence/wifi-dump.txt",
+          "sha256": "cdaf13195313bfbfcc783cc356596c8233c4e00e7009f407b27fd4a72ce82929"
+        },
+        "wifi-status.txt": {
+          "path": "work/display-reliability/automatic-pm-startup/cycle1/evidence/wifi-status.txt",
+          "sha256": "2ec1021fc09a735a884367cf4b417f7a52f5784465df95a0d0ae86f801a008b6"
+        }
+      }
+    },
+    {
+      "cycle": 2,
+      "launch": {
+        "path": "work/display-reliability/automatic-pm-startup/cycle2/launch.sh",
+        "sha256": "6c3b00e0a229a7f7d9fcc1c20dc54cfca4d68645c29523a0f0408e29787eee6c"
+      },
+      "log": {
+        "path": "work/display-reliability/automatic-pm-startup/cycle2/run.log",
+        "sha256": "203fb99f5518094ab44378c271657a9bdb499064c314b2212c2916bd84dc02ed"
+      },
+      "post": {
+        "path": "work/display-reliability/automatic-pm-startup/cycle2/post.txt",
+        "sha256": "498fd758d10e08ae2c5e6fc5c01089d08b272ed2b5efe919a88dee39cdca890e"
+      },
+      "usb_analysis": {
+        "path": "work/display-reliability/automatic-pm-startup/cycle2/usb-analysis.json",
+        "sha256": "5810d01fab007703fe2a5bde70492929643b404d456bdd64081b3d421a6200fe"
+      },
+      "host_usb": {
+        "path": "work/display-reliability/automatic-pm-startup/cycle2/host-usb.txt",
+        "sha256": "9fec782aa13a78173971e88fc5b6b6a5711f91c9c630954958045045fff6b624"
+      },
+      "capture": {
+        "path": "work/display-reliability/automatic-pm-startup/cycle2/automatic.mkv.capture.json",
+        "sha256": "7488e6ce48ed924a010c59838469efdde7b2e181e32d6158a1a9be3aa6aa1f96"
+      },
+      "contact": {
+        "path": "work/display-reliability/automatic-pm-startup/cycle2/contact.jpg",
+        "sha256": "9fff10b5af8ad4c197d934462e9f9ce57a788d8e531e3076384eeeec6874331e"
+      },
+      "files": {
+        "dmesg.txt": {
+          "path": "work/display-reliability/automatic-pm-startup/cycle2/evidence/dmesg.txt",
+          "sha256": "8bd07eac735eef64de1a1496b046bb23cb397ed451f02da9914914eeca4572f0"
+        },
+        "ip.txt": {
+          "path": "work/display-reliability/automatic-pm-startup/cycle2/evidence/ip.txt",
+          "sha256": "b19ea100fe8f8778000a13b9a709d1628047639498f19b56c9a93f531e38135d"
+        },
+        "logcat.txt": {
+          "path": "work/display-reliability/automatic-pm-startup/cycle2/evidence/logcat.txt",
+          "sha256": "156e11c584faa1e727c7a64a2b1e2a4c7c48a3e82fd63b3ef0a8fb5731040d3f"
+        },
+        "power-before-recovery.txt": {
+          "path": "work/display-reliability/automatic-pm-startup/cycle2/evidence/power-before-recovery.txt",
+          "sha256": "f215bfbc71c161ae10728d2b1c888f3bc9d47c7317ffcdd013e0b3f53e4043bf"
+        },
+        "result-rc": {
+          "path": "work/display-reliability/automatic-pm-startup/cycle2/evidence/result-rc",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "suspend-before-recovery.txt": {
+          "path": "work/display-reliability/automatic-pm-startup/cycle2/evidence/suspend-before-recovery.txt",
+          "sha256": "d752dd8d7b8b34893ae68c447c8ee92fe530677dec0e3227c841c076a76c1b92"
+        },
+        "suspend-before.txt": {
+          "path": "work/display-reliability/automatic-pm-startup/cycle2/evidence/suspend-before.txt",
+          "sha256": "fa0dfae66d807ded71fbab5ffa6e531900bfff45b03f5263a3ba1c40c1b0d5fc"
+        },
+        "trace.txt": {
+          "path": "work/display-reliability/automatic-pm-startup/cycle2/evidence/trace.txt",
+          "sha256": "5621f7323c1923c5883f1d3dddacd25dcc20041eaef8ff5cab228d9255830331"
+        },
+        "wifi-dump.txt": {
+          "path": "work/display-reliability/automatic-pm-startup/cycle2/evidence/wifi-dump.txt",
+          "sha256": "bcc09228e0819b1ed87872fd1e988fd34716190c5d3f30b3125772336640abf6"
+        },
+        "wifi-status.txt": {
+          "path": "work/display-reliability/automatic-pm-startup/cycle2/evidence/wifi-status.txt",
+          "sha256": "b4edb280695943a6abf520211120b14dfd0f0354e5873d66659408eeb4ec5584"
+        }
+      }
+    }
+  ],
+  "wlan_readiness": {
+    "path": "work/display-reliability/automatic-pm-startup/station-guard.txt",
+    "sha256": "e095e320c10cd09d7805844b98932f675d0dbee7b0e6bbf4057f959c33d3cc46"
+  },
+  "manual_wlan_rearm_between_cycles": false,
+  "manual_suspend_request": false,
+  "pc_recovery_during_cycles": false,
+  "physical_key_source_unchanged": {
+    "path": "device/huawei/lya/ack/input/lya-pmic-powerkey.c",
+    "sha256": "86b3ca5aece08f294a0b14d72d9da8d82f9dc05acb769e276dba78806ce30af2"
+  },
+  "prior_physical_powerkey_acceptance": {
+    "path": "reports/ack-pmic-powerkey-v1-device.json",
+    "sha256": "33ea3c35878101d858ab633a235bbcb19af7fe405233713376a367b1a51404a6"
+  },
+  "prior_default_ui_off_on_acceptance": {
+    "path": "reports/ack-dss-latched-present-default-v1-device.json",
+    "sha256": "a984b43bb5836970beb65c1a2343d287b7c975e89e92cb791877c6b60db65f0a"
+  },
+  "prior_combined_gpu_fence_acceptance": {
+    "path": "reports/ack-dss-latched-present-integrated-v1-device.json",
+    "sha256": "e206e11994257681b990373642ba0bda3cdc4b53a0cd11a70ffd9a87d5bd5670"
+  },
+  "matched_surfaceflinger_sha256": "69a45117659bd63a6477e782ed6901d3720faeba7d3bfcd375a0c109bc07160f",
+  "matched_release_membership_acceptance": {
+    "path": "reports/ack-display-client-release-v1-device.json",
+    "sha256": "57fe207bf89ec8f92f1007a83cfa340d5fa383a0cc2f22b6022f2ad3282471d9"
+  },
+  "archive": {
+    "path": "work/display-reliability/automatic-pm-startup/archive-verification.json",
+    "sha256": "ddf7e6bd9944245d0ab870caeceab742b9bfb3c45302ec8ed04ea6e4983a6e69"
+  },
+  "ui_camera": {
+    "capture": {
+      "path": "work/display-reliability/automatic-pm-startup/ui.mkv.capture.json",
+      "sha256": "95296f559efe645f361779cc97965a131b565644063eb15fd4495bcfa1235038"
+    },
+    "contact": {
+      "path": "work/display-reliability/automatic-pm-startup/ui-contact.jpg",
+      "sha256": "b4898fb1ac88d43e693003af0209eec01a2b454701d424798f029fd038ddd7b8"
+    }
+  },
+  "limits": [
+    "Two bounded RTC-woken automatic cycles, not a long-duration endurance claim. Firmware ACK, outstanding traffic and the vendor station wake-lock guard remain mandatory.",
+    "Normal launcher enables PM; direct standalone kernel builds retain explicit USB/UFS selectors. Permissive SELinux, ART skip and the return watchdog remain diagnostic settings.",
+    "Display power/clock dependencies remain pinned. Full DSS domain release and shared-rate reconfiguration remain separate power-management work.",
+    "Camera optical bands also occur on reference; timing results do not claim perfect every-frame pacing or optical FPS."
+  ],
+  "reference_return": {
+    "evidence": {
+      "path": "work/display-reliability/automatic-pm-startup/reference-return.txt",
+      "sha256": "aabed6c73ba86348295d623ab269485958569e390950f503f305e7b2ab2d5e91"
+    },
+    "root_uid": 0,
+    "boot_complete": true,
+    "full_kernel_ramdisk_hashes_match": true,
+    "capacity_percent": 100,
+    "temperature_c": 35.0,
+    "reason": "Intentional end of acceptance, not recovery from a trial failure."
+  }
+}

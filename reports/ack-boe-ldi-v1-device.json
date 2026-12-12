@@ -1,0 +1,60 @@
+{
+  "status": "source_owned_ldi_fields_device_verified",
+  "boot_report": "reports/user-android17-261118081715456193.json",
+  "boot_id": "251c9ce8-259c-45cd-b447-143fbb160663",
+  "kernel_build_id": "8f855bc2c3d71ce89315a49bcb4aed32885be8cb",
+  "kernel_sha256": "934caf6840002944c3f8ac14160317f07c73e6a6a87de4cd93ed1a6498e5556d",
+  "default": "LYA_BOE_LDI=1 in unified wrapper; 0 retains inherited LDI configuration",
+  "host_report": "reports/ack-boe-ldi-v1-host.json",
+  "implementation": "Follow Huawei deinit_ldi stop-only sleep; reconstruct22 source-defined fields using programming reads, restore active reads on every path, check active fields after first completed frame.",
+  "device_validation": [
+    "Initial inherited active profile matched all22 source fields.",
+    "Startup plus two explicit off/on cycles completed; each wake staged/checks fields and passed post-frame active validation.",
+    "Inspected dense video contact sheet shows two dark intervals, recovered Settings and changed rows after scrolling. Black intervals3.800\u20136.033s and10.633\u201312.967s; initial camera settling0\u20130.8s excluded.",
+    "SurfaceFlinger PID3082 unchanged, brightness1003\u21920\u21921003 twice, Android boot complete1, kernel taint0, no BUG/WARNING/Oops/SError/panic/panel-failure signatures in captured dmesg."
+  ],
+  "launcher_interruption": "Host xHCI reset overlapped native ADB re-enumeration and interrupted the arm shell. Same native boot/root/build and armed gate/drivers/watchdog were verified before remaining standard mount/handoff steps; no second flash.",
+  "limitations": [
+    "No complete cold DSS or shared power/clock/reset ownership.",
+    "No final moving-frame/stutter or integrated suspend acceptance.",
+    "Earlier two failed LDI revisions remain separate evidence; second failure cause unknown."
+  ],
+  "evidence": {
+    "work/display-reliability/ldi-final/android-early.jpg": "ac72207e3c76349e8f25605da6f201636e9ae050af7e0010a458d94046121fe5",
+    "work/display-reliability/ldi-final/android-early.jpg.capture.json": "0b023f56821f6bc8f65f33ae4d636ef03aff210e0e12d80e5912138b6b300e06",
+    "work/display-reliability/ldi-final/android-early.jpg.helper.log": "00324d6d7680e03b067c89e396271ecbf06a82cc702596b299d3ba61288285cb",
+    "work/display-reliability/ldi-final/android-early.jpg.supervisor.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "work/display-reliability/ldi-final/android-start.log": "479432b396e9195a45cd7092cc153d72763da437fcdfcb92fadabdc7252ccd65",
+    "work/display-reliability/ldi-final/contact-dense.jpg": "fed792fc1d0b85616d13a39f555391868c5bd737e065ed708a1b5bafaa26b0a0",
+    "work/display-reliability/ldi-final/contact.jpg": "2005d51df337d3577d13366dbe4fbe782e5e51ea0c68807316b2dcde550eec44",
+    "work/display-reliability/ldi-final/cycles.mkv": "955718a0758a8138afb90750ef1204821fd832943635ab86402a512d7047d182",
+    "work/display-reliability/ldi-final/cycles.mkv.capture.json": "f4043c47be20188b5518085d0ed120aff449778145850b5107a99685e410aff8",
+    "work/display-reliability/ldi-final/cycles.mkv.helper.log": "26e4e3bdf5a6ccac09bb40bb8484178e7cf7fb195ac94e34c1019cbc32bf8d63",
+    "work/display-reliability/ldi-final/cycles.mkv.supervisor.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "work/display-reliability/ldi-final/cycles.sh": "aea3cfe172404b6d11642fbde228155116cd3fe9743af04decfbf60300b2225e",
+    "work/display-reliability/ldi-final/cycles.txt": "7cdbf81dba1f227c0c2203ab3fbcf7e9cf61765902f7ed796415f48e45807a5b",
+    "work/display-reliability/ldi-final/early-dmesg.txt": "8fad13f39a19351b50b424c722facdbf07bc964b0c5e2fe06595ced8cb665ca4",
+    "work/display-reliability/ldi-final/handoff-interruption.jpg": "7781a003fc0829b9780c4a184abe97da37b4899e5f8f72e1e853583a42d41c38",
+    "work/display-reliability/ldi-final/handoff-interruption.jpg.capture.json": "322e31e3f49cf3d5b69d0fe1b87bd31d6e3ed2258b0789642e19d92d355e014c",
+    "work/display-reliability/ldi-final/handoff-interruption.jpg.helper.log": "23ea2ef5f88a0adacb200ff99314d3ca2f3b7683fb2eea23a8421a34c5b77d30",
+    "work/display-reliability/ldi-final/handoff-interruption.jpg.supervisor.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "work/display-reliability/ldi-final/notes.bin": "e7764cb3448fb36fc590c3d68d9c005ec5e1d55d30aa800d68162f262eb46859",
+    "work/display-reliability/ldi-final/post-dmesg.txt": "41318da72aba1376a707f50b098f838121ef3b7c6fbc33c9a15aa47b99fc8781",
+    "work/display-reliability/ldi-final/post.txt": "37c0329704ff9426ecdfe4287797b559c4489ffc46720247698e19714cdaca27",
+    "work/display-reliability/ldi-final/previous-console.txt": "287fd5a22326eaf3f2886687ece198f2ec30127e2907c4b33c24d1c6534d4af4",
+    "work/display-reliability/ldi-final/profile.log": "2abff8e023c270911703593c7b8cf87bde26a65b0179a1ae3b33ac043e446e89",
+    "work/display-reliability/ldi-final/settings.png": "d58022c24de4c82106ac26c179b2048fcc98acfe3eec681eae56574abed9546c",
+    "work/display-reliability/ldi-final/reference-return.txt": "24f78dea26be44251e7bc7907336f74a166ce0d46aa4de6329535f395b8524bb"
+  },
+  "reference_return": {
+    "status": "verified_without_physical_assistance",
+    "boot_id": "3598548e-7ddf-4ee6-9306-d4a2ec40c3f3",
+    "root_uid": 0,
+    "boot_completed": 1,
+    "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+    "full_kernel_ramdisk_hashes": "matched",
+    "battery_capacity_percent": 100,
+    "battery_temperature_c": 32,
+    "usb": "Reference re-enumerated without another host reset."
+  }
+}

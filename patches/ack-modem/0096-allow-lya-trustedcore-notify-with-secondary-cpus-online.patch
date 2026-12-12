@@ -1,0 +1,24 @@
+--- a/drivers/hisi/tzdriver/core/tz_spi_notify.c
++++ b/drivers/hisi/tzdriver/core/tz_spi_notify.c
+@@ -679,8 +679,8 @@
+ 	if (g_notify_data || g_tz_spi_wq)
+ 		return -EBUSY;
+ 
+-	if (num_online_cpus() != 1 || !cpu_online(0))
+-		return -EOPNOTSUPP;
++	if (!cpu_online(0))
++		return -ENODEV;
+ 	irq = trustedcore_notify_irq(np);
+ 	if (irq < 0)
+ 		return irq;
+@@ -694,7 +694,9 @@
+ 	if (ret)
+ 		goto clean;
+ 	g_notify_irq = irq;
+-	ret = irq_set_affinity(irq, cpumask_of(0));
++	cpus_read_lock();
++	ret = cpu_online(0) ? irq_set_affinity(irq, cpumask_of(0)) : -ENODEV;
++	cpus_read_unlock();
+ 	if (ret)
+ 		goto clean;
+ 

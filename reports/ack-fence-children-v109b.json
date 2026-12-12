@@ -1,0 +1,128 @@
+{
+  "trace_entries": 36706,
+  "arms": 43,
+  "joined_parents": 40,
+  "child_count_per_parent": {
+    "2": 40
+  },
+  "observed_child_drivers_at_prepare": {
+    "drm_sched": 80
+  },
+  "last_observed_child_signal_drivers": {
+    "drm_sched": 40
+  },
+  "last_observed_child_contexts": {
+    "25": 40
+  },
+  "last_observed_child_signal_median_ms_after_wait_start": 8.951,
+  "parents_with_observed_child_signal": 40,
+  "first_three_joins": [
+    {
+      "arm_s": 207.585776,
+      "wait_start_s": 207.576576,
+      "wait_end_s": 207.585747,
+      "parent_context": 1244,
+      "parent_seqno": 1,
+      "parent_driver": "dma_fence_array",
+      "wait_ms": 9.171,
+      "wait_end_to_arm_ms": 0.029,
+      "children": [
+        {
+          "context": 25,
+          "seqno": 583,
+          "driver_at_prepare": "drm_sched",
+          "timeline_at_prepare": "pan_js",
+          "observed_signal": true,
+          "signal_s": 207.585718,
+          "signal_driver": "drm_sched",
+          "signal_relative_to_wait_start_ms": 9.142
+        },
+        {
+          "context": 27,
+          "seqno": 576,
+          "driver_at_prepare": "drm_sched",
+          "timeline_at_prepare": "pan_js",
+          "observed_signal": true,
+          "signal_s": 207.57691,
+          "signal_driver": "drm_sched",
+          "signal_relative_to_wait_start_ms": 0.334
+        }
+      ]
+    },
+    {
+      "arm_s": 207.650204,
+      "wait_start_s": 207.641193,
+      "wait_end_s": 207.650178,
+      "parent_context": 1247,
+      "parent_seqno": 1,
+      "parent_driver": "dma_fence_array",
+      "wait_ms": 8.985,
+      "wait_end_to_arm_ms": 0.026,
+      "children": [
+        {
+          "context": 25,
+          "seqno": 584,
+          "driver_at_prepare": "drm_sched",
+          "timeline_at_prepare": "pan_js",
+          "observed_signal": true,
+          "signal_s": 207.65015,
+          "signal_driver": "drm_sched",
+          "signal_relative_to_wait_start_ms": 8.957
+        },
+        {
+          "context": 27,
+          "seqno": 577,
+          "driver_at_prepare": "drm_sched",
+          "timeline_at_prepare": "pan_js",
+          "observed_signal": true,
+          "signal_s": 207.641346,
+          "signal_driver": "drm_sched",
+          "signal_relative_to_wait_start_ms": 0.153
+        }
+      ]
+    },
+    {
+      "arm_s": 207.714837,
+      "wait_start_s": 207.705828,
+      "wait_end_s": 207.714809,
+      "parent_context": 1250,
+      "parent_seqno": 1,
+      "parent_driver": "dma_fence_array",
+      "wait_ms": 8.981,
+      "wait_end_to_arm_ms": 0.028,
+      "children": [
+        {
+          "context": 25,
+          "seqno": 585,
+          "driver_at_prepare": "drm_sched",
+          "timeline_at_prepare": "pan_js",
+          "observed_signal": true,
+          "signal_s": 207.714784,
+          "signal_driver": "drm_sched",
+          "signal_relative_to_wait_start_ms": 8.956
+        },
+        {
+          "context": 27,
+          "seqno": 578,
+          "driver_at_prepare": "drm_sched",
+          "timeline_at_prepare": "pan_js",
+          "observed_signal": true,
+          "signal_s": 207.705981,
+          "signal_driver": "drm_sched",
+          "signal_relative_to_wait_start_ms": 0.153
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Child signals preceding the recording or selection may be missing.",
+    "The last observed child signal is not necessarily the last real dependency if other signals are absent.",
+    "Trace event identifiers are 32-bit fields and could collide after wraparound.",
+    "Same-worker wait and arm are joined by timing, not a DRM atomic-state identifier.",
+    "This trace does not prove prior scanout DMA has retired."
+  ],
+  "source": "work/kernel-ack-6.18/keymint-test-v109b-device/trace-with-temp.txt",
+  "sha256": "ab902be9522093ae1a3adcefbd84c83742755a8f862448e43eb2c9a70537af9b",
+  "clock_source": "work/kernel-ack-6.18/keymint-test-v109b-device/trace-clock.txt",
+  "clock_sha256": "f540e4c5a5dd1a65fe5965b5dd0ad6b6f40bd8366f6b46534b4c1185667de80f"
+}

@@ -1,0 +1,18 @@
+--- a/arch/arm64/kernel/head.S
++++ b/arch/arm64/kernel/head.S
+@@ -499,6 +499,7 @@
+ 	bl	lya_diag_mmu_registers
+ 	ldp	x29, x30, [sp], #16
+ 	lya_entry_checkpoint 31, "ACK: MMU ENABLE WAS NOT ACCEPTED"
++	bl	lya_diag_firmware_events
+ SYM_INNER_LABEL(lya_diag_mmu_rejected_halt, SYM_L_GLOBAL)
+ 	wfe
+ 	b	lya_diag_mmu_rejected_halt
+--- a/arch/arm64/kernel/Makefile
++++ b/arch/arm64/kernel/Makefile
+@@ -88,4 +88,4 @@
+ 
+ obj-$(CONFIG_HUAWEI_LYA_DIAG) += lya_screen_console.o
+ obj-$(CONFIG_HUAWEI_LYA_DIAG) += lya-entry-text.o
+-obj-$(CONFIG_HUAWEI_LYA_DIAG) += lya-mmu-diag.o
++obj-$(CONFIG_HUAWEI_LYA_DIAG) += lya-mmu-diag.o lya-firmware-events.o

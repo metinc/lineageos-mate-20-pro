@@ -1,0 +1,30 @@
+{
+  "status": "private_modem_nv_handoff_compiled_and_host_tested",
+  "kernel_parameter": "balong_modem.private_nv",
+  "arm64_nv_object_sha256": "a1d7e829ee85f3a10a550e4b44f28f5f227256e62e6d93943f03c7293ca5a147",
+  "native_handoff_cpio_sha256": "1481413496940b39d40e1fdaa79ee1533a8fdae9ae4b6e1d1166c7fba111f113",
+  "cpio_changed_files": [
+    "sbin/lya-usb-init"
+  ],
+  "bind_order_verified": "After return watchdog and diagnostic USB release, before F2FS detach.",
+  "host_fault_checks": {
+    "result": "Private NV handoff, A/B recovery, backup marker, short I/O, sync and cold-patch checks passed",
+    "source_sha256": "ea901e4aaba7721d51fc825cab9cbf0d9d93239bdf63b07aefdafb62a167670f",
+    "recovery_source_sha256": "34eb60e405cb8e910f11bce587d472cff0a102b3426d680e2ceaab37f423e973",
+    "backup_source_sha256": "b9ebf8ccecbe1e115ac1779d50e4c29f27f24e64b53ec740a04a8f9dd76ee27c",
+    "test_fixture_sha256": "61f75a2a71a7efceaae01039e089f1cbaa82549625a79ee704c577e22c0b03f7"
+  },
+  "full_compile_objects_passed": 186,
+  "full_compile_objects_failed": 154,
+  "device_tested": false,
+  "inputs": {
+    "work/ack-modem-nv-handoff-v2/manifest.json": "bc38d1f082a7af30c7080bac425d65bf7b835b3a175d8d786dced2283a9f3ef2",
+    "work/ack-modem-all-v83-report.json": "81c55ddec6879e280351e3e5fb6a7efd7870f52c708002db4833386e9ebb6337",
+    "work/ack-modem-private-marker-test-v2.json": "67c797ac0be82be59b9c58bfd95d20e3be81a0e3c74fd36acc35d732d9e512e3"
+  },
+  "working_tree_pinned": true,
+  "legacy_file_service_source_sha256": {
+    "work/ack-modem-all-v81/source/drivers/hisi/modem/drv/rfile/rfile_balong.c": "7d678a70ec965ba63bf9e4d73e09d506b877f894b2d84faefc3d607a81185e2d",
+    "work/kernel/source-restored/drivers/hisi/modem/drv/rfile/rfile_balong.c": "c417b96af38f06e3e46ea6d638d14c242e504598e221e2588a30349ece59ac3f"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "status": "actual_arm64_cfc_marker_instructions_executed_el1",
+  "cases": [
+    {
+      "cpu": "cortex-a55",
+      "returncode": 0,
+      "values_checked": 3,
+      "observed_data_context_ids": [
+        0,
+        2309737967,
+        4294967295
+      ]
+    },
+    {
+      "cpu": "cortex-a76",
+      "returncode": 0,
+      "values_checked": 3,
+      "observed_data_context_ids": [
+        0,
+        2309737967,
+        4294967295
+      ]
+    }
+  ],
+  "inputs": {
+    "scripts/verify_ack_trustedcore_markers.py": "4634b9385f6e2bc757e203a5966de9c0393f8e960321cb0a7f842b042c0e7ef9",
+    "device/huawei/lya/ack/tee/lya-trustedcore-cfc-markers.h": "0e6e8a5a01a7ab1c5e429142da77488a6efd55e813c456f64557323d571293a1",
+    "scripts/tests/ack-trustedcore-marker-fixture.c": "efa3e7f369eb3e7eef0732ec0af1af9f671b03ef5f84150bb6ebaf611c9870d5",
+    "scripts/tests/ack-trustedcore-marker-bootstrap.S": "6649ddad97d08d3abb57132232d9a8c789d157f543a6e44e8803f89b3e613860",
+    "work/kernel-ack-6.18/tee-port/marker-tests/fixture.lds": "ec3b357991c38c14e901b98449326574e1031d8b2ec03127544f7113e124278b",
+    "work/kernel-ack-6.18/tee-port/marker-tests/fixture.o": "670f841cef67f9656b589f29b50e4aa787347793765c7a49b9fefc82c25487e7",
+    "work/kernel-ack-6.18/tee-port/marker-tests/fixture.elf": "fcdd0f44ecf3d6314891cb56869b6ff01c18a4c833bc8c5f90b2ea697cdff680",
+    "work/kernel-ack-6.18/bazel-bin/devices/huawei/lya/tee/lya_tc_cfc_compile_config/out_dir/.config": "0c09e0cd33fe0c268f9a30d35982585ec3a60527663db449fdc0ad89bc6b1152",
+    "work/kernel-ack-6.18/prebuilts/clang/host/linux-x86/clang-r584948c/bin/clang": "15261046b6ea9504da0ae57b9d65ebc869ab1942aecb1af2819762b9b5251957",
+    "work/kernel-ack-6.18/prebuilts/clang/host/linux-x86/clang-r584948c/bin/ld.lld": "620adc70a63e7e8c71213a2dfda24af7edc22054e4757ef3541f6029df8d77e1",
+    "work/kernel-ack-6.18/tee-port/marker-tests/cortex-a55.gdb": "fa73629632152052747c68e2c03b45c42bc2cd58a1096ff3316667259909da18",
+    "work/kernel-ack-6.18/tee-port/marker-tests/cortex-a55-gdb.log": "a04290ca45d812e39956e19a194a697d0e98f238191819d4b4a4c46107baa3d4",
+    "work/kernel-ack-6.18/tee-port/marker-tests/cortex-a55-contexts.json": "5d3b2745b6fd010fd48d1428386ccf62055754b73817c8888fcf6c3d0bf6b794",
+    "work/kernel-ack-6.18/tee-port/marker-tests/cortex-a55.log": "1cdef8841462fede9c83febcc244331f4fb0edc1d65e77f0a62f255df8dcc119",
+    "work/kernel-ack-6.18/tee-port/marker-tests/cortex-a76.gdb": "46c7bdfe317612366fd05e125af5c1e86fa7ef1be4e6cfbf43aa4ee070d0c914",
+    "work/kernel-ack-6.18/tee-port/marker-tests/cortex-a76-gdb.log": "a04290ca45d812e39956e19a194a697d0e98f238191819d4b4a4c46107baa3d4",
+    "work/kernel-ack-6.18/tee-port/marker-tests/cortex-a76-contexts.json": "5d3b2745b6fd010fd48d1428386ccf62055754b73817c8888fcf6c3d0bf6b794",
+    "work/kernel-ack-6.18/tee-port/marker-tests/cortex-a76.log": "1cdef8841462fede9c83febcc244331f4fb0edc1d65e77f0a62f255df8dcc119"
+  },
+  "hardware_tested": false,
+  "limits": [
+    "Emulated ARM64 branching and system-register behavior, not Kirin ETM output or firmware acceptance.",
+    "Fixture marker names are synthetic and are never linked into the phone kernel.",
+    "The emulated fixture does not test the installed rules or live CPU0 trace."
+  ]
+}

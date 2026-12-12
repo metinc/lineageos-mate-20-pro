@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* Diagnostic-only 320 MHz LDI source trial; reference boot is retained. */
+&usb_clocks {
+	hisilicon,enable-ldi-ppll2;
+	hisilicon,ldi-pmctrl-syscon = <&usb_voltage>;
+};
+
+&{/boot-display@e8650000} {
+	huawei,experimental-ldi-clock;
+	hisilicon,ldi-voltage = <&usb_voltage>;
+	clocks = <&usb_clocks 5>, <&usb_clocks 9>;
+	clock-names = "ldi-ppll0", "ldi-ppll2";
+};

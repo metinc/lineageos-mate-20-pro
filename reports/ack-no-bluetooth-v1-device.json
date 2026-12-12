@@ -1,0 +1,40 @@
+{
+  "status": "android_booted_bluetooth_classic_still_advertised_v1_failed",
+  "boot_id": "d43aef4e-96c5-4753-b859-1c79490b9e10",
+  "kernel_build_id": "14f87416f30a58d3f23c9c80fb5fc9a52a14ba2c",
+  "kernel_image_sha256": "f0293bceda2556786e48fdeb2807adc12f7c36b85b2bca966a747a547048f252",
+  "system_image_sha256": "71c0d4b45503e1a86310d1ff9e940066499f630214338e6657bd7dcb08324806",
+  "reference_kernel_and_ramdisk_readback_verified_before_handoff": true,
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-16T21:07:59.751902+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "f69384e9bc528d997b6e43b4fd92b348e7b8bd65c11b4fd1feb6c243e1b62335"
+    },
+    "evidence": {
+      "path": "work/ack-no-bluetooth-v1/profile/maintained-bringup-profile.txt",
+      "sha256": "8d034cadcbedb2127fd821916984357eb2eb9d8053c39823b2fcd133b581c1ac"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "selinux_mode": "Permissive",
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "primary_drm_node": "/dev/dri/card0",
+    "display_node_selector_sha256": "dc619b93c0857880049c219c4426fb8168b32c524b85a0f2af863cc2c9fd78c1",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true,
+    "touch_ui_test_profile": null
+  },
+  "observed_features": [
+    "android.hardware.bluetooth"
+  ],
+  "ble_feature_absent": true,
+  "remaining_declaration": "/vendor/etc/permissions/handheld_core_hardware.xml",
+  "bluetooth_hci_crash_reproduced": true,
+  "current_boot_mitigation": "cmd bluetooth_manager disable; setting 0; adapter OFF",
+  "v2_host_image": "work/ack-setup-no-bluetooth-v2/system.img",
+  "v2_host_sha256": "6684442db45cc917c216ae259cbf311e0ba8d05d713e675856d3cbd3a1ee2307",
+  "v2_device_test": "not run"
+}

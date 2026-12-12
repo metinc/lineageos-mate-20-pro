@@ -1,0 +1,52 @@
+{
+  "status": "targeted_gpu_sync_diagnostic_completed_reference_returned",
+  "before_boot_id": "cc2d51e6-09e2-47e2-af4a-1923f772921e",
+  "battery_capacity": 100,
+  "battery_temperature": 340,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "e620f0ee90ed695876ab24dfa24004278ad53f7f826fa35fae0a71ea3890a6d2",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-9fa28a7b1920/kernel.img",
+  "kernel_sha256": "9fa28a7b192092f14a51d3c41417b0dc1b2026f1ad1ed3c1698cc94ea65f10dd",
+  "kernel_build_id": "88519df7798956941cc9a20cdfe604cce0dd6190",
+  "system_image": {
+    "path": "work/ack-mali-images-v1/system.img",
+    "sha256": "39c5b205a2d1c22162f5a8f975ec5200a85ed7df883962a0010dcc52cfeef658",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "d6a744d3d8dbcd031a9326bed720c52d68ccd0a61df1546f9018f44e81c69fd3",
+  "graphics_vendor_image": {
+    "path": "work/ack-mali-vendor-v4/vendor.img",
+    "sha256": "de523c6d49a1136f77c4ac1364d24088edeb2260b895871258b6f7f287d7fc70",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-14T13:18:37.267179+00:00",
+  "flash_returncode": 0,
+  "flash_output": "cc2d51e6-09e2-47e2-af4a-1923f772921e\n100\n340\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.177 secs (142179796 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "0866d17c-cee7-4eab-8af2-405f9d97f904",
+  "reference_restored": true,
+  "watchdog_gate_armed": true,
+  "summary": "DMA_BUF READ sync before glReadPixels passed 24 GPU-only reuses and six direct-scanout flips; test workaround, not Mesa fix",
+  "reference_boot_id": "ef1ac0c8-cdf5-4029-a7fa-0b754ca557cf",
+  "reference_boot_completed": true,
+  "reference_root_verified": true,
+  "reference_battery_capacity": 100,
+  "reference_battery_temperature_tenths_c": 330,
+  "reference_kernel_sha256_after_return": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "reference_ramdisk_sha256_after_return": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "evidence": {
+    "work/kernel-ack-6.18/keymint-test-v98c-device/cma-gpu-kms-pre-sync": "b9fc48ed0a0d677f43c2aca2d5e301e2e4a9012a3ca7588a993c198396b8e247",
+    "work/kernel-ack-6.18/keymint-test-v98c-device/cma-gpu-kms-pre-sync.c": "c3165f7c0cdb6f9555818225ffab44e8520c74acd4073b517fb6360222043e41",
+    "work/kernel-ack-6.18/keymint-test-v98c-device/cma-gpu-pre-sync": "76171a1cc30c18bc322421010d2186a8579d860c2cce71f797342339ecd79fd1",
+    "work/kernel-ack-6.18/keymint-test-v98c-device/cma-gpu-pre-sync-24": "8034c77174c8f9629ee9f605ca013e47a975a317d8d0ab0afbb4a18e9e514136",
+    "work/kernel-ack-6.18/keymint-test-v98c-device/cma-gpu-pre-sync-24.c": "89701f0281845ee5453373831e4f03beabe3d8b73ff8a7e9d9e520c6359b76df",
+    "work/kernel-ack-6.18/keymint-test-v98c-device/final-dmesg.txt": "2969d8d09f667e69a1bb123511708dc8626b4c0028029f81c2d2fb24be7f7e87",
+    "work/kernel-ack-6.18/keymint-test-v98c-device/kernel-notes.bin": "13fca0ba9b9419362b3a6325c75abc8c5cc0f63b1add2e063eac17c94e65aea4",
+    "work/kernel-ack-6.18/keymint-test-v98c-device/kms-pre-sync-test.txt": "134fc1e24c0390cc76097d8aabb66aa8dafb29678b20be0c5662d07914b9287d",
+    "work/kernel-ack-6.18/keymint-test-v98c-device/pre-sync-24-test.txt": "6167ee6feb5304a81680733389a71c880858560f717bb8dd3aeded29a71d4b3b",
+    "work/kernel-ack-6.18/keymint-test-v98c-device/pre-sync-test.txt": "5ace4663c4ba792ab1b512d3b8798b268f26e0f8234e56f6d0c90a436f64fc6f"
+  }
+}

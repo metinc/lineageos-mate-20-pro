@@ -1,0 +1,191 @@
+{
+  "status": "ufs_usb_drm_one_second_devices_stage_pm_and_ui_recovery_device_verified",
+  "boot_report": "reports/user-android17-261117200009178629.json",
+  "boot_id": "5f612398-61e9-4b03-861d-b5e26f3a7196",
+  "kernel_build_id": "32f97fc5f39b87a098aeceecc4c91e5a81636e55",
+  "kernel_sha256": "5046dced9293de224f9a348710fc251b922b7ae79bfffec9eea846196b7b8228",
+  "build_jobs": 24,
+  "build_manifest": {
+    "path": "work/lya-wifi-private-build/user-261117200009178629-manifest.json",
+    "sha256": "255566030ce06f5121f1ad6f2fa388a1583080c177d7d9247b18cc56da203ff8"
+  },
+  "build_inputs": {
+    "path": "work/lya-wifi-private-build/unified-display-inputs.json",
+    "sha256": "0121b072241c5c90c21b5662c4b812f929755ac3b3333bdc462a4f47ce4d6682"
+  },
+  "selected_flags": {
+    "LYA_UFS_SYSTEM_PM": 1,
+    "LYA_USB_SYSTEM_PM": 1,
+    "LYA_PM_DIAGNOSTIC": 1,
+    "LYA_PSTORE_DIAGNOSTIC": 1
+  },
+  "evidence": [
+    {
+      "path": "work/display-reliability/ufs-system-pm-fields-start.log",
+      "sha256": "8b4dd31e1873ae275a91d42c9eaa970722e0583f60300cd64143fdc0a76c69ce"
+    },
+    {
+      "path": "work/display-reliability/ufs-system-pm-fields-notes.bin",
+      "sha256": "d81afb27e854a7377602bb0a75c0a097d5b2e4873c4c9d28a842021655b802db"
+    },
+    {
+      "path": "work/display-reliability/ufs-system-pm-fields-test.sh",
+      "sha256": "7c8db3c99f2797cf798caa801e1028ed0e7462c694434acf1840bb4760e8e72c"
+    },
+    {
+      "path": "work/display-reliability/ufs-system-pm-fields-final-test.txt",
+      "sha256": "1755dab2075d34edd6c58f2c1f5ce6ad5e58bba1582c6580ecf0be0b7a96b6e8"
+    },
+    {
+      "path": "work/display-reliability/ufs-system-pm-fields-postcheck.txt",
+      "sha256": "0b327329833c2e34ea514213eca76b4794188e1b63a91eb479355a281af243d6"
+    },
+    {
+      "path": "work/display-reliability/ufs-system-pm-fields-post-dmesg.txt",
+      "sha256": "3288511b83e575cc87b21d731ec630595ba80a0dd7d1d2d87c8c2eb1b5b14125"
+    },
+    {
+      "path": "work/display-reliability/ufs-system-pm-fields-final-android.mkv",
+      "sha256": "5e23dbda5d5ef4a21ba502b87f827a9e39f90bd8e654deb99b4d223cc465f2f9"
+    },
+    {
+      "path": "work/display-reliability/ufs-system-pm-fields-final-android.mkv.capture.json",
+      "sha256": "7243306aa37db77f2bf2748db7ff91033e228d5671f7929530d00422c767c997"
+    },
+    {
+      "path": "work/display-reliability/ufs-system-pm-fields-final-contact.jpg",
+      "sha256": "3ceb8743c77dcfbdc89edc179dc87e370da74f539b16d270f5f5a411d754f00e"
+    },
+    {
+      "path": "work/display-reliability/ufs-system-pm-fields-final-frame-picks.json",
+      "sha256": "271cd77ecbc4985ed3819b77e1ff4a100b7fd9252286ceab463f05413f89d48d"
+    },
+    {
+      "path": "work/display-reliability/ufs-system-pm-fields-final-before.jpg",
+      "sha256": "9721fc8d8cabc0f928c45284ceceb0bbc6019f93c4981ff3ce46ae7ac24329ea"
+    },
+    {
+      "path": "work/display-reliability/ufs-system-pm-fields-final-resumed.jpg",
+      "sha256": "7cb6b3127f7758018b778ebc8cfd3873135db185531146babd8640ba2d6ab510"
+    },
+    {
+      "path": "work/display-reliability/ufs-system-pm-fields-final-scrolled.jpg",
+      "sha256": "c0312db7d14aa575e4cda149754ae48f59d95cf51934dfc79b47c6575ec59075"
+    },
+    {
+      "path": "work/display-reliability/ufs-system-pm-fields-final-asleep.jpg",
+      "sha256": "1f9435465aa9644e4e9051c3c2d3dc3f9052863fc25820c75390296c59db9062"
+    },
+    {
+      "path": "work/display-reliability/ufs-system-pm-fields-final-wake.jpg",
+      "sha256": "d0aa53a0d0caaf43c9cdb38ac7d65075a9b6cb0b4530b07538b3b14707245829"
+    },
+    {
+      "path": "work/display-reliability/ufs-system-pm-fields-final-redraw.jpg",
+      "sha256": "37a513fd983ac280c611d7d68609dcea363fee35a04f3eb45c560fcc629a3a61"
+    }
+  ],
+  "source": [
+    {
+      "path": "device/huawei/lya/ack/ufs/lya-ufs-platform.c",
+      "sha256": "ea1e22396f1d20f6c81f03e076ec0256362a45a6cd40f885a6a4f293a31df0be"
+    },
+    {
+      "path": "device/huawei/lya/ack/ufs/lya-ufs-pm.inc",
+      "sha256": "03ef7e11ce8c12a4fe4bd1f66df3c236902d1c80764a471fd79a85ef3ca2d50d"
+    },
+    {
+      "path": "scripts/test_ack_ufs_system_pm.py",
+      "sha256": "906abcd616a71a4381793d7b70a54282f0f9e304663a2564f0b8cd5c0bbe5bda"
+    },
+    {
+      "path": "scripts/ack_unified_display_overlay.py",
+      "sha256": "eb8a4033e68ec2cfc9b309a7ab340c2bbc85293d68c5d364024bad7aec37981c"
+    }
+  ],
+  "references": [
+    {
+      "path": "work/reference/huawei-lya-harmony4/selected/Code_Opensource/kernel/drivers/scsi/ufs/ufs-cancer.c",
+      "sha256": "878a9b1b5e8b069314ea9a716ab0c415977a58a2999d73bb4afaa0ab84ba2693"
+    },
+    {
+      "path": "work/kernel/source/drivers/scsi/ufs/ufs-cancer.c",
+      "sha256": "59aa251f6824edbdc4066095a5ed8c187d2b271b4767319119d0d2936025ec3f"
+    },
+    {
+      "path": "work/kernel/source/drivers/hisi/ap/platform/kirin980/soc_ufs_sysctrl_interface.h",
+      "sha256": "ee3fe90dc0917e8cfe7c23a6bc44095a11aff5d65791d427957a4bd72ef1279b"
+    }
+  ],
+  "observed": {
+    "explicit_pm_write_rc": 0,
+    "devices_stage_delay_seconds": 1,
+    "successful_pm_pairs": 2,
+    "second_pair_trigger": "Android screen off",
+    "surfaceflinger_pid_before_and_after": 3088,
+    "tainted": 0,
+    "android_boot_completed": 1,
+    "aligned_sample_bytes": 65536,
+    "aligned_sample_crc32": "15d59234",
+    "userdata_sample_sha256": "d61dd98b17d2b91c9af8716cbc0bac74cad3dfb2ff86df6bb2d2ebc97efc8b3f",
+    "kernel_partition_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+    "ramdisk_partition_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+    "battery_capacity_percent": 100,
+    "battery_temperature_tenths_c": 343,
+    "camera_inspected": [
+      "contact sheet: Settings rows change, two dark intervals, UI returns",
+      "individual frame at 23s: dark display",
+      "individual frame at 31s: redrawn Settings after wake"
+    ],
+    "new_faults_after_final_begin": []
+  },
+  "diagnosed_failed_trials": [
+    {
+      "boot_report": "reports/user-android17-261117194812667322.json",
+      "reason": "Full SYSCTRL snapshot mismatch made rollback readback fail-stop",
+      "source": {
+        "path": "work/display-reliability/ufs-system-pm-staged-trial.inc",
+        "sha256": "23017e214b137daaeb8a18a30718a6b5c7f959d4a3a48a30fd10f23e7473ee16"
+      },
+      "pstore": {
+        "path": "work/display-reliability/ufs-system-pm-staged-pmsg-ramoops-0",
+        "sha256": "4cdb5dce0d51fe12e9265f83ea4bc7bc78de46ef364fd07a170e3f4b464bf49e"
+      }
+    },
+    {
+      "boot_report": "reports/user-android17-261117195436779860.json",
+      "reason": "Register diagnostic proves reserved bit25 changes in Hibern8; active snapshot 0x03000226, Hibern8 0x01000226",
+      "source": {
+        "path": "work/display-reliability/ufs-system-pm-register-trial.inc",
+        "sha256": "606a8022d607221e909d2f208326db6cab6f99f889683c02ae67c71cf648e550"
+      },
+      "pstore": {
+        "path": "work/display-reliability/ufs-system-pm-register-pmsg-ramoops-0",
+        "sha256": "0476cdc5bfe80a72b4f48580a63b83f03d4a951a775afa7d7bc681ac4536c8d5"
+      }
+    }
+  ],
+  "host_validation": [
+    "ACK_UFS_SYSTEM_PM_HOST_PASS: actual callback include compiled with guards, reserved-bit transition, write failures and fail-stop cases",
+    "ACK_UNIFIED_DISPLAY_OVERLAY_HOST_PASS: staging/restoration and bounded-profile prerequisite",
+    "24-job unified kernel build completed",
+    "bash syntax and git diff whitespace checks passed"
+  ],
+  "limits": [
+    "pm_test=devices returns before late/noirq and actual s2idle; no real wake source verified.",
+    "Native UFS retains VCC and SoC clocks; no partial SoC power gating.",
+    "Wi-Fi must actually close; an earlier same-boot attempt safely aborted at its driver guard, before UFS.",
+    "Physical video verifies UI recovery and scrolling, not absence of all visual corruption or stutter.",
+    "Cold DSS/DSI/DSC initialization and complete Android display acceptance remain open."
+  ],
+  "reference_return": {
+    "status": "root_boot_completion_and_full_image_hashes_verified_after_controlled_restart",
+    "boot_id": "677bec8e-2405-4ae0-b0c4-408417d45554",
+    "uid": 0,
+    "boot_completed": 1,
+    "kernel_partition_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+    "ramdisk_partition_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+    "battery_capacity_percent": 100,
+    "battery_temperature_tenths_c": 350
+  }
+}

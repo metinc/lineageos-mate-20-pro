@@ -1,0 +1,52 @@
+--- a/drivers/hisi/modem/drv/loadm/loadm_phone.c
++++ b/drivers/hisi/modem/drv/loadm/loadm_phone.c
+@@ -165,4 +165,9 @@
+     }
+ 
++    /* Compare against the private NV selected by the completed load. */
++    ret = pmic_dcxo_init();
++    if (ret)
++        bsp_err("LYA DCXO comparison unavailable: %d\n", ret);
++
+     ret = bsp_load_notify_ccpu_start();
+     if (ret)
+--- a/drivers/hisi/modem/drv/ocp/pmic_dcxo.c
++++ b/drivers/hisi/modem/drv/ocp/pmic_dcxo.c
+@@ -56,7 +56,5 @@
+ #define NV_ITEM_DCXO_C2_FIX 10071
+ 
+-int pmic_dcxo_init(void);
+-
+-int __init pmic_dcxo_init(void)
++int pmic_dcxo_init(void)
+ {
+ 	u16 ap_ctrim, ap_c2_fix, modem_ctrim, modem_c2_fix;
+@@ -73,4 +71,6 @@
+ 	if (ap_ctrim != modem_ctrim || ap_c2_fix != modem_c2_fix)
+ 		pr_warn("LYA DCXO trim differs between stock AP calibration and modem NV\n");
++	else
++		pr_info("LYA DCXO trim matches the loaded modem NV\n");
+ 	return 0;
+ }
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_private.h
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_private.h
+@@ -28,4 +28,5 @@
+ bool nv_private_storage_ready(void);
+ int nv_private_dcxo_read(u16 *ctrim, u16 *c2_fix);
++int pmic_dcxo_init(void);
+ int nv_private_efuse_read(bool die_id, u8 *data, size_t size);
+ int nv_private_storage_size(const char *label, u32 *size);
+--- a/drivers/hisi/modem/include/drv/acore/mdrv_module_init_soc_modem.h
++++ b/drivers/hisi/modem/include/drv/acore/mdrv_module_init_soc_modem.h
+@@ -118,5 +118,4 @@
+ extern int his_modem_init_driver(void);
+ extern int bsp_modem_cold_patch_init(void);
+-extern int pmic_dcxo_init(void);
+ extern int diag_init(void);
+ extern int PPP_HDLC_PlatDevInit(void);
+@@ -195,5 +194,4 @@
+     balong_bbp_acore_init,
+     bastet_modem_driver_init,
+-    pmic_dcxo_init,
+     /* DRV end */
+ #if !defined(DRV_BUILD_SEPARATE)

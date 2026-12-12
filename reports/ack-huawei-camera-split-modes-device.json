@@ -1,0 +1,316 @@
+{
+  "android17": {
+    "launcher_report": "reports/user-android17-261123101826862071.json",
+    "huawei_base_apk_sha256": "42d416598a5c0a43a53e077c6359d336bc853d13f0c0b763174af0647a89f712",
+    "installed_mode_splits": 23,
+    "more_grid": [
+      "Night",
+      "Panorama",
+      "AR Lens",
+      "Light Painting",
+      "Time-lapse",
+      "Stickers",
+      "Documents"
+    ],
+    "beauty": {
+      "device_file": "DCIM/Camera/IMG_20261123_113140.jpg",
+      "width": 1440,
+      "height": 1080,
+      "decoded_and_inspected": true,
+      "sha256": "06572fc9a9649e9a33037d9dc282026280223dc8f8753594b639d957097757ff"
+    },
+    "night": {
+      "photo_saved": false,
+      "exception": "java.lang.IllegalArgumentException: Could not find tag for key 'com.huawei.capture.metadata.lightPaintingExposureTime'",
+      "crash_log_sha256": "cfcdc2a142c9a1e46fb30f14ff88da4babbb0219e867fcf0a97a0c4cf74d7c58"
+    },
+    "video_with_runtime_aidl_input_surface": {
+      "tested_before_installing_splits": true,
+      "device_file": "DCIM/Camera/VID_20261123_113032.mp4",
+      "codec": "h264",
+      "width": 1440,
+      "height": 1080,
+      "frames": 17,
+      "duration_seconds": 1.274111,
+      "audio_track": false,
+      "decoded_and_inspected": true,
+      "camera_buffer_requests_timed_out": true,
+      "sha256": "eaa18a192f80fcf2fbc2c49a1ece52024c14337fe45d41da670fd47f51518b92"
+    },
+    "encoder_format_comparison": {
+      "launcher_report": "reports/user-android17-261123103609452132.json",
+      "boot_aidl_surface_property": "-1",
+      "yuv_input": {
+        "encoded_frames": 0,
+        "new_mp4": false,
+        "log_sha256": "33cc198a7e64fdbb5d1fb62361b906c50a8e2b21edab433424d35f0b514c8454"
+      },
+      "selected_format": "RGBA_8888"
+    },
+    "forced_flash_retest": {
+      "launcher_report": "reports/user-android17-261123103609452132.json",
+      "still_request": {
+        "ae_mode": "ON",
+        "flash_mode": "OFF"
+      },
+      "photo": {
+        "exif_flash": 0,
+        "sha256": "a8e699c361fa219da449e4fff076e9afba562495c709f22d31ce1d2aa96d0787"
+      }
+    },
+    "direct_flash_retest": {
+      "launcher_report": "reports/user-android17-261123104355128264.json",
+      "ae_mode": "ON_ALWAYS_FLASH",
+      "flash_mode": "SINGLE",
+      "provider_result": "MP3331 still flash missed the exposure window",
+      "photo": {
+        "exif_flash": 0,
+        "sha256": "88775a14527536f80258e93179e5949f91ae7b4c2f4f7b8bf5a3c203be5e3971"
+      },
+      "log_sha256": "c75f9fbc3e9b64d9e859bdfdef365ab4eb1f595cc8173585c7659749c611ddf7"
+    },
+    "additional_split_mode_tests": {
+      "launcher_report": "reports/user-android17-261123104355128264.json",
+      "panorama": {
+        "capture_ui": false,
+        "exception": "java.lang.AssertionError: filtered picture size is 0"
+      },
+      "ar_lens": {
+        "capture_ui": false
+      },
+      "light_painting": {
+        "exception": "java.lang.IllegalArgumentException: Could not find tag for key 'com.huawei.capture.metadata.lightPaintingExposureTime'"
+      },
+      "time_lapse": {
+        "recording_ui": true,
+        "clip_verified": false,
+        "repeat": {
+          "launcher_report": "reports/user-android17-261123105136741329.json",
+          "framework_screen_and_shell_probes_timed_out": true
+        }
+      },
+      "stickers": {
+        "permission_prompt": true,
+        "capture_verified": false
+      },
+      "documents": {
+        "device_file": "DCIM/Camera/IMG_20261123_115023.jpg",
+        "width": 1220,
+        "height": 2184,
+        "decoded_and_inspected": true,
+        "sha256": "2173d5ce22ac2932e8c155d116a96a974922e9b02f47347950d8d593c14f2b63"
+      },
+      "crash_log_sha256": "06747104693fe598e2b4e09a80934acdcaccf26b03d0b6700890266fbeef9ca4"
+    }
+  },
+  "android9_reference": {
+    "boot_id": "1b5a1cfe-dd54-46f3-b22b-52df97244b64",
+    "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+    "kernel_and_ramdisk_verified": true,
+    "ultrawide": {
+      "preview_sensor_index": 1,
+      "firmware_crop": [
+        0,
+        0,
+        5120,
+        3840
+      ],
+      "displayed_field_of_view_inspected": true,
+      "isp_log_sha256": "89fe61c60748fa75def607414d7fc629c44247027f8f3e1e29f838bcaeb093",
+      "firmware_frame_request_camera_ids": [
+        0,
+        2
+      ]
+    },
+    "telephoto": {
+      "selected_zoom": "3x",
+      "preview_sensor_index": 2,
+      "sensor_with_live_exposure_readback": "OV08A10",
+      "firmware_crop": [
+        0,
+        0,
+        3264,
+        2448
+      ],
+      "displayed_field_of_view_inspected": true,
+      "isp_log_sha256": "edcb84696c3d50cc640f7c4cf739ee8471ff45c86e0cc9f06a8a246bbf58b2ae",
+      "firmware_frame_request_camera_ids": [
+        0,
+        3
+      ],
+      "kernel_sensor_index": 4,
+      "isp_i2c_index": 2,
+      "mclk_index": 2
+    }
+  },
+  "imx576_stream_diagnostic": {
+    "launcher_report": "reports/user-android17-261123103609452132.json",
+    "acquire_status": 0,
+    "camera_id": 1,
+    "matched_sensor": "IMX576_LITEON",
+    "usecase_initial_status": -1,
+    "firmware_reported_master_camera_ids": [
+      0,
+      0
+    ],
+    "front_frame_saved": false,
+    "clock_power_rail_snapshot_restored": true,
+    "retained_isp_memory": false,
+    "probe_log_sha256": "8c5feb688b03217a1492c839522692c34b32e43e7114a9e623dfa1233ea8fdc2",
+    "isp_log_sha256": "72da8f747214a18bc232a72ff56e1a522916a0155d5f8e52cc8ed387a27a57ff"
+  },
+  "imx576_master_id_diagnostic": {
+    "launcher_report": "reports/user-android17-261123104355128264.json",
+    "matched_sensor": "IMX576_LITEON",
+    "camera_id": 1,
+    "firmware_reported_master_camera_ids": [
+      1,
+      1
+    ],
+    "usecase_initial_status": 0,
+    "csi_connect_status": 0,
+    "select_preview_status": -1,
+    "firmware_selected_preview_parameter": 0,
+    "front_frame_saved": false,
+    "clock_power_rail_snapshot_restored": true,
+    "retained_isp_memory": false,
+    "probe_log_sha256": "fd3f2e7a5d84a6d4ebaf125b12ab0bbc48a9424e0660592d49578212272167df",
+    "isp_log_sha256": "7b32d426f6fa564ef52813908ef6da288506da906865e2ce5a25a067505a5360"
+  },
+  "imx576_preview_selection_diagnostic": {
+    "launcher_report": "reports/user-android17-261123105136741329.json",
+    "matched_sensor": "IMX576_LITEON",
+    "usecase_initial_status": 0,
+    "csi_connect_status": 0,
+    "select_preview_status": 0,
+    "usecase_reply_status": 0,
+    "usecase_extension": "0x2000",
+    "firmware_sensor_mode": 12,
+    "usecase_sensor_output": [
+      0,
+      0
+    ],
+    "firmware_error": "df_calc_sensor_size: select_fmt fail",
+    "front_frame_saved": false,
+    "clock_power_rail_snapshot_restored": true,
+    "retained_isp_memory": false,
+    "probe_log_sha256": "c7b2469f226e3277f25e32fe5b8faf5ccb04b6fc6877e62234f06983ce79e249",
+    "isp_log_sha256": "f8502c1e6d7ced4896092b5c29ce00a961d5e6b73335d34ed5c77e0f5683b263"
+  },
+  "android9_front_usecase": {
+    "boot_id": "7bab135f-a160-4b6d-b3ee-65b2342589c9",
+    "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+    "matched_sensor": "IMX576_LITEON",
+    "camera_id": 1,
+    "product": "LAYA",
+    "stable_extension": 0,
+    "stable_firmware_sensor_mode": 0,
+    "sensor_output": [
+      2816,
+      2112
+    ],
+    "nv21_preview": [
+      1280,
+      960
+    ],
+    "stream_count": 5,
+    "first_frame_target_mask": "0x4024",
+    "preview_inspected": true,
+    "isp_log_sha256": "cc8fbf77f8b421c054732e7f0fdedcbd70ab88d76b9b749c5823e7f279c03e64"
+  },
+  "imx576_frame_diagnostic": {
+    "launcher_report": "reports/user-android17-261123105903092324.json",
+    "matched_sensor": "IMX576_LITEON",
+    "camera_id": 1,
+    "firmware_sensor_mode": 0,
+    "sensor_output": [
+      2816,
+      2112
+    ],
+    "preview": {
+      "frame_number": 7,
+      "width": 1280,
+      "height": 960,
+      "stride": 1280,
+      "format": "NV21",
+      "bytes": 1843200,
+      "decoded_and_inspected": true,
+      "sha256": "17ec9c5f415f9d8812226ed7a64cacbae84609aabfff6df57394519901630c9d",
+      "png_sha256": "31eee29437bd62152590a38a2ad077c859c3386581fa2769af61c26cb7854397"
+    },
+    "clock_power_rail_snapshot_restored": true,
+    "retained_isp_memory": false,
+    "firmware_exception": 0,
+    "probe_log_sha256": "118074a65cbdbd2278619274b2c501c2d2cb1ec6c1cd75e37f9b4edbaeaf991f",
+    "isp_log_sha256": "5d3b98bcab8a799faa7222a291be82a2df8b30b117fe4a946a938774c335bae3"
+  },
+  "front_camera2_first_trial": {
+    "launcher_report": "reports/user-android17-261123110524022646.json",
+    "camera_ids": [
+      "0",
+      "1"
+    ],
+    "front_video_node": "/dev/video1",
+    "huawei_base_apk_sha256": "438dbe267439217b517abf359e3aca43858611550d17ae5439b7b79c2daf25b0",
+    "installed_mode_splits": 23,
+    "huawei_camera_switch": [
+      "0",
+      "1"
+    ],
+    "camera_api": 2,
+    "front_stream": [
+      1280,
+      960
+    ],
+    "advertised_fps": 24,
+    "provider_reported_front_frame_lag_ms": [
+      330,
+      370
+    ],
+    "provider_frame_lag_budget_ms": 166.666666,
+    "screencap_timed_out": true,
+    "jpeg_verified": false,
+    "provider_dump_sha256": "b7d9c05b345c8111f18fa3f06ba1374697615b41561da05f54411273665a3560",
+    "switch_log_sha256": "9cccdaa89015efca2952da4b0e8d7b0d2177214c925fdd04f4bd9c9bd2eab7ad",
+    "stall_log_sha256": "9c3764fb15d8cb268c89d1ad7b112a3e0685e31339fb3988d26c8eb5648b5987"
+  },
+  "front_camera2_photo_trial": {
+    "launcher_report": "reports/user-android17-261123111327755391.json",
+    "provider_sha256": "bfd0241d180cefab9ec7565c01b89dfe82fd405a7b55778645f55d274bb824ad",
+    "vendor_read_only": true,
+    "huawei_camera_switch": [
+      "0",
+      "1"
+    ],
+    "huawei_mode": "Beauty",
+    "front_provider_lag_budget_ms": 500,
+    "device_file": "DCIM/Camera/IMG_20261123_121635.jpg",
+    "width": 1280,
+    "height": 960,
+    "camera_api": 2,
+    "decoded_and_inspected": true,
+    "front_preview_inspected": true,
+    "photo_sha256": "8e77d0f2c14103191531c724b818e2fde4474b328ac37e03b7e30d5dec09b411",
+    "log_sha256": "a9f40c1521a2445aa4a621fcca489df85b3dc767e3e70fc60d011b0922e409c9",
+    "followup": {
+      "normal_front_photo_saved": false,
+      "exit_reason": "SIGKILL",
+      "subsequent_front_and_rear_stream_error": -16,
+      "enabled_regulator_readback": [
+        "rt5112-camera-buck1",
+        "rt5112-camera-ldo3",
+        "rt5112-camera-ldo4"
+      ],
+      "kernel_log_sha256": "4dacc876c21b6bfa74a97cfd4f388ffbde4275952288389ee95dfd5a95eca636",
+      "exit_info_sha256": "b064297fbc911b8840b4ae354fa56327ebadf24069ce34fb35c4ec08ade04ddc",
+      "active_camera_clients_during_regulator_readback": 0,
+      "regulator_log_sha256": "7e87858c3b7e39c033b17edd4da9ade3667c598b2366e8813d4adf4ed14e1a25"
+    },
+    "guarded_reference_return": {
+      "boot_id": "119f934b-0a74-495a-84a3-8e5bab0f87bb",
+      "kernel_and_ramdisk_verified": true,
+      "battery_percent": 91,
+      "battery_temperature_c": 34.0
+    }
+  }
+}

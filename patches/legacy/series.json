@@ -1,0 +1,858 @@
+{
+  "schema_version": 1,
+  "created": "2026-11-07",
+  "scope": "initial legacy compatibility restoration; incomplete Android17 port; no flashing approval",
+  "patches": [
+    {
+      "file": "001-build-enable-selinux-28-30.patch",
+      "project": "build/make",
+      "sha256": "32d416d03dc3d4f86de5d310bd4ee0d4c20f9fe7f847e74e837d76af1fbcbc35",
+      "origin": {
+        "repository": "https://github.com/cawilliamson/treble_restlessos",
+        "revision": "a10dd1c044535e04d3743ebc21b79319a0db0cc4",
+        "path": "patches/trebledroid/platform_build/0003-Include-vndk-v28-v29-and-v30-sepolicy-support.patch"
+      },
+      "reason": "Restore advertised SELinux compatibility versions 28 through 30",
+      "status": "source-reviewed",
+      "validation": {
+        "compile": "not-run",
+        "device": "not-tested",
+        "apply_check": {
+          "returncode": 0,
+          "stderr": "",
+          "scope": "isolated exact upstream source-file snapshot"
+        },
+        "source_tree": {
+          "file": "001-build-enable-selinux-28-30.patch",
+          "project": "build/make",
+          "upstream_head": "90d006387398ae6899145e6531a304500cfa0f70",
+          "check_returncode": 0,
+          "check_stderr": "",
+          "applied": true,
+          "apply_returncode": 0,
+          "apply_stderr": "",
+          "validation_report": "reports/legacy-patch-application-with-audio.json",
+          "recheck_report": "reports/legacy-patch-check-with-audio.json"
+        }
+      }
+    },
+    {
+      "file": "002-sepolicy-restore-28-30-mappings.patch",
+      "project": "system/sepolicy",
+      "sha256": "25c0f4d79fc50cd732a9f61138848c8ac186402dce1a9fd04bea0d9b1ce13eed",
+      "origin": {
+        "repository": "https://github.com/cawilliamson/treble_restlessos",
+        "revision": "a10dd1c044535e04d3743ebc21b79319a0db0cc4",
+        "path": "patches/trebledroid/platform_system_sepolicy/0001-Revert-removal-of-28.0-30.0-SEPolicy-compat-support.patch"
+      },
+      "reason": "Restore real policy mappings, prebuilt API policy and compatibility build modules",
+      "status": "source-reviewed",
+      "validation": {
+        "compile": "not-run",
+        "device": "not-tested",
+        "apply_check": {
+          "returncode": 0,
+          "stderr": "",
+          "scope": "isolated exact upstream source-file snapshot"
+        },
+        "source_tree": {
+          "file": "002-sepolicy-restore-28-30-mappings.patch",
+          "project": "system/sepolicy",
+          "upstream_head": "d61fd80832f558d52de026097d30d695634e8b0f",
+          "check_returncode": 0,
+          "check_stderr": "",
+          "applied": true,
+          "apply_returncode": 0,
+          "apply_stderr": "",
+          "validation_report": "reports/legacy-patch-application-with-audio.json",
+          "recheck_report": "reports/legacy-patch-check-with-audio.json"
+        }
+      }
+    },
+    {
+      "file": "003-vndk-restore-v29-apex.patch",
+      "project": "packages/modules/vndk",
+      "sha256": "37a60a91a1ea5d00f5f1792cf7954e8887728abdad869fe31cfd736c5aa1a56d",
+      "origin": {
+        "repository": "https://github.com/cawilliamson/treble_restlessos",
+        "revision": "a10dd1c044535e04d3743ebc21b79319a0db0cc4",
+        "path": "patches/trebledroid/platform_packages_modules_vndk/0001-Revert-Removing-vndk-apex-v29.patch"
+      },
+      "reason": "Restore VNDK29 APEX module; dependency of the following upstream VNDK28 restoration patch",
+      "status": "source-reviewed",
+      "validation": {
+        "compile": "not-run",
+        "device": "not-tested",
+        "apply_check": {
+          "returncode": 0,
+          "stderr": "",
+          "scope": "isolated exact upstream source-file snapshot"
+        },
+        "source_tree": {
+          "file": "003-vndk-restore-v29-apex.patch",
+          "project": "packages/modules/vndk",
+          "upstream_head": "bcab18ef7ad195c3452e78b2eaf9bf7e4998c171",
+          "check_returncode": 0,
+          "check_stderr": "",
+          "applied": true,
+          "apply_returncode": 0,
+          "apply_stderr": "",
+          "validation_report": "reports/legacy-patch-application-with-audio.json",
+          "recheck_report": "reports/legacy-patch-check-with-audio.json"
+        }
+      }
+    },
+    {
+      "file": "004-vndk-restore-v28-apex.patch",
+      "project": "packages/modules/vndk",
+      "sha256": "be2a221dcf779d9e924f2e580adc82153925d1af656d8af5bad94a31acf91c4b",
+      "origin": {
+        "repository": "https://github.com/cawilliamson/treble_restlessos",
+        "revision": "a10dd1c044535e04d3743ebc21b79319a0db0cc4",
+        "path": "patches/trebledroid/platform_packages_modules_vndk/0002-Revert-Remove-VNDK-v28.patch"
+      },
+      "reason": "Restore VNDK28 APEX module for EMUI9 vendor",
+      "status": "source-reviewed",
+      "validation": {
+        "compile": "not-run",
+        "device": "not-tested",
+        "apply_check": {
+          "returncode": 0,
+          "stderr": "",
+          "scope": "isolated exact upstream source-file snapshot"
+        },
+        "source_tree": {
+          "file": "004-vndk-restore-v28-apex.patch",
+          "project": "packages/modules/vndk",
+          "upstream_head": "bcab18ef7ad195c3452e78b2eaf9bf7e4998c171",
+          "check_returncode": 0,
+          "check_stderr": "",
+          "applied": true,
+          "apply_returncode": 0,
+          "apply_stderr": "",
+          "validation_report": "reports/legacy-patch-application-with-audio.json",
+          "recheck_report": "reports/legacy-patch-check-with-audio.json"
+        }
+      }
+    },
+    {
+      "file": "005-build-legacy-vndk-paths.patch",
+      "project": "build/make",
+      "sha256": "dcc0dc71ee8a4e9c01892a546f22bc85aa22d6005cd68ef40d892813351c7c81",
+      "origin": {
+        "kind": "local-adaptation",
+        "references": [
+          {
+            "repository": "https://github.com/cawilliamson/treble_restlessos",
+            "revision": "a10dd1c044535e04d3743ebc21b79319a0db0cc4",
+            "path": "patches/personal/platform_build/0002-gsi-product-trim-adjustments.patch"
+          },
+          {
+            "repository": "https://github.com/LineageOS/android_build",
+            "revision": "90d006387398ae6899145e6531a304500cfa0f70"
+          }
+        ]
+      },
+      "reason": "Install VNDK28 and VNDK29 compatibility symlinks without unrelated GSI product trims",
+      "status": "source-reviewed",
+      "validation": {
+        "compile": "not-run",
+        "device": "not-tested",
+        "apply_check": {
+          "returncode": 0,
+          "stderr": "",
+          "scope": "isolated exact upstream source-file snapshot"
+        },
+        "source_tree": {
+          "file": "005-build-legacy-vndk-paths.patch",
+          "project": "build/make",
+          "upstream_head": "90d006387398ae6899145e6531a304500cfa0f70",
+          "check_returncode": 0,
+          "check_stderr": "",
+          "applied": true,
+          "apply_returncode": 0,
+          "apply_stderr": "",
+          "validation_report": "reports/legacy-patch-application-with-audio.json",
+          "recheck_report": "reports/legacy-patch-check-with-audio.json"
+        }
+      }
+    },
+    {
+      "file": "006-init-read-legacy-ueventd-paths.patch",
+      "project": "system/core",
+      "sha256": "76430a4d4a3b2bd036df35a2c98eb68b4b938936275c84470663be3843d6201b",
+      "origin": {
+        "repository": "https://github.com/cawilliamson/treble_restlessos",
+        "revision": "a10dd1c044535e04d3743ebc21b79319a0db0cc4",
+        "path": "patches/rom/platform_system_core/0002-ueventd-restore-legacy-config-paths-for-pre-S-vendors.patch"
+      },
+      "reason": "Read old vendor ueventd permission files on legacy devices",
+      "status": "source-reviewed",
+      "validation": {
+        "compile": "not-run",
+        "device": "not-tested",
+        "apply_check": {
+          "returncode": 0,
+          "stderr": "",
+          "scope": "isolated exact upstream source-file snapshot"
+        },
+        "source_tree": {
+          "file": "006-init-read-legacy-ueventd-paths.patch",
+          "project": "system/core",
+          "upstream_head": "65d661b1a536701e8b118be4e9728d7b5ca727c9",
+          "check_returncode": 0,
+          "check_stderr": "",
+          "applied": true,
+          "apply_returncode": 0,
+          "apply_stderr": "",
+          "validation_report": "reports/legacy-patch-application-with-audio.json",
+          "recheck_report": "reports/legacy-patch-check-with-audio.json"
+        }
+      }
+    },
+    {
+      "file": "007-treble-detect-vndk-and-kirin980.patch",
+      "project": "device/phh/treble",
+      "sha256": "e95b466995e748243adf3284cccd74a58be0e48311e673fdad20116c4a6a850c",
+      "origin": {
+        "kind": "local-adaptation",
+        "references": [
+          {
+            "repository": "https://github.com/cawilliamson/android_device_phh_treble",
+            "revision": "ad694645eb591f00b3acced10b546397812435ec",
+            "path": "vndk-detect"
+          },
+          {
+            "repository": "https://github.com/cawilliamson/treble_restlessos",
+            "revision": "a10dd1c044535e04d3743ebc21b79319a0db0cc4",
+            "path": "patches/personal/platform_device_phh_treble/0011-fix-VNDK-version-detection-and-guard-all-vndk-compar.patch"
+          }
+        ]
+      },
+      "reason": "Detect EMUI9 split-policy VNDK and Kirin980 Huawei identity",
+      "status": "source-reviewed",
+      "validation": {
+        "compile": "not-run",
+        "device": "not-tested",
+        "apply_check": {
+          "returncode": 0,
+          "stderr": "",
+          "scope": "isolated exact upstream source-file snapshot"
+        },
+        "source_tree": {
+          "file": "007-treble-detect-vndk-and-kirin980.patch",
+          "project": "device/phh/treble",
+          "upstream_head": "ad694645eb591f00b3acced10b546397812435ec",
+          "check_returncode": 0,
+          "check_stderr": "",
+          "applied": true,
+          "apply_returncode": 0,
+          "apply_stderr": "",
+          "validation_report": "reports/legacy-patch-application-with-audio.json",
+          "recheck_report": "reports/legacy-patch-check-with-audio.json"
+        }
+      }
+    },
+    {
+      "file": "008-treble-require-adb-authentication.patch",
+      "project": "device/phh/treble",
+      "sha256": "a20319c9e142b459b4e4af15accebd9d74ade68ce0e291d1cef8e67952be1220",
+      "origin": {
+        "kind": "local-change",
+        "base_repository": "https://github.com/cawilliamson/android_device_phh_treble",
+        "base_revision": "ad694645eb591f00b3acced10b546397812435ec"
+      },
+      "reason": "Preserve ADB authorization instead of upstream unauthenticated GSI defaults",
+      "status": "source-reviewed",
+      "validation": {
+        "source_tree": {
+          "file": "008-treble-require-adb-authentication.patch",
+          "project": "device/phh/treble",
+          "upstream_head": "ad694645eb591f00b3acced10b546397812435ec",
+          "check_returncode": 0,
+          "check_stderr": "",
+          "apply_returncode": 0,
+          "apply_stderr": "",
+          "applied": true,
+          "validation_report": "reports/legacy-patch-application-with-audio.json",
+          "recheck_report": "reports/legacy-patch-check-with-audio.json"
+        },
+        "compile": "not-run",
+        "device": "not-tested"
+      }
+    },
+    {
+      "file": "009-treble-guard-lya-storage-and-services.patch",
+      "project": "device/phh/treble",
+      "sha256": "9faa3721c5eb15afed8c81f476b19a41348d2e000187fff51acc493c85904701",
+      "origin": {
+        "kind": "local-adaptation",
+        "references": [
+          {
+            "repository": "https://github.com/cawilliamson/android_device_phh_treble",
+            "revision": "ad694645eb591f00b3acced10b546397812435ec",
+            "paths": [
+              "rw-system.sh",
+              "phh-on-boot.sh",
+              "base.mk"
+            ]
+          }
+        ],
+        "target_identity": "ro.mate20pro.legacy_vendor=1; fallback ro.product.model LYA-*"
+      },
+      "reason": "Keep LYA storage and service retry behavior intact; preserve detected VNDK; exclude external remote-debug artifacts The same LYA guard also covers the ACK graphics product.",
+      "status": "source-reviewed",
+      "validation": {
+        "compile": "not-run",
+        "device": "not-tested",
+        "source_tree": {
+          "upstream_head": "ad694645eb591f00b3acced10b546397812435ec",
+          "applied": true,
+          "check_returncode": 0,
+          "apply_returncode": 0,
+          "validation_report": "reports/legacy-patch-application-with-audio.json",
+          "recheck_report": "reports/legacy-patch-check-with-audio.json"
+        }
+      }
+    },
+    {
+      "file": "010-treble-use-current-devpts-policy-type.patch",
+      "project": "device/phh/treble",
+      "sha256": "2563ec8d714a9c98db746d321566e66127248088dc86e9b5fe9069b446940175",
+      "origin": {
+        "kind": "local-context-adaptation",
+        "references": [
+          {
+            "repository": "https://github.com/cawilliamson/treble_restlessos",
+            "revision": "a10dd1c044535e04d3743ebc21b79319a0db0cc4",
+            "path": "patches/personal/platform_device_phh_treble/0028-su-policy-use-devpts-instead-of-shell-devpts.patch"
+          }
+        ]
+      },
+      "reason": "Replace two references to removed shell_devpts policy type with current devpts",
+      "status": "source-reviewed",
+      "validation": {
+        "compile": "not-run",
+        "device": "not-tested",
+        "source_tree": {
+          "upstream_head": "ad694645eb591f00b3acced10b546397812435ec",
+          "applied": true,
+          "check_returncode": 0,
+          "apply_returncode": 0,
+          "validation_report": "reports/legacy-patch-application-with-audio.json",
+          "recheck_report": "reports/legacy-patch-check-with-audio.json"
+        }
+      }
+    },
+    {
+      "file": "011-release-retain-legacy-gralloc-negotiation.patch",
+      "project": "build/release",
+      "sha256": "bead49eeda3f12583fec40836d7d218b9dba2e83585b0f96d6f8ad3b5f2228e9",
+      "origin": {
+        "repository": "https://github.com/cawilliamson/treble_restlessos",
+        "revision": "a10dd1c044535e04d3743ebc21b79319a0db0cc4",
+        "path": "patches/personal/platform_build_release/0004-disable-require_gralloc4_or_newer-for-the-gsi.patch"
+      },
+      "reason": "Retain mapper2/3 fallback in this dedicated LYA source tree; aosp_current maps to cp2a",
+      "status": "source-reviewed",
+      "validation": {
+        "compile": "not-run",
+        "device": "not-tested",
+        "source_tree": {
+          "upstream_head": "c85f4aebe46714235599a9bd6430a0fe30c6e8d5",
+          "applied": true,
+          "check_returncode": 0,
+          "apply_returncode": 0,
+          "validation_report": "reports/legacy-patch-application-with-audio.json",
+          "recheck_report": "reports/legacy-patch-check-with-audio.json"
+        }
+      }
+    },
+    {
+      "file": "012-interfaces-restore-light-and-vibrator-hidl.patch",
+      "project": "hardware/interfaces",
+      "sha256": "2b6535116ad218a9f96c1d7d19bd1a20d3379582f4019dfb3129fb892d982844",
+      "origin": {
+        "kind": "selected-file-adaptation",
+        "references": [
+          {
+            "repository": "https://github.com/cawilliamson/treble_restlessos",
+            "revision": "a10dd1c044535e04d3743ebc21b79319a0db0cc4",
+            "path": "patches/personal/platform_hardware_interfaces/0001-restore-legacy-HAL-interfaces-and-matrices.patch"
+          }
+        ]
+      },
+      "reason": "Restore six light2.0/vibrator1.0 interface files required by imported PHH modules; no boot-control or FCM rewrite",
+      "status": "source-reviewed",
+      "validation": {
+        "compile": "not-run",
+        "device": "not-tested",
+        "source_tree": {
+          "upstream_head": "a0221f11248a924532444fc7de85d41998b9fe1e",
+          "applied": true,
+          "check_returncode": 0,
+          "apply_returncode": 0,
+          "validation_report": "reports/legacy-patch-application-with-audio.json",
+          "recheck_report": "reports/legacy-patch-check-with-audio.json"
+        }
+      }
+    },
+    {
+      "file": "013-treble-bind-lya-libraries-after-apex-activation.patch",
+      "project": "device/phh/treble",
+      "sha256": "a56d95ac9f2fb6fa6a89892ee9015c1da270845152a5639d61465541bbbae701",
+      "origin": {
+        "kind": "local-change",
+        "base_repository": "https://github.com/cawilliamson/android_device_phh_treble",
+        "base_revision": "ad694645eb591f00b3acced10b546397812435ec"
+      },
+      "reason": "Bind LYA libraries synchronously after APEX setup and before boot services; prefer vendor ABI version and preserve Android log diagnostics",
+      "status": "source-reviewed",
+      "validation": {
+        "compile": "not-run",
+        "device": "not-tested",
+        "source_tree": {
+          "upstream_head": "ad694645eb591f00b3acced10b546397812435ec",
+          "applied": true,
+          "check_returncode": 0,
+          "apply_returncode": 0,
+          "validation_report": "reports/legacy-patch-application.json",
+          "recheck_report": "reports/legacy-patch-check-after-apex-review.json"
+        },
+        "host_tests": {
+          "command": "python3 -m unittest discover -s tests -p 'test_lya_apex_bindings.py' -v",
+          "passed": 10,
+          "failed": 0,
+          "scope": "isolated mount/log/property fixtures and actual-rc FIFO scheduling regression model"
+        }
+      }
+    },
+    {
+      "file": "014-av-restore-audio-hidl4-client.patch",
+      "project": "frameworks/av",
+      "sha256": "1db067da7e1f6b553a83d51427d30121a2bf1846ebd4f277fb5f70d2eaf169b9",
+      "origin": {
+        "kind": "local-reviewed-adaptation",
+        "references": [
+          {
+            "repository": "https://github.com/LineageOS/android_frameworks_av",
+            "revision": "1c5914737a1a89d0c5b3e52e8289019eab3f8cbf"
+          },
+          {
+            "repository": "https://android.googlesource.com/platform/frameworks/av",
+            "revision": "5e327e94a31c7e58c74e793a99c896e8e9bacbc2",
+            "relationship": "inverse restoration of removed V4 module/discovery with paired Java version list"
+          }
+        ],
+        "candidate_inputs": "patches/legacy-audio/inputs.json"
+      },
+      "reason": "Restore the actual HIDL4 core/effects framework client for the declared LYA vendor pair",
+      "status": "source-reviewed",
+      "validation": {
+        "compile": "not-run",
+        "device": "not-tested",
+        "static_report": "patches/legacy-audio/static-verification.json",
+        "source_tree": {
+          "upstream_head": "1c5914737a1a89d0c5b3e52e8289019eab3f8cbf",
+          "applied": true,
+          "check_returncode": 0,
+          "apply_returncode": 0,
+          "validation_report": "reports/legacy-patch-application-with-audio.json",
+          "recheck_report": "reports/legacy-patch-check-with-audio.json"
+        }
+      }
+    },
+    {
+      "file": "015-base-report-audio-hidl4-version.patch",
+      "project": "frameworks/base",
+      "sha256": "43b9ecdf029acaaca7861cd9ac03cb531f0eaa2d031e06e80a9e941862828c63",
+      "origin": {
+        "kind": "local-reviewed-adaptation",
+        "references": [
+          {
+            "repository": "https://github.com/LineageOS/android_frameworks_base",
+            "revision": "1df617a1093e41562fd1f43f27de0cfb4af817e5"
+          },
+          {
+            "repository": "https://android.googlesource.com/platform/frameworks/av",
+            "revision": "5e327e94a31c7e58c74e793a99c896e8e9bacbc2",
+            "relationship": "inverse restoration of removed V4 module/discovery with paired Java version list"
+          }
+        ],
+        "candidate_inputs": "patches/legacy-audio/inputs.json"
+      },
+      "reason": "Keep Java audio HAL version reporting/comparison in sync with the restored native HIDL4 client",
+      "status": "source-reviewed",
+      "validation": {
+        "compile": "not-run",
+        "device": "not-tested",
+        "static_report": "patches/legacy-audio/static-verification.json",
+        "source_tree": {
+          "upstream_head": "1df617a1093e41562fd1f43f27de0cfb4af817e5",
+          "applied": true,
+          "check_returncode": 0,
+          "apply_returncode": 0,
+          "validation_report": "reports/legacy-patch-application-with-audio.json",
+          "recheck_report": "reports/legacy-patch-check-with-audio.json"
+        }
+      }
+    },
+    {
+      "file": "016-interfaces-restore-fcm3-definitions.patch",
+      "project": "hardware/interfaces",
+      "sha256": "cdb8807b499b1e8f87f2736654b83be44c6ad74ca0f82620d3aab2d0650a7552",
+      "origin": {
+        "kind": "selected-definition-restoration",
+        "repository": "https://android.googlesource.com/platform/hardware/interfaces",
+        "revision": "ad2871f7d266307f583f900b022ea45dbafba54f",
+        "details": "patches/legacy-fcm/interface-restoration.json",
+        "adaptations": "Remove obsolete vndk fields and legacy APEX opt-ins from Blueprint only; .hal bytes unchanged; restore exact frozen hash records"
+      },
+      "reason": "Preserve complete FCM3 matrix and current matrix-to-HIDL-definition validation; no service implementations",
+      "depends_on": [
+        "012-interfaces-restore-light-and-vibrator-hidl.patch"
+      ],
+      "status": "source-reviewed",
+      "validation": {
+        "compile": "not-run",
+        "device": "not-tested",
+        "apply_check": {
+          "returncode": 0,
+          "stderr": "",
+          "scope": "actual checked-out tree with012already applied; no mutation"
+        },
+        "source_tree": {
+          "upstream_head": "a0221f11248a924532444fc7de85d41998b9fe1e",
+          "applied": true,
+          "check_returncode": 0,
+          "apply_returncode": 0,
+          "validation_report": "reports/legacy-patch-application.json"
+        },
+        "host_tests": {
+          "command": "python3 -m unittest discover -s patches/legacy-fcm/tests -v",
+          "passed": 11,
+          "failed": 0,
+          "scope": "offline declaration/Kconfig/schema and temporary definition-overlay tests"
+        }
+      }
+    },
+    {
+      "file": "017-vndk28-disambiguate-protobuf-compat-modules.patch",
+      "project": "prebuilts/vndk/v28",
+      "sha256": "460d31c2bd4d331e663e0c0db134261639d667949657e2d0d8c456e976f9f7fa",
+      "origin": {
+        "kind": "local-build-fix",
+        "details": "Actual Soong rejects duplicate global module names, and Kati rejects duplicate vendor install paths even for unselected wrappers. Rename and disable only the two unused standalone VNDK28 protobuf vendorcompat wrappers. The separate versioned snapshot modules and all library bytes remain unchanged."
+      },
+      "reason": "Keep VNDK28 APEX snapshot modules alongside Lineage standalone protobuf vendor wrappers without duplicate module names or install rules",
+      "status": "source-reviewed",
+      "validation": {
+        "compile": "pending-retry",
+        "device": "not-tested",
+        "source_tree": {
+          "upstream_head": "204f1bad00aaf480ba33233f7b8c2ddaa03155dd"
+        }
+      }
+    },
+    {
+      "file": "018-soong-forward-host-go-memory-limit.patch",
+      "project": "build/soong",
+      "sha256": "ba0e8d277d909d64525b6e330412388832598e5d575fdb2d5feb739c34255d3f",
+      "origin": {
+        "kind": "local-host-build-resource-control",
+        "details": "Forward only an explicitly set GOMEMLIMIT through the existing sanitized bootstrap environment; no change to target sources or validation",
+        "reference": "https://go.dev/doc/gc-guide#Memory_limit"
+      },
+      "reason": "Allow the Go collector to respect the local host memory budget during full Android17 graph analysis",
+      "status": "source-reviewed",
+      "validation": {
+        "compile": "pending-retry",
+        "device": "not-applicable-host-only",
+        "source_tree": {
+          "upstream_head": "a528a88bd553d2a449ad9338a3e944b89a164971"
+        }
+      }
+    },
+    {
+      "file": "019-treble-drop-removed-lya-daemon-packages.patch",
+      "project": "device/phh/treble",
+      "sha256": "a57b38c6ffb2d20f158a5f72825c5d45c3ca8e3ce6beb635df517ce6f7a8365f",
+      "origin": {
+        "kind": "local-product-build-fix",
+        "details": "Actual Kati PRODUCT_PACKAGES existence check failed on four historical generic-Treble module names; target guards limit the change to lineage_lya and lineage_lya_gapps."
+      },
+      "reason": "Do not request removed standalone healthd/VR compositor on LYA; the actual vendor supplies health@2.0/default and the current charger module remains. The same LYA guard also covers the ACK graphics product.",
+      "status": "source-reviewed",
+      "validation": {
+        "compile": "pending-retry",
+        "device": "not-tested",
+        "source_tree": {
+          "upstream_head": "ad694645eb591f00b3acced10b546397812435ec"
+        }
+      }
+    },
+    {
+      "file": "020-overlays-select-existing-lya-helper-app.patch",
+      "project": "vendor/hardware_overlay",
+      "sha256": "e431ac9f454097af5a22208941cd33aba54d7ea9fc592b9447fe85a0670432e8",
+      "origin": {
+        "kind": "local-product-build-fix",
+        "details": "Actual Kati PRODUCT_PACKAGES existence check failed on four historical generic-Treble module names; target guards limit the change to lineage_lya and lineage_lya_gapps."
+      },
+      "reason": "Keep the selected TrebleApp and all overlays while removing two unavailable historical standalone app names only for LYA. The same LYA guard also covers the ACK graphics product.",
+      "status": "source-reviewed",
+      "validation": {
+        "compile": "pending-retry",
+        "device": "not-tested",
+        "source_tree": {
+          "upstream_head": "bb0bbb9e1314e5312f718ca1d3ea320137d14370"
+        }
+      }
+    },
+    {
+      "file": "021-treble-use-lineage-charger-resources-for-lya.patch",
+      "project": "device/phh/treble",
+      "sha256": "4b671ef3468dd14de988a66dcbf609cd76725cf7c7236a455440ecf1967d6e50",
+      "origin": {
+        "kind": "local-product-build-fix",
+        "details": "Actual Kati finds duplicate product charger artwork install rules from PHH and Lineage; select Lineage resources only for LYA and omit the conflicting PHH module declarations."
+      },
+      "reason": "Retain charger UI using the inherited Lineage assets without duplicate install rules The same LYA guard also covers the ACK graphics product.",
+      "status": "source-reviewed",
+      "validation": {
+        "compile": "pending-retry",
+        "device": "not-tested",
+        "source_tree": {
+          "upstream_head": "ad694645eb591f00b3acced10b546397812435ec"
+        }
+      }
+    },
+    {
+      "file": "022-treble-implement-bluetooth-audio-v6-peripheral-fallback.patch",
+      "project": "device/phh/treble",
+      "sha256": "186402c6d952a4555314cc6c11059bfd044c17eb6e5224f9268cc90d561a0b74",
+      "origin": {
+        "kind": "local-adaptation-of-platform-default",
+        "repository": "https://github.com/LineageOS/android_hardware_interfaces",
+        "revision": "a0221f11248a924532444fc7de85d41998b9fe1e",
+        "paths": [
+          "bluetooth/audio/aidl/default/BluetoothAudioProvider.h",
+          "bluetooth/audio/aidl/default/BluetoothAudioProvider.cpp"
+        ]
+      },
+      "reason": "Implement the required V6 LE Audio peripheral codec-configuration method in the PHH base provider using the platform EX_UNSUPPORTED_OPERATION fallback; preserve existing audio providers and interface selection.",
+      "status": "source-reviewed",
+      "validation": {
+        "compile": "arm64-module-compile-link-and-abi-checks-passed",
+        "device": "not-tested",
+        "source_tree": {
+          "upstream_head": "ad694645eb591f00b3acced10b546397812435ec"
+        },
+        "build_report": "reports/bluetooth-v6-module-build.json",
+        "apply_report": "reports/legacy-patch-application-bluetooth-v6.json",
+        "recheck_report": "reports/legacy-patch-recheck-bluetooth-v6.json"
+      }
+    },
+    {
+      "file": "023-magisk-adapt-resetprop-to-current-bionic-headers.patch",
+      "project": "vendor/magisk",
+      "sha256": "b40673cf49717acb6589195bd2cc8794f0c52052f71cc0d3bed8ab7478d45add",
+      "origin": {
+        "kind": "local-source-compatibility-fix",
+        "base_repository": "https://github.com/cawilliamson/android_vendor_magisk",
+        "base_revision": "d8056f8032a0f60f365ddfe5e9fccd7eaf3a655d",
+        "alignment_reference": {
+          "project": "bionic",
+          "revision": "ff3bb041547924ac1a7504e4b3bd3ea18169ca2f",
+          "path": "libc/system_properties/prop_area.cpp",
+          "documentation": "https://clang.llvm.org/docs/LanguageExtensions.html#alignment-builtins"
+        },
+        "type_collision_reference": "bionic/libc/kernel/uapi/linux/fs.h: struct file_attr"
+      },
+      "reason": "Use the same property-area alignment builtin as the pinned Bionic and rename only the private Magisk file-attribute type to coexist with Linux UAPI file_attr; preserve structure fields, C function names and property behavior.",
+      "status": "source-reviewed",
+      "validation": {
+        "compile": "arm64-module-compile-and-link-passed",
+        "device": "not-tested",
+        "source_tree": {
+          "upstream_head": "d8056f8032a0f60f365ddfe5e9fccd7eaf3a655d"
+        },
+        "build_report": "reports/resetprop-module-build.json",
+        "apply_report": "reports/legacy-patch-application-resetprop.json"
+      }
+    },
+    {
+      "file": "024-treble-declare-existing-init-service-users.patch",
+      "project": "device/phh/treble",
+      "sha256": "04c478c04409e354bcb976ba43d1e6e9a5ce2884c59a422523ccc8273973d2cf",
+      "origin": {
+        "kind": "local-init-syntax-compatibility-fix",
+        "base_repository": "https://github.com/cawilliamson/android_device_phh_treble",
+        "base_revision": "ad694645eb591f00b3acced10b546397812435ec",
+        "reference": "system/core/init/service_parser.cpp: ServiceParser::EndSection requires explicit user in host builds"
+      },
+      "reason": "Declare the existing implicit root UID for phh_on_boot, watchdogd-gsi and adbd_system so the real host_init_verifier accepts the scripts; retain service triggers, SELinux labels and ADB authentication.",
+      "status": "source-reviewed",
+      "validation": {
+        "compile": "native-host-init-verifier-passed",
+        "device": "not-tested",
+        "source_tree": {
+          "upstream_head": "ad694645eb591f00b3acced10b546397812435ec"
+        },
+        "build_report": "reports/init-users-build.json",
+        "apply_report": "reports/legacy-patch-application-init-users.json"
+      }
+    },
+    {
+      "file": "025-sepolicy-huawei-capability-and-fuseblk-compat.patch",
+      "project": "system/sepolicy",
+      "sha256": "51dc42630af0038eb41c5e2acf63041f25f39e36deb1c8b145ddcfcb5829008b",
+      "origin": {
+        "kind": "local-device-specific-vendor-policy-compatibility",
+        "base_revision": "d61fd80832f558d52de026097d30d695634e8b0f",
+        "evidence": "reports/policy-huawei-compatibility-probe.json"
+      },
+      "reason": "Opt in only LYA to Huawei perf_event permission and vendor fuseblk/vfat label; retain mount helper separation and prohibit untrusted mounting for the preserved label.",
+      "status": "source-reviewed",
+      "validation": {
+        "compile": "native_combined_vendor_compile_passed",
+        "device": "not-tested",
+        "source_tree": {
+          "upstream_head": "d61fd80832f558d52de026097d30d695634e8b0f"
+        },
+        "source_check_report": "reports/huawei-policy-source-checks.json",
+        "native_compile_report": "reports/policy-vanilla.json"
+      }
+    },
+    {
+      "file": "026-connectivity-fix-clat-ingress-checksum.patch",
+      "project": "packages/modules/Connectivity",
+      "sha256": "2b0f52c10f43da05102601ba6af6ae3828d89475081b6c13ec3f9e631ee51e50",
+      "origin": {
+        "kind": "local-callsite-checksum-fix",
+        "base_repository": "https://github.com/LineageOS/android_packages_modules_Connectivity",
+        "base_revision": "7c04d866538e6f689823b769fb5c1e614ca0e295",
+        "evidence": "work/kernel-bpf-adjust-room/clat-checksum-next-step.json"
+      },
+      "reason": "Correct CLAT ingress CHECKSUM_COMPLETE after helper31: subtract only remaining IPv6 header bytes and narrow each complemented word to u16 before accumulation. Preserve egress, helpers and version gates.",
+      "status": "source-reviewed",
+      "validation": {
+        "compile": "vanilla-gapps-bpf-objects-and-systemimages-passed",
+        "device": "corrected-original-compiled-clat-ingress-programs-executed-on-owned-skbs-under-emui",
+        "source_tree": {
+          "upstream_head": "7c04d866538e6f689823b769fb5c1e614ca0e295"
+        },
+        "host_report": "reports/clat-checksum-host-tests.json",
+        "build_report": "reports/clat-checksum-bpf-build.json",
+        "host": "actual-loop-host-tests-passed",
+        "apply_report": "reports/legacy-patch-check-clat-checksum.json",
+        "device_report": "reports/clat-checksum-runtime.json",
+        "system_image_report": "reports/clat-checksum-systemimages.json",
+        "limitations": [
+          "Actual program execution uses interpreter fallback until ARM64 JIT XADD support is implemented.",
+          "No interface attachment, forwarding or Android17 loader boot was tested."
+        ]
+      }
+    },
+    {
+      "file": "027-processgroup-tolerate-absent-legacy-schedtune.patch",
+      "project": "system/core",
+      "sha256": "765b15128e2aca6d14ac50ba56b44ab5bacb383fea5a68b0834749d78dc4ec10",
+      "origin": {
+        "repository": "local",
+        "path": "libprocessgroup/profiles/cgroups_28.json"
+      },
+      "reason": "API28 vendor first_api_level selects schedtune even on modern ACK; a missing optional legacy controller must not abort cgroup2 hierarchy setup. Existing controllers are still mounted.",
+      "status": "source-reviewed",
+      "validation": {
+        "compile": "module-build-passed",
+        "device": "not-tested",
+        "source_tree": {
+          "upstream_head": "65d661b1a536701e8b118be4e9728d7b5ca727c9",
+          "applied": true,
+          "validation_report": "reports/legacy-patch-application-with-schedtune.json",
+          "recheck_report": "reports/legacy-patch-check-with-schedtune.json"
+        },
+        "compile_report": "reports/kernel-ack-android-cgroups-preparation.json"
+      }
+    },
+    {
+      "file": "028-treble-skip-legacy-fixups-for-ack-core.patch",
+      "project": "device/phh/treble",
+      "sha256": "49833421fa00fe42ad7e5c7267b63ad17cb8cd6d77fb63dd0ef7a5dbe59e02a9",
+      "origin": {
+        "repository": "local",
+        "path": "rw-system.sh"
+      },
+      "reason": "The explicit ACK core init must not spend its init event re-importing thousands of read-only vendor properties or applying unported stock-kernel fixups. Preserve the legacy path for every other entry point.",
+      "status": "source-reviewed",
+      "validation": {
+        "compile": "systemimage-build-and-static-check-passed",
+        "device": "not-tested",
+        "source_tree": {
+          "upstream_head": "ad694645eb591f00b3acced10b546397812435ec",
+          "applied": true,
+          "validation_report": "reports/legacy-patch-application-with-ack-core.json",
+          "recheck_report": "reports/legacy-patch-check-with-ack-core.json"
+        },
+        "compile_report": "reports/kernel-ack-android-core-v2-image.json",
+        "host_report": "reports/kernel-ack-android-core-v2-host.json"
+      }
+    },
+    {
+      "file": "029-treble-recognize-ack-mali-product.patch",
+      "project": "device/phh/treble",
+      "sha256": "2aa253e3753c44696259d1c1c8b115816723c87dfa7e263d95b746765838a98f",
+      "reason": "Apply existing LYA-specific package, charger and network-debugging guards to the experimental ACK Mali product.",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "ad694645eb591f00b3acced10b546397812435ec"
+        }
+      }
+    },
+    {
+      "file": "030-overlay-recognize-ack-mali-product.patch",
+      "project": "vendor/hardware_overlay",
+      "sha256": "bf54040c7ef364c8fbd87ff0f5a0b8d1a7e96c0da818c65dde426c2d1dc1e488",
+      "reason": "Apply existing LYA-specific package, charger and network-debugging guards to the experimental ACK Mali product.",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "bb0bbb9e1314e5312f718ca1d3ea320137d14370"
+        }
+      }
+    },
+    {
+      "file": "031-codec2-vectorize-packed-rgba.patch",
+      "project": "frameworks/av",
+      "sha256": "f06d32d5655d0362ba4a8465fa72f71a3f641c2b5e6f0d617b0f8e8cd2f80998",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "1c5914737a1a89d0c5b3e52e8289019eab3f8cbf"
+        }
+      },
+      "reason": "Accelerate packed RGB-to-YUV420 conversion while preserving the original color matrices, clipping and chroma sampling."
+    },
+    {
+      "file": "032-treble-share-ack-mali-product-guards.patch",
+      "project": "device/phh/treble",
+      "sha256": "9c0ac403b0348d6a15e845406b47ad3d8b1ca84c6ef55f6110e6098306088d37",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "ad694645eb591f00b3acced10b546397812435ec"
+        }
+      },
+      "reason": "Apply LYA-specific charger, package and USB debugging guards to every ACK Mali product."
+    },
+    {
+      "file": "033-overlay-share-ack-mali-product-guards.patch",
+      "project": "vendor/hardware_overlay",
+      "sha256": "2cf8362e7113ae3be8d1ccd63097bff2276fe7d3b23311189a9aa6bfc5acabeb",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "bb0bbb9e1314e5312f718ca1d3ea320137d14370"
+        }
+      },
+      "reason": "Use the same hardware overlay selection across the ACK Mali products."
+    }
+  ]
+}

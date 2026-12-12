@@ -1,0 +1,23 @@
+{
+  "status": "host_mock_tested_no_live_consumer",
+  "inputs": {
+    "device/huawei/lya/ack/display/lya-dss-irq.c": "b0b2e3a521a87faeb215ea8a3a7732030a465025bad32b99e4045253f45bd7f2",
+    "device/huawei/lya/ack/display/lya-dss-irq.h": "d634bdc11573494847fb3ac593fd6b412ebdfe6204ca0c2794e9e2bdb0f71406",
+    "device/huawei/lya/ack/display/lya-dss-fence.c": "42c3030376aa35d986c15c0a1bae9a939d9e515e73184388db752229832930ca",
+    "device/huawei/lya/ack/display/lya-dss-fence.h": "fd35681a3484409044545cf90f0bbc2af5558fdd34a830b34be6a0391b9e4613",
+    "device/huawei/lya/ack/display/lya-dss-submit.c": "7c908c8ea5ff66ef2c8f1b818424302af76a676d83b017a07234bd561a6c235b",
+    "device/huawei/lya/ack/display/lya-dss-submit.h": "9a79a1e6b70e7968549561dba0758a754e5277fc5b40f91773f262ee85019511",
+    "scripts/test_ack_dss_irq_gate.py": "be29af3d70484a84381815be4c81f6618600abfc0432a7d96a34df066074ce64",
+    "scripts/test_ack_dss_irq.py": "cba5afdf611da61a92f109ea61ed840219b924bd969cf358a0ca62db9c40e975",
+    "scripts/test_ack_dss_fence.py": "1b8999f84a28a427a38b8ea947e7cf6d12694a4f370f699eba26eb46e670e04d",
+    "scripts/test_ack_dss_submit.py": "4d8dea10ce648ba56a441f3bde3338c2a159739f092b41177ceb50c28d4bfc40",
+    "scripts/test_ack_dss_direct.py": "d41f005093833ef7470a7c355feee5f7c56e13734e6992026e1838d9a0731e83"
+  },
+  "tests": "irq gate, irq handler, fence, submit and direct host tests passed",
+  "hardware_tested": false,
+  "limits": [
+    "Prior scanout quiescence and real buffer-release semantics are unproven.",
+    "No DRM consumer, DMA reservation attachment or pageflip integration.",
+    "A post-programming error must not release the buffer."
+  ]
+}

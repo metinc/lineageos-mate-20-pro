@@ -1,0 +1,59 @@
+{
+  "status": "host_verified_mapped_stock_control_not_device_tested",
+  "built_utc": "2026-11-08T16:35:07.823418+00:00",
+  "parent_sha256": "b842e06ab5ba72f4374b0aa40093826c23ffeb57762c327a0137794bee65d9f0",
+  "source_sha256": "13007db091f19938955c0f6763b9075b1f5b4c3a412c62ae4734e170d560d501",
+  "object_sha256": "08125d2d1042710997b8ad45f3fdbed8cadd6dbae77355fb6fc2a25de33c6d48",
+  "blob_sha256": "236a6a161e2c72b4b3a0e05d3f196f04d651c57cd1f34c86cdd7bcfcdb7e4be0",
+  "stage_offset": "0x440",
+  "entry_offset": "0x4a4",
+  "blob_size": 728,
+  "hook_offset": "0x1ea4318",
+  "displaced_instruction": "0x94000cb8",
+  "displaced_call_replayed_first": true,
+  "external_function_offsets": {
+    "early_ioremap_init": "0x1ea75f8",
+    "early_ioremap": "0x1ebe180",
+    "early_iounmap": "0x1ebe040"
+  },
+  "previous_three_markers_unchanged": true,
+  "additional_raw_changed_ranges": [
+    [
+      1088,
+      1816
+    ],
+    [
+      32129816,
+      32129820
+    ]
+  ],
+  "marker": {
+    "color_argb": "0xff00ffff",
+    "rectangle_xywh": [
+      160,
+      1024,
+      1120,
+      128
+    ],
+    "record_prefix": "LYA_VISUAL_S4"
+  },
+  "host_tests": {
+    "cases": 33,
+    "output": "PASS: 33 mapped checkpoint cases; exact object, ABI, guards, pixels, MMIO, all allocation failures and cleanup",
+    "same_object_as_image": true
+  },
+  "files": {
+    "kernel.img": {
+      "bytes": 25165824,
+      "sha256": "5151ab68b845870d17d40a18c9fa58524825a3ffd6fd0110ca4f377e98c61eef"
+    },
+    "Image.gz": {
+      "bytes": 15853868,
+      "sha256": "e0c44ed5caaacddf0ef1e3cd6cee8475e8aa91dc3c0741774e0ecca95a261a4e"
+    }
+  },
+  "limitations": [
+    "MMU/page-table and panel behavior still require stock hardware control.",
+    "Use only at the pinned early setup_arch call site before logo RAM is freed."
+  ]
+}

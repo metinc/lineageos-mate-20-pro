@@ -1,0 +1,266 @@
+{
+  "status": "read_only_source_and_linked_assembly_review_no_copy_coherency_root_cause_found",
+  "scope": {
+    "device_actions": false,
+    "production_changes": false,
+    "new_runtime_tests": false,
+    "writes": "This JSON and linked disassembly extracts only."
+  },
+  "inputs": [
+    {
+      "path": "work/kernel-screen-log/kernel/source/arch/arm64/lib/copy_page.S",
+      "sha256": "dcaeeffdf9ecfce8a0b4e8a4d1ff7f53cef661ed45e181def3cd19808eaee470"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/arch/arm64/mm/copypage.c",
+      "sha256": "f6bb4d9a11346e2e0117d234d4bdf4325dfb7a0a9dc5e3a0a9e3fcfafe9ed8bc"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/arch/arm64/mm/flush.c",
+      "sha256": "94c34d684140f1845e90569b667bbb2989cb2573a8c2926eac324e3d9b4b0541"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/arch/arm64/include/asm/page.h",
+      "sha256": "992e9c982faba9065915814b50aa3814e691b02ee615de39eba909cfff9c662b"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/arch/arm64/include/asm/cacheflush.h",
+      "sha256": "27938296f2dff289ba96550ff8c2fb4c48d226d7695df72e66b0c4f4aad36e03"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/arch/arm64/include/asm/memory.h",
+      "sha256": "a916767305582b8f6aac776e168e43898cc156fbdd04aaab1c3542595fccd66d"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/arch/arm64/include/asm/pgtable-prot.h",
+      "sha256": "344c0fde6be9e8a545dab8540da3fcb2ddf6e4075dc837e21a1c6e661bc3521b"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/arch/arm64/mm/proc.S",
+      "sha256": "e2757ef5783e2444dfd4063e2d382d234cf7c167b3bd3753b7095d7711c09581"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/arch/arm64/kernel/cpufeature.c",
+      "sha256": "d4e51e5a195409fe08c352582958ed252a52191f10b8640775010626130ebf8b"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/arch/arm64/kernel/cpu_errata.c",
+      "sha256": "6a9ad5dd988ab225d5741ae019b4164eacb416d60cd856ec7d5c362ba9db087f"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/arch/arm64/Kconfig",
+      "sha256": "4baaa6d6eda39e1c333c27ad0f795f21401da6b805e21938fb5f4d1e9615810e"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/mm/memory.c",
+      "sha256": "3a603069ee8babc1ceb2436aa18b2d5161f2de55281ed5e54220143e4ecc4486"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/include/linux/highmem.h",
+      "sha256": "2880c70df2136722f7d99ecee63f7c265e9db42bd1d112e588454a9243fe0968"
+    },
+    {
+      "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/lib/copy_page.S",
+      "sha256": "76a9dc5308e534dc2bde83478f3b18f1747dee115e4fe9f0e9731b46086b8a96"
+    },
+    {
+      "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/mm/copypage.c",
+      "sha256": "b8fa2540a113b3b9222d26a6fafb3a49179a200d61b4e78eb723f0f3e37a021f"
+    },
+    {
+      "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/mm/flush.c",
+      "sha256": "f7567b42c1e85e46a5facca80d4df3a86bbf70df11371a318064956230127324"
+    },
+    {
+      "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/page.h",
+      "sha256": "0aa3bd91062c0da6e0a506c285ed4f6ec6a369417eb1164915e00c2c8b0158b7"
+    },
+    {
+      "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/cacheflush.h",
+      "sha256": "a72bba6f82b3bc904db88f9b7bf64c0c5cc9a545662ab225dff0ec7633f3bd70"
+    },
+    {
+      "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/memory.h",
+      "sha256": "e39e06164beb5296da07018eae18c35954ed95f86fe738eeefa473899f3c5f1a"
+    },
+    {
+      "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/pgtable-prot.h",
+      "sha256": "b72a236a901133b14b075158fadb7af26d83a89522a96ce710eae2c698538cbb"
+    },
+    {
+      "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/mm/proc.S",
+      "sha256": "4baf740743e51448160911a9b512c35ad337869cfcc254759bbaac703ce111e8"
+    },
+    {
+      "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/kernel/cpufeature.c",
+      "sha256": "6554aa4188aab76eb85dc9fdfee47472056bb85bd9410c6322a75930e36b613f"
+    },
+    {
+      "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/kernel/cpu_errata.c",
+      "sha256": "b665927a9c93713ee139311a354400cc9b9418e2c5651d81afe6c4868634adc4"
+    },
+    {
+      "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/Kconfig",
+      "sha256": "396b3116882029b735e74cf27ea80d9266e3663e5a419f94a04becbbb00cdc2b"
+    },
+    {
+      "path": "work/kernel-ack-6.18/lya-kernel/mm/memory.c",
+      "sha256": "d4f91f6577efd775eae491aa334bf6e403c430a096a384573887482ba321f3a4"
+    },
+    {
+      "path": "work/kernel-ack-6.18/lya-kernel/include/linux/highmem.h",
+      "sha256": "627d7c6eba389425a5c6257db0a62db6fe2c09b5ef5287cac53233428d057449"
+    }
+  ],
+  "configs": {
+    "ack": {
+      "path": "work/kernel-ack-6.18/bazel-bin/devices/huawei/lya/lya_usb2_fault_config/out_dir/.config",
+      "sha256": "0c137fe3426c20765156f7020308baa28757c43952facc734e8a7a0fa8d90042"
+    },
+    "reference": {
+      "path": "work/kernel-screen-log/out/.config",
+      "sha256": "aee9f910330a5d15ada2c06642b7849b6391730dbecea05922c03ac1e4d4787d"
+    }
+  },
+  "linked": {
+    "ack": {
+      "elf": {
+        "path": "work/kernel-ack-6.18/bazel-bin/devices/huawei/lya/lya_usb2_fault/vmlinux",
+        "sha256": "99d218d8c8ad08d78b1fccfae17ef52a0878483d4ed6d57948ee4a82cdaaa9d5"
+      },
+      "symbols": [
+        {
+          "name": "copy_page",
+          "address": "0xffffffc0804837bc",
+          "size": 184
+        },
+        {
+          "name": "copy_highpage",
+          "address": "0xffffffc080038308",
+          "size": 76
+        },
+        {
+          "name": "copy_user_highpage",
+          "address": "0xffffffc080038358",
+          "size": 92
+        },
+        {
+          "name": "flush_dcache_page",
+          "address": "0xffffffc080038564",
+          "size": 76
+        }
+      ],
+      "disassembly": {
+        "path": "work/kernel-ack-6.18/usb2-fault-device/copy-cache-review/ack-copy-disassembly.txt",
+        "sha256": "36ba6cabd412624a47c60232ef1c3cb754a9c1a20a91e9428c8c26c8ebb19544"
+      }
+    },
+    "reference": {
+      "elf": {
+        "path": "work/kernel-screen-log/out/vmlinux",
+        "sha256": "05196fe8b36d2ab9f9d3f963633500f612d202e413b3cb28ae9220cbb7b2b6b7"
+      },
+      "symbols": [
+        {
+          "name": "copy_page",
+          "address": "0xffffff80084ae1a0",
+          "size": 168
+        },
+        {
+          "name": "__cpu_copy_user_page",
+          "address": "0xffffff800809da20",
+          "size": 100
+        },
+        {
+          "name": "flush_dcache_page",
+          "address": "0xffffff800809daa0",
+          "size": 44
+        }
+      ],
+      "disassembly": {
+        "path": "work/kernel-ack-6.18/usb2-fault-device/copy-cache-review/reference-copy-disassembly.txt",
+        "sha256": "5293a6e244bb183468e7b3d994af0d76423bcb7a682a7bd3f2dec6cf691f031f"
+      }
+    }
+  },
+  "hardware_evidence": {
+    "path": "work/kernel-ack-6.18/usb2-fault-device/independent-raw-fault-review.json",
+    "sha256": "5aedc2327c79fc2f865f046817e5639e6c7d08ad39d74dd3ca1e7d03e06d7e6e"
+  },
+  "reference_register_evidence": {
+    "path": "reports/kernel-reference-capture-runtime.json",
+    "sha256": "6bc02e96f9df93a4da770e5d74c11316d8067a4e58121b4e029ceff089529602"
+  },
+  "normal_anon_cow_path": {
+    "ack": "__wp_page_copy_user -> inline copy_mc_user_highpage -> copy_user_highpage -> copy_page -> flush_dcache_page",
+    "machine_check_fallback": "ARM64 does not define copy_mc_to_kernel in this source; the inline generic wrapper calls copy_user_highpage and returns0.",
+    "reference": "cow_user_page -> generic copy_user_highpage -> copy_user_page/__cpu_copy_user_page -> copy_page -> flush_dcache_page",
+    "ack_mte_kasan": "CONFIG_ARM64_MTE=n and KASAN=n. Actual copy_user_highpage links directly to copy_page with no tag-copy path.",
+    "page_to_virt": "Current source uses u64 page-index and address arithmetic; linked conversion uses 64-bit LSR/ADD. No 32-bit truncation found."
+  },
+  "copy_assembly": {
+    "common": "Integer LDP loads and STNP stores; 128-byte chunks,4096-byte total; no SIMD,DC maintenance,SMC or HHEE call in either routine.",
+    "reference": "x18 counter initialized3968,31 pipeline iterations plus final128-byte stores. Optional prefetch is selected only for Cavium ThunderX, not Cortex-A55.",
+    "ack": "Destination-page-offset termination replaces counter:31 pipeline iterations plus final128-byte stores. x18 and x19..x30/SP untouched by leaf routine.",
+    "mops": "CONFIG_AS_HAS_MOPS permits alternative instruction block; default linked branch skips it. Capability activation requires ID_AA64ISAR2.MOPS. No claim of reading the physically patched function on phone.",
+    "abi": "Actual ACK caller uses x18 shadow-call-stack and copy_page preserves it. Blindly importing old copy_page would clobber x18 and break SCS; current code does not have that bug.",
+    "source_delta_not_found": "No Huawei-specific copy/cache operation to port was found in reviewed4.9 paths."
+  },
+  "cache_maintenance": {
+    "flush_dcache_page": "Both kernels clear PG_dcache_clean metadata only; actual linked routines contain no DC operation.",
+    "flush_cache_page": "Empty on4.9; empty generic implementation onACK.",
+    "icache": "Both defer instruction coherency until executable mappings; anonymous writable NX stack is not an executable mapping. IDC/DIC changes therefore do not establish missing stack-data visibility.",
+    "not_recommended": "Do not add blanket cache flushes or make the data page executable without evidence identifying a visibility or mapping defect."
+  },
+  "memory_attributes": {
+    "hardware_midR": "0x411fd050 (Cortex-A55r1p0)",
+    "hardware_sctlr": "0x3475591d",
+    "tcr_shared_with_working_reference": "0x32b5593519",
+    "decoded_tcr": {
+      "T0SZ": 25,
+      "IRGN0": 1,
+      "ORGN0": 1,
+      "SH0": 3,
+      "T1SZ": 25,
+      "A1": 1,
+      "IRGN1": 1,
+      "ORGN1": 1,
+      "SH1": 3,
+      "IPS": 2,
+      "AS": 1,
+      "HA": 0,
+      "HD": 0
+    },
+    "translation_walk": "Both IRGN and ORGN fields equal1 and SH fields3 for both TTBR halves:WBWA,inner-shareable.",
+    "normal_ram_mair": "Working reference MT_NORMAL=index4 of0xbbff440c0400 givesff. ACK MT_NORMAL=index0 of0x40044ffff givesff. MAIR index renumbering does not change normal RAM cacheability.",
+    "far_mapping": "Observed data PTE00c00001016aefc3 uses AttrIndx0,SH3 and UXN. This is the failed instruction target, not a captured parent/child stack PTE.",
+    "asid_scope": "TCR.A1=1 uses TTBR1 ASID; zero ASID in observed TTBR0 is not by itself a defect. Dedicated context-switch review is separate."
+  },
+  "a55_errata": [
+    {
+      "id": "1024718",
+      "config": "enabled in both",
+      "assessment": "Hardware AF/DBM disabled in both; observed TCR.HA/HD0. Not a missing enabled-DBM workaround."
+    },
+    {
+      "id": "1530923",
+      "config": "enabled ACK",
+      "assessment": "A55r1p0 is in affected match range; existing speculative-AT workaround compiled. Description concerns guest context switching; no new fix inferred here."
+    },
+    {
+      "id": "2441007",
+      "config": "disabled ACK, though umbrella repeat-TLBI enabled for other errata",
+      "assessment": "Documented race involves BBM on one CPU and access on another; maxcpus1 makes this a weak direct explanation. Firmware activity not modeled, and not proven by current evidence."
+    }
+  ],
+  "limits_and_next_evidence": [
+    "QEMU A55/A76 actual legacy-CPU runtime tests passed, but they do not reproduce Huawei firmware or caches.",
+    "Hardware physical roots and data in this fault exceed4GiB; prior virt runtime RAM was below4GiB. No truncation was found, but that address-placement dimension was not exercised.",
+    "Exact child-spill/parent-FP-LR correspondence is stronger than a generic bad-copy theory. Capture parent and child stack PTE/PFN, intended versus read-back TTBR1ASID/TTBR0, and COW copy source/destination PFNs to separate aliasing from copy contents.",
+    "A CLONE_VM reproduction would show intentionally shared-memory corruption but would not explain why the real SIGCHLD-only clone aliases; no such test was added."
+  ],
+  "source_evidence": {
+    "path": "work/kernel-ack-6.18/usb2-fault-device/copy-cache-review/report.json",
+    "sha256": "ad02ffc8dc8133d82714ca3c91eb289f5b762056d892d68b65bc1ea7dd098521"
+  }
+}

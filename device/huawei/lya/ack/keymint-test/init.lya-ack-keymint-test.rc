@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: Apache-2.0
+# Isolated RAM-/data boot trial only; not installed by a normal LYA product.
+on early-fs && property:ro.boot.init_rc=/system/etc/init/hw/init.lya-ack.rc && property:ro.boot.lya_keymint_test=1 && property:ro.debuggable=1
+    start lya_ack_keymint_software_test
+
+service lya_ack_keymint_software_test /system_ext/bin/hw/lya-ack-keymint-software-test
+    class early_hal
+    disabled
+    user nobody
+    seclabel u:r:lya_ack_keymint_test:s0
+    stdio_to_kmsg

@@ -1,0 +1,28 @@
+{
+  "boot_id": "a20bbae2-7f8e-423b-bc93-3231046ef6be",
+  "kernel_build_id": "a910b1ccec5c30cc4c468561b936c9fec40644ab",
+  "kernel_sha256": "52008ee19f1dad653436993100d4afa4d31ffd2a907a990165f82aea8df6d296",
+  "status": "normal_unified_eoc_current_qualification_build_and_screen_off_charging_verified",
+  "physical_full_charge_termination_tested": false,
+  "physical_recharge_tested": false,
+  "installed_termination_current_ua": 160000,
+  "qualification_seconds": 30,
+  "below_cv_samples_keep_eoc_disabled": true,
+  "samples": 46,
+  "last30_mean_current_into_battery_ua": 86058.2,
+  "inhibit_auto_recovery_verified": true,
+  "thermal_hal_real_binder_query_passed": true,
+  "thermal_emulation_compiled": false,
+  "taint": 0,
+  "inputs": {
+    "scripts/verify_ack_charge_termination_device.py": "d2557c5902ca1b2025ee41f0b9c1909e697b20f10788498ab78aa331781b4459",
+    "reports/user-android17-261119050834129669.json": "b16ea09026012093dae135efb8c071bde1cc49dd0b012ea3863e7d3505cfe0e1",
+    "work/lya-wifi-private-build/user-261119050834129669-manifest.json": "6f7e8ccb192428132338c6c314fda35ce6e21a0ad95807c1dda173bddb6cccdc",
+    "reports/ack-charge-termination-screen-off-v1-device.json": "73dfb66044ea22210caa3ddca5b40aa400e5eb9ec2466c2e1759867bc09325df",
+    "reports/ack-thermal-hal-client-build-v2.json": "45f09a0603ffafd89440cd3b6be702117e8f0e5173fef336445bded54fdf0f7d"
+  },
+  "evidence": {
+    "work/ack-charger-eoc-v1/normal-acceptance/thermal-binder.txt": "9d519bc7edad838a717116b4c05eb11e907a912367c7f6818487a57961372974",
+    "work/ack-charger-eoc-v1/normal-acceptance/normal-final.txt": "7ee64a2ed296e2eecaad52737f5253d03f1429b2dc6a78fb44c1a9b20ae05eb6"
+  }
+}

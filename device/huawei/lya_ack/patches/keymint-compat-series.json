@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "scope": "LYA hardware Keymaster to KeyMint AIDL integration and early boot.",
+  "patches": [
+    {
+      "file": "0015-compile-lya-keymint-v1-compat.patch",
+      "project": "system/security",
+      "sha256": "09d429a7c6f8feffda2d107a40fc432c1430da6679afca225bead5babc5e9976",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "123cc4af487922618cd99f28d05736e47eba7b00"
+        }
+      },
+      "reason": "Reuse the legacy Keymaster translation in an AIDL V1 vendor service without its software provider or platform service discovery."
+    },
+    {
+      "file": "0016-allow-keymint-v1-tag-helpers.patch",
+      "project": "hardware/interfaces",
+      "sha256": "e4932ead67fff6046aeb56a87de51f5673e699654048d8b5652416af207fe1b8",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "a0221f11248a924532444fc7de85d41998b9fe1e"
+        }
+      },
+      "reason": "Expose the shared typed-tag helpers to the LYA AIDL V1 build."
+    },
+    {
+      "file": "0019-skip-shared-apex-mount-namespace-switch.patch",
+      "project": "system/core",
+      "sha256": "944e5023a0a353635b40ddb4e961b17ed44d97b5867438e7acaf06690cc81f27",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "65d661b1a536701e8b118be4e9728d7b5ca727c9"
+        }
+      },
+      "reason": "Treat the shared bootstrap and default APEX mount namespace as a no-op during init startup."
+    },
+    {
+      "file": "0020-scope-trustedcore-linker-namespaces.patch",
+      "project": "system/linkerconfig",
+      "sha256": "61597954bbf789334d561d222636686d95ba0c290d2a147c1667df4a38f38536",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "f6b4bd983b909a907cf7e9fae8a6365d827638b6"
+        }
+      },
+      "reason": "Select private Huawei daemon libraries with secure exec and link the isolated HAL namespace directly to the bionic providers."
+    },
+    {
+      "file": "0021-scope-stock-keymaster-linker-namespace.patch",
+      "project": "system/linkerconfig",
+      "sha256": "eec5951d4dfe3f60258b4fdda171eabdbc89f78193633ada4cfe45a36446d911",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "f6b4bd983b909a907cf7e9fae8a6365d827638b6"
+        }
+      },
+      "reason": "Load the verified EMUI Keymaster runtime only in the original Huawei service."
+    },
+    {
+      "file": "0022-match-linker-section-for-an-exact-executable.patch",
+      "project": "bionic",
+      "sha256": "4b096a4ac5473d486ac319cf0fc145a4175ea4543414b66e6e4aa65dfe9868ed",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "ff3bb041547924ac1a7504e4b3bd3ea18169ca2f"
+        }
+      },
+      "reason": "Allow an exact executable path to select a private linker section."
+    },
+    {
+      "file": "0023-scope-legacy-keymaster-at-its-stock-path.patch",
+      "project": "system/linkerconfig",
+      "sha256": "23ad1d390fa9080c27c0c00839a134f461cbd02a4062692f5400ea39ac8266d5",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "f6b4bd983b909a907cf7e9fae8a6365d827638b6"
+        }
+      },
+      "reason": "Select the existing legacy library section for the exact OEM executable."
+    },
+    {
+      "file": "0024-reserve-the-stock-keymaster-install-path-for-lya.patch",
+      "project": "hardware/interfaces",
+      "sha256": "fb79fdb5b9e4e38e2826a409807b72247d754f577195ae0a0ba7bed268dffa13",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "a0221f11248a924532444fc7de85d41998b9fe1e"
+        }
+      },
+      "reason": "Reserve the stock Keymaster executable path for the verified Huawei prebuilt on LYA."
+    },
+    {
+      "file": "0025-scope-stock-gatekeeper-linker-namespace.patch",
+      "project": "system/linkerconfig",
+      "sha256": "6d33b3354775a41986dd4c0f7c182387edc8b79a5ac32f0d16d27f5635277f91",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "f6b4bd983b909a907cf7e9fae8a6365d827638b6"
+        }
+      },
+      "reason": "Load the verified VNDK 28 Gatekeeper dependencies only for the original Huawei service."
+    },
+    {
+      "file": "0030-reserve-stock-gatekeeper-install-paths.patch",
+      "project": "hardware/interfaces",
+      "sha256": "7debef8c2cdfbe141e7da8c373f87558c40f8276f41585e222be735a61f65138",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "a0221f11248a924532444fc7de85d41998b9fe1e"
+        }
+      },
+      "reason": "Reserve the legacy Gatekeeper executable and implementation paths for the verified Huawei pair."
+    },
+    {
+      "file": "0031-scope-lya-gnss-linker-namespace.patch",
+      "project": "system/linkerconfig",
+      "sha256": "a23a2021b13cf0d472ab6524a636c0f71e54283f65ab29bc141290a3b9b9a882",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "f6b4bd983b909a907cf7e9fae8a6365d827638b6"
+        }
+      },
+      "reason": "Provide the verified legacy GNSS libraries only to the two LYA GNSS executables."
+    }
+  ]
+}

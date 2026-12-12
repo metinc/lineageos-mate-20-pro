@@ -1,0 +1,165 @@
+// SPDX-License-Identifier: GPL-2.0-only
+
+&usb_voltage {
+	huawei,enable-modem-reset-mailboxes;
+};
+
+/ {
+	trusted_core {
+		compatible = "trusted_core";
+		interrupt-parent = <&gic>;
+		interrupts = <0 344 4>;
+	};
+
+	modem-control {
+		compatible = "simple-bus";
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+
+		/* Indices 0 and 1 alias SCTRL in the installed firmware ABI. */
+		modem-sysctrl@fff0a000 {
+			compatible = "hisilicon,sysctrl_app";
+			reg = <0 0xfff0a000 0 0x1000>,
+			      <0 0xfff0a000 0 0x1000>,
+			      <0 0xe0200000 0 0x1000>;
+			reg_sum = <3>;
+		};
+
+		modem-ipc@ff011000 {
+			compatible = "hisilicon,ipc_balong_app";
+			reg = <0 0xff011000 0 0x1000>;
+			interrupt-parent = <&gic>;
+			interrupts = <0 154 4>, <0 155 4>;
+		};
+
+		modem-ipc-v230@fff21000 {
+			compatible = "hisilicon,ipc_v230_app";
+			reg = <0 0xfff21000 0 0x1000>;
+			src_id = <4>;
+			recv_mbx_id = <8>;
+		};
+
+		modem-fiq@fff35000 {
+			compatible = "hisilicon,fiq";
+			reg = <0 0xfff35000 0 0x1000>;
+			chip_type = <0>;
+
+			cpu0_fiq {
+				index = <0>;
+				fiq_enable_offset = <0x12c>;
+				fiq_enable_bit = <12>;
+				fiq_clear_offset = <0x12c>;
+				fiq_clear_bit = <12>;
+				fiq_status_offset = <0x12c>;
+				fiq_status_bit = <12>;
+			};
+
+			cpu1_fiq {
+				index = <1>;
+				fiq_enable_offset = <0x12c>;
+				fiq_enable_bit = <13>;
+				fiq_clear_offset = <0x12c>;
+				fiq_clear_bit = <13>;
+				fiq_status_offset = <0x12c>;
+				fiq_status_bit = <13>;
+			};
+		};
+	};
+
+	modem-reset {
+		compatible = "hisilicon,cp_reset_app";
+		scbakdata13 = <0x440>;
+	};
+
+	/* ICC computes shared FIFO offsets in this exact child order. */
+	modem-icc {
+		compatible = "hisilicon,icc_balong_app";
+
+		sddr {
+			ref = "sddr";
+			plus_size = <0x14>;
+
+			icc_channel_drv {
+				ch_name = "DRV";
+				cfg = <0x0 0x3 0x1000 0x1f 0x6 0x32 0x1>;
+			};
+
+			icc_channel_rfile {
+				ch_name = "RFILE";
+				cfg = <0x1 0x3 0x1000 0x1f 0x6 0x14 0x1>;
+			};
+
+			icc_channel_nv {
+				ch_name = "NV";
+				cfg = <0x2 0x3 0x1000 0x1f 0x6 0x14 0x1>;
+			};
+
+			icc_channel_guom0 {
+				ch_name = "GUOM0";
+				cfg = <0x3 0x3 0x4000 0x1f 0x6 0x14 0x1>;
+			};
+
+			icc_channel_guom1 {
+				ch_name = "GUOM1";
+				cfg = <0x4 0x3 0x0 0x1f 0x6 0x14 0x1>;
+			};
+
+			icc_channel_guom2 {
+				ch_name = "GUOM2";
+				cfg = <0x5 0x3 0x0 0x1f 0x6 0x14 0x1>;
+			};
+
+			icc_channel_guom3 {
+				ch_name = "GUOM3";
+				cfg = <0x6 0x3 0x0 0x1f 0x6 0x14 0x1>;
+			};
+
+			icc_channel_guom4 {
+				ch_name = "GUOM4";
+				cfg = <0x7 0x3 0x20000 0x1f 0x6 0x14 0x1>;
+			};
+
+			icc_channel_guom5 {
+				ch_name = "GUOM5";
+				cfg = <0x8 0x3 0x0 0x1f 0x6 0x14 0x1>;
+			};
+
+			icc_channel_cshell {
+				ch_name = "CSHELL";
+				cfg = <0x9 0x3 0x2000 0x1f 0x6 0x14 0x1>;
+			};
+
+			icc_channel_panrpc {
+				ch_name = "PANRPC";
+				cfg = <0xa 0x3 0x1000 0x1f 0x6 0x14 0x1>;
+			};
+
+			icc_channel_acmax {
+				ch_name = "ACMAX";
+				unused = <0x1>;
+				cfg = <0xb 0x3 0x0 0x1f 0x6 0x14 0x1>;
+			};
+
+			icc_channel_amcore {
+				ch_name = "A-M";
+				cfg = <0xd 0x3 0x200 0x1d 0x6 0x14 0x1>;
+			};
+
+			icc_channel_vt_voip {
+				ch_name = "VT_VOIP";
+				cfg = <0x10 0x3 0x1000 0x1f 0x6 0x14 0x0>;
+			};
+
+			icc_channel_ipc_extend {
+				ch_name = "IPC_EXTEND";
+				cfg = <0x14 0x4 0x200 0x1e 0x14 0x14 0x1>;
+			};
+
+			icc_channel_dynamic {
+				ch_name = "DYNAMIC";
+				cfg = <0x15 0x3 0x200 0x1f 0x6 0x14 0x1>;
+			};
+		};
+	};
+};

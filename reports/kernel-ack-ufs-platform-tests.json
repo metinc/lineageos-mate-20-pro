@@ -1,0 +1,24 @@
+{
+  "status": "actual_native_platform_callbacks_host_tests_passed",
+  "stdout": "ACTUAL_NATIVE_PLATFORM_CALLBACK_TEST_PASS 47 cases\n",
+  "inputs": {
+    "device/huawei/lya/ack/ufs/lya-ufs-platform.c": "d32e24c7f3c214bef5a8c27990baa7aa1bbf0e022ffc3707742babc5637e60c6",
+    "scripts/test_ack_ufs_platform.py": "1e17ee187509b8acba049c5d7ab763d6ec05c74c1b355af99e1eab760930ddc6",
+    "work/kernel-ack-6.18/ufs-port/platform-tests/test.c": "d5c118456e99ab216f92c92307cf8f08dd211bf762da67c64ad0406d368d0638"
+  },
+  "extracted_functions": [
+    "lya_platform_stop",
+    "lya_platform_init",
+    "lya_platform_exit",
+    "lya_platform_hce",
+    "lya_platform_link",
+    "lya_platform_reset",
+    "lya_vcc_put"
+  ],
+  "hardware_tested": false,
+  "limits": [
+    "Mocked IO, clock and regulator counters; no real CCF/regulator/IRQ/DMA execution.",
+    "The full probe and real OF supplier binding are not exercised by this harness.",
+    "A modeled stuck HCI verifies the panic boundary, not actual hardware DMA-stop behavior."
+  ]
+}

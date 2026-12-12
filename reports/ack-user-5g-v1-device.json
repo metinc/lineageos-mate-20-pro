@@ -1,0 +1,62 @@
+{
+  "boot_id": "43fe2b05-c618-400d-83b2-f5d93e674e4d",
+  "kernel_build_id": "69276f80d4f8a51e55e91496cab25d66992109bf",
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-17T01:22:22.735132+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "f69384e9bc528d997b6e43b4fd92b348e7b8bd65c11b4fd1feb6c243e1b62335"
+    },
+    "evidence": {
+      "path": "work/ack-user-5g-v1/maintained-bringup-profile.txt",
+      "sha256": "f59c450e36199cc6052f05ba812f5e67eb383f04ca56410e05ed5f6ddfdc20ca"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "selinux_mode": "Permissive",
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "primary_drm_node": "/dev/dri/card0",
+    "display_node_selector_sha256": "dc619b93c0857880049c219c4426fb8168b32c524b85a0f2af863cc2c9fd78c1",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true,
+    "touch_ui_test_profile": null
+  },
+  "status": "5ghz_not_found_bssid_pin_removed_2ghz_restored",
+  "evidence": {
+    "attempt": {
+      "path": "work/ack-user-5g-v1/attempt.txt",
+      "sha256": "32bb1211c009b2757025175bf0436ff11b7385c1b0c7be7283756b384d68318b"
+    },
+    "details": {
+      "path": "work/ack-user-5g-v1/details.txt",
+      "sha256": "e87dd9b865366336154e2e0cab92cb20bc717588d3801268695e4f6cdaaec90b"
+    },
+    "restored": {
+      "path": "work/ack-user-5g-v1/restored.txt",
+      "sha256": "134877d7e9456ba4476303745528f89efad08cf548446b271dc2bc87e60ad1b9"
+    },
+    "final": {
+      "path": "work/ack-user-5g-v1/final.txt",
+      "sha256": "02bb246d3e0dd488529745bf5ab010b3f0c47c5dbcdbd7e112d5e62c02695812"
+    },
+    "scan": {
+      "path": "work/ack-user-5g-v1/scan.txt",
+      "sha256": "337130bad168587c60e5d65cb53e68a3085a1022dea74dae1ec3a505185e1ff7"
+    },
+    "all-scans": {
+      "path": "work/ack-user-5g-v1/all-scans.txt",
+      "sha256": "493cfb69ec2ba721d7094c7e978a447d4874f0e2308c20012e87d53c06b3ea56"
+    },
+    "reference-current": {
+      "path": "work/ack-user-5g-v1/reference-current.txt",
+      "sha256": "995d135c6d5cf9258e4e5fe30234454dd516d3da7271d1f9149fd4ea1f4c2dcf"
+    }
+  },
+  "limitations": [
+    "5-GHz BSSID was absent in this scan; no 5-GHz association or VHT serialization behavior was demonstrated.",
+    "A separate 5180-MHz network was visible; this does not prove that the target AP was broadcasting or that all 5-GHz reception is correct.",
+    "Network was recreated without BSSID restriction and reconnected on 2.4 GHz; credentials and security were preserved using supplied values."
+  ]
+}

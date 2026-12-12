@@ -1,0 +1,32 @@
+{
+  "status": "two_frame_irq_order_observed_not_buffer_reuse_proof",
+  "trace": {
+    "path": "work/kernel-ack-6.18/keymint-test-v83-device/display-irq-trace.txt",
+    "sha256": "d3501fdbdd3c90af567e59064717db65fee3f9eb415e81256577678fa02a9e54"
+  },
+  "test_window_s": {
+    "BEGIN": 79.612983,
+    "END status=0": 85.363624
+  },
+  "events_in_window": 534,
+  "frames": [
+    {
+      "address": "0x90a00000",
+      "first_active_start_s": 79.755657,
+      "active_start_bits": "0x00001080",
+      "frame_end_s": 79.773113,
+      "frame_end_bits": "0x00000102"
+    },
+    {
+      "address": "0x91c00000",
+      "first_active_start_s": 80.337228,
+      "active_start_bits": "0x00001080",
+      "frame_end_s": 80.354683,
+      "frame_end_bits": "0x00000102"
+    }
+  ],
+  "limits": [
+    "Address/IRQ order does not itself prove all prior DMA reads have retired.",
+    "The submitted buffers were not reused and remain held until reboot."
+  ]
+}

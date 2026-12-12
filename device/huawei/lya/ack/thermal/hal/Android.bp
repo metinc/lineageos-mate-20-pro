@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: Apache-2.0
+package { default_applicable_licenses: ["Android-Apache-2.0"] }
+// Explicit target until matched ACK images and framework acceptance are verified.
+cc_binary {
+    name: "android.hardware.thermal-service.lya",
+    vendor: true,
+    relative_install_path: "hw",
+    cpp_std: "c++20",
+    cppflags: ["-fexceptions"],
+    cflags: ["-Wall", "-Wextra", "-Werror"],
+    srcs: ["main.cpp", "Thermal.cpp", "ThermalState.cpp"],
+    static_libs: ["android.hardware.thermal-V3-ndk"],
+    shared_libs: ["libbinder_ndk", "liblog"],
+    init_rc: ["thermal-lya.rc"],
+    vintf_fragments: ["thermal-lya.xml"],
+}

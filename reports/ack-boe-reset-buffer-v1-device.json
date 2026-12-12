@@ -1,0 +1,215 @@
+{
+  "status": "fresh_reset_buffer_policy_and_integrated_android_sleep_wake_verified",
+  "identity": {
+    "boot_id": "c7338dc3-196d-428c-a1cb-53fa0301ab4c",
+    "build_id": "58fa6b9548ff47f8f5358cf383b82d72d39e5bd1",
+    "notes_sha256": "11b766cfdc959e0215802a315ffb38f8354cbc6535f8a6f54effe7e7617dcf15"
+  },
+  "image_sha256": "1eca11d3ed8f158b63a1c5627837d6c3446de3c0f238777912e1381ec50cc4b0",
+  "launcher": {
+    "path": "reports/user-android17-261118152717887067.json",
+    "sha256": "694dcb07b2943f619a24326a3f7bb20c3c0b36b65a33daba5d695f8cae6648d5"
+  },
+  "manifest": {
+    "path": "work/lya-wifi-private-build/user-261118152717887067-manifest.json",
+    "sha256": "526faf17d1e646bc109b32988f5b7c6db714b153636e6d9896d6418837411947"
+  },
+  "packaged_channel_source_matches": true,
+  "implementation": "Ignore inherited buffer control. Require fresh reset address/module clears, CH_CTL0xf000 and DMA_BUF_CTRL0xc, then restore RDMA/DFC from the pinned XRGB park and the checked reset policy. Source writers are executed with the reset buffer fixture; host initial state deliberately contains another value.",
+  "prior_reset_default_observation": {
+    "path": "reports/ack-boe-channel-v1-device.json",
+    "sha256": "2e8be5d1b385053db30837fc2b385a9ab6136055550ec6f9dd041a2a3ae984cc"
+  },
+  "host_tests": {
+    "path": "work/display-reliability/channel-reset-buffer/host-tests.txt",
+    "sha256": "4e399cf9c493c53005620feab0b5b5d93e52e763884b8246537c7755874c7384"
+  },
+  "inputs": [
+    {
+      "path": "device/huawei/lya/ack/display/lya-boe-channel.h",
+      "sha256": "d774a7c1cbf631766aea201c986cbcc347c31ac691baa764fd98c9956b1616a9"
+    },
+    {
+      "path": "scripts/analyze_ack_rdma_init.py",
+      "sha256": "54c27d5eb4b355b4ab700ac6c7958234811f2f357358788e27425e5c690b158e"
+    },
+    {
+      "path": "scripts/test_ack_boe_channel.py",
+      "sha256": "b92b810a0b90c27886501ccf91e32ecdcaf6facc3564316c2a17d5190871eea5"
+    }
+  ],
+  "source_traces": {
+    "path": "work/display-reliability/channel-reset-buffer/source-traces.json",
+    "sha256": "192e3941e4f4b60d0b6cc2b791d80b4d6fe54f268556d1de4590d3d8b372fc08"
+  },
+  "automatic_trial": {
+    "machine_interval": [
+      246.816464,
+      248.908355
+    ],
+    "machine_sleep_seconds": 2.091891,
+    "request_tid": 5474,
+    "service_tgid": 2560,
+    "membership_evidence": {
+      "path": "work/display-reliability/channel-reset-buffer/post-trial.txt",
+      "sha256": "f2419901bc908d4de790f5a21a425687993509f4f4b1df94b39a0866f3a042db"
+    },
+    "wake_irq": 13,
+    "wake_irq_name": "lya-soc-rtc",
+    "rtc_fallback_armed_seconds": 15,
+    "wake_alarm_cause": "Observed IRQ only; the trace does not uniquely identify which programmed RTC/alarm deadline caused this short interval.",
+    "stats": {
+      "success_before": 0,
+      "success_after": 1,
+      "fail_before": 0,
+      "fail_after": 0
+    },
+    "trace_entries": [
+      4607,
+      4607
+    ],
+    "quiesce_ret": 0,
+    "quiesce_attempts": 2,
+    "wlan_resume_ret": 0,
+    "post_resume_d2_reset_and_frame_drain_checks": true,
+    "usb_configured_seconds_after_observer_resume": 1.27,
+    "usb_first_setup_after_machine_end_seconds": 0.736817,
+    "storage_crc32_before_and_after": "15d59234",
+    "internet_ping_received_after": 2,
+    "surfaceflinger_pid_before_and_after": 3061,
+    "taint_after": 0,
+    "kernel_fault_signatures": [],
+    "no_recovery_during_trial": true,
+    "probe": {
+      "path": "work/display-reliability/channel-reset-buffer/automatic-test.sh",
+      "sha256": "8261ee13ee5de9963058c279f3dc5af33f31501b8374a21989e89b3217978e69"
+    },
+    "log": {
+      "path": "work/display-reliability/channel-reset-buffer/automatic-run.log",
+      "sha256": "04f3b1455174521d331840b1ba04a5d04c9f94d159c7a76a0cf2c6410e6a06ea"
+    },
+    "evidence": {
+      "dmesg.txt": {
+        "path": "work/display-reliability/channel-reset-buffer/automatic-evidence/dmesg.txt",
+        "sha256": "e45cfa719fba454619bfd0b646dc6079d1227439c5e81125f2f4e1d946cd21bd"
+      },
+      "ip.txt": {
+        "path": "work/display-reliability/channel-reset-buffer/automatic-evidence/ip.txt",
+        "sha256": "e34ef8dbab31be52f498eb054193f5ae06e32e292ebd0506e2110a08b82252bd"
+      },
+      "logcat.txt": {
+        "path": "work/display-reliability/channel-reset-buffer/automatic-evidence/logcat.txt",
+        "sha256": "5006db1fb2f85a083ccf046289f4fca0b0a5c69084ca46f2b1e1f55010d6bd45"
+      },
+      "power-before-recovery.txt": {
+        "path": "work/display-reliability/channel-reset-buffer/automatic-evidence/power-before-recovery.txt",
+        "sha256": "3580b0ff2b4b8627ec5196aad83d09a21d6ded9885325f2e4f7bda717f5aa13c"
+      },
+      "result-rc": {
+        "path": "work/display-reliability/channel-reset-buffer/automatic-evidence/result-rc",
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      "suspend-before-recovery.txt": {
+        "path": "work/display-reliability/channel-reset-buffer/automatic-evidence/suspend-before-recovery.txt",
+        "sha256": "353ea9e0af951b0137b721ef4edfe513322b2ead1c0b27e164352c0e7170b9d4"
+      },
+      "suspend-before.txt": {
+        "path": "work/display-reliability/channel-reset-buffer/automatic-evidence/suspend-before.txt",
+        "sha256": "62dde2277e3d7e2655cefcb06df0fd52ad672ad469c246f832dd2843d2241548"
+      },
+      "trace.txt": {
+        "path": "work/display-reliability/channel-reset-buffer/automatic-evidence/trace.txt",
+        "sha256": "e48464a712f2cc748fbec177ce34872ab921fcd6c6687bb0e3f0da07d14fce1a"
+      },
+      "wifi-dump.txt": {
+        "path": "work/display-reliability/channel-reset-buffer/automatic-evidence/wifi-dump.txt",
+        "sha256": "a8fb2d7f0135b6dff77417da229c018b95e044e150f575f49c38fbb3f96b603d"
+      },
+      "wifi-status.txt": {
+        "path": "work/display-reliability/channel-reset-buffer/automatic-evidence/wifi-status.txt",
+        "sha256": "1f3a26711c632e0b41a40595d97a2ca63365005e6e164a27184295d7af90c298"
+      }
+    },
+    "host_usb": {
+      "path": "work/display-reliability/channel-reset-buffer/host-usb.txt",
+      "sha256": "ddefa8ad4f82aa34656c1c8e0cd954ab11f32d7d078edee075e127c2c7bc1e70"
+    },
+    "usb_analysis": {
+      "path": "work/display-reliability/channel-reset-buffer/usb-analysis.json",
+      "sha256": "3d6f2081223f77036235fca26605f5c7cf67a8f2842ea662fbc7a33005f4d341"
+    },
+    "camera": {
+      "path": "work/display-reliability/channel-reset-buffer/automatic.mkv",
+      "sha256": "beaf048febce7d73699fce4ffbc57bf68f4309a13de141817ca959d5e4ed4f7d"
+    },
+    "camera_metadata": {
+      "path": "work/display-reliability/channel-reset-buffer/automatic.mkv.capture.json",
+      "sha256": "76eb9f74ebb878e04bfd0d5ceb53e8ee8570ef1bda5bdffe6a33e2cbc0ecc821"
+    },
+    "camera_contact": {
+      "path": "work/display-reliability/channel-reset-buffer/automatic-contact.jpg",
+      "sha256": "137cb04a942a34c2a11eb140739b69e725b2cd74999662998fcd8ce254666a7e"
+    },
+    "camera_observation": "Inspected lit Settings, dark frames and Settings return/changed rows. Gray capture gap is not counted as physical darkness.",
+    "thread_membership_verified": true
+  },
+  "scrolling_observation": {
+    "gfxinfo_report": {
+      "path": "reports/ack-channel-reset-buffer-gfxinfo.json",
+      "sha256": "7ad49aef18778f104fcb0eed72e3e80c051c93088c71ac955cdff42e329c2adc"
+    },
+    "driver_pacing": {
+      "path": "work/display-reliability/channel-reset-buffer/ui-pacing.json",
+      "sha256": "526d6f2bd5cc46bbe704229c704825b349b8b8adcd06be8b946048365bfb7912"
+    },
+    "analysis_script": {
+      "path": "work/display-reliability/channel-reset-buffer/analyze-ui.py",
+      "sha256": "6de8b12297de525803fa75c5a3fca8c07f2b0b8e9eabe725947202bf3476def9"
+    },
+    "run_log": {
+      "path": "work/display-reliability/channel-reset-buffer/ui-run.log",
+      "sha256": "42052e2594e0de1a0938b451928218d5511473069bd8549e690d775221a072f3"
+    },
+    "runner": {
+      "path": "work/display-reliability/channel-reset-buffer/ui-test.sh",
+      "sha256": "f2db6b5b6a3699b651ab80c2380a0bc3cc85ba0ad7b47c561f326ddab89a1c7e"
+    },
+    "camera": {
+      "path": "work/display-reliability/channel-reset-buffer/ui.mkv",
+      "sha256": "740940d71a13ffb8c5a3a60bc69ce5252043c15e76d4ed4b361752801e0ba0d2"
+    },
+    "camera_contact": {
+      "path": "work/display-reliability/channel-reset-buffer/ui-contact.jpg",
+      "sha256": "02b78f4ed26b5383141d37402fdaaf3f60d26a8b3ab74e064a6e6a0f134e1310"
+    },
+    "camera_observation": "Settings rows change during swipes; optical bands remain as in prior reference comparison. No broad stutter/corruption acceptance claim.",
+    "trace": {
+      "path": "work/display-reliability/channel-reset-buffer/ui-trace.txt",
+      "sha256": "3e23d599d63b1088524ad8f1a1ac46f56996304cbc643c0f9d0aae5c86d28c20"
+    }
+  },
+  "limitations": [
+    "One bounded Android-managed cycle; the runner reacquires its framework wakelock after observing machine end and restores freezer staging.",
+    "USB/UFS and WLAN transport PM remain opt-in. Unrestricted repeated sleep and unplugged-cable behavior remain unverified.",
+    "Shared AXI credit policy and full DSS reset/resources remain open.",
+    "Measured 32ms presentation pacing and gfxinfo dequeue waiting require further work; no final scrolling acceptance."
+  ],
+  "reference_return": {
+    "root_uid": 0,
+    "boot_completed": 1,
+    "boot_uuid": "86da65fe-70f6-435e-8660-0bc697bbf297",
+    "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+    "kernel_ramdisk_full_hashes_match": true,
+    "notes_match": true,
+    "battery_capacity_percent": 100,
+    "battery_temperature_deci_celsius": 330,
+    "evidence": {
+      "path": "work/display-reliability/channel-reset-buffer/reference-return.txt",
+      "sha256": "7bda1edfb4d25fd3f91467981b4153fa7994ff3ec0182c9df4fe1867b5a01b9b"
+    }
+  },
+  "camera_archive": {
+    "path": "work/display-reliability/channel-reset-buffer/archive-verification.json",
+    "sha256": "c0385c5d8d30db61fd6313e0cd9fb8413a9637db24afe13692c80c30d7a1be87"
+  }
+}

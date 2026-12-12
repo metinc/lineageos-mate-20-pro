@@ -1,0 +1,25 @@
+{
+  "trace": "work/kernel-ack-6.18/keymint-test-v122-device/native-trace.txt",
+  "trace_sha256": "80484dfe3daea579aff71f9f3cfb988d312f5ea11cf67f2422ba5d78509f0893",
+  "complete_transactions": 9,
+  "pending_at_end": false,
+  "overwritten_arms": 0,
+  "unmatched_completions": 0,
+  "event_counts": {
+    "active_starts_before_complete_1": 9,
+    "first_active_start_new_address": 9,
+    "te_irqs_strictly_before_matching_start_1": 9
+  },
+  "stop_to_arm_median_ms": 0.04,
+  "arm_to_first_matching_active_start_median_ms": 32.264,
+  "first_matching_active_start_to_complete_median_ms": 17.46,
+  "arm_to_latch_readback_median_ms": 32.286,
+  "latch_readback_to_complete_median_ms": 17.439,
+  "matching_active_start_samples": 9,
+  "latch_samples": 9,
+  "limitations": [
+    "Trace order and RDMA readback do not prove DMA retirement or actual physical frame rate.",
+    "Incomplete and overwritten transactions are excluded from latency medians.",
+    "The captured interval may include setup and idle activity."
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "status": "android_booted_cpufreq_dynamic_cooldown_restore_defect_found",
+  "before_boot_id": "ab7d2626-b371-4647-b533-c97113fefe23",
+  "battery_capacity": 100,
+  "battery_temperature": 260,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "13f2a9477a27f43fee310f8d519dc1ab9743b28df49a95ae49514229eaf64a50",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-7b23f96fae7e/kernel.img",
+  "kernel_sha256": "7b23f96fae7e8e421e9aa8d825cf0659dcb8e452b4ca0c49b1d42a503f23b196",
+  "kernel_build_id": "00d005f2e5fe4013d3935683405ca2ce6253e0a4",
+  "system_image": {
+    "path": "artifacts/android17-ack-graphics-system-8f57c7619366/system.img",
+    "sha256": "8f57c76193667dc932bac9cda3e487d6dcc98f7537018e09674f11c69ce5de72",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "e2ae683acf3edca557e7df94e42a7c1d3c3034c2d686b0c592a69f7a4bd83207",
+  "battery_nv_preflight": {
+    "boot_id": "ab7d2626-b371-4647-b533-c97113fefe23",
+    "cycle_hundredths": 53,
+    "learned_full_uah": 4013409,
+    "helper_sha256": "f8cb4b6d6a6db2e475308d92bd3552194312e021ca7b9408677fcd2520488387",
+    "raw_sha256": "5abced0177834f5067cf9040801ac7948e3b601838493f89cf9c8bbf0fd252bf",
+    "path": "work/kernel-ack-6.18/keymint-test-v47-device/preflight-battery-nv.bin"
+  },
+  "graphics_vendor_image": {
+    "path": "artifacts/android17-ack-graphics-vendor-4e4ac2d25de5/vendor.img",
+    "sha256": "4e4ac2d25de58fe6cd6655f994eaa3acdd925e89fa4cbd20665123f72225c08b",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-13T19:59:27.353266+00:00",
+  "flash_returncode": 0,
+  "flash_output": "ab7d2626-b371-4647-b533-c97113fefe23\n100\n260\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.149 secs (168898147 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "af700be2-32b9-4b3a-a267-9bbaab5329a9",
+  "online_cpus": "0-7",
+  "kernel_taint": 0,
+  "ufs_gear": "HS_GEAR3",
+  "reference_kernel_restored_before_handoff": true,
+  "reference_partitions_readback_verified": true,
+  "cpufreq_policies": {
+    "policy0": "0-3",
+    "policy4": "4-5",
+    "policy6": "6-7"
+  },
+  "governor": "schedutil",
+  "performance_vote_khz": [
+    1792000,
+    1920000,
+    2592000
+  ],
+  "performance_test_temperatures_millic": [
+    34000,
+    35000
+  ],
+  "android_boot_completed": true,
+  "android_handoff_uptime_seconds": 100.68,
+  "android_boot_completed_observed_uptime_seconds": 168.16,
+  "visible_ui": "work/kernel-ack-6.18/keymint-test-v47-device/android-ui.jpg",
+  "known_issue": "After thermal cap, policy frequency may remain stale versus hardware vote; restore fix required",
+  "thermal_guard_hardware_complete": false,
+  "reference_return_boot_id": "ac623818-706b-4bd5-ab63-e9a91602a5ab",
+  "reference_android_boot_completed": true
+}

@@ -1,0 +1,66 @@
+{
+  "status": "live_read_only_ufs_clock_configuration_verified",
+  "observed_utc": "2026-11-11T10:07:00.820765+00:00",
+  "boot_id": "a8ef33d6-d24b-4657-a1ba-63c0c1847d90",
+  "registers": {
+    "mux_div": {
+      "address": "0xfff0a274",
+      "stable_mask": "0x13f"
+    },
+    "gate_latch": {
+      "address": "0xfff0a1b8",
+      "stable_mask": "0x4000"
+    },
+    "gate_status": {
+      "address": "0xfff0a1bc",
+      "stable_mask": "0x4000"
+    },
+    "ppll0_ctrl0": {
+      "address": "0xfff0a100",
+      "stable_mask": "0x3ffffff"
+    },
+    "ppll0_ctrl1": {
+      "address": "0xfff0a104",
+      "stable_mask": "0x5ffffff"
+    },
+    "ppll0_status": {
+      "address": "0xfff0a10c",
+      "stable_mask": "0xf"
+    }
+  },
+  "samples": [
+    {
+      "mux_div": 263,
+      "gate_latch": 33553231,
+      "gate_status": 4186959,
+      "ppll0_ctrl0": 9448197,
+      "ppll0_ctrl1": 104508074,
+      "ppll0_status": 7
+    },
+    {
+      "mux_div": 263,
+      "gate_latch": 33553231,
+      "gate_status": 4186959,
+      "ppll0_ctrl0": 9448197,
+      "ppll0_ctrl1": 104508074,
+      "ppll0_status": 7
+    }
+  ],
+  "derived": {
+    "oscillator_hz": 38400000,
+    "ppll0_hz": 1659999998,
+    "selected_parent": "ppll0",
+    "divider": 8,
+    "subsystem_hz": 207499999,
+    "gate_latch_enabled": true,
+    "gate_status_enabled": true
+  },
+  "writes_performed": false,
+  "clock_ownership_acquired": false,
+  "collector_sha256": "b39592cd0fb004cd0e6082f2dc10e5e60546fd1bff20d93f006b7532df530c3b",
+  "limits": [
+    "Derived register configuration, not an electrical frequency measurement.",
+    "Oscillator frequency is the captured board input; no mux/PLL/gate is changed.",
+    "Live clock-state evidence does not implement the required CCF provider or resource lifecycle."
+  ]
+}

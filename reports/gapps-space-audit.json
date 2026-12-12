@@ -1,0 +1,78 @@
+{
+  "status": "read_only_audit_complete_space_loss_not_fully_attributed",
+  "created_utc": "2026-11-08T21:41:52.335340+00:00",
+  "filesystem": {
+    "type": "ext4",
+    "source": "/dev/nvme0n1p2",
+    "mount": "/",
+    "native_filesystem_snapshots_or_cow": "ext4 has no native CoW/snapshot accounting; mount identifies direct NVMe partition",
+    "tmp": "separate tmpfs"
+  },
+  "current_free_bytes": 57116221440,
+  "gapps_recent_files": {
+    "mtime_audit": "work/gapps-resume/space-audit-20261108T2131.json",
+    "ctime_audit": "work/gapps-resume/space-ctime-audit-20261108T2134.json",
+    "cutoff_utc": "2026-11-08T21:27:00Z",
+    "ctime_selected_allocated_gib": 3.05,
+    "largest_classes": [
+      "ART Fuzzer static archives (~0.47GiB)",
+      "SystemUI R8 dictionary (~0.25GiB)",
+      "Ninja dependency database (~0.24GiB)"
+    ],
+    "hidden_files_included": true,
+    "qualification": "Live non-atomic scans; selected sizes are not an exact disk-use delta. Transient files created and removed between visits can be missed."
+  },
+  "kernel_and_camera": {
+    "vmlinux_each_mib": 403,
+    "temporary_vmlinux_files": 2,
+    "new_artifact_vmlinux_mib": 403,
+    "current_camera_gib": 1.6,
+    "assessment": "These observed files do not explain the full roughly50GiB availability drop."
+  },
+  "open_files": {
+    "unlinked_large_files_visible_to_current_user": [],
+    "large_open_files_audit": "work/gapps-resume/space-open-files-20261108T2136.json",
+    "process_io_audit": "work/gapps-resume/space-writers-20261108T2138.json",
+    "limitation": "FD/io visibility for nsjail compiler processes under another UID is restricted; this is not a privileged all-process survey."
+  },
+  "guard": {
+    "report": "reports/gapps-build-space-guard.json",
+    "threshold_gib": 32,
+    "poll_seconds": 5,
+    "target_process_group": 8156,
+    "older_supervisor_threshold_gib": 16,
+    "older_supervisor_still_active": true
+  },
+  "possible_cleanup_not_performed": {
+    "candidate": "work/out-vanilla/soong/.intermediates",
+    "allocated_bytes": 92700823552,
+    "host_target_inbound_symlinks_found": 0,
+    "host_checkvintf_secilc_apexd_host_are_regular_files": true,
+    "audit": "work/gapps-resume/vanilla-cleanup-symlink-audit.json",
+    "limitations": "Cross-output hardlink sharing and every historical report reference were not exhaustively audited. No deletion is authorized by this report."
+  },
+  "recommendation": "Build and all standard offline validations completed successfully. No cache cleanup is needed. Exact writer behind the earlier transient pressure remains unproven.",
+  "files_deleted": 0,
+  "other_processes_stopped": 0,
+  "free_space_recovered_without_cleanup": {
+    "lowest_guard_observation": {
+      "utc": "2026-11-08T21:49:54.337179+00:00",
+      "free_bytes": 58071449600
+    },
+    "latest_observation": {
+      "utc": "2026-11-08T21:53:30.760779+00:00",
+      "free_bytes": 103278624768
+    },
+    "interpretation": "Part of the pressure was transient or released by another actor; exact file/process attribution remains unproven.",
+    "highest_observation_after_low": {
+      "utc": "2026-11-08T21:49:59.337885+00:00",
+      "free_bytes": 110726778880
+    }
+  },
+  "updated_utc": "2026-11-08T22:06:35.079154+00:00",
+  "build_completed": {
+    "utc": "2026-11-08T22:05:47.939290+00:00",
+    "all_four_steps_exit_zero": true,
+    "guard_finished_without_signals": true
+  }
+}

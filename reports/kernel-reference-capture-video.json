@@ -1,0 +1,78 @@
+{
+  "status": "partial_capture_transcribed_from_video_not_full_log",
+  "video": "work/kernel-reference-capture/control-boot.mkv",
+  "video_sha256": "8ac89cd23616df36c89524942a6d3609191e630f15b85a2a271763056cb596a3",
+  "review_text": "work/kernel-reference-capture/video-review/review.txt",
+  "review_sha256": "f5662a87c7af8559933b0be7b2de3882045de3f79de4c1be365691d922776b61",
+  "frames": {
+    "raw-50024.png": "c2195cb002e9438b8277e2144381435c4aeb7199b588d3c4286f0f8cd9b109ca",
+    "raw-50144.png": "43153b058732ec8d63f519ba265d57b0129e3e9bba9ce2879be0a78652143c27",
+    "raw-50304.png": "ed381e5b5f68bd8c964ecadcd243247a92ed0ff9399c4a7f241ad0b5af37b476",
+    "raw-51144.png": "55f6938fa97170b9509550591bb7e40f4fe8d993b7e4fcb0dcc9c8e4bc60d3b7",
+    "raw-51184.png": "e8a8efb875dcf9557512b5a97ebc7a133f327ed180fcb5edea0eef0b221dba44",
+    "s3-control-crop.png": "bf3476ddeb815e7a47c0c29f69fd5b0071b91a488cc57437b1057fde8cde4f5b",
+    "s5-control-crop.png": "dfcc241d1066e7f4a5cc52d28730fef93833d25d0de609adb1282aabeb7f350a"
+  },
+  "verified_values": {
+    "entry": {
+      "CurrentEL": "4",
+      "SPSel": "1",
+      "DAIF": "3c0",
+      "SCTLR": "30d50838",
+      "TCR": "0",
+      "TTBR0": "0",
+      "TTBR1": "0",
+      "MAIR": "0",
+      "VBAR": "0",
+      "CPACR": "0",
+      "MDSCR": "0",
+      "MIDR": "411fd050",
+      "MPIDR": "81000000",
+      "SP": "0",
+      "x0": "7a00000"
+    },
+    "post_el": {
+      "SCTLR": "30d50838",
+      "DAIF": "3c0",
+      "CurrentEL": "4"
+    },
+    "pre_enable": {
+      "SCTLR": "30d50838",
+      "requested_x0": "34f5d91d",
+      "DAIF": "1c0",
+      "TCR": "32b5593519",
+      "TTBR0": "3024000",
+      "TTBR1": "3027000",
+      "MAIR": "bbff440c0400",
+      "VBAR": "0",
+      "CPACR": "300000",
+      "MDSCR": "1000"
+    },
+    "first_virtual": {
+      "SCTLR": "34f5d91d",
+      "TCR": "32b5593519",
+      "TTBR0": "3024000",
+      "TTBR1": "3027000",
+      "MAIR": "bbff440c0400"
+    },
+    "final_virtual": {
+      "SCTLR": "34f5d91d",
+      "TCR": "32b5593519",
+      "TTBR0": "3024000",
+      "TTBR1": "3027000",
+      "MAIR": "bbff440c0400",
+      "VBAR": "ffffff8008082000"
+    }
+  },
+  "observations": [
+    "Working-reference entry and post-EL SCTLR retain30d50838; both virtual stages read requested34f5d91d including M=1.",
+    "The ~1.2s visible capture dump is followed by ordinary initialization.",
+    "Early enter_recovery_flag=1 is visible, consistent with requested recovery boot; its causal role in eventual eRecovery is not established.",
+    "The65s video ends during drivers; no panic/reset transition was captured."
+  ],
+  "limitations": [
+    "Optical transcription, not retrieved binary/log data. Lowercase d resembles4 in LCD font; enlarged frames used.",
+    "Not every register or captured descriptor was transcribed. Full capture via ADB remains unavailable.",
+    "Late eRecovery does not by itself establish a kernel panic or prove the independently identified lifetime bug caused this attempt."
+  ]
+}

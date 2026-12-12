@@ -1,0 +1,21 @@
+Subject: [PATCH] Allow more secure entries for installed TrustedCore
+
+The signed Baikal image load exhausted the 1,000-entry handshake limit.
+A physical Goodix sample passed the optical check but enrollment then
+exhausted 10,000 entries in 382 ms. Huawei uses 10,000 as a diagnostic
+interval for its shadow loop, while its command loop resumes preempted
+calls. Allow up to 100,000 entries per ACK exchange and retain the
+fail-closed transport cleanup.
+
+diff --git a/drivers/hisi/tzdriver/core/installed_smc.c b/drivers/hisi/tzdriver/core/installed_smc.c
+--- a/drivers/hisi/tzdriver/core/installed_smc.c
++++ b/drivers/hisi/tzdriver/core/installed_smc.c
+@@ -30,7 +30,7 @@
+ #define TC_NS_STARTUP_BUDGET 1000
+ #define TC_NS_RING_LOCK_BUDGET 1000
+ #define TC_NS_DISPATCH_BUDGET 1000
+-#define TC_NS_SMC_BUDGET 1000
++#define TC_NS_SMC_BUDGET 100000
+ #define TC_NS_WAIT_TIMEOUT_MS 15000
+ 
+ /* Firmware owns the registered queue until reboot. */

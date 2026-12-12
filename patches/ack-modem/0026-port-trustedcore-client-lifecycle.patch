@@ -1,0 +1,267 @@
+--- a/drivers/hisi/tzdriver/core/tc_client_driver.c
++++ b/drivers/hisi/tzdriver/core/tc_client_driver.c
+@@ -82,6 +82,7 @@
+ static struct class *g_driver_class;
+ static struct cdev g_tc_ns_client_cdev;
+ static struct device_node *g_dev_node;
++static bool g_client_ready;
+ 
+ 
+ static unsigned int g_device_file_cnt = 1;
+@@ -336,15 +337,16 @@
+ 		return -EINVAL;
+ 	}
+ 
++	*dev_file = NULL;
++	if (!smp_load_acquire(&g_client_ready))
++		return -ENODEV;
++
+ 	dev = kzalloc(sizeof(*dev), GFP_KERNEL);
+ 	if (ZERO_OR_NULL_PTR((unsigned long)(uintptr_t)dev)) {
+ 		tloge("dev malloc failed\n");
+ 		return -ENOMEM;
+ 	}
+ 
+-	mutex_lock(&g_tc_ns_dev_list.dev_lock);
+-	list_add_tail(&dev->head, &g_tc_ns_dev_list.dev_file_list);
+-	mutex_unlock(&g_tc_ns_dev_list.dev_lock);
+ 	mutex_lock(&g_device_file_cnt_lock);
+ 	dev->dev_file_id = g_device_file_cnt;
+ 	g_device_file_cnt++;
+@@ -357,6 +359,9 @@
+ 	mutex_init(&dev->shared_mem_lock);
+ 	mutex_init(&dev->login_setup_lock);
+ 	init_completion(&dev->close_comp);
++	mutex_lock(&g_tc_ns_dev_list.dev_lock);
++	list_add_tail(&dev->head, &g_tc_ns_dev_list.dev_file_list);
++	mutex_unlock(&g_tc_ns_dev_list.dev_lock);
+ 	*dev_file = dev;
+ 
+ 	return 0;
+@@ -372,7 +377,7 @@
+ 	mutex_unlock(&g_tc_ns_dev_list.dev_lock);
+ }
+ 
+-void free_dev(struct tc_ns_dev_file *dev)
++static void free_dev(struct tc_ns_dev_file *dev)
+ {
+ 	del_dev_node(dev);
+ 	tee_agent_clear_dev_owner(dev);
+@@ -403,7 +408,7 @@
+ 	return 0;
+ }
+ 
+-void shared_vma_open(struct vm_area_struct *vma)
++static void shared_vma_open(struct vm_area_struct *vma)
+ {
+ 	(void)vma;
+ }
+@@ -443,7 +448,7 @@
+ 	mutex_unlock(&dev_file->shared_mem_lock);
+ }
+ 
+-void shared_vma_close(struct vm_area_struct *vma)
++static void shared_vma_close(struct vm_area_struct *vma)
+ {
+ 	struct tc_ns_dev_file *dev_file = NULL;
+ 
+@@ -513,7 +518,6 @@
+ {
+ 	int ret;
+ 
+-	vma->vm_flags |= VM_USERMAP;
+ 	ret = remap_vmalloc_range(vma, shared_mem->kernel_addr, 0);
+ 	if (ret)
+ 		tloge("can't remap to user, ret = %d\n", ret);
+@@ -558,7 +562,7 @@
+ 		return ret;
+ 	}
+ 
+-	vma->vm_flags |= VM_DONTCOPY;
++	vm_flags_set(vma, VM_DONTCOPY);
+ 	vma->vm_ops = &g_shared_remap_vm_ops;
+ 	shared_vma_open(vma);
+ 	vma->vm_private_data = (void *)dev_file;
+@@ -799,17 +803,21 @@
+ 	int ret;
+ 	struct tc_ns_dev_file *dev = NULL;
+ 
++	if (!smp_load_acquire(&g_client_ready))
++		return -ENODEV;
++
+ 	ret = check_teecd_access();
+ 	if (ret) {
+ 		tloge(KERN_ERR "teecd service may be exploited 0x%x\n", ret);
+ 		return -EACCES;
+ 	}
+ 
+-	g_teecd_task = current->group_leader;
+ 	file->private_data = NULL;
+ 	ret = tc_ns_client_open(&dev, TEE_REQ_FROM_USER_MODE);
+-	if (!ret)
++	if (!ret) {
++		g_teecd_task = current->group_leader;
+ 		file->private_data = dev;
++	}
+ 
+ 	return ret;
+ }
+@@ -883,7 +891,7 @@
+ }
+ 
+ #ifdef CONFIG_COMPAT
+-long tc_compat_client_ioctl(struct file *file, unsigned int cmd,
++static long tc_compat_client_ioctl(struct file *file, unsigned int cmd,
+ 	unsigned long arg)
+ {
+ 	long ret;
+@@ -965,10 +973,18 @@
+ 	g_dev_node = of_find_compatible_node(NULL, NULL, "trusted_core");
+ 	if (!g_dev_node) {
+ 		tloge("no trusted_core compatible node found\n");
++		platform_driver_unregister(&g_tz_platform_driver);
+ 		return -ENODEV;
+ 	}
+ 
+ 	return 0;
++}
++
++static void release_hw_info(void)
++{
++	of_node_put(g_dev_node);
++	g_dev_node = NULL;
++	platform_driver_unregister(&g_tz_platform_driver);
+ }
+ 
+ static int tc_ns_client_init(struct device **class_dev)
+@@ -980,13 +996,13 @@
+ 	if (ret)
+ 		return ret;
+ 
+-	if (alloc_chrdev_region(&g_tc_ns_client_devt, 0, 1,
+-		TC_NS_CLIENT_DEV)) {
++	ret = alloc_chrdev_region(&g_tc_ns_client_devt, 0, 1, TC_NS_CLIENT_DEV);
++	if (ret) {
+ 		tloge("alloc chrdev region failed");
+-		return -EFAULT;
+-	}
+-
+-	g_driver_class = class_create(THIS_MODULE, TC_NS_CLIENT_DEV);
++		goto release_hw;
++	}
++
++	g_driver_class = class_create(TC_NS_CLIENT_DEV);
+ 	if (IS_ERR_OR_NULL(g_driver_class)) {
+ 		tloge("class create failed");
+ 		ret = -ENOMEM;
+@@ -1001,15 +1017,15 @@
+ 		goto destroy_class;
+ 	}
+ 
+-	(*class_dev)->of_node = g_dev_node;
+-	if (create_cdev())
++	ret = create_cdev();
++	if (ret)
+ 		goto class_device_destroy;
+ 
+ 	INIT_LIST_HEAD(&g_tc_ns_dev_list.dev_file_list);
+ 	mutex_init(&g_tc_ns_dev_list.dev_lock);
+ 	init_crypto_hash_lock();
+ 	init_srvc_list();
+-	return ret;
++	return 0;
+ 
+ class_device_destroy:
+ 	device_destroy(g_driver_class, g_tc_ns_client_devt);
+@@ -1017,6 +1033,8 @@
+ 	class_destroy(g_driver_class);
+ chrdev_region_unregister:
+ 	unregister_chrdev_region(g_tc_ns_client_devt, 1);
++release_hw:
++	release_hw_info();
+ 	return ret;
+ }
+ 
+@@ -1087,22 +1105,28 @@
+ 		return ret;
+ 
+ 	ret = tc_teeos_init(class_dev);
+-	if (ret)
++	if (ret) {
++		cdev_del(&g_tc_ns_client_cdev);
+ 		goto class_device_destroy;
++	}
+ 	/* run-time environment init failure don't block tzdriver init proc */
+ 	tc_re_init(class_dev);
++	smp_store_release(&g_client_ready, true);
+ 	return 0;
+ 
+ class_device_destroy:
+ 	device_destroy(g_driver_class, g_tc_ns_client_devt);
+ 	class_destroy(g_driver_class);
+ 	unregister_chrdev_region(g_tc_ns_client_devt, 1);
++	release_hw_info();
+ 
+ 	return ret;
+ }
+ 
+ static void tc_exit(void)
+ {
++	smp_store_release(&g_client_ready, false);
++	cdev_del(&g_tc_ns_client_cdev);
+ 	tlogd("tz client exit");
+ 	tui_exit();
+ 	tz_spi_exit();
+@@ -1114,6 +1138,7 @@
+ 	agent_exit();
+ 	mailbox_mempool_destroy();
+ 	tee_exit_shash_handle();
++	release_hw_info();
+ }
+ 
+ MODULE_AUTHOR("Huawei Technologies Co., Ltd.");
+--- a/drivers/hisi/tzdriver/auth/auth_base_impl.c
++++ b/drivers/hisi/tzdriver/auth/auth_base_impl.c
+@@ -46,28 +46,25 @@
+ bool g_shash_handle_state;
+ struct mutex g_shash_handle_lock;
+ 
+-#ifdef CONFIG_SELINUX_ADAPT
+-
+-int security_context_to_sid(const char *scontext, u32 scontext_len,
+-	u32 *out_sid, gfp_t gfp);
++#ifdef CONFIG_SECURITY_SELINUX
+ 
+ int check_proc_selinux_access(struct task_struct *task, const char *context)
+ {
+-	u32 sid;
++	struct lsm_prop prop;
+ 	u32 tid;
+ 	int rc;
+ 
+ 	if (!task || !context)
+ 		return -EACCES;
+ 
+-	security_task_getsecid(task, &sid);
+-	rc = security_context_to_sid(context, strlen(context), &tid, GFP_KERNEL);
++	security_task_getlsmprop_obj(task, &prop);
++	rc = security_secctx_to_secid(context, strlen(context), &tid);
+ 	if (rc) {
+ 		tloge("convert context to sid failed\n");
+ 		return rc;
+ 	}
+ 
+-	if (sid != tid) {
++	if (!tid || prop.selinux.secid != tid) {
+ 		tloge("invalid access process judged by selinux side\n");
+ 		return -EACCES;
+ 	}
+@@ -79,7 +76,7 @@
+ 
+ int check_proc_selinux_access(struct task_struct *task, const char *context)
+ {
+-	return 0;
++	return -EACCES;
+ }
+ 
+ #endif

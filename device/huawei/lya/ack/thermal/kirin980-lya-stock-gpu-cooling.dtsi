@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: GPL-2.0-only
+&lya_gpu_power { huawei,stock-gpu-cooling; };
+&lya_gpu_hot { temperature = <82000>; };
+
+&{/thermal-zones/cluster0/trips} {
+	lya_cpu0_gpu_hot: gpu-passive {
+		temperature = <80000>;
+		hysteresis = <5000>;
+		type = "passive";
+	};
+};
+
+&{/thermal-zones/cluster1/trips} {
+	lya_cpu1_gpu_hot: gpu-passive {
+		temperature = <80000>;
+		hysteresis = <5000>;
+		type = "passive";
+	};
+};
+
+&{/thermal-zones/cluster0/cooling-maps/gpu-frequency} {
+	trip = <&lya_cpu0_gpu_hot>;
+};
+
+&{/thermal-zones/cluster1/cooling-maps/gpu-frequency} {
+	trip = <&lya_cpu1_gpu_hot>;
+};

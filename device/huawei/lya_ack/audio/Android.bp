@@ -1,0 +1,9 @@
+cc_binary {
+    name: "lya-speaker-broker",
+    vendor: true,
+    compile_multilib: "64",
+    srcs: ["lya-speaker-broker.c"],
+    init_rc: ["lya-speaker-user.rc"],
+    shared_libs: ["libcutils"],
+    cflags: ["-Wall", "-Wextra", "-Werror"],
+}

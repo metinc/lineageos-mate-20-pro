@@ -1,0 +1,619 @@
+--- a/drivers/hisi/modem/tafnew/acore/at/src/AtInit.c
++++ b/drivers/hisi/modem/tafnew/acore/at/src/AtInit.c
+@@ -311,7 +311,7 @@
+ }
+ 
+ 
+-VOS_VOID AT_ReadSmsClosePathNV(VOS_VOID)
++static VOS_VOID AT_ReadSmsClosePathNV(VOS_VOID)
+ {
+     TAF_NVIM_SMS_CLOSE_PATH_CFG_STRU    stClosePath;
+     AT_MODEM_SMS_CTX_STRU              *pstSmsCtx = VOS_NULL_PTR;
+@@ -1040,7 +1040,7 @@
+ }
+ 
+ 
+-VOS_VOID AT_CalcGasCategory(
++static VOS_VOID AT_CalcGasCategory(
+     NVIM_GAS_HIGH_MULTISLOT_CLASS_STRU         *pstHighMultislotclass,
+     VOS_UINT16                                  usGprsMultiSlotClass,
+     VOS_UINT16                                  usEgprsMultiSlotClass,
+@@ -1257,7 +1257,7 @@
+ }
+ 
+ 
+-VOS_VOID AT_ReadIpv6BackProcExtCauseNV(VOS_VOID)
++static VOS_VOID AT_ReadIpv6BackProcExtCauseNV(VOS_VOID)
+ {
+     AT_PS_IPV6_BACKPROC_EXT_CAUSE_STRU *pstPsBackProcExtCause = VOS_NULL_PTR;
+     TAF_NV_IPV6_FALLBACK_EXT_CAUSE_STRU stNvBackProcExtCause;
+@@ -1329,7 +1329,7 @@
+ #endif
+ 
+ 
+-VOS_VOID AT_ReadSharePdpInfoNV(VOS_VOID)
++static VOS_VOID AT_ReadSharePdpInfoNV(VOS_VOID)
+ {
+     TAF_NVIM_SHARE_PDP_INFO_STRU        stSharePdpInfo;
+     AT_COMM_PS_CTX_STRU                *pstCommPsCtx = VOS_NULL_PTR;
+--- a/drivers/hisi/modem/tafnew/acore/at/src/AtCmdMsgProc.c
++++ b/drivers/hisi/modem/tafnew/acore/at/src/AtCmdMsgProc.c
+@@ -1293,7 +1293,7 @@
+ }
+ 
+ 
+-TAF_VOID At_EventMsgProc(MN_AT_IND_EVT_STRU *pMsg)
++static TAF_VOID At_EventMsgProc(MN_AT_IND_EVT_STRU *pMsg)
+ {
+ 
+     switch(pMsg->usMsgName)
+@@ -1446,7 +1446,7 @@
+ }
+ 
+ 
+-TAF_VOID At_PppProtocolRelIndProc(AT_PPP_PROTOCOL_REL_IND_MSG_STRU *pMsg)
++static TAF_VOID At_PppProtocolRelIndProc(AT_PPP_PROTOCOL_REL_IND_MSG_STRU *pMsg)
+ {
+     VOS_UINT8                           ucIndex;
+     VOS_UINT16                          usPppId;
+@@ -1477,7 +1477,7 @@
+ }
+ 
+ 
+-VOS_VOID AT_ModemMscIndProc(AT_PPP_MODEM_MSC_IND_MSG_STRU *pMsg)
++static VOS_VOID AT_ModemMscIndProc(AT_PPP_MODEM_MSC_IND_MSG_STRU *pMsg)
+ {
+     VOS_UINT8                           ucIndex;
+ 
+@@ -3142,7 +3142,7 @@
+ }
+ 
+ 
+-VOS_VOID At_RcvVcMsgQryModeCnfProc(MN_AT_IND_EVT_STRU *pstData)
++static VOS_VOID At_RcvVcMsgQryModeCnfProc(MN_AT_IND_EVT_STRU *pstData)
+ {
+ 
+     MN_AT_IND_EVT_STRU                  *pRcvMsg;
+@@ -3231,7 +3231,7 @@
+ }
+ 
+ 
+-VOS_VOID At_RcvVcMsgSetPortCnfProc(MN_AT_IND_EVT_STRU *pstData)
++static VOS_VOID At_RcvVcMsgSetPortCnfProc(MN_AT_IND_EVT_STRU *pstData)
+ {
+     MN_AT_IND_EVT_STRU                 *pRcvMsg;
+     APP_VC_EVENT_INFO_STRU             *pstEvent;
+@@ -3274,7 +3274,7 @@
+ }
+ 
+ 
+-VOS_VOID At_RcvVcMsgQryPortCnfProc(MN_AT_IND_EVT_STRU *pstData)
++static VOS_VOID At_RcvVcMsgQryPortCnfProc(MN_AT_IND_EVT_STRU *pstData)
+ {
+     MN_AT_IND_EVT_STRU                  *pRcvMsg;
+     APP_VC_EVENT_INFO_STRU              *pstEvent;
+@@ -3327,7 +3327,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_RcvRnicDialModeCnf(MsgBlock *pstMsg)
++static VOS_UINT32 AT_RcvRnicDialModeCnf(MsgBlock *pstMsg)
+ {
+     VOS_UINT16                          usLength;
+     VOS_UINT8                           ucIndex;
+@@ -3616,6 +3616,8 @@
+ }
+ 
+ 
++VOS_UINT32 AT_GetRxpriErr(DRV_AGENT_ERROR_ENUM_UINT32 enResult);
++
+ VOS_UINT32 AT_GetRxpriErr(DRV_AGENT_ERROR_ENUM_UINT32 enResult)
+ {
+     if(DRV_AGENT_CME_RX_DIV_OTHER_ERR == enResult)
+@@ -3632,7 +3634,7 @@
+ }
+ 
+ 
+-VOS_VOID AT_SupportHsdpa(
++static VOS_VOID AT_SupportHsdpa(
+     AT_NVIM_UE_CAPA_STRU               *pstUECapa,
+     VOS_BOOL                           *pbSupportHsdpa
+     )
+@@ -3659,7 +3661,7 @@
+ 
+ 
+ 
+-VOS_VOID AT_SupportHsupa(
++static VOS_VOID AT_SupportHsupa(
+     AT_NVIM_UE_CAPA_STRU               *pstUECapa,
+     VOS_BOOL                           *pbSupportHsupa
+ )
+@@ -3685,7 +3687,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_GetWFeatureInfo(
++static VOS_UINT32 AT_GetWFeatureInfo(
+     AT_FEATURE_SUPPORT_ST              *pstFeATure,
+     DRV_AGENT_SFEATURE_QRY_CNF_STRU    *pstAtAgentSfeatureQryCnf
+ )
+@@ -3767,7 +3769,7 @@
+ 
+ 
+ 
+-VOS_VOID AT_GetGFeatureInfo(
++static VOS_VOID AT_GetGFeatureInfo(
+     AT_FEATURE_SUPPORT_ST              *pstFeATure,
+     DRV_AGENT_SFEATURE_QRY_CNF_STRU    *pstATAgentSfeatureQryCnf
+ )
+@@ -4154,7 +4156,7 @@
+ }
+ 
+ 
+-TAF_UINT32 At_PB_Unicode2UnicodePrint(TAF_UINT32 MaxLength,TAF_INT8 *headaddr,TAF_UINT8 *pucDst, TAF_UINT8 *pucSrc, TAF_UINT16 usSrcLen)
++static TAF_UINT32 At_PB_Unicode2UnicodePrint(TAF_UINT32 MaxLength,TAF_INT8 *headaddr,TAF_UINT8 *pucDst, TAF_UINT8 *pucSrc, TAF_UINT16 usSrcLen)
+ {
+     TAF_UINT16 usLen    = 0;
+     TAF_UINT16 usChkLen = 0;
+@@ -4214,7 +4216,7 @@
+ }
+ 
+ 
+-TAF_UINT16 At_PbGsmFormatPrint(TAF_UINT16 usMaxLength,
++static TAF_UINT16 At_PbGsmFormatPrint(TAF_UINT16 usMaxLength,
+                                TAF_UINT8  *pucDst,
+                                TAF_UINT8  *pucSrc,
+                                TAF_UINT16 usSrcLen)
+@@ -4238,7 +4240,7 @@
+ }
+ 
+ 
+-TAF_UINT32 At_PbOneUnicodeToIra(TAF_UINT16 usUnicodeChar, TAF_UINT8 *pucDst)
++static TAF_UINT32 At_PbOneUnicodeToIra(TAF_UINT16 usUnicodeChar, TAF_UINT8 *pucDst)
+ {
+     TAF_UINT16 usIndex;
+ 
+@@ -4259,7 +4261,7 @@
+ }
+ 
+ 
+-TAF_UINT16 At_PbUnicodeToIraFormatPrint(TAF_UINT16 usMaxLength,
++static TAF_UINT16 At_PbUnicodeToIraFormatPrint(TAF_UINT16 usMaxLength,
+                                         TAF_UINT8  *pucDst,
+                                         TAF_UINT8  *pucSrc,
+                                         TAF_UINT16 usSrcLen)
+@@ -4299,7 +4301,7 @@
+ }
+ 
+ 
+-TAF_VOID At_PbUnicode82FormatPrint(TAF_UINT8  *puc82Code,
++static TAF_VOID At_PbUnicode82FormatPrint(TAF_UINT8  *puc82Code,
+                                    TAF_UINT8  *pucDst,
+                                    TAF_UINT16 *pusDstLen)
+ {
+@@ -4367,7 +4369,7 @@
+ }
+ 
+ 
+-TAF_VOID At_PbUnicode81FormatPrint(TAF_UINT8  *puc81Code,
++static TAF_VOID At_PbUnicode81FormatPrint(TAF_UINT8  *puc81Code,
+                                    TAF_UINT8  *pucDst,
+                                    TAF_UINT16 *pusDstLen)
+ {
+@@ -4434,7 +4436,7 @@
+ }
+ 
+ 
+-TAF_VOID At_PbUnicode80FormatPrint(TAF_UINT8  *pucSrc,
++static TAF_VOID At_PbUnicode80FormatPrint(TAF_UINT8  *pucSrc,
+                                    TAF_UINT16 usSrcLen,
+                                    TAF_UINT8  *pucDst,
+                                    TAF_UINT16 *pusDstLen)
+@@ -4460,7 +4462,7 @@
+ }
+ 
+ 
+-TAF_UINT32 At_PbGsmExtToUnicode(TAF_UINT8 ucGsmExtChar, TAF_UINT16 *pusUnicodeChar)
++static TAF_UINT32 At_PbGsmExtToUnicode(TAF_UINT8 ucGsmExtChar, TAF_UINT16 *pusUnicodeChar)
+ {
+     TAF_UINT16      usIndex;
+ 
+@@ -4568,7 +4570,7 @@
+ }
+ 
+ 
+-TAF_VOID At_PbRecordToUnicode(SI_PB_EVENT_INFO_STRU *pstEvent,
++static TAF_VOID At_PbRecordToUnicode(SI_PB_EVENT_INFO_STRU *pstEvent,
+                               TAF_UINT8             *pucDecode,
+                               TAF_UINT16            *pusDecodeLen)
+ {
+@@ -4610,7 +4612,7 @@
+ }
+ 
+ 
+-TAF_UINT32 At_Pb_AlaphPrint(TAF_UINT16            *pusDataLen,
++static TAF_UINT32 At_Pb_AlaphPrint(TAF_UINT16            *pusDataLen,
+                             SI_PB_EVENT_INFO_STRU *pstEvent,
+                             TAF_UINT8             *pucData)
+ {
+@@ -4679,7 +4681,7 @@
+ }
+ 
+ 
+-TAF_UINT32 At_Pb_CnumAlaphPrint(TAF_UINT16            *pusDataLen,
++static TAF_UINT32 At_Pb_CnumAlaphPrint(TAF_UINT16            *pusDataLen,
+                             SI_PB_EVENT_INFO_STRU *pstEvent,
+                             TAF_UINT8             *pucData)
+ {
+@@ -4746,7 +4748,7 @@
+ }
+ 
+ 
+-TAF_VOID AT_Pb_NumberPrint(TAF_UINT16 *pusDataLen, SI_PB_EVENT_INFO_STRU *pstEvent, TAF_UINT8 *pucData)
++static TAF_VOID AT_Pb_NumberPrint(TAF_UINT16 *pusDataLen, SI_PB_EVENT_INFO_STRU *pstEvent, TAF_UINT8 *pucData)
+ {
+     TAF_UINT16      usLength = *pusDataLen;
+ 
+@@ -4955,7 +4957,7 @@
+ }
+ 
+ 
+-TAF_VOID At_PbEmailPrint(TAF_UINT8  *pucSrc,
++static TAF_VOID At_PbEmailPrint(TAF_UINT8  *pucSrc,
+                          TAF_UINT16 usSrcLen,
+                          TAF_UINT8  *pucDst,
+                          TAF_UINT16 *pusDstLen)
+@@ -5286,6 +5288,8 @@
+ 
+ 
+ 
++TAF_VOID At_PbCallBackFunc(SI_PB_EVENT_INFO_STRU  *pEvent);
++
+ TAF_VOID At_PbCallBackFunc(SI_PB_EVENT_INFO_STRU  *pEvent)
+ {
+     TAF_UINT32 ulSendMsg = 0;
+@@ -5357,7 +5361,7 @@
+ 
+ 
+ 
+-VOS_VOID At_RcvVcMsgSetGroundCnfProc(
++static VOS_VOID At_RcvVcMsgSetGroundCnfProc(
+     MN_AT_IND_EVT_STRU                 *pstData
+ )
+ {
+@@ -5404,7 +5408,7 @@
+ }
+ 
+ 
+-VOS_VOID At_RcvVcMsgQryGroundRspProc(
++static VOS_VOID At_RcvVcMsgQryGroundRspProc(
+     MN_AT_IND_EVT_STRU                 *pstData
+ )
+ {
+@@ -5460,7 +5464,7 @@
+ 
+ 
+ 
+-VOS_VOID At_RcvVcMsgQryTTYModeCnfProc(
++static VOS_VOID At_RcvVcMsgQryTTYModeCnfProc(
+     MN_AT_IND_EVT_STRU                 *pstData
+ )
+ {
+@@ -5516,7 +5520,7 @@
+ }
+ 
+ 
+-VOS_VOID At_RcvVcMsgSetTTYModeCnfProc(
++static VOS_VOID At_RcvVcMsgSetTTYModeCnfProc(
+     MN_AT_IND_EVT_STRU                 *pstData
+ )
+ {
+@@ -5669,7 +5673,7 @@
+ }
+ 
+ 
+-VOS_VOID AT_RcvNdisPdnInfoCfgCnf(
++static VOS_VOID AT_RcvNdisPdnInfoCfgCnf(
+     AT_NDIS_PDNINFO_CFG_CNF_STRU       *pstNdisPdnInfoCfgCnf
+ )
+ {
+@@ -5682,7 +5686,7 @@
+ }
+ 
+ 
+-VOS_VOID AT_RcvNdisPdnInfoRelCnf(
++static VOS_VOID AT_RcvNdisPdnInfoRelCnf(
+     AT_NDIS_PDNINFO_REL_CNF_STRU       *pstNdisPdnInfoRelCnf
+ )
+ {
+@@ -5719,7 +5723,7 @@
+ }
+ 
+ 
+-VOS_UINT32    AT_ProcRabmSetFastDormParaCnf(
++static VOS_UINT32    AT_ProcRabmSetFastDormParaCnf(
+     RABM_AT_SET_FASTDORM_PARA_CNF_STRU     *pstMsg
+ )
+ {
+@@ -5750,7 +5754,7 @@
+ }
+ 
+ 
+-VOS_UINT32    AT_ProcRabmQryFastDormParaCnf(
++static VOS_UINT32    AT_ProcRabmQryFastDormParaCnf(
+     RABM_AT_QRY_FASTDORM_PARA_CNF_STRU     *pstMsg
+ )
+ {
+@@ -5795,7 +5799,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_ProcRabmReleaseRrcCnf(RABM_AT_RELEASE_RRC_CNF_STRU *pstMsg)
++static VOS_UINT32 AT_ProcRabmReleaseRrcCnf(RABM_AT_RELEASE_RRC_CNF_STRU *pstMsg)
+ {
+     VOS_UINT8                               ucIndex;
+     VOS_UINT32                              ulRslt;
+@@ -5977,7 +5981,7 @@
+ }
+ 
+ 
+-AT_MSG_PROC_FUNC At_GetMsgProcFunBySndPid(VOS_UINT32 ulSndPid)
++static AT_MSG_PROC_FUNC At_GetMsgProcFunBySndPid(VOS_UINT32 ulSndPid)
+ {
+     VOS_UINT32                          ulIndex;
+     VOS_UINT32                          ulSndPidNo;
+@@ -6287,7 +6291,7 @@
+         #if (VOS_WIN32 == VOS_OS_VER)
+             ulRslt = VOS_RegisterPIDInfo(WUEPS_PID_AT,
+                                            (Init_Fun_Type)At_PidInit,
+-                                           (Msg_Fun_Type)At_MsgProc);
++                                           At_MsgProc);
+ 
+             if (VOS_OK != ulRslt)
+             {
+@@ -7226,7 +7230,7 @@
+ }
+ 
+ 
+-VOS_CHAR AT_Num2AsciiNum(VOS_UINT8 ucNum)
++static VOS_CHAR AT_Num2AsciiNum(VOS_UINT8 ucNum)
+ {
+     if (9 >= ucNum)
+     {
+@@ -7243,7 +7247,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_CheckSimlockCodeLast2Char(
++static VOS_UINT32 AT_CheckSimlockCodeLast2Char(
+     DRV_AGENT_PERSONALIZATION_CATEGORY_ENUM_UINT8   enCategory,
+     VOS_CHAR                                       *pcStrLast2Char
+ )
+@@ -7279,7 +7283,7 @@
+ 
+ 
+ 
+-VOS_UINT32 AT_CheckSimlockCodeStr(
++static VOS_UINT32 AT_CheckSimlockCodeStr(
+     DRV_AGENT_PERSONALIZATION_CATEGORY_ENUM_UINT8   enCategory,
+     VOS_CHAR                                       *pcStrCode
+ )
+@@ -7339,7 +7343,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_SimlockCodeBcd2Str(
++static VOS_UINT32 AT_SimlockCodeBcd2Str(
+     DRV_AGENT_PERSONALIZATION_CATEGORY_ENUM_UINT8   enCategory,
+     VOS_UINT8                                      *pucBcdNum,
+     VOS_CHAR                                       *pcStrNum
+@@ -7398,7 +7402,7 @@
+ 
+ }
+ 
+-VOS_UINT32 AT_PhoneSimlockInfoPrint(
++static VOS_UINT32 AT_PhoneSimlockInfoPrint(
+     DRV_AGENT_PHONESIMLOCKINFO_QRY_CNF_NEW_STRU            *pstPhoneSimlockInfo,
+     VOS_UINT8                                               ucIndex,
+     VOS_UINT16                                             *pusLength
+@@ -7593,7 +7597,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_SimlockDataReadPrint(
++static VOS_UINT32 AT_SimlockDataReadPrint(
+     DRV_AGENT_SIMLOCKDATAREAD_QRY_CNF_STRU      stSimlockDataRead,
+     VOS_UINT8                                   ucIndex,
+     VOS_UINT16                                 *pusLength
+@@ -8027,7 +8031,7 @@
+ }
+ 
+ 
+-VOS_VOID AT_ReportCposrInd(
++static VOS_VOID AT_ReportCposrInd(
+     VOS_UINT8                           ucIndex,
+     VOS_CHAR                           *pcXmlText
+ )
+@@ -8568,7 +8572,7 @@
+ }
+ 
+ 
+-VOS_VOID AT_RcvMtaGrrAutotestQryProc(
++static VOS_VOID AT_RcvMtaGrrAutotestQryProc(
+     MTA_AT_GAS_AUTOTEST_QRY_CNF_STRU                       *pstMtaAutotestCnf,
+     VOS_UINT32                                             *pUlRslt
+ )
+@@ -16300,7 +16304,7 @@
+ 
+ 
+ 
+-VOS_UINT32 AT_GetTimeZoneByMcc(VOS_UINT16 usPlmnMcc, VOS_INT8 *pcMccZoneInfo)
++static VOS_UINT32 AT_GetTimeZoneByMcc(VOS_UINT16 usPlmnMcc, VOS_INT8 *pcMccZoneInfo)
+ {
+     VOS_UINT32                          ulTotalMccNum = 0;
+     VOS_UINT32                          i             = 0;
+--- a/drivers/hisi/modem/tafnew/acore/inc/AtCmdMsgProc.h
++++ b/drivers/hisi/modem/tafnew/acore/inc/AtCmdMsgProc.h
+@@ -526,9 +526,8 @@
+     VOS_VOID                           *pstMsg
+ );
+ 
+-#if (VOS_WIN32 == VOS_OS_VER)
++void At_MsgProc(MsgBlock *msg);
+ extern VOS_UINT32 At_PidInit(enum VOS_INIT_PHASE_DEFINE enPhase);
+-#endif
+ 
+ VOS_UINT32 AT_RcvMtaQryCurcCnf(VOS_VOID *pstMsg);
+ VOS_UINT32 AT_RcvMtaSetUnsolicitedRptCnf(VOS_VOID *pstMsg);
+--- a/drivers/hisi/modem/tafnew/acore/dms/src/dms_core.c
++++ b/drivers/hisi/modem/tafnew/acore/dms/src/dms_core.c
+@@ -55,6 +55,7 @@
+ #include <dms.h>
+ #include "dms_core.h"
+ #include "dms_private.h"
++#include "AtCmdMsgProc.h"
+ #include "PsLib.h"
+ #include "NVIM_Interface.h"
+ #include <product_config.h>
+@@ -108,8 +109,6 @@
+   3 外部函数声明
+ *****************************************************************************/
+ 
+-extern VOS_VOID At_MsgProc(MsgBlock* pMsg);
+-extern VOS_UINT32 At_PidInit(enum VOS_INIT_PHASE_DEFINE enPhase);
+ extern void *hisi_io_memcpy(void *dest, const void *src, unsigned int count);
+ /* 解决pclint问题 */
+ 
+--- a/drivers/hisi/modem/tafnew/common/lib/src/TafStdlib.c
++++ b/drivers/hisi/modem/tafnew/common/lib/src/TafStdlib.c
+@@ -750,7 +750,7 @@
+ }
+ 
+ 
+-VOS_UINT32 TAF_STD_RemapAsciiToSelectTable(
++static VOS_UINT32 TAF_STD_RemapAsciiToSelectTable(
+     VOS_UINT8                           ucAsciiChar,
+     VOS_UINT8                          *pucAlphaTable,
+     VOS_UINT32                          ulAlphaTableSize,
+@@ -1590,7 +1590,7 @@
+ /*lint +e701*/
+ 
+ 
+-VOS_UINT32 TAF_STD_ChangeEndian(
++static VOS_UINT32 TAF_STD_ChangeEndian(
+     VOS_UINT8                          *pucSrcStr,
+     VOS_UINT32                          ulStrLen,
+     VOS_UINT8                          *pucDstStr,
+@@ -1632,7 +1632,7 @@
+ }
+ 
+ 
+-VOS_UINT32 TAF_STD_EncodeUnicodeToUtf8(
++static VOS_UINT32 TAF_STD_EncodeUnicodeToUtf8(
+     VOS_UINT16                          usUnicode,
+     VOS_UINT8                          *pucUtf8Str,
+     VOS_UINT32                          ulUtf8Len
+@@ -1716,7 +1716,7 @@
+ }
+ 
+ 
+-VOS_UINT32 TAF_STD_ConvertUtf8ToUcs2(
++static VOS_UINT32 TAF_STD_ConvertUtf8ToUcs2(
+     VOS_UINT8                          *pucUtf8Str,
+     VOS_UINT32                          ulUtf8Len,
+     VOS_UINT16                         *pusUcs2Str,
+@@ -1792,7 +1792,7 @@
+ }
+ 
+ 
+-VOS_UINT32 TAF_STD_ConvertUcs2ToUtf8(
++static VOS_UINT32 TAF_STD_ConvertUcs2ToUtf8(
+     VOS_UINT16                         *pusUcs2Str,
+     VOS_UINT32                          ulUcs2Len,
+     VOS_UINT8                          *pucUtf8Str,
+@@ -1826,7 +1826,7 @@
+ }
+ 
+ 
+-VOS_UINT32 TAF_STD_ConvertUcs2To8Bit(
++static VOS_UINT32 TAF_STD_ConvertUcs2To8Bit(
+     VOS_UINT16                         *pusUcs2Str,
+     VOS_UINT32                          ulUcs2Len,
+     VOS_UINT8                          *puc8BitStr,
+@@ -1853,7 +1853,7 @@
+ }
+ 
+ 
+-VOS_UINT32 TAF_STD_Convert8BitToUcs2(
++static VOS_UINT32 TAF_STD_Convert8BitToUcs2(
+     VOS_UINT8                          *puc8BitStr,
+     VOS_UINT32                          ul8BitLen,
+     VOS_UINT16                         *pusUcs2Str,
+@@ -2060,7 +2060,7 @@
+ #endif
+ 
+ 
+-VOS_UINT32 TAF_STD_IsSuitableEncodeForUcs2(
++static VOS_UINT32 TAF_STD_IsSuitableEncodeForUcs2(
+     VOS_UINT16                         *pusUcs2,
+     VOS_UINT32                          ulUcs2Len,
+     TAF_STD_ENCODING_TYPE_ENUM_U8       enCoding
+--- a/drivers/hisi/modem/ps/comm/comm/common/LINK/Src/TTFUtil.c
++++ b/drivers/hisi/modem/ps/comm/comm/common/LINK/Src/TTFUtil.c
+@@ -311,6 +311,14 @@
+ 
+ 
+ 
++VOS_VOID TTF_InsertSortAsc16bit
++(
++    VOS_UINT32                          ulPid,
++    VOS_UINT16                          ausSortElement[],
++    VOS_UINT32                          ulElementCnt,
++    VOS_UINT32                          ulMaxCnt
++);
++
+ MODULE_EXPORTED VOS_VOID TTF_InsertSortAsc16bit
+ (
+     VOS_UINT32                          ulPid,
+@@ -362,6 +370,14 @@
+ 
+ 
+ 
++
++VOS_VOID TTF_RemoveDupElement16bit
++(
++    VOS_UINT32                          ulPid,
++    VOS_UINT16                          ausSortElement[],
++    VOS_UINT32                         *pulElementCnt,
++    VOS_UINT32                          ulMaxCnt
++);
+ 
+ MODULE_EXPORTED VOS_VOID TTF_RemoveDupElement16bit
+ (
+@@ -413,6 +429,9 @@
+ 
+ 
+ 
++VOS_VOID TTF_RingBufWrite(VOS_UINT32 ulPid, VOS_UINT32 ulDstRingBufBaseAddr, VOS_UINT16 usOffset,
++    VOS_UINT8 *pucSrcData, VOS_UINT16 usDataLen, VOS_UINT16 usModLen);
++
+ MODULE_EXPORTED VOS_VOID TTF_RingBufWrite(VOS_UINT32 ulPid, VOS_UINT32 ulDstRingBufBaseAddr, VOS_UINT16 usOffset,
+     VOS_UINT8 *pucSrcData, VOS_UINT16 usDataLen, VOS_UINT16 usModLen)
+ {
+@@ -452,6 +471,16 @@
+     return;
+ } /* TTF_RingBufWrite */
+ 
++
++VOS_VOID TTF_RingBufRead
++(
++    VOS_UINT32                          ulPid,
++    VOS_UINT32                          ulSrcRingBufBaseAddr,
++    VOS_UINT32                          usOffset,
++    VOS_UINT8                          *pucDstData,
++    VOS_UINT16                          usDataLen,
++    VOS_UINT32                          usModLen
++);
+ 
+ VOS_VOID TTF_RingBufRead
+ (

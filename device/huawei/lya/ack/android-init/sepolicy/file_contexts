@@ -1,0 +1,4 @@
+# Optional executable; normal products do not select this module.
+/(system_ext|system/system_ext)/bin/hw/lya-ack-keymint-software-test u:object_r:lya_ack_keymint_test_exec:s0
+# The optional ACK BRD device is the volatile Android userdata filesystem.
+/dev/block/ram0 u:object_r:userdata_block_device:s0

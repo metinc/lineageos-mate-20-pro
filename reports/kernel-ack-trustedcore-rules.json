@@ -1,0 +1,81 @@
+{
+  "status": "python3_cfc_generator_complete_dfa_matches_compiled_reference",
+  "events": 13,
+  "states": 11,
+  "wire_bytes": 784,
+  "compared_transitions": 143,
+  "state_bijection": {
+    "1": 1,
+    "0": 0,
+    "3": 3,
+    "7": 5,
+    "4": 4,
+    "6": 6,
+    "8": 8,
+    "10": 10,
+    "5": 7,
+    "9": 9,
+    "2": 2
+  },
+  "hash_seeds_tested": [
+    0,
+    1,
+    9187
+  ],
+  "transformations": {
+    "cfc_graph.py": {
+      "has_key_replacements": 6
+    },
+    "cfc_graphgen.py": {
+      "has_key_replacements": 2
+    },
+    "cfc_rule_parser.py": {
+      "has_key_replacements": 0
+    },
+    "cfc_codegen.py": {
+      "has_key_replacements": 0
+    },
+    "template": {
+      "has_key_replacements": 0
+    }
+  },
+  "generated_source": "work/kernel-ack-6.18/tee-port/rules/lya-trustedcore-rules.c",
+  "relocatable_object": "work/kernel-ack-6.18/tee-port/rules/lya-trustedcore-rules.o",
+  "unresolved_actual_client_markers": [
+    "__cfc_enter_TEEK_OpenSession",
+    "__cfc_enter_tc_client_ioctl",
+    "__cfc_enter_tc_client_session_ioctl",
+    "__cfc_enter_TC_NS_OpenSession",
+    "__cfc_enter_tc_client_call",
+    "__cfc_send_tee_calc_task_hash_fix_val_start",
+    "__cfc_send_tee_calc_task_hash_rand_val_start",
+    "__cfc_send_tee_calc_task_hash_fix_val_stop",
+    "__cfc_send_tee_calc_task_hash_rand_val_stop",
+    "__cfc_ret_TEEK_OpenSession_succ0",
+    "__cfc_ret_TEEK_OpenSession_fail0",
+    "__cfc_ret_tc_client_ioctl_succ0",
+    "__cfc_ret_tc_client_ioctl_fail0"
+  ],
+  "inputs": {
+    "scripts/prepare_ack_trustedcore_rules.py": "a4441f0d97af27dcb9c82afed1eb0fc52e757d0e9e966b4bc9a9c90b120cf58f",
+    "work/kernel/source-restored/drivers/hisi/tzdriver/cfc_graph.py": "c5cf1199d521843206c8e1e05b8d6c6288280ea881ccddda5e02462e63b2a3ee",
+    "work/kernel/source-restored/drivers/hisi/tzdriver/cfc_graphgen.py": "17e7ceef158493a2cdef51ae69fc17856674cfaf122daafbb7fe6f60f1d5c8c8",
+    "work/kernel/source-restored/drivers/hisi/tzdriver/cfc_rule_parser.py": "856e150122053e65587669a348548909a2836a6c813d7358b6dd283d113adde2",
+    "work/kernel/source-restored/drivers/hisi/tzdriver/cfc_codegen.py": "58949114719e88ef493434e27be2f838c40a9820c83a568c3c936fa2e62e8f22",
+    "work/kernel/source-restored/drivers/hisi/tzdriver/template": "10886b546606952c2b25dd42a849224e7601ea9e7372b7de804109e0ec92b65d",
+    "work/kernel/source-restored/drivers/hisi/tzdriver/rule.in": "7362dea3fa52e831cd01d333d1729e34d41f16f42f8087e13703f3fcc64fcf3c",
+    "work/kernel/source-restored/drivers/hisi/tzdriver/cfc.h": "d5151a40663cedd6c5e947c57efda13341d53e5290ca995ec4dbc6609827a98f",
+    "work/kernel-ack-6.18/tee-port/rules/rule.out": "97e68f836ac0f17cf8f3a6f77fe8e0664c2275cfe8e54c0b949fb6e0e5ea5a83",
+    "work/kernel-ack-6.18/tee-port/rules/lya-trustedcore-rules.c": "3befcdf6d9dae9d1c4356cab6c9f2ecb4fd0cee9d4b1ab5d87dcc8e0ddf7d337",
+    "work/kernel-ack-6.18/tee-port/rules/lya-trustedcore-rules.o": "5d5938cafe77ed4743f4348903d4631fdb32e99213854c5f47c24c8e727a2203",
+    "work/kernel-reference-capture/out/vmlinux": "947837a7232f7243d380145396ff012136085b9787dcdf9f19422d0e4313ed16",
+    "work/kernel-ack-6.18/prebuilts/clang/host/linux-x86/clang-r584948c/bin/clang": "15261046b6ea9504da0ae57b9d65ebc869ab1942aecb1af2819762b9b5251957"
+  },
+  "hardware_tested": false,
+  "linked_into_phone_kernel": false,
+  "limits": [
+    "Isomorphism proves the complete compiled transition table and event/state flags, not firmware execution.",
+    "Real TrustedCore client functions must supply all thirteen markers before this object can link.",
+    "The phone kernel contains no dummy marker definitions or rules from this standalone object."
+  ]
+}

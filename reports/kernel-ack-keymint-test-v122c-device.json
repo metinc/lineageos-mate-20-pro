@@ -1,0 +1,63 @@
+{
+  "status": "native_clock_observed_reference_returned",
+  "before_boot_id": "88665950-ee5e-486a-8e3d-146f346beded",
+  "battery_capacity": 100,
+  "battery_temperature": 240,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "02e2cb220584f23acb2613dec066ecc0e3b5c7ce75c3f742474553012e4eca3e",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-b52fb7e5fc26/kernel.img",
+  "kernel_sha256": "b52fb7e5fc2699e5d92f55e2c5319b7a6d4d0cb1dd4713f8f15299e37cff716f",
+  "kernel_build_id": "aa1d19239e221277df42de686c286c85a3f17674",
+  "system_image": {
+    "path": "work/ack-mali-three-buffer-v1/system.img",
+    "sha256": "b26e25a1d3f8b564369a7bcb7dd68e22563d294d8341fe43bfe1c0f3dc9cf7a5",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "b24b1310581e56bf20c3de6f2ac3ace2f73f953db53df9d1d7f26d579f0df1c7",
+  "graphics_vendor_image": {
+    "path": "work/ack-mali-vendor-v5/vendor.img",
+    "sha256": "106c2fdcee9903095d60864d89419a47fed9f88a80a92a88568d8072c8c9c7c4",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-15T01:45:06.686879+00:00",
+  "flash_returncode": 0,
+  "flash_output": "88665950-ee5e-486a-8e3d-146f346beded\n100\n240\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.184 secs (136770782 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "e2a78762-1756-4072-b984-939140bbb2bc",
+  "reference_restored": true,
+  "clock_comparison": {
+    "ldi_config_hex": "0x4885",
+    "mux_index": 2,
+    "mux_parent_from_huawei_reference_dtb": "clk_ppll0_media",
+    "divider": 6,
+    "ppll0_ctrl0": "0x00902b05",
+    "ppll0_ctrl1": "0x063aaaaa",
+    "ppll0_status": "0x00000007",
+    "ppll0_hz_derived": 1659999998,
+    "ack_ldi0_hz_derived": 276666666,
+    "reference_ldi0_hz_reported": 320000000,
+    "reference_parent_reported": "clk_ppll2_media",
+    "reference_divider_derived_from_reported_clock_tree": 6,
+    "register_snapshot_path": "work/kernel-ack-6.18/keymint-test-v122c-device/ldi-clock.json",
+    "register_snapshot_sha256": "d98daf9d427ec68f07b56d4c6027ce75df6f105a85edb3edc58f600c3ca8000d",
+    "pll_snapshot_path": "work/kernel-ack-6.18/keymint-test-v122c-device/ppll0.txt",
+    "pll_snapshot_sha256": "1a4135b3cb3b0d094aa3751c279895c2f29a5ca74c3db191b0dda017dcc0d924",
+    "limitations": [
+      "Derived from register settings and 38.4 MHz reference oscillator, not an electrical measurement.",
+      "ACK and Huawei reference samples are from different boots; source and measured rates may differ dynamically.",
+      "No clock or PLL was modified; safety and ownership of changing the source are not established."
+    ]
+  },
+  "reference_return": {
+    "boot_id": "df27f31d-156a-4054-9f9d-d82872a620c7",
+    "boot_completed": true,
+    "uid": 0,
+    "battery_level": 100,
+    "battery_temperature_tenths_c": 250,
+    "kernel_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+    "ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25"
+  }
+}

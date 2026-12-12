@@ -1,0 +1,39 @@
+{
+  "status": "aligned_direct_read_device_verified_before_and_after_aborted_pm",
+  "boot_report": "reports/user-android17-261117192634855144.json",
+  "boot_id": "106c327a-9bae-4049-a1c4-59334ed8d831",
+  "kernel_build_id": "e689ddef0a18f2581729ef22b2b7342ac96e6387",
+  "binary": {
+    "path": "work/display-reliability/lya-ufs-direct-read-test",
+    "sha256": "5333a7f0c6292c498d6c5804e0776bec9c56787a9fba5e9682d53af3568ddf91"
+  },
+  "source": {
+    "path": "device/huawei/lya/ack/ufs/lya-ufs-direct-read-test.c",
+    "sha256": "106a41bfb6497343c5060b7b943c55c83555b057e4f253dc2689507a4c4e28c5"
+  },
+  "build_report": {
+    "path": "reports/ack-ufs-direct-read-test-build.json",
+    "sha256": "f33ee8b19121c85a9a377a89add2427154871f2ea4aa31e2a886d238c39b13fa"
+  },
+  "evidence": [
+    {
+      "path": "work/display-reliability/ufs-system-pm-trace-test.txt",
+      "sha256": "811538e3f21de1da0e18abe1de2f519a65346af1e13d889e7a4778de73ce0866"
+    },
+    {
+      "path": "work/display-reliability/ufs-system-pm-final-check.txt",
+      "sha256": "8286e8bd8d4227df31fde747ffc536acafad8b3623c1790654a81f2d498d6e79"
+    }
+  ],
+  "observed": {
+    "before": "ACK_UFS_DIRECT_READ_PASS bytes=65536 block=4096 crc32=15d59234",
+    "after": "ACK_UFS_DIRECT_READ_PASS bytes=65536 block=4096 crc32=15d59234",
+    "pm_write_rc": 1,
+    "reference_kernel_full_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+    "reference_ramdisk_full_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25"
+  },
+  "limits": [
+    "Read-only sample and separate full recovery-image reads; no successful suspend is implied.",
+    "Does not test all UFS blocks, write durability, filesystem integrity or wake."
+  ]
+}

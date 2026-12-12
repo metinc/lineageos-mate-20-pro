@@ -1,0 +1,108 @@
+Subject: [PATCH] bpf: add relative skb header reads for cgroup and tc programs
+
+Based on Linux 4e1ec56cdc59746943b2acfab3c171b930187bbe.
+Use memmove for the new helper, as in upstream
+b93cf2c8a0552b544e90e25802e4bf989987d29d. The 4.9 verifier restricts the
+output to stack memory, so overlapping packet dynptrs are not enabled.
+
+Adapt the output prototype to 4.9 RAW_STACK / CONST_STACK_SIZE semantics.
+Keep upstream ID 68 without pretending helpers 48..67 exist. Restrict
+exposure to tc and cgroup-skb: this old tree shares sk_filter dispatch
+with XDP, whose context must not reach an skb helper.
+
+diff --git a/include/uapi/linux/bpf.h b/include/uapi/linux/bpf.h
+--- a/include/uapi/linux/bpf.h
++++ b/include/uapi/linux/bpf.h
+@@ -516,7 +516,19 @@
+ 	 */
+ 	BPF_FUNC_get_socket_uid,
+ 
++	/* Upstream helper ID; 48..67 are not implemented by this backport.
++	 * Read linear packet bytes relative to a MAC or network header.
++	 * Clears the destination and returns -EFAULT on invalid input.
++	 */
++	BPF_FUNC_skb_load_bytes_relative = 68,
++
+ 	__BPF_FUNC_MAX_ID,
++};
++
++/* Mode for BPF_FUNC_skb_load_bytes_relative helper. */
++enum {
++	BPF_HDR_START_MAC,
++	BPF_HDR_START_NET,
+ };
+ 
+ /* All flags used by eBPF helper functions, placed here. */
+diff --git a/net/core/filter.c b/net/core/filter.c
+--- a/net/core/filter.c
++++ b/net/core/filter.c
+@@ -1462,6 +1462,51 @@
+ 	.arg4_type	= ARG_CONST_STACK_SIZE,
+ };
+ 
++BPF_CALL_5(bpf_skb_load_bytes_relative, const struct sk_buff *, skb,
++	   u32, offset, void *, to, u32, len, u32, start_header)
++{
++	u8 *end = skb_tail_pointer(skb);
++	u8 *start, *ptr;
++
++	if (unlikely(offset > 0xffff))
++		goto err_clear;
++
++	switch (start_header) {
++	case BPF_HDR_START_MAC:
++		if (unlikely(!skb_mac_header_was_set(skb)))
++			goto err_clear;
++		start = skb_mac_header(skb);
++		break;
++	case BPF_HDR_START_NET:
++		start = skb_network_header(skb);
++		break;
++	default:
++		goto err_clear;
++	}
++
++	ptr = start + offset;
++
++	if (likely(ptr + len <= end)) {
++		memmove(to, ptr, len);
++		return 0;
++	}
++
++err_clear:
++	memset(to, 0, len);
++	return -EFAULT;
++}
++
++static const struct bpf_func_proto bpf_skb_load_bytes_relative_proto = {
++	.func		= bpf_skb_load_bytes_relative,
++	.gpl_only	= false,
++	.ret_type	= RET_INTEGER,
++	.arg1_type	= ARG_PTR_TO_CTX,
++	.arg2_type	= ARG_ANYTHING,
++	.arg3_type	= ARG_PTR_TO_RAW_STACK,
++	.arg4_type	= ARG_CONST_STACK_SIZE,
++	.arg5_type	= ARG_ANYTHING,
++};
++
+ BPF_CALL_2(bpf_skb_pull_data, struct sk_buff *, skb, u32, len)
+ {
+ 	/* Idea is the following: should the needed direct read/write
+@@ -2611,6 +2656,8 @@
+ tc_cls_act_func_proto(enum bpf_func_id func_id)
+ {
+ 	switch (func_id) {
++	case BPF_FUNC_skb_load_bytes_relative:
++		return &bpf_skb_load_bytes_relative_proto;
+ 	case BPF_FUNC_skb_store_bytes:
+ 		return &bpf_skb_store_bytes_proto;
+ 	case BPF_FUNC_skb_load_bytes:
+@@ -2683,6 +2730,8 @@
+ cg_skb_func_proto(enum bpf_func_id func_id)
+ {
+ 	switch (func_id) {
++	case BPF_FUNC_skb_load_bytes_relative:
++		return &bpf_skb_load_bytes_relative_proto;
+ 	case BPF_FUNC_skb_load_bytes:
+ 		return &bpf_skb_load_bytes_proto;
+ 	default:

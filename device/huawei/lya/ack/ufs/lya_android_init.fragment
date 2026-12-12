@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Last overlay: explicit Android PID1 handoff, regular early Android ADB after diagnostic USB.
+CONFIG_INITRAMFS_SOURCE="usr/lya-android-initramfs.cpio"
+CONFIG_CMDLINE="loglevel=8 printk.devkmsg=on ignore_loglevel initcall_debug keep_bootcon nokaslr maxcpus=1 clk_ignore_unused pd_ignore_unused sysctl.debug.exception-trace=1 androidboot.hardware=lya androidboot.apex.early_adbd=1 androidboot.init_rc=/system/etc/init/hw/init.lya-ack.rc androidboot.init_fatal_panic=true androidboot.init_fatal_reboot_target=recovery"
+# A userspace watchdog cannot run after kernel panic; bound this trial as well.
+CONFIG_PANIC_TIMEOUT=10

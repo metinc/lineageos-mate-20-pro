@@ -1,0 +1,32 @@
+{
+  "status": "native_bpf_maps_and_jit_generation_passed_execution_panicked_reference_returned",
+  "utc": "2026-11-12T15:14:44.658709+00:00",
+  "boot_id": "3ceada71-7b21-4bb2-8034-450aeb29c48e",
+  "kernel_sha256": "e86f651010973f4e86a5316558ad78b148040a56373b3520ad8ba1f83cb25b4f",
+  "binary": {
+    "path": "work/kernel-ack-6.18/bpf-probe/lya-bpf-probe",
+    "sha256": "b7a8a81553f9e6e89c0b07655be28acf77ff8b898675465bd06a7fe9b07380bc",
+    "bytes": 4096,
+    "elf": {
+      "architecture": "AArch64",
+      "needed": [],
+      "interpreter": null
+    }
+  },
+  "native_adb_uid": 0,
+  "returncode": 255,
+  "log_sha256": "112646e594ec4de626c3b74b59f20b10077048554f3852a175109285ce16547a",
+  "build_report_sha256": "389873b7213d9e1b3cb8e9fe20c4a0cb5e34b3f5c457f50f21d86b54ad6a5650",
+  "android_netbpfload_verified": false,
+  "diagnostic_jit_toggle_requested": true,
+  "diagnostic_jit_restore_verified": false,
+  "socket_filter_exec_inheritance_verified": false,
+  "socket_probe_sha256": "1f38a616f35ef7ab021a9ae51fea76ddb85b106d35fc1b202bc3f438f1f5a5e2",
+  "scope": "Native kernel API, private array map operations and actual JIT execution of a socket-filter program returning42; no attachments, pins or network traffic.",
+  "map_create_update_lookup_verified": true,
+  "jit_program_bytes": 68,
+  "jit_execution_verified": false,
+  "kernel_panic_observed": true,
+  "observed_fault_pc": "bpf_prog_76b761cdf4203894+0x0/0x44",
+  "reference_return_verified": true
+}

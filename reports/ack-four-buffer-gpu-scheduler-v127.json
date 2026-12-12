@@ -1,0 +1,22 @@
+{
+  "source": "work/kernel-ack-6.18/keymint-test-v127-device/four-buffer-trace.txt",
+  "trace_sha256": "a1daaa2a0f99b9d924c0550709560315ad56981f541b2732bf6c2d246a5a7e91",
+  "clock": "work/kernel-ack-6.18/keymint-test-v127-device/four-buffer-clock.txt",
+  "clock_sha256": "f540e4c5a5dd1a65fe5965b5dd0ad6b6f40bd8366f6b46534b4c1185667de80f",
+  "complete_job_count": 280,
+  "queue_to_run": {
+    "count": 280,
+    "median_ms": 0.226,
+    "p90_ms": 0.493
+  },
+  "run_to_done": {
+    "count": 280,
+    "median_ms": 2.37,
+    "p90_ms": 8.774
+  },
+  "limitations": [
+    "Jobs from all traced GPU clients are aggregated and not matched to specific application frames.",
+    "Queue and execution times alone do not identify the cause of buffer dequeue waits.",
+    "The short synthetic scroll and tracing overhead limit generalization."
+  ]
+}

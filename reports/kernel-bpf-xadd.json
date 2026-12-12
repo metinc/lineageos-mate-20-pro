@@ -1,0 +1,26 @@
+{
+  "status": "built_packaged_and_device_tested",
+  "phone_tested": true,
+  "build_report": "reports/kernel-bpf-xadd-build.json",
+  "module_report": "reports/kernel-bpf-xadd-modules.json",
+  "preparation_report": "reports/kernel-bpf-xadd-preparation.json",
+  "runtime_report": "reports/kernel-bpf-xadd-runtime.json",
+  "clat_runtime_report": "reports/kernel-bpf-xadd-clat-runtime.json",
+  "regression_report": "reports/kernel-bpf-xadd-baseline-regression.json",
+  "device_test_report": "reports/kernel-bpf-xadd-device-test.json",
+  "kernel_sha256": "8c0eb8de177cb40c96dd61d3de5de8086f5c98f925e770b5d1c1b1fb3506834d",
+  "ramdisk_sha256": "8ebb7b94c47344460619f3b9167540f277f1f3b16aa9e0f8a6f859973d55a7d6",
+  "android17_networking_tested": false,
+  "lineage_flash_ready": false,
+  "host_test_report": "reports/kernel-bpf-xadd-host-tests.json",
+  "scope": "Legacy naturally aligned imm0 XADD32/64 JIT; exact compiled CLAT ingress checksum/counter matrix; no full Android17 loader proof",
+  "open_blockers": [
+    "Full Android17 loader, socket/cgroup/map contract remains incomplete",
+    "Existing verifier does not completely enforce atomic alignment; this backport does not repair it"
+  ],
+  "independent_xadd_runtime_review": "work/kernel-bpf-xadd/independent-runtime-review.json",
+  "hardware_handoff": "work/kernel-bpf-xadd/hardware-handoff.json",
+  "known_test_module_diagnostic": "Huawei hhee_lkm_update emits its pre-existing service-from-hhee-failed-test diagnostic during module load/unload, also observed on the prior Helper50 kernel; this milestone does not establish an error-free dmesg or security equivalence.",
+  "independent_clat_runtime_review": "work/kernel-bpf-xadd/independent-clat-runtime-review.json",
+  "independent_clat_runtime_review_sha256": "51a0ae104535b4e7bb983ee3ced99c0584c3ce9115b383e6cbe88eae2feaf8c1"
+}

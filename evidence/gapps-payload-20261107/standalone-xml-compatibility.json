@@ -1,0 +1,96 @@
+{
+  "standalone_payload_xmls": [
+    {
+      "file": "privapp_allowlist_com.google.android.gmssystem.xml",
+      "root": "permissions",
+      "children": [
+        "privapp-permissions"
+      ],
+      "partition": "product",
+      "directory": "permissions",
+      "sha256": "2bca05d3f803a362ebf95354e299654bb25ea65c4083fa516b6dd95b26b56a7f"
+    },
+    {
+      "file": "preinstalled_packages_com.google.android.gmssystem.xml",
+      "root": "config",
+      "children": [
+        "install-in-user-type"
+      ],
+      "partition": "product",
+      "directory": "sysconfig",
+      "sha256": "f1fcd4d27845c367743ece1c5ba2252158c7c1e0a9657c78037e926c0d6113c3"
+    }
+  ],
+  "all_selected_mtg_xml_files_examined": 11,
+  "added_payload_xml_files_examined": 2,
+  "package_summary": {
+    "com.google.android.gms": {
+      "grant_count": 136,
+      "deny_count": 0,
+      "partitions": [
+        "product"
+      ],
+      "files": [
+        "privapp-permissions-google-product.xml",
+        "privapp_allowlist_com.google.android.gmssystem.xml"
+      ],
+      "user_types": [
+        {
+          "type": "SYSTEM",
+          "entries": [
+            {
+              "kind": "install-in",
+              "file": "preinstalled_packages_com.google.android.gmssystem.xml"
+            }
+          ]
+        },
+        {
+          "type": "FULL",
+          "entries": [
+            {
+              "kind": "install-in",
+              "file": "preinstalled_packages_com.google.android.gmssystem.xml"
+            }
+          ]
+        },
+        {
+          "type": "PROFILE",
+          "entries": [
+            {
+              "kind": "install-in",
+              "file": "preinstalled_packages_com.google.android.gmssystem.xml"
+            }
+          ]
+        }
+      ]
+    },
+    "com.google.android.gsf": {
+      "grant_count": 18,
+      "deny_count": 0,
+      "partitions": [
+        "system_ext"
+      ],
+      "files": [
+        "privapp-permissions-google-system_ext.xml"
+      ],
+      "user_types": []
+    }
+  },
+  "privapp_conflicts": [],
+  "user_type_conflicts": [],
+  "all_deny_entries": [
+    {
+      "partition": "product",
+      "package": "com.google.android.googlequicksearchbox",
+      "permission": "android.permission.INTERACT_ACROSS_USERS",
+      "file": "privapp-permissions-google-product.xml"
+    }
+  ],
+  "parser_root_tags_accepted": [
+    "permissions",
+    "config"
+  ],
+  "parser_product_allows_privapp_permissions": true,
+  "parser_shared_permission_map_merges_package_entries": true,
+  "complete_image_all_partitions_not_yet_generated": true
+}

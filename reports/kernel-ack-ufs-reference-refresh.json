@@ -1,0 +1,41 @@
+{
+  "status": "fresh_privileged_ufs_reference_matches_saved_contract",
+  "boot_id": "035bee7d-6e14-4211-b023-9b2aa998104c",
+  "files": {
+    "live.dtb": {
+      "path": "work/root-recovery-20261111/ufs-reference/live.dtb",
+      "sha256": "b104acf970c633d53634bad116d8bde3bda5ec35835b0a86bd6bf35e863a1e9d",
+      "bytes": 681198
+    },
+    "clocks.txt": {
+      "path": "work/root-recovery-20261111/ufs-reference/clocks.txt",
+      "sha256": "24cef3bd1cebd95c01e9dfff0ae7dc2b22fcf34d950d56186333171afaef33d8",
+      "bytes": 49240
+    },
+    "regulators.txt": {
+      "path": "work/root-recovery-20261111/ufs-reference/regulators.txt",
+      "sha256": "38a16690d51aa0d2c31f9ca92564a2a9aabe5bc08b7beeda560455a289a466af",
+      "bytes": 6591
+    },
+    "config.gz": {
+      "path": "work/root-recovery-20261111/ufs-reference/config.gz",
+      "sha256": "923de3f95eaf52ceef302a6b994754acb90af443c1270045c88567bbd74323c3",
+      "bytes": 36880
+    }
+  },
+  "matching_fdt_nodes": [
+    "/ufs@FF3c0000",
+    "/spmi@FFF24000/pmic@0",
+    "/spmi@FFF24000/pmic@0/ldo15@24",
+    "/clocks@0/sctrl@0xfff0a000/clk_ufsio_ref",
+    "/clocks@0/clkin_sys",
+    "/clocks@0/sctrl@0xfff0a000/clk_ufs_subsys",
+    "/clocks@0/sctrl@0xfff0a000/clk_ufssub_div",
+    "/clocks@0/sctrl@0xfff0a000/clk_ufssub_mux",
+    "/clocks@0/crgctrl@0xfff35000/clk_sys_ini",
+    "/clocks@0/sctrl@0xfff0a000/clk_ap_ppll0",
+    "/clocks@0/clk_ppll0"
+  ],
+  "phone_writes_requested": false,
+  "scope": "Read-only framework/FDT/config capture; no raw PMIC/MMIO reads or device reconfiguration."
+}

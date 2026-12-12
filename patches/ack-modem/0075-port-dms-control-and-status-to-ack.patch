@@ -1,0 +1,244 @@
+--- a/drivers/hisi/modem/tafnew/acore/dms/src/dms_core.c
++++ b/drivers/hisi/modem/tafnew/acore/dms/src/dms_core.c
+@@ -77,20 +77,19 @@
+ 
+ DMS_MAIN_INFO                           g_stDmsMainInfo = {0};
+ 
+-static const struct file_operations     g_stPortCfgOps = {
+-    .owner      = THIS_MODULE,
+-    .write      = DMS_WritePortCfgFile,
+-    .read       = DMS_ReadPortCfgFile,
++static struct wakeup_source *dms_wakeup;
++
++static const struct proc_ops     g_stPortCfgOps = {
++    .proc_write      = DMS_WritePortCfgFile,
++    .proc_read       = DMS_ReadPortCfgFile,
+ };
+ 
+-static const struct file_operations g_stGetSliceOps = {
+-    .owner      = THIS_MODULE,
+-    .read       = DMS_ReadGetSliceFile,
++static const struct proc_ops g_stGetSliceOps = {
++    .proc_read       = DMS_ReadGetSliceFile,
+ };
+ 
+-static const struct file_operations     g_stModemStatus = {
+-    .owner      = THIS_MODULE,
+-    .read       = DMS_ReadModemStatusFile,
++static const struct proc_ops     g_stModemStatus = {
++    .proc_read       = DMS_ReadModemStatusFile,
+ };
+ 
+ DMS_NLK_ENTITY_STRU                     g_stDmsNlkEntity = {0};
+@@ -145,7 +144,7 @@
+ }
+ 
+ 
+-VOS_VOID DMS_ReadGetModemLogCfgNV(VOS_VOID)
++static VOS_VOID DMS_ReadGetModemLogCfgNV(VOS_VOID)
+ {
+     TAF_NV_PRINT_MODEM_LOG_TYPE_STRU    stPrintModemLogType;
+ 
+@@ -165,9 +164,15 @@
+ }
+ 
+ 
+-VOS_VOID DMS_Init(VOS_VOID)
++static VOS_UINT32 DMS_Init(VOS_VOID)
+ {
+     VOS_UINT32                          ulport;
++
++    if (dms_wakeup)
++        return VOS_OK;
++    dms_wakeup = wakeup_source_register(NULL, "dms_wakelock");
++    if (!dms_wakeup)
++        return VOS_ERR;
+ 
+     TAF_MEM_SET_S(g_astDmsSdmInfoTable, sizeof(g_astDmsSdmInfoTable), 0x00, sizeof(g_astDmsSdmInfoTable));
+ 
+@@ -191,14 +196,8 @@
+ 
+     DMS_ReadPortDebugCfgNV();
+ 
+-    mdrv_usb_reg_enablecb(DMS_UsbEnableCB);
+-    mdrv_usb_reg_disablecb(DMS_UsbDisableCB);
+-
+-    wakeup_source_init(&g_stDmsMainInfo.stwakelock, "dms_wakelock");
+-
+     DMS_ReadGetModemLogCfgNV();
+-
+-    return;
++    return VOS_OK;
+ }
+ 
+ 
+@@ -369,20 +368,21 @@
+     {
+     case VOS_IP_LOAD_CONFIG:
+ 
+-        DMS_Init();
+-
+-        ulRelVal = VOS_RegisterPIDInfo(WUEPS_PID_AT, (Init_Fun_Type) At_PidInit, (Msg_Fun_Type) At_MsgProc);
++        if (DMS_Init() != VOS_OK)
++            return VOS_ERR;
++
++        ulRelVal = VOS_RegisterPIDInfo(WUEPS_PID_AT, At_PidInit, At_MsgProc);
++        if (ulRelVal == VOS_OK)
++            ulRelVal = VOS_RegisterTaskPrio(MSP_APP_DS_FID, DMS_APP_DS_TASK_PRIORITY);
+         if (ulRelVal != VOS_OK)
+         {
++            wakeup_source_unregister(dms_wakeup);
++            dms_wakeup = NULL;
+             return VOS_ERR;
+         }
+ 
+-        ulRelVal = VOS_RegisterTaskPrio(MSP_APP_DS_FID, DMS_APP_DS_TASK_PRIORITY);
+-        if (ulRelVal != VOS_OK)
+-        {
+-            return VOS_ERR;
+-        }
+-
++        mdrv_usb_reg_enablecb(DMS_UsbEnableCB);
++        mdrv_usb_reg_disablecb(DMS_UsbDisableCB);
+         break;
+ 
+     default:
+@@ -599,7 +599,7 @@
+     ulMemNum      = (ulLength >= DMS_GET_NLK_THRESH_SIZE())?(ulLength / DMS_GET_NLK_DATA_SIZE()):0;
+     ulLastMemSize = (ulLength >= DMS_GET_NLK_THRESH_SIZE())?(ulLength % DMS_GET_NLK_DATA_SIZE()):ulLength;
+ 
+-    __pm_stay_awake(&g_stDmsMainInfo.stwakelock);
++    __pm_stay_awake(dms_wakeup);
+ 
+     /* 发送固定大小数据块 */
+     for (ulCnt = 0; ulCnt < ulMemNum; ulCnt++)
+@@ -614,7 +614,7 @@
+         DMS_NLK_Send(DMS_GET_NLK_PHY_BEAR(enChan), DMS_GET_NLK_MSG_TYPE(enChan), pucMem, ulLastMemSize, enMode);
+     }
+ 
+-    __pm_relax(&g_stDmsMainInfo.stwakelock);
++    __pm_relax(dms_wakeup);
+ 
+     return VOS_OK;
+ }
+--- a/drivers/hisi/modem/tafnew/acore/dms/src/dms_ndis.c
++++ b/drivers/hisi/modem/tafnew/acore/dms/src/dms_ndis.c
+@@ -71,7 +71,7 @@
+ 
+ VOS_UINT32              g_ulNdisCfgFlag     = 0xffffffffU;
+ USBNdisStusChgFunc      g_atConnectBrk      = NULL;
+-USBNdisAtRecvFunc       g_atCmdRcv          = NULL;
++static USB_NAS_AT_CMD_RECV g_atCmdRcv          = NULL;
+ 
+ 
+ /*****************************************************************************
+@@ -111,7 +111,7 @@
+     }
+ 
+     /* 配置 NDIS CTRL 通道 */
+-    DMS_NcmProcCbReg(g_atConnectBrk,(USB_NAS_AT_CMD_RECV)g_atCmdRcv);
++    DMS_NcmProcCbReg(g_atConnectBrk,READ_ONCE(g_atCmdRcv));
+ 
+     return ulRet;
+ }
+@@ -211,14 +211,22 @@
+ {
+ 
+     g_atConnectBrk = (USBNdisStusChgFunc )connectBrk;
+-    g_atCmdRcv     = (USBNdisAtRecvFunc )atCmdRcv;
+-
+-    DMS_NcmProcCbReg((USBNdisStusChgFunc )connectBrk,(USB_NAS_AT_CMD_RECV )atCmdRcv);
++    WRITE_ONCE(g_atCmdRcv, atCmdRcv);
++
++    DMS_NcmProcCbReg(connectBrk, atCmdRcv);
+ 
+     return ERR_MSP_SUCCESS;
+ }
+ 
+ 
++
++static void dms_ncm_at_receive(unsigned char *data, unsigned int length)
++{
++    USB_NAS_AT_CMD_RECV receive = READ_ONCE(g_atCmdRcv);
++
++    if (receive && data && length && length <= U16_MAX)
++        receive(data, length);
++}
+ 
+ VOS_VOID DMS_NcmProcCbReg(USBNdisStusChgFunc connectBrk,USB_NAS_AT_CMD_RECV atCmdRcv)
+ {
+@@ -249,7 +257,7 @@
+         return ;
+     }
+ 
+-    lRet = mdrv_udi_ioctl (pstPhyBearProp->lPortHandle , NCM_IOCTL_REG_AT_PROCESS_FUNC, (USBNdisAtRecvFunc)(atCmdRcv));
++    lRet = mdrv_udi_ioctl (pstPhyBearProp->lPortHandle , NCM_IOCTL_REG_AT_PROCESS_FUNC, dms_ncm_at_receive);
+     if (ERR_MSP_SUCCESS != lRet)
+     {
+         return ;
+--- a/drivers/hisi/modem/tafnew/acore/dms/src/dms_debug.c
++++ b/drivers/hisi/modem/tafnew/acore/dms/src/dms_debug.c
+@@ -67,6 +67,16 @@
+   2 全局变量定义
+ *****************************************************************************/
+ 
++VOS_VOID DMS_Debug_SetDataSize(VOS_UINT32 ullength);
++VOS_VOID DMS_SetLogLevel(VOS_UINT32 ulLvl);
++VOS_VOID DMS_ShowAtServerNvInfo(VOS_VOID);
++VOS_VOID  DMS_ShowPortCfgInfo(VOS_VOID);
++VOS_VOID DMS_ShowVcomStats(VOS_VOID);
++VOS_VOID DMS_ShowNlkEntityInfo(VOS_VOID);
++VOS_VOID DMS_ShowNlkUlStats(VOS_VOID);
++VOS_VOID DMS_ShowNlkDlStats(VOS_VOID);
++VOS_VOID DMS_Help(VOS_VOID);
++
+ DMS_DEBUG_INFO_TBL_STRU                 g_astDmsSdmInfoTable[DMS_SDM_DBG_INFO_MAX];
+ DMS_DEBUG_AT_SERV_NV_STRU               g_dms_debug_atserv_nv_info = {0};
+ VOS_UINT32                              g_ulDmsDebugLevel = DMS_LOG_LEVEL_NONE;
+@@ -77,7 +87,7 @@
+   3 函数实现
+ *****************************************************************************/
+ 
+-DMS_DEBUG_INFO_TBL_STRU* DMS_GetDebugInfo(VOS_VOID)
++static DMS_DEBUG_INFO_TBL_STRU* DMS_GetDebugInfo(VOS_VOID)
+ {
+    return &(g_astDmsSdmInfoTable[0]);
+ }
+--- a/drivers/hisi/modem/tafnew/acore/dms/src/dms_acm_at_rx.c
++++ b/drivers/hisi/modem/tafnew/acore/dms/src/dms_acm_at_rx.c
+@@ -117,7 +117,7 @@
+ }
+ 
+ 
+-VOS_UINT32 DMS_UsbPortOpen(
++static VOS_UINT32 DMS_UsbPortOpen(
+     DMS_PHY_BEAR_ENUM                   enPhyBear,
+     UDI_DEVICE_ID_E                     enDeviceId,
+     VOS_VOID                           *pReadCB,
+@@ -199,7 +199,7 @@
+ }
+ 
+ 
+-VOS_UINT32 DMS_UsbPortClose(DMS_PHY_BEAR_ENUM enPhyBear)
++static VOS_UINT32 DMS_UsbPortClose(DMS_PHY_BEAR_ENUM enPhyBear)
+ {
+     DMS_PHY_BEAR_PROPERTY_STRU         *pstPhyBearProp = NULL;
+     VOS_INT32                           lRet = ERR_MSP_SUCCESS;
+--- a/drivers/hisi/modem/include/taf/acore/dms_core.h
++++ b/drivers/hisi/modem/include/taf/acore/dms_core.h
+@@ -385,7 +385,6 @@
+     VOS_UINT32                          ulPortCfgValue;
+     VOS_UINT8                           aucReserved[4];
+ 
+-    struct wakeup_source                stwakelock;
+     VOS_UINT8                           aucModemStatus[3];
+     VOS_UINT8                           aucReserved1[5];
+ 
+@@ -508,7 +507,6 @@
+ #define DMS_DBG_SDM_FUN(enType,ulRserved1,ulRserved2,ulRserved3)\
+             DMS_Debug(enType,ulRserved1,ulRserved2,ulRserved3)
+ 
+-extern VOS_VOID DMS_Init(VOS_VOID);
+ 
+ extern DMS_PHY_BEAR_PROPERTY_STRU* DMS_GetPhyBearProperty(DMS_PHY_BEAR_ENUM enPhyBear);
+ extern DMS_MAIN_INFO * DMS_GetMainInfo(VOS_VOID);

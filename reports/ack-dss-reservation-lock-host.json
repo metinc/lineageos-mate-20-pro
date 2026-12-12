@@ -1,0 +1,23 @@
+{
+  "status": "reservation_lock_order_host_tested_arm64_object_compiled_not_device_tested",
+  "inputs": {
+    "AGENTS.md": "db7170937d38a71b83160e6c8ff0a49f45762468dddc6cec03102fdf29e6ee08",
+    "device/huawei/lya/ack/display/lya-dss-hold.inc": "d401e2b0176e7567d9f3c7436a8eaa3b448578a87446128242ac6f5c51eda687",
+    "device/huawei/lya/ack/display/lya-dss-resv.c": "a065210d23834846254f2288d61c3b2797956c7a96a23186ae344f9b8ef3c712",
+    "scripts/test_ack_dss_hold.py": "66fcf382d1136b6ea7e89ad595d2e7dca7e43d59c7178405b1bd38aa35dc83e9",
+    "scripts/test_ack_dss_resv.py": "61f73ae3986d690cc871c3ed25d225ba03a8175102cdca8905f550844a245523",
+    "work/ack-dss-reservation-lock-compile/lya-boot-display.c": "9844fc86a421a15f4ccb9e9f559e8001a9e8b1e99fca7de8a04822e9794ce8e6",
+    "work/ack-dss-reservation-lock-compile/test.o": "1c71ed5b76559a4204f5e2bbeec5ea05b0428c0c031bf697b4709448a72b9118",
+    "work/ack-dss-reservation-lock-compile/compiler.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "checks": [
+    "Host model asserts the hold mutex is not held when reservation preparation begins.",
+    "During preparation, an alias is rejected and the incomplete slot cannot be marked for scanout.",
+    "Existing rollback, retained-buffer and reservation failure tests pass.",
+    "The modified driver was compiled as an ARM64 object with V132 Kbuild flags and generated headers."
+  ],
+  "limitations": [
+    "This is not a kernel link, device test or proof of physical DMA retirement.",
+    "The model covers a specific lock-order hazard; it is not an exhaustive concurrency proof."
+  ]
+}

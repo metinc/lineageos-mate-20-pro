@@ -1,0 +1,42 @@
+{
+  "status": "android17_gapps_system_image_built_and_static_checked",
+  "hardware_tested": false,
+  "product": "lineage_lya_gapps-aosp_current-userdebug",
+  "image": {
+    "path": "artifacts/android17-system-b8c67448b460/system.img",
+    "sha256": "b8c67448b460539f607562270a0055e18ff55264bb5cb7aae37d108ecd870abb",
+    "bytes": 3741319168
+  },
+  "source_image": "work/out-gapps/target/product/lya/system.img",
+  "previous_image_artifact": "artifacts/android17-system-48b331dd868e/system.img",
+  "critical_files": {
+    "system/bin/init": {
+      "sha256": "16ab89e856152bd3a47214e746d3abc400daf6b1cb6732444821229fc8c7e5a6",
+      "bytes": 2629464
+    },
+    "system/bin/bootstrap/linker64": {
+      "sha256": "3d7ed14c64641a309872a7ac6999d48205c45564bfecfe5cbc0b119905f96bc7",
+      "bytes": 2413856
+    },
+    "system/build.prop": {
+      "sha256": "550da202d38267c5aa3168942cf0ff998e828b5106cd35925888d6103a6acc5f",
+      "bytes": 8039
+    },
+    "system/etc/task_profiles/cgroups_28.json": {
+      "sha256": "161b4354ba862af4f24808d5ced6716bd20ee7af5ef76efe9efafc92879fce65",
+      "bytes": 187
+    }
+  },
+  "inputs": {
+    "patches/legacy/027-processgroup-tolerate-absent-legacy-schedtune.patch": "765b15128e2aca6d14ac50ba56b44ab5bacb383fea5a68b0834749d78dc4ec10",
+    "patches/legacy/series.json": "6e69aa239d22d08444f52cacbb1c8e97194e5bd3289ff8a6f156bc2815cc3d3f",
+    "scripts/check_image.py": "2262a45c2333a35f4e223752a057c71851e555a597a9fd5ddf40375e2b73c644",
+    "reports/image-cgroups-gapps.json": "37dcc670c56b220020ed52c90f0deac271d2320264940dea65a4dc58bad49a79",
+    "work/kernel-ack-6.18/erofs-legacy-device/cgroups-system-build.log": "9fc80a32934b84e4523738fbb595aee8bedadc42e07d4fa99b2b8d95c6e8709d",
+    "work/kernel-ack-6.18/cgroups-device/new-image-file-hashes.json": "3fd2ace7f36846f267370d388e90742316bae80895e2b75a4cf60c3aa9f5bce7"
+  },
+  "limits": [
+    "Static image and GApps checks do not prove APEX activation or Android boot.",
+    "Cgroup descriptor is now Optional=true; physical boot verification remains pending."
+  ]
+}

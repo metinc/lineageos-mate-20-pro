@@ -1,0 +1,63 @@
+{
+  "status": "core_v2_systemimage_built_and_static_checked_not_device_tested",
+  "hardware_tested": false,
+  "image": {
+    "path": "artifacts/android17-system-20baf6d8f4ac/system.img",
+    "sha256": "20baf6d8f4acf2df95645838957af1d77fa04f4ccdebcbb71b8ada63833fccc7",
+    "bytes": 3741319168
+  },
+  "critical_files": {
+    "system/bin/init": {
+      "sha256": "16ab89e856152bd3a47214e746d3abc400daf6b1cb6732444821229fc8c7e5a6",
+      "bytes": 2629464
+    },
+    "system/bin/bootstrap/linker64": {
+      "sha256": "3d7ed14c64641a309872a7ac6999d48205c45564bfecfe5cbc0b119905f96bc7",
+      "bytes": 2413856
+    },
+    "system/build.prop": {
+      "sha256": "1e5cd29f98626f242e8e7452c345b9c0695e0437c047b71f3ad6bea915c56434",
+      "bytes": 8039
+    },
+    "system/etc/task_profiles/cgroups_28.json": {
+      "sha256": "161b4354ba862af4f24808d5ced6716bd20ee7af5ef76efe9efafc92879fce65",
+      "bytes": 187
+    },
+    "system/etc/init/hw/init.lya-ack.rc": {
+      "sha256": "a846fa661c0f2614ee18d6243d03a7cb8f2438f34aa3e3900cd4b1b8d2af86d6",
+      "bytes": 601
+    },
+    "system/etc/init/hw/init.lya-ack-platform.rc": {
+      "sha256": "68f9d3ecf6d983b9ef8efe07f91ef6669dc73e78c8dd8c4dbd3a4e0511cd001d",
+      "bytes": 703
+    },
+    "system/etc/fstab.lya": {
+      "sha256": "5d14077a217e76e44c6f82821c1131673fb2febdf3c3ae1930914158c4a555be",
+      "bytes": 622
+    },
+    "system/bin/rw-system.sh": {
+      "sha256": "466946e33ee14fbbec0c4b07f696c5c49ab646400e13d268caccf74d1d188a5a",
+      "bytes": 54704
+    }
+  },
+  "inputs": {
+    "device/huawei/lya/ack/android-init/init.lya-ack.rc": "a846fa661c0f2614ee18d6243d03a7cb8f2438f34aa3e3900cd4b1b8d2af86d6",
+    "device/huawei/lya/ack/android-init/init.lya-ack-platform.rc": "68f9d3ecf6d983b9ef8efe07f91ef6669dc73e78c8dd8c4dbd3a4e0511cd001d",
+    "patches/legacy/028-treble-skip-legacy-fixups-for-ack-core.patch": "49833421fa00fe42ad7e5c7267b63ad17cb8cd6d77fb63dd0ef7a5dbe59e02a9",
+    "patches/legacy/series.json": "0430b0d42d8ab801168ecef7b0fb8be04888d536344a34c793dc4bed6b8afb0b",
+    "reports/kernel-ack-android-core-v2-host.json": "f0c3e848ce82e13b1608416f07add8ee1ebd278d79b577cada05c642f0c1b5b6",
+    "reports/image-core-v2-gapps.json": "e0ce839b8453d04146d0ac8423e2e62d489be4c4cc3caa727c8209ec2eaed724",
+    "work/kernel-ack-6.18/core-init-v2/system-build.log": "1d76a02c362239d92865022c1708aefc120d04c5bedd223a94d24ee9f3517f7f",
+    "work/android/device/phh/treble/rw-system.sh": "466946e33ee14fbbec0c4b07f696c5c49ab646400e13d268caccf74d1d188a5a"
+  },
+  "changes": [
+    "Metadata tmpfs action is registered before normal core imports/early-init consumers.",
+    "rw-system.sh exits only for the exact ACK core init path; other paths retain legacy behavior."
+  ],
+  "phone_staged": false,
+  "kernel_refreshed_for_this_image": false,
+  "limits": [
+    "Next step: refresh pinned file hashes, rebuild/verify ACK, stage this image and perform another regular Android17 boot.",
+    "RAM-Data, PRNG service responses, Android USB, persistent data and graphical Android remain unverified."
+  ]
+}

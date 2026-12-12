@@ -1,0 +1,15 @@
+{
+  "status": "gpu_android_handoff_guard_host_tested_not_device_tested",
+  "inputs": {
+    "device/huawei/lya/ack/android-init/gpu-diagnostic-arm.h": "564950c8a3ea7eb8cda921b56f14112cab7560fbfa16cd8f0f90d297f06dfdd4",
+    "scripts/test_ack_gpu_android_handoff.py": "8a1de8a9b1321145653633c0c332f4a3587bd9f87855f2cce6c05460e3d016e5"
+  },
+  "hardware_tested": false,
+  "backends": [
+    "panfrost",
+    "kbase"
+  ],
+  "limits": [
+    "The model does not execute Android PID1, SELinux, the GPU or the real watchdog."
+  ]
+}

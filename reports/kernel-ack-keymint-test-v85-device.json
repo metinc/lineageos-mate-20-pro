@@ -1,0 +1,96 @@
+{
+  "status": "android_mali_renderer_verified_direct_display_pipeline_faulted",
+  "before_boot_id": "67005804-1bae-46fd-9628-2e80cc310cdf",
+  "battery_capacity": 100,
+  "battery_temperature": 250,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "f7692b8412099290f1e87aa64604cac41288533da05c5fb9c2ba9925c775704c",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-bde423ca5d6a/kernel.img",
+  "kernel_sha256": "bde423ca5d6a0114cbd80c2012f35624f30aaa33612277de9bee66c55774e546",
+  "kernel_build_id": "29670068de023a2f8d590df9715ec85eaa75c7a8",
+  "system_image": {
+    "path": "work/ack-mali-images-v1/system.img",
+    "sha256": "39c5b205a2d1c22162f5a8f975ec5200a85ed7df883962a0010dcc52cfeef658",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "d6a744d3d8dbcd031a9326bed720c52d68ccd0a61df1546f9018f44e81c69fd3",
+  "graphics_vendor_image": {
+    "path": "work/ack-mali-images-v1/vendor.img",
+    "sha256": "b86801c729e3fe6b2cbca38ca9aa2a67fb2da91eb896f2447b99707724cde526",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-14T09:28:54.395412+00:00",
+  "flash_returncode": 0,
+  "flash_output": "67005804-1bae-46fd-9628-2e80cc310cdf\n100\n250\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.232 secs (108473379 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "322aa99d-379a-4a6b-9248-c3a7fa1c1efc",
+  "reference_restored_and_ramdisk_unchanged": true,
+  "gpu_and_display_drivers_bound": true,
+  "diagnostic_bundle_staged": true,
+  "watchdog_gate_armed": true,
+  "graphics_images_readonly_mounted": true,
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-14T09:33:37.659774+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "19037220bbbe363573a4e8b3669222286b40d82b6f7a526b81eb5bf981e720ad"
+    },
+    "evidence": {
+      "path": "work/kernel-ack-6.18/keymint-test-v85-device/maintained-bringup-profile.txt",
+      "sha256": "ed855430526c1d949586f2a494b17034fe1314ff56e01f44007a7f7560661ba2"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true,
+    "touch_ui_test_profile": {
+      "requested": true,
+      "settings_provider_ready": true,
+      "all_actions_succeeded": false,
+      "legacy_app_attach_requested": false,
+      "actions": [
+        {
+          "action": "screen_timeout",
+          "returncode": 224,
+          "stdout": "cmd: Failure calling service settings: Broken pipe (32)\n",
+          "stderr": ""
+        }
+      ],
+      "applied_utc": "2026-11-14T09:33:37.659592+00:00",
+      "evidence": {
+        "path": "work/kernel-ack-6.18/keymint-test-v85-device/touch-ui-test-profile.json",
+        "sha256": "254004811beea2949b4f5715bacf61f844dcdde0200c76dbc2a253bf82a3f6e4"
+      },
+      "helper": {
+        "path": "scripts/ack_touch_ui_profile.py",
+        "sha256": "91161bc7efd70b54539aea4ccc3f71a44e135dc58db94fe98108f1e48732ffc1"
+      },
+      "google_play_services_left_available": true,
+      "does_not_prove_responsive_ui": true
+    }
+  },
+  "mali_renderer": "Mesa, Mali-G76 MC10 (Panfrost), OpenGL ES 3.1 Mesa 26.1.0-devel",
+  "surfaceflinger_render_node": "/dev/dri/renderD128",
+  "panfrost_job_interrupts": 394,
+  "selinux_permissive_for_diagnostic": true,
+  "display_direct_scanout": "first frame and subsequent update programmed; pipeline guard failed during second update; no visible UI",
+  "evidence": {
+    "android-mali-renderer.txt": "91752eaffa25b0968f42813090e287eae262c627d435ccb68815465600c07de6",
+    "android-kernel.txt": "a9c85a1183685eafb34e49b176036cb2b7f1e4e9e008ec1eda752676bf6f2d6e",
+    "android-logcat-early.txt": "4ce00a5955ec5a54913f99fd65ab7bebdab667d8fb2c73f7a3aa4fd15c5918e7",
+    "android-logcat-mali.txt": "83595ba7f6c8ac5b0ce90f9fd30fb29cb25d99f43cd4dae7ed81697d6521381e",
+    "android-mali.jpg": "45eaf3a1dc4af5472c955dbb112b69618546509999c4cfa732a7ba8f7f2927a0"
+  },
+  "reference_android_boot_completed": true,
+  "reference_android_root_verified": true,
+  "reference_boot_id": "3f1d45ef-e301-4020-9eaf-954dff92fd93",
+  "reference_partition_hashes_verified_after_return": true,
+  "reference_battery_capacity_percent": 100,
+  "reference_battery_temperature_decicelsius": 290
+}

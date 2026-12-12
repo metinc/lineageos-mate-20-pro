@@ -1,0 +1,91 @@
+{
+  "status": "native_d2_mif_physical_address_reconstruction_device_verified",
+  "boot_id": "d9243c4d-ccf1-4c38-9bd6-62bb5ebbf8cd",
+  "kernel_build_id": "3fc9d106bfa7192efb4891df67b203de580c0555",
+  "kernel_sha256": "183c711ddf44544049e95882a3378b8c95e6c0443db81dbc8fc1e8066776b0e8",
+  "kernel_notes_sha256": "e478e6a76dae7f59c4a413bd5fd5d0d8144a15ed9dc04ca089ee1957748783a4",
+  "boot_report": "reports/user-android17-261118122839608531.json",
+  "default": "LYA_MIF follows LYA_RDMA then DFC/MCTL/DPP default1; 0 disables. Accepted trial explicitly selected1; default changed afterward without runtime C changes.",
+  "source_comparison": [
+    "Execute actual HarmonyOS4 and EMUI9 MIF init/config/writer/on functions with physical-address full-screen RGB channel6 fixture. Both actual19-write sequences match. Virtual/YUV helpers abort if unexpectedly executed; those branches are not tested.",
+    "Both actual V501 module maps put physical D2/RDMA0x50000 at MIF_CH6_OFFSET0xa0e0 despite historical logical enum names. Native owns eight source writes: shared enable bit0, channel6 enable bit0, CMD_RELOAD request and five channel controls0x20,0,0,0,0.",
+    "Native does not write the other eleven channel enables from source global-on, their configuration, shared memory/clock policy or reserved enable bits. It manages MIF programming/active read selection explicitly and uses the existing first-frame MCTL pipeline flush."
+  ],
+  "ownership_and_behavior": [
+    "Reuse one MIF region/mapping owner, originally enabled only for opt-in trace observation. Mapping now exists for that trace or native-mif DT selection. Existing MCTL and SMMU mappings/owners are reused.",
+    "Existing stopped/drained LDI, IRQ gate, commit mutex and DSS power/clock/voltage leases guard programming. Require linear RGB RDMA, no tile, and global/physicalD2 stream21 SMMU bypass. No buffer address is changed by MIF initialization.",
+    "Take/check MCTL mutex, select programming reads, write source packet and check seven stable owned fields, restore active reads and verify release. CMD_RELOAD is a request: no stable readback or completion claim is based on it.",
+    "After first completed frame and fresh successful NoC drain, check five full channel controls and two enable bits in active view. Sticky uncertainty retains buffers/resources. MIF controls are never used to signal a fence or establish DMA retirement."
+  ],
+  "host_validation": [
+    "Both actual source packets match native eight-write subset. Tests cover owned-field repair, reserved enable/read-view/mutex-bit preservation, request read-as-zero, dropped stable writes with differing modeled contents, stale active bank, seven active-field corruption cases, physical-mode rejection, bank/mutex failures, readiness and sticky no-replay.",
+    "Existing RDMA, panel fresh-drain guard, overlay staging/restoration and dependency rejection, direct-present ordering, ULPS, shell syntax and diff checks pass.24-job calibrated build, calibration comparison, full flash readback/reference restoration and protected persistent handoff pass."
+  ],
+  "device_validation": [
+    "Camera contact inspected: two dark intervals return to Settings and scrolling changes rows. Lit-start checked; brightness1003->0->1003 twice. SurfaceFlinger3063 unchanged, taint0. Startup and both wakes pass MIF programming and completed-frame/fresh-drain active checks.",
+    "Root, boot UUID/kernel notes and Android boot_completed1 rechecked. Wi-Fi192.168.5.108, ping1.1.1.1 returned1/1 with0% loss. No captured MIF/pipeline/DRM kernel-fault signatures."
+  ],
+  "limitations": [
+    "No dropped-request detection, injected hardware state-loss, complete channel/DSS reset or releasable shared-resource success is claimed. Source sequences and retained-topology off/on trials do not prove a complete cold reset.",
+    "AXI/AIF, shared channel/buffer controls and full DSS resources remain incomplete. Other MIF channels and virtual/YUV paths are not enabled or validated by this change.",
+    "USB/UFS PM guards remain. Integrated connected-WLAN suspend/recovery and final corruption/stutter acceptance remain open."
+  ],
+  "inputs": {
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/overlay/hisi_dss_mif.c": "713487f7dc8c85a652fb27fe637e9785921573a07ecc2650cd971be348f4ab53",
+    "work/reference/huawei-lya-harmony4/dfc-selected/Code_Opensource/kernel/drivers/hisi/ap/platform/kirin980/soc_dss_interface.h": "51eedcfdc744d98ffe71649a8f8555e7f38d7e39bd8ed5b37d09adb7c0c3a09e",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_dss_enum.h": "4b077ad16012a2910c47b03d04760e90738cbe7409e0a4df86e2d5d83ed90697",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_overlay_utils_dssv501.h": "f02e79b54690e1ff908516e39299ed5d7744e09fe07b35ce17c2dafa32ba09e4",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_overlay_utils.c": "09db90a8dbf5d75e9e9b2386d30fcb80ce3b33556ecdac0b481a86a1e2feb93f",
+    "work/kernel/source/drivers/hisi/ap/platform/kirin980/soc_dss_interface.h": "c6462025bf21cdf6d2abc5b0d000cb36a567336f93b8e4d3a820555f3a02776d",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_dss.h": "d90a5d14bb46bfdb309d4fe71d37e1a0b15f67e7e684c91595e8e37db92830d4",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_overlay_utils_dssv501.h": "5969f36a4f34b5af29c0a0335ed9552027fec153a572a9d0c7134a97c4f0ab10",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_overlay_utils_dssv501.c": "6d267af5a124d3306af2e3aa0dfdece4a310695f9c28f9c46ae4629f743b9683",
+    "device/huawei/lya/ack/display/lya-boe-mif.h": "e76713f8ad3cdc75b94e0134ae9ff34da3eeb0aeb6000bf665c7d15e50baa19d",
+    "device/huawei/lya/ack/display/lya-dss-panel.inc": "d4f01b522dae626ef691ed8b11faeb7510b5f480c8f478a6131e173b4f93c981",
+    "device/huawei/lya/ack/display/lya-dss-kms-direct.inc": "07cb89639f9ff4010a2defeb4f63246a66d69fb0c6dd7a2dab904ba695be3e4c",
+    "scripts/analyze_ack_mif_init.py": "334a8d1bbf869a130ab60e8db0d1e903d61501600f653bcaca4e237809879320",
+    "scripts/analyze_ack_hiace_init.py": "917083513bbb7bf1d56e824cc28862c5a4535045120abba688797d6709685afc",
+    "scripts/test_ack_boe_mif.py": "7d3266e937eefbda41459af9e557255d858c44298d3486963674e2d5a2d22730",
+    "scripts/ack_unified_display_overlay.py": "c83a03a9aa7cb0fcec7d71115cefc46205d2271992121c7527c801b4484fb061",
+    "scripts/build_ack_unified_kernel.sh": "269068074e1c91e39305b8fa07ee556e14eab9218bcb757e4963669bb91f80c5",
+    "scripts/build_ack_wifi_kbuild_check.sh": "f842d0e7e6d72c945405fdb10fb58b330f3659d6e928ea4fe5d2ea53ba23bf15",
+    "scripts/test_ack_unified_display_overlay.py": "e31f901240cd4034f15e350367d6a8b3069b64ad0cd5bdae99b99bfeddfdb20c"
+  },
+  "reference_return": {
+    "status": "verified_without_physical_assistance_or_host_reset",
+    "boot_id": "fdeecbbd-a3d3-4531-a47e-9a8fbdb45c57",
+    "root_uid": 0,
+    "boot_completed": 1,
+    "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+    "full_kernel_ramdisk_hashes": "matched",
+    "battery_capacity_percent": 100,
+    "battery_temperature_c": 32.0
+  },
+  "evidence": {
+    "reports/user-android17-261118122839608531.json": "f5c9492da22f16bccb45c7eb8b92986b2d9f3dfeff615794ce1c5d6ec58860b6",
+    "work/lya-wifi-private-build/user-261118122839608531-manifest.json": "28ceeb62c7621c1e680b93c95a0244a68107927bc1719fa8ddbc43c06068b3c8",
+    "work/display-reliability/mif/android-start.log": "930427e8b285852d16760d1a0b82673230ea3dccace46eb85ea1638efc114267",
+    "work/display-reliability/mif/contact.jpg": "0a68865041e1747521c140e2b6c09bea4977173af7ba3959c76cdb8f0192a5dd",
+    "work/display-reliability/mif/cycles.mkv": "aed595b6d09f6f75fd870ece30d4b9fb7c45b8a14a83962f40ee3682e9ae7f2b",
+    "work/display-reliability/mif/cycles.mkv.capture.json": "b148a844948c4f2a02ee3786b0f0365ee8766ee521e5d09d95c1e03f2aefd0db",
+    "work/display-reliability/mif/cycles.mkv.helper.log": "e3c67dbc55382c7108ebc8a17df0d254761b4c80b005a12cf7875f6c8958d450",
+    "work/display-reliability/mif/cycles.sh": "a8f28351f2852c21b2d172555e6d45536d49870276a8dbc2cb32c7b64ecbfd58",
+    "work/display-reliability/mif/cycles.txt": "1931ace29140cd01e85dbe9eee23288ddf6b57d661fd24016bae330f41390036",
+    "work/display-reliability/mif/early-android.txt": "2a242cd4c635ef03369173956b463389795486ff8e6c6d61bed14ec199c84bdc",
+    "work/display-reliability/mif/final-staging-tests.txt": "3641094ed65ebed5be12e6e88d5c16b63fbd9321745e40885d08dd6f20523868",
+    "work/display-reliability/mif/host-tests.txt": "81e667ad1008d58a8505d593abdbcc68a21845674908e5c65037d8da046e4505",
+    "work/display-reliability/mif/initial-android-dmesg.txt": "e40b4bdbb3ea978f1caeadfdfcfaf7c86f0534b7775c7d164ec75ed41aeecd48",
+    "work/display-reliability/mif/initial-dmesg.txt": "1be4fac8708772ccd33ac55e94ebe16a0584a41165e7fa6a04287aab61f22bc4",
+    "work/display-reliability/mif/initial-identity.txt": "823709c72587cf4ddfc92573528e8ccecab86cfbc7cafd20fbd724815c75bb9f",
+    "work/display-reliability/mif/initial-notes.bin": "e478e6a76dae7f59c4a413bd5fd5d0d8144a15ed9dc04ca089ee1957748783a4",
+    "work/display-reliability/mif/post-dmesg.txt": "cb520c8e24d4b5fd7d1902b984bf34699ca898fe5b1216df8f610e1b21d4146f",
+    "work/display-reliability/mif/post.sh": "52e3ff8acded7e115c556c32e02dd5b8fdafd98c30fa20865520aa01f7e79f8f",
+    "work/display-reliability/mif/post.txt": "656c0eecd25cdd22f5dccc9cf969b1a2f71bc5b16cc95f75acdc80cd89ba456a",
+    "work/display-reliability/mif/prepare.sh": "1640e44593ad90494c6da82cca3b47d730a2e95ddf3db1f0335773b588334a07",
+    "work/display-reliability/mif/prepare.txt": "c26d8865505d9fbafa416c9a415675e3413976e9edd710c057fa2b099ac8fa83",
+    "work/display-reliability/mif/reference-return.txt": "64a59735da18b197e5217d7f0c884961e26e096c79404642f136c496fe6c84cd",
+    "work/display-reliability/mif/return.sh": "c822fa8452d4236afd518468890a8fe7f021e4ff4f7bd64c2c18d68da516d723",
+    "work/display-reliability/mif/return.txt": "8bc6b3bbd462ce9e13c8bcb1e7bdd7190a4116393b50fbce7cf39b93139a81aa",
+    "work/display-reliability/mif/source-traces.json": "4ae655c6ca0675a708ee157da6fc5b26ae3a5847ca72574b4be9a1bb9eac73f9"
+  }
+}

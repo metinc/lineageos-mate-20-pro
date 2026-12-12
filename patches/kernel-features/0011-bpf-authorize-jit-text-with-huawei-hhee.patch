@@ -1,0 +1,104 @@
+Subject: [PATCH] arm64: authorize finalized BPF JIT text through Huawei HHEE
+
+Use the existing HHEE token and LKM text authorization ABI, as in the
+archived Huawei 4.14 JIT. Keep module-loader behavior and protection
+configuration unchanged. Reject JIT publication on local RO or HVC
+failure and return to the interpreter after ordinary allocation cleanup.
+This repairs an observed integration gap; prior reset cause is unproven.
+
+diff --git a/arch/arm64/net/bpf_jit_comp.c b/arch/arm64/net/bpf_jit_comp.c
+--- a/arch/arm64/net/bpf_jit_comp.c
++++ b/arch/arm64/net/bpf_jit_comp.c
+@@ -20,6 +20,7 @@
+ 
+ #include <linux/bpf.h>
+ #include <linux/filter.h>
++#include <linux/module.h>
+ #include <linux/printk.h>
+ #include <linux/skbuff.h>
+ #include <linux/slab.h>
+@@ -826,7 +827,7 @@
+ 	struct bpf_binary_header *header;
+ 	bool tmp_blinded = false;
+ 	struct jit_ctx ctx;
+-	int image_size;
++	int image_size, err;
+ 	u8 *image_ptr;
+ 
+ 	if (!bpf_jit_enable)
+@@ -905,7 +906,20 @@
+ 
+ 	bpf_flush_icache(header, ctx.image + ctx.idx);
+ 
+-	set_memory_ro((unsigned long)header, header->pages);
++	err = set_memory_ro((unsigned long)header, header->pages);
++	if (!err)
++		err = hhee_lkm_text_update(header,
++				      (unsigned long)header->pages << PAGE_SHIFT);
++	if (err) {
++		pr_err("JIT text finalization failed: %d\n", err);
++		/* No executable entry has been published. Undo local RO before
++		 * the usual module-memory teardown and interpreter fallback.
++		 */
++		WARN_ON_ONCE(set_memory_rw((unsigned long)header, header->pages));
++		bpf_jit_binary_free(header);
++		prog = orig_prog;
++		goto out_off;
++	}
+ 	prog->bpf_func = (void *)ctx.image;
+ 	prog->jited = 1;
+ 	prog->aux->jited_len = image_size;
+diff --git a/include/linux/module.h b/include/linux/module.h
+--- a/include/linux/module.h
++++ b/include/linux/module.h
+@@ -769,6 +769,16 @@
+ 
+ #define __MODULE_STRING(x) __stringify(x)
+ 
++#ifdef CONFIG_HISI_HHEE_TOKEN
++int hhee_lkm_text_update(const void *base, unsigned long text_size);
++#else
++static inline int hhee_lkm_text_update(const void *base,
++				     unsigned long text_size)
++{
++	return 0;
++}
++#endif
++
+ #ifdef CONFIG_DEBUG_SET_MODULE_RONX
+ extern void set_all_modules_text_rw(void);
+ extern void set_all_modules_text_ro(void);
+diff --git a/kernel/module.c b/kernel/module.c
+--- a/kernel/module.c
++++ b/kernel/module.c
+@@ -1865,6 +1865,30 @@
+ 	mod_sysfs_fini(mod);
+ }
+ 
++#ifdef CONFIG_HISI_HHEE_TOKEN
++/* Huawei's JIT path needs the same EL2 text authorization as loaded modules.
++ * Keep this outside DEBUG_SET_MODULE_RONX: JIT finalizes its own mappings.
++ */
++int hhee_lkm_text_update(const void *base, unsigned long text_size)
++{
++	struct arm_smccc_res res;
++
++	if (HHEE_ENABLE != hhee_check_enable())
++		return 0;
++	if (!base || !text_size)
++		return -EINVAL;
++
++	arm_smccc_hvc(HHEE_LKM_UPDATE, (unsigned long)base,
++		      text_size, clarify_token, 0, 0, 0, 0, &res);
++	if (res.a0) {
++		pr_err("hhee JIT text authorization failed: ret=%lx\n", res.a0);
++		return -EACCES;
++	}
++	return 0;
++}
++EXPORT_SYMBOL_GPL(hhee_lkm_text_update);
++#endif
++
+ #ifdef CONFIG_DEBUG_SET_MODULE_RONX
+ /*
+  * LKM RO/NX protection: protect module's text/ro-data

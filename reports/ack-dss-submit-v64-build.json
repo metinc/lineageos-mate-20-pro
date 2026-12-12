@@ -1,0 +1,21 @@
+{
+  "status": "experimental_gated_submission_linked_no_consumer_not_flashed",
+  "image_sha256": "5c4fcdad69c616103d026e064da86c854bd15f5de6e16d60aef775278326d43c",
+  "hardware_tested": false,
+  "gpu_enabled": false,
+  "irq_enabled": false,
+  "watchdog_seconds": 2400,
+  "symbols_verified": [
+    "lya_dss_irq_gate_begin",
+    "lya_dss_fence_submit_begin",
+    "lya_dss_submit_frame"
+  ],
+  "host_report": "reports/ack-dss-submit-host.json",
+  "limits": [
+    "No KMS or dma-resv connection.",
+    "Old scanout quiescence and physical frame-completion semantics unverified."
+  ],
+  "build_warnings": [
+    "Existing __primary_switched section mismatch warnings"
+  ]
+}

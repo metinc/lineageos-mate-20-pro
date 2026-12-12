@@ -1,0 +1,188 @@
+{
+  "reference_sha256": "4ad433c2bff43ecfc9467e6e337a79c1f3b36b6705f6d23adbeae6b21118ce5e",
+  "android_header_sha256": "0d06fbb9418e98d72c34aee3241392e6b335850d8f0f42e21d3efb1ef34229d4",
+  "compared": 58,
+  "mismatches": [
+    {
+      "offset": 216,
+      "reference": "wifi_rtt_range_cancel",
+      "android17": "wifi_rtt_range_request_v3"
+    },
+    {
+      "offset": 224,
+      "reference": "wifi_get_rtt_capabilities",
+      "android17": "wifi_rtt_range_request_v4"
+    },
+    {
+      "offset": 232,
+      "reference": "wifi_rtt_get_responder_info",
+      "android17": "wifi_rtt_range_cancel"
+    },
+    {
+      "offset": 240,
+      "reference": "wifi_enable_responder",
+      "android17": "wifi_get_rtt_capabilities"
+    },
+    {
+      "offset": 248,
+      "reference": "wifi_disable_responder",
+      "android17": "wifi_get_rtt_capabilities_v3"
+    },
+    {
+      "offset": 256,
+      "reference": "wifi_set_nodfs_flag",
+      "android17": "wifi_get_rtt_capabilities_v4"
+    },
+    {
+      "offset": 264,
+      "reference": "wifi_start_logging",
+      "android17": "wifi_rtt_get_responder_info"
+    },
+    {
+      "offset": 272,
+      "reference": "wifi_set_epno_list",
+      "android17": "wifi_enable_responder"
+    },
+    {
+      "offset": 280,
+      "reference": "wifi_reset_epno_list",
+      "android17": "wifi_disable_responder"
+    },
+    {
+      "offset": 288,
+      "reference": "wifi_set_country_code",
+      "android17": "wifi_set_nodfs_flag"
+    },
+    {
+      "offset": 296,
+      "reference": "wifi_get_firmware_memory_dump",
+      "android17": "wifi_start_logging"
+    },
+    {
+      "offset": 304,
+      "reference": "wifi_set_log_handler",
+      "android17": "wifi_set_epno_list"
+    },
+    {
+      "offset": 312,
+      "reference": "wifi_reset_log_handler",
+      "android17": "wifi_reset_epno_list"
+    },
+    {
+      "offset": 320,
+      "reference": "wifi_set_alert_handler",
+      "android17": "wifi_set_country_code"
+    },
+    {
+      "offset": 328,
+      "reference": "wifi_reset_alert_handler",
+      "android17": "wifi_get_firmware_memory_dump"
+    },
+    {
+      "offset": 336,
+      "reference": "wifi_get_firmware_version",
+      "android17": "wifi_set_log_handler"
+    },
+    {
+      "offset": 344,
+      "reference": "wifi_get_ring_buffers_status",
+      "android17": "wifi_reset_log_handler"
+    },
+    {
+      "offset": 352,
+      "reference": "wifi_get_logger_supported_feature_set",
+      "android17": "wifi_set_alert_handler"
+    },
+    {
+      "offset": 360,
+      "reference": "wifi_get_ring_data",
+      "android17": "wifi_reset_alert_handler"
+    },
+    {
+      "offset": 400,
+      "reference": "wifi_get_driver_version",
+      "android17": "wifi_enable_tdls"
+    },
+    {
+      "offset": 424,
+      "reference": "wifi_set_bssid_blacklist",
+      "android17": "wifi_get_tdls_capabilities"
+    },
+    {
+      "offset": 432,
+      "reference": "wifi_set_ssid_whitelist",
+      "android17": "wifi_get_driver_version"
+    },
+    {
+      "offset": 456,
+      "reference": "wifi_start_sending_offloaded_packet",
+      "android17": "wifi_set_lci"
+    },
+    {
+      "offset": 464,
+      "reference": "wifi_stop_sending_offloaded_packet",
+      "android17": "wifi_set_lcr"
+    },
+    {
+      "offset": 472,
+      "reference": "wifi_get_driver_version",
+      "android17": "wifi_start_sending_offloaded_packet"
+    },
+    {
+      "offset": 480,
+      "reference": "wifi_get_roaming_capabilities",
+      "android17": "wifi_stop_sending_offloaded_packet"
+    },
+    {
+      "offset": 488,
+      "reference": "_Z26wifi_get_wake_reason_statsP19wifi_interface_infoP29wlan_driver_wake_reason_cnt_t",
+      "android17": "wifi_start_rssi_monitoring"
+    },
+    {
+      "offset": 496,
+      "reference": "wifi_set_ssid_whitelist",
+      "android17": "wifi_stop_rssi_monitoring"
+    },
+    {
+      "offset": 512,
+      "reference": "wifi_start_pkt_fate_monitoring",
+      "android17": "wifi_configure_nd_offload"
+    },
+    {
+      "offset": 520,
+      "reference": "wifi_get_tx_pkt_fates",
+      "android17": "wifi_get_driver_memory_dump"
+    },
+    {
+      "offset": 528,
+      "reference": "wifi_get_rx_pkt_fates",
+      "android17": "wifi_start_pkt_fate_monitoring"
+    },
+    {
+      "offset": 704,
+      "reference": "wifi_get_rx_pkt_fates",
+      "android17": "wifi_select_tx_power_scenario"
+    },
+    {
+      "offset": 712,
+      "reference": "wifi_get_rx_pkt_fates",
+      "android17": "wifi_reset_tx_power_scenario"
+    },
+    {
+      "offset": 728,
+      "reference": "wifi_get_roaming_capabilities",
+      "android17": "wifi_set_packet_filter"
+    },
+    {
+      "offset": 736,
+      "reference": "wifi_set_firmware_roaming_state",
+      "android17": "wifi_read_packet_filter"
+    },
+    {
+      "offset": 744,
+      "reference": "wifi_configure_roaming",
+      "android17": "wifi_get_roaming_capabilities"
+    }
+  ],
+  "limitations": "Static identifiable assignments only; no runtime or type compatibility proof."
+}

@@ -1,0 +1,259 @@
+{
+  "status": "hardware_mmu_c_kernel_and_diagnostic_userspace_visually_verified",
+  "created_utc": "2026-11-10T12:58:52.571129+00:00",
+  "video": {
+    "path": "work/kernel-ack-6.18/legacy-cpu/boot.mkv",
+    "sha256": "335c544f816a801d4678841eb9436f4f9d85d0091214f55e767b197ba0b7313c",
+    "duration_seconds": 120.033
+  },
+  "artifact": {
+    "path": "artifacts/kernel-ack-screen-75bf78a85959",
+    "hashes": {
+      "kernel.img": "75bf78a85959e4942d3ebed53b74b344e340854619df836f73b74bb8127bc103",
+      "Image": "c7dc168055870afef6df272d0a3855621650f26f2dccd315eb7361ab0bf0aa4d",
+      "vmlinux": "6605c90e52a634ef1ff2b0feb4eba9886fc2b9830cd57fc13c35cbae948cc474",
+      "diag-init.cpio": "5067ac7db925c76c89e26db62d9e82d7cb371ffb6aeb432aefc6b1c9be6d4d14"
+    },
+    "linux_banner_elf": "Linux version 6.18.32-android17-5-maybe-dirty-lya-early (kleaf@build-host) (Android (15323222, +pgo, +bolt, +lto, +mlgo, based on r584948c) clang version 22.0.1 (https://android.googlesource.com/toolchain/llvm-project 2d65e4108033380e6fe8e08b1f1826cd2bfb0c99), LLD 22.0.1 (/mnt/disks/build-disk/src/googleplex-android/llvm-r584948-release/out/llvm-project/llvm 2d65e4108033380e6fe8e08b1f1826cd2bfb0c99)) #1 SMP PREEMPT Thu Jan  1 00:00:00 UTC 1970\n",
+    "linux_banner_image_equals_elf": true,
+    "observed_release_matches_exact_elf": true,
+    "linked_symbols": {
+      "__primary_switched": "0xffffffc080409e74",
+      "start_kernel": "0xffffffc080400424",
+      "lya_ack_sctlr_write": "0xffffffc0803f797c",
+      "lya_ack_initial_sctlr_write": "0xffffffc0803f7498"
+    },
+    "cpio_init": {
+      "elf_class": 64,
+      "elf_machine": 183,
+      "architecture": "AArch64",
+      "bytes": 2376,
+      "sha256": "683f6c23118df846146677b1caafc11b49a11b5d2083bbf26175788993879014"
+    }
+  },
+  "frames": [
+    {
+      "video_seconds": 40.867,
+      "file": "frame-40-867.png",
+      "observed": [
+        "ACK 11: MMU ENABLED",
+        "ACK 12: PI MAP DONE"
+      ],
+      "notes": "Both quoted portions are clearly readable. Suffix of ACK12 and numeric control-register readouts are partially obscured by display refresh and not transcribed.",
+      "path": "work/kernel-ack-6.18/legacy-cpu/video-proof-review/frame-40-867.png",
+      "sha256": "d6ca186e80defbd3c257ae97bba091cb967a71aa5b8113df3215782e069826a5",
+      "confidence": "high for quoted fields; unreadable suffixes excluded"
+    },
+    {
+      "video_seconds": 41.0,
+      "file": "frame-41-0.png",
+      "observed": [
+        "Booting Linux on physical CPU 0x0000000000 [0x411fd050]",
+        "Linux version 6.18.32-android17-5-maybe-dirty-lya-early",
+        "LYA SCREEN: text console active before FDT scan"
+      ],
+      "notes": "Version joins consecutive display rows00003/00004; high confidence. Full compiler URL/hash is available statically but not claimed as a complete optical transcription.",
+      "path": "work/kernel-ack-6.18/legacy-cpu/video-proof-review/frame-41-0.png",
+      "sha256": "ec0715369545b36859a5273b1bd73ee2010bcdb66ed34811faccd74001df858f",
+      "confidence": "high for quoted fields; unreadable suffixes excluded"
+    },
+    {
+      "video_seconds": 41.1,
+      "file": "frame-41-1.png",
+      "observed": [
+        "LYA ACK: FDT scan BEGIN",
+        "Machine model: Huawei Mate 20 Pro LYA diagnostic draft",
+        "LYA ACK: FDT scan OK",
+        "[Firmware Bug]: Kernel image misaligned at boot, please fix your bootloader!",
+        "LYA ACK: memory layout OK",
+        "LYA ACK: page tables OK"
+      ],
+      "notes": "Messages wrap across display rows; joins preserve readable text.",
+      "path": "work/kernel-ack-6.18/legacy-cpu/video-proof-review/frame-41-1.png",
+      "sha256": "aba33f5b35b0cbe6b65614b7130732d2bfdf6bbec2124b6cd72764fe4027c5e9",
+      "confidence": "high for quoted fields; unreadable suffixes excluded"
+    },
+    {
+      "video_seconds": 75,
+      "file": "frame-075.png",
+      "observed": [
+        "[2.529518] Run /init as init process",
+        "[2.549038] LYA ACK INIT: AARCH64 USERSPACE REACHED",
+        "[2.553923] LYA ACK INIT: RAM filesystem mounted",
+        "[2.558792] LYA ACK INIT: RAM filesystem mounted",
+        "[2.563617] LYA ACK INIT: no storage/USB drivers; holding for inspection"
+      ],
+      "heartbeat_kernel_seconds": [
+        "12.568496",
+        "22.573376",
+        "32.578255"
+      ],
+      "heartbeat_text": "LYA ACK INIT: heartbeat (timer + scheduling + userspace)",
+      "other_observation": "Warning: unable to open an initial console appears before /init, but userspace emits its messages via the diagnostic logging path.",
+      "path": "work/kernel-ack-6.18/legacy-cpu/video-proof-review/frame-075.png",
+      "sha256": "920eb0ed3f8c39b318491f33af71cdc0cad8de22b851d1aeafeffb413fc6f81c",
+      "confidence": "high for quoted fields; unreadable suffixes excluded"
+    },
+    {
+      "video_seconds": 110,
+      "file": "frame-110.png",
+      "heartbeat_kernel_seconds": [
+        "42.583133",
+        "52.588012",
+        "62.592891"
+      ],
+      "heartbeat_text": "LYA ACK INIT: heartbeat (timer + scheduling + userspace)",
+      "path": "work/kernel-ack-6.18/legacy-cpu/video-proof-review/frame-110.png",
+      "sha256": "376af0a9dd67ce2a5590d8dfc45bac125993969d12548af6ba0ac5e732374f06",
+      "confidence": "high for quoted fields; unreadable suffixes excluded"
+    },
+    {
+      "video_seconds": 119,
+      "file": "frame-119.png",
+      "heartbeat_kernel_seconds": [
+        "72.597770"
+      ],
+      "heartbeat_text": "LYA ACK INIT: heartbeat (timer + scheduling + userspace)",
+      "path": "work/kernel-ack-6.18/legacy-cpu/video-proof-review/frame-119.png",
+      "sha256": "789b4a5a3480f9fdd7925e7d7832639220b5f08f1270fdf91fc6b9a134c82ab8",
+      "confidence": "high for quoted fields; unreadable suffixes excluded"
+    }
+  ],
+  "proof_boundaries": {
+    "mmu_enabled_checkpoint": "Direct optical observation at40.867s; subsequent C and userspace execution corroborates progress beyond the prior MMU rejection point. No precise SCTLR register value was optically recovered for this successful boot.",
+    "high_virtual_entry": "No separate text label or binary capture retrieved. Execution beyond it is inferred from the exact head.S path (__primary_switch branches to __primary_switched, which calls start_kernel) and observed kernel/userspace output.",
+    "userspace": "Direct /init start, AArch64 diagnostic message and continuing timed heartbeat messages. Source diag-init.c issues mount and nanosleep/write system calls; this supports functional basic scheduling/timing and syscall execution.",
+    "mounts": "Two direct successful mount messages. Mapping to proc and sysfs follows the diagnostic init source order, not names printed on screen.",
+    "duration": "Heartbeat72.597770 is visible atvideo119s. This proves execution through that kernel timestamp, not a long-term stability test.",
+    "causality": "This combined SCTLR-preservation/CPACR/debug-mask trial succeeds where its paired baseline did not. It does not isolate which individual setting or interaction was necessary.",
+    "not_proven": [
+      "Android17 userspace",
+      "LineageOS boot",
+      "Google Apps",
+      "USB/ADB support",
+      "UFS storage support",
+      "native display driver or GPU",
+      "SMP, suspend/resume or long-term stability",
+      "exact successful runtime register/table capture"
+    ]
+  },
+  "source_evidence": {
+    "head": "work/kernel-ack-6.18/lya-kernel/arch/arm64/kernel/head.S",
+    "init": "device/huawei/lya/ack/diag-init.c"
+  },
+  "review_operations": "Read-only artifact/source/video analysis; only extraction images and this report written beneath video-proof-review. No device commands, builds or code edits.",
+  "corroborating_reviews": [
+    {
+      "path": "work/kernel-ack-6.18/legacy-cpu/video-early/transcription.json",
+      "sha256": "5319d059d29ae7502f1325b2f0217ebc5293ed1e510e2d4010f4cf611219881c"
+    },
+    {
+      "path": "work/kernel-ack-6.18/legacy-cpu/video-late/late-userspace-evidence.json",
+      "sha256": "7786e5fa12a5e541b6b1f8abf21f18ca7d481c0c97ca6490e9a267f91d285eae"
+    }
+  ],
+  "userspace_observation": {
+    "heartbeats": [
+      {
+        "ordinal": 1,
+        "kernel_seconds": "12.568496",
+        "first_display_row": 1296,
+        "continuation_display_row": 1297
+      },
+      {
+        "ordinal": 2,
+        "kernel_seconds": "22.573376",
+        "first_display_row": 1298,
+        "continuation_display_row": 1299
+      },
+      {
+        "ordinal": 3,
+        "kernel_seconds": "32.578255",
+        "first_display_row": 1300,
+        "continuation_display_row": 1301
+      },
+      {
+        "ordinal": 4,
+        "kernel_seconds": "42.583133",
+        "first_display_row": 1302,
+        "continuation_display_row": 1303
+      },
+      {
+        "ordinal": 5,
+        "kernel_seconds": "52.588012",
+        "first_display_row": 1304,
+        "continuation_display_row": 1305
+      },
+      {
+        "ordinal": 6,
+        "kernel_seconds": "62.592891",
+        "first_display_row": 1306,
+        "continuation_display_row": 1307
+      },
+      {
+        "ordinal": 7,
+        "kernel_seconds": "72.597770",
+        "first_display_row": 1308,
+        "continuation_display_row": 1309
+      }
+    ],
+    "heartbeat_intervals_seconds": [
+      "10.004880",
+      "10.004879",
+      "10.004878",
+      "10.004879",
+      "10.004879",
+      "10.004879"
+    ],
+    "last_visible_heartbeat_kernel_seconds": "72.597770",
+    "userspace_reached_kernel_seconds": "2.549038",
+    "userspace_reached_to_last_heartbeat_seconds": "70.048732",
+    "late_boot_events": [
+      {
+        "kernel_seconds": "2.500435",
+        "message": "clk: Not disabling unused clocks",
+        "kind": "informational"
+      },
+      {
+        "kernel_seconds": "2.519726",
+        "message": "Warning: unable to open an initial console.",
+        "kind": "warning",
+        "outcome": "Nonfatal in observed diagnostic run; /init and subsequent heartbeats appear."
+      },
+      {
+        "kernel_seconds": "2.524663",
+        "message": "Freeing unused kernel memory: 576K",
+        "kind": "informational"
+      },
+      {
+        "kernel_seconds": "2.529518",
+        "message": "Run /init as init process",
+        "kind": "informational"
+      },
+      {
+        "kernel_seconds": "2.549038",
+        "message": "LYA ACK INIT: AARCH64 USERSPACE REACHED",
+        "kind": "diagnostic success"
+      },
+      {
+        "kernel_seconds": "2.553923",
+        "message": "LYA ACK INIT: RAM filesystem mounted",
+        "kind": "diagnostic success"
+      },
+      {
+        "kernel_seconds": "2.558792",
+        "message": "LYA ACK INIT: RAM filesystem mounted",
+        "kind": "diagnostic success"
+      },
+      {
+        "kernel_seconds": "2.563617",
+        "message": "LYA ACK INIT: no storage/USB drivers; holding for inspection",
+        "kind": "intentional diagnostic limitation"
+      }
+    ],
+    "panic_oops_or_reboot_visible_in_inspected_late_frames": false
+  },
+  "hardware_numeric_register_readback": "Not reliably visible in the successful boot video. No numerical SCTLR/TCR/CPACR/DAIF hardware readback is inferred from source or QEMU.",
+  "device_report": "reports/kernel-ack-legacy-cpu-device.json",
+  "frame_time_basis": "The frames[].video_seconds values are requested ffmpeg seek offsets, not exact source presentation timestamps. The independent early-frame transcription provides exact PTS: the frame sought near40.867s is at40.904s; the Linux-banner frame sought near41.0s is at41.024s. This timing precision does not affect the observed checkpoint/userspace evidence."
+}

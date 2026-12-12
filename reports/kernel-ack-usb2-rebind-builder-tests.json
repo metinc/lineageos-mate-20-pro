@@ -1,0 +1,297 @@
+{
+  "status": "passed_actual_physical_rebind_builder_gates",
+  "builder": {
+    "path": "scripts/prepare_ack_usb_rebind_initramfs.py",
+    "sha256": "16fcdfc43c8ba6c09dc60ddb7c4700645be6f9cbbbd0ed5cfee9da8bacd23494"
+  },
+  "historical_work_test": {
+    "path": "work/kernel-ack-6.18/usb-rebind-prototype/test_physical_builder.py",
+    "sha256": "d9d0d461c10ad3ef92babe00128138b8677089b052df7d0384f6819872999850"
+  },
+  "test_script": {
+    "path": "scripts/tests/ack-usb-rebind-builder.py",
+    "sha256": "0d39e5b9e788b03febcb25084323fa32656fea8dadf210a58d178954e2f826e3"
+  },
+  "case_count": 54,
+  "cases": [
+    {
+      "name": "complete_frozen_source_proofs_and_physical_payload",
+      "expected": "accept",
+      "passed": true
+    },
+    {
+      "name": "default_integrated_production_sources_equal_tested_sources",
+      "expected": "accept",
+      "passed": true
+    },
+    {
+      "name": "changed_data_init",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "changed_data_adb_keys",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "changed_data_system/bin/adbd",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "changed_data_etc/lya-udc",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "changed_inode_init",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "changed_inode_sbin/lya-usb-init",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "changed_mode_init",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "changed_mode_sbin/lya-usb-init",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "changed_uid_init",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "changed_uid_sbin/lya-usb-init",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "changed_gid_init",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "changed_gid_sbin/lya-usb-init",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "changed_nlink_init",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "changed_nlink_sbin/lya-usb-init",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "changed_mtime_init",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "changed_mtime_sbin/lya-usb-init",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "changed_devmajor_init",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "changed_devmajor_sbin/lya-usb-init",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "changed_devminor_init",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "changed_devminor_sbin/lya-usb-init",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "changed_rdevmajor_init",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "changed_rdevmajor_sbin/lya-usb-init",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "changed_rdevminor_init",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "changed_rdevminor_sbin/lya-usb-init",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "changed_checksum_init",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "changed_checksum_sbin/lya-usb-init",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "different_supervisor_bytes_same_size",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "truncated_archive",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "nonzero_trailer",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "extra_zero_trailer_padding",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "changed_archive_order",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "missing_host_status",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "missing_host_case_count",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "missing_host_assertion_count",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "missing_host_sanitizers",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "missing_host_supervisor_body_exact_after_removing_three_additions",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "missing_host_auth_key_property_filter_launch_and_cleanup_body_unchanged",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "missing_system_authenticated_rounds",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "missing_system_verified_rebind_count",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "missing_system_initial_daemons",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "missing_system_watchdog_reaped",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "missing_system_reconnect_and_bus_reset",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "missing_system_authentication_proof_complete",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "missing_system_explicit_failure",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "false_physical_scope",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "changed_raw_guest_log",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "relocated_identical_runtime_sources",
+      "expected": "accept",
+      "passed": true
+    },
+    {
+      "name": "changed_runtime_init.cpp",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "changed_runtime_rebind.h",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "changed_runtime_properties.cpp",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "changed_runtime_socket_filter.h",
+      "expected": "reject",
+      "passed": true
+    },
+    {
+      "name": "existing_artifact_overwrite",
+      "expected": "reject",
+      "passed": true
+    }
+  ],
+  "cpio_sha256": "bc37bc6b9e4ea9a470517672fe22a14e5124431b3c3cae1e16ee2fe273eb959a",
+  "baseline_sha256": "517b78e82b788a69c11ce2fb08a76569d45f9226f106844b41f4e5d0ae58f52a",
+  "production_supervisor_sha256": "84dd545f6438b724ee374c3b350ebbe4b06e1a20bd3c09c563916a38a2f9694f",
+  "entry_count": 57,
+  "production_sources_validated": true,
+  "all_non_supervisor_raw_records_unchanged": true,
+  "new_archive_no_private_keys_or_test_client": true,
+  "device_actions": false,
+  "kernel_actions": false
+}

@@ -1,0 +1,768 @@
+diff --git a/include/linux/lya-mm-isolation.h b/include/linux/lya-mm-isolation.h
+new file mode 100644
+--- /dev/null
++++ b/include/linux/lya-mm-isolation.h
+@@ -0,0 +1,68 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++#ifndef _LINUX_LYA_MM_ISOLATION_H
++#define _LINUX_LYA_MM_ISOLATION_H
++
++#include <linux/types.h>
++
++struct mm_struct;
++
++enum lya_mm_iso_stage {
++	LYA_ISO_CLONE_BEGIN = 1,
++	LYA_ISO_FORK_ATTACH,
++	LYA_ISO_FORK_BEFORE_COPY,
++	LYA_ISO_FORK_AFTER_COPY,
++	LYA_ISO_FORK_AFTER_FLUSH,
++	LYA_ISO_SWITCH_BEFORE,
++	LYA_ISO_SWITCH_AFTER,
++	LYA_ISO_WP_BEGIN,
++	LYA_ISO_WP_REUSE_BEFORE,
++	LYA_ISO_WP_REUSE_AFTER,
++	LYA_ISO_WP_COPY_BEGIN,
++	LYA_ISO_WP_COPY_BEFORE_CLEAR,
++	LYA_ISO_WP_COPY_AFTER_CLEAR,
++	LYA_ISO_WP_COPY_INSTALLED,
++	LYA_ISO_WP_COPY_ABORT,
++	LYA_ISO_WP_COPY_ERROR,
++};
++
++#ifdef CONFIG_HUAWEI_LYA_DIAG
++/* Only the first real EL0 global-PID1 clone can arm the fixed-size trace. */
++void lya_mm_iso_clone_begin(u64 clone_flags);
++void lya_mm_iso_clone_end(void);
++bool lya_mm_iso_tracks(struct mm_struct *mm, unsigned long address);
++bool lya_mm_iso_range(struct mm_struct *mm, unsigned long start,
++		      unsigned long end);
++/*
++ * ATTACH only pins caller-owned newmm; call it before copy loops.
++ * Other stages: oldmm mmap write lock held, newmm locked or unpublished.
++ * No PTL may be held across any fork-stage call.
++ */
++void lya_mm_iso_fork(struct mm_struct *oldmm, struct mm_struct *newmm,
++		     enum lya_mm_iso_stage stage);
++/* Pure scalar recorder: no locks, PTE walk, printk or sysreg writes. */
++void lya_mm_iso_switch(struct mm_struct *mm, u64 pgd_phys, u64 context_id,
++		       u64 expected_ttbr0, u64 expected_ttbr1,
++		       u64 observed_ttbr0, u64 observed_ttbr1,
++		       enum lya_mm_iso_stage stage);
++/* Pass locked PTE values, or cached orig_pte outside PTL; aux = flags/error/PFN. */
++void lya_mm_iso_wp(struct mm_struct *mm, unsigned long address,
++		   u64 old_pte, u64 new_pte, u64 aux,
++		   enum lya_mm_iso_stage stage);
++/* Process context, outside PTL/mmap/context-switch locks; one-shot only. */
++void lya_mm_iso_dump(void);
++#else
++static inline void lya_mm_iso_clone_begin(u64 flags) { }
++static inline void lya_mm_iso_clone_end(void) { }
++static inline bool lya_mm_iso_tracks(struct mm_struct *mm, unsigned long a)
++{ return false; }
++static inline bool lya_mm_iso_range(struct mm_struct *mm, unsigned long a,
++				    unsigned long b) { return false; }
++static inline void lya_mm_iso_fork(struct mm_struct *a, struct mm_struct *b,
++				   enum lya_mm_iso_stage s) { }
++static inline void lya_mm_iso_switch(struct mm_struct *mm, u64 p, u64 c,
++		u64 e0, u64 e1, u64 o0, u64 o1, enum lya_mm_iso_stage s) { }
++static inline void lya_mm_iso_wp(struct mm_struct *mm, unsigned long a,
++		u64 o, u64 n, u64 x, enum lya_mm_iso_stage s) { }
++static inline void lya_mm_iso_dump(void) { }
++#endif
++#endif
+diff --git a/arch/arm64/mm/lya-mm-isolation.c b/arch/arm64/mm/lya-mm-isolation.c
+new file mode 100644
+--- /dev/null
++++ b/arch/arm64/mm/lya-mm-isolation.c
+@@ -0,0 +1,377 @@
++// SPDX-License-Identifier: GPL-2.0
++/* Diagnostic prototype: one EL0 PID1 clone, 24 scalar records, no MMU writes. */
++#include <linux/atomic.h>
++#include <linux/cpu.h>
++#include <linux/errno.h>
++#include <linux/delay.h>
++#include <linux/lya-mm-isolation.h>
++#include <linux/mm.h>
++#include <linux/mmap_lock.h>
++#include <linux/sched/mm.h>
++#include <linux/sched/signal.h>
++#include <linux/sched/task_stack.h>
++#include <linux/uaccess.h>
++#include <asm/memory.h>
++#include <asm/pgtable.h>
++#include <asm/ptrace.h>
++
++#define LYA_ISO_RECORDS 24
++#define LYA_ISO_WP_FIRST 8
++#define LYA_ISO_WP_COUNT 16
++
++struct lya_iso_record {
++	unsigned int ready; /* 0 empty, 1 being written, release-published 2 complete */
++	unsigned int sequence, stage, pid, role;
++	u64 mm, address, value[8];
++};
++
++struct lya_iso_snapshot {
++	u64 pte, pgd_phys, context_id, word[2];
++	int status, word_status;
++	struct page *short_pin;
++};
++
++static struct {
++	atomic_t state; /* 0 unused, 1 recording, 2 dumping, 3 complete */
++	atomic_t sequence, wp_count, dropped;
++	struct mm_struct *parent, *child;
++	unsigned long user_sp, stack_page;
++	u64 clone_flags;
++	bool child_ref, clone_open, child_switched;
++	struct lya_iso_record records[LYA_ISO_RECORDS];
++} lya_iso;
++
++static int lya_iso_role(struct mm_struct *mm)
++{
++	if (mm && mm == READ_ONCE(lya_iso.parent))
++		return 0;
++	if (mm && mm == READ_ONCE(lya_iso.child))
++		return 1;
++	return -1;
++}
++
++static bool lya_iso_active(void)
++{
++	return atomic_read_acquire(&lya_iso.state) == 1 && num_online_cpus() == 1;
++}
++
++bool lya_mm_iso_tracks(struct mm_struct *mm, unsigned long address)
++{
++	return lya_iso_active() && lya_iso_role(mm) >= 0 &&
++		(address & PAGE_MASK) == READ_ONCE(lya_iso.stack_page);
++}
++
++bool lya_mm_iso_range(struct mm_struct *mm, unsigned long start,
++		      unsigned long end)
++{
++	unsigned long page = READ_ONCE(lya_iso.stack_page);
++
++	return lya_iso_active() && lya_iso_role(mm) >= 0 &&
++		start <= page && page < end;
++}
++
++static void lya_iso_record(unsigned int slot, enum lya_mm_iso_stage stage,
++			   struct mm_struct *mm, unsigned long address,
++			   u64 a, u64 b, u64 c, u64 d,
++			   u64 e, u64 f, u64 g, u64 h)
++{
++	struct lya_iso_record *record;
++
++	if (!lya_iso_active() || slot >= LYA_ISO_RECORDS)
++		return;
++	record = &lya_iso.records[slot];
++	if (cmpxchg_relaxed(&record->ready, 0, 1)) {
++		atomic_inc(&lya_iso.dropped);
++		return;
++	}
++	record->sequence = atomic_inc_return_relaxed(&lya_iso.sequence);
++	record->stage = stage;
++	record->pid = task_pid_nr(current);
++	record->role = lya_iso_role(mm);
++	record->mm = (unsigned long)mm;
++	record->address = address;
++	record->value[0] = a;
++	record->value[1] = b;
++	record->value[2] = c;
++	record->value[3] = d;
++	record->value[4] = e;
++	record->value[5] = f;
++	record->value[6] = g;
++	record->value[7] = h;
++	/* Publish every scalar field before a dump may consume this slot. */
++	smp_store_release(&record->ready, 2);
++}
++
++void lya_mm_iso_clone_begin(u64 clone_flags)
++{
++	struct pt_regs *regs;
++
++	if (!is_global_init(current) || (current->flags & PF_KTHREAD) ||
++	    !current->mm || num_online_cpus() != 1)
++		return;
++	regs = task_pt_regs(current);
++	if (!user_mode(regs) || regs->sp < 32 || (regs->sp & 15) ||
++	    atomic_cmpxchg_relaxed(&lya_iso.state, 0, -1))
++		return;
++	/* At most two mm_count pins, not long-lived mm_users or page pins. */
++	mmgrab(current->mm);
++	WRITE_ONCE(lya_iso.parent, current->mm);
++	lya_iso.user_sp = regs->sp;
++	lya_iso.stack_page = (regs->sp - 32) & PAGE_MASK;
++	lya_iso.clone_flags = clone_flags;
++	lya_iso.clone_open = true;
++	atomic_set_release(&lya_iso.state, 1);
++	lya_iso_record(0, LYA_ISO_CLONE_BEGIN, current->mm, regs->sp,
++		clone_flags, instruction_pointer(regs), regs->regs[29],
++		regs->regs[30], regs->orig_x0, regs->syscallno, 0, 0);
++}
++
++void lya_mm_iso_clone_end(void)
++{
++	if (is_global_init(current))
++		WRITE_ONCE(lya_iso.clone_open, false);
++}
++
++/* Caller already holds a live mm and its mmap lock. No prints under the PTL. */
++static void lya_iso_snapshot(struct mm_struct *mm, bool words,
++			     struct lya_iso_snapshot *snapshot)
++{
++	unsigned long address = lya_iso.stack_page;
++	struct vm_area_struct *vma = NULL;
++	struct page *page = NULL;
++	spinlock_t *ptl;
++	pgd_t *pgdp;
++	p4d_t *p4dp;
++	pud_t *pudp;
++	pmd_t *pmdp;
++	pte_t *ptep, pte;
++	unsigned long pfn;
++
++	snapshot->status = -ENOENT;
++	snapshot->word_status = -ENODATA;
++	snapshot->pgd_phys = __pa(mm->pgd);
++	snapshot->context_id = atomic64_read(&mm->context.id);
++	if (words) {
++		vma = find_vma(mm, address);
++		if (!vma || vma->vm_start > address ||
++		    !(vma->vm_flags & VM_GROWSDOWN) ||
++		    !(vma->vm_flags & VM_READ) ||
++		    (vma->vm_flags & (VM_IO | VM_PFNMAP | VM_MIXEDMAP)) ||
++		    !vma_is_anonymous(vma)) {
++			snapshot->status = -EPERM;
++			return;
++		}
++	}
++	pgdp = pgd_offset(mm, address);
++	if (pgd_none(READ_ONCE(*pgdp)) || pgd_bad(READ_ONCE(*pgdp)))
++		return;
++	p4dp = p4d_offset(pgdp, address);
++	if (p4d_none(READ_ONCE(*p4dp)) || p4d_bad(READ_ONCE(*p4dp)))
++		return;
++	pudp = pud_offset(p4dp, address);
++	if (pud_none(READ_ONCE(*pudp)) || pud_bad(READ_ONCE(*pudp)) ||
++	    pud_leaf(READ_ONCE(*pudp)))
++		return;
++	pmdp = pmd_offset(pudp, address);
++	if (pmd_none(READ_ONCE(*pmdp)) || pmd_bad(READ_ONCE(*pmdp)) ||
++	    pmd_leaf(READ_ONCE(*pmdp)))
++		return;
++	ptep = pte_offset_map_lock(mm, pmdp, address, &ptl);
++	if (!ptep)
++		return;
++	pte = ptep_get(ptep);
++	snapshot->pte = pte_val(pte);
++	snapshot->status = 0;
++	if (words && pte_valid(pte) && pte_user(pte)) {
++		pfn = pte_pfn(pte);
++		if (pfn_valid(pfn)) {
++			page = vm_normal_page(vma, address, pte);
++			if (page && !PageReserved(page) && PageAnon(page))
++				get_page(page);
++			else
++				page = NULL;
++		}
++	}
++	pte_unmap_unlock(ptep, ptl);
++	snapshot->short_pin = page;
++}
++
++/* Called only after both mmap and PTE locks have been released. */
++static void lya_iso_copy_words(struct lya_iso_snapshot *snapshot)
++{
++	struct page *page = snapshot->short_pin;
++	unsigned long offset = (lya_iso.user_sp - 32) & ~PAGE_MASK;
++
++	if (!page)
++		return;
++	if (offset > PAGE_SIZE - sizeof(snapshot->word)) {
++		snapshot->word_status = -ERANGE;
++	} else {
++		const void *from = (const char *)__va(PFN_PHYS(page_to_pfn(page))) +
++				offset;
++
++		snapshot->word_status = copy_from_kernel_nofault(snapshot->word,
++							from, sizeof(snapshot->word));
++	}
++	put_page(page);
++	snapshot->short_pin = NULL;
++}
++
++void lya_mm_iso_fork(struct mm_struct *oldmm, struct mm_struct *newmm,
++		     enum lya_mm_iso_stage stage)
++{
++	struct lya_iso_snapshot old = { }, new = { };
++	unsigned int slot;
++
++	if (!lya_iso_active() || oldmm != READ_ONCE(lya_iso.parent) ||
++	    !is_global_init(current) || !READ_ONCE(lya_iso.clone_open) || !newmm)
++		return;
++	if (stage == LYA_ISO_FORK_ATTACH) {
++		if (READ_ONCE(lya_iso.child))
++			return;
++		if (newmm != oldmm) {
++			mmgrab(newmm);
++			lya_iso.child_ref = true;
++		}
++		WRITE_ONCE(lya_iso.child, newmm);
++		return;
++	}
++	if (newmm != READ_ONCE(lya_iso.child))
++		return;
++	switch (stage) {
++	case LYA_ISO_FORK_BEFORE_COPY:
++		slot = 1;
++		break;
++	case LYA_ISO_FORK_AFTER_COPY:
++		slot = 2;
++		break;
++	case LYA_ISO_FORK_AFTER_FLUSH:
++		slot = 3;
++		break;
++	default:
++		return;
++	}
++	if (READ_ONCE(lya_iso.records[slot].ready))
++		return;
++	lya_iso_snapshot(oldmm, false, &old);
++	lya_iso_snapshot(newmm, false, &new);
++	lya_iso_record(slot, stage, oldmm, lya_iso.stack_page,
++		old.pte, new.pte, old.pgd_phys, new.pgd_phys,
++		old.context_id, new.context_id, (s64)old.status, (s64)new.status);
++}
++
++void lya_mm_iso_switch(struct mm_struct *mm, u64 pgd_phys, u64 context_id,
++		       u64 expected_ttbr0, u64 expected_ttbr1,
++		       u64 observed_ttbr0, u64 observed_ttbr1,
++		       enum lya_mm_iso_stage stage)
++{
++	int role;
++	unsigned int slot;
++
++	if (!lya_iso_active() || (stage != LYA_ISO_SWITCH_BEFORE &&
++				stage != LYA_ISO_SWITCH_AFTER))
++		return;
++	role = lya_iso_role(mm);
++	if (role < 0 || (!role && !READ_ONCE(lya_iso.child_switched)))
++		return;
++	if (role && stage == LYA_ISO_SWITCH_BEFORE)
++		WRITE_ONCE(lya_iso.child_switched, true);
++	slot = 4 + role * 2 + (stage == LYA_ISO_SWITCH_AFTER);
++	lya_iso_record(slot, stage, mm, lya_iso.stack_page, pgd_phys, context_id,
++		expected_ttbr0, expected_ttbr1, observed_ttbr0, observed_ttbr1, 0, 0);
++}
++
++void lya_mm_iso_wp(struct mm_struct *mm, unsigned long address,
++		   u64 old_pte, u64 new_pte, u64 aux,
++		   enum lya_mm_iso_stage stage)
++{
++	int index;
++
++	if (!lya_mm_iso_tracks(mm, address))
++		return;
++	do {
++		index = atomic_read(&lya_iso.wp_count);
++		if (index >= LYA_ISO_WP_COUNT) {
++			atomic_inc(&lya_iso.dropped);
++			return;
++		}
++	} while (atomic_cmpxchg_relaxed(&lya_iso.wp_count, index, index + 1) != index);
++	lya_iso_record(LYA_ISO_WP_FIRST + index, stage, mm, address,
++		old_pte, new_pte, aux, 0, 0, 0, 0, 0);
++}
++
++static void lya_iso_dump_mm(struct mm_struct *mm,
++			    struct lya_iso_snapshot *snapshot)
++{
++	snapshot->status = -ESRCH;
++	snapshot->word_status = -ENODATA;
++	if (!mm || !mmget_not_zero(mm))
++		return;
++	if (!mmap_read_trylock(mm)) {
++		mmput(mm);
++		snapshot->status = -EBUSY;
++		return;
++	}
++	lya_iso_snapshot(mm, true, snapshot);
++	mmap_read_unlock(mm);
++	mmput(mm);
++	lya_iso_copy_words(snapshot);
++}
++
++static void lya_iso_print_snapshot(const char *role,
++				   const struct lya_iso_snapshot *snapshot)
++{
++	pr_emerg("LYA ISO LIVE %s status=%d words=%d\n",
++		 role, snapshot->status, snapshot->word_status);
++	pr_emerg("LYA I PTE=%016llx PGD=%016llx\n",
++		 snapshot->pte, snapshot->pgd_phys);
++	pr_emerg("LYA ISO CTX=%016llx\n", snapshot->context_id);
++	pr_emerg("LYA ISO STACK[-32]=%016llx\n", snapshot->word[0]);
++	pr_emerg("LYA ISO STACK[-24]=%016llx\n", snapshot->word[1]);
++}
++
++void lya_mm_iso_dump(void)
++{
++	unsigned int index, word;
++	struct mm_struct *parent, *child;
++	struct lya_iso_snapshot parent_live = { }, child_live = { };
++
++	if (!is_global_init(current) || in_interrupt() || num_online_cpus() != 1 ||
++	    atomic_cmpxchg_relaxed(&lya_iso.state, 1, 2) != 1)
++		return;
++	parent = READ_ONCE(lya_iso.parent);
++	child = READ_ONCE(lya_iso.child);
++	lya_iso_dump_mm(parent, &parent_live);
++	if (child && child != parent)
++		lya_iso_dump_mm(child, &child_live);
++	pr_emerg("LYA ISO BEGIN sp=%016lx drop=%d\n",
++		 lya_iso.user_sp, atomic_read(&lya_iso.dropped));
++	pr_emerg("LYA ISO internal_flags=%016llx\n", lya_iso.clone_flags);
++	for (index = 0; index < LYA_ISO_RECORDS; index++) {
++		struct lya_iso_record *record = &lya_iso.records[index];
++
++		/* Consume only fields published by the matching store-release. */
++		if (smp_load_acquire(&record->ready) != 2)
++			continue;
++		pr_emerg("LYA ISO R%u seq=%u stage=%u pid=%u role=%u\n", index,
++			 record->sequence, record->stage, record->pid, record->role);
++		pr_emerg("LYA ISO mm=%016llx va=%016llx\n", record->mm, record->address);
++		for (word = 0; word < (index >= LYA_ISO_WP_FIRST ? 4 :
++				      index >= 4 ? 6 : 8); word += 2)
++			pr_emerg("LYA ISO v%u=%016llx v%u=%016llx\n", word,
++				 record->value[word], word + 1, record->value[word + 1]);
++		/* Camera observability only: no capture, lock or page pin spans this. */
++		mdelay(100);
++	}
++	lya_iso_print_snapshot("parent", &parent_live);
++	if (child && child != parent)
++		lya_iso_print_snapshot("child", &child_live);
++	WRITE_ONCE(lya_iso.parent, NULL);
++	WRITE_ONCE(lya_iso.child, NULL);
++	if (lya_iso.child_ref)
++		mmdrop(child);
++	if (parent)
++		mmdrop(parent);
++	atomic_set(&lya_iso.state, 3);
++	pr_emerg("LYA ISO END\n");
++}
+diff --git a/arch/arm64/mm/Makefile b/arch/arm64/mm/Makefile
+--- a/arch/arm64/mm/Makefile
++++ b/arch/arm64/mm/Makefile
+@@ -16,3 +16,5 @@
+ 
+ obj-$(CONFIG_KASAN)		+= kasan_init.o
+ KASAN_SANITIZE_kasan_init.o	:= n
++
++obj-$(CONFIG_HUAWEI_LYA_DIAG) += lya-mm-isolation.o
+diff --git a/arch/arm64/mm/context.c b/arch/arm64/mm/context.c
+--- a/arch/arm64/mm/context.c
++++ b/arch/arm64/mm/context.c
+@@ -11,6 +11,7 @@
+ #include <linux/sched.h>
+ #include <linux/slab.h>
+ #include <linux/mm.h>
++#include <linux/lya-mm-isolation.h>
+ 
+ #include <asm/cpufeature.h>
+ #include <asm/mmu_context.h>
+@@ -364,11 +365,22 @@
+ 	ttbr1 &= ~TTBR_ASID_MASK;
+ 	ttbr1 |= FIELD_PREP(TTBR_ASID_MASK, asid);
+ 
++	/* Scalar observation only; retain the existing TTBR/ISB sequence. */
++	if (IS_ENABLED(CONFIG_HUAWEI_LYA_DIAG))
++		lya_mm_iso_switch(mm, pgd_phys, atomic64_read(&mm->context.id),
++				  ttbr0, ttbr1, read_sysreg(ttbr0_el1),
++				  read_sysreg(ttbr1_el1), LYA_ISO_SWITCH_BEFORE);
++
+ 	cpu_set_reserved_ttbr0_nosync();
+ 	write_sysreg(ttbr1, ttbr1_el1);
+ 	write_sysreg(ttbr0, ttbr0_el1);
+ 	isb();
+ 	post_ttbr_update_workaround();
++
++	if (IS_ENABLED(CONFIG_HUAWEI_LYA_DIAG))
++		lya_mm_iso_switch(mm, pgd_phys, atomic64_read(&mm->context.id),
++				  ttbr0, ttbr1, read_sysreg(ttbr0_el1),
++				  read_sysreg(ttbr1_el1), LYA_ISO_SWITCH_AFTER);
+ }
+ 
+ static int asids_update_limit(void)
+diff --git a/arch/arm64/mm/fault.c b/arch/arm64/mm/fault.c
+--- a/arch/arm64/mm/fault.c
++++ b/arch/arm64/mm/fault.c
+@@ -13,6 +13,7 @@
+ #include <linux/kfence.h>
+ #include <linux/signal.h>
+ #include <linux/mm.h>
++#include <linux/lya-mm-isolation.h>
+ #include <linux/hardirq.h>
+ #include <linux/init.h>
+ #include <linux/kasan.h>
+@@ -243,6 +244,9 @@
+ 		}
+ 		mmap_read_unlock(mm);
+ 	}
++
++	/* No mmap/PTL lock is retained; the bounded trace prints only once. */
++	lya_mm_iso_dump();
+ 
+ 	/* Capture raw ESR here, before set_thread_esr() can sanitize it. */
+ 	pr_alert("LYA FATAL EL0 %s\n", where);
+diff --git a/kernel/fork.c b/kernel/fork.c
+--- a/kernel/fork.c
++++ b/kernel/fork.c
+@@ -12,6 +12,7 @@
+  * management can be a bitch. See 'mm/memory.c': 'copy_page_range()'
+  */
+ 
++#include <linux/lya-mm-isolation.h>
+ #include <linux/anon_inodes.h>
+ #include <linux/slab.h>
+ #include <linux/sched/autogroup.h>
+@@ -1570,6 +1571,7 @@
+ 			return -ENOMEM;
+ 	}
+ 
++	lya_mm_iso_fork(oldmm, mm, LYA_ISO_FORK_ATTACH);
+ 	tsk->mm = mm;
+ 	tsk->active_mm = mm;
+ 	sched_mm_cid_fork(tsk);
+@@ -2654,7 +2656,9 @@
+ 			trace = 0;
+ 	}
+ 
++	lya_mm_iso_clone_begin(clone_flags);
+ 	p = copy_process(NULL, trace, NUMA_NO_NODE, args);
++	lya_mm_iso_clone_end();
+ 	add_latent_entropy();
+ 
+ 	if (IS_ERR(p))
+diff --git a/mm/mmap.c b/mm/mmap.c
+--- a/mm/mmap.c
++++ b/mm/mmap.c
+@@ -10,6 +10,9 @@
+ #define pr_fmt(fmt) KBUILD_MODNAME ": " fmt
+ 
+ #include <linux/kernel.h>
++/* LYA_MM_ISO_MMAP_BEGIN */
++#include <linux/lya-mm-isolation.h>
++/* LYA_MM_ISO_MMAP_END */
+ #include <linux/slab.h>
+ #include <linux/backing-dev.h>
+ #include <linux/mm.h>
+@@ -1752,6 +1755,10 @@
+ 	 * Not linked in yet - no deadlock potential:
+ 	 */
+ 	mmap_write_lock_nested(mm, SINGLE_DEPTH_NESTING);
++/* LYA_MM_ISO_MMAP_BEGIN */
++	/* Both mmap locks held; newmm is initialized and unpublished. */
++	lya_mm_iso_fork(oldmm, mm, LYA_ISO_FORK_ATTACH);
++/* LYA_MM_ISO_MMAP_END */
+ 
+ 	/* No ordering required: file already has been exposed. */
+ 	dup_mm_exe_file(mm, oldmm);
+@@ -1850,8 +1857,18 @@
+ 			i_mmap_unlock_write(mapping);
+ 		}
+ 
++/* LYA_MM_ISO_MMAP_BEGIN */
++		if (!(tmp->vm_flags & VM_WIPEONFORK) &&
++		    lya_mm_iso_range(oldmm, mpnt->vm_start, mpnt->vm_end))
++			lya_mm_iso_fork(oldmm, mm, LYA_ISO_FORK_BEFORE_COPY);
++/* LYA_MM_ISO_MMAP_END */
+ 		if (!(tmp->vm_flags & VM_WIPEONFORK))
+ 			retval = copy_page_range(tmp, mpnt);
++/* LYA_MM_ISO_MMAP_BEGIN */
++		if (!(tmp->vm_flags & VM_WIPEONFORK) &&
++		    lya_mm_iso_range(oldmm, mpnt->vm_start, mpnt->vm_end))
++			lya_mm_iso_fork(oldmm, mm, LYA_ISO_FORK_AFTER_COPY);
++/* LYA_MM_ISO_MMAP_END */
+ 
+ 		if (retval) {
+ 			mpnt = vma_next(&vmi);
+@@ -1891,6 +1908,10 @@
+ out:
+ 	mmap_write_unlock(mm);
+ 	flush_tlb_mm(oldmm);
++/* LYA_MM_ISO_MMAP_BEGIN */
++	/* oldmm remains locked; newmm is still unpublished. */
++	lya_mm_iso_fork(oldmm, mm, LYA_ISO_FORK_AFTER_FLUSH);
++/* LYA_MM_ISO_MMAP_END */
+ 	mmap_write_unlock(oldmm);
+ 	if (!retval)
+ 		dup_userfaultfd_complete(&uf);
+diff --git a/mm/memory.c b/mm/memory.c
+--- a/mm/memory.c
++++ b/mm/memory.c
+@@ -77,6 +77,9 @@
+ #include <linux/ptrace.h>
+ #include <linux/vmalloc.h>
+ #include <linux/sched/sysctl.h>
++#ifdef CONFIG_HUAWEI_LYA_DIAG /* LYA_MM_ISO_OBSERVER */
++#include <linux/lya-mm-isolation.h>
++#endif /* LYA_MM_ISO_OBSERVER */
+ 
+ #include <trace/events/kmem.h>
+ #include <trace/hooks/mm.h>
+@@ -3589,8 +3592,22 @@
+ 	entry = pte_mkyoung(vmf->orig_pte);
+ 	entry = maybe_mkwrite(pte_mkdirty(entry), vma);
+ 	trace_android_vh_wp_page_reuse(vmf, folio);
++#ifdef CONFIG_HUAWEI_LYA_DIAG /* LYA_MM_ISO_OBSERVER */
++	/* aux is vmf->flags; new_pte is the requested writable entry. */
++	if (lya_mm_iso_tracks(vma->vm_mm, vmf->address))
++		lya_mm_iso_wp(vma->vm_mm, vmf->address,
++			pte_val(vmf->orig_pte), pte_val(entry), vmf->flags,
++			LYA_ISO_WP_REUSE_BEFORE);
++#endif /* LYA_MM_ISO_OBSERVER */
+ 	if (ptep_set_access_flags(vma, vmf->address, vmf->pte, entry, 1))
+ 		update_mmu_cache_range(vmf, vma, vmf->address, vmf->pte, 1);
++#ifdef CONFIG_HUAWEI_LYA_DIAG /* LYA_MM_ISO_OBSERVER */
++	/* The existing mapped PTE is still protected by vmf->ptl. */
++	if (lya_mm_iso_tracks(vma->vm_mm, vmf->address))
++		lya_mm_iso_wp(vma->vm_mm, vmf->address,
++			pte_val(vmf->orig_pte), pte_val(ptep_get(vmf->pte)),
++			vmf->flags, LYA_ISO_WP_REUSE_AFTER);
++#endif /* LYA_MM_ISO_OBSERVER */
+ 	pte_unmap_unlock(vmf->pte, vmf->ptl);
+ 	count_vm_event(PGREUSE);
+ }
+@@ -3674,6 +3691,12 @@
+ 	bool pfn_is_zero;
+ 
+ 	delayacct_wpcopy_start();
++#ifdef CONFIG_HUAWEI_LYA_DIAG /* LYA_MM_ISO_OBSERVER */
++	/* orig_pte is the scalar saved under PTL; no PTE access here. */
++	if (lya_mm_iso_tracks(mm, vmf->address))
++		lya_mm_iso_wp(mm, vmf->address, pte_val(vmf->orig_pte),
++			0, vmf->flags, LYA_ISO_WP_COPY_BEGIN);
++#endif /* LYA_MM_ISO_OBSERVER */
+ 
+ 	if (vmf->page)
+ 		old_folio = page_folio(vmf->page);
+@@ -3691,6 +3714,13 @@
+ 
+ 		err = __wp_page_copy_user(&new_folio->page, vmf->page, vmf);
+ 		if (err) {
++#ifdef CONFIG_HUAWEI_LYA_DIAG /* LYA_MM_ISO_OBSERVER */
++			/* aux is the signed copy error encoded as a u64. */
++			if (lya_mm_iso_tracks(mm, vmf->address))
++				lya_mm_iso_wp(mm, vmf->address,
++					pte_val(vmf->orig_pte), 0, (u64)(s64)err,
++					LYA_ISO_WP_COPY_ERROR);
++#endif /* LYA_MM_ISO_OBSERVER */
+ 			/*
+ 			 * COW failed, if the fault was solved by other,
+ 			 * it's fine. If not, userspace would re-fault on
+@@ -3719,6 +3749,12 @@
+ 	 * Re-check the pte - we dropped the lock
+ 	 */
+ 	vmf->pte = pte_offset_map_lock(mm, vmf->pmd, vmf->address, &vmf->ptl);
++#ifdef CONFIG_HUAWEI_LYA_DIAG /* LYA_MM_ISO_OBSERVER */
++	/* No mapping: aux bit63 distinguishes this from a changed PTE. */
++	if (!vmf->pte && lya_mm_iso_tracks(mm, vmf->address))
++		lya_mm_iso_wp(mm, vmf->address, pte_val(vmf->orig_pte),
++			0, BIT_ULL(63) | vmf->flags, LYA_ISO_WP_COPY_ABORT);
++#endif /* LYA_MM_ISO_OBSERVER */
+ 	if (likely(vmf->pte && pte_same(ptep_get(vmf->pte), vmf->orig_pte))) {
+ 		if (old_folio) {
+ 			if (!folio_test_anon(old_folio)) {
+@@ -3748,12 +3784,33 @@
+ 		 * that left a window where the new PTE could be loaded into
+ 		 * some TLBs while the old PTE remains in others.
+ 		 */
++#ifdef CONFIG_HUAWEI_LYA_DIAG /* LYA_MM_ISO_OBSERVER */
++		/* aux is flags; new_pte is desired, before clear/flush. */
++		if (lya_mm_iso_tracks(mm, vmf->address))
++			lya_mm_iso_wp(mm, vmf->address,
++				pte_val(vmf->orig_pte), pte_val(entry),
++				vmf->flags, LYA_ISO_WP_COPY_BEFORE_CLEAR);
++#endif /* LYA_MM_ISO_OBSERVER */
+ 		ptep_clear_flush(vma, vmf->address, vmf->pte);
++#ifdef CONFIG_HUAWEI_LYA_DIAG /* LYA_MM_ISO_OBSERVER */
++		/* Read only this locked slot; aux is the allocated new PFN. */
++		if (lya_mm_iso_tracks(mm, vmf->address))
++			lya_mm_iso_wp(mm, vmf->address,
++				pte_val(vmf->orig_pte), pte_val(ptep_get(vmf->pte)),
++				folio_pfn(new_folio), LYA_ISO_WP_COPY_AFTER_CLEAR);
++#endif /* LYA_MM_ISO_OBSERVER */
+ 		folio_add_new_anon_rmap(new_folio, vma, vmf->address, RMAP_EXCLUSIVE);
+ 		folio_add_lru_vma(new_folio, vma);
+ 		BUG_ON(unshare && pte_write(entry));
+ 		set_pte_at(mm, vmf->address, vmf->pte, entry);
+ 		update_mmu_cache_range(vmf, vma, vmf->address, vmf->pte, 1);
++#ifdef CONFIG_HUAWEI_LYA_DIAG /* LYA_MM_ISO_OBSERVER */
++		/* Installed readback under PTL; aux is the new PFN, not flags. */
++		if (lya_mm_iso_tracks(mm, vmf->address))
++			lya_mm_iso_wp(mm, vmf->address,
++				pte_val(vmf->orig_pte), pte_val(ptep_get(vmf->pte)),
++				folio_pfn(new_folio), LYA_ISO_WP_COPY_INSTALLED);
++#endif /* LYA_MM_ISO_OBSERVER */
+ 		if (old_folio) {
+ 			/*
+ 			 * Only after switching the pte to the new page may
+@@ -3786,6 +3843,13 @@
+ 		pte_unmap_unlock(vmf->pte, vmf->ptl);
+ 	} else if (vmf->pte) {
+ 		update_mmu_tlb(vma, vmf->address, vmf->pte);
++#ifdef CONFIG_HUAWEI_LYA_DIAG /* LYA_MM_ISO_OBSERVER */
++		/* Changed-PTE abort; aux is flags and no new entry is installed. */
++		if (lya_mm_iso_tracks(mm, vmf->address))
++			lya_mm_iso_wp(mm, vmf->address,
++				pte_val(vmf->orig_pte), pte_val(ptep_get(vmf->pte)),
++				vmf->flags, LYA_ISO_WP_COPY_ABORT);
++#endif /* LYA_MM_ISO_OBSERVER */
+ 		pte_unmap_unlock(vmf->pte, vmf->ptl);
+ 	}
+ 
+@@ -3804,6 +3868,12 @@
+ oom:
+ 	ret = VM_FAULT_OOM;
+ out:
++#ifdef CONFIG_HUAWEI_LYA_DIAG /* LYA_MM_ISO_OBSERVER */
++	/* aux is the existing VM_FAULT return mask; no allocation is added. */
++	if (lya_mm_iso_tracks(mm, vmf->address))
++		lya_mm_iso_wp(mm, vmf->address, pte_val(vmf->orig_pte),
++			0, (u64)ret, LYA_ISO_WP_COPY_ERROR);
++#endif /* LYA_MM_ISO_OBSERVER */
+ 	if (old_folio)
+ 		folio_put(old_folio);
+ 
+@@ -4058,6 +4128,13 @@
+ 	struct vm_area_struct *vma = vmf->vma;
+ 	struct folio *folio = NULL;
+ 	pte_t pte;
++#ifdef CONFIG_HUAWEI_LYA_DIAG /* LYA_MM_ISO_OBSERVER */
++	/* aux is vmf->flags; both values come from the locked fault PTE. */
++	if (lya_mm_iso_tracks(vma->vm_mm, vmf->address))
++		lya_mm_iso_wp(vma->vm_mm, vmf->address,
++			pte_val(vmf->orig_pte), pte_val(ptep_get(vmf->pte)),
++			vmf->flags, LYA_ISO_WP_BEGIN);
++#endif /* LYA_MM_ISO_OBSERVER */
+ 
+ 	if (likely(!unshare)) {
+ 		if (userfaultfd_pte_wp(vma, ptep_get(vmf->pte))) {
+@@ -4128,6 +4205,14 @@
+ 		if (!PageAnonExclusive(vmf->page))
+ 			SetPageAnonExclusive(vmf->page);
+ 		if (unlikely(unshare)) {
++#ifdef CONFIG_HUAWEI_LYA_DIAG /* LYA_MM_ISO_OBSERVER */
++			/* Reuse without write permission change: flags include UNSHARE. */
++			if (lya_mm_iso_tracks(vma->vm_mm, vmf->address))
++				lya_mm_iso_wp(vma->vm_mm, vmf->address,
++					pte_val(vmf->orig_pte),
++					pte_val(ptep_get(vmf->pte)), vmf->flags,
++					LYA_ISO_WP_REUSE_AFTER);
++#endif /* LYA_MM_ISO_OBSERVER */
+ 			pte_unmap_unlock(vmf->pte, vmf->ptl);
+ 			return 0;
+ 		}

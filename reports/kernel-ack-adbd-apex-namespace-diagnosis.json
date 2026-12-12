@@ -1,0 +1,34 @@
+{
+  "status": "early_adbd_bootstrap_namespace_source_and_device_diagnosis",
+  "observed": "screencap cannot resolve tethering connectivity native library; shell mount listing contains only bootstrap APEXes",
+  "source_findings": [
+    "ACK starts regular APEX adbd during init before all APEXes are ready",
+    "AOSP service mount namespace is fixed at first service start and retained across restarts",
+    "adbd is absent from the force-default service list",
+    "The enter_namespace RC option only accepts network namespaces"
+  ],
+  "inference": "The early-started adbd remains in bootstrap rather than the late default namespace. Compare live namespace IDs before selecting the fix.",
+  "restart_alone_expected_to_fix": false,
+  "live_pid1_namespace_comparison_verified": true,
+  "fix_applied": false,
+  "inputs": {
+    "work/android/system/core/init/service.cpp": "dbbc3e02f4249538d39fe467d8b4c367cbd078e16df9ef5a4b598f10e7cdda13",
+    "work/android/system/core/init/service_parser.cpp": "90f901cbbf246f31b520a36c85e050a8114e1e23250ae1a414ff695ae026c9f1",
+    "work/android/system/core/init/mount_namespace.cpp": "aca16a8acd8b49776714f6e40ffcd5ef4879a2bfeb68e3e681fea5af3ea35f7f",
+    "device/huawei/lya/ack/android-init/init.lya-ack-usb.rc": "beadc5aaaf0e6eabd6f068f0f11a479d36745ee73e9ab82495c52f4d2b0dbc7f",
+    "work/android/packages/modules/adb/apex/adbd.rc": "6e3178a7592af91f618207506777b470b7990a4ebae0ab9d241f676c5d40af1e",
+    "work/kernel-ack-6.18/keymint-test-v22-device/apex-namespace-probe.txt": "a8e855550449bd2eb952fd0929834def1aa9f521225bb776276c62c6066944c5",
+    "work/kernel-ack-6.18/keymint-test-v22-device/screencap-status.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "work/kernel-ack-6.18/keymint-test-v24-device/android-early-identity.txt": "f168e62029a1a84bbab260a2ea8d29b0ecfd439254ada2df21206c16c37dc42f",
+    "work/kernel-ack-6.18/keymint-test-v24-device/default-namespace-after-apex.txt": "1ca51b9f63903738c6bfca252ed8171175386d667fcda399cffae2b8945d8abe",
+    "work/kernel-ack-6.18/keymint-test-v24-device/bootstrap-namespace-after-apex.txt": "c008aa987a9267bfdd84c74bc87498f17b472da468d127cbe0939d4eb140f23b",
+    "work/kernel-ack-6.18/keymint-test-v24-device/screencap-after-namespace.log": "f94930b9798cd9c3728ed038a2d7611d2f7860edcbfbb15faf09bdd8163f866c",
+    "work/kernel-ack-6.18/keymint-test-v24-device/android-screen.png": "084161c306e876a5d03cde0a06914d840cc89f62b88858de86842589541736e9"
+  },
+  "root_debug_workaround_verified": true,
+  "workaround_command": "adb -s LYA-ACK-ANDROID17 shell -T /system/bin/nsenter -t 1 -m -- COMMAND",
+  "workaround_requires_root_and_activated_apexes": true,
+  "adbd_daemon_namespace_changed": false,
+  "screenshot_command_succeeded": true,
+  "screenshot_was_not_android_ui": true
+}

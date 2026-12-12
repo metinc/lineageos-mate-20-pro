@@ -1,0 +1,426 @@
+--- a/drivers/hisi/modem/drv/loadm/load_image.c
++++ b/drivers/hisi/modem/drv/loadm/load_image.c
+@@ -114,5 +114,5 @@
+ };
+ 
+-struct image_type_name  modem_images_root[] =
++static const struct image_type_name modem_images_root[] =
+ {
+     {MODEM, DDR_MCORE_ADDR,         DDR_MCORE_SIZE,       MODEM_IMAGE_PATH,  "balong_modem.bin"},
+@@ -139,5 +139,5 @@
+ };
+ 
+-struct image_type_name modem_images_vendor[] =
++static const struct image_type_name modem_images_vendor[] =
+ {
+     {MODEM, DDR_MCORE_ADDR,         DDR_MCORE_SIZE,       MODEM_IMAGE_PATH_VENDOR,  "balong_modem.bin"},
+@@ -164,7 +164,7 @@
+ };
+ 
+-struct image_type_name* modem_images = modem_images_root;
+-
+-unsigned int g_images_size[SOC_MAX] = {0};
++static const struct image_type_name *modem_images = modem_images_root;
++
++static unsigned int g_images_size[SOC_MAX] = {0};
+ 
+ /*lint -save -e651 -e708 -e570 -e64 -e785*/
+@@ -176,9 +176,9 @@
+     if(!bsp_access((s8*) MODEM_IMAGE_PATH_VENDOR,0))
+     {
+-         modem_images = modem_images_vendor;
++         WRITE_ONCE(modem_images, modem_images_vendor);
+      }
+      else if(!bsp_access((s8*) MODEM_IMAGE_PATH,0))
+      {
+-          modem_images = modem_images_root;
++          WRITE_ONCE(modem_images, modem_images_root);
+      }
+      else
+@@ -192,34 +192,27 @@
+ }
+ 
+-static int get_image(struct image_type_name** image, enum SVC_SECBOOT_IMG_TYPE etype,u32 run_addr, u32 ddr_size)
+-{
+-    unsigned int i;
+-    struct image_type_name* img;
+-
+-    img = modem_images;
+-    for(i=0; i<(sizeof(modem_images_vendor)/sizeof(struct image_type_name)); i++)
+-    {
+-        if(img->etype == etype)
+-        {
+-            break;
+-        }
+-        img++;
+-    }
+-    if(i == (sizeof(modem_images_vendor)/sizeof(struct image_type_name)))
+-    {
+-        /* cov_verified_start */
+-        sec_print_err("can not find image of type id %d\n", etype);
+-        return -ENOENT;
+-        /* cov_verified_stop */
+-    }
+-    /*如果是tas was镜像的话要*/
+-    if(run_addr && ddr_size)
+-    {
+-        img->run_addr = run_addr ;
+-        img->ddr_size = ddr_size ;
+-    }
+-    *image = (struct image_type_name*)img;
+-
+-    return 0;
++static int get_image(struct image_type_name *image, enum SVC_SECBOOT_IMG_TYPE type,
++		     u32 run_addr, u32 ddr_size)
++{
++	const struct image_type_name *entry = READ_ONCE(modem_images);
++
++	if (!!run_addr != !!ddr_size ||
++	    (ddr_size && ddr_size - 1 > U32_MAX - run_addr))
++		return -EINVAL;
++
++	for (; entry->etype != SOC_MAX; entry++) {
++		if (entry->etype != type)
++			continue;
++
++		*image = *entry;
++		if (run_addr) {
++			image->run_addr = run_addr;
++			image->ddr_size = ddr_size;
++		}
++		return 0;
++	}
++
++	sec_print_err("cannot find modem image type %d\n", type);
++	return -ENOENT;
+ }
+ 
+@@ -237,4 +230,7 @@
+         /* cov_verified_stop */
+     }
++
++    if (st.size > INT_MAX)
++        return -EFBIG;
+ 
+     return (int)st.size;
+@@ -398,4 +394,7 @@
+     u32 root_id = 0;
+ 
++    if (!SECBOOT_BUFFER)
++        return -ENOMEM;
++
+     result = TEEK_InitializeContext(
+             NULL,
+@@ -464,5 +463,5 @@
+     TEEC_Session *session = &load_session;
+     TEEC_Result result;
+-    TEEC_Operation operation;
++    TEEC_Operation operation = {0};
+     u32 origin;
+ 
+@@ -511,5 +510,5 @@
+     TEEC_Session *session = &load_session;
+     TEEC_Result result;
+-    TEEC_Operation operation;
++    TEEC_Operation operation = {0};
+     u32 origin;
+     unsigned long paddr;
+@@ -557,5 +556,5 @@
+     TEEC_Session *session = &load_session;
+     TEEC_Result result;
+-    TEEC_Operation operation;
++    TEEC_Operation operation = {0};
+     u32 origin;
+     unsigned long paddr;
+@@ -593,40 +592,52 @@
+ #ifdef CONFIG_COLD_PATCH
+ struct cold_patch_info_s g_cold_patch_info;
+-static u32 get_img_load_position_offset(const struct image_type_name* image,int img_size)
+-{
+-    if(!image)
+-    {
+-        sec_print_err("param image is NULL,please check!\n");
+-        return 0;
+-    }
+-    if(img_size > image->ddr_size)
+-    {
+-        sec_print_err("param img_size is too large,soc_type = %d,img_size = 0x%x,ddr_size = 0x%x!\n",image->etype,img_size,image->ddr_size);
+-        return 0;
+-    }
+-    if(image->etype == MODEM)
+-    {
+-        /*如果已经加载CCORE补丁镜像，MODEM DDR空间的最后位置存放CCORE补丁镜像，CCORE补丁镜像之上存放原CCORE镜像，所以原镜像的
+-        加载位置=ddr_size - CCORE补丁镜像大小 - 原CCORE镜像大小；
+-        如果CCORE补丁镜像不存在或加载失败，原CCORE镜像加载到MODEM DDR空间的最后位置*/
+-        if(g_cold_patch_info.modem_patch_info[CCORE_PATCH].patch_status == PUT_PATCH)
+-            return (u32)(image->ddr_size - g_images_size[MODEM_COLD_PATCH] -(u32)img_size);
+-        else
+-            return (u32)(image->ddr_size -(u32)img_size);
+-    }
+-    else if(image->etype == DSP)
+-    {
+-         /*如果已经加载DSP补丁镜像，由于DSP DDR空间有限，所以借助MODEM DDR空间存放DSP补丁镜像和原DSP镜像，然后进行镜像拼接，
+-         MODEM DDR空间的最后位置存放DSP补丁镜像，DSP补丁镜像之上存放原DSP镜像，原DSP镜像加载位置 = DDR_MCORE_SIZE -
+-         DSP补丁镜像大小 - 原DSP镜像大小；
+-         如果DSP补丁镜像不存在或加载失败，原DSP镜像加载到DSP DDR空间偏移为0的地址*/
+-        if(g_cold_patch_info.modem_patch_info[DSP_PATCH].patch_status == PUT_PATCH)
+-            return (u32)(DDR_MCORE_SIZE - g_images_size[DSP_COLD_PATCH] -(u32)img_size);
+-        else
+-            return 0;
+-    }
+-    return 0;
+-}
+-#endif
++#endif
++
++static int image_load_position(const struct image_type_name *image, u32 length,
++			       u32 *position)
++{
++	u32 capacity = image->ddr_size;
++	u32 patch_size = 0;
++	bool load_at_end = false;
++
++	if (!length)
++		return -EIO;
++	if (length > capacity)
++		return -ENOMEM;
++
++#ifdef CONFIG_COLD_PATCH
++	switch (image->etype) {
++	case MODEM_COLD_PATCH:
++	case DSP_COLD_PATCH:
++		load_at_end = true;
++		break;
++	case MODEM:
++		load_at_end = true;
++		if (g_cold_patch_info.modem_patch_info[CCORE_PATCH].patch_status == PUT_PATCH)
++			patch_size = g_images_size[MODEM_COLD_PATCH];
++		break;
++	case DSP:
++		if (g_cold_patch_info.modem_patch_info[DSP_PATCH].patch_status == PUT_PATCH) {
++			/* The firmware stages a patched PHY in the modem DDR region. */
++			capacity = DDR_MCORE_SIZE;
++			patch_size = g_images_size[DSP_COLD_PATCH];
++			load_at_end = true;
++		}
++		break;
++	default:
++		break;
++	}
++#endif
++#ifdef CONFIG_COMPRESS_CCORE_IMAGE
++	load_at_end |= image->etype == MODEM;
++#endif
++#ifdef CONFIG_COMPRESS_DTB_IMAGE
++	load_at_end |= image->etype == MODEM_DTB;
++#endif
++	if (length > capacity || patch_size > capacity - length)
++		return -EFBIG;
++	*position = load_at_end ? capacity - length - patch_size : 0;
++	return 0;
++}
+ 
+ /******************************************************************************
+@@ -647,107 +658,47 @@
+     int read_bytes;
+     int readed_bytes;
+-    int remain_bytes;
+-    u32 file_offset = 0;
+-    u32 skip_offset = 0;
+-    u32 load_position_offset = 0;
+-    /* 读取指定偏移的指定大小 */
+-    if(0 != offset)
+-    {
+-        skip_offset = offset;
+-        remain_bytes = (int)size;
+-    }
+-    else    /* 读取整个文件 */
+-    {
+-        remain_bytes = get_file_size(file_name);
+-        if (remain_bytes <=0)
+-        {
+-            sec_print_err("error file_size 0x%x\n", remain_bytes);
+-            return remain_bytes < 0 ? remain_bytes : -EIO;
+-        }
+-
+-        if(is_sec)
+-        {
+-            if(remain_bytes <= VRL_SIZE)
+-            {
+-                sec_print_err("error file_size (0x%x) less than VRL_SIZE\n", remain_bytes);
++    u32 length, position, file_offset = 0;
++
++    if (!offset) {
++        ret = get_file_size(file_name);
++        if (ret < 0)
++            return ret;
++        length = ret;
++        if (is_sec) {
++            if (length <= VRL_SIZE)
+                 return -EIO;
+-            }
+-            remain_bytes -= VRL_SIZE;
+-            skip_offset = VRL_SIZE;
+-        }
+-    }
+-
+-    /* 检查读取的大小是否超过ddr分区大小 */
+-    if((u32)remain_bytes > image->ddr_size)
+-    {
+-        /* cov_verified_start */
+-        sec_print_err("remain_bytes larger than ddr size:  remain_bytes 0x%x > ddr_size 0x%x!\n", remain_bytes, image->ddr_size);
+-        return -ENOMEM;
+-        /* cov_verified_stop */
+-    }
+-
+-    g_images_size[image->etype] = remain_bytes;
+-    /*split the size to be read to each SECBOOT_BUFLEN bytes.*/
+-    while (remain_bytes)
+-    {
+-        if (remain_bytes > SECBOOT_BUFLEN)
+-            read_bytes = SECBOOT_BUFLEN;
+-        else
+-            read_bytes = remain_bytes;
+-
+-        readed_bytes = read_file(file_name, skip_offset + file_offset, (u32)read_bytes, (s8 *)SECBOOT_BUFFER);
+-        if (readed_bytes < 0 || readed_bytes != read_bytes) {
++            length -= VRL_SIZE;
++            offset = VRL_SIZE;
++        }
++    } else {
++        length = size;
++    }
++
++    if (length > U32_MAX - offset)
++        return -EFBIG;
++    ret = image_load_position(image, length, &position);
++    if (ret)
++        return ret;
++
++    while (file_offset < length) {
++        read_bytes = min_t(u32, length - file_offset, SECBOOT_BUFLEN);
++        readed_bytes = read_file(file_name, offset + file_offset, read_bytes,
++                                 (s8 *)SECBOOT_BUFFER);
++        if (readed_bytes != read_bytes) {
+             sec_print_err("read_file %s err: readed_bytes 0x%x\n", file_name, readed_bytes);
+             return readed_bytes < 0 ? readed_bytes : -EIO;
+         }
+ 
+-#ifdef CONFIG_COLD_PATCH
+-        if(!load_position_offset)
+-        {
+-            if( (image->etype == DSP_COLD_PATCH) || (image->etype == MODEM_COLD_PATCH) )
+-            {
+-                /* 将整个gzip格式的压缩镜像放在DDR空间结束位置 */
+-                load_position_offset = (u32)(image->ddr_size - (u32)remain_bytes);
+-            }
+-            else if (image->etype == MODEM)
+-            {
+-                load_position_offset = get_img_load_position_offset(image,remain_bytes);
+-            }
+-            else if(image->etype == DSP)
+-            {
+-                load_position_offset = get_img_load_position_offset(image,remain_bytes);
+-            }
+-        }
+-#endif
+-
+-#ifdef CONFIG_COMPRESS_CCORE_IMAGE
+-        if ((!load_position_offset) && (image->etype == MODEM))
+-            /* 将整个gzip格式的压缩镜像放在DDR空间结束位置 */
+-            load_position_offset = (u32)(image->ddr_size - (u32)remain_bytes);
+-#endif
+-
+-#ifdef CONFIG_COMPRESS_DTB_IMAGE
+-        if ((!load_position_offset) && (image->etype == MODEM_DTB)) {
+-            /* 将整个gzip格式的压缩镜像放在DDR空间结束位置 */
+-            load_position_offset = (u32)(image->ddr_size - (u32)remain_bytes);
+-        }
+-#endif
+-
+-        ret = trans_data_to_os(image->etype, image->run_addr,  (void *)(SECBOOT_BUFFER), load_position_offset+file_offset, (u32)read_bytes);
+-        sec_print_info("trans data ot os: etype 0x%x ,load_offset 0x%x, to secos file_offset 0x%x, bytes 0x%x success\n",
+-            image->etype, load_position_offset+file_offset, file_offset, read_bytes);
+-
+-        if (ret)
+-        {
+-            /* cov_verified_start */
+-            sec_print_err("modem image trans to os is failed, error code 0x%x\n", ret);
++        ret = trans_data_to_os(image->etype, image->run_addr, SECBOOT_BUFFER,
++                               position + file_offset, read_bytes);
++        if (ret) {
++            sec_print_err("modem image transfer failed: %#x\n", ret);
+             return ret;
+-            /* cov_verified_stop */
+-        }
+-
+-        remain_bytes -= read_bytes;
+-        file_offset += (u32)read_bytes;
+-    }
+-
++        }
++        file_offset += read_bytes;
++    }
++
++    if ((unsigned int)image->etype < ARRAY_SIZE(g_images_size))
++        g_images_size[image->etype] = length;
+     return SEC_OK;
+ }
+@@ -757,5 +708,5 @@
+     TEEC_Session *session = &load_session;
+     TEEC_Result result;
+-    TEEC_Operation operation;
++    TEEC_Operation operation = {0};
+     u32 origin;
+ 
+@@ -787,7 +738,11 @@
+     char file_name[LOADM_FILE_NAME_LEN] = {0};
+     int readed_bytes;
+-    struct image_type_name *image;
+-
+-    ret = get_image(&image, ecoretype, run_addr, ddr_size);
++    struct image_type_name image_config;
++    const struct image_type_name *image = &image_config;
++
++    if (!SECBOOT_BUFFER)
++        return -ENOMEM;
++
++    ret = get_image(&image_config, ecoretype, run_addr, ddr_size);
+     if(ret)
+     {
+@@ -973,10 +928,11 @@
+     int readed_bytes;
+     char file_name[LOADM_FILE_NAME_LEN] = {0};
+-    struct image_type_name *image;
++    struct image_type_name image_config;
++    const struct image_type_name *image = &image_config;
+     void *vaddr = NULL;
+     void *vaddr_load;
+     unsigned int offset=0;
+ 
+-    ret = get_image(&image, ecoretype,run_addr,ddr_size);
++    ret = get_image(&image_config, ecoretype,run_addr,ddr_size);
+     if(ret)
+     {
+@@ -1151,5 +1107,6 @@
+ 
+     char file_name[LOADM_FILE_NAME_LEN] = {0};
+-    struct image_type_name *image;
++    struct image_type_name image_config;
++    const struct image_type_name *image = &image_config;
+     bool is_sec;
+     u32 offset = 0;
+@@ -1157,5 +1114,5 @@
+ 
+     header = &dt_table;
+-    ret = get_image(&image, MODEM_DTB,0,0);
++    ret = get_image(&image_config, MODEM_DTB,0,0);
+     if(ret)
+     {
+@@ -1478,5 +1435,5 @@
+ }
+ 
+-int __init bsp_load_image_init(void)
++int bsp_load_image_init(void)
+ {
+ 

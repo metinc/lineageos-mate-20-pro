@@ -1,0 +1,92 @@
+--- a/drivers/hisi/tzdriver/core/tz_spi_notify.c
++++ b/drivers/hisi/tzdriver/core/tz_spi_notify.c
+@@ -16,6 +16,7 @@
+  */
+ #include "tz_spi_notify.h"
+ #include <linux/slab.h>
++#include <linux/cpu.h>
+ #include <linux/fs.h>
+ #include <linux/uaccess.h>
+ #include <linux/sched.h>
+@@ -497,7 +498,7 @@
+ 
+ static irqreturn_t tc_secure_notify(int irq, void *dev_id)
+ {
+-	queue_work(g_tz_spi_wq, &tc_notify_work);
++	queue_work_on(0, g_tz_spi_wq, &tc_notify_work);
+ 
+ 	return IRQ_HANDLED;
+ }
+@@ -641,6 +642,34 @@
+ 	return ret;
+ }
+ 
++static int trustedcore_notify_irq(struct device_node *np)
++{
++	struct of_phandle_args spec;
++	struct irq_data *data;
++	int irq, ret;
++
++	if (!of_device_is_compatible(np, "trusted_core"))
++		return -ENODEV;
++	ret = of_irq_parse_one(np, 0, &spec);
++	if (ret)
++		return ret;
++	ret = spec.args_count == 3 && spec.args[0] == 0 && spec.args[1] == 344 &&
++		spec.args[2] == IRQ_TYPE_LEVEL_HIGH &&
++		of_device_is_compatible(spec.np, "arm,gic-v3") ? 0 : -EINVAL;
++	of_node_put(spec.np);
++	if (ret)
++		return ret;
++
++	irq = of_irq_get(np, 0);
++	if (irq < 0)
++		return irq;
++	data = irq_get_irq_data(irq);
++	if (!data || irqd_to_hwirq(data) != 376 ||
++	    irq_get_trigger_type(irq) != IRQ_TYPE_LEVEL_HIGH)
++		return -EINVAL;
++	return irq;
++}
++
+ int tz_spi_init(struct device *class_dev, struct device_node *np)
+ {
+ 	int irq, ret;
+@@ -650,13 +679,13 @@
+ 	if (g_notify_data || g_tz_spi_wq)
+ 		return -EBUSY;
+ 
+-	irq = of_irq_get(np, 0);
++	if (num_online_cpus() != 1 || !cpu_online(0))
++		return -EOPNOTSUPP;
++	irq = trustedcore_notify_irq(np);
+ 	if (irq < 0)
+ 		return irq;
+-	if (!irq || irq_get_trigger_type(irq) != IRQ_TYPE_LEVEL_HIGH)
+-		return -EINVAL;
+-
+-	g_tz_spi_wq = alloc_ordered_workqueue("g_tz_spi_wq", WQ_HIGHPRI);
++
++	g_tz_spi_wq = alloc_workqueue("g_tz_spi_wq", WQ_HIGHPRI, 1);
+ 	if (!g_tz_spi_wq)
+ 		return -ENOMEM;
+ 
+@@ -665,6 +694,9 @@
+ 	if (ret)
+ 		goto clean;
+ 	g_notify_irq = irq;
++	ret = irq_set_affinity(irq, cpumask_of(0));
++	if (ret)
++		goto clean;
+ 
+ 	g_notify_data = (void *)__get_free_page(GFP_KERNEL | __GFP_ZERO);
+ 	if (!g_notify_data) {
+@@ -678,7 +710,7 @@
+ 
+ 	enable_irq(g_notify_irq);
+ 	/* Process records posted by firmware while the IRQ was masked. */
+-	queue_work(g_tz_spi_wq, &tc_notify_work);
++	queue_work_on(0, g_tz_spi_wq, &tc_notify_work);
+ 	return 0;
+ 
+ clean:

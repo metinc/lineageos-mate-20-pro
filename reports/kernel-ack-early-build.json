@@ -1,0 +1,73 @@
+{
+  "status": "early_kernel_and_dt_built_host_verified_not_flash_ready",
+  "kernel_commit": "ecdaacc9a0ee87eaf9544e1836d86bd9d590312e",
+  "baseline_report": "reports/kernel-ack-baseline-build.json",
+  "targets": [
+    "//devices/huawei/lya:lya_early",
+    "//devices/huawei/lya:lya_diag_dtb"
+  ],
+  "build_log_sha256": "1248c47158abfb29b184e3e7827f406a767313f4cc8a79e3090cf30fe55216ae",
+  "device_inputs": {
+    "BUILD.bazel": "1946e31cd088d8cc8156e5181fb731ec03a546bf7c88d66095b178f68dea9763",
+    "kirin980-lya-diag.dts": "211c83ea5abe2418f44f0e712b2ce5f6d6352d5a18dbefcecb169af073a3a3e4",
+    "lya_early_defconfig": "daffc4aad15ee471663b45c52d6d00d09fda6c978f705b62c6ea60e5b45af948"
+  },
+  "artifacts": {
+    "Image": {
+      "path": "artifacts/kernel-ack-early-8ce3c3a83deb/Image",
+      "bytes": 8511496,
+      "sha256": "c2463c263c65a46466b0c597f091a04c58d006568a001f6a0538f2149b5566bb"
+    },
+    "Image.gz": {
+      "path": "artifacts/kernel-ack-early-8ce3c3a83deb/Image.gz",
+      "bytes": 2144402,
+      "sha256": "8ce3c3a83debed6f3385ecc144f25defeeee0d71cb5bad123ec2eb68f28effa1"
+    },
+    "vmlinux": {
+      "path": "artifacts/kernel-ack-early-8ce3c3a83deb/vmlinux",
+      "bytes": 58564976,
+      "sha256": "37dac071c01641c0cd41d8a0793cb2c86b2debed430eb84ffe784c13b93a38ed"
+    },
+    "System.map": {
+      "path": "artifacts/kernel-ack-early-8ce3c3a83deb/System.map",
+      "bytes": 792415,
+      "sha256": "7f9f9556dc9f372017809d3d51a0205d8d6d4d5120986f07fc70f5b947819716"
+    },
+    "lya-diag.dtb": {
+      "path": "artifacts/kernel-ack-early-8ce3c3a83deb/lya-diag.dtb",
+      "bytes": 4657,
+      "sha256": "6fb583b72014ef69aa4cc7ce1365553ca31c7a900feaf8172d73ae3ee6e967e0"
+    },
+    "kernel.config": {
+      "path": "artifacts/kernel-ack-early-8ce3c3a83deb/kernel.config",
+      "bytes": 50736,
+      "sha256": "c3cae221f84aaab32f7c3480f91e154b9e7c734d9ed0e81329f35f5b3aab77cf"
+    }
+  },
+  "arm64_header": {
+    "text_offset": 0,
+    "image_size": 9764864,
+    "flags": 10
+  },
+  "gzip_matches_raw_image": true,
+  "embedded_config_matches_build_config": true,
+  "embedded_config_checks": [
+    "CONFIG_CFI=y",
+    "CONFIG_SHADOW_CALL_STACK=y",
+    "CONFIG_ARM64_4K_PAGES=y",
+    "CONFIG_NR_CPUS=8",
+    "# CONFIG_MODULES is not set",
+    "# CONFIG_USB_SUPPORT is not set"
+  ],
+  "kleaf_dt_reservations_verified": 34,
+  "legacy_payload_limit_bytes": 15886336,
+  "fits_legacy_payload_window": true,
+  "flashed": false,
+  "hardware_boot_verified": false,
+  "limitations": [
+    "No Huawei boot-image packaging or bootloader handoff validation.",
+    "Early screen console and reset path are not implemented for ACK yet.",
+    "No USB/UFS/display device support or Android userspace boot demonstrated.",
+    "Size fit is not proof of boot compatibility."
+  ]
+}

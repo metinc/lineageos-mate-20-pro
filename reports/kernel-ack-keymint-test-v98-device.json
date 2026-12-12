@@ -1,0 +1,61 @@
+{
+  "status": "native_cma_import_verified_gpu_cma_reuse_failed_reference_returned",
+  "before_boot_id": "3915a559-3c86-40ba-850f-35b47bff3a37",
+  "battery_capacity": 100,
+  "battery_temperature": 300,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "e620f0ee90ed695876ab24dfa24004278ad53f7f826fa35fae0a71ea3890a6d2",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-9fa28a7b1920/kernel.img",
+  "kernel_sha256": "9fa28a7b192092f14a51d3c41417b0dc1b2026f1ad1ed3c1698cc94ea65f10dd",
+  "kernel_build_id": "88519df7798956941cc9a20cdfe604cce0dd6190",
+  "system_image": {
+    "path": "work/ack-mali-images-v1/system.img",
+    "sha256": "39c5b205a2d1c22162f5a8f975ec5200a85ed7df883962a0010dcc52cfeef658",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "d6a744d3d8dbcd031a9326bed720c52d68ccd0a61df1546f9018f44e81c69fd3",
+  "graphics_vendor_image": {
+    "path": "work/ack-mali-vendor-v4/vendor.img",
+    "sha256": "de523c6d49a1136f77c4ac1364d24088edeb2260b895871258b6f7f287d7fc70",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-14T13:00:55.748902+00:00",
+  "flash_returncode": 0,
+  "flash_output": "3915a559-3c86-40ba-850f-35b47bff3a37\n100\n300\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.183 secs (137518163 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "e518e1d7-34b2-4687-abb9-11252b4265d0",
+  "reference_restored": true,
+  "watchdog_gate_armed": true,
+  "display_allocated_gpu_recycle_passed": true,
+  "cma_external_import_bytes": [
+    4096,
+    17971200
+  ],
+  "cma_gpu_result": "two external buffers rendered and scanned out; first run failed rendering after five successful reuse flips; diagnostic repeat failed after four, GPU glReadPixels returned prior green while red was requested, glGetError=0; cause undetermined",
+  "android_handoff_tested": false,
+  "reference_boot_id": "cf24f93f-bc9c-4488-a8ec-75d89974a75b",
+  "reference_boot_completed": true,
+  "reference_root_verified": true,
+  "reference_battery_capacity": 100,
+  "reference_battery_temperature_tenths_c": 320,
+  "reference_kernel_sha256_after_return": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "reference_ramdisk_sha256_after_return": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "evidence": {
+    "work/kernel-ack-6.18/keymint-test-v98-device/kernel-notes.bin": "13fca0ba9b9419362b3a6325c75abc8c5cc0f63b1add2e063eac17c94e65aea4",
+    "work/kernel-ack-6.18/keymint-test-v98-device/dma-heap-import-test": "5acb4245ef7ec0b44daf7d8abe78bfbe77251c4cf4f7f86b54cfd0b1cedb8eff",
+    "work/kernel-ack-6.18/keymint-test-v98-device/cma-import-page.txt": "5aed24ec81bb370ab297f43091cab4420504e41f6c0c32f4845e7fe4593d8316",
+    "work/kernel-ack-6.18/keymint-test-v98-device/cma-import-display-size.txt": "f12f0983299ed17fa3c33a2f8f81e7d94a31cd2849939f8eae6f7d3ecf42dd45",
+    "work/kernel-ack-6.18/keymint-test-v98-device/gpu-recycle-test.txt": "5b1fd3e52ab4b080ad9e0f606b3241fd2172c98760aca9ade6c12b226f4b3ebf",
+    "work/kernel-ack-6.18/keymint-test-v98-device/cma-gpu-scanout-test": "027c5bffb542f426d0565d5cc531a088c431b129ec45ceb3b0787006248534b2",
+    "work/kernel-ack-6.18/keymint-test-v98-device/cma-gpu-scanout-test.c": "58c16f3a4e2bef411cfbba6597118bb8bc15d8343a452b56931c0d39a46aab9a",
+    "work/kernel-ack-6.18/keymint-test-v98-device/cma-gpu-scanout-test.txt": "597497bc2a83df007e79c6da8a9b8aef7154222d7defcda0763805ad08bd9514",
+    "work/kernel-ack-6.18/keymint-test-v98-device/cma-gpu-scanout-test-debug": "e67f9e3144164efd03ff6ad93e1a571e7573a51b4e5ca642135510795fddc87b",
+    "work/kernel-ack-6.18/keymint-test-v98-device/cma-gpu-scanout-test-debug.c": "3fc1e1ffd956111604971254c831cbb931ac17ea1f2904ac07d5394b41089510",
+    "work/kernel-ack-6.18/keymint-test-v98-device/cma-gpu-scanout-test-debug.txt": "4873fd2f4467a3bb7ac38bd8a352e6fd2dd3991a86509f361ced285a545460a6",
+    "work/kernel-ack-6.18/keymint-test-v98-device/cma-gpu-dmesg.txt": "7ced1db3fd843a4008098ccf848a2b9c3097484c416971767d0c79b0e2606471",
+    "work/kernel-ack-6.18/keymint-test-v98-device/cma-gpu-debug-dmesg.txt": "c1d17bcddbed63ea187f6db628fda04d4c545c693fadcf79c2e62d16894070fb"
+  }
+}

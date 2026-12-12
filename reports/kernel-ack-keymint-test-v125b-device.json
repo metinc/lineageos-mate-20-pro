@@ -1,0 +1,198 @@
+{
+  "status": "android17_mali_direct_scanout_visible_usb_physical_scroll_tested",
+  "before_boot_id": "93377ba5-91d3-4717-b82f-5c75dab4c7dd",
+  "battery_capacity": 100,
+  "battery_temperature": 250,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "834a644f81efbb2e9e19b75c5c66423f5486f2766b76929cea1557c2ae031a97",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-d181680e3ac7/kernel.img",
+  "kernel_sha256": "d181680e3ac76049cb06c3e4978bf1c0a6a068e5913f14f78797cacc7fa84b1e",
+  "kernel_build_id": "49b522e21b708ce71c8e8ce57b85c0eda2615adb",
+  "system_image": {
+    "path": "work/ack-mali-three-buffer-v1/system.img",
+    "sha256": "b26e25a1d3f8b564369a7bcb7dd68e22563d294d8341fe43bfe1c0f3dc9cf7a5",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "b24b1310581e56bf20c3de6f2ac3ace2f73f953db53df9d1d7f26d579f0df1c7",
+  "graphics_vendor_image": {
+    "path": "work/ack-mali-vendor-v5/vendor.img",
+    "sha256": "106c2fdcee9903095d60864d89419a47fed9f88a80a92a88568d8072c8c9c7c4",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-15T12:59:35.275247+00:00",
+  "flash_returncode": 0,
+  "flash_output": "93377ba5-91d3-4717-b82f-5c75dab4c7dd\n100\n250\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.204 secs (123361882 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "24190f90-eb3e-446b-ae13-686ffcb753da",
+  "native_build_id_verified": true,
+  "reference_partitions_readback_verified": true,
+  "gpu_diagnostic_watchdog_armed": true,
+  "tracefs_mounted": false,
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-15T13:02:47.562149+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "5fe88722d7bc7474d84b9081ca84f544d4256c8636567c80ece5a19fd2a4a286"
+    },
+    "evidence": {
+      "path": "work/kernel-ack-6.18/keymint-test-v125b-device/maintained-bringup-profile.txt",
+      "sha256": "3d2d5efbaa9c1bd4f227d582a8cdf699cc3fa6bce861479d52948bbd72d32fc3"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "primary_drm_node": "/dev/dri/card0",
+    "display_node_selector_sha256": "dc619b93c0857880049c219c4426fb8168b32c524b85a0f2af863cc2c9fd78c1",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true,
+    "touch_ui_test_profile": {
+      "requested": true,
+      "settings_provider_ready": true,
+      "all_actions_succeeded": true,
+      "legacy_app_attach_requested": false,
+      "actions": [
+        {
+          "action": "screen_timeout",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "stay_awake_on_power",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "disable_unported_bluetooth",
+          "returncode": 0,
+          "stdout": "Package com.android.bluetooth new state: disabled-user\npackage:com.android.bluetooth\n",
+          "stderr": ""
+        },
+        {
+          "action": "stop_play_store",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "disable_animations",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "wake_display",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ],
+      "applied_utc": "2026-11-15T13:02:47.561980+00:00",
+      "evidence": {
+        "path": "work/kernel-ack-6.18/keymint-test-v125b-device/touch-ui-test-profile.json",
+        "sha256": "fe01932370f61fd3ff1799010b068757c79b31c9a080afaf4aa4efe6a2a831f1"
+      },
+      "helper": {
+        "path": "scripts/ack_touch_ui_profile.py",
+        "sha256": "91161bc7efd70b54539aea4ccc3f71a44e135dc58db94fe98108f1e48732ffc1"
+      },
+      "google_play_services_left_available": true,
+      "does_not_prove_responsive_ui": true
+    }
+  },
+  "android_boot_verified": true,
+  "android_usb_adb_verified": true,
+  "android_renderer": "Mesa Mali-G76 MC10 (Panfrost), OpenGL ES 3.1",
+  "surfaceflinger_render_node_verified": true,
+  "android_ldi_mux_div": "0x00004905",
+  "gpu_test": {
+    "path": "work/kernel-ack-6.18/keymint-test-v125b-device/gpu-test.txt",
+    "sha256": "adcdf2884ba7e543334eb9b069450085dd33580ff88606ac9c97565186624444"
+  },
+  "android_graphics": {
+    "path": "work/kernel-ack-6.18/keymint-test-v125b-device/android-graphics.txt",
+    "sha256": "972bb324b03733e628b19e52f81b5e099864f7999bef64bceec90f1cc2e9051c"
+  },
+  "android_drm_fds": {
+    "path": "work/kernel-ack-6.18/keymint-test-v125b-device/android-drm-fds.txt",
+    "sha256": "14e332d398f875bfeed0dd63bd041df189d1fc8b0e9dc94c245c3263968f8c44"
+  },
+  "android_health": {
+    "path": "work/kernel-ack-6.18/keymint-test-v125b-device/android-health.txt",
+    "sha256": "d137b1a5370d69bc3d601ba45312cdd8ff4dd69d51f9d61d1ef26003a144ffd7"
+  },
+  "android_irqs_before": {
+    "path": "work/kernel-ack-6.18/keymint-test-v125b-device/android-irqs.txt",
+    "sha256": "714e93cbe6abf792200858405a659155a04da5b3c3320383c629e4e7d58b9ed2"
+  },
+  "android_irqs_after_synthetic_scroll": {
+    "path": "work/kernel-ack-6.18/keymint-test-v125b-device/android-irqs-after-swipe.txt",
+    "sha256": "1e3c9574141b1604fa06be9942176bfae4a06106b7fe942ddeca4d8923f88662"
+  },
+  "android_welcome_camera": {
+    "path": "work/kernel-ack-6.18/keymint-test-v125b-device/android-welcome-camera.jpg",
+    "sha256": "165c454e33448f4e47ce1813f56739adb028f9000323adf1b5af7c78d5998e99"
+  },
+  "android_language_camera": {
+    "path": "work/kernel-ack-6.18/keymint-test-v125b-device/android-language-camera.jpg",
+    "sha256": "662f22f665310c65a9ba6f8b6d4b1df03eeb5a821bc900186fa407af638125be"
+  },
+  "handoff_dmesg": {
+    "path": "work/kernel-ack-6.18/keymint-test-v125b-device/handoff-dmesg.txt",
+    "sha256": "9e3124c95fa247887f5e46d5644fbec4d6ddc4f131add2fb605469c7b6d3e6b8"
+  },
+  "framestats": {
+    "path": "work/kernel-ack-6.18/keymint-test-v125b-device/setup-framestats.txt",
+    "sha256": "03cd6f67ceca352414acbcea8cd43bcfd9da98623fea6e836173f65985ed6183"
+  },
+  "physical_scroll_observation": "Stutter and lag are still noticeable, possibly slightly improved.",
+  "physical_dma_retirement_proven": false,
+  "reference_return_after_trial_verified": true,
+  "android_global_trace": {
+    "path": "work/kernel-ack-6.18/keymint-test-v125b-device/android-trace-global.txt",
+    "sha256": "99e2664eb934a2cd588b70c949d238a268938316279eea4c634e1262d67ae350"
+  },
+  "android_trace_clock": {
+    "path": "work/kernel-ack-6.18/keymint-test-v125b-device/android-trace-clock.txt",
+    "sha256": "f540e4c5a5dd1a65fe5965b5dd0ad6b6f40bd8366f6b46534b4c1185667de80f"
+  },
+  "synthetic_scroll_framestats": {
+    "path": "work/kernel-ack-6.18/keymint-test-v125b-device/synthetic-scroll-framestats.txt",
+    "sha256": "f69dfbf4f86c9faf720ded8c7a5973d5a1a4d3a5c5c205ec19299ea5d3f5e47f"
+  },
+  "trace_settings_restored": true,
+  "additional_analysis": [
+    "reports/ack-display-phases-v125b-android.json",
+    "reports/ack-gpu-jobs-v125b.json",
+    "reports/ack-synthetic-scroll-framestats-v125b.json",
+    "reports/ack-gpu-scheduler-v125b.json"
+  ],
+  "ufs_link": {
+    "gear": "HS_GEAR3",
+    "lanes": 2,
+    "link_state": "ACTIVE",
+    "mode": "FAST_MODE",
+    "rate": "HS_RATE_B",
+    "evidence": {
+      "path": "work/kernel-ack-6.18/keymint-test-v125b-device/android-ufs-cpu.txt",
+      "sha256": "584c75b176ce6d655a40c83e1fc0655f08cdee550113b16c94d74ed5693d4639"
+    }
+  },
+  "cpu_online": "0-7",
+  "cpu_frequency_sample_khz": {
+    "cpu0": 830000,
+    "cpu7": 1460000
+  },
+  "reference_return_boot_id": "8cebe98c-2b64-4449-a2ad-9d9b5f99eb8b",
+  "reference_root_verified": true,
+  "reference_boot_completed": true,
+  "reference_battery_percent": 100,
+  "reference_battery_temperature_tenths_c": 290,
+  "reference_partitions_readback_verified_after_return": true
+}

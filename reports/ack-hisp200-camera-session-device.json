@@ -1,0 +1,147 @@
+{
+  "serial": "LYA-ACK-ANDROID17",
+  "boot_id": "4efbec6a-ab5c-4349-901e-fbff46d88f43",
+  "kernel_build_id": "b023d3e0459be83c3ae6a212d32e81ca55d4aee8",
+  "image_sha256": "b982ef5cdae3a11a4aab9a7c2f3b60a83f53a30d07487d12adc80158ef5c7bc2",
+  "firmware_sha256": "596ae1c9dc09abc532fc52eb8187fa7d9a62b8021f0baabc59f614d313a048b3",
+  "launcher_report": "reports/user-android17-261120205634004564.json",
+  "snapshot_restored": true,
+  "registers_before": {
+    "power": "0007fc20",
+    "votes": "00000415",
+    "pericrg_41c": "3e313e6a",
+    "sctrl_1bc": "003fe34f",
+    "pericrg_048": "0060e86b",
+    "pericrg_04c": "48612863",
+    "media1_008": "080dc040",
+    "media1_00c": "0b8dc040",
+    "media1_018": "00660002",
+    "media1_01c": "00666802",
+    "media1_038": "05ffff3f",
+    "media1_044": "0000000c",
+    "media1_060": "00004905",
+    "media1_06c": "0000088f",
+    "media1_070": "0000094f",
+    "media1_074": "00003e01",
+    "media1_078": "00000413",
+    "media1_084": "0000c388",
+    "media1_088": "00003cf2",
+    "media1_164": "07e0283f"
+  },
+  "registers_after": {
+    "power": "0007fc20",
+    "votes": "00000415",
+    "pericrg_41c": "3e313e6a",
+    "sctrl_1bc": "003fe34f",
+    "pericrg_048": "0060e86b",
+    "pericrg_04c": "48612863",
+    "media1_008": "080dc040",
+    "media1_00c": "0b8dc040",
+    "media1_018": "00660002",
+    "media1_01c": "00666802",
+    "media1_038": "05ffff3f",
+    "media1_044": "0000000c",
+    "media1_060": "00004905",
+    "media1_06c": "0000088f",
+    "media1_070": "0000094f",
+    "media1_074": "00003e01",
+    "media1_078": "00000413",
+    "media1_084": "0000c388",
+    "media1_088": "00003cf2",
+    "media1_164": "07e0283f"
+  },
+  "reset_release": [
+    "0",
+    "0x8000789b"
+  ],
+  "firmware_wait": [
+    "0",
+    "0x0",
+    "0xf7",
+    "1",
+    "0x0"
+  ],
+  "request_result": [
+    "-110",
+    "0",
+    "0"
+  ],
+  "shell_result": 1,
+  "kernel_log": [
+    "[   90.259947] lya-dss-power fff0a000.dss-power: IMX600 power-up ret=0 rails=0x3f clock_gates=0x500000/0x50000",
+    "[   90.260375] lya-dss-power fff0a000.dss-power: HISP200 firmware clock commands issued read=0x0",
+    "[   90.260393] lya-dss-power fff0a000.dss-power: HISP200 firmware reset release ret=0 remap=0x8000789b",
+    "[   90.267897] lya-dss-power fff0a000.dss-power: HISP200 firmware wait ret=0 bw=0x0 fw=0xf7 mailbox_count=1 last=0x0",
+    "[   90.270197] lya-dss-power fff0a000.dss-power: HISP200 camera command=0x102a reply ret=0 status=0 name= mailbox_count=1 source=2048",
+    "[   90.277951] lya-dss-power fff0a000.dss-power: HISP200 camera command=0x1007 reply ret=0 status=0 name= mailbox_count=1 source=2048",
+    "[   90.297949] lya-dss-power fff0a000.dss-power: HISP200 camera command=0x1001 reply ret=0 status=0 name=IMX600DUALHYBRID_LITEON mailbox_count=1 source=2048",
+    "[   90.301913] lya-dss-power fff0a000.dss-power: HISP200 camera command=0x1002 reply ret=0 status=0 name= mailbox_count=1 source=2048",
+    "[   91.299904] lya-dss-power fff0a000.dss-power: HISP200 camera command=0x1008 reply ret=-110 status=0 name= mailbox_count=0 source=2048",
+    "[   91.299984] lya-dss-power fff0a000.dss-power: HISP200 firmware trace reset before=05fff73f after=05ffff3f expected=05ffff3f",
+    "[   91.299997] lya-dss-power fff0a000.dss-power: HISP200 sensor I2C leaf before=0b8dd240 after=0b8dd040 ret=0",
+    "[   91.300019] lya-dss-power fff0a000.dss-power: HISP200 power pulse CPU gate status before=0b8dd040 after=0b8dc040 ret=0",
+    "[   91.300039] lya-dss-power fff0a000.dss-power: HISP200 power pulse clockdep=0x0007fc21 core=0x0107fc21 top=0x0387fc21 final=0x0007fc20 ret=-110 restore=0",
+    "[   91.300050] lya-dss-power fff0a000.dss-power: HISP200 power pulse stage=firmware monitor=1e7f8212/1e7fea12 tcxo=0060e86b/48612863 leaves=086dfa60/0bedfa60 shutdown_leaves=0b8dd240",
+    "[   91.313321] lya-dss-power fff0a000.dss-power: IMX600 power-down restore=0",
+    "[   91.314854] lya-dss-power fff0a000.dss-power: IMX600 power pulse ret=-110 restore_failed=0",
+    "[   91.316826] lya-dss-power fff0a000.dss-power: HISP200 firmware log flush=1 header=56 write=28850 exception=0x81",
+    "[   91.344869] lya-dss-power fff0a000.dss-power: HISP200 firmware request ret=-110 restore_fault=0 retained=0"
+  ],
+  "camera_commands": [
+    {
+      "api": "0x102a",
+      "wait_result": 0,
+      "status": 0,
+      "module": "",
+      "notifications": 1
+    },
+    {
+      "api": "0x1007",
+      "wait_result": 0,
+      "status": 0,
+      "module": "",
+      "notifications": 1
+    },
+    {
+      "api": "0x1001",
+      "wait_result": 0,
+      "status": 0,
+      "module": "IMX600DUALHYBRID_LITEON",
+      "notifications": 1
+    },
+    {
+      "api": "0x1002",
+      "wait_result": 0,
+      "status": 0,
+      "module": "",
+      "notifications": 1
+    },
+    {
+      "api": "0x1008",
+      "wait_result": -110,
+      "status": 0,
+      "module": "",
+      "notifications": 0
+    }
+  ],
+  "firmware_log_sha256": "b0452552f0f0ce77dd8b1ef4050c3459d0cf5c32a0827370dccfba3a7ab63b9f",
+  "firmware_log_bytes": 262144,
+  "firmware_log_nonzero": 47947,
+  "firmware_logs": [
+    "[  102.200897][I/ DATAFLOW ] <isp_service_do_msg_handler,6065> message_id = 0x2b, msg api name is: COMMAND_MEM_POOL_INIT",
+    "[  102.201049][I/ DATAFLOW ] <df_msg_do_mem_pool_init,4672> succ resp MEM_POOL_INIT_RESPONSE  status = 0, message_id = 0x2b",
+    "[  102.203277][I/ DATAFLOW ] <df_msg_do_map_buffer,3763> fw_pool_addr = 0x16600000, fw_pool_size = 0x2a00000",
+    "[  102.203308][I/ DATAFLOW ] <df_msg_do_map_buffer,3764> isp_fw_pool_addr = 0x19000000, isp_fw_pool_size = 0x2300000",
+    "[  102.203338][I/ DATAFLOW ] <df_msg_do_map_buffer,3765> isp_pool_addr = 0x21ac0000, isp_pool_size = 0xb900000",
+    "[  102.203369][I/ FW ] <mdc_basic_mem_init,104> isp_mdc_pool addr = 0xc1400000, size = 0x100000, offset = 0x39d00000, mem_pa = 0x87700000",
+    "[  102.209594][I/ DATAFLOW ] <df_msg_do_map_buffer,3889> succ resp MAP_BUFFER. message_id = 0x8",
+    "[  102.230590][I/ DATAFLOW ] <df_msg_do_acquire_camera,2171> get calib buffer addr 0x0, buffer_size = 0x0, sizeof(chromatix_params) = 0x1a2c98",
+    "[  102.230773][I/ DATAFLOW ] <df_msg_do_acquire_camera,2278> succ resp ACQUIRE_CAMERA. ack cam_id = 0, message_id = 0x2",
+    "[  102.232971][I/ DATAFLOW ] <df_msg_do_release_camera,2378> succ resp RELEASE_CAMERA. ack cam_id = 0, message_id = 0x3",
+    "[  102.234863][I/ DATAFLOW ] <isp_service_do_msg_handler,6065> message_id = 0x9, msg api name is: COMMAND_UNMAP_BUFFER",
+    "DFAR          = 0x90fef124",
+    "The 6 layer  PC num is 0xc0315008-(cfg_tab_public_pool_destroy)"
+  ],
+  "firmware_reply_endpoint": 2048,
+  "conclusion": "Pool initialization, buffer mapping, physical IMX600 acquisition, and sensor release completed. UNMAP_BUFFER on an unconfigured usecase faulted during command table pool destruction. Guarded reset restored all sampled hardware and retired the mappings."
+}

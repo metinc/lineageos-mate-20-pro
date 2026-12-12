@@ -1,0 +1,123 @@
+{
+  "status": "host_verified_drm_candidate_not_device_tested",
+  "target": "lya_display",
+  "kernel": {
+    "path": "artifacts/kernel-ack-display-326a059dc07f-e070a00e2885/kernel.img",
+    "sha256": "326a059dc07fe0ec0a1b6990fe7d9ba68b8b131638b2c8fb6ad7b85188bc65fb",
+    "bytes": 25165824
+  },
+  "kernel_build_id": "d3aea98b981c3d439ed4f071aca4f5deef2355fa",
+  "artifacts": {
+    "kernel.img": {
+      "path": "artifacts/kernel-ack-display-326a059dc07f-e070a00e2885/kernel.img",
+      "sha256": "326a059dc07fe0ec0a1b6990fe7d9ba68b8b131638b2c8fb6ad7b85188bc65fb",
+      "bytes": 25165824
+    },
+    "Image": {
+      "path": "artifacts/kernel-ack-display-326a059dc07f-e070a00e2885/Image",
+      "sha256": "360cc5e5778392534361e2cbf23beb4bf138d533a28f3cad7bb7ad3d3b8e2b5e",
+      "bytes": 23425032
+    },
+    "Image.gz": {
+      "path": "artifacts/kernel-ack-display-326a059dc07f-e070a00e2885/Image.gz",
+      "sha256": "494eccfbe270876314d5aa61d6a792b66cf6dcda069ca27e8bf7305b21bb217f",
+      "bytes": 8406511
+    },
+    "embedded.dtb": {
+      "path": "artifacts/kernel-ack-display-326a059dc07f-e070a00e2885/embedded.dtb",
+      "sha256": "2f824c2771a540ab0b3ff0e0ccce29dc5076cdd7bde189c74c75b888f90d78fa",
+      "bytes": 7761
+    },
+    "kernel.config": {
+      "path": "artifacts/kernel-ack-display-326a059dc07f-e070a00e2885/kernel.config",
+      "sha256": "2da801f6080b02d4d9d31fdcfd8a3157e1624c40360ab9313275e95f616558c6",
+      "bytes": 78765
+    },
+    "lya-drm-demo": {
+      "path": "artifacts/kernel-ack-display-326a059dc07f-e070a00e2885/lya-drm-demo",
+      "sha256": "e070a00e28854d04bbb1bbe85e813e0f17c33dd260ec771c7714bfce25d6899f",
+      "bytes": 6568
+    },
+    "vmlinux": {
+      "path": "artifacts/kernel-ack-display-326a059dc07f-e070a00e2885/vmlinux",
+      "sha256": "4c0f6817e2c0cc6e1c7d820911fe950eeb0e9481357b16cd4d9f0b316ebf652b",
+      "bytes": 112348328
+    },
+    "System.map": {
+      "path": "artifacts/kernel-ack-display-326a059dc07f-e070a00e2885/System.map",
+      "sha256": "65663a07e60cfc14d66137cf56e9f8138897a715fbd116b9d9ad783899ebf765",
+      "bytes": 1349581
+    }
+  },
+  "coverage": {
+    "mmu_cases": 22,
+    "paged_framebuffers": 105,
+    "warm_resume_cases": 2,
+    "capture_checks": 112,
+    "renderer_failure_guards": 13,
+    "legacy_cpu_state_contract": true,
+    "permanent_lifetime_checked": true
+  },
+  "host_reports": {
+    "idmap-host-tests": {
+      "path": "reports/kernel-ack-display-idmap-host-tests.json",
+      "sha256": "11a46670a2ba4f7466cb464b31b27e039427b211d35ff67f2aabd215dec3132c",
+      "bytes": 1402
+    },
+    "boot-map-host-tests": {
+      "path": "reports/kernel-ack-display-boot-map-host-tests.json",
+      "sha256": "d7d88720747d5c10890494d2e4c8008c5951a28924d2ea2745cbe32bc48086eb",
+      "bytes": 2060
+    },
+    "checkpoint-placement": {
+      "path": "reports/kernel-ack-display-checkpoint-placement.json",
+      "sha256": "3e182c071e92c387d82382faba199abd297ce28414564090984e79b53e0c3d16",
+      "bytes": 660
+    },
+    "mmu-system-tests": {
+      "path": "reports/kernel-ack-display-mmu-system-tests.json",
+      "sha256": "054fd3bdf8de73878de1c22add66569dce29edc156b7b625cae3801448dddcbd",
+      "bytes": 654627
+    }
+  },
+  "driver_tests": {
+    "kernel-ack-display-protocol-tests.json": {
+      "path": "reports/kernel-ack-display-protocol-tests.json",
+      "sha256": "25ae1ba99b3514f7c33b36e83b6716c5f700a9bcccd23cc6a2e3cca85da60ea6",
+      "bytes": 1074
+    },
+    "kernel-ack-display-demo-tests.json": {
+      "path": "reports/kernel-ack-display-demo-tests.json",
+      "sha256": "d09ed112f5a725fffc57205fbf41b95ad8575d81c996bdf1d5001395bec273cc",
+      "bytes": 719
+    }
+  },
+  "demo_build": {
+    "path": "reports/kernel-ack-display-demo-build.json",
+    "sha256": "bfb434de66762c92a4c600b38db3c4873e1da36784b68a77f61c9b371b8dae50",
+    "bytes": 2326
+  },
+  "source_manifest": {
+    "path": "work/kernel-ack-6.18/display-port/kernel-inputs.json",
+    "sha256": "0c5ceaac5fb4397ad619408b9258ab23f418ea74da7f941a1b717a1817f250bf",
+    "bytes": 13044
+  },
+  "source_inputs": {
+    "scripts/prepare_ack_display_test.py": "5e3c2bcd82fd67471cb0b6d5d7335668b1924408b944963d5180dfc86094a491",
+    "scripts/ack_geometry.py": "7bac25aeea7fe3c82225527e6a2d43f1e43b038b6e38b2ccc273c8c1b6c40457",
+    "scripts/prepare_ack_usb_observe_test.py": "5262742c2afaf6300e1af9af2adff178ea60bac4538026af99e5dfbd6e6c9360",
+    "scripts/verify_ack_ufs_resources_device.py": "760c466c0334b152207bb9237eacfbee0d33f12fd481c9d561da901a13146dc2",
+    "scripts/collect_lya_usb_reference.py": "64bb07e0f2b16e606c2ba6ed239df3fe6069dfef8eb0557566d3433c37105c63",
+    "scripts/verify_ack_early.py": "f6128e78baf3bbf968b182a112c4cbfa4142d0ee17b1ba114dfab55cc5576447"
+  },
+  "hardware_tested": false,
+  "ufs_access_verified": false,
+  "android_boot_verified": false,
+  "fallback_kernel_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "limits": [
+    "Initial DRM/KMS driver retaining firmware display state; no native DSI/power/GPU support.",
+    "No Android graphics/composer or hardware output has been demonstrated by these host tests.",
+    "Demo presents five frames via legacy SETCRTC through the atomic driver; no vblank timing claim."
+  ]
+}

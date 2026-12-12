@@ -1,0 +1,16 @@
+{
+  "status": "legacy_surfaceflinger_compiled_not_device_tested",
+  "jobs": 24,
+  "binary": {
+    "path": "work/out-gapps/target/product/lya_ack/system/bin/surfaceflinger",
+    "sha256": "89a827f50918819f621e6d00bf31d3d36206bb587bb68750d71e2732890d50b6",
+    "bytes": 9597584
+  },
+  "patch": {
+    "path": "patches/ack-graphics/015-client-target-dmabuf-release.patch",
+    "sha256": "4b21fbd9911f5b6c484879f1cd65b8311b274e84acef09d7109596a4e1e9132a"
+  },
+  "limitations": [
+    "No runtime DMA-BUF export or SELinux test yet."
+  ]
+}

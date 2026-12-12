@@ -1,0 +1,181 @@
+{
+  "status": "stopped_ldi_handoff_first_te_latch_and_off_on_verified_ui_pacing_open",
+  "label": "user-261118161842426758",
+  "identity": {
+    "boot_id": "4cc0d7e7-72b3-48de-8670-05452ebe367d",
+    "build_id": "ef55e85330c78540a8971fca486bba20b0d16ef3",
+    "notes_sha256": "32c31f61a031326e43ece6068350091651d3b25670d26aff27541633b77bf81b",
+    "uid": "0"
+  },
+  "image_sha256": "53a35997963df4bd22dd08ee09f2c786baeaa76cb7a36f53c23c641083b06f0f",
+  "launcher": {
+    "path": "reports/user-android17-261118161842426758.json",
+    "sha256": "7667c02053a31e4613242a9dce5494b3039add53a80ca572bf587bd944e9e27e"
+  },
+  "build_manifest": {
+    "path": "work/lya-wifi-private-build/user-261118161842426758-manifest.json",
+    "sha256": "f20b7322791d5d4aeb2f0ad50705a582db6e60a9d66ca9f8db40ca9dbdc4c4d4"
+  },
+  "opt_in": "LYA_STOPPED_HANDOFF=1",
+  "default_enabled": false,
+  "porch_experiment_enabled": false,
+  "changed_driver_sources": [
+    {
+      "path": "device/huawei/lya/ack/display/lya-dss-kms-direct.inc",
+      "sha256": "2f353423390e623ec44d6dfec9aa01f2f44516cbe72bb74e21b8eb754af0becf"
+    },
+    {
+      "path": "device/huawei/lya/ack/display/lya-dss-panel.inc",
+      "sha256": "df9faab6b81086c492e674c1fe04a0d5f935c8b92288474c059d04524011d7fa"
+    }
+  ],
+  "packaged_changed_sources_match": true,
+  "implementation": [
+    "After a separate matching completed frame, stop LDI, require successful NoC drain and retain stopped-window ownership rather than re-enabling LDI. Only the ordinary drained-retirement function releases predecessors; current/pending objects stay pinned.",
+    "Next programming claim gates IRQs and requires the same pinned address, unchanged successful-drain count, disabled LDI and exactly one stopped software owner; faults, pipeline reconstruction or stale ownership reject the claim.",
+    "The claimed window enters the existing checked MCTL/RDMA programming path. New address/stride latch, separate matching frame completion and fresh NoC drain remain mandatory for each new retirement.",
+    "The panel black-frame update consumes prior ownership and explicitly opts out of retaining another window, preserving its existing sleep/ULPS/power/resume sequence.",
+    "Staging and runtime reject conflicting porch/handoff profiles and incompatible clock/stop/ordered-retirement/deferred-refresh setups."
+  ],
+  "source_comparison": {
+    "path": "work/display-reliability/stopped-handoff/source-comparison.json",
+    "sha256": "4122c9ebc6155b70004bf42601feae08232e709f11ac70303bd0303d6a906d04"
+  },
+  "host_checks": {
+    "path": "work/display-reliability/stopped-handoff/host-tests.txt",
+    "sha256": "c194fd66e6d541c970eef8638231e6f677e4f8f725db6c000ad0e8c37f28eb15"
+  },
+  "host_test_sources": [
+    {
+      "path": "scripts/test_ack_dss_kms_direct.py",
+      "sha256": "821e439ff6a519a0e592453d44b4e6a9897b29378f1915ef5cea9d3979302c3d"
+    },
+    {
+      "path": "scripts/test_ack_unified_display_overlay.py",
+      "sha256": "c0dee0ee79c73ec49c3131f3f1c206b62fb7edf5053f3f6d5b1ad1e3933e3e43"
+    },
+    {
+      "path": "scripts/test_ack_dss_ldi_window.py",
+      "sha256": "087533312bf372219fa2d03830e2c2bd0c5fbcdd858f4d04a13e898144a53667"
+    }
+  ],
+  "host_coverage": [
+    "Successful held drain versus failed stop/readback or NoC drain, with no false ownership or retirement.",
+    "First ordinary update retains a stopped window while native active-check callback still runs.",
+    "Stale address/drain, enabled LDI, armed/lost ownership, pipeline flush, faulted/unstarted/disabled feature and gate failure reject reuse.",
+    "Claim consumes ownership once and still waits for the replacement frame/drain; black-frame opt-out leaves no retained stopped owner.",
+    "Default-off staging, mutual exclusion, native prerequisites and restoration of generated inputs."
+  ],
+  "ui": {
+    "script": {
+      "path": "work/display-reliability/stopped-handoff/ui-test.sh",
+      "sha256": "f1030df6b99976f5740cbbe8d75aaf2542f268026722d88f849ff4f57e62fbe9"
+    },
+    "run": {
+      "path": "work/display-reliability/stopped-handoff/ui-run.log",
+      "sha256": "b1363c253053002210c12a902f42d01e5018125f3a7c21fa2306192eea8e0f93"
+    },
+    "trace": {
+      "path": "work/display-reliability/stopped-handoff/ui-trace.txt",
+      "sha256": "1bd29471f01519897a1ee0299793275657f0584a6a612751da70fbaa7ea47f0a"
+    },
+    "analysis": {
+      "path": "work/display-reliability/stopped-handoff/analyze-ui.py",
+      "sha256": "71655116115cff3bd92f37bf799a38e8dcdd769f3c89b6bfddcc9050bd332d2e"
+    },
+    "pacing": {
+      "path": "work/display-reliability/stopped-handoff/ui-pacing.json",
+      "sha256": "74fff3c3c5d708ee029cdddb01fa29bfed7f1e3cf5833e96214bfd933b67bcc1"
+    },
+    "kernel_log": {
+      "path": "work/display-reliability/stopped-handoff/post-ui.txt",
+      "sha256": "3c0b68a72af9957e77ff4ccbbe08fe5f6bc6b08fb2c3e042275d904ed7f51ba2"
+    },
+    "gfxinfo": {
+      "path": "reports/ack-stopped-handoff-gfxinfo.json",
+      "sha256": "ffb4fe959a40b162802031d14df242279797ccace6fdcf2bcc37b0db94380427"
+    },
+    "claimed": 210,
+    "claimed_with_latch": 210,
+    "latch_retries": 0,
+    "paired_retirements": 209,
+    "paired_park_claim_ownership": 209,
+    "latch_to_retire_median_ms": 15.118,
+    "claim_to_latch_median_ms": 7.316,
+    "park_to_next_claim_median_ms": 9.896,
+    "latch_interval_median_ms": 32.324,
+    "te_interval_median_ms": 16.162,
+    "surfaceflinger_pid": 3079,
+    "taint": 0,
+    "trace_retained_written": [
+      3801,
+      3801
+    ],
+    "capture_boundaries": "One leading claim has its prior park before capture; the last captured latch completes after trace stop. All209 complete latch/retirement and park/claim pairs match.",
+    "camera": {
+      "path": "work/display-reliability/stopped-handoff/ui.mkv",
+      "sha256": "32d8e4a5689432873a6d0d050e6efa92f6f130cac64ce90b9dcca870ecc9fd41"
+    },
+    "camera_state": {
+      "path": "work/display-reliability/stopped-handoff/ui.mkv.capture.json",
+      "sha256": "0ccc20cd637e10de5d6fceef7997b75953e8965f205e215f5c09572fc3ee5bc6"
+    },
+    "contact": {
+      "path": "work/display-reliability/stopped-handoff/ui-contact.jpg",
+      "sha256": "496d61c1f625a622f5b92683f13a1e819e0525f0f2fe5e2e63be2b9bda405146"
+    },
+    "visual_inspection": "Settings reached and rows changed. TE continues while LDI is stopped; moving-text/optical bands alone are not evidence of an ACK corruption regression."
+  },
+  "off_on": {
+    "script": {
+      "path": "work/display-reliability/stopped-handoff/cycles.sh",
+      "sha256": "5030381407ab8b04e9caada5d73070f7bb6284f18baaf56b81cf3183f044cad1"
+    },
+    "result": {
+      "path": "work/display-reliability/stopped-handoff/cycles.txt",
+      "sha256": "ed66584c0619270a2663dce23958787dfd2bc1f8c7748c86c8eb7edbdf6da13b"
+    },
+    "cycles": 2,
+    "brightness_each": [
+      1003,
+      0,
+      1003
+    ],
+    "surfaceflinger_pid": 3079,
+    "taint": 0,
+    "camera": {
+      "path": "work/display-reliability/stopped-handoff/cycles.mkv",
+      "sha256": "157afe27e8f686637e622155435a09895061f1d0ca4f3d39c8725a57fc31e322"
+    },
+    "camera_state": {
+      "path": "work/display-reliability/stopped-handoff/cycles.mkv.capture.json",
+      "sha256": "f9313808f890612ad1a567722af1b04a4b3784f095764eab66a634b90373e317"
+    },
+    "contact": {
+      "path": "work/display-reliability/stopped-handoff/cycles-contact.jpg",
+      "sha256": "fcec8095c8c3f8a02b442622b49f050d9b7c5324902cf07d46c9dc01d9cc5c69"
+    },
+    "visual_inspection": "Two dark intervals, Settings return and changed rows. Post-wake native D2/pipeline reconstruction checks pass."
+  },
+  "archive": {
+    "path": "work/display-reliability/stopped-handoff/archive-verification.json",
+    "sha256": "cb53e97b9e3a536fd8a8ba9d120cd08f18980d3f42263d5bc37f0c5d8be284be"
+  },
+  "reference_return": {
+    "path": "work/display-reliability/stopped-handoff/reference-return.txt",
+    "sha256": "d65f7e1992fd84d562c1c862a40d5584de498bd778e93c8b2520f76a06cf671e",
+    "boot_id": "c2faf000-c9b9-45b3-afc9-bba4c4533ad5",
+    "uid": 0,
+    "boot_completed": 1,
+    "full_kernel_ramdisk_hashes_match": true,
+    "battery_capacity_percent": 100,
+    "battery_temperature_celsius": 34.0
+  },
+  "limits": [
+    "The extra old-address TE/retry is removed, but UI latch spacing remains32.324ms. No end-to-end pacing gain is claimed; the option remains off by default.",
+    "Present-event delivery still follows retirement. The observed roughly10ms park-to-next-claim gap does not uniquely identify compositor scheduling, GPU work or kernel dependency as its cause.",
+    "Trace order is not optical FPS or an additional independent proof of DMA safety. Existing fence/NoC requirements are preserved.",
+    "This ordinary guarded build does not add automatic suspend or unplugged recovery evidence."
+  ],
+  "next_action": "Review and test DRM present-event delivery at the verified new-address latch, while keeping DSS buffer read fences pending until completed-frame/NoC retirement. Check atomic-event lifetime and error paths, actual fence ordering, pacing and off/on before enabling defaults."
+}

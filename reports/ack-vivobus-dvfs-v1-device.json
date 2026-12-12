@@ -1,0 +1,67 @@
+{
+  "status": "opt_in_firmware_dvfs_enable_manual_ack_device_verified",
+  "boot_report": "reports/user-android17-261118083524334767.json",
+  "boot_id": "4711949c-63da-44ff-9eae-1b1323e914f2",
+  "kernel_build_id": "b933830b97d47a1571d1de97b5f7a085afe9bf06",
+  "kernel_sha256": "222374dbcac941c0f1963aa051e3a90ae8ce49580f064f60127868382647f8df",
+  "selection": "LYA_VIVOBUS_DVFS=1; default0",
+  "implementation": "Whitelisted command12 lifetime pin through existing PMCTRL/IPC owner and its mutex. Manual ACK mode0; polling leaves AP IRQ masked, clears completed AP pending state, then releases channel. Never retransmit after uncertain delivery or send shared disable.",
+  "source_comparison": "Both Huawei hi3xxx_mclk_prepare implementations share DVFS command12 references and call synchronous mailbox transport; both RPROC paths use manual ACK. Native polls ACK rather than unmasking AP IRQ. No payload result check is claimed; Huawei clock callbacks do not inspect an ACK payload.",
+  "host_validation": [
+    "ACK_VIVOBUS_DVFS_HOST_PASS: valid manual ACK and idempotent pin; missing ACK/source loss/premature IDLE/stuck release fault without replay; contention, claim and unlock failures reject.",
+    "Existing ASan/UBSan voltage tests and overlay staging/restoration pass.",
+    "Installed VIVOBUS IPC command and51-node clock graph match EMUI9; modern clock/RPROC/mailbox source branches checked.",
+    "Actual production AVS notify \u2192 manual DVFS pin \u2192 AVS notify completes in the same modeled mailbox without confusing ACK modes."
+  ],
+  "device_validation": [
+    "Native probe logged manual ACK at15.942880s after restoration/readback and GPU gate arming.",
+    "Android diagnostic profile and boot completion passed; two explicit off/on cycles and changed Settings rows after scrolling are camera-verified.",
+    "SurfaceFlinger PID3054 unchanged; brightness1003\u21920\u21921003 twice; startup plus two cycles passed LDI active checks; taint0 and no captured kernel fault signatures."
+  ],
+  "limitations": [
+    "Lifetime firmware request only: no power-domain, physical rate, leaf-clock or voltage lease is inferred.",
+    "VIVOBUS parent broker/autodown policy and releasable shared CCF integration remain to implement.",
+    "No final cold DSS/suspend/stutter acceptance."
+  ],
+  "inputs": {
+    "device/huawei/lya/ack/usb/lya-vivobus-dvfs-core.h": "9be8f868f71a44c2066770a4666afa0a067bd63847bef2e807ec8817fc8ae4c7",
+    "device/huawei/lya/ack/display/lya-vivobus-dvfs-owner.inc": "936016df01e7ce46b78fc7674dc747b4522c1de587dc555b7f57d49cfbbf0130",
+    "device/huawei/lya/ack/display/lya-vivobus-dvfs.h": "7204659d85c2bc67f530130c677a176fbdfa896b477d79b1bdd1a57eb91c0723",
+    "scripts/test_ack_vivobus_dvfs.py": "9b65c87688d22a7fd87f639d4f1877fd9962cdc16573c04a329285fe415510db",
+    "work/root-recovery-20261111/ufs-reference/live.dtb": "b104acf970c633d53634bad116d8bde3bda5ec35835b0a86bd6bf35e863a1e9d",
+    "work/reference/huawei-lya-harmony4/selected/Code_Opensource/kernel/drivers/clk/hisi/clk-kirin-common.c": "f6a4a683062da7bfd96e5d51ac70eaa34c5d5a71546d4833e797e9bf3c71c5f1",
+    "work/reference/huawei-lya-harmony4/selected/Code_Opensource/kernel/drivers/clk/hisi/hisi-clk-mailbox.c": "868312880ca2cfaec346fdd8a9cfce9de34f1778eca44072b88d3965530f71c9",
+    "work/reference/huawei-lya-harmony4/selected/Code_Opensource/kernel/drivers/hisi/mailbox/ipc_mailbox/ipc_rproc.c": "1d674fa3028b706a29752e479ce78d782d8ecad63d8c3df54443985ffd45c6e5",
+    "work/reference/huawei-lya-harmony4/selected/Code_Opensource/kernel/drivers/hisi/mailbox/ipc_mailbox/ipc_mailbox_dev.c": "453010b8547f7a79324ff3d642fbc5f8a0c3e235b7e0b5c2bd1d39ffdaa61feb",
+    "work/kernel/source/drivers/clk/hisi/clk-kirin-common.c": "63baf4c1822581db722b90ec84c139c74d67ffb226d0fadafe8ad24e7cf5440e",
+    "work/kernel/source/drivers/clk/hisi/hisi-clk-mailbox.c": "57d008a1761c999987e2a0f11abcd4bf084d09fef8018b74156cf78fcf32738f",
+    "work/kernel/source/drivers/hisi/mailbox/hisi_mailbox/hisi_rproc.c": "80a2021f04a94dfb4cbddf574e098ebd83bf9e4854587d51a71cbd0800559550",
+    "work/kernel/source/drivers/hisi/mailbox/hisi_mailbox/hisi_mailbox_dev.c": "98af4c422eb6ad8cf2eea2a7190f07f3aeeb070d6310e23777fc25cc14f4c8c8"
+  },
+  "evidence": {
+    "work/display-reliability/vivobus-dvfs/android-start.log": "126a5b4882deb0ba50b800c407db9b245c7b101bbc25ddb3ad1cce0510d173c2",
+    "work/display-reliability/vivobus-dvfs/contact.jpg": "a6c61589508df7101474e3078cda12c2a54adbdf2f430965e2e38b346a3b5ede",
+    "work/display-reliability/vivobus-dvfs/cycles.mkv": "794561202fd59c1ae66cdac9118fec2c78b1d8c2a17cc4a20d7f61918a0e0a57",
+    "work/display-reliability/vivobus-dvfs/cycles.mkv.capture.json": "c68e39cd795c59952a78cd76385264e3e3919f073785285b15aae3ce15febcde",
+    "work/display-reliability/vivobus-dvfs/cycles.mkv.helper.log": "3b883e808ad3ad310ee86624896c514700ea6bcc105ecf2903cbd01961e2d9c9",
+    "work/display-reliability/vivobus-dvfs/cycles.mkv.supervisor.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "work/display-reliability/vivobus-dvfs/cycles.sh": "fea5fd67336bc03cb36f3903f0d4bebf81aff462d1ac6dc0d0dfe9d1bae0932d",
+    "work/display-reliability/vivobus-dvfs/cycles.txt": "77f81e6dd8f7e173d250829c574719bf18be12c6f8736bc03f86a4fdb80bb21f",
+    "work/display-reliability/vivobus-dvfs/native-dmesg.txt": "5b32b9f146b168530fc9c07608c7e1e925c61b73ff5d999dcb32514ab9fe2003",
+    "work/display-reliability/vivobus-dvfs/notes.bin": "0b231a576fd0aa2be222fda24572c063ac0d7d36ea5c0e21bbcc424b7ced51b4",
+    "work/display-reliability/vivobus-dvfs/post-dmesg.txt": "6e5bbf6bb56c90ac3a27ab1847a6b0ff330e1248455700bc42d233207d0204cd",
+    "work/display-reliability/vivobus-dvfs/post.txt": "49253800f6a433e2a92b1635df84bdd9089fa6a7eff3802d1d1727241d95f665",
+    "work/display-reliability/vivobus-dvfs/voltage-host.json": "390f2f0e312a180f3b49237333f3f99bccc09862aa6d67be72e102a75a7e4544",
+    "work/display-reliability/vivobus-dvfs/reference-return.txt": "f800af08c99f0ba2460edd82a31e6e52d620f5f85a587eee784c5c6ced356f5a"
+  },
+  "reference_return": {
+    "status": "verified_without_physical_assistance_or_host_reset",
+    "boot_id": "cd2ea08c-d798-4ebf-a36f-3782b3251115",
+    "root_uid": 0,
+    "boot_completed": 1,
+    "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+    "full_kernel_ramdisk_hashes": "matched",
+    "battery_capacity_percent": 100,
+    "battery_temperature_c": 31
+  }
+}

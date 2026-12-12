@@ -1,0 +1,147 @@
+diff --git a/src/panfrost/compiler/bifrost/bifrost_compile.c b/src/panfrost/compiler/bifrost/bifrost_compile.c
+--- a/src/panfrost/compiler/bifrost/bifrost_compile.c
++++ b/src/panfrost/compiler/bifrost/bifrost_compile.c
+@@ -4229,6 +4229,110 @@
+    return va - vb;
+ }
+ 
++/* Shorten cross-block live ranges by recomputing cheap expressions built
++ * entirely from uniform and immediate operands. Materialize each value at
++ * most once per consuming block. Phi operands require insertion on the
++ * incoming edge and are left alone.
++ */
++static bool
++bi_remat_is_uniform_expr(const bi_instr *I)
++{
++   return I && I->nr_dests == 1 && bi_is_ssa(I->dest[0]) &&
++          !I->dest[0].memory && bi_count_write_registers(I, 0) == 1 &&
++          (I->op == BI_OPCODE_FMA_F32 || I->op == BI_OPCODE_FADD_F32 ||
++           I->op == BI_OPCODE_MOV_I32);
++}
++
++static unsigned
++bi_remat_uniform_cost(const bi_instr *I, bi_instr **defs, unsigned count, unsigned budget)
++{
++   if (!budget || !bi_remat_is_uniform_expr(I))
++      return 0;
++
++   unsigned cost = 1;
++   bi_foreach_src(I, s) {
++      bi_index src = I->src[s];
++      if (src.type == BI_INDEX_FAU || src.type == BI_INDEX_CONSTANT)
++         continue;
++      if (src.type != BI_INDEX_NORMAL || src.value >= count)
++         return 0;
++
++      unsigned subcost = bi_remat_uniform_cost(defs[src.value], defs, count, budget - cost);
++      if (!subcost)
++         return 0;
++      cost += subcost;
++   }
++   return cost;
++}
++
++static bi_index
++bi_remat_emit_uniform(bi_context *ctx, bi_cursor *cursor, const bi_instr *I,
++                      bi_instr **defs)
++{
++   bi_instr *clone = rzalloc_size(ctx, sizeof(*I) +
++                                        (I->nr_srcs + 1) * sizeof(bi_index));
++   *clone = *I;
++   clone->dest = (bi_index *)(clone + 1);
++   clone->src = clone->dest + 1;
++   clone->dest[0] = bi_temp_like(ctx, I->dest[0]);
++   bi_foreach_src(I, s) {
++      clone->src[s] = I->src[s];
++      if (I->src[s].type == BI_INDEX_NORMAL) {
++         bi_index replacement =
++            bi_remat_emit_uniform(ctx, cursor, defs[I->src[s].value], defs);
++         bi_replace_src(clone, s, replacement);
++      }
++   }
++   bi_builder_insert(cursor, clone);
++   return clone->dest[0];
++}
++
++static void
++bi_rematerialize_uniforms(bi_context *ctx, unsigned budget)
++{
++   unsigned count = ctx->ssa_alloc;
++   bi_instr **defs = calloc(count, sizeof(*defs));
++   bi_block **blocks = calloc(count, sizeof(*blocks));
++   bi_index *locals = calloc(count, sizeof(*locals));
++
++   bi_foreach_block(ctx, block) {
++      bi_foreach_instr_in_block(block, I) {
++         bi_foreach_ssa_dest(I, d) {
++            unsigned idx = I->dest[d].value;
++            defs[idx] = I;
++            blocks[idx] = block;
++         }
++      }
++   }
++
++   bi_foreach_block(ctx, block) {
++      memset(locals, 0, count * sizeof(*locals));
++      bi_foreach_instr_in_block_safe(block, I) {
++         if (I->op == BI_OPCODE_PHI)
++            continue;
++         bi_cursor cursor = bi_before_instr(I);
++         bi_foreach_ssa_src(I, s) {
++            unsigned idx = I->src[s].value;
++            if (idx >= count || blocks[idx] == block)
++               continue;
++
++            if (bi_is_null(locals[idx])) {
++               if (!bi_remat_uniform_cost(defs[idx], defs, count, budget))
++                  continue;
++
++               locals[idx] = bi_remat_emit_uniform(ctx, &cursor, defs[idx], defs);
++            }
++            bi_replace_src(I, s, locals[idx]);
++         }
++      }
++   }
++   free(locals);
++   free(blocks);
++   free(defs);
++   bi_opt_dce(ctx, false);
++}
++
++
+ static bi_context *
+ bi_compile_variant_nir(nir_shader *nir,
+                        const struct pan_compile_inputs *inputs,
+@@ -4457,6 +4561,14 @@
+ 
+    bi_validate(ctx, "Late lowering");
+ 
++   if (ctx->arch == 7 && ctx->stage == MESA_SHADER_FRAGMENT &&
++       !ctx->inputs->is_blend && ctx->inputs->prefer_full_occupancy) {
++      bi_compute_liveness_ssa(ctx);
++      unsigned demand = bi_calc_register_demand(ctx);
++      if (demand > 32 && demand <= 44)
++         bi_rematerialize_uniforms(ctx, 2);
++   }
++
+    bi_iterator_schedule(ctx);
+ 
+    if (likely(!(bifrost_debug & BIFROST_DBG_NOPSCHED))) {
+diff --git a/src/panfrost/compiler/bifrost/bi_ra.c b/src/panfrost/compiler/bifrost/bi_ra.c
+--- a/src/panfrost/compiler/bifrost/bi_ra.c
++++ b/src/panfrost/compiler/bifrost/bi_ra.c
+@@ -1291,14 +1291,6 @@
+          bi_print_shader(ctx, stderr);
+       }
+       unsigned register_demand = bi_calc_register_demand(ctx);
+-      /* Test a small amount of spilling near the full-occupancy boundary.
+-       * Leave shaders further from that boundary on their normal path.
+-       */
+-      if (ctx->arch == 7 && ctx->stage == MESA_SHADER_FRAGMENT &&
+-          !ctx->inputs->is_blend && ctx->inputs->prefer_full_occupancy &&
+-          register_demand == 34)
+-         regs_to_use = MIN2(33, regs_to_use);
+-
+       if (register_demand > regs_to_use) {
+          /* spill registers if we can */
+          if (ctx->inputs->is_blend)

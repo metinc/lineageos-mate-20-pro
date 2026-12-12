@@ -1,0 +1,67 @@
+{
+  "status": "ppll2_corrected_state_observed_reference_returned",
+  "before_boot_id": "93bcc1dc-0fc8-459c-a8f2-93ef3b7c9d84",
+  "battery_capacity": 100,
+  "battery_temperature": 220,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "02e2cb220584f23acb2613dec066ecc0e3b5c7ce75c3f742474553012e4eca3e",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-b52fb7e5fc26/kernel.img",
+  "kernel_sha256": "b52fb7e5fc2699e5d92f55e2c5319b7a6d4d0cb1dd4713f8f15299e37cff716f",
+  "kernel_build_id": "aa1d19239e221277df42de686c286c85a3f17674",
+  "system_image": {
+    "path": "work/ack-mali-three-buffer-v1/system.img",
+    "sha256": "b26e25a1d3f8b564369a7bcb7dd68e22563d294d8341fe43bfe1c0f3dc9cf7a5",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "b24b1310581e56bf20c3de6f2ac3ace2f73f953db53df9d1d7f26d579f0df1c7",
+  "graphics_vendor_image": {
+    "path": "work/ack-mali-vendor-v5/vendor.img",
+    "sha256": "106c2fdcee9903095d60864d89419a47fed9f88a80a92a88568d8072c8c9c7c4",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-15T11:55:29.719429+00:00",
+  "flash_returncode": 0,
+  "flash_output": "93bcc1dc-0fc8-459c-a8f2-93ef3b7c9d84\n100\n220\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.146 secs (172368657 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "a0b231a3-6b16-4902-bfb1-f5b24a57abc5",
+  "reference_restored": true,
+  "ppll2": {
+    "path": "work/kernel-ack-6.18/keymint-test-v122e-device/ldi-ppll2.json",
+    "sha256": "03459fc206f803b451f8893832ec8d8d55a1d396277127bb57367d02f250149d",
+    "registers": {
+      "media1_ldi0_mux_div": "0x4885",
+      "ppll2_enable": "0x420",
+      "ppll2_gate": "0x7fff",
+      "ppll2_bypass": "0x7bdf",
+      "ppll2_ctrl0": "0x4903206",
+      "ppll2_ctrl1": "0x3000000",
+      "ppll2_media_gate_status": "0x3e013e6a"
+    },
+    "crg_enable_vote_bit5": true,
+    "crg_gate_vote_bit5": true,
+    "crg_bypass_vote_bit5": false,
+    "pmctrl_lock_bit26": true,
+    "pmctrl_enable_bit0": false,
+    "pmctrl_bypass_bit1": true,
+    "pmctrl_output_gate_bit26": false,
+    "programmed_rate_hz_from_pll_fields": 1920000000,
+    "media_gate_status_bit27": true,
+    "limits": [
+      "Lock and CRG votes were read at source-backed addresses; direct PMCTRL control bits show enable=0, bypass=1 and output gate=0. Their relationship requires further source and hardware analysis.",
+      "Programmed rate alone does not prove a valid PLL output, ownership, or safe mux switching.",
+      "All accesses were reads and are momentary."
+    ]
+  },
+  "reference_return": {
+    "boot_id": "dd88b4a3-5137-467a-a50e-788b8b212e93",
+    "boot_completed": true,
+    "uid": 0,
+    "battery_level": 100,
+    "battery_temperature_tenths_c": 230,
+    "kernel_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+    "ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25"
+  }
+}

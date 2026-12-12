@@ -1,0 +1,19 @@
+{
+  "status": "gpu_preenable_vote_guard_host_model_passed_not_hardware_tested",
+  "inputs": {
+    "device/huawei/lya/ack/gpu/lya-gpu-resources.c": "01b1784aea01d7407abcb4c1a816eed67a701b28bf994ae186771358003c2d76",
+    "device/huawei/lya/ack/gpu/lya-gpu-pctrl-owner.c": "4fa3446f9f5adad100671bc5f0545573d48d4c0cffe73339cbe15ea6441be55b",
+    "scripts/test_ack_gpu_guard.py": "0338c590af321e7e59d9c4a1046e174798e1ad552f7f9e4c3e25e95e26947acd",
+    "scripts/test_ack_gpu_pctrl.py": "e866262bec8873be3609d072195dbae6cad87ffac1529ef1d1c274e611f88488",
+    "scripts/test_ack_gpu_diag_supervisor.py": "1d1c6ba0d96fbf7d6c08af136e2c37fcd291f0654b3176dd2fbdcab7cdf4266c"
+  },
+  "checks": {
+    "scripts/test_ack_gpu_guard.py": "GPU guard: temperature, clock vote and timed shutdown paths passed",
+    "scripts/test_ack_gpu_pctrl.py": "PCTRL state machine: saved bits, unrelated bits, conflict and readback passed",
+    "scripts/test_ack_gpu_diag_supervisor.py": "GPU diagnostic PID1: recovery hashes, watchdog-before-gate and watchdog-loss path passed"
+  },
+  "limits": [
+    "Mocks do not establish physical clock rate, temperature calibration, firmware vote atomicity, or hardware shutdown.",
+    "A competing vote can change after the pre-enable readback; periodic monitoring continues to be required."
+  ]
+}

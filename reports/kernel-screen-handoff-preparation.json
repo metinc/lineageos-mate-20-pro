@@ -1,0 +1,47 @@
+{
+  "status": "text_console_kernel_host_verified_not_device_tested",
+  "built_utc": "2026-11-08T17:34:50.740783+00:00",
+  "kernel_release": "4.9.148-lya-diag-20261108+",
+  "raw_image_sha256": "f3dbb5f511df4730eaf5320d4e630bfedfc66957596e13b43918a73d3ad581de",
+  "vmlinux_sha256": "eafed09e98d6a2576177722692df7928bc560fef1c2a4e38d30b9fdda21f401d",
+  "patch": "patches/kernel/0021-lya-early-screen-console.patch",
+  "patch_sha256": "2368c733fbea2cceab487f2b60dbe534211d09725dab616a55b9909cd542c6c0",
+  "host_test_report": "reports/kernel-screen-console-host-tests.json",
+  "module_report": "reports/kernel-screen-handoff-modules.json",
+  "module_imports_verified": 389,
+  "existing_signed_modules_reused": {
+    "balong_modem.ko": "f0a5b9ec0b0971ced81759fe895469318f9b3195ea02ee863945f07bbed63ce7",
+    "hisi_dummy_ko.ko": "046e91e541280b3f6619bba1fc2580bcd462cc74e405bb6f68ccedb41465f642",
+    "sw.ko": "13092970e3ae449140cb1c940023f79f3227d55dcb6ccca31269c50d9c58d117"
+  },
+  "required_ramdisk_sha256": "b3751029679dfcb4a09a5131eeaf269c67cc80408e25c6dd7e5c870425d29183",
+  "required_modem_driver_sha256": "40590bb074bdb28f9152bb5712854c2dba17f55106ba5a412d0e334d27848d7d",
+  "display": {
+    "rows": 52,
+    "text_columns": 46,
+    "glyph_pixels": [
+      24,
+      48
+    ],
+    "behavior": "Numbered circular rows; newest row yellow; real printk and initcall output.",
+    "start": "setup_arch after early_ioremap_init, before FDT scan",
+    "stop": "Before native panel power, MIPI/DPE clock setup, framebuffer publication and logo release"
+  },
+  "files": {
+    "kernel.img": {
+      "bytes": 25165824,
+      "sha256": "bb629504607b164fac19b514bc65c4a1f0d48f41110d1e250c7c16c6feb86cff"
+    },
+    "Image.gz": {
+      "bytes": 15187028,
+      "sha256": "7f2d48842fa870d2dedc5d78a606d8d70cf5fe9ae5611607a9fedd6d96407410"
+    }
+  },
+  "limitations": [
+    "Renderer hardware-verified in parent; extended lifetime and this image still unverified.",
+    "No output before this early setup_arch point or after display handoff."
+  ],
+  "followup_patch": "patches/kernel/0022-lya-screen-console-handoff.patch",
+  "followup_patch_sha256": "ddf349c126a2cb49e16d653ec972d7f11c245d0cf867526d37ab691b0383e29d",
+  "parent_preparation_report": "reports/kernel-screen-console-preparation.json"
+}

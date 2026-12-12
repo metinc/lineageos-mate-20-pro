@@ -1,0 +1,69 @@
+{
+  "boot_id": "ecb28af8-e33b-4ede-8c9d-bb1d63f77d6c",
+  "kernel_build_id": "eb5a5f24b7e05986c3462ef6aba72f38521a2821",
+  "kernel_sha256": "571ad43479ff344e3cf5711d6de8e3732cfbe6808bdcf091ac76368f1dfdfc9d",
+  "status": "normal_build_screen_off_usb_charging_without_shell_wakelock_verified",
+  "shell_wakelock_used": false,
+  "real_s2idle_charging_tested": false,
+  "diagnostic_thermal_emulation": false,
+  "taint": 0,
+  "samples": 46,
+  "last30_mean_current_into_battery_ua": 88236.96666666666,
+  "raw_counter_net_gain": 1517885,
+  "suspend_success_before": 0,
+  "suspend_success_after": 0,
+  "inhibit_releases_monitor": true,
+  "auto_recovers_monitor_and_charging": true,
+  "restored": {
+    "sample": {
+      "valid": 1,
+      "sequence": 38,
+      "capacity": 94,
+      "voltage_uv": 4247306,
+      "current_out_ua": 208524,
+      "average_out_ua": 208524,
+      "temperature_decic": 312,
+      "nominal_fcc_uah": 4070000,
+      "remaining_uah": 3642932,
+      "unusable_uah": 48840,
+      "full_uah": 3882825,
+      "status": 3,
+      "health": 1,
+      "online": 1,
+      "phase": 1,
+      "control_enabled": 1,
+      "control_faulted": 0,
+      "control_current_ma": 400,
+      "monitor_awake": 1
+    },
+    "registers": {
+      "revision": 512,
+      "input_code": 2,
+      "charge_enabled": 1,
+      "charge_ma": 400,
+      "voltage_mv": 4400,
+      "termination_enabled": 0,
+      "watchdog_code": 2,
+      "hiz": 0
+    },
+    "coul": {
+      "voltage_uv": 4181762,
+      "current_out_ua": 393802,
+      "voltage_raw": 5409769,
+      "current_raw": 51849,
+      "cc_in_raw": 1041328061,
+      "cc_out_raw": 1565489496,
+      "saved_soc_raw": 221
+    },
+    "brightness": 1003,
+    "suspend_success": 0,
+    "suspend_fail": 0
+  },
+  "probe_sha256": "5f650a2054c0386b9a5ffbcf115d901a936f396e2f642bfd5d1d93ae3500b394",
+  "evidence": {
+    "work/ack-thermal-hal-integration-v4/screen-off/screen-off-power.txt": "629e6478b30f82095c26c3ff3c4875f601c455e5a4c212ca9708dcfb97476f0a",
+    "work/ack-thermal-hal-integration-v4/screen-off/shell-wakelocks-before.txt": "3e15a16f43da30460363b0265256d5f07fc7c64011fda22316a9b079a08b95f0",
+    "work/ack-thermal-hal-integration-v4/screen-off/samples.jsonl": "dc6ec548c559596455bc20d3d3fb7072e80587dbb66d740f7e4ab7f0cb816715",
+    "work/ack-thermal-hal-integration-v4/screen-off/shell-wakelocks-after.txt": "3e15a16f43da30460363b0265256d5f07fc7c64011fda22316a9b079a08b95f0"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "status": "atomic_alignment_host_checks_passed",
+  "runs": [
+    {
+      "efficient_unaligned_access": 0,
+      "stdout": "ATOMIC_ALIGNMENT_HOST_PASSED checks=199520 efficient_unaligned=0\n",
+      "returncode": 0
+    },
+    {
+      "efficient_unaligned_access": 1,
+      "stdout": "ATOMIC_ALIGNMENT_HOST_PASSED checks=199552 efficient_unaligned=1\n",
+      "returncode": 0
+    }
+  ],
+  "mutation_tests": [
+    {
+      "name": "guard_not_called",
+      "detected": true,
+      "failure": "FAIL line=259 check=4"
+    },
+    {
+      "name": "ignore_pointer_adjustment",
+      "detected": true,
+      "failure": "FAIL line=259 check=772"
+    },
+    {
+      "name": "accept_variable_range",
+      "detected": true,
+      "failure": "FAIL line=265 check=99460"
+    },
+    {
+      "name": "accept_packet_atomic",
+      "detected": true,
+      "failure": "FAIL line=276 check=99498"
+    }
+  ],
+  "source_sha256": {
+    "kernel/bpf/verifier.c": "f58a44d28741884adec1bed099493c3ec820ebad63276e48210320af7b39bae8",
+    "include/linux/bpf.h": "3c1f1fc1954895110e1bd61d9cb69b9a712028552b67ada61030e44dddb437ed",
+    "include/linux/bpf_verifier.h": "2cb3d76cde34b299fa2ab19f02c82a812384be24f90927a4b0fa5656291d61d8"
+  },
+  "test_sha256": {
+    "patches/kernel-features/verify_bpf_atomic_alignment.py": "0f0096b84f576b59c40629a1408a184a0ffcd14739386b38345cf58eccc95466",
+    "patches/kernel-features/tests/atomic_alignment_cases.c": "0df0fcf5e8efc1192ea7dff80fcf1624d2720c285da09205fa7d86c84b31bc53"
+  },
+  "preserved_actual_functions": [
+    "check_mem_access",
+    "check_ptr_alignment",
+    "check_map_access",
+    "check_stack_read",
+    "check_stack_write"
+  ],
+  "limitations": [
+    "Full verifier control-flow, memory bounds and map lifetimes require separate device tests.",
+    "Register-readability and memory read/write callbacks are controlled stubs; no BPF program is executed here.",
+    "A single interval value is required for adjusted-map atomic alignment; no modern tnum tracking is introduced."
+  ]
+}

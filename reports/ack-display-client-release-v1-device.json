@@ -1,0 +1,39 @@
+{
+  "status": "runtime_client_release_dependency_verified_profile_source_updated_image_pending",
+  "boot_report": "reports/user-android17-261117151509614584.json",
+  "boot_id": "af2cd683-98c5-41c2-858e-2c5e19e67897",
+  "kernel_build_id": "04313896af35379d48a0be6aa4a9bfe746677eb6",
+  "kernel_sha256": "4f58f25e9956a950948ba5db69f97b621839ba3c362fa58dee47fff9157869bd",
+  "property_before": "unset",
+  "property_after": "1",
+  "surfaceflinger_pid_before_and_after": 3038,
+  "paired_pending_dss_samples": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "raw_evidence": {
+    "path": "reports/ack-display-release-fences-v1.txt",
+    "sha256": "7ad31481717e20ccd9a4cc3f68f287827f65ed5924c0440bbe568344c2959290"
+  },
+  "surfaceflinger_sha256": "69a45117659bd63a6477e782ed6901d3720faeba7d3bfcd375a0c109bc07160f",
+  "profile": "device/huawei/lya_ack_mali/vendor-properties.txt",
+  "limitations": [
+    "Property applied at runtime in this boot; selected vendor image has not changed.",
+    "The DSS retirement rule still waits for later submissions and is experimental.",
+    "Fence membership does not verify physical DMA quiescence or screen off/on."
+  ]
+}

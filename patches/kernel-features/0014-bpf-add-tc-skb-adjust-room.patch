@@ -1,0 +1,253 @@
+Subject: [PATCH] bpf: add bounded TC NET skb_adjust_room helper50
+
+Implement canonical helper50 for SCHED_CLS/SCHED_ACT with NET mode0,
+flags0, plain IPv4/IPv6 metadata, and even deltas from-4094 through4094.
+Reject odd deltas explicitly until arbitrary checksum parity is proven.
+Keep helper IDs68/125 and all existing UAPI numbering unchanged.
+
+Use real prefix pulling, COW, zero insertion and removal after the fixed
+20/40-byte IP base header. The local pop updates checksum state after
+pulling and accounts for the removed block's offset. Keep the existing
+protocol-conversion helper31 unchanged. Refresh data_end on all returns
+and invalidate register/spilled packet-pointer proofs through the existing
+verifier hook.
+
+Validate signed bounds before negation, packet/minimum/header sizes and
+TCP-GSO MSS arithmetic before mutation. Guard rounded COW headroom against
+u16 header/checksum-offset overflow and preserve an unset transport header.
+Support protocol-matched TCPv4/v6 GSO with ECN/FIXEDID/DODGY, setting DODGY
+and resetting segment count.
+Linearize a GSO frag_list before logical growth to avoid the segmentation
+hazard after MSS reduction. Allocation errors can still change backing
+layout, and therefore do not promise identical fragment topology.
+
+Reset only CHECKSUM_UNNECESSARY on success; retain COMPLETE/PARTIAL with
+the appropriate checksum/offset updates. Unsupported modes, protocols,
+encapsulation, shared SKB descriptors and GSO types fail explicitly.
+No configuration or version-gate changes. Based on pinned Huawei4.14
+48bda3e412ba343d546382a5f8dc02a00cbaef99, adapted to actual Huawei4.9 APIs.
+
+diff --git a/net/core/filter.c b/net/core/filter.c
+--- a/net/core/filter.c
++++ b/net/core/filter.c
+@@ -2303,6 +2303,173 @@
+ 	.arg3_type	= ARG_ANYTHING,
+ };
+ 
++/* The NET adjustment path needs the post-pull checksum position. Keep
++ * this separate from the older protocol-conversion helper's pop path.
++ */
++static void bpf_skb_adjust_net_pop(struct sk_buff *skb, u32 off, u32 len)
++{
++	bool trans_same = skb->transport_header == skb->network_header;
++	u8 *old_data = skb->data;
++
++	__skb_pull(skb, len);
++	/* off matters for an odd-length MAC prefix; len itself is even. */
++	__skb_postpull_rcsum(skb, old_data + off, len, off);
++	memmove(skb->data, old_data, off);
++	skb->mac_header += len;
++	skb->network_header += len;
++	if (trans_same)
++		skb->transport_header = skb->network_header;
++}
++
++static int __bpf_skb_adjust_room(struct sk_buff *skb, s32 len_diff,
++			       u32 mode, u64 flags)
++{
++	u32 base_len, diff, off, tcp_type, allowed_gso;
++	bool shrink = len_diff < 0;
++	int net_off, ret;
++
++	if (unlikely(flags))
++		return -EINVAL;
++	/* Check before negation: in particular, never evaluate abs(INT_MIN). */
++	if (unlikely(len_diff < -4095 || len_diff > 4095))
++		return -EFAULT;
++	if (unlikely(len_diff & 1))
++		return -EINVAL;
++	diff = shrink ? -len_diff : len_diff;
++	if (unlikely(mode != BPF_ADJ_ROOM_NET || skb->encapsulation ||
++		     skb_shared(skb)))
++		return -ENOTSUPP;
++	if (skb->protocol == htons(ETH_P_IP)) {
++		base_len = sizeof(struct iphdr);
++		tcp_type = SKB_GSO_TCPV4;
++	} else if (skb->protocol == htons(ETH_P_IPV6)) {
++		base_len = sizeof(struct ipv6hdr);
++		tcp_type = SKB_GSO_TCPV6;
++	} else {
++		return -ENOTSUPP;
++	}
++
++	/* CLAT has already changed protocol metadata before writing its new
++	 * IP header. Select the fixed base length from metadata, not IP bytes.
++	 * Only contexts beginning at their MAC header are supported here.
++	 */
++	net_off = skb_network_offset(skb);
++	if (unlikely(!skb_mac_header_was_set(skb) ||
++		     skb_mac_header(skb) != skb->data || net_off < 0 ||
++		     (u32)net_off > skb->len ||
++		     base_len > skb->len - (u32)net_off))
++		return -ENOTSUPP;
++	off = net_off + base_len;
++	if (shrink) {
++		if (unlikely(diff > skb->len - off ||
++			     diff > U16_MAX - skb->network_header))
++			return -ENOTSUPP;
++	} else {
++		u32 nhead = diff > skb_headroom(skb) ?
++			    ALIGN(diff - skb_headroom(skb), NET_SKB_PAD) : 0;
++
++		if (unlikely(diff > U32_MAX - skb->len ||
++			     (!skb_is_gso(skb) &&
++			      skb->len + diff > BPF_SKB_MAX_LEN)))
++			return -ENOTSUPP;
++		/* COW adds rounded headroom before we push diff. Its temporary
++		 * header offsets must fit u16 too; MAC/transport reserve ~0U
++		 * as the unset sentinel. skb->csum_start is meaningful for
++		 * PARTIAL and is also moved by the real expansion helper.
++		 */
++		if (unlikely(nhead &&
++			     (skb->mac_header + nhead >= U16_MAX ||
++			      skb->network_header + nhead > U16_MAX ||
++			      (skb_transport_header_was_set(skb) &&
++			       skb->transport_header + nhead >= U16_MAX) ||
++			      (skb->ip_summed == CHECKSUM_PARTIAL &&
++			       skb->csum_start + nhead > U16_MAX))))
++			return -ENOTSUPP;
++	}
++
++	if (skb_is_gso(skb)) {
++		const struct skb_shared_info *shinfo = skb_shinfo(skb);
++
++		allowed_gso = tcp_type | SKB_GSO_DODGY | SKB_GSO_TCP_ECN |
++			      SKB_GSO_TCP_FIXEDID;
++		if (unlikely(!(shinfo->gso_type & tcp_type) ||
++			     shinfo->gso_type & ~allowed_gso ||
++			     shinfo->gso_size == GSO_BY_FRAGS ||
++			     (shrink ? diff >= GSO_BY_FRAGS - shinfo->gso_size :
++				       diff >= shinfo->gso_size)))
++			return -ENOTSUPP;
++	}
++
++	if (shrink) {
++		ret = skb_unclone(skb, GFP_ATOMIC);
++		if (ret)
++			return ret;
++		if (unlikely(!pskb_may_pull(skb, off + diff)))
++			return -ENOMEM;
++		bpf_skb_adjust_net_pop(skb, off, diff);
++	} else {
++		/* COW alone does not make a fragmented IP prefix linear. */
++		if (unlikely(!pskb_may_pull(skb, off)))
++			return -ENOMEM;
++		/* Downgrading MSS with frag_list/head_frag can break segmentation.
++		 * Linearize before changing packet bytes or MSS. A failed later
++		 * COW may still leave a changed backing layout, so errors do not
++		 * promise an identical allocation or fragment topology.
++		 */
++		if (skb_is_gso(skb) && skb_has_frag_list(skb)) {
++			ret = skb_linearize(skb);
++			if (ret)
++				return ret;
++		}
++		ret = skb_cow(skb, diff);
++		if (ret)
++			return ret;
++		bpf_skb_net_hdr_push(skb, off, diff);
++	}
++
++	if (skb_is_gso(skb)) {
++		struct skb_shared_info *shinfo = skb_shinfo(skb);
++
++		if (shrink)
++			shinfo->gso_size += diff;
++		else
++			shinfo->gso_size -= diff;
++		shinfo->gso_type |= SKB_GSO_DODGY;
++		shinfo->gso_segs = 0;
++	}
++	if (skb->ip_summed == CHECKSUM_UNNECESSARY) {
++		skb->ip_summed = CHECKSUM_NONE;
++		skb->csum_level = 0;
++	}
++	return 0;
++}
++
++BPF_CALL_4(bpf_skb_adjust_room, struct sk_buff *, skb, s32, len_diff,
++	   u32, mode, u64, flags)
++{
++	bool transport_unset = !skb_transport_header_was_set(skb);
++	int ret = __bpf_skb_adjust_room(skb, len_diff, mode, flags);
++
++	/* 4.9's skb_headers_offset_update adds to an unset transport offset
++	 * as well. Preserve that sentinel after any COW, including errors.
++	 */
++	if (transport_unset)
++		skb->transport_header = U16_MAX;
++	/* Pull/COW/linearize may move data even if a later allocation fails. */
++	bpf_compute_data_end(skb);
++	return ret;
++}
++
++static const struct bpf_func_proto bpf_skb_adjust_room_proto = {
++	.func		= bpf_skb_adjust_room,
++	.gpl_only	= false,
++	.ret_type	= RET_INTEGER,
++	.arg1_type	= ARG_PTR_TO_CTX,
++	.arg2_type	= ARG_ANYTHING,
++	.arg3_type	= ARG_ANYTHING,
++	.arg4_type	= ARG_ANYTHING,
++};
++
+ bool bpf_helper_changes_skb_data(void *func)
+ {
+ 	if (func == bpf_skb_vlan_push ||
+@@ -2311,6 +2478,7 @@
+ 	    func == bpf_skb_change_proto ||
+ 	    func == bpf_skb_change_tail ||
+ 	    func == bpf_skb_change_head ||
++	    func == bpf_skb_adjust_room ||
+ 	    func == bpf_skb_pull_data ||
+ 	    func == bpf_clone_redirect ||
+ 	    func == bpf_l3_csum_replace ||
+@@ -2743,6 +2911,8 @@
+ 		return &bpf_skb_change_tail_proto;
+ 	case BPF_FUNC_skb_change_head:
+ 		return &bpf_skb_change_head_proto;
++	case BPF_FUNC_skb_adjust_room:
++		return &bpf_skb_adjust_room_proto;
+ 	case BPF_FUNC_skb_get_tunnel_key:
+ 		return &bpf_skb_get_tunnel_key_proto;
+ 	case BPF_FUNC_skb_set_tunnel_key:
+diff --git a/include/uapi/linux/bpf.h b/include/uapi/linux/bpf.h
+--- a/include/uapi/linux/bpf.h
++++ b/include/uapi/linux/bpf.h
+@@ -567,7 +567,13 @@
+ 	 */
+ 	BPF_FUNC_get_socket_uid,
+ 
+-	/* Upstream helper ID; 48..67 are not implemented by this backport.
++	/* Bounded TC NET adjustment: metadata IPv4/IPv6, flags zero, even
++	 * deltas -4094..4094 only. MAC mode, VLAN and encapsulation omitted.
++	 * Invalidates packet pointers; returns zero or a negative error.
++	 */
++	BPF_FUNC_skb_adjust_room = 50,
++
++	/* Upstream helper ID; 48..49 and 51..67 remain unimplemented.
+ 	 * Read linear packet bytes relative to a MAC or network header.
+ 	 * Clears the destination and returns -EFAULT on invalid input.
+ 	 */
+@@ -579,6 +585,11 @@
+ 	BPF_FUNC_ktime_get_boot_ns = 125,
+ 
+ 	__BPF_FUNC_MAX_ID,
++};
++
++/* Only the canonical NET mode is implemented for skb_adjust_room. */
++enum bpf_adj_room_mode {
++	BPF_ADJ_ROOM_NET = 0,
+ };
+ 
+ /* Mode for BPF_FUNC_skb_load_bytes_relative helper. */

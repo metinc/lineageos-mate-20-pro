@@ -1,0 +1,20 @@
+diff --git a/cros_gralloc/mapper_stablec/Mapper.cpp b/cros_gralloc/mapper_stablec/Mapper.cpp
+--- a/cros_gralloc/mapper_stablec/Mapper.cpp
++++ b/cros_gralloc/mapper_stablec/Mapper.cpp
+@@ -13,6 +13,7 @@
+ #include <android/hardware/graphics/mapper/utils/IMapperMetadataTypes.h>
+ #include <android/hardware/graphics/mapper/utils/IMapperProvider.h>
+ #include <cutils/native_handle.h>
++#include <errno.h>
+ #include <gralloctypes/Gralloc4.h>
+ 
+ #include <memory>
+@@ -243,6 +244,8 @@
+     int32_t status = mDriver->lock(bufferHandle, acquireFence.get(),
+                                    /*close_acquire_fence=*/false, &rect, mapUsage, addr);
+     if (status) {
++        if (status == -EBUSY)
++            return AIMAPPER_ERROR_NO_RESOURCES;
+         return AIMAPPER_ERROR_BAD_VALUE;
+     }
+ 

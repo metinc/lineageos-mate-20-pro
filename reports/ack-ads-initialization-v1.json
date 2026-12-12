@@ -1,0 +1,65 @@
+{
+  "status": "ads_nv_and_downlink_initialization_checks_passed",
+  "source_build": "work/ack-modem-all-v26",
+  "commands_sha256": "a6c8937046fbbe28801a5a8baec92d21839c7c13813ccc74cce8ce2d489a7ea7",
+  "script_sha256": "d2250a2882470625b7fd1a542bd0fd8d717659e6619b6f465900a8c8dc9a9e45",
+  "sources": {
+    "drivers/hisi/modem/tafnew/acore/ads/src/AdsCtx.c": "27d49cfa3cb84d7eff47bf373b7759379a0f42c647dea587b8c5fc3df6d2b907",
+    "drivers/hisi/modem/tafnew/acore/ads/src/AdsDownLink.c": "f83a526c348bc0396478b700b39eabad0bb8dcbeac1f7534332a1168d9b961e1",
+    "drivers/hisi/modem/tafnew/acore/ads/src/AdsInit.c": "83db6619f5fe3f6e681b64d25dd2c3a79e8f016a6fe0091130ac2943342c0f02"
+  },
+  "headers": {
+    "drivers/hisi/modem/include/nv/acore/guc_nas/acore_nv_stru_gucnas.h": "76fd147c4453e3a654f7585e209601570394fa547910d07d61d5e69ac996737e",
+    "drivers/hisi/modem/tafnew/acore/ads/inc/AdsCtx.h": "0af44ac49864cfe0c77e29fde3d0391776c10cdfc0aae5d6b77ad647dde0491b"
+  },
+  "extracted_sha256": "343883bb2ad2acf5250ed26bbec21e6d368520b72889bc609a5352fee9fac637",
+  "typedefs_sha256": "62af2ccded7dd994afa4664e1c8110963147d5e9ef29ca93ec1fc7afb26b2795",
+  "test_sha256": "008267f4bdddaf558b124d92e4c00251ba4243ff6c5498c19109fdd0cb2022ff",
+  "compiler_sha256": "15261046b6ea9504da0ae57b9d65ebc869ab1942aecb1af2819762b9b5251957",
+  "binary_sha256": "7e1050a02aa4919a52d8ba641d0cbea305f17971fd4f7ebb522573ca2025cfd5",
+  "results": [
+    "fault 0 task-first 0: passed",
+    "fault 0 task-first 1: passed",
+    "fault 1 task-first 0: passed",
+    "fault 1 task-first 1: passed",
+    "fault 2 task-first 0: passed",
+    "fault 2 task-first 1: passed",
+    "fault 3 task-first 0: passed",
+    "fault 3 task-first 1: passed",
+    "fault 4 task-first 0: passed",
+    "fault 4 task-first 1: passed",
+    "fault 5 task-first 0: passed",
+    "fault 5 task-first 1: passed",
+    "fault 6 task-first 0: passed",
+    "fault 6 task-first 1: passed",
+    "fault 7 task-first 0: passed",
+    "fault 7 task-first 1: passed",
+    "fault 8 task-first 0: passed",
+    "fault 8 task-first 1: passed"
+  ],
+  "nv_cases": 6,
+  "downlink_cases": 18,
+  "negative_control": {
+    "status": "previous_nv_overwrite_rejected",
+    "source_sha256": "5442cddc0d0963a3f5def96c47ad32cdf72792a8fe3468a69547cde1eb60a168",
+    "binary_sha256": "683fc08f868962925916b0963f13961cdabd43afc5022680ffc56cd077c230e2",
+    "exit_code": -6,
+    "log_sha256": "6daab17549ae204362b0607afdd5aba960c30a83d47f48b376706568c03542b6"
+  },
+  "coverage": [
+    "Failed and partially written NV reads preserve fallback values; successful active/inactive settings and timer counts are retained.",
+    "FID setup publishes no IPF callbacks or queue buffers.",
+    "UL readiness and DMA-device prerequisites precede the downlink initialization attempt.",
+    "Reset registration, queue query, partial/zero queue population and IPF registration failures propagate.",
+    "Callbacks remain inert during registration and after partial startup failure.",
+    "Failed initial queue population arms no retry timer; active runtime refill retains the timer retry.",
+    "Successful activation forwards callback arguments and results; repeated PID initialization makes no changes.",
+    "Pending work is signaled whether task readiness precedes or follows PID readiness."
+  ],
+  "limitations": [
+    "Extracted production C and typedefs with host provider stand-ins, not live IRQ or SMP concurrency.",
+    "Host acquire/release stand-ins check ordering logic only; production uses kernel memory-order primitives.",
+    "No real DMA mapping, descriptor programming, NV provider, modem reset or device boot.",
+    "Partial callback/descriptor ownership remains pinned until reboot; dynamic teardown is unqualified."
+  ]
+}

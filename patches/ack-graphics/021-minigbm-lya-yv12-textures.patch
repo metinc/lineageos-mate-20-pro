@@ -1,0 +1,30 @@
+diff --git a/dumb_driver.c b/dumb_driver.c
+--- a/dumb_driver.c
++++ b/dumb_driver.c
+@@ -71,9 +71,9 @@ static int dumb_bo_create_with_modifiers(struct bo *bo, uint32_t width, uint32_t
+ 	return -EINVAL;
+ }
+
+-/* LYA's CPU-rendered boot display uses linear SHMEM buffers. Do not
+- * advertise camera/video, protected storage, YUV or cursor-plane support.
+- * Scanout of the Android BGR formats requires the paired kernel converter.
++/* LYA uses linear buffers for the display and GPU imports.
++ * Scanout of Android BGR requires the paired kernel converter.
++ * Software-decoded YV12 is sampled as a texture.
+  */
+ static int lya_dumb_init(struct driver *drv)
+ {
+@@ -86,10 +86,13 @@ static int lya_dumb_init(struct driver *drv)
+
+ 	static const uint32_t rgb[] = { DRM_FORMAT_ARGB8888, DRM_FORMAT_XRGB8888,
+ 				       DRM_FORMAT_ABGR8888, DRM_FORMAT_XBGR8888 };
++	static const uint32_t yuv[] = { DRM_FORMAT_YVU420_ANDROID };
+ 	static const uint32_t data[] = { DRM_FORMAT_R8 };
+
+ 	drv_add_combinations(drv, rgb, ARRAY_SIZE(rgb), &LINEAR_METADATA,
+ 			     BO_USE_RENDER_MASK | BO_USE_SCANOUT);
++	drv_add_combinations(drv, yuv, ARRAY_SIZE(yuv), &LINEAR_METADATA,
++			     BO_USE_TEXTURE_MASK);
+ 	drv_add_combinations(drv, data, ARRAY_SIZE(data), &LINEAR_METADATA,
+ 			     BO_USE_TEXTURE_MASK | BO_USE_GPU_DATA_BUFFER);
+ 	return 0;

@@ -1,0 +1,101 @@
+{
+  "status": "joint_kernel_modules_and_ramdisk_host_verified_not_device_tested",
+  "created_utc": "2026-11-08T20:40:59.206614+00:00",
+  "kernel_release": "4.9.148-lya-diag-20261108+",
+  "build_report": "reports/kernel-bpf-object-build.json",
+  "callback_test_report": "reports/kernel-ufs-abi-after-tests.json",
+  "console_test_report": "reports/kernel-screen-console-host-tests.json",
+  "object_test_report": "reports/kernel-bpf-object-host-tests.json",
+  "source_state": {
+    "changed_source_hashes": {
+      "arch/arm64/net/bpf_jit_comp.c": "baefccb182e5543662c893809596708a86021a3fe4299727f2b13bd2c06582d3",
+      "include/linux/bpf.h": "45516eddf9eb3391c4bdb7edbbc26a54f79a14e0918a6dc980fc9849d18e21c1",
+      "include/uapi/linux/bpf.h": "65e0fde941157c509771a88a11997ea31cf9c9930c82204166694ec3f546e8f7",
+      "kernel/bpf/syscall.c": "2008bfb06278ffb93faa715f032ea491839012120be690119dc35c5110267484"
+    },
+    "patch": "patches/kernel-features/0009-bpf-add-object-ids-and-metadata.patch",
+    "patch_sha256": "b10e1c2b96e67e920ab64da14087aacd221f092590370c1bcc024742a9a2144f",
+    "patch_roundtrip_verified": true,
+    "existing_bpf_type_and_helper_enums_unchanged": true,
+    "kernel_configuration_unchanged": true
+  },
+  "module_report": "reports/kernel-bpf-object-modules.json",
+  "linked_scsi_mq_ops": "585a5a0346269af2d7c4498f227a514775815cd68c4030051dd7d154c64163ad",
+  "linked_object_symbols": {
+    "map_idr": 18446743524124329280,
+    "prog_idr": 18446743524124329176,
+    "htab_lru_map_alloc": 18446743524089677576,
+    "bpf_lru_pop_free": 18446743524089680296
+  },
+  "raw_image_sha256": "c454683ef90c91d0aba7efaea02ea8807139725e3f7338de9890c2f72f07f196",
+  "patches": {
+    "patches/kernel/0021-lya-early-screen-console.patch": "2368c733fbea2cceab487f2b60dbe534211d09725dab616a55b9909cd542c6c0",
+    "patches/kernel/0022-lya-screen-console-handoff.patch": "ddf349c126a2cb49e16d653ec972d7f11c245d0cf867526d37ab691b0383e29d",
+    "patches/kernel/0024-hisi-block-fixed-callback-abi.patch": "85df0d7a3b122c2bbb6cec1426328e6b7e31e7f0252540ef4b8cde36d18c4802",
+    "patches/kernel/0025-modem-restore-phy-firmware-load.patch": "c512aabdd9b376e5ffb9ca6140d3e2df4ed5a34feede9cfdae16d7907f7315f3"
+  },
+  "required_ramdisk_sha256": "425f0c7874c90910657438bbd14bce13142b6395fadb8281b28df0a95400d807",
+  "previous_ramdisk_sha256": "7112c33d02c7eb8954ae50ea8eb5ddebb98712b767d587962173e6f999dab4db",
+  "required_modem_driver_sha256": "40590bb074bdb28f9152bb5712854c2dba17f55106ba5a412d0e334d27848d7d",
+  "ramdisk_changed_members": {
+    "overlay.d/sbin/lya-candidate-hisi_dummy_ko.ko": "c9dd77f8678313918ae44b8f694543addfd5728f6067199db5ee223df01bf027",
+    "overlay.d/sbin/lya-candidate-balong_modem.ko": "e140e5ef352baa95e0b990219fa7028995fcbb7ff9e6fe7486db62c01864ab1f",
+    "overlay.d/sbin/lya-candidate-sw.ko": "452358bf1a4491c97c6424a4ea4b2390f629013c66e4ecbf7f43741e169aecb1"
+  },
+  "ramdisk_other_entries_preserved": 1704,
+  "module_imports_verified": 389,
+  "diagnostic_only_behavior": "Early text console; native display and late power cleanup enabled.",
+  "feature_patch": {
+    "path": "patches/kernel-features/0009-bpf-add-object-ids-and-metadata.patch",
+    "sha256": "b10e1c2b96e67e920ab64da14087aacd221f092590370c1bcc024742a9a2144f"
+  },
+  "limitations": [
+    "Object IDs and 24-byte metadata prefixes only; no dumps/names/BTF. Device test pending. CONFIG_BPF_JIT remains disabled; Android 17 JIT/sysctl requirements remain open."
+  ],
+  "files": {
+    "module-signing.crt": {
+      "bytes": 1883,
+      "sha256": "03a665481ac4c4d58bf20e0caea702a96a48891baa72dfb8915a287e807074f4"
+    },
+    ".config": {
+      "bytes": 167678,
+      "sha256": "46a67f8841ea4c1da47f617be4928cb33f3a339d44cf9c7e9739096cdc8a1caa"
+    },
+    "Module.symvers": {
+      "bytes": 733540,
+      "sha256": "ecab74cf9baab761b358ae4213a662ba752cf7313cf9a15faf83adec9b3f7b31"
+    },
+    "Image.gz": {
+      "bytes": 15193282,
+      "sha256": "d7c1a44a7f7fd41a95756cdf07d20aa27cb11d9ee0a06531c63eae002c89cdbb"
+    },
+    "kernel.img": {
+      "bytes": 25165824,
+      "sha256": "508d16b609e47157a1b27d894a079e996327c4cb74c7372d57e11fdc36bb2c89"
+    },
+    "recovery_ramdisk.img": {
+      "bytes": 33554432,
+      "sha256": "425f0c7874c90910657438bbd14bce13142b6395fadb8281b28df0a95400d807"
+    },
+    "System.map": {
+      "bytes": 7116749,
+      "sha256": "194e377412ea18423a1c56ff4e6b03054e45a4065b278faccd61a6328c353a37"
+    },
+    "vmlinux": {
+      "bytes": 421788272,
+      "sha256": "b93c6252a2d7aa586471f1b5a0248b3f068a3e0376350a9c1b05618bc855e6e6"
+    },
+    "modules/hisi_dummy_ko.ko": {
+      "bytes": 3987,
+      "sha256": "c9dd77f8678313918ae44b8f694543addfd5728f6067199db5ee223df01bf027"
+    },
+    "modules/sw.ko": {
+      "bytes": 87083,
+      "sha256": "452358bf1a4491c97c6424a4ea4b2390f629013c66e4ecbf7f43741e169aecb1"
+    },
+    "modules/balong_modem.ko": {
+      "bytes": 5391195,
+      "sha256": "e140e5ef352baa95e0b990219fa7028995fcbb7ff9e6fe7486db62c01864ab1f"
+    }
+  }
+}

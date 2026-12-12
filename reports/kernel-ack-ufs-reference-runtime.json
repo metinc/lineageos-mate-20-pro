@@ -1,0 +1,81 @@
+{
+  "status": "restored_reference_and_live_ufs_facts_captured",
+  "boot_id": "7fad5042-da90-49e6-9ef2-1b9976ab8629",
+  "reference_android_boot_completed": true,
+  "kernel_partition_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "runtime_config": {
+    "kirin": true,
+    "cancer": true,
+    "inline_crypto_and_enhanced_v2_enabled": true
+  },
+  "block_device": {
+    "name": "sdd",
+    "size_sectors_512": 249872384,
+    "logical_block_size": 4096,
+    "path": "/sys/devices/platform/ff3c0000.ufs/host0/target0:0:0/0:0:0:3"
+  },
+  "framework_summary_observations": {
+    "clk_ufsio_ref_reported_hz": 38400000,
+    "clk_ufs_subsys_reported_hz": 207500000,
+    "ldo15_reported_mv": 2950,
+    "limitation": "Framework summary reports rates/voltage and zero consumer counts, not physical clock/rail measurements or proof that the software enable counts describe firmware-owned state."
+  },
+  "source_findings": {
+    "ldo15_eco_register": 36,
+    "ufs_clock_enable_register": 67,
+    "source_vcc_behavior": "Cancer regulator initializer is empty; ufs_kirin_vcc_power_on_off toggles PMIC LDO15 bit 0 only for manufacturer 0 or HI1861 under specified retry/power conditions. DT supply alone does not prove ordinary framework acquisition in this variant.",
+    "source_frequency_note": "Huawei source selects PMIC clock control values conditionally; framework clock rate does not establish PMIC output frequency."
+  },
+  "evidence": {
+    "reference-config.gz": {
+      "path": "work/kernel-ack-6.18/ufs-port/reference-config.gz",
+      "sha256": "923de3f95eaf52ceef302a6b994754acb90af443c1270045c88567bbd74323c3",
+      "bytes": 36880
+    },
+    "reference-sysfs.txt": {
+      "path": "work/kernel-ack-6.18/ufs-port/reference-sysfs.txt",
+      "sha256": "e3bc48f5aebec7092c83bfbd04cf139ebf3d460eb78c0d285bf29b6615012e00",
+      "bytes": 199
+    },
+    "reference-regulators.txt": {
+      "path": "work/kernel-ack-6.18/ufs-port/reference-regulators.txt",
+      "sha256": "c3bc2dcfd4c75f943f63a58434544a752a98c1429adaccbfaec561c6e67a9e0f",
+      "bytes": 6591
+    },
+    "reference-clocks.txt": {
+      "path": "work/kernel-ack-6.18/ufs-port/reference-clocks.txt",
+      "sha256": "e61e7e1d0359d3c635bed1a42e4f94460a00ea21f281d5706426fc865854e7b0",
+      "bytes": 49240
+    },
+    "state.txt": {
+      "path": "work/kernel-ack-6.18/usb2-rebind-device/rollback/state.txt",
+      "sha256": "4a7e086baa9cd9b9935318c054e32ab86a799341dc5115ac82f3b5dffa24f223",
+      "bytes": 648
+    },
+    "sys-pstore-console-ramoops-0": {
+      "path": "work/kernel-ack-6.18/usb2-rebind-device/rollback/early/sys-pstore-console-ramoops-0",
+      "sha256": "cb118b95db47ea1ada053099dc488931de223c41ca754c8516681a42dde65853",
+      "bytes": 4084
+    },
+    "ufs-kirin.c": {
+      "path": "work/kernel-screen-log/kernel/source/drivers/scsi/ufs/ufs-kirin.c",
+      "sha256": "a30416a779739127f534cf99eb38d2ca6161f95e4947817b13eb7b6764c8b7dc",
+      "bytes": 48785
+    },
+    "ufs-cancer.c": {
+      "path": "work/kernel-screen-log/kernel/source/drivers/scsi/ufs/ufs-cancer.c",
+      "sha256": "59aa251f6824edbdc4066095a5ed8c187d2b271b4767319119d0d2936025ec3f",
+      "bytes": 24064
+    },
+    "pmic_interface.h": {
+      "path": "work/kernel-screen-log/kernel/source/drivers/hisi/ap/platform/kirin980/pmic_interface.h",
+      "sha256": "996d8233221b490b71ea08525d8f714b8acca6996d70baa3ca0ff6ff9333a24b",
+      "bytes": 835812
+    }
+  },
+  "limitations": [
+    "No ACK UFS driver is implemented or tested by this observation.",
+    "Prior ACK-to-eRecovery transition is not explained by this reference boot capture.",
+    "Block-device sysfs information does not establish ACK DMA, IOMMU, encryption or file-system behavior."
+  ]
+}

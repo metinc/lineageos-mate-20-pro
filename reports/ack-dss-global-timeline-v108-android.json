@@ -1,0 +1,66 @@
+{
+  "trace_entries": 34120,
+  "irq_counts": {
+    "te": 256,
+    "active_start": 87,
+    "frame_end": 128
+  },
+  "completed_frame_records": 42,
+  "trailing_pending_frame": false,
+  "durations": {
+    "arm_to_latch": {
+      "count": 42,
+      "median_ms": 23.043,
+      "p90_ms": 23.12,
+      "nonmonotonic_excluded": 0
+    },
+    "latch_to_complete": {
+      "count": 42,
+      "median_ms": 17.435,
+      "p90_ms": 17.445,
+      "nonmonotonic_excluded": 0
+    },
+    "complete_to_retire": {
+      "count": 42,
+      "median_ms": 0.026,
+      "p90_ms": 0.035,
+      "nonmonotonic_excluded": 0
+    },
+    "retire_to_flip_armed": {
+      "count": 42,
+      "median_ms": 0.019,
+      "p90_ms": 0.024,
+      "nonmonotonic_excluded": 0
+    },
+    "arm_to_flip_armed": {
+      "count": 42,
+      "median_ms": 40.526,
+      "p90_ms": 40.578,
+      "nonmonotonic_excluded": 0
+    },
+    "flip_armed_to_next_arm": {
+      "count": 40,
+      "median_ms": 24.114,
+      "p90_ms": 24.174
+    },
+    "flip_armed_to_next_te": {
+      "count": 40,
+      "median_ms": 14.808,
+      "p90_ms": 14.829
+    },
+    "next_te_to_next_arm": {
+      "count": 40,
+      "median_ms": 9.31,
+      "p90_ms": 9.348
+    }
+  },
+  "limits": [
+    "Trace events add overhead; this is one short synthetic sample.",
+    "TE and register readback do not establish old-buffer DMA completion.",
+    "The trace does not observe producer-fence or Android scheduling waits."
+  ],
+  "source": "work/kernel-ack-6.18/keymint-test-v108-device/combined-trace.txt",
+  "sha256": "dd1f7440722b526409c829455967e6abf4dfd2487adcec905146b3ad34f71d62",
+  "clock_source": "work/kernel-ack-6.18/keymint-test-v108-device/trace-clock.txt",
+  "clock_sha256": "f540e4c5a5dd1a65fe5965b5dd0ad6b6f40bd8366f6b46534b4c1185667de80f"
+}

@@ -1,0 +1,41 @@
+{
+  "status": "native_boot_verified_android_handoff_deferred_for_missing_compat_time32",
+  "before_boot_id": "b4f57cf5-b61a-4344-a0d8-3cdcc448fb61",
+  "battery_capacity": 100,
+  "battery_temperature": 240,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "a64eeecf2e7ec0a9d98bfffe1e1e6a2ed513dc7cf7c1bf8d95b0209d766f4f23",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-f9a47036275d/kernel.img",
+  "kernel_sha256": "f9a47036275d52216ac56ff750f7e03a0aa3c86d84eb64acb18973a2e48b9c05",
+  "kernel_build_id": "1c7287827501ea84b688703fd42384468a64804a",
+  "system_image": {
+    "path": "artifacts/android17-ack-graphics-system-e4f7892e4241/system.img",
+    "sha256": "e4f7892e424111db71b0df5fc0dead3af681363a8513bc1dd32373e0ee9c320b",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "fb9ea3865b8d7a204d103e6fb126a2d1732707fb96c5ee3133c4fdb37a95571e",
+  "graphics_vendor_image": {
+    "path": "artifacts/android17-ack-graphics-vendor-b401ad58e346/vendor.img",
+    "sha256": "b401ad58e346cac7bdab55bbc81895b665c8f94b513e38df547383f2305d8ccc",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-12T21:01:38.077202+00:00",
+  "flash_returncode": 0,
+  "flash_output": "b4f57cf5-b61a-4344-a0d8-3cdcc448fb61\n100\n240\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.144 secs (174762666 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "b00fbeae-293b-45c0-a23c-9cc9b397b289",
+  "live_build_id_verified": true,
+  "live_dtb_verified": true,
+  "kernel_tainted": 0,
+  "root_usb_verified": true,
+  "reference_restored_and_ramdisk_unchanged": true,
+  "android17_handoff_tested": false,
+  "android17_ui_verified": false,
+  "frozen_inputs_index": "work/kernel-ack-6.18/keymint-test-v19-device/inputs-at-test/snapshot-index.json",
+  "reference_return_verified": true,
+  "reference_boot_id_after": "a19d5fc9-b522-4dc9-82f3-6a43bb36026c",
+  "reference_return_evidence_sha256": "a19a120d74c2c870e24d55209fc70659f8fc1101c07a9306cae48c114b2fe3d0"
+}

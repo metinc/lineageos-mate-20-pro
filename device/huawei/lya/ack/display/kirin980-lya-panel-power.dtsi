@@ -1,0 +1,120 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/ {
+	lya_panel_gpio_clocks: panel-gpio-clocks {
+		compatible = "huawei,lya-panel-gpio-clocks";
+		#clock-cells = <1>;
+		clocks = <&lya_touch_apb>;
+		clock-names = "apb";
+		hisilicon,sctrl-syscon = <&usb_audit_sctrl>;
+		hisilicon,pericrg-syscon = <&usb_audit_crg>;
+	};
+	lya_panel_gpio0: gpio@e8a0b000 {
+		compatible = "arm,pl061", "arm,primecell";
+		reg = <0 0xe8a0b000 0 0x1000>;
+		interrupts = <0 84 4>;
+		gpio-controller;
+		#gpio-cells = <2>;
+		interrupt-controller;
+		#interrupt-cells = <2>;
+		clocks = <&lya_panel_gpio_clocks 0>;
+		clock-names = "apb_pclk";
+	};
+	lya_panel_gpio6: gpio@e8a11000 {
+		compatible = "arm,pl061", "arm,primecell";
+		reg = <0 0xe8a11000 0 0x1000>;
+		interrupts = <0 90 4>;
+		gpio-controller;
+		#gpio-cells = <2>;
+		interrupt-controller;
+		#interrupt-cells = <2>;
+		clocks = <&lya_panel_gpio_clocks 1>;
+		clock-names = "apb_pclk";
+	};
+	lya_panel_gpio22: gpio@fff0b000 {
+		compatible = "arm,pl061", "arm,primecell";
+		reg = <0 0xfff0b000 0 0x1000>;
+		interrupts = <0 106 4>;
+		gpio-controller;
+		#gpio-cells = <2>;
+		interrupt-controller;
+		#interrupt-cells = <2>;
+		clocks = <&lya_panel_gpio_clocks 2>;
+		clock-names = "apb_pclk";
+	};
+	poweroff@fff0a31c {
+		compatible = "huawei,lya-poweroff";
+		reg = <0 0xfff0a31c 0 4>;
+		powerhold-gpios = <&lya_panel_gpio22 0 1>;
+	};
+	lya_panel_reset_mux: pinctrl@e896c0a4 {
+		compatible = "pinctrl-single";
+		reg = <0 0xe896c0a4 0 4>;
+		pinctrl-single,register-width = <32>;
+		pinctrl-single,function-mask = <7>;
+		#pinctrl-cells = <1>;
+		lya_panel_reset_pin: reset-pin { pinctrl-single,pins = <0 0>; };
+	};
+	lya_panel_vci_mux: pinctrl@fff11008 {
+		compatible = "pinctrl-single";
+		reg = <0 0xfff11008 0 4>;
+		pinctrl-single,register-width = <32>;
+		pinctrl-single,function-mask = <7>;
+		#pinctrl-cells = <1>;
+		lya_panel_vci_pin: vci-pin { pinctrl-single,pins = <0 0>; };
+	};
+	lya_panel_reset_pads: pinctrl@e896c8a8 {
+		compatible = "pinconf-single";
+		reg = <0 0xe896c8a8 0 4>;
+		pinctrl-single,register-width = <32>;
+		#pinctrl-cells = <1>;
+		lya_panel_reset_pad: reset-pad {
+			pinctrl-single,pins = <0 0>;
+			pinctrl-single,bias-pulldown = <0 2 0 2>;
+			pinctrl-single,bias-pullup = <0 1 0 1>;
+			pinctrl-single,drive-strength = <0 0x70>;
+			pinctrl-single,slew-rate = <0 0x80>;
+		};
+	};
+	lya_panel_vci_pads: pinctrl@fff11830 {
+		compatible = "pinconf-single";
+		reg = <0 0xfff11830 0 4>;
+		pinctrl-single,register-width = <32>;
+		#pinctrl-cells = <1>;
+		lya_panel_vci_pad: vci-pad {
+			pinctrl-single,pins = <0 0>;
+			pinctrl-single,bias-pulldown = <2 2 0 2>;
+			pinctrl-single,bias-pullup = <0 1 0 1>;
+			pinctrl-single,drive-strength = <0 0x70>;
+			pinctrl-single,slew-rate = <0 0x80>;
+		};
+	};
+	lya_panel_power: panel-power {
+		compatible = "huawei,lya-panel-power";
+		hisilicon,pmic = <&{/spmi/pmic@9}>;
+		aod-gpios = <&lya_panel_gpio0 0 0>;
+		reset-gpios = <&lya_panel_gpio6 6 1>;
+		vci-gpios = <&lya_panel_gpio22 4 0>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&lya_panel_reset_pin>, <&lya_panel_reset_pad>,
+			<&lya_panel_vci_pin>, <&lya_panel_vci_pad>;
+		iovcc-supply = <&lya_panel_iovcc>;
+		vdd-supply = <&lya_panel_vdd>;
+		regulators {
+			lya_panel_iovcc: ldo4 {
+				regulator-name = "lya-panel-iovcc";
+				regulator-min-microvolt = <1850000>;
+				regulator-max-microvolt = <1850000>;
+				regulator-boot-on;
+			};
+			lya_panel_vdd: ldo25 {
+				regulator-name = "lya-panel-vdd";
+				regulator-min-microvolt = <1250000>;
+				regulator-max-microvolt = <1250000>;
+				regulator-boot-on;
+			};
+		};
+	};
+};
+&{/boot-display@e8650000} {
+	huawei,panel-power = <&lya_panel_power>;
+};

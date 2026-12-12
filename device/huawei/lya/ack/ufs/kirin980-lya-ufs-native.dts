@@ -1,0 +1,29 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/include/ "kirin980-lya-display.dts"
+
+/* Explicit native-controller trial. USB LDO23 stays read-only. */
+&{/spmi} {
+	hisilicon,allow-writes;
+};
+&{/spmi/pmic@9} {
+	compatible = "hisilicon,hi6421v700-lya-usb-ufs-active";
+	hisilicon,enable-ufs-power-control;
+};
+
+/ {
+	ufs@ff3c0000 {
+		compatible = "huawei,lya-kirin980-ufs";
+		reg = <0 0xff3c0000 0 0x20000>, <0 0xff3e0000 0 0x1000>;
+		reg-names = "hci", "sysctrl";
+		interrupt-parent = <&gic>;
+		interrupts = <0 278 4>;
+		clocks = <&usb_clocks 7>, <&usb_clocks 5>;
+		clock-names = "subsystem", "parent";
+		hisilicon,sctrl-syscon = <&usb_audit_sctrl>;
+		hisilicon,pmic = <&{/spmi/pmic@9}>;
+		lya-vcc-supply = <&ufs_ldo15>;
+		hisilicon,experimental-cold-ufs;
+		lanes-per-direction = <2>;
+		status = "okay";
+	};
+};

@@ -1,0 +1,33 @@
+# Bring-up only: DRM device numbers may change when Panfrost probes.
+/dev/dri/card* 0666 system graphics
+/dev/dri/renderD* 0666 system graphics
+/dev/mali0 0666 root root
+
+# BOE backlight, shared with the standard drm_hwcomposer sysfs controller.
+/sys/devices/platform/e8650000.boot-display/backlight/lya-panel brightness 0660 system graphics
+/sys/devices/platform/e8650000.boot-display/backlight/lya-panel bl_power 0660 system graphics
+
+# The Sensors HAL starts the integrated sensor hub and owns its event device.
+/sys/devices/platform/119bf000.sensorhub-boot start 0220 root system
+/dev/lya-motion 0660 system system
+
+# PN80T NCI transport, owned by the NFC HAL.
+/dev/pn544 0660 nfc nfc
+
+# HI1103 BFGX transport, owned by the Bluetooth HAL.
+/dev/hwbt 0660 bluetooth bluetooth
+/dev/hwgnss 0660 gps gps
+
+# Only the Android audio broker owns the PCM and call devices.
+/dev/lya-speaker 0600 audio audio
+/dev/lya-microphone 0600 audio audio
+/dev/lya-voice 0600 audio audio
+
+# Give the vibrator HAL access even if the I2C controller probes after boot.
+/sys/devices/virtual/timed_output/vibrator enable 0640 system system
+
+/dev/video* 0660 cameraserver camera
+/sys/devices/virtual/leds/white:torch torch_mode 0660 cameraserver camera
+/sys/devices/virtual/leds/white:torch flash_mode 0660 cameraserver camera
+
+import /vendor/etc/ueventd.lya-fingerprint.rc

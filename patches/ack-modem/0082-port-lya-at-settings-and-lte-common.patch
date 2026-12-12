@@ -1,0 +1,1919 @@
+--- a/drivers/hisi/modem/tafnew/acore/at/src/at_lte_common.c
++++ b/drivers/hisi/modem/tafnew/acore/at/src/at_lte_common.c
+@@ -65,7 +65,6 @@
+ #include "at_lte_common.h"
+ #include "ATCmdProc.h"
+ 
+-#include <linux/syscalls.h>
+ #include "mdrv_om.h"
+ 
+ /*lint -e767 原因:Log打印*/
+@@ -167,51 +166,6 @@
+ 
+ };
+ 
+-#define FTM_DUMP_FILE_NAME_LENGTH 50
+-#define FTM_DUMP_FILE_MAX_NUM     4
+-#define FTM_DUMP_SIZE_12K                 0x3000
+-
+-#define FTM_DUMP_LOG_PATH "/data/hisi_logs/modem_log/DrvLog/Ftm/"
+-#define FTM_DUMP_HEAD            "ftm_"
+-
+-/*lint -e959 */
+-/*lint -e958 */
+-
+-struct linux_dirent {
+-    unsigned long   d_ino;
+-    unsigned long   d_off;
+-    unsigned short  d_reclen;
+-    char            d_name[1];
+-};
+-/*lint +e959 */
+-/*lint +e958 */
+-
+-int ftm_create_dir(char *path)
+-{
+-    int fd;
+-
+-    /* 如果文件夹不存在，创建新文件夹*/
+-    fd = sys_access(path, 0); //F_OK, 检查文件是否存在
+-    if(0 != fd)
+-    {
+-        fd  = sys_mkdir(path, 0660);
+-        if(fd < 0)
+-        {
+-            PS_PRINTF_WARNING("<%s> line %d create ftm dump log dir failed! ret = %d\n",__FUNCTION__,__LINE__, fd);
+-            return fd;
+-        }
+-    }
+-    return 0;
+-}
+-
+-int ftm_close_dir(int fd)
+-{
+-    sys_close(fd);
+-    return 0;
+-}
+-
+-
+-
+ /******************************************************************************
+  */
+ /* 函数名称: atChgErrorCode
+--- a/drivers/hisi/modem/tafnew/acore/at/src/AtSetParaCmd.c
++++ b/drivers/hisi/modem/tafnew/acore/at/src/AtSetParaCmd.c
+@@ -103,15 +103,18 @@
+ #if (VOS_OS_VER == VOS_LINUX)
+ #include <linux/kconfig.h>
+ #ifdef CONFIG_HISI_BALONG_MODEM
++#if defined(BSP_CONFIG_HI3650) && IS_REACHABLE(CONFIG_HISI_NVE)
+ #include <linux/mtd/hisi_nve_interface.h>
+-#if (FEATURE_ON == FEATURE_AGPS_GPIO)
++#endif
++#if (FEATURE_ON == FEATURE_AGPS_GPIO) && IS_REACHABLE(CONFIG_HWGPS)
++#define AT_HAS_GPS_REF_CLK
+ #include <linux/version.h>
+ #if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 13, 0))
+ #include <huawei_platform/connectivity/huawei_gps.h>
+ #else
+ #include <linux/huawei/gps/huawei_gps.h>
+ #endif /* #if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 13, 0)) */
+-#endif /* #if (FEATURE_ON == FEATURE_AGPS_GPIO) */
++#endif /* #ifdef AT_HAS_GPS_REF_CLK */
+ #endif /* #ifdef CONFIG_HISI_BALONG_MODEM */
+ #else
+ #include "Linuxstub.h"
+@@ -428,6 +431,8 @@
+     }
+ }
+ 
++TAF_UINT32 At_SsPrint2Class(TAF_SS_BASIC_SERVICE_STRU *pBsService,TAF_UINT8 ucClass);
++
+ TAF_UINT32 At_SsPrint2Class(TAF_SS_BASIC_SERVICE_STRU *pBsService,TAF_UINT8 ucClass)
+ {
+     VOS_UINT32                          ulLoop;
+@@ -463,6 +468,8 @@
+     Author      : ---
+     Modification: Created function
+ *****************************************************************************/
++TAF_VOID At_SsPrint2Code(TAF_SS_CODE *pSsCode,TAF_UINT8 ucType);
++
+ TAF_VOID At_SsPrint2Code(TAF_SS_CODE *pSsCode,TAF_UINT8 ucType)
+ {
+     switch(ucType)
+@@ -600,6 +607,8 @@
+ }
+ 
+ 
++TAF_UINT32 At_AsciiString2HexText(SI_STK_TEXT_STRING_STRU *pTextStr,TAF_UINT8 *pucSrc,TAF_UINT16 usSrcLen);
++
+ TAF_UINT32 At_AsciiString2HexText(SI_STK_TEXT_STRING_STRU *pTextStr,TAF_UINT8 *pucSrc,TAF_UINT16 usSrcLen)
+ {
+     TAF_UINT16 usChkLen = 0;
+@@ -830,7 +839,7 @@
+     return AT_SUCCESS;
+ }
+ 
+-TAF_UINT32 At_AsciiNum2Num (TAF_UINT8 *pucDst, TAF_UINT8 *pucSrc, TAF_UINT16 usSrcLen)
++static TAF_UINT32 At_AsciiNum2Num (TAF_UINT8 *pucDst, TAF_UINT8 *pucSrc, TAF_UINT16 usSrcLen)
+ {
+     TAF_UINT16 usChkLen = 0;
+ 
+@@ -849,6 +858,8 @@
+ 
+     return AT_SUCCESS;
+ }
++
++TAF_UINT32 At_CheckDialString(TAF_UINT8 *pData, TAF_UINT16 usLen);
+ 
+ TAF_UINT32 At_CheckDialString(TAF_UINT8 *pData, TAF_UINT16 usLen)
+ {
+@@ -884,6 +895,8 @@
+     return AT_SUCCESS;
+ }
+ 
++
++TAF_UINT32 At_CheckPBString(TAF_UINT8 *pData, TAF_UINT16 *pusLen);
+ 
+ TAF_UINT32 At_CheckPBString(TAF_UINT8 *pData, TAF_UINT16 *pusLen)
+ {
+@@ -1223,6 +1236,11 @@
+     return AT_SUCCESS;
+ }
+ 
++
++TAF_UINT32 At_Gsm7BitFormat(TAF_UINT8   *pucSrc,
++                            TAF_UINT16  usSrcLen,
++                            TAF_UINT8   *pucDst,
++                            TAF_UINT8   *pucDstLen);
+ 
+ TAF_UINT32 At_Gsm7BitFormat(TAF_UINT8   *pucSrc,
+                             TAF_UINT16  usSrcLen,
+@@ -1354,6 +1372,8 @@
+ }
+ 
+ 
++TAF_UINT32 At_UnicodePrint2Ascii(TAF_UINT8 *pucDst, TAF_UINT8 *pucSrc, TAF_UINT16 usSrcLen);
++
+ TAF_UINT32 At_UnicodePrint2Ascii(TAF_UINT8 *pucDst, TAF_UINT8 *pucSrc, TAF_UINT16 usSrcLen)
+ {
+     TAF_UINT8 *pWrite   = pucDst;
+@@ -1416,6 +1436,8 @@
+     return AT_SUCCESS;
+ }
+ 
++
++TAF_UINT32 At_CheckNameUCS2Code(TAF_UINT8 *pucData, TAF_UINT16 *pusLen);
+ 
+ TAF_UINT32 At_CheckNameUCS2Code(TAF_UINT8 *pucData, TAF_UINT16 *pusLen)
+ {
+@@ -1573,6 +1595,13 @@
+     AT_CSMS_MSG_VERSION_ENUM_U8         ucCsmsVersion,
+     AT_CNMI_MT_TYPE                     CnmiMtType,
+     AT_CNMI_DS_TYPE                     CnmiDsType
++);
++
++TAF_UINT32 At_UpdateMsgRcvAct(
++    TAF_UINT8                           ucIndex,
++    AT_CSMS_MSG_VERSION_ENUM_U8         ucCsmsVersion,
++    AT_CNMI_MT_TYPE                     CnmiMtType,
++    AT_CNMI_DS_TYPE                     CnmiDsType
+ )
+ {
+     MN_MSG_SET_RCVMSG_PATH_PARM_STRU    stRcvPath;
+@@ -1692,6 +1721,11 @@
+ VOS_UINT32 At_ProcAppReqUssdStr_Nontrans(
+     TAF_SS_USSD_STRING_STRU            *pstUssdStr,
+     TAF_SS_DATA_CODING_SCHEME           DatacodingScheme
++);
++
++VOS_UINT32 At_ProcAppReqUssdStr_Nontrans(
++    TAF_SS_USSD_STRING_STRU            *pstUssdStr,
++    TAF_SS_DATA_CODING_SCHEME           DatacodingScheme
+ )
+ {
+     TAF_UINT8                           aucUssdStr[TAF_SS_MAX_USSDSTRING_LEN * 2];
+@@ -1783,6 +1817,10 @@
+ 
+ TAF_UINT32 AT_CheckCgtftParaNum(
+     VOS_UINT8                           ucParaIndex
++);
++
++TAF_UINT32 AT_CheckCgtftParaNum(
++    VOS_UINT8                           ucParaIndex
+ )
+ {
+     if (AT_IsSupportReleaseRst(AT_ACCESS_STRATUM_REL11))
+@@ -1803,6 +1841,10 @@
+     return AT_SUCCESS;
+ }
+ 
++
++VOS_VOID AT_SetTftPfIdPara(
++    TAF_TFT_EXT_STRU                   *pstTftInfo
++);
+ 
+ VOS_VOID AT_SetTftPfIdPara(
+     TAF_TFT_EXT_STRU                   *pstTftInfo
+@@ -1820,6 +1862,10 @@
+ 
+ VOS_VOID AT_SetTftPrecedencePara(
+     TAF_TFT_EXT_STRU                   *pstTftInfo
++);
++
++VOS_VOID AT_SetTftPrecedencePara(
++    TAF_TFT_EXT_STRU                   *pstTftInfo
+ )
+ {
+     if ( 0 != gastAtParaList[2].usParaLen )
+@@ -1831,6 +1877,10 @@
+     return;
+ }
+ 
++
++VOS_VOID AT_SetTftProtocolIdPara(
++    TAF_TFT_EXT_STRU                   *pstTftInfo
++);
+ 
+ VOS_VOID AT_SetTftProtocolIdPara(
+     TAF_TFT_EXT_STRU                   *pstTftInfo
+@@ -1848,6 +1898,10 @@
+ 
+ VOS_VOID AT_SetTftDirectionPara(
+     TAF_TFT_EXT_STRU                   *pstTftInfo
++);
++
++VOS_VOID AT_SetTftDirectionPara(
++    TAF_TFT_EXT_STRU                   *pstTftInfo
+ )
+ {
+     if ( 0 != gastAtParaList[10].usParaLen )
+@@ -1878,6 +1932,10 @@
+ 
+ VOS_VOID AT_SetTftFlowLablePara(
+     TAF_TFT_EXT_STRU                   *pstTftInfo
++);
++
++VOS_VOID AT_SetTftFlowLablePara(
++    TAF_TFT_EXT_STRU                   *pstTftInfo
+ )
+ {
+     if(0 != gastAtParaList[9].usParaLen)
+@@ -1889,6 +1947,10 @@
+     return;
+ }
+ 
++
++TAF_UINT32 AT_SetTftSecuPara(
++    TAF_TFT_EXT_STRU                   *pstTftInfo
++);
+ 
+ TAF_UINT32 AT_SetTftSecuPara(
+     TAF_TFT_EXT_STRU                   *pstTftInfo
+@@ -1916,6 +1978,10 @@
+ 
+ TAF_UINT32 AT_SetTftTosPara(
+     TAF_TFT_EXT_STRU                   *pstTftInfo
++);
++
++TAF_UINT32 AT_SetTftTosPara(
++    TAF_TFT_EXT_STRU                   *pstTftInfo
+ )
+ {
+     VOS_UINT32                          ulLow      = 0;
+@@ -1958,6 +2024,10 @@
+ 
+ TAF_UINT32 AT_SetDestPortRangePara(
+     TAF_TFT_EXT_STRU                   *pstTftInfo
++);
++
++TAF_UINT32 AT_SetDestPortRangePara(
++    TAF_TFT_EXT_STRU                   *pstTftInfo
+ )
+ {
+     VOS_UINT32                          ulLow      = 0;
+@@ -2000,6 +2070,10 @@
+ 
+ TAF_UINT32 AT_SetSrcPortRangePara(
+     TAF_TFT_EXT_STRU                   *pstTftInfo
++);
++
++TAF_UINT32 AT_SetSrcPortRangePara(
++    TAF_TFT_EXT_STRU                   *pstTftInfo
+ )
+ {
+     VOS_UINT32                          ulLow      = 0;
+@@ -2039,6 +2113,12 @@
+ }
+ 
+ 
++
++VOS_UINT32 At_ConvUssdStrInCmd(
++    TAF_SS_USSD_STRING_STRU            *pstUssdStr,
++    TAF_SS_DATA_CODING_SCHEME           DatacodingScheme,
++    VOS_UINT8                           ucIndex
++);
+ 
+ VOS_UINT32 At_ConvUssdStrInCmd(
+     TAF_SS_USSD_STRING_STRU            *pstUssdStr,
+@@ -3439,6 +3519,11 @@
+ VOS_UINT32 AT_ParseCbParm(
+     VOS_UINT8                           *pucInPara,
+     TAF_CBA_CBMI_RANGE_LIST_STRU        *pstCbRange
++);
++
++VOS_UINT32 AT_ParseCbParm(
++    VOS_UINT8                           *pucInPara,
++    TAF_CBA_CBMI_RANGE_LIST_STRU        *pstCbRange
+ )
+ {
+     VOS_UINT32                          i;
+@@ -3542,6 +3627,11 @@
+     return VOS_OK;
+ }
+ 
++
++VOS_UINT32 AT_ProcCscbWithParm(
++    TAF_UINT8                           ucIndex,
++    TAF_CBA_CBMI_RANGE_LIST_STRU       *pstCbmirList
++);
+ 
+ VOS_UINT32 AT_ProcCscbWithParm(
+     TAF_UINT8                           ucIndex,
+@@ -4399,6 +4489,11 @@
+ TAF_BOOL At_ParseSingleChldPara(
+     TAF_UINT32                          ulParaValue,
+     MN_CALL_SUPS_PARAM_STRU            *pstCallSupsCmd
++    );
++
++TAF_BOOL At_ParseSingleChldPara(
++    TAF_UINT32                          ulParaValue,
++    MN_CALL_SUPS_PARAM_STRU            *pstCallSupsCmd
+     )
+ {
+ 
+@@ -4446,6 +4541,11 @@
+     return AT_OK;
+ }
+ 
++
++TAF_BOOL At_ParseChldPara(
++    TAF_UINT32                          ulParaValue,
++    MN_CALL_SUPS_PARAM_STRU            *pstCallSupsCmd
++    );
+ 
+ TAF_BOOL At_ParseChldPara(
+     TAF_UINT32                          ulParaValue,
+@@ -4657,6 +4757,8 @@
+ }
+ 
+ 
++VOS_UINT32 AT_CheckDtmfKey(AT_PARSE_PARA_TYPE_STRU *pstAtPara);
++
+ VOS_UINT32 AT_CheckDtmfKey(AT_PARSE_PARA_TYPE_STRU *pstAtPara)
+ {
+     VOS_CHAR                            cKey;
+@@ -4734,6 +4836,8 @@
+ }
+ 
+ 
++VOS_UINT32 At_CheckDtmfPara(VOS_VOID);
++
+ VOS_UINT32 At_CheckDtmfPara(VOS_VOID)
+ {
+     
+@@ -4937,6 +5041,11 @@
+ 
+ }
+ 
++
++VOS_UINT32 AT_CmmiProcUssd(
++    VOS_UINT8                           ucIndex,
++    TAF_SS_PROCESS_USS_REQ_STRU        *pUssdReq
++);
+ 
+ VOS_UINT32 AT_CmmiProcUssd(
+     VOS_UINT8                           ucIndex,
+@@ -5210,6 +5319,10 @@
+ 
+ VOS_UINT32 AT_CheckApnFirstAndLastChar(
+     VOS_UINT8                           ucApnCharacter
++);
++
++VOS_UINT32 AT_CheckApnFirstAndLastChar(
++    VOS_UINT8                           ucApnCharacter
+ )
+ {
+     if ( ! ( (('A' <= ucApnCharacter) && ('Z' >= ucApnCharacter))
+@@ -5542,6 +5655,10 @@
+ #endif
+ 
+ 
++
++VOS_VOID AT_ParseCgdcontPara(
++    TAF_PDP_PRIM_CONTEXT_EXT_STRU      *pstPdpCxtInfo
++);
+ 
+ VOS_VOID AT_ParseCgdcontPara(
+     TAF_PDP_PRIM_CONTEXT_EXT_STRU      *pstPdpCxtInfo
+@@ -6416,6 +6533,12 @@
+     VOS_UINT8                          *pucData,
+     VOS_UINT16                          usLen,
+     VOS_UINT8                           ucChar
++);
++
++VOS_UINT32 AT_CountSpecCharInString(
++    VOS_UINT8                          *pucData,
++    VOS_UINT16                          usLen,
++    VOS_UINT8                           ucChar
+ )
+ {
+     VOS_UINT8                          *pucRead;
+@@ -6445,6 +6568,12 @@
+ 
+ }
+ 
++
++VOS_UINT32 AT_FillTftIpv4Addr(
++    VOS_UINT8                          *pucData,
++    VOS_UINT16                          usLen,
++    TAF_TFT_EXT_STRU                   *pstTftInfo
++);
+ 
+ VOS_UINT32 AT_FillTftIpv4Addr(
+     VOS_UINT8                          *pucData,
+@@ -6507,6 +6636,12 @@
+     VOS_UINT8                          *pucData,
+     VOS_UINT16                          usLen,
+     TAF_TFT_EXT_STRU                   *pstTftInfo
++);
++
++VOS_UINT32 AT_FillTftLocalIpv4Addr(
++    VOS_UINT8                          *pucData,
++    VOS_UINT16                          usLen,
++    TAF_TFT_EXT_STRU                   *pstTftInfo
+ )
+ {
+     VOS_UINT32                          ulCount;
+@@ -6557,6 +6692,12 @@
+ 
+ }
+ 
++
++VOS_UINT32 AT_FillTftIpv6Addr(
++    VOS_UINT8                          *pucData,
++    VOS_UINT16                          usLen,
++    TAF_TFT_EXT_STRU                   *pstTftInfo
++);
+ 
+ VOS_UINT32 AT_FillTftIpv6Addr(
+     VOS_UINT8                          *pucData,
+@@ -6618,6 +6759,12 @@
+     VOS_UINT8                          *pucData,
+     VOS_UINT16                          usLen,
+     TAF_TFT_EXT_STRU                   *pstTftInfo
++);
++
++VOS_UINT32 AT_FillTftLocalIpv6Addr(
++    VOS_UINT8                          *pucData,
++    VOS_UINT16                          usLen,
++    TAF_TFT_EXT_STRU                   *pstTftInfo
+ )
+ {
+     VOS_UINT32                          ulCount;
+@@ -6672,6 +6819,13 @@
+     return AT_SUCCESS;
+ }
+ 
++
++VOS_UINT32 AT_FillTftIpAddr(
++    VOS_UINT8                          *pData,
++    VOS_UINT16                          usLen,
++    TAF_TFT_EXT_STRU                   *pstTftInfo,
++    VOS_UINT8                           ucIpAddrType
++);
+ 
+ VOS_UINT32 AT_FillTftIpAddr(
+     VOS_UINT8                          *pData,
+@@ -7653,6 +7807,12 @@
+     TAF_MMA_RAT_TYPE_ENUM_UINT8        *penPhRat,
+     VOS_UINT16                          usParaLen,
+     VOS_UINT32                          ulParaValue
++);
++
++VOS_VOID At_SetCopsActPara(
++    TAF_MMA_RAT_TYPE_ENUM_UINT8        *penPhRat,
++    VOS_UINT16                          usParaLen,
++    VOS_UINT32                          ulParaValue
+ )
+ {
+     /* 如果参数长度为0，使用无效值 */
+@@ -7692,6 +7852,12 @@
+     return;
+ }
+ 
++
++VOS_UINT32 AT_DigitString2Hex(
++    VOS_UINT8                          *pucDigitStr,
++    VOS_UINT16                          usLen,
++    VOS_UINT32                         *pulDestHex
++);
+ 
+ VOS_UINT32 AT_DigitString2Hex(
+     VOS_UINT8                          *pucDigitStr,
+@@ -7735,6 +7901,12 @@
+     return VOS_TRUE;
+ }
+ 
++
++VOS_UINT32 AT_FormatNumericPlmnStr2PlmnId(
++    TAF_PLMN_ID_STRU                   *pPlmn,
++    VOS_UINT16                          usOprNameLen,
++    VOS_CHAR                           *pucOprName
++);
+ 
+ VOS_UINT32 AT_FormatNumericPlmnStr2PlmnId(
+     TAF_PLMN_ID_STRU                   *pPlmn,
+@@ -8177,6 +8349,8 @@
+ 
+ }
+ 
++
++VOS_UINT32  AT_CheckUserRebootSupportFlg(VOS_VOID);
+ 
+ VOS_UINT32  AT_CheckUserRebootSupportFlg(VOS_VOID)
+ {
+@@ -8937,6 +9111,8 @@
+ }
+ 
+ 
++TAF_UINT32 At_PbDeleteProc(TAF_UINT8 ucIndex);
++
+ TAF_UINT32 At_PbDeleteProc(TAF_UINT8 ucIndex)
+ {
+     /* 针对AT+CPBW=,和AT+CPBW=0的情况 */
+@@ -9147,6 +9323,11 @@
+ TAF_VOID At_PbIraToUnicode(TAF_UINT8  *pucSrc,
+                            TAF_UINT16 usSrcLen,
+                            TAF_UINT8  *pucDst,
++                           TAF_UINT16 *pusDstLen);
++
++TAF_VOID At_PbIraToUnicode(TAF_UINT8  *pucSrc,
++                           TAF_UINT16 usSrcLen,
++                           TAF_UINT8  *pucDst,
+                            TAF_UINT16 *pusDstLen)
+ {
+     TAF_UINT16      usIndex;
+@@ -9219,6 +9400,10 @@
+ 
+ TAF_UINT32 At_UnicodeTransferToGsmCalcLength(TAF_UINT8  *pucSrc,
+                                              TAF_UINT16 usSrcLen,
++                                             TAF_UINT16 *pusDstLen);
++
++TAF_UINT32 At_UnicodeTransferToGsmCalcLength(TAF_UINT8  *pucSrc,
++                                             TAF_UINT16 usSrcLen,
+                                              TAF_UINT16 *pusDstLen)
+ {
+      TAF_UINT16     usIndex;
+@@ -9246,6 +9431,12 @@
+      return AT_SUCCESS;
+ }
+ 
++
++TAF_VOID At_PbUnicodeParse(TAF_UINT8  *pucSrc,
++                           TAF_UINT16 usSrcLen,
++                           TAF_UINT32 *pulAlphaTagType,
++                           TAF_UINT16 *pusDstLen,
++                           TAF_UINT16 *pusCodeBase);
+ 
+ TAF_VOID At_PbUnicodeParse(TAF_UINT8  *pucSrc,
+                            TAF_UINT16 usSrcLen,
+@@ -9309,6 +9500,8 @@
+ }
+ 
+ 
++TAF_UINT32 At_UnicodeTransferToGsm(TAF_UINT8 *pucSrc, TAF_UINT16 usSrcLen, TAF_UINT8 *pucDst);
++
+ TAF_UINT32 At_UnicodeTransferToGsm(TAF_UINT8 *pucSrc, TAF_UINT16 usSrcLen, TAF_UINT8 *pucDst)
+ {
+     TAF_UINT16      usIndex;
+@@ -9335,6 +9528,8 @@
+ }
+ 
+ 
++TAF_VOID At_UnicodeTransferTo80(TAF_UINT8 *pucSrc, TAF_UINT16 usSrcLen, TAF_UINT8 *pucDst);
++
+ TAF_VOID At_UnicodeTransferTo80(TAF_UINT8 *pucSrc, TAF_UINT16 usSrcLen, TAF_UINT8 *pucDst)
+ {
+     pucDst[0] = SI_PB_ALPHATAG_TYPE_UCS2_80;
+@@ -9344,6 +9539,11 @@
+     return;
+ }
+ 
++
++TAF_UINT32 At_PbUnicodeTransfer(TAF_UINT8           *pucSrc,
++                                TAF_UINT16          usSrcLen,
++                                SI_PB_RECORD_STRU   *pstRecord,
++                                TAF_UINT16          usCodeBase);
+ 
+ TAF_UINT32 At_PbUnicodeTransfer(TAF_UINT8           *pucSrc,
+                                 TAF_UINT16          usSrcLen,
+@@ -9388,6 +9588,8 @@
+     return ulResult;
+ }
+ 
++
++TAF_UINT32 At_PbAlphaTagProc(SI_PB_RECORD_STRU *pstRecord, AT_PARSE_PARA_TYPE_STRU *pstAtParaList);
+ 
+ TAF_UINT32 At_PbAlphaTagProc(SI_PB_RECORD_STRU *pstRecord, AT_PARSE_PARA_TYPE_STRU *pstAtParaList)
+ {
+@@ -9507,6 +9709,11 @@
+ TAF_UINT32 At_PbEmailTransferToGsm(TAF_UINT8  *pucSrc,
+                                    TAF_UINT16 usSrcLen,
+                                    TAF_UINT8  *pucDst,
++                                   VOS_UINT32 *pulDstLen);
++
++TAF_UINT32 At_PbEmailTransferToGsm(TAF_UINT8  *pucSrc,
++                                   TAF_UINT16 usSrcLen,
++                                   TAF_UINT8  *pucDst,
+                                    VOS_UINT32 *pulDstLen)
+ {
+     TAF_UINT16      usGsmCodeLen = 0;
+@@ -9770,6 +9977,10 @@
+ 
+ TAF_UINT32 At_SetScpbwNum1Type1(
+     SI_PB_RECORD_STRU                   *pstRecords
++);
++
++TAF_UINT32 At_SetScpbwNum1Type1(
++    SI_PB_RECORD_STRU                   *pstRecords
+ )
+ {
+     TAF_UINT8                          *pucNumber;
+@@ -9831,7 +10042,7 @@
+     return AT_SUCCESS;
+ }
+ 
+-TAF_UINT32 At_SetScpbwNum2Type2(
++static TAF_UINT32 At_SetScpbwNum2Type2(
+     SI_PB_RECORD_STRU                   *pstRecords
+ )
+ {
+@@ -9893,7 +10104,7 @@
+     return AT_SUCCESS;
+ }
+ 
+-TAF_UINT32 At_SetScpbwNum3Type3(
++static TAF_UINT32 At_SetScpbwNum3Type3(
+     SI_PB_RECORD_STRU                   *pstRecords
+ )
+ {
+@@ -9955,7 +10166,7 @@
+     return AT_SUCCESS;
+ }
+ 
+-TAF_UINT32 At_SetScpbwNum4Type4(
++static TAF_UINT32 At_SetScpbwNum4Type4(
+     SI_PB_RECORD_STRU                   *pstRecords
+ )
+ {
+@@ -10020,6 +10231,10 @@
+ 
+ VOS_VOID At_SetScpbwAlphaTagType(
+     SI_PB_RECORD_STRU                   *pstRecords
++);
++
++VOS_VOID At_SetScpbwAlphaTagType(
++    SI_PB_RECORD_STRU                   *pstRecords
+ )
+ {
+     if (AT_CSCS_UCS2_CODE == gastAtParaList[10].ulParaValue)
+@@ -10036,6 +10251,10 @@
+     }
+ 
+ }
++
++TAF_UINT32 At_SetScpbwText(
++    SI_PB_RECORD_STRU                   *pstRecords
++);
+ 
+ TAF_UINT32 At_SetScpbwText(
+     SI_PB_RECORD_STRU                   *pstRecords
+@@ -10088,6 +10307,10 @@
+ 
+ TAF_UINT32 At_SetScpbwEmail(
+     SI_PB_RECORD_STRU                   *pstRecords
++);
++
++TAF_UINT32 At_SetScpbwEmail(
++    SI_PB_RECORD_STRU                   *pstRecords
+ )
+ {
+     TAF_UINT32                          ulResult;
+@@ -10114,6 +10337,10 @@
+ 
+     return AT_SUCCESS;
+ }
++
++TAF_UINT32 At_CheckScpbwPara(
++    TAF_UINT8                           ucIndex
++);
+ 
+ TAF_UINT32 At_CheckScpbwPara(
+     TAF_UINT8                           ucIndex
+@@ -10854,6 +11081,8 @@
+ 
+ 
+ 
++TAF_UINT32  At_CrsmFilePathCheck(TAF_UINT32 ulEfId, TAF_UINT8 *pucFilePath, TAF_UINT16 *pusPathLen);
++
+ TAF_UINT32  At_CrsmFilePathCheck(TAF_UINT32 ulEfId, TAF_UINT8 *pucFilePath, TAF_UINT16 *pusPathLen)
+ {
+     TAF_UINT16                          usLen;
+@@ -10928,7 +11157,7 @@
+ }
+ 
+ 
+-TAF_UINT32  At_CrsmApduParaCheck(VOS_VOID)
++static TAF_UINT32  At_CrsmApduParaCheck(VOS_VOID)
+ {
+     TAF_UINT16                          usFileTag;
+ 
+@@ -10984,7 +11213,7 @@
+ }
+ 
+ 
+-TAF_UINT32 At_CrsmFilePathParse(SI_PIH_CRSM_STRU *pstCommand)
++static TAF_UINT32 At_CrsmFilePathParse(SI_PIH_CRSM_STRU *pstCommand)
+ {
+     TAF_UINT32                          ulResult;
+ 
+@@ -11032,6 +11261,8 @@
+     return AT_SUCCESS;
+ }
+ 
++
++TAF_UINT32 At_CrsmParaStatusCheck (SI_PIH_CRSM_STRU *pstCommand);
+ 
+ TAF_UINT32 At_CrsmParaStatusCheck (SI_PIH_CRSM_STRU *pstCommand)
+ {
+@@ -11054,6 +11285,8 @@
+     return At_CrsmFilePathParse(pstCommand);
+ }
+ 
++
++TAF_UINT32 At_CrsmParaReadBinaryCheck (SI_PIH_CRSM_STRU *pstCommand);
+ 
+ TAF_UINT32 At_CrsmParaReadBinaryCheck (SI_PIH_CRSM_STRU *pstCommand)
+ {
+@@ -11071,6 +11304,8 @@
+ 
+ 
+ 
++TAF_UINT32 At_CrsmParaReadRecordCheck(SI_PIH_CRSM_STRU *pstCommand);
++
+ TAF_UINT32 At_CrsmParaReadRecordCheck(SI_PIH_CRSM_STRU *pstCommand)
+ {
+ 
+@@ -11086,6 +11321,8 @@
+ }
+ 
+ 
++VOS_UINT32 At_CrsmParaGetRspCheck(SI_PIH_CRSM_STRU *pstCommand);
++
+ VOS_UINT32 At_CrsmParaGetRspCheck(SI_PIH_CRSM_STRU *pstCommand)
+ {
+ 
+@@ -11109,7 +11346,7 @@
+ }
+ 
+ 
+-VOS_UINT32 At_CrsmParaUpdateBinaryCheck (SI_PIH_CRSM_STRU *pstCommand)
++static VOS_UINT32 At_CrsmParaUpdateBinaryCheck (SI_PIH_CRSM_STRU *pstCommand)
+ {
+ 
+     /* Update Binary命令至少要有6个参数，可以没有文件路径 */
+@@ -11161,7 +11398,7 @@
+ }
+ 
+ 
+-VOS_UINT32 At_CrsmParaUpdateRecordCheck (SI_PIH_CRSM_STRU *pstCommand)
++static VOS_UINT32 At_CrsmParaUpdateRecordCheck (SI_PIH_CRSM_STRU *pstCommand)
+ {
+ 
+     /* Update Binary命令至少要有6个参数，可以没有文件路径 */
+@@ -11213,7 +11450,7 @@
+ }
+ 
+ 
+-VOS_UINT32 At_CrsmParaSearchRecordCheck (
++static VOS_UINT32 At_CrsmParaSearchRecordCheck (
+     SI_PIH_CRSM_STRU                   *pstCommand)
+ {
+     /* Search Record命令至少要有7个参数 */
+@@ -11345,6 +11582,8 @@
+ }
+ 
+ 
++TAF_UINT32 At_CheckCpinPara(VOS_VOID);
++
+ TAF_UINT32 At_CheckCpinPara(VOS_VOID)
+ {
+     VOS_UINT8                          *pucSystemAppConfig;
+@@ -11889,6 +12128,8 @@
+ }
+ 
+ 
++VOS_UINT32 AT_CheckCcfcParaValid( VOS_VOID  );
++
+ VOS_UINT32 AT_CheckCcfcParaValid( VOS_VOID  )
+ {
+ 
+@@ -11941,6 +12182,8 @@
+ }
+ 
+ 
++TAF_SS_CODE AT_GetSsCodeFromCfccPara( VOS_VOID  );
++
+ TAF_SS_CODE AT_GetSsCodeFromCfccPara( VOS_VOID  )
+ {
+     TAF_SS_CODE                         ssCode;
+@@ -11976,6 +12219,11 @@
+     return ssCode;
+ }
+ 
++
++VOS_VOID AT_SetNumAttribute(
++    TAF_SS_NUMTYPE                      *pNumType,
++    TAF_UINT8                           *pucFwdToNum
++    );
+ 
+ VOS_VOID AT_SetNumAttribute(
+     TAF_SS_NUMTYPE                      *pNumType,
+@@ -12012,6 +12260,11 @@
+ VOS_VOID AT_SetSubAddrAttribute(
+     TAF_SS_SUBADDRTYPE                  *pSubAddrType,
+     TAF_UINT8                           *pucFwdToSubAddr
++);
++
++VOS_VOID AT_SetSubAddrAttribute(
++    TAF_SS_SUBADDRTYPE                  *pSubAddrType,
++    TAF_UINT8                           *pucFwdToSubAddr
+ )
+ {
+     TAF_MEM_CPY_S((TAF_CHAR*)pucFwdToSubAddr,
+@@ -12034,6 +12287,11 @@
+ VOS_UINT32 AT_DeactivateSSReq(
+     TAF_UINT8                           ucIndex,
+     TAF_SS_ERASESS_REQ_STRU             *pstEraseReq
++);
++
++VOS_UINT32 AT_DeactivateSSReq(
++    TAF_UINT8                           ucIndex,
++    TAF_SS_ERASESS_REQ_STRU             *pstEraseReq
+ )
+ {
+     if( AT_SUCCESS == TAF_DeactivateSSReq(gastAtClientTab[ucIndex].usClientId,
+@@ -12048,6 +12306,11 @@
+     return AT_ERROR;
+ }
+ 
++
++VOS_UINT32 AT_ActivateSSReq(
++    TAF_UINT8                           ucIndex,
++    TAF_SS_ERASESS_REQ_STRU             *pstActivateReq
++);
+ 
+ VOS_UINT32 AT_ActivateSSReq(
+     TAF_UINT8                           ucIndex,
+@@ -12070,6 +12333,11 @@
+ VOS_UINT32  AT_InterrogateSSReq(
+     TAF_UINT8                           ucIndex,
+     TAF_SS_ERASESS_REQ_STRU             *pstInterrogateReq
++);
++
++VOS_UINT32  AT_InterrogateSSReq(
++    TAF_UINT8                           ucIndex,
++    TAF_SS_ERASESS_REQ_STRU             *pstInterrogateReq
+ )
+ {
+     gastAtClientTab[ucIndex].ulTemp = gastAtParaList[4].ulParaValue;
+@@ -12086,6 +12354,11 @@
+     return AT_ERROR;
+ }
+ 
++
++VOS_UINT32 AT_RegisterSSReq(
++    TAF_UINT8                           ucIndex,
++    TAF_SS_REGISTERSS_REQ_STRU          *pstRegisterReq
++);
+ 
+ VOS_UINT32 AT_RegisterSSReq(
+     TAF_UINT8                           ucIndex,
+@@ -12104,6 +12377,11 @@
+     return AT_ERROR;
+ }
+ 
++
++VOS_UINT32 AT_EraseSSReq(
++    TAF_UINT8                           ucIndex,
++    TAF_SS_ERASESS_REQ_STRU             *pstEraseSSReq
++);
+ 
+ VOS_UINT32 AT_EraseSSReq(
+     TAF_UINT8                           ucIndex,
+@@ -12339,6 +12617,11 @@
+ VOS_UINT32 AT_CheckPinLength(
+     VOS_UINT16                          usLen,
+     VOS_UINT8                          *pucPin
++);
++
++VOS_UINT32 AT_CheckPinLength(
++    VOS_UINT16                          usLen,
++    VOS_UINT8                          *pucPin
+ )
+ {
+     if (VOS_NULL_PTR == pucPin)
+@@ -12357,6 +12640,11 @@
+     return VOS_OK;
+ }
+ 
++
++VOS_UINT32 AT_CheckPinValue(
++    VOS_UINT16                          usLen,
++    VOS_UINT8                          *pucPin
++);
+ 
+ VOS_UINT32 AT_CheckPinValue(
+     VOS_UINT16                          usLen,
+@@ -12384,6 +12672,11 @@
+     return VOS_OK;
+ }
+ 
++
++VOS_UINT32 AT_CheckPinAvail(
++    VOS_UINT16                          usLen,
++    VOS_UINT8                          *pucPin
++);
+ 
+ VOS_UINT32 AT_CheckPinAvail(
+     VOS_UINT16                          usLen,
+@@ -12424,6 +12717,8 @@
+ }
+ 
+ #if (FEATURE_ON == FEATURE_PHONE_SC)
++
++TAF_UINT32 AT_SetClckFacEqualPNPUPPPara(TAF_UINT8 ucIndex);
+ 
+ TAF_UINT32 AT_SetClckFacEqualPNPUPPPara(TAF_UINT8 ucIndex)
+ {
+@@ -13112,6 +13407,8 @@
+     }
+ }
+ 
++TAF_VOID At_SetDialIGPara(TAF_UINT8 ucIndex,TAF_UINT8 ucParaIndex,TAF_UINT8 *pClir, MN_CALL_CUG_CFG_STRU *pstCcug);
++
+ TAF_VOID At_SetDialIGPara(TAF_UINT8 ucIndex,TAF_UINT8 ucParaIndex,TAF_UINT8 *pClir, MN_CALL_CUG_CFG_STRU *pstCcug)
+ {
+     AT_MODEM_SS_CTX_STRU               *pstSsCtx = VOS_NULL_PTR;
+@@ -13233,6 +13530,8 @@
+ 
+ 
+ 
++TAF_UINT32 At_SetDial98Para(TAF_UINT8 ucIndex);
++
+ TAF_UINT32 At_SetDial98Para(TAF_UINT8 ucIndex)
+ {
+     TAF_ATD_PARA_STRU                   stAtdPara;
+@@ -13276,6 +13575,8 @@
+     return AT_WAIT_ASYNC_RETURN;
+ }
+ 
++
++VOS_UINT32 At_SetDial99Para(VOS_UINT8 ucIndex);
+ 
+ VOS_UINT32 At_SetDial99Para(VOS_UINT8 ucIndex)
+ {
+@@ -13387,6 +13688,8 @@
+ }
+ 
+ 
++TAF_UINT32 At_SetDial777Para(TAF_UINT8 ucIndex);
++
+ TAF_UINT32 At_SetDial777Para(TAF_UINT8 ucIndex)
+ {
+     TAF_ATD_PARA_STRU                   stAtdPara;
+@@ -13465,6 +13768,8 @@
+     return VOS_OK;
+ }
+ 
++
++TAF_UINT32 At_SetDialNumPara(TAF_UINT8 ucIndex,MN_CALL_TYPE_ENUM_U8 CallType);
+ 
+ TAF_UINT32 At_SetDialNumPara(TAF_UINT8 ucIndex,MN_CALL_TYPE_ENUM_U8 CallType)
+ {
+@@ -13559,6 +13864,8 @@
+     Author      : ---
+     Modification: Created function
+ *****************************************************************************/
++TAF_UINT32 At_SetDialVoiceIndexPara(TAF_UINT8 ucIndex, MN_CALL_TYPE_ENUM_U8 enCallType);
++
+ TAF_UINT32 At_SetDialVoiceIndexPara(TAF_UINT8 ucIndex, MN_CALL_TYPE_ENUM_U8 enCallType)
+ {
+     TAF_UINT32 uLIndex = 0;
+@@ -13604,6 +13911,8 @@
+     Author      : ---
+     Modification: Created function
+ *****************************************************************************/
++TAF_UINT32 At_SetDialVoiceNamePara(TAF_UINT8 ucIndex,MN_CALL_TYPE_ENUM_U8 CallType);
++
+ TAF_UINT32 At_SetDialVoiceNamePara(TAF_UINT8 ucIndex,MN_CALL_TYPE_ENUM_U8 CallType)
+ {
+ 
+@@ -13634,6 +13943,8 @@
+ 
+     return AT_ERROR;
+ }
++
++TAF_UINT32 At_SetDialVoiceMemPara(TAF_UINT8 ucIndex, MN_CALL_TYPE_ENUM_U8 CallType);
+ 
+ TAF_UINT32 At_SetDialVoiceMemPara(TAF_UINT8 ucIndex, MN_CALL_TYPE_ENUM_U8 CallType)
+ {
+@@ -13675,6 +13986,8 @@
+     }
+ }
+ 
++
++TAF_UINT32  At_CheckAtDPin(VOS_UINT8 ucIndex);
+ 
+ TAF_UINT32  At_CheckAtDPin(VOS_UINT8 ucIndex)
+ {
+@@ -13726,6 +14039,8 @@
+ }
+ 
+ 
++TAF_UINT32  At_PsDPara(TAF_UINT8 ucIndex);
++
+ TAF_UINT32  At_PsDPara(TAF_UINT8 ucIndex)
+ {
+     TAF_UINT32    ulRst;
+@@ -13773,6 +14088,8 @@
+ }
+ 
+ 
++
++VOS_UINT8 At_JudgeIfIsPsCall(VOS_VOID);
+ 
+ VOS_UINT8 At_JudgeIfIsPsCall(VOS_VOID)
+ {
+@@ -14719,6 +15036,14 @@
+     return VOS_FALSE;
+ }
+ 
++
++VOS_UINT32 AT_ConvertCpamRatOrderPara(
++    VOS_UINT8                           ucClientId,
++    MN_MMA_CPAM_RAT_TYPE_ENUM_UINT8     enMode,
++    MN_MMA_CPAM_RAT_PRIO_ENUM_UINT8     enAcqorder,
++    TAF_MMA_SYS_CFG_PARA_STRU          *pstSysCfgSetPara,
++    AT_SYSCFG_RAT_PRIO_ENUM_UINT8      *penSyscfgRatPrio
++);
+ 
+ VOS_UINT32 AT_ConvertCpamRatOrderPara(
+     VOS_UINT8                           ucClientId,
+@@ -15977,6 +16302,10 @@
+ 
+ VOS_UINT32 AT_CheckM2MFreqLockPara(
+     VOS_UINT8                           ucClientId
++);
++
++VOS_UINT32 AT_CheckM2MFreqLockPara(
++    VOS_UINT8                           ucClientId
+ )
+ {
+     /* <enable>参数为0时，参数个数应该为1 */
+@@ -16064,6 +16393,11 @@
+     return AT_SUCCESS;
+ }
+ 
++
++VOS_UINT32 AT_GetM2MFreqLockPara(
++    VOS_UINT8                           ucClientId,
++    AT_MTA_SET_M2M_FREQLOCK_REQ_STRU   *pstFreqLockInfo
++);
+ 
+ VOS_UINT32 AT_GetM2MFreqLockPara(
+     VOS_UINT8                           ucClientId,
+@@ -16096,7 +16430,7 @@
+                 break;
+ 
+             case AT_MTA_M2M_FREQLOCK_MODE_WCDMA:
+-                if ((gastAtParaList[4].usParaLen == 0))
++                if (gastAtParaList[4].usParaLen == 0)
+                 {
+                     pstFreqLockInfo->enableFlag                 = AT_MTA_M2M_FREQLOCK_FLAG_TYPE_ON;
+                     pstFreqLockInfo->ucMode                     = AT_MTA_M2M_FREQLOCK_MODE_WCDMA;
+@@ -16114,7 +16448,7 @@
+                 break;
+ 
+             case AT_MTA_M2M_FREQLOCK_MODE_TDSCDMA:
+-                if ((gastAtParaList[4].usParaLen == 0))
++                if (gastAtParaList[4].usParaLen == 0)
+                 {
+                     pstFreqLockInfo->enableFlag                 = AT_MTA_M2M_FREQLOCK_FLAG_TYPE_ON;
+                     pstFreqLockInfo->ucMode                     = AT_MTA_M2M_FREQLOCK_MODE_TDSCDMA;
+@@ -16132,7 +16466,7 @@
+                 break;
+ 
+             case AT_MTA_M2M_FREQLOCK_MODE_LTE:
+-                if ((gastAtParaList[5].usParaLen == 0))
++                if (gastAtParaList[5].usParaLen == 0)
+                 {
+                     pstFreqLockInfo->enableFlag                 = AT_MTA_M2M_FREQLOCK_FLAG_TYPE_ON;
+                     pstFreqLockInfo->ucMode                     = AT_MTA_M2M_FREQLOCK_MODE_LTE;
+@@ -16245,6 +16579,8 @@
+ }
+ 
+ 
++TAF_UINT32 At_StgrSelMenu(TAF_UINT8 ucIndex);
++
+ TAF_UINT32 At_StgrSelMenu(TAF_UINT8 ucIndex)
+ {
+     SI_STK_MENU_SELECTION_STRU *pMenu;
+@@ -16316,6 +16652,8 @@
+     Author      : ---
+     Modification: Created function
+ *****************************************************************************/
++TAF_UINT32 At_ChangeCmdResult(TAF_UINT32 resultNo,TAF_UINT8 *cmdResult);
++
+ TAF_UINT32 At_ChangeCmdResult(TAF_UINT32 resultNo,TAF_UINT8 *cmdResult)
+ {
+     TAF_UINT32 ulResult;
+@@ -16366,6 +16704,8 @@
+     Author      : ---
+     Modification: Created function
+ *****************************************************************************/
++TAF_UINT32 At_StgiGetKey(TAF_UINT8 ucIndex, SI_STK_TERMINAL_RSP_STRU *pRsp);
++
+ TAF_UINT32 At_StgiGetKey(TAF_UINT8 ucIndex, SI_STK_TERMINAL_RSP_STRU *pRsp)
+ {
+     TAF_UINT8 cmdResult;
+@@ -16434,6 +16774,8 @@
+     Author      : ---
+     Modification: Created function
+ *****************************************************************************/
++TAF_UINT32 At_StgiGetInput(TAF_UINT8 ucIndex,SI_STK_TERMINAL_RSP_STRU *pRsp);
++
+ TAF_UINT32 At_StgiGetInput(TAF_UINT8 ucIndex,SI_STK_TERMINAL_RSP_STRU *pRsp)
+ {
+     TAF_UINT8                           cmdResult;
+@@ -16499,6 +16841,8 @@
+ 
+     return AT_SUCCESS;
+ }
++
++TAF_UINT32 At_StgiSelectItem(TAF_UINT8 ucIndex,SI_STK_TERMINAL_RSP_STRU *pRsp);
+ 
+ TAF_UINT32 At_StgiSelectItem(TAF_UINT8 ucIndex,SI_STK_TERMINAL_RSP_STRU *pRsp)
+ {
+@@ -17319,6 +17663,12 @@
+     VOS_UINT8                           ucClientId,
+     AT_SYSCFGEX_RAT_ORDER_STRU         *pstSysCfgExRatOrder,
+     TAF_MMA_SYS_CFG_PARA_STRU          *pstSysCfgExSetPara
++);
++
++VOS_VOID At_ConvertSysCfgExRat(
++    VOS_UINT8                           ucClientId,
++    AT_SYSCFGEX_RAT_ORDER_STRU         *pstSysCfgExRatOrder,
++    TAF_MMA_SYS_CFG_PARA_STRU          *pstSysCfgExSetPara
+ )
+ {
+     VOS_UINT32                          i;
+@@ -17450,6 +17800,10 @@
+ 
+ VOS_VOID AT_ReadRoamCfgInfoNvim(
+     VOS_UINT8                           ucIndex
++);
++
++VOS_VOID AT_ReadRoamCfgInfoNvim(
++    VOS_UINT8                           ucIndex
+ )
+ {
+     NAS_NVIM_ROAM_CFG_INFO_STRU          stRoamFeature;
+@@ -17490,6 +17844,11 @@
+     return;
+ }
+ 
++
++VOS_UINT32 AT_ConvertSysCfgExRatOrderPara(
++    VOS_UINT8                           ucClientId,
++    TAF_MMA_SYS_CFG_PARA_STRU          *pstSysCfgExSetPara
++);
+ 
+ VOS_UINT32 AT_ConvertSysCfgExRatOrderPara(
+     VOS_UINT8                           ucClientId,
+@@ -17735,6 +18094,10 @@
+ 
+ TAF_MMA_USER_SET_PRIO_RAT_ENUM_U8 AT_GetSysCfgPrioRat(
+     TAF_MMA_SYS_CFG_PARA_STRU          *pstSysCfgExSetPara
++);
++
++TAF_MMA_USER_SET_PRIO_RAT_ENUM_U8 AT_GetSysCfgPrioRat(
++    TAF_MMA_SYS_CFG_PARA_STRU          *pstSysCfgExSetPara
+ )
+ {
+     TAF_MMA_USER_SET_PRIO_RAT_ENUM_U8   enUserPrio;
+@@ -17797,6 +18160,11 @@
+ }
+ 
+ 
++
++VOS_UINT32 AT_CheckSysCfgExPara(
++    VOS_UINT8                           ucClientId,
++    TAF_MMA_SYS_CFG_PARA_STRU          *pstSysCfgExSetPara
++);
+ 
+ VOS_UINT32 AT_CheckSysCfgExPara(
+     VOS_UINT8                           ucClientId,
+@@ -17912,6 +18280,10 @@
+ 
+ VOS_UINT32 AT_GetValidNetScanPowerParam(
+     VOS_INT16                          *psCellPower
++);
++
++VOS_UINT32 AT_GetValidNetScanPowerParam(
++    VOS_INT16                          *psCellPower
+ )
+ {
+     VOS_UINT32                          ulCellPower;
+@@ -17970,6 +18342,10 @@
+ 
+ VOS_UINT32 AT_GetValidNetScanBandPara(
+     TAF_USER_SET_PREF_BAND64           *pstPrefBandPara
++);
++
++VOS_UINT32 AT_GetValidNetScanBandPara(
++    TAF_USER_SET_PREF_BAND64           *pstPrefBandPara
+ )
+ {
+     VOS_UINT8                          *pucPara             = VOS_NULL_PTR;
+@@ -18028,6 +18404,10 @@
+ }
+ 
+ 
++
++VOS_UINT32 AT_GetValidNetScanPara(
++    TAF_MMA_NET_SCAN_REQ_STRU          *pstNetScanSetPara
++);
+ 
+ VOS_UINT32 AT_GetValidNetScanPara(
+     TAF_MMA_NET_SCAN_REQ_STRU          *pstNetScanSetPara
+@@ -18156,6 +18536,11 @@
+ VOS_VOID AT_ChangeSysCfgRatPrio(
+     TAF_MMA_MULTIMODE_RAT_CFG_STRU     *pstRatOrder,
+     AT_SYSCFG_RAT_PRIO_ENUM_UINT8       enAcqorder
++);
++
++VOS_VOID AT_ChangeSysCfgRatPrio(
++    TAF_MMA_MULTIMODE_RAT_CFG_STRU     *pstRatOrder,
++    AT_SYSCFG_RAT_PRIO_ENUM_UINT8       enAcqorder
+ )
+ {
+     if (TAF_PH_MAX_GU_RAT_NUM == pstRatOrder->ucRatNum)
+@@ -18187,6 +18572,13 @@
+ 
+ }
+ 
++
++VOS_UINT32 AT_ConvertSysCfgRatOrderPara(
++    VOS_UINT8                           ucClientId,
++    AT_SYSCFG_RAT_TYPE_ENUM_UINT8       enRatMode,
++    AT_SYSCFG_RAT_PRIO_ENUM_UINT8       enAcqorder,
++    TAF_MMA_SYS_CFG_PARA_STRU          *pstSysCfgPara
++);
+ 
+ VOS_UINT32 AT_ConvertSysCfgRatOrderPara(
+     VOS_UINT8                           ucClientId,
+@@ -18395,6 +18787,8 @@
+ #endif
+ 
+ 
++TAF_UINT32 At_CheckDataState(TAF_UINT8 ucDataMode);
++
+ TAF_UINT32 At_CheckDataState(TAF_UINT8 ucDataMode)
+ {
+     TAF_UINT8 ucIndex = 0;
+@@ -19221,7 +19615,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_UpdateSvn(
++static VOS_UINT32 AT_UpdateSvn(
+     MODEM_ID_ENUM_UINT16                enModemId,
+     VOS_UINT8                           aucSvn[],
+     VOS_UINT16                          usSvnLength
+@@ -19270,6 +19664,8 @@
+     return AT_OK;
+ }
+ 
++
++VOS_UINT32 AT_CheckPhyNumPara(AT_PHYNUM_TYPE_ENUM_UINT32 *penSetType);
+ 
+ VOS_UINT32 AT_CheckPhyNumPara(AT_PHYNUM_TYPE_ENUM_UINT32 *penSetType)
+ {
+@@ -19542,7 +19938,7 @@
+ }
+ 
+ 
+-VOS_BOOL At_FistScanSetPortPara(
++static VOS_BOOL At_FistScanSetPortPara(
+     VOS_UINT16                          *pusSemiIndex,
+     VOS_UINT8                           *pucInputString,
+     VOS_UINT16                          usInputLen
+@@ -19605,7 +20001,7 @@
+ }
+ 
+ 
+-VOS_BOOL At_SecScanSetPortFirstPara(
++static VOS_BOOL At_SecScanSetPortFirstPara(
+     VOS_UINT16                          usSemiIndex,
+     VOS_UINT8                           *pucFirstParaCount,
+     VOS_UINT8                           *pucInputString,
+@@ -19661,7 +20057,7 @@
+ }
+ 
+ 
+-VOS_BOOL At_SecScanSetPortSecPara(
++static VOS_BOOL At_SecScanSetPortSecPara(
+     VOS_UINT16                          usSemiIndex,
+     VOS_UINT8                           *pucSecParaCount,
+     VOS_UINT8                           aucSecPara[AT_SETPORT_PARA_MAX_LEN][3],
+@@ -19750,7 +20146,7 @@
+ 
+ 
+ 
+-VOS_BOOL At_SaveSetPortFirstPara(
++static VOS_BOOL At_SaveSetPortFirstPara(
+     VOS_UINT8                           ucFirstParaCount,
+     VOS_UINT8                           *pucFirstPort,
+     VOS_UINT8                           *pucInputString
+@@ -19799,7 +20195,7 @@
+ 
+ 
+ 
+-VOS_BOOL At_SaveSetPortSecPara(
++static VOS_BOOL At_SaveSetPortSecPara(
+     VOS_UINT8                           ucSecParaCount,
+     VOS_UINT8                           *pucSecPort,
+     VOS_UINT8                           aucSecPara[AT_SETPORT_PARA_MAX_LEN][3]
+@@ -19849,6 +20245,13 @@
+     return VOS_TRUE;
+ }
+ 
++
++VOS_UINT32 AT_CheckPortTypePara(
++    VOS_UINT8                           ucFirstParaCount,
++    VOS_UINT8                          *pucFirstPort,
++    VOS_UINT8                           ucSecParaCount,
++    VOS_UINT8                          *pucSecPort
++);
+ 
+ VOS_UINT32 AT_CheckPortTypePara(
+     VOS_UINT8                           ucFirstParaCount,
+@@ -19905,7 +20308,7 @@
+ }
+ 
+ 
+-VOS_BOOL At_IsAvailableSetPortPara(
++static VOS_BOOL At_IsAvailableSetPortPara(
+     VOS_UINT8                           *pucInputString,
+     VOS_UINT16                          usInputLen,
+     VOS_UINT8                           *pucFirstPort,
+@@ -21139,6 +21542,8 @@
+     return AT_OK;
+ }
+ 
++
++TAF_UINT32 AT_ResumeOm2AtMode(TAF_VOID);
+ 
+ TAF_UINT32 AT_ResumeOm2AtMode(TAF_VOID)
+ {
+@@ -22086,6 +22491,10 @@
+ 
+ VOS_UINT32  At_CheckNdisIpv4AddrPara(
+     VOS_UINT8                          *pData,
++    VOS_UINT16                          usLen);
++
++VOS_UINT32  At_CheckNdisIpv4AddrPara(
++    VOS_UINT8                          *pData,
+     VOS_UINT16                          usLen)
+ {
+     VOS_UINT32                          i;
+@@ -22129,7 +22538,7 @@
+ }
+ 
+ 
+-VOS_UINT32  At_NdisIpv4AddParaProc(
++static VOS_UINT32  At_NdisIpv4AddParaProc(
+     VOS_UINT8                          *pData,
+     VOS_UINT16                          usLen,
+     VOS_UINT8                          *pDesData,
+@@ -22592,6 +23001,8 @@
+ }
+ 
+ 
++VOS_UINT32 At_CheckRxDivOrRxPriCmdPara(VOS_VOID);
++
+ VOS_UINT32 At_CheckRxDivOrRxPriCmdPara(VOS_VOID)
+ {
+     /* 参数过多 */
+@@ -22616,6 +23027,11 @@
+     return AT_OK;
+ }
+ 
++
++VOS_UINT32 At_GetUserSetRxDivOrRxPriParaNum(
++                VOS_UINT32      *pulSetDivLowBands,
++                VOS_UINT32      *pulSetDivHighBands
++);
+ 
+ VOS_UINT32 At_GetUserSetRxDivOrRxPriParaNum(
+                 VOS_UINT32      *pulSetDivLowBands,
+@@ -22675,6 +23091,12 @@
+     return AT_OK;
+ }
+ 
++
++VOS_UINT32 At_CovertUserSetRxDivOrRxPriParaToMsInternal(
++    VOS_UINT32 ulSetDivLowBands,
++    VOS_UINT32 ulSetDivHighBands,
++    VOS_UINT16 *pusSetDivBands
++);
+ 
+ VOS_UINT32 At_CovertUserSetRxDivOrRxPriParaToMsInternal(
+     VOS_UINT32 ulSetDivLowBands,
+@@ -23681,6 +24103,8 @@
+ }
+ 
+ 
++VOS_UINT32  At_ConvertSDErrToAtErrCode(VOS_UINT32 ulSDOprtErr);
++
+ VOS_UINT32  At_ConvertSDErrToAtErrCode(VOS_UINT32 ulSDOprtErr)
+ {
+     VOS_UINT32 ulAtSDErrCode;
+@@ -23711,6 +24135,12 @@
+ 
+     return ulAtSDErrCode;
+ }
++
++VOS_BOOL At_IsArrayContentValueEquToPara(
++    VOS_UINT8                           ucValue,
++    VOS_UINT32                          ulArrLen,
++    VOS_UINT8                           aucContent[]
++ );
+ 
+ VOS_BOOL At_IsArrayContentValueEquToPara(
+     VOS_UINT8                           ucValue,
+@@ -23738,6 +24168,8 @@
+ 
+ }
+ 
++
++VOS_UINT32 At_SDOprtRead(VOS_UINT8 ucIndex);
+ 
+ VOS_UINT32 At_SDOprtRead(VOS_UINT8 ucIndex)
+ {
+@@ -23833,6 +24265,8 @@
+ 
+ }
+ 
++VOS_UINT32 At_SDOprtWrtEraseFmt(TAF_UINT8 ucIndex);
++
+ VOS_UINT32 At_SDOprtWrtEraseFmt(TAF_UINT8 ucIndex)
+ {
+     VOS_UINT32                          ulOprtErr;
+@@ -23939,6 +24373,11 @@
+ }
+ 
+  
++ VOS_UINT32 At_CheckRxdivOrRxpriParaIfSupported(
++     VOS_UINT16                         *pusSetBands,
++     VOS_UINT16                         usBands
++ );
++
+  VOS_UINT32 At_CheckRxdivOrRxpriParaIfSupported(
+      VOS_UINT16                         *pusSetBands,
+      VOS_UINT16                         usBands
+@@ -23993,6 +24432,11 @@
+ VOS_UINT32  AT_ProcUus1WithParm(
+     VOS_UINT8                           ucIndex,
+     MN_CALL_UUS1_PARAM_STRU            *pstUus1Group
++);
++
++VOS_UINT32  AT_ProcUus1WithParm(
++    VOS_UINT8                           ucIndex,
++    MN_CALL_UUS1_PARAM_STRU            *pstUus1Group
+ )
+ {
+     VOS_UINT32                          ulRet;
+@@ -24378,6 +24822,10 @@
+ 
+ VOS_UINT32 At_WriteWifiNVToDefault(
+     AT_CUSTOMIZE_ITEM_DFLT_ENUM_UINT8   enCustomizeItem
++);
++
++VOS_UINT32 At_WriteWifiNVToDefault(
++    AT_CUSTOMIZE_ITEM_DFLT_ENUM_UINT8   enCustomizeItem
+ )
+ {
+     TAF_AT_MULTI_WIFI_SEC_STRU              stWifiKey;
+@@ -24434,7 +24882,7 @@
+ }
+ 
+ 
+-VOS_UINT32 At_WriteSimLockNVToDefault(
++static VOS_UINT32 At_WriteSimLockNVToDefault(
+     VOS_UINT8                           ucIndex,
+     AT_CUSTOMIZE_ITEM_DFLT_ENUM_UINT8   enCustomizeItem
+ )
+@@ -24526,6 +24974,11 @@
+ VOS_UINT32 At_SetCustomizeItemToDefaultVal(
+     VOS_UINT8                           ucIndex,
+     AT_CUSTOMIZE_ITEM_DFLT_ENUM_UINT8   enCustomizeItem
++);
++
++VOS_UINT32 At_SetCustomizeItemToDefaultVal(
++    VOS_UINT8                           ucIndex,
++    AT_CUSTOMIZE_ITEM_DFLT_ENUM_UINT8   enCustomizeItem
+ )
+ {
+ 
+@@ -24604,6 +25057,12 @@
+     /*参数个数 = ','个数+1*/
+     return (ulCnt + 1);
+ }
++
++VOS_UINT32 At_AsciiNum2SimLockImsiStr (
++    VOS_UINT8                           *pucDst,
++    VOS_UINT8                           *pucSrc,
++    VOS_UINT16                          usSrcLen
++);
+ 
+ VOS_UINT32 At_AsciiNum2SimLockImsiStr (
+     VOS_UINT8                           *pucDst,
+@@ -25898,6 +26357,11 @@
+ VOS_UINT32 AT_TransferWifiRate(
+     VOS_UINT32                          ulInRate,
+     VOS_UINT32                         *pulOutRate
++);
++
++VOS_UINT32 AT_TransferWifiRate(
++    VOS_UINT32                          ulInRate,
++    VOS_UINT32                         *pulOutRate
+ )
+ {
+     VOS_UINT8                           ucIndex;
+@@ -26437,6 +26901,11 @@
+ VOS_VOID AT_PrintWifiChannelInfo(
+     AT_WIFI_INFO_STRU                  *pstWifiInfo,
+     VOS_UINT8                           ucIndex
++);
++
++VOS_VOID AT_PrintWifiChannelInfo(
++    AT_WIFI_INFO_STRU                  *pstWifiInfo,
++    VOS_UINT8                           ucIndex
+ )
+ {
+     VOS_UINT32                          ulLoopIndex;
+@@ -26532,6 +27001,12 @@
+     return;
+ }
+ 
++
++VOS_VOID AT_PrintWifibPowerInfo(
++    AT_WIFI_INFO_STRU                  *pstWifiInfo,
++    VOS_UINT8                           ucWifiMode,
++    VOS_UINT8                           ucIndex
++);
+ 
+ VOS_VOID AT_PrintWifibPowerInfo(
+     AT_WIFI_INFO_STRU                  *pstWifiInfo,
+@@ -26572,6 +27047,12 @@
+     AT_WIFI_INFO_STRU                  *pstWifiInfo,
+     VOS_UINT8                           ucWifiMode,
+     VOS_UINT8                           ucIndex
++);
++
++VOS_VOID AT_PrintWifigPowerInfo(
++    AT_WIFI_INFO_STRU                  *pstWifiInfo,
++    VOS_UINT8                           ucWifiMode,
++    VOS_UINT8                           ucIndex
+ )
+ {
+ 
+@@ -26607,6 +27088,12 @@
+     AT_WIFI_INFO_STRU                  *pstWifiInfo,
+     VOS_UINT8                           ucWifiMode,
+     VOS_UINT8                           ucIndex
++);
++
++VOS_VOID AT_PrintWifinPowerInfo(
++    AT_WIFI_INFO_STRU                  *pstWifiInfo,
++    VOS_UINT8                           ucWifiMode,
++    VOS_UINT8                           ucIndex
+ )
+ {
+     /* 输出802.11n制式期望功率 */
+@@ -26636,6 +27123,11 @@
+     }
+ }
+ 
++
++VOS_VOID AT_PrintWifiPowerInfo(
++    AT_WIFI_INFO_STRU                  *pstWifiInfo,
++    VOS_UINT8                           ucIndex
++);
+ 
+ VOS_VOID AT_PrintWifiPowerInfo(
+     AT_WIFI_INFO_STRU                  *pstWifiInfo,
+@@ -28168,7 +28660,7 @@
+ 
+ 
+ 
+-VOS_UINT32 AT_SetApRptPortSelectTwoPara(void)
++static VOS_UINT32 AT_SetApRptPortSelectTwoPara(void)
+ {
+     VOS_UINT32                          ulResult0;
+     VOS_UINT32                          ulResult1;
+@@ -28211,7 +28703,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_SetApRptPortSelectThreePara(void)
++static VOS_UINT32 AT_SetApRptPortSelectThreePara(void)
+ {
+     VOS_UINT32                          ulResult0;
+     VOS_UINT32                          ulResult1;
+@@ -28497,6 +28989,8 @@
+ 
+ 
+ 
++VOS_UCHAR ToBase64Char(const VOS_UCHAR code6bit);
++
+ VOS_UCHAR ToBase64Char(const VOS_UCHAR code6bit)
+ {
+     VOS_UCHAR                           ucValue;
+@@ -28538,6 +29032,8 @@
+ }
+ 
+ 
++
++VOS_VOID AtBase64Encode(const VOS_VOID* pdata,const VOS_UINT32 data_size,VOS_VOID* out_pcode);
+ 
+ VOS_VOID AtBase64Encode(const VOS_VOID* pdata,const VOS_UINT32 data_size,VOS_VOID* out_pcode)
+ {
+@@ -28722,6 +29218,8 @@
+ 
+ 
+ 
++VOS_UINT32 AT_RsfrSimLockProc(VOS_UINT8* pgcSrcData, VOS_UINT16* pusLen);
++
+ VOS_UINT32 AT_RsfrSimLockProc(VOS_UINT8* pgcSrcData, VOS_UINT16* pusLen)
+ {
+     TAF_CUSTOM_SIM_LOCK_PLMN_INFO_STRU  stSimLockPlmnInfo;
+@@ -28973,7 +29471,7 @@
+ 
+ 
+ 
+-VOS_VOID AT_RsfwSimLockProc(VOS_UINT8 *pucData, VOS_UINT16 usLen)
++static VOS_VOID AT_RsfwSimLockProc(VOS_UINT8 *pucData, VOS_UINT16 usLen)
+ {
+     VOS_UINT16 i = 0;
+     VOS_UINT32 usNum = 0;
+@@ -29170,7 +29668,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_ProcAuthPubkeyExData(
++static VOS_UINT32 AT_ProcAuthPubkeyExData(
+     VOS_UINT32                          ulParaLen,
+     VOS_UINT8                          *pucPubKeyData
+ )
+@@ -29534,7 +30032,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_CheckPhonePhyNumPara(DRV_AGENT_PH_PHYNUM_TYPE_ENUM_UINT8 *penSetType)
++static VOS_UINT32 AT_CheckPhonePhyNumPara(DRV_AGENT_PH_PHYNUM_TYPE_ENUM_UINT8 *penSetType)
+ {
+     /* <type>参数检查: 支持设置物理号IMEI或SN，否则, 直接返回物理号类型错误 */
+     /* 全部格式化为大写字符 */
+@@ -30024,7 +30522,7 @@
+ }
+ 
+ #if (FEATURE_ON == FEATURE_AGPS)
+-#if (FEATURE_ON == FEATURE_AGPS_GPIO)
++#ifdef AT_HAS_GPS_REF_CLK
+ 
+ gps_rat_mode_enum AT_SysModeToGpsRatMode(
+     TAF_SYS_MODE_ENUM_UINT8             enSysMode
+@@ -30110,7 +30608,7 @@
+ 
+     return enRatMode;
+ }
+-#endif/* #if (FEATURE_ON == FEATURE_AGPS_GPIO) */
++#endif/* #ifdef AT_HAS_GPS_REF_CLK */
+ 
+ 
+ VOS_INT AT_SetCgpsClock(
+@@ -30119,7 +30617,7 @@
+     MTA_AT_RAT_MODE_ENUM_UINT8          enSysMode
+ )
+ {
+-#if (FEATURE_ON == FEATURE_AGPS_GPIO)
++#ifdef AT_HAS_GPS_REF_CLK
+     gps_modem_id_enum                   enGpsModemId;
+     gps_rat_mode_enum                   enRatMode;
+ 
+@@ -30156,9 +30654,15 @@
+     VOS_BOOL                            bEnableFlg,
+     MODEM_ID_ENUM_UINT16                enModemId,
+     TAF_SYS_MODE_ENUM_UINT8             enSysMode
++);
++
++VOS_INT AT_CfgGpsRefClk(
++    VOS_BOOL                            bEnableFlg,
++    MODEM_ID_ENUM_UINT16                enModemId,
++    TAF_SYS_MODE_ENUM_UINT8             enSysMode
+ )
+ {
+-#if (FEATURE_ON == FEATURE_AGPS_GPIO)
++#ifdef AT_HAS_GPS_REF_CLK
+     gps_modem_id_enum                   enGpsModemId;
+     gps_rat_mode_enum                   enRatMode;
+ 
+@@ -30546,7 +31050,7 @@
+ VOS_UINT32 AT_SetLogNvePara(VOS_UINT8 ucIndex)
+ {
+ #if (VOS_OS_VER == VOS_LINUX)
+-#ifdef BSP_CONFIG_HI3650
++#if defined(BSP_CONFIG_HI3650) && IS_REACHABLE(CONFIG_HISI_NVE)
+     VOS_INT32                           uResult;
+     struct hisi_nve_info_user           stLogCfg={0,0,{0,},0,{0,}};
+ 
+@@ -30587,8 +31091,10 @@
+     {
+         return AT_ERROR;
+     }
++    return AT_OK;
++#else
++    return AT_ERROR;
+ #endif
+-    return AT_OK;
+ #else
+     return AT_OK;
+ #endif
+@@ -30759,7 +31265,7 @@
+ #endif
+ 
+ 
+-VOS_UINT32 AT_FillApdsPara(
++static VOS_UINT32 AT_FillApdsPara(
+     VOS_UINT8                           ucIndex,
+     MN_CALL_ORIG_PARAM_STRU            *pstOrigParam
+ )
+@@ -30850,7 +31356,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_FillApdsPara_Part2(
++static VOS_UINT32 AT_FillApdsPara_Part2(
+     VOS_UINT8                           ucIndex,
+     MN_CALL_ORIG_PARAM_STRU            *pstOrigParam
+ )
+@@ -31219,7 +31725,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_CheckBodySarWcdmaPara(
++static VOS_UINT32 AT_CheckBodySarWcdmaPara(
+     AT_BODYSARWCDMA_SET_PARA_STRU      *pstBodySarWcdmaPara)
+ {
+     AT_NV_WG_RF_MAIN_BAND_STRU          stWGBand;
+@@ -31298,7 +31804,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_FillBodySarWcdmaPara(
++static VOS_UINT32 AT_FillBodySarWcdmaPara(
+     AT_BODYSARWCDMA_SET_PARA_STRU      *pstBodySarWcdmaPara,
+     MTA_BODY_SAR_PARA_STRU             *pstBodySarPara)
+ {
+@@ -31451,7 +31957,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_CheckBodySarGsmPara(
++static VOS_UINT32 AT_CheckBodySarGsmPara(
+     AT_BODYSARGSM_SET_PARA_STRU        *pstBodySarGsmPara)
+ {
+     VOS_UINT32                          ulGBand;
+@@ -31527,7 +32033,7 @@
+ }
+ 
+ 
+-VOS_VOID AT_FillBodySarGsmPara(
++static VOS_VOID AT_FillBodySarGsmPara(
+     AT_BODYSARGSM_SET_PARA_STRU        *pstBodySarGsmPara,
+     MTA_BODY_SAR_PARA_STRU             *pstBodySarPara)
+ {
+@@ -31711,7 +32217,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_CommBoosterParaCheck(VOS_VOID)
++static VOS_UINT32 AT_CommBoosterParaCheck(VOS_VOID)
+ {
+     if (AT_CMD_OPT_SET_PARA_CMD != g_stATParseCmd.ucCmdOptType)
+     {
+@@ -32455,7 +32961,7 @@
+ }
+ 
+ 
+-VOS_VOID At_MapInputValueToCcwaiMode(
++static VOS_VOID At_MapInputValueToCcwaiMode(
+     VOS_UINT32                          ulValue,
+     TAF_CALL_CCWAI_MODE_ENUM_UINT8     *penMode
+ )
+@@ -32479,7 +32985,7 @@
+ }
+ 
+ 
+-VOS_VOID At_MapInputValueToCcwaiSrvClass(
++static VOS_VOID At_MapInputValueToCcwaiSrvClass(
+     VOS_UINT32                                              ulValue,
+     TAF_CALL_CCWAI_SRV_CLASS_ENUM_UINT8                    *penSrvClass
+ )
+@@ -32874,7 +33380,7 @@
+ #endif
+ 
+ 
+-VOS_UINT32 AT_SetEOPlmnParaCheck(VOS_VOID)
++static VOS_UINT32 AT_SetEOPlmnParaCheck(VOS_VOID)
+ {
+ 
+     /*参数有效性检查*/
+@@ -33486,7 +33992,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_FillEconfDialPara(
++static VOS_UINT32 AT_FillEconfDialPara(
+     VOS_UINT8                           ucIndex,
+     TAF_CALL_ECONF_DIAL_REQ_STRU       *pstDialParam
+ )
+@@ -34449,7 +34955,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_AddSpecRatIntoPlatform(
++static VOS_UINT32 AT_AddSpecRatIntoPlatform(
+     PLATFORM_RAT_TYPE_ENUM_UINT16       enRatType,
+     PLATAFORM_RAT_CAPABILITY_STRU      *pstPlatform
+ )
+@@ -34466,7 +34972,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_RemoveSpecRatFromPlatform(
++static VOS_UINT32 AT_RemoveSpecRatFromPlatform(
+     PLATFORM_RAT_TYPE_ENUM_UINT16       enRatType,
+     PLATAFORM_RAT_CAPABILITY_STRU      *pstPlatform
+ )
+@@ -34490,7 +34996,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_IsPlatformValidRemovingXCap(
++static VOS_UINT32 AT_IsPlatformValidRemovingXCap(
+     PLATAFORM_RAT_CAPABILITY_STRU      *pstModemPlatform
+ )
+ {
+@@ -34522,7 +35028,7 @@
+ 
+ 
+ 
+-VOS_UINT32 AT_CheckSwitchCdmaModePara(
++static VOS_UINT32 AT_CheckSwitchCdmaModePara(
+     PLATAFORM_RAT_CAPABILITY_STRU      *pstModem0PlatRat,
+     PLATAFORM_RAT_CAPABILITY_STRU      *pstModem1PlatRat,
+     PLATAFORM_RAT_CAPABILITY_STRU      *pstModem2PlatRat,
+@@ -36263,7 +36769,7 @@
+ }
+ 
+ 
+-VOS_UINT32 TAF_MMA_BuildBorderInfo(
++static VOS_UINT32 TAF_MMA_BuildBorderInfo(
+     VOS_UINT32                                              ulBsTotalLen,
+     TAF_MMA_BORDER_INFO_STRU                               *pstBorderInfo
+ )

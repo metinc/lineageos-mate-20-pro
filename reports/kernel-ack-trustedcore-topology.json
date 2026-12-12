@@ -1,0 +1,564 @@
+{
+  "status": "reference_cpu0_cfc_trace_path_and_clock_dependencies_identified",
+  "cpu0_path": [
+    "/amba/etm@0,ed840000",
+    "/amba/funnel@1,ed001000",
+    "/amba/etb@1,ed002000",
+    "/amba/funnel@2,ec031000",
+    "/amba/etb@2,ec036000"
+  ],
+  "components": {
+    "/amba/etm@0,ed840000": {
+      "compatible": [
+        "arm,coresight-etm4x",
+        "arm,primecell"
+      ],
+      "address": "0xed840000",
+      "bytes": 4096,
+      "disable_in_cfc": false,
+      "firmware_owned": false,
+      "cpu_node": "/cpus/cpu@0",
+      "clocks": [
+        {
+          "provider": "/clocks@0/apb_pclk",
+          "arguments": []
+        }
+      ],
+      "clock_names": [
+        "apb_pclk"
+      ],
+      "outputs": [
+        {
+          "local_endpoint": "/amba/etm@0,ed840000/port/endpoint",
+          "remote_endpoint": "/amba/funnel@1,ed001000/ports/port@1/endpoint",
+          "target": "/amba/funnel@1,ed001000",
+          "remote_port": 0
+        }
+      ]
+    },
+    "/amba/etm@1,ed940000": {
+      "compatible": [
+        "arm,coresight-etm4x",
+        "arm,primecell"
+      ],
+      "address": "0xed940000",
+      "bytes": 4096,
+      "disable_in_cfc": false,
+      "firmware_owned": false,
+      "cpu_node": "/cpus/cpu@100",
+      "clocks": [
+        {
+          "provider": "/clocks@0/apb_pclk",
+          "arguments": []
+        }
+      ],
+      "clock_names": [
+        "apb_pclk"
+      ],
+      "outputs": [
+        {
+          "local_endpoint": "/amba/etm@1,ed940000/port/endpoint",
+          "remote_endpoint": "/amba/funnel@1,ed001000/ports/port@2/endpoint",
+          "target": "/amba/funnel@1,ed001000",
+          "remote_port": 1
+        }
+      ]
+    },
+    "/amba/etm@2,eda40000": {
+      "compatible": [
+        "arm,coresight-etm4x",
+        "arm,primecell"
+      ],
+      "address": "0xeda40000",
+      "bytes": 4096,
+      "disable_in_cfc": false,
+      "firmware_owned": false,
+      "cpu_node": "/cpus/cpu@200",
+      "clocks": [
+        {
+          "provider": "/clocks@0/apb_pclk",
+          "arguments": []
+        }
+      ],
+      "clock_names": [
+        "apb_pclk"
+      ],
+      "outputs": [
+        {
+          "local_endpoint": "/amba/etm@2,eda40000/port/endpoint",
+          "remote_endpoint": "/amba/funnel@1,ed001000/ports/port@3/endpoint",
+          "target": "/amba/funnel@1,ed001000",
+          "remote_port": 2
+        }
+      ]
+    },
+    "/amba/etm@3,edb40000": {
+      "compatible": [
+        "arm,coresight-etm4x",
+        "arm,primecell"
+      ],
+      "address": "0xedb40000",
+      "bytes": 4096,
+      "disable_in_cfc": false,
+      "firmware_owned": false,
+      "cpu_node": "/cpus/cpu@300",
+      "clocks": [
+        {
+          "provider": "/clocks@0/apb_pclk",
+          "arguments": []
+        }
+      ],
+      "clock_names": [
+        "apb_pclk"
+      ],
+      "outputs": [
+        {
+          "local_endpoint": "/amba/etm@3,edb40000/port/endpoint",
+          "remote_endpoint": "/amba/funnel@1,ed001000/ports/port@4/endpoint",
+          "target": "/amba/funnel@1,ed001000",
+          "remote_port": 3
+        }
+      ]
+    },
+    "/amba/etm@4,edc40000": {
+      "compatible": [
+        "arm,coresight-etm4x",
+        "arm,primecell"
+      ],
+      "address": "0xedc40000",
+      "bytes": 4096,
+      "disable_in_cfc": false,
+      "firmware_owned": false,
+      "cpu_node": "/cpus/cpu@400",
+      "clocks": [
+        {
+          "provider": "/clocks@0/apb_pclk",
+          "arguments": []
+        }
+      ],
+      "clock_names": [
+        "apb_pclk"
+      ],
+      "outputs": [
+        {
+          "local_endpoint": "/amba/etm@4,edc40000/port/endpoint",
+          "remote_endpoint": "/amba/funnel@1,ed001000/ports/port@5/endpoint",
+          "target": "/amba/funnel@1,ed001000",
+          "remote_port": 4
+        }
+      ]
+    },
+    "/amba/etm@5,edd40000": {
+      "compatible": [
+        "arm,coresight-etm4x",
+        "arm,primecell"
+      ],
+      "address": "0xedd40000",
+      "bytes": 4096,
+      "disable_in_cfc": false,
+      "firmware_owned": false,
+      "cpu_node": "/cpus/cpu@500",
+      "clocks": [
+        {
+          "provider": "/clocks@0/apb_pclk",
+          "arguments": []
+        }
+      ],
+      "clock_names": [
+        "apb_pclk"
+      ],
+      "outputs": [
+        {
+          "local_endpoint": "/amba/etm@5,edd40000/port/endpoint",
+          "remote_endpoint": "/amba/funnel@1,ed001000/ports/port@6/endpoint",
+          "target": "/amba/funnel@1,ed001000",
+          "remote_port": 5
+        }
+      ]
+    },
+    "/amba/etm@6,ede40000": {
+      "compatible": [
+        "arm,coresight-etm4x",
+        "arm,primecell"
+      ],
+      "address": "0xede40000",
+      "bytes": 4096,
+      "disable_in_cfc": false,
+      "firmware_owned": false,
+      "cpu_node": "/cpus/cpu@600",
+      "clocks": [
+        {
+          "provider": "/clocks@0/apb_pclk",
+          "arguments": []
+        }
+      ],
+      "clock_names": [
+        "apb_pclk"
+      ],
+      "outputs": [
+        {
+          "local_endpoint": "/amba/etm@6,ede40000/port/endpoint",
+          "remote_endpoint": "/amba/funnel@1,ed001000/ports/port@7/endpoint",
+          "target": "/amba/funnel@1,ed001000",
+          "remote_port": 6
+        }
+      ]
+    },
+    "/amba/etm@7,edf40000": {
+      "compatible": [
+        "arm,coresight-etm4x",
+        "arm,primecell"
+      ],
+      "address": "0xedf40000",
+      "bytes": 4096,
+      "disable_in_cfc": false,
+      "firmware_owned": false,
+      "cpu_node": "/cpus/cpu@700",
+      "clocks": [
+        {
+          "provider": "/clocks@0/apb_pclk",
+          "arguments": []
+        }
+      ],
+      "clock_names": [
+        "apb_pclk"
+      ],
+      "outputs": [
+        {
+          "local_endpoint": "/amba/etm@7,edf40000/port/endpoint",
+          "remote_endpoint": "/amba/funnel@1,ed001000/ports/port@8/endpoint",
+          "target": "/amba/funnel@1,ed001000",
+          "remote_port": 7
+        }
+      ]
+    },
+    "/amba/funnel@1,ed001000": {
+      "compatible": [
+        "arm,coresight-funnel",
+        "arm,primecell"
+      ],
+      "address": "0xed001000",
+      "bytes": 4096,
+      "disable_in_cfc": false,
+      "firmware_owned": false,
+      "cpu_node": null,
+      "clocks": [
+        {
+          "provider": "/clocks@0/apb_pclk",
+          "arguments": []
+        }
+      ],
+      "clock_names": [
+        "apb_pclk"
+      ],
+      "outputs": [
+        {
+          "local_endpoint": "/amba/funnel@1,ed001000/ports/port@0/endpoint",
+          "remote_endpoint": "/amba/etb@1,ed002000/ports/port@0/endpoint",
+          "target": "/amba/etb@1,ed002000",
+          "remote_port": 0
+        }
+      ]
+    },
+    "/amba/etb@1,ed002000": {
+      "compatible": [
+        "arm,coresight-tmc",
+        "arm,primecell"
+      ],
+      "address": "0xed002000",
+      "bytes": 4096,
+      "disable_in_cfc": false,
+      "firmware_owned": false,
+      "cpu_node": null,
+      "clocks": [
+        {
+          "provider": "/clocks@0/apb_pclk",
+          "arguments": []
+        }
+      ],
+      "clock_names": [
+        "apb_pclk"
+      ],
+      "outputs": [
+        {
+          "local_endpoint": "/amba/etb@1,ed002000/ports/port@1/endpoint",
+          "remote_endpoint": "/amba/funnel@2,ec031000/ports/port@1/endpoint",
+          "target": "/amba/funnel@2,ec031000",
+          "remote_port": 0
+        }
+      ]
+    },
+    "/amba/funnel@2,ec031000": {
+      "compatible": [
+        "arm,coresight-funnel",
+        "arm,primecell"
+      ],
+      "address": "0xec031000",
+      "bytes": 4096,
+      "disable_in_cfc": false,
+      "firmware_owned": false,
+      "cpu_node": null,
+      "clocks": [
+        {
+          "provider": "/clocks@0/crgctrl@0xfff35000/clk_at",
+          "arguments": []
+        },
+        {
+          "provider": "/clocks@0/apb_pclk",
+          "arguments": []
+        }
+      ],
+      "clock_names": [
+        "clk_topcs_atclk",
+        "apb_pclk"
+      ],
+      "outputs": [
+        {
+          "local_endpoint": "/amba/funnel@2,ec031000/ports/port@0/endpoint",
+          "remote_endpoint": "/amba/etb@2,ec036000/ports/port@0/endpoint",
+          "target": "/amba/etb@2,ec036000",
+          "remote_port": 0
+        }
+      ]
+    },
+    "/amba/etb@2,ec036000": {
+      "compatible": [
+        "arm,coresight-tmc",
+        "arm,primecell"
+      ],
+      "address": "0xec036000",
+      "bytes": 4096,
+      "disable_in_cfc": false,
+      "firmware_owned": true,
+      "cpu_node": null,
+      "clocks": [
+        {
+          "provider": "/clocks@0/crgctrl@0xfff35000/clk_at",
+          "arguments": []
+        },
+        {
+          "provider": "/clocks@0/apb_pclk",
+          "arguments": []
+        }
+      ],
+      "clock_names": [
+        "clk_topcs_atclk",
+        "apb_pclk"
+      ],
+      "outputs": [
+        {
+          "local_endpoint": "/amba/etb@2,ec036000/ports/port@1/endpoint",
+          "remote_endpoint": "/amba/replicator@0/ports/port@0/endpoint",
+          "target": null,
+          "remote_port": 0
+        }
+      ]
+    },
+    "/amba/etr@0,ec033000": {
+      "compatible": [
+        "arm,coresight-tmc",
+        "arm,primecell"
+      ],
+      "address": "0xec033000",
+      "bytes": 4096,
+      "disable_in_cfc": true,
+      "firmware_owned": false,
+      "cpu_node": null,
+      "clocks": [
+        {
+          "provider": "/clocks@0/crgctrl@0xfff35000/clk_at",
+          "arguments": []
+        },
+        {
+          "provider": "/clocks@0/apb_pclk",
+          "arguments": []
+        }
+      ],
+      "clock_names": [
+        "clk_topcs_atclk",
+        "apb_pclk"
+      ],
+      "outputs": []
+    }
+  },
+  "clock_providers": {
+    "/clocks@0/apb_pclk": {
+      "properties_hex": {
+        "compatible": "66697865642d636c6f636b00",
+        "#clock-cells": "00000000",
+        "clock-frequency": "01312d00",
+        "clock-output-names": "6170625f70636c6b00"
+      },
+      "parents": []
+    },
+    "/clocks@0/crgctrl@0xfff35000/clk_at": {
+      "properties_hex": {
+        "compatible": "66697865642d666163746f722d636c6f636b00",
+        "#clock-cells": "00000000",
+        "clocks": "0000015f",
+        "clock-div": "00000001",
+        "clock-mult": "00000001",
+        "clock-output-names": "636c6b5f617400"
+      },
+      "parents": [
+        {
+          "provider": "/clocks@0/crgctrl@0xfff35000/clk_atdvfs",
+          "arguments": []
+        }
+      ]
+    },
+    "/clocks@0/crgctrl@0xfff35000/clk_atdvfs": {
+      "properties_hex": {
+        "compatible": "686973696c69636f6e2c6869337878782d636c6b2d6761746500",
+        "#clock-cells": "00000000",
+        "clock-id": "00000013",
+        "peri_dvfs_sensitive": "",
+        "hisilicon,sensitive-freq": "0000000000000000",
+        "hisilicon,sensitive-volt": "000000000000000100000003",
+        "hisilicon,clk-dvfs-level": "00000002",
+        "clocks": "0000015e",
+        "hisilicon,hi3xxx-clkgate": "0000000000000000",
+        "clock-output-names": "636c6b5f61746476667300"
+      },
+      "parents": [
+        {
+          "provider": "/clocks@0/crgctrl@0xfff35000/clk_cssys_div",
+          "arguments": []
+        }
+      ]
+    },
+    "/clocks@0/crgctrl@0xfff35000/clk_cssys_div": {
+      "properties_hex": {
+        "compatible": "686973696c69636f6e2c6869337878782d636c6b2d64697600",
+        "#clock-cells": "00000000",
+        "hiword": "",
+        "clock-fpga": "636c6b5f667067615f31306d00",
+        "clocks": "0000015a",
+        "hisilicon,clkdiv-table": "0000000200000001",
+        "hisilicon,clkdiv": "000000ec00002000",
+        "clock-output-names": "636c6b5f63737379735f64697600"
+      },
+      "parents": [
+        {
+          "provider": "/clocks@0/crgctrl@0xfff35000/autodiv_sysbus",
+          "arguments": []
+        }
+      ]
+    },
+    "/clocks@0/crgctrl@0xfff35000/autodiv_sysbus": {
+      "properties_hex": {
+        "compatible": "686973696c69636f6e2c636c6b2d6761746500",
+        "#clock-cells": "00000000",
+        "hiword": "",
+        "clocks": "00000154",
+        "hisilicon,clkgate": "0000040400000005",
+        "clock-output-names": "6175746f6469765f73797362757300"
+      },
+      "parents": [
+        {
+          "provider": "/clocks@0/crgctrl@0xfff35000/div_sysbus_pll",
+          "arguments": []
+        }
+      ]
+    },
+    "/clocks@0/crgctrl@0xfff35000/div_sysbus_pll": {
+      "properties_hex": {
+        "compatible": "66697865642d666163746f722d636c6f636b00",
+        "#clock-cells": "00000000",
+        "clock-fpga": "636c6b5f667067615f34306d00",
+        "clocks": "00000153",
+        "clock-div": "00000007",
+        "clock-mult": "00000001",
+        "clock-output-names": "6469765f7379736275735f706c6c00"
+      },
+      "parents": [
+        {
+          "provider": "/clocks@0/crgctrl@0xfff35000/sel_sysbus",
+          "arguments": []
+        }
+      ]
+    },
+    "/clocks@0/crgctrl@0xfff35000/sel_sysbus": {
+      "properties_hex": {
+        "compatible": "686973696c69636f6e2c6869337878782d636c6b2d6d757800",
+        "#clock-cells": "00000000",
+        "hiword": "",
+        "clocks": "0000014b00000120",
+        "hisilicon,clkmux-reg": "000000ac00000001",
+        "clock-output-names": "73656c5f73797362757300"
+      },
+      "parents": [
+        {
+          "provider": "/clocks@0/clk_ppll1",
+          "arguments": []
+        },
+        {
+          "provider": "/clocks@0/sctrl@0xfff0a000/clk_ap_ppll0",
+          "arguments": []
+        }
+      ]
+    },
+    "/clocks@0/sctrl@0xfff0a000/clk_ap_ppll0": {
+      "properties_hex": {
+        "compatible": "686973696c69636f6e2c6b6972696e2d70706c6c2d6374726c00",
+        "#clock-cells": "00000000",
+        "clocks": "0000011f",
+        "hisilicon,ipc-lpm3-cmd-en": "000d000200000000",
+        "hisilicon,ipc-lpm3-cmd-dis": "000d010200000000",
+        "clock-output-names": "636c6b5f61705f70706c6c3000"
+      },
+      "parents": [
+        {
+          "provider": "/clocks@0/clk_ppll0",
+          "arguments": []
+        }
+      ]
+    },
+    "/clocks@0/clk_ppll0": {
+      "properties_hex": {
+        "compatible": "66697865642d636c6f636b00",
+        "#clock-cells": "00000000",
+        "clock-frequency": "62f19700",
+        "clock-output-names": "636c6b5f70706c6c3000"
+      },
+      "parents": []
+    },
+    "/clocks@0/clk_ppll1": {
+      "properties_hex": {
+        "compatible": "66697865642d636c6f636b00",
+        "#clock-cells": "00000000",
+        "clock-frequency": "6f38e680",
+        "clock-output-names": "636c6b5f70706c6c3100"
+      },
+      "parents": []
+    }
+  },
+  "clock_summary_lines": [
+    " apb_pclk                                48           48    20000000          0 0  ",
+    " clk_ppll1                                0            0  1866000000          0 0  ",
+    " clk_ppll0                                1            1  1660000000          0 0  ",
+    "    clk_ap_ppll0                          4            4  1660000000          0 0  ",
+    "       sel_sysbus                         1            1  1660000000          0 0  ",
+    "          div_sysbus_pll                  6            6   237142857          0 0  ",
+    "             autodiv_sysbus               1            1   237142857          0 0  ",
+    "                clk_cssys_div             0            0   118571428          0 0  ",
+    "                   clk_atdvfs             0            0   118571428          0 0  ",
+    "                      clk_at              0            0   118571428          0 0  "
+  ],
+  "source_policy": "Firmware-owned sink keeps ops=NULL in the original driver.",
+  "inputs": {
+    "scripts/inspect_ack_trustedcore_topology.py": "4e3ebd049e2f33aa43b2b50efaf4958db273a2e2e05d699a183dc0d0f05112a4",
+    "work/kernel-ack-6.18/tee-port/reference-live.dtb": "1c2c9c4b38a973ee6177d6d217b67f4215cbe25cdb458c7f9a3a1a93ebca8e34",
+    "work/kernel-ack-6.18/tee-port/reference-clocks.txt": "32b822c363c80927f70192be40721b52684688fa2dc4f4194d4d1f77998b45ce",
+    "work/kernel/source-restored/drivers/hisi/tzdriver/cfc_coresight.c": "410412ddc01a6ccb91532c1c525783fa08f7b58e568e4af1f93bd8209748c0e2",
+    "reports/kernel-ack-trustedcore-reference-state.json": "4e2034901953de5512d19ff270a1de73af25eafbf114a0dd9e0725ed72dc660b"
+  },
+  "hardware_registers_read": false,
+  "ack_cfc_driver_tested": false,
+  "limits": [
+    "Live reference DT and software clock counts describe the reference configuration; ACK support is not implemented by this inventory.",
+    "Clock parent lists include mux candidates; this does not prove which hardware mux input is selected.",
+    "The sink marked cfc-used-in-tee must retain the original firmware ownership policy.",
+    "CPU0 is the initial maxcpus=1 bring-up path; full multicore trace and CPU power management remain required."
+  ]
+}

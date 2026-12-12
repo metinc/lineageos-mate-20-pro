@@ -1,0 +1,23 @@
+on post-fs-data
+    mkdir /data/vendor/gnss 0770 system system
+    mkdir /data/vendor/log 0750 root system
+    mkdir /data/vendor/log/gps 0770 gps system
+    chown gps system /sys/hi110x_ps/gnss_lowpower_state
+    chmod 0660 /sys/hi110x_ps/gnss_lowpower_state
+    start vendor.lya-gnss-receiver
+    start vendor.lya-gnss-hal
+
+service vendor.lya-gnss-receiver /vendor/bin/hignss_hisi -normal
+    class hal
+    user gps
+    group gps system inet wakelock
+    setenv LD_CONFIG_FILE /vendor/etc/ld.config.lya-gnss.txt
+    disabled
+
+service vendor.lya-gnss-hal /vendor/bin/hw/android.hardware.gnss-service.lya
+    class hal
+    interface aidl android.hardware.gnss.IGnss/default
+    user system
+    group system gps wakelock
+    setenv LD_CONFIG_FILE /vendor/etc/ld.config.lya-gnss.txt
+    disabled

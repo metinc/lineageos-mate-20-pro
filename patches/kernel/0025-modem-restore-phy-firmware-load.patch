@@ -1,0 +1,35 @@
+--- a/drivers/hisi/modem/drv/loadm/load_image.c
++++ b/drivers/hisi/modem/drv/loadm/load_image.c
+@@ -106,6 +106,7 @@
+ struct image_type_name  modem_images_root[] =
+ {
+     {MODEM, DDR_MCORE_ADDR,         DDR_MCORE_SIZE,       MODEM_IMAGE_PATH,  "balong_modem.bin"},
++    {DSP,   DDR_TLPHY_IMAGE_ADDR,  DDR_TLPHY_IMAGE_SIZE, MODEM_IMAGE_PATH,  "phy.bin"},
+     {HIFI,  DDR_HIFI_ADDR,          DDR_HIFI_SIZE,        MODEM_IMAGE_PATH,  "hifi.img"},/* Ô¤Áô */
+     {TAS,   0,                      0,                    MODEM_IMAGE_PATH,  "tas.bin"},
+     {WAS,   0,                      0,                    MODEM_IMAGE_PATH,  "was.bin"},
+@@ -124,6 +125,7 @@
+ struct image_type_name modem_images_vendor[] =
+ {
+     {MODEM, DDR_MCORE_ADDR,         DDR_MCORE_SIZE,       MODEM_IMAGE_PATH_VENDOR,  "balong_modem.bin"},
++    {DSP,   DDR_TLPHY_IMAGE_ADDR,  DDR_TLPHY_IMAGE_SIZE, MODEM_IMAGE_PATH_VENDOR,  "phy.bin"},
+     {HIFI,  DDR_HIFI_ADDR,          DDR_HIFI_SIZE,        MODEM_IMAGE_PATH_VENDOR,  "hifi.img"},/* Ô¤Áô */
+     {TAS,   0,                      0,                    MODEM_IMAGE_PATH_VENDOR,  "tas.bin"},
+     {WAS,   0,                      0,                    MODEM_IMAGE_PATH_VENDOR,  "was.bin"},
+@@ -1083,9 +1085,13 @@
+         memset_s(&g_cold_patch_info,sizeof(g_cold_patch_info),0,sizeof(g_cold_patch_info));
+     load_modem_cold_patch_image(DSP_COLD_PATCH);
+ 
+-
+-
+-
++    /* The signed PHY image must be verified before the modem image. */
++    ret = load_image(DSP, 0, 0);
++    if(ret)
++    {
++        record_cold_patch_splicing_ret_val(DSP_PATCH, ret);
++        goto error;
++    }
+ 
+     cold_patch_stamp[0][1] = bsp_get_slice_value();
+     update_modem_cold_patch_status(DSP_PATCH);

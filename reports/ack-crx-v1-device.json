@@ -1,0 +1,51 @@
+{
+  "boot_id": "aaa61200-408d-4145-959d-cb6387aa8bb4",
+  "kernel_build_id": "e5d9a28b8ea7b68e00f0de9df77dc7b87f057d3e",
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-17T00:50:00.564253+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "f69384e9bc528d997b6e43b4fd92b348e7b8bd65c11b4fd1feb6c243e1b62335"
+    },
+    "evidence": {
+      "path": "work/ack-crx-v1/maintained-bringup-profile.txt",
+      "sha256": "be6b7c3f10ff82cf6c57eaf4613f68206a353922abc8859c98189e1bf6117478"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "selinux_mode": "Permissive",
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "primary_drm_node": "/dev/dri/card0",
+    "display_node_selector_sha256": "dc619b93c0857880049c219c4426fb8168b32c524b85a0f2af863cc2c9fd78c1",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true,
+    "touch_ui_test_profile": null
+  },
+  "status": "metadata_instrumented_no_relevant_crx_observed",
+  "image_sha256": "68ca27b4394d88107c7dba0118ceaa3909944111f7de174bc3f0a527fe187c52",
+  "evidence": {
+    "wifi-first": {
+      "path": "work/ack-crx-v1/wifi-first.txt",
+      "sha256": "325a6b55b1cd090ddf881254678029d301eb91bbc06eba27bb1ee40ef8b4e4e9"
+    },
+    "wifi-toggle": {
+      "path": "work/ack-crx-v1/wifi-toggle.txt",
+      "sha256": "f6fc917cfece3558b9f835577c9ef10bd690b9091c1927aad83df6b0336838c2"
+    },
+    "wifi-reconnect": {
+      "path": "work/ack-crx-v1/wifi-reconnect.txt",
+      "sha256": "e468ad90174a09560cdf1037c9b04e2900333a5640ca57c204ade8b08f496a7f"
+    },
+    "network-final": {
+      "path": "work/ack-crx-v1/network-final.txt",
+      "sha256": "ab777261b39968f5dda983bef8aa9a8af135a9c2a04dac11225fb6db9f064066"
+    }
+  },
+  "limitations": [
+    "No CRX subtype 8\u201312 was logged; rate-limiting and unobserved paths prevent proving no such events occur.",
+    "No on-air disconnect or actual firmware event-number ABI was verified.",
+    "Brief connections and pings do not establish reliable authentication or sustained connectivity."
+  ]
+}

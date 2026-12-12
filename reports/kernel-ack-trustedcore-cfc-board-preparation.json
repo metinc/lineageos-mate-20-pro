@@ -1,0 +1,139 @@
+{
+  "status": "host_verified_cfc_clock_board_candidate_not_device_tested",
+  "kernel": {
+    "path": "artifacts/kernel-ack-cfc-board-fc924a334420/kernel.img",
+    "sha256": "fc924a334420f930d587530ef2be27f8abd4738ec4f19912bbd2f8295cec0595",
+    "bytes": 25165824
+  },
+  "artifacts": {
+    "kernel.img": {
+      "path": "artifacts/kernel-ack-cfc-board-fc924a334420/kernel.img",
+      "sha256": "fc924a334420f930d587530ef2be27f8abd4738ec4f19912bbd2f8295cec0595",
+      "bytes": 25165824
+    },
+    "Image": {
+      "path": "artifacts/kernel-ack-cfc-board-fc924a334420/Image",
+      "sha256": "107790d13337cbf24bf17d407777e56dbf27d89f9e06b24e8186fff458e85e60",
+      "bytes": 31494152
+    },
+    "Image.gz": {
+      "path": "artifacts/kernel-ack-cfc-board-fc924a334420/Image.gz",
+      "sha256": "64dd5c1b834e88231a0364ab4aa640ce83ba2866233d61cd19a85e473f9c8c6f",
+      "bytes": 11576527
+    },
+    "kernel.config": {
+      "path": "artifacts/kernel-ack-cfc-board-fc924a334420/kernel.config",
+      "sha256": "e0c9e450bd2a32c8258a668b322b3970f8746078807e4aee380f93d0313f2bb0",
+      "bytes": 88847
+    },
+    "embedded.dtb": {
+      "path": "artifacts/kernel-ack-cfc-board-fc924a334420/embedded.dtb",
+      "sha256": "2653a10820121253ac972d583c4040488dc6bd557ef59e2003c59ceecca1fd0e",
+      "bytes": 8620
+    }
+  },
+  "board_build": {
+    "path": "reports/kernel-ack-trustedcore-cfc-board-build.json",
+    "sha256": "97abb66ac57d9819d998fbc64c3ae14c36016b7c9788651e2722d7fa9d1e3043",
+    "bytes": 6112
+  },
+  "driver_tests": {
+    "ufs-platform": {
+      "path": "reports/kernel-ack-ufs-platform-tests.json",
+      "sha256": "389bac0ad52da0f18849790d51d85d634fd66745d960cca1630d3d282afa82f2",
+      "bytes": 1026
+    },
+    "ufs-host": {
+      "path": "reports/kernel-ack-ufs-host-tests.json",
+      "sha256": "684bf488fe036e976ac5cdefe71f75b330284a7916aaff3a71cf6a0bd250a96c",
+      "bytes": 1830
+    },
+    "ufs-supply": {
+      "path": "reports/kernel-ack-ufs-supply-tests.json",
+      "sha256": "1f94317f1e639913b81094a78775b9beca2cb4150b6c38e1f614feaf5bbf7484",
+      "bytes": 1841
+    },
+    "ufs-vops-error": {
+      "path": "reports/kernel-ack-ufs-vops-error-tests.json",
+      "sha256": "6f17f39be22299dbbcc16fa540f7d6498a449c99292f318b849630974cb137be",
+      "bytes": 1534
+    },
+    "ufs-hce-mapping": {
+      "path": "reports/kernel-ack-ufs-hce-mapping-tests.json",
+      "sha256": "539eb3599b062ecff065639af8cbd2674759e3644f6513d275f06ec1aeab1c03",
+      "bytes": 1277
+    },
+    "regulator-exclusive": {
+      "path": "reports/kernel-ack-regulator-exclusive-tests.json",
+      "sha256": "038cfd2e4be955dd5139e9538efff4a02f64db4300437396c3d23d68b36e088b",
+      "bytes": 985
+    },
+    "display-protocol": {
+      "path": "reports/kernel-ack-display-protocol-tests.json",
+      "sha256": "25ae1ba99b3514f7c33b36e83b6716c5f700a9bcccd23cc6a2e3cca85da60ea6",
+      "bytes": 1074
+    },
+    "display-demo": {
+      "path": "reports/kernel-ack-display-demo-tests.json",
+      "sha256": "d09ed112f5a725fffc57205fbf41b95ad8575d81c996bdf1d5001395bec273cc",
+      "bytes": 719
+    },
+    "erofs-huawei": {
+      "path": "reports/kernel-ack-erofs-huawei-tests.json",
+      "sha256": "d7468c65d02eb10fdde9f8e9ff0e1f1b7ed2fa80ce3f99895efcdaede0d59bf1",
+      "bytes": 3968
+    }
+  },
+  "coverage": {
+    "mmu_cases": 22,
+    "paged_framebuffers": 105,
+    "warm_resume_cases": 2,
+    "capture_checks": 112,
+    "renderer_failure_guards": 13,
+    "legacy_cpu_state_contract": true,
+    "permanent_lifetime_checked": true
+  },
+  "boot_reports": {
+    "idmap-host-tests": {
+      "path": "reports/kernel-ack-trustedcore-cfc-board-idmap-host-tests.json",
+      "sha256": "1b89923ca58c7bfdead10175b864fae6e8092ae042352ee523dc62ec7e6154aa",
+      "bytes": 1408
+    },
+    "boot-map-host-tests": {
+      "path": "reports/kernel-ack-trustedcore-cfc-board-boot-map-host-tests.json",
+      "sha256": "bc4775cdd7b49467f4a71540d62e87b70fea6ae26da47f21f5f1507613fe0a01",
+      "bytes": 2055
+    },
+    "checkpoint-placement": {
+      "path": "reports/kernel-ack-trustedcore-cfc-board-checkpoint-placement.json",
+      "sha256": "17a8cf918116f0b563158a0556bb9cf4ca48565b5f5587f685ab2bb2214944f9",
+      "bytes": 665
+    },
+    "mmu-system-tests": {
+      "path": "reports/kernel-ack-trustedcore-cfc-board-mmu-system-tests.json",
+      "sha256": "52a63398d705642472c4e3492b3a9c0ba67ac5d5bc10f478f517fbf3b0331adb",
+      "bytes": 655572
+    }
+  },
+  "handoff_initramfs": {
+    "path": "reports/kernel-ack-android-initramfs.json",
+    "sha256": "5c6cd2058269bb3b37addec6432ff3a2f31845a62b30c8839b061e1abfe89077",
+    "bytes": 37102
+  },
+  "inputs": {
+    "scripts/prepare_ack_cfc_board_test.py": "c90fb3bd8cd6fbe5bfba825ec0b5837c4c185f994f7fbbd982e95b95ba41d5c1",
+    "scripts/prepare_ack_usb_observe_test.py": "5262742c2afaf6300e1af9af2adff178ea60bac4538026af99e5dfbd6e6c9360",
+    "scripts/prepare_ack_ufs_native_test.py": "a4f6a2cf6dd5160843e9309a1c98e18c94797264cf4533ccf660c4beaa44c2fa",
+    "scripts/ack_geometry.py": "5cadbf5ed183bde5e2fdc7032a4284e05eec48d3ced32501a1a701254444b586"
+  },
+  "fallback_kernel_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "hardware_tested": false,
+  "trace_started": false,
+  "firmware_registration_tested": false,
+  "limits": [
+    "CFC resource/clock probe only; no trace markers/rules, firmware ring or Keymaster.",
+    "Physical clock/voltage behavior, critical power management and Android UI remain unverified.",
+    "Restore the reference kernel before Android handoff; the unchanged watchdog applies only after handoff."
+  ]
+}

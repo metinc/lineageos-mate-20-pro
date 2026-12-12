@@ -1,0 +1,29 @@
+--- a/drivers/hisi/modem/include/ps/gups/acore/ImmInterface.h
++++ b/drivers/hisi/modem/include/ps/gups/acore/ImmInterface.h
+@@ -119,6 +119,15 @@
+ 
+ 
+ 
++unsigned char *IMM_ZcPush_Debug(unsigned short file_id, unsigned short line,
++                                IMM_ZC_STRU *skb, unsigned int len);
++unsigned char *IMM_ZcPull_Debug(unsigned short file_id, unsigned short line,
++                                IMM_ZC_STRU *skb, unsigned int len);
++unsigned char *IMM_ZcPut_Debug(unsigned short file_id, unsigned short line,
++                               IMM_ZC_STRU *skb, unsigned int len);
++void IMM_ZcReserve_Debug(unsigned short file_id, unsigned short line,
++                         IMM_ZC_STRU *skb, unsigned int len);
++
+ extern IMM_ZC_STRU* IMM_ZcStaticAlloc_Debug(unsigned short usFileID, unsigned short usLineNums,
+             unsigned int ulLen);
+ 
+--- a/drivers/hisi/modem/drv/adp/adp_reset.c
++++ b/drivers/hisi/modem/drv/adp/adp_reset.c
+@@ -105,6 +105,8 @@
+ #endif /* end of CONFIG_BALONG_MODEM_RESET */
+ 
+ #ifndef CONFIG_HISI_HIFI_BB
++int hifireset_regcbfunc(const char *pname, pdrv_reset_cbfun pcbfun, int userdata, int priolevel);
++
+ int hifireset_regcbfunc(const char *pname, pdrv_reset_cbfun pcbfun, int userdata, int priolevel)
+ {
+ 	return 0;

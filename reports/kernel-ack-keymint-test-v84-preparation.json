@@ -1,0 +1,91 @@
+{
+  "status": "smp_candidate_repeated_mmu_tests_omitted_not_device_tested",
+  "target": "lya_keymint_test",
+  "kernel": {
+    "path": "artifacts/kernel-ack-keymint-test-352c457d0efe/kernel.img",
+    "sha256": "352c457d0efe7f2d609429a5b821fddce6d84a7243308c958b3e8746537f2aec",
+    "bytes": 25165824
+  },
+  "kernel_build_id": "e6657811db30da8aeb73d0b80239e30636e7262f",
+  "artifacts": {
+    "kernel.img": {
+      "path": "artifacts/kernel-ack-keymint-test-352c457d0efe/kernel.img",
+      "sha256": "352c457d0efe7f2d609429a5b821fddce6d84a7243308c958b3e8746537f2aec",
+      "bytes": 25165824
+    },
+    "Image": {
+      "path": "artifacts/kernel-ack-keymint-test-352c457d0efe/Image",
+      "sha256": "e0476ab29861ab63bd2be689ca30345bb2696252ff465ef1d85e773b643438fe",
+      "bytes": 38914056
+    },
+    "Image.gz": {
+      "path": "artifacts/kernel-ack-keymint-test-352c457d0efe/Image.gz",
+      "sha256": "82c80c5c7f6317a23a740007695b7e722de9977f032df9273250a4b106d8ee03",
+      "bytes": 14601119
+    },
+    "vmlinux": {
+      "path": "artifacts/kernel-ack-keymint-test-352c457d0efe/vmlinux",
+      "sha256": "7c3e5e5dd4d00fe221840ea72c529fb2bd396c899af8e7a479af6403e9d6ed4f",
+      "bytes": 233939168
+    },
+    "System.map": {
+      "path": "artifacts/kernel-ack-keymint-test-352c457d0efe/System.map",
+      "sha256": "6882f2ddadaf94039e19579ae53e2022d22e2f74e89098c776e447dc02fe90ca",
+      "bytes": 3072094
+    },
+    "embedded.dtb": {
+      "path": "artifacts/kernel-ack-keymint-test-352c457d0efe/embedded.dtb",
+      "sha256": "1fb8162c9a35ba4a396766e1362f9d0ac0357bb40dc3bc50a75da8ea1e4b2172",
+      "bytes": 16683
+    },
+    "kernel.config": {
+      "path": "artifacts/kernel-ack-keymint-test-352c457d0efe/kernel.config",
+      "sha256": "6feda5e11b1548cf5248da765bda6dfe6bc8d80f22b746db613a7ab6b2030a1b",
+      "bytes": 110202
+    }
+  },
+  "source_manifest": {
+    "path": "work/kernel-ack-6.18/keymint-test-v84/kernel-inputs.json",
+    "sha256": "2f10fb57af75dd58a83612f3eb9cd6660b5424d4cb48fa465d72db299872dae6",
+    "bytes": 82178
+  },
+  "source_inputs": {
+    "scripts/prepare_ack_gpu_diag_trial.py": "b5978fc5d31d91345c5ab5a8f90e2e11d1b61eb94f4aa83f165ca09551f0fa5e"
+  },
+  "host_reports": {
+    "idmap-host-tests": {
+      "path": "reports/kernel-ack-keymint-test-idmap-host-tests.json",
+      "sha256": "c0f8c801abb236f69aba3016f3f3244f2e7f915120b5558fe866ef14532e59d8",
+      "bytes": 1408
+    },
+    "boot-map-host-tests": {
+      "path": "reports/kernel-ack-keymint-test-boot-map-host-tests.json",
+      "sha256": "4c5950a81befb295e2b4a86ba14538ac4131c46d52a31a3789f9cea10b8be66d",
+      "bytes": 2069
+    },
+    "checkpoint-placement": {
+      "path": "reports/kernel-ack-keymint-test-checkpoint-placement.json",
+      "sha256": "6c7c106b403f6bd04e442f955d57f81a9db9d4c47ed1644e7ce7a94285a8a6e2",
+      "bytes": 665
+    },
+    "gpu-tree": {
+      "path": "reports/ack-gpu-diag-tree-v84-host.json",
+      "sha256": "f0e241f748eb35f1fc058171ed23549c9191882c748f30d3145d12065b7c15eb",
+      "bytes": 539
+    }
+  },
+  "driver_tests": {
+    "dss-recycle": {
+      "path": "reports/ack-dss-recycle-host.json",
+      "sha256": "9112d7c0cc2c5821749f2b2ac05987f296b93eb5c7f20270675f1c78e81947cf",
+      "bytes": 3681
+    }
+  },
+  "hardware_tested": false,
+  "ufs_access_verified": false,
+  "android_boot_verified": false,
+  "repeated_mmu_checks_omitted": true,
+  "leak_sanitizer_disabled_in_sandbox": true,
+  "fallback_kernel_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25"
+}

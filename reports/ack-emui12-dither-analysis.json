@@ -1,0 +1,42 @@
+{
+  "status": "four_EMUI12_dither_controls_match_HarmonyOS4_instructions_not_hardware_tested",
+  "inputs": {
+    "work/reference/huawei-emui12-142/kernel.raw": "5882bf506cddf951a45e38bff513dcd71bc23971923948525c4995e028b3de2c",
+    "work/reference/huawei-emui12-142/kernel.kallsyms": "93dd2c9fa3b3360a818b46e9d9c2f20461f7e067b42bababfd221217251ba484",
+    "scripts/analyze_ack_emui12_dither.py": "b2404a6fa63408b78709d6a406947695cab6fb3995377f1106219d2cf5c7051a"
+  },
+  "fields": [
+    {
+      "site": "0xffffff8008a2dfa8",
+      "DSS_offset": "0x70200",
+      "mask": "0x3f",
+      "value": "0x5",
+      "instructions_sha256": "feaaed64117bdbbb14c72a790279c61370dceb23200933627b97db9615011986"
+    },
+    {
+      "site": "0xffffff8008a2e034",
+      "DSS_offset": "0x70204",
+      "mask": "0x1f",
+      "value": "0xb",
+      "instructions_sha256": "f9f0b6d92cffeae220f30b5b293870c6066bb3f5a9558dc6fe902a12efd738dc"
+    },
+    {
+      "site": "0xffffff8008a2e618",
+      "DSS_offset": "0x70230",
+      "mask": "0x1",
+      "value": "0x1",
+      "instructions_sha256": "4fc6609738429a635bb31829f9c08ee856c19af1326e93d6a5bb8686342d1c4d"
+    },
+    {
+      "site": "0xffffff8008a2f398",
+      "DSS_offset": "0x702a0",
+      "mask": "0xf",
+      "value": "0x1",
+      "instructions_sha256": "234052c4dbae275ebebf17544e2934d139a1d3578fba814e52b1c3595417a3d3"
+    }
+  ],
+  "limitations": [
+    "Extracted kallsyms warned about address encoding; exact MMIO addressing/mask/value instruction sequences independently corroborate these sites.",
+    "Binary/source correspondence beyond these four settings is not established. Hardware behavior requires the ACK device trial."
+  ]
+}

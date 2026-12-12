@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MediaSettings>
+    <CamcorderProfiles cameraId="0">
+        <EncoderProfile quality="1080p" fileFormat="mp4" duration="30">
+            <Video codec="h264" bitRate="6000000" width="1440" height="1080" frameRate="15" />
+            <Audio codec="aac" bitRate="96000" sampleRate="48000" channels="1" />
+        </EncoderProfile>
+        <ImageEncoding quality="95" />
+        <ImageEncoding quality="80" />
+        <ImageEncoding quality="70" />
+        <ImageDecoding memCap="20000000" />
+    </CamcorderProfiles>
+    <EncoderOutputFileFormat name="mp4" />
+    <VideoEncoderCap name="h264" enabled="true" minBitRate="64000" maxBitRate="6000000"
+                     minFrameWidth="176" maxFrameWidth="1440" minFrameHeight="144" maxFrameHeight="1080"
+                     minFrameRate="12" maxFrameRate="15" />
+    <AudioEncoderCap name="aac" enabled="true" minBitRate="16000" maxBitRate="96000"
+                     minSampleRate="8000" maxSampleRate="48000" minChannels="1" maxChannels="1" />
+</MediaSettings>

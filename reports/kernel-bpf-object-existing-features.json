@@ -1,0 +1,24 @@
+{
+  "status": "source_preservation_checks_passed",
+  "lru_algorithm_and_list_sources_unchanged": {
+    "kernel/bpf/bpf_lru_list.c": true,
+    "kernel/bpf/bpf_lru_list.h": true,
+    "kernel/bpf/hashtab_lru.c": true,
+    "include/linux/list.h": true,
+    "include/linux/list_nulls.h": true,
+    "include/linux/rculist_nulls.h": true
+  },
+  "type_and_helper_enums_unchanged": true,
+  "source_state": "work/kernel-bpf-object/source-state.json",
+  "existing_runtime_probes_to_repeat": [
+    "LRU map and multi-CPU churn",
+    "LPM maps",
+    "helpers68and125 includingrealboottimepacketexecution"
+  ],
+  "unchanged_lpm_helper_and_dispatch_source_sha256": {
+    "kernel/bpf/lpm_trie.c": "aa3caf08fd00f1f9de486eb3d5b83f48a3aa9f5e604cd653e57eb6d76d88ac2d",
+    "kernel/bpf/helpers.c": "399544b64b366848329dd38cb29adceb4a7a4ddca40769ba1fb7e6d4837678a6",
+    "net/core/filter.c": "deeff13e9722007a482629edfafa751eb56e8709aaae2e9b898bf2cc71c90d58",
+    "kernel/trace/bpf_trace.c": "585a5a0346269af2d7c4498f227a514775815cd68c4030051dd7d154c64163ad"
+  }
+}

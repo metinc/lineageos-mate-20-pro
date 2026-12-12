@@ -1,0 +1,50 @@
+Subject: [PATCH] Isolate Gatekeeper hardware user IDs for LYA fingerprint trials
+
+Use the existing GSI hardware ID namespace for the explicit, debuggable ACK
+fingerprint profile. The profile marker is on the read-only system image.
+This also suppresses the standard cold-boot global deletion for that profile.
+
+diff --git a/gatekeeperd/gatekeeperd.cpp b/gatekeeperd/gatekeeperd.cpp
+--- a/gatekeeperd/gatekeeperd.cpp
++++ b/gatekeeperd/gatekeeperd.cpp
+@@ -120,7 +120,10 @@
+     if (!aidl_hw_device) {
+         hw_device = IGatekeeper::getService();
+     }
+-    is_running_gsi = android::base::GetBoolProperty(android::gsi::kGsiBootedProp, false);
++    const bool lya_diagnostic = android::base::GetBoolProperty("ro.debuggable", false) &&
++                                access("/system/etc/permissions/lya-fingerprint.xml", F_OK) == 0;
++    use_isolated_hw_users = android::base::GetBoolProperty(android::gsi::kGsiBootedProp, false) ||
++                            lya_diagnostic;
+ 
+     if (!aidl_hw_device && !hw_device) {
+         LOG(ERROR) << "Could not find Gatekeeper device, which makes me very sad.";
+@@ -144,7 +147,7 @@
+         return;
+     }
+ 
+-    if (mark_cold_boot() && !is_running_gsi) {
++    if (mark_cold_boot() && !use_isolated_hw_users) {
+         ALOGI("cold boot: clearing state");
+         if (aidl_hw_device) {
+             aidl_hw_device->deleteAllUsers();
+@@ -208,7 +211,7 @@
+         return Status::fromExceptionCode(Status::EX_ILLEGAL_STATE);
+     }
+ 
+-    if (is_running_gsi) {
++    if (use_isolated_hw_users) {
+         *hw_userId = userId + kGsiOffset;
+         return Status::ok();
+     }
+diff --git a/gatekeeperd/gatekeeperd.h b/gatekeeperd/gatekeeperd.h
+--- a/gatekeeperd/gatekeeperd.h
++++ b/gatekeeperd/gatekeeperd.h
+@@ -78,6 +78,6 @@
+     sp<IGatekeeper> hw_device;
+ 
+     bool clear_state_if_needed_done;
+-    bool is_running_gsi;
++    bool use_isolated_hw_users;
+ };
+ }  // namespace android

@@ -1,0 +1,472 @@
+{
+  "status": "passed_adversarial_table_capture",
+  "cases": [
+    {
+      "status": "passed",
+      "fixtures": [
+        {
+          "name": "39-bit-L1-block",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": [
+            655360,
+            720896,
+            655360
+          ]
+        },
+        {
+          "name": "39-bit-L2-block",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": [
+            655360,
+            660616,
+            720896,
+            725504,
+            655360,
+            660616
+          ]
+        },
+        {
+          "name": "39-bit-L3-page",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": [
+            655360,
+            660616,
+            666152,
+            720896,
+            725504,
+            730112,
+            655360,
+            660616,
+            666152
+          ]
+        },
+        {
+          "name": "48-bit-L3-page",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": [
+            655360,
+            659456,
+            664712,
+            670248,
+            724984,
+            724992,
+            729600,
+            734208,
+            655360,
+            659456,
+            664712,
+            670248
+          ]
+        },
+        {
+          "name": "ASID-and-CnP-allowed",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": [
+            655360,
+            660616,
+            720896,
+            725504,
+            655360,
+            660616
+          ]
+        },
+        {
+          "name": "root-last-whole-page",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": [
+            782336,
+            720896,
+            725504,
+            782336
+          ]
+        },
+        {
+          "name": "root-below-image",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": [
+            720896,
+            725504
+          ]
+        },
+        {
+          "name": "root-at-image-end",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": [
+            720896,
+            725504
+          ]
+        },
+        {
+          "name": "root-outside-QEMU-RAM",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": [
+            720896,
+            725504
+          ]
+        },
+        {
+          "name": "root-misaligned",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": [
+            720896,
+            725504
+          ]
+        },
+        {
+          "name": "39-child-1-outside-RAM",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": [
+            655360,
+            720896,
+            725504,
+            730112,
+            655360
+          ]
+        },
+        {
+          "name": "39-child-2-outside-RAM",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": [
+            655360,
+            660616,
+            720896,
+            725504,
+            730112,
+            655360,
+            660616
+          ]
+        },
+        {
+          "name": "48-child-0-outside-RAM",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": [
+            655360,
+            724984,
+            724992,
+            729600,
+            734208,
+            655360
+          ]
+        },
+        {
+          "name": "48-child-1-outside-RAM",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": [
+            655360,
+            659456,
+            724984,
+            724992,
+            729600,
+            734208,
+            655360,
+            659456
+          ]
+        },
+        {
+          "name": "48-child-2-outside-RAM",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": [
+            655360,
+            659456,
+            664712,
+            724984,
+            724992,
+            729600,
+            734208,
+            655360,
+            659456,
+            664712
+          ]
+        },
+        {
+          "name": "48-bit-L0-block-invalid",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": [
+            655360,
+            724984,
+            655360
+          ]
+        },
+        {
+          "name": "L3-block-type-invalid",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": [
+            655360,
+            660616,
+            666152,
+            720896,
+            725504,
+            730112,
+            655360,
+            660616,
+            666152
+          ]
+        },
+        {
+          "name": "invalid-descriptor",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": [
+            655360,
+            720896,
+            725504,
+            655360
+          ]
+        },
+        {
+          "name": "reserved-table-bit-4",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": [
+            655360,
+            720896,
+            725504,
+            655360
+          ]
+        },
+        {
+          "name": "reserved-table-bit-1000000000000",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": [
+            655360,
+            720896,
+            725504,
+            655360
+          ]
+        },
+        {
+          "name": "reserved-table-bit-2000000000000",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": [
+            655360,
+            720896,
+            725504,
+            655360
+          ]
+        },
+        {
+          "name": "cyclic-four-level-chain",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": [
+            655360,
+            655360,
+            656520,
+            657960,
+            724984,
+            724992,
+            729600,
+            734208,
+            655360,
+            655360,
+            656520,
+            657960
+          ]
+        },
+        {
+          "name": "unsupported-or-disabled-T0SZ",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": [
+            720896,
+            725504
+          ]
+        },
+        {
+          "name": "unsupported-or-disabled-T1SZ",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": [
+            655360,
+            660616,
+            655360,
+            660616
+          ]
+        },
+        {
+          "name": "unsupported-or-disabled-TG0",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": [
+            720896,
+            725504
+          ]
+        },
+        {
+          "name": "unsupported-or-disabled-TG1",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": [
+            655360,
+            660616,
+            655360,
+            660616
+          ]
+        },
+        {
+          "name": "unsupported-or-disabled-DS",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": []
+        },
+        {
+          "name": "unsupported-or-disabled-IPS",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": []
+        },
+        {
+          "name": "unsupported-or-disabled-EPD0",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": [
+            720896,
+            725504
+          ]
+        },
+        {
+          "name": "unsupported-or-disabled-EPD1",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": [
+            655360,
+            660616,
+            655360,
+            660616
+          ]
+        },
+        {
+          "name": "noncanonical-low",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": [
+            720896,
+            725504,
+            655360,
+            660616
+          ]
+        },
+        {
+          "name": "noncanonical-high",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": [
+            655360,
+            660616,
+            655360,
+            660616
+          ]
+        },
+        {
+          "name": "high-VBAR",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": [
+            655360,
+            660616,
+            720896,
+            725504,
+            720896,
+            725504
+          ]
+        },
+        {
+          "name": "context-EL2",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": []
+        },
+        {
+          "name": "context-MMU-on",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": []
+        },
+        {
+          "name": "context-cache-on",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": []
+        },
+        {
+          "name": "non-enabled-slot",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": []
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "fixtures": [
+        {
+          "name": "39-bit-L1-block",
+          "exact_bytes_match": true,
+          "canaries_and_padding_intact": true,
+          "expected_descriptor_addresses": []
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Privileged QEMU RAM fixtures only; no hardware or cache coherency validation.",
+    "Checks exact capture contents and live-state preservation; out-of-RAM pointers would fault if dereferenced.",
+    "No claim that arbitrary table descriptors are valid translations: raw terminal descriptors are deliberately retained."
+  ],
+  "full_report": {
+    "path": "work/kernel-reference-capture/report-archives/kernel-reference-tables-host-tests.json",
+    "sha256": "62c3d4d2fe0d5f6cff74ccfb5faa646636e7584adaf6f52ea5e1bd76362615f4"
+  },
+  "live_registers_preserved": [
+    "x0",
+    "x1",
+    "x2",
+    "x3",
+    "x4",
+    "x5",
+    "x6",
+    "x7",
+    "x8",
+    "x9",
+    "x12",
+    "x13",
+    "x14",
+    "x15",
+    "x16",
+    "x17",
+    "x18",
+    "x19",
+    "x20",
+    "x21",
+    "x22",
+    "x23",
+    "x24",
+    "x25",
+    "x26",
+    "x27",
+    "x28",
+    "x29",
+    "x30",
+    "sp",
+    "cpsr"
+  ]
+}

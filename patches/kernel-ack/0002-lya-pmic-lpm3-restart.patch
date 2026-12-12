@@ -1,0 +1,102 @@
+--- a/drivers/power/reset/Makefile
++++ b/drivers/power/reset/Makefile
+@@ -40,3 +40,5 @@
+ obj-$(CONFIG_POWER_RESET_SC27XX) += sc27xx-poweroff.o
+ obj-$(CONFIG_NVMEM_REBOOT_MODE) += nvmem-reboot-mode.o
+ obj-$(CONFIG_POWER_MLXBF) += pwr-mlxbf.o
++
++obj-$(CONFIG_HUAWEI_LYA_DIAG) += lya-restart.o
+--- /dev/null
++++ b/drivers/power/reset/lya-restart.c
+@@ -0,0 +1,91 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/* Diagnostic LYA restart path, derived from Huawei's Kirin980 implementation.
++ * PMIC HRST13 (SID 9, 0x303) precedes the SCTRL SCLPMCUCTRL bit-2 pulse.
++ * PSCI uses HVC on this board; the PMIC service separately uses SMC.
++ */
++#include <linux/arm-smccc.h>
++#include <linux/delay.h>
++#include <linux/io.h>
++#include <linux/module.h>
++#include <linux/of.h>
++#include <linux/platform_device.h>
++#include <linux/reboot.h>
++#include <linux/string.h>
++
++#define LYA_PMIC_READ  0xc500eee0U
++#define LYA_PMIC_WRITE 0xc500eee1U
++#define LYA_PMIC_SID   9
++#define LYA_RESET_REG  0x303
++
++static int lya_pmic_call(u32 function, u32 value)
++{
++	struct arm_smccc_res res;
++
++	arm_smccc_smc(function, LYA_PMIC_SID, LYA_RESET_REG, value,
++		      0, 0, 0, 0, &res);
++	return (s32)res.a0;
++}
++
++static int lya_restart(struct sys_off_data *data)
++{
++	void __iomem *ctrl = data->cb_data;
++	u32 value, reason = 0x10; /* COLDBOOT, not resetfactory/resetuser */
++	int ret;
++
++	if (data->cmd && !strcmp(data->cmd, "recovery"))
++		reason = 0x02;
++	else if (data->cmd && !strcmp(data->cmd, "bootloader"))
++		reason = 0x01;
++
++	ret = lya_pmic_call(LYA_PMIC_READ, 0);
++	if (ret < 0 || ret > 0xff)
++		goto failed;
++	ret = lya_pmic_call(LYA_PMIC_WRITE, reason);
++	if (ret)
++		goto failed;
++	ret = lya_pmic_call(LYA_PMIC_READ, 0);
++	if (ret != reason)
++		goto failed;
++
++	pr_emerg("LYA ACK: PMIC reboot reason %#x verified; pulse LPM3 NMI\n", reason);
++	value = readl(ctrl);
++	writel(value | BIT(2), ctrl);
++	writel(value & ~BIT(2), ctrl);
++	mdelay(1000);
++	pr_emerg("LYA ACK: restart did not complete\n");
++	return NOTIFY_DONE;
++failed:
++	pr_emerg("LYA ACK: PMIC reboot reason failed (%d); no NMI sent\n", ret);
++	return NOTIFY_DONE;
++}
++
++static int lya_restart_probe(struct platform_device *pdev)
++{
++	void __iomem *ctrl;
++	int ret;
++
++	if (!of_machine_is_compatible("huawei,lya"))
++		return -ENODEV;
++	ctrl = devm_platform_ioremap_resource(pdev, 0);
++	if (IS_ERR(ctrl))
++		return PTR_ERR(ctrl);
++	ret = devm_register_sys_off_handler(&pdev->dev, SYS_OFF_MODE_RESTART,
++					  192, lya_restart, ctrl);
++	if (!ret)
++		dev_info(&pdev->dev, "LYA ACK: LPM3 restart handler registered\n");
++	return ret;
++}
++
++static const struct of_device_id lya_restart_match[] = {
++	{ .compatible = "huawei,lya-restart" },
++	{ }
++};
++
++static struct platform_driver lya_restart_driver = {
++	.probe = lya_restart_probe,
++	.driver = {
++		.name = "lya-restart",
++		.of_match_table = lya_restart_match,
++	},
++};
++builtin_platform_driver(lya_restart_driver);

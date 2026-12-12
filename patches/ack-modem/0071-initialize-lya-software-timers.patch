@@ -1,0 +1,420 @@
+--- a/drivers/hisi/modem/drv/balong_timer/softtimer_balong.c
++++ b/drivers/hisi/modem/drv/balong_timer/softtimer_balong.c
+@@ -46,18 +46,22 @@
+  *
+  */
+ 
++#include <linux/atomic.h>
+ #include <linux/irq.h>
++#include <linux/kthread.h>
++#include <linux/mutex.h>
++#include <linux/wait.h>
++#include <uapi/linux/sched/types.h>
+ #include <linux/of.h>
+ #include <linux/of_address.h>
+ #include <linux/of_irq.h>
+ #include <linux/device.h>
+ #include <linux/pm_wakeup.h>
+ #include <osl_module.h>
+-#include <osl_sem.h>
+ #include <osl_list.h>
+ #include <osl_spinlock.h>
+ #include <bsp_softtimer.h>
+-#include <osl_thread.h>
++#include "hardtimer_core.h"
+ #include "softtimer_balong.h"
+ #include <bsp_print.h>
+ #include <securec.h>
+@@ -66,7 +70,7 @@
+ #define THIS_MODU mod_softtimer
+ #define softtimer_print(fmt, ...)  (bsp_err(fmt, ##__VA_ARGS__))
+ 
+-struct debug_wakeup_softtimer_s
++static struct debug_wakeup_softtimer_s
+ {
+ 	u32 wakeup_flag;
+ 	const char* wakeup_timer_name;
+@@ -79,21 +83,27 @@
+ 	u32 softtimer_start_value;
+ 	u32 hard_timer_id;
+ 	spinlock_t  timer_list_lock;
+-	osl_sem_id soft_timer_sem;
+-	OSL_TASK_ID softtimer_task;
++	wait_queue_head_t wait;
++	atomic_t pending;
++	struct task_struct *softtimer_task;
+ 	u32 clk;	/*hardtimer work freq*/
+ 	u32 support;/*whether support this type softtimer*/
+ 	u32 wake_times;/*softtimer wake system times*/
+ 	u64 start_slice;
+ 	slice_curtime get_curtime;
+-	slice_value   get_slice_value;
+-	struct     wakeup_source     wake_lock;
++	struct wakeup_source *wake_lock;
+ };
+ /*lint --e{64,456}*/
+ static struct softtimer_ctrl timer_control[2];	/*timer_control[0] wake, timer_control[1] normal*/
+-u32 check_softtimer_support_type(enum wakeup type){
+-	return timer_control[(u32)type].support;
+-}
++static DEFINE_MUTEX(softtimer_init_lock);
++static bool softtimer_ready;
++
++u32 check_softtimer_support_type(enum wakeup type)
++{
++	return (unsigned int)type < ARRAY_SIZE(timer_control) &&
++	       smp_load_acquire(&softtimer_ready) && timer_control[type].support;
++}
++
+ static void start_hard_timer(struct softtimer_ctrl *ptimer_control, u32 ulvalue )
+ {
+ 	ptimer_control->softtimer_start_value = ulvalue;
+@@ -129,7 +139,7 @@
+ 		softtimer_print("timer to be added is NULL\n");
+ 		return;
+ 	}
+-	if(unlikely((timer->wake_type != SOFTTIMER_WAKE) && (timer->wake_type != SOFTTIMER_NOWAKE)))
++	if (!check_softtimer_support_type(timer->wake_type))
+ 	{
+ 		softtimer_print("wake type %d, invalid\n",timer->wake_type);
+ 		return;
+@@ -175,7 +185,7 @@
+ 		softtimer_print("NULL pointer \n");
+ 		return BSP_ERROR;
+ 	}
+-	if(unlikely((timer->wake_type != SOFTTIMER_WAKE) && (timer->wake_type != SOFTTIMER_NOWAKE)))
++	if (!check_softtimer_support_type(timer->wake_type))
+ 	{
+ 		softtimer_print("wake type %d, invalid\n",timer->wake_type);
+ 		return BSP_ERROR;
+@@ -275,7 +285,7 @@
+ 	{
+ 		return BSP_ERROR;
+ 	}
+-	if(unlikely((timer->wake_type != SOFTTIMER_WAKE) && (timer->wake_type != SOFTTIMER_NOWAKE)))
++	if (!check_softtimer_support_type(timer->wake_type))
+ 	{
+         softtimer_print("wake type 0x%d, invalid\n",timer->wake_type);
+ 		return BSP_ERROR;
+@@ -293,14 +303,9 @@
+ 		softtimer_print("para is null\n");
+ 		return BSP_ERROR;
+ 	}
+-	if(unlikely((timer->wake_type != SOFTTIMER_WAKE) && (timer->wake_type != SOFTTIMER_NOWAKE)))
++	if (!check_softtimer_support_type(timer->wake_type))
+ 	{
+ 		softtimer_print("wake type %d, invalid\n",timer->wake_type);
+-		return BSP_ERROR;
+-	}
+-	if (!timer_control[(u32)timer->wake_type].support)
+-	{
+-		softtimer_print("wake type not support\n");
+ 		return BSP_ERROR;
+ 	}
+ 	if(timer->init_flags==TIMER_INIT_FLAG)
+@@ -344,7 +349,7 @@
+ 	{
+ 		return BSP_ERROR;
+ 	}
+-	if(unlikely((timer->wake_type != SOFTTIMER_WAKE) && (timer->wake_type != SOFTTIMER_NOWAKE)))
++	if (!check_softtimer_support_type(timer->wake_type))
+ 	{
+ 		softtimer_print("wake type %d, invalid\n",timer->wake_type);
+ 		return BSP_ERROR;
+@@ -357,7 +362,7 @@
+ }
+ 
+ 
+-int  softtimer_task_func(void* data)
++static int softtimer_task_func(void *data)
+ {
+ 	struct softtimer_ctrl *ptimer_control;
+ 	struct softtimer_list	 *p = NULL,*q = NULL;
+@@ -366,12 +371,11 @@
+ 	u32 temp1 = 0,temp2 = 0;
+ 
+ 	ptimer_control = (struct softtimer_ctrl *)data;
+-	/* coverity[no_escape] */
+-	for( ; ; )
+-	{
+-		/* coverity[sleep] */
+-		osl_sem_down(&ptimer_control->soft_timer_sem);
+-		 /* coverity[lock_acquire] */
++	for (;;) {
++		wait_event(ptimer_control->wait, kthread_should_stop() ||
++			   atomic_xchg(&ptimer_control->pending, 0));
++		if (kthread_should_stop())
++			break;
+ 		spin_lock_irqsave(&ptimer_control->timer_list_lock,flags);
+     (void)ptimer_control->get_curtime((u64*)(uintptr_t)&now_slice);
+ 		ptimer_control->softtimer_start_value = ELAPESD_TIME_INVAILD;
+@@ -410,8 +414,8 @@
+ 		{
+ 			stop_hard_timer(ptimer_control);
+ 		}
+-		if(ACORE_SOFTTIMER_ID==ptimer_control->hard_timer_id)
+-       	__pm_relax(&ptimer_control->wake_lock); /*lint !e455*/
++		if (ptimer_control->wake_lock)
++			__pm_relax(ptimer_control->wake_lock);
+ 		if(debug_wakeup_timer.wakeup_flag)
+ 		{
+ 			softtimer_print("wakeup timer name:%s,wakeup_timer_id:%d",debug_wakeup_timer.wakeup_timer_name,debug_wakeup_timer.wakeup_timer_id);
+@@ -465,9 +469,10 @@
+ 				break;
+ 		}
+ 		spin_unlock_irqrestore(&ptimer_control->timer_list_lock,flags); /*lint !e550*/
+-		if(ACORE_SOFTTIMER_ID==ptimer_control->hard_timer_id)
+-			__pm_stay_awake(&ptimer_control->wake_lock);  /*lint !e454*/
+-		osl_sem_up(&ptimer_control->soft_timer_sem);  /*lint !e456*/
++		if (ptimer_control->wake_lock)
++			__pm_stay_awake(ptimer_control->wake_lock);  /*lint !e454*/
++		atomic_set(&ptimer_control->pending, 1);
++		wake_up(&ptimer_control->wait);
+ 	}
+ 	return IRQ_HANDLED; /*lint !e454*/ /*lint !e456*/
+ }
+@@ -485,103 +490,129 @@
+ 	return 0;
+ }
+ 
+-int  bsp_softtimer_init(void)
+-{
+-	s32 ret = 0;
+-	struct device_node *node = NULL;
+-	/* coverity[var_decl] */
+-	struct bsp_hardtimer_control timer_ctrl ;
+-	/*coverity[secure_coding]*/
+-	memset_s((void*)&timer_ctrl,sizeof(struct bsp_hardtimer_control),0,sizeof(struct bsp_hardtimer_control));
+-	INIT_LIST_HEAD(&(timer_control[SOFTTIMER_WAKE].timer_list_head));
+-	INIT_LIST_HEAD(&(timer_control[SOFTTIMER_NOWAKE].timer_list_head));
+-	timer_control[SOFTTIMER_NOWAKE].hard_timer_id	  = ACORE_SOFTTIMER_NOWAKE_ID;
+-	timer_control[SOFTTIMER_WAKE].hard_timer_id		  = ACORE_SOFTTIMER_ID;
+-	timer_control[SOFTTIMER_WAKE].softtimer_start_value  = ELAPESD_TIME_INVAILD;
+-	timer_control[SOFTTIMER_NOWAKE].softtimer_start_value = ELAPESD_TIME_INVAILD;
+-	osl_sem_init(SEM_EMPTY,&(timer_control[SOFTTIMER_NOWAKE].soft_timer_sem));
+-	osl_sem_init(SEM_EMPTY,&(timer_control[SOFTTIMER_WAKE].soft_timer_sem));
+-	spin_lock_init(&(timer_control[SOFTTIMER_WAKE].timer_list_lock));
+-	spin_lock_init(&(timer_control[SOFTTIMER_NOWAKE].timer_list_lock));
+-	timer_ctrl.func = (irq_handler_t)softtimer_interrupt_call_back;
+-	timer_ctrl.mode=TIMER_ONCE_COUNT;
+-	timer_ctrl.timeout=0xffffffff;/*default value set 0xFFFFFFFF*/
+-	timer_ctrl.unit=TIMER_UNIT_NONE;
+-	node = of_find_compatible_node(NULL, NULL, "hisilicon,softtimer_support_type");
+-	if(!node)
+-	{
+-		softtimer_print("softtimer_support_type get failed.\n");
+-		return BSP_ERROR;
+-	}
+-	if (!of_device_is_available(node)){
+-		softtimer_print("softtimer_support_type status not ok.\n");
+-		return BSP_ERROR;
+-	}
+-	debug_wakeup_timer.wakeup_flag = 0;
+-	debug_wakeup_timer.wakeup_timer_id = 0xffffffff;
+-	ret = of_property_read_u32(node, "support_wake", &timer_control[SOFTTIMER_WAKE].support);
+-	ret |= of_property_read_u32(node, "wake-frequency", &timer_control[SOFTTIMER_WAKE].clk);
+-	ret |= of_property_read_u32(node, "support_unwake", &timer_control[SOFTTIMER_NOWAKE].support);
+-	ret |= of_property_read_u32(node, "unwake-frequency", &timer_control[SOFTTIMER_NOWAKE].clk);
+-	if(ret)
+-	{
+-		softtimer_print(" softtimer property  get failed.\n");
+-		return BSP_ERROR;
+-	}
+-	if (timer_control[SOFTTIMER_WAKE].support)
+-	{
+-		if(ERROR == osl_task_init("softtimer_wake", TIMER_TASK_WAKE_PRI, TIMER_TASK_STK_SIZE ,(void *)softtimer_task_func, (void*)&timer_control[SOFTTIMER_WAKE], /*lint !e611*/
+-			&timer_control[SOFTTIMER_WAKE].softtimer_task))
+-		{
+-			softtimer_print("softtimer_wake task create failed\n");
+-			return BSP_ERROR;
+-		}
+-		timer_ctrl.para = (void*)&timer_control[SOFTTIMER_WAKE];
+-		timer_ctrl.timerId =ACORE_SOFTTIMER_ID;
+-		timer_ctrl.irq_flags = IRQF_NO_SUSPEND;
+-		ret =bsp_hardtimer_config_init(&timer_ctrl);
++static int softtimer_start(enum wakeup type)
++{
++	struct softtimer_ctrl *timer = &timer_control[type];
++	bool wake = type == SOFTTIMER_WAKE;
++	const char *name = wake ? "softtimer_wake" : "softtimer_nowake";
++	struct sched_param sched = {
++		.sched_priority = wake ? TIMER_TASK_WAKE_PRI : TIMER_TASK_NOWAKE_PRI,
++	};
++	struct bsp_hardtimer_control config = {
++		.timerId = wake ? ACORE_SOFTTIMER_ID : ACORE_SOFTTIMER_NOWAKE_ID,
++		.mode = TIMER_ONCE_COUNT,
++		.timeout = U32_MAX,
++		.unit = TIMER_UNIT_NONE,
++		.func = softtimer_interrupt_call_back,
++		.para = timer,
++		.irq_flags = wake ? IRQF_NO_SUSPEND : 0,
++	};
++	int ret;
++
++	if (!timer->clk)
++		return -EINVAL;
++	if (timer->clk == bsp_get_slice_freq())
++		timer->get_curtime = bsp_slice_getcurtime;
++	else if (!wake && timer->clk == bsp_get_hrtimer_freq())
++		timer->get_curtime = bsp_slice_getcurtime_hrt;
++	else
++		return -EINVAL;
++
++	timer->hard_timer_id = config.timerId;
++	timer->softtimer_start_value = ELAPESD_TIME_INVAILD;
++	INIT_LIST_HEAD(&timer->timer_list_head);
++	spin_lock_init(&timer->timer_list_lock);
++	init_waitqueue_head(&timer->wait);
++	atomic_set(&timer->pending, 0);
++	if (wake) {
++		timer->wake_lock = wakeup_source_register(NULL, name);
++		if (!timer->wake_lock)
++			return -ENOMEM;
++	}
++
++	timer->softtimer_task = kthread_create(softtimer_task_func, timer, "%s", name);
++	if (IS_ERR(timer->softtimer_task)) {
++		ret = PTR_ERR(timer->softtimer_task);
++		goto unregister_wake;
++	}
++	ret = sched_setscheduler(timer->softtimer_task, SCHED_FIFO, &sched);
++	if (ret)
++		goto stop_task;
++
++	ret = bsp_hardtimer_config_init(&config);
++	if (ret)
++		goto stop_task;
++
++	wake_up_process(timer->softtimer_task);
++	return 0;
++
++stop_task:
++	kthread_stop(timer->softtimer_task);
++unregister_wake:
++	timer->softtimer_task = NULL;
++	wakeup_source_unregister(timer->wake_lock);
++	timer->wake_lock = NULL;
++	return ret;
++}
++
++static void softtimer_stop(struct softtimer_ctrl *timer)
++{
++	bsp_hardtimer_free(timer->hard_timer_id);
++	kthread_stop(timer->softtimer_task);
++	timer->softtimer_task = NULL;
++	wakeup_source_unregister(timer->wake_lock);
++	timer->wake_lock = NULL;
++}
++
++static int softtimer_read_dt(void)
++{
++	struct device_node *node __free(device_node) =
++		of_find_compatible_node(NULL, NULL, "hisilicon,softtimer_support_type");
++	struct softtimer_ctrl *wake = &timer_control[SOFTTIMER_WAKE];
++	struct softtimer_ctrl *nowake = &timer_control[SOFTTIMER_NOWAKE];
++
++	if (!node || !of_device_is_available(node))
++		return -ENODEV;
++	if (of_property_read_u32(node, "support_wake", &wake->support) ||
++	    of_property_read_u32(node, "support_unwake", &nowake->support) ||
++	    of_property_read_u32(node, "wake-frequency", &wake->clk) ||
++	    of_property_read_u32(node, "unwake-frequency", &nowake->clk) ||
++	    wake->support > 1 || nowake->support > 1)
++		return -EINVAL;
++	return 0;
++}
++
++int bsp_softtimer_init(void)
++{
++	struct softtimer_ctrl *wake = &timer_control[SOFTTIMER_WAKE];
++	struct softtimer_ctrl *nowake = &timer_control[SOFTTIMER_NOWAKE];
++	int ret;
++
++	guard(mutex)(&softtimer_init_lock);
++	if (softtimer_ready)
++		return 0;
++	if (!bsp_hardtimer_ready())
++		return -ENODEV;
++	ret = softtimer_read_dt();
++	if (ret)
++		return ret;
++	if (wake->support) {
++		ret = softtimer_start(SOFTTIMER_WAKE);
+ 		if (ret)
+-		{
+-			softtimer_print("bsp_hardtimer_alloc error,softtimer init failed 2\n");
+-			return BSP_ERROR;
+-		}
+-		wakeup_source_init(&timer_control[SOFTTIMER_WAKE].wake_lock, "softtimer_wake");
+-		timer_control[SOFTTIMER_WAKE].get_curtime = bsp_slice_getcurtime;
+-		timer_control[SOFTTIMER_WAKE].get_slice_value = bsp_get_slice_value;
+-		mdrv_timer_debug_register(timer_control[SOFTTIMER_WAKE].hard_timer_id,(FUNCPTR_1)get_softtimer_int_stat,0);
+-	}
+-	 if (timer_control[SOFTTIMER_NOWAKE].support)
+-	 {
+-		 if(ERROR == osl_task_init("softtimer_nowake", TIMER_TASK_NOWAKE_PRI, TIMER_TASK_STK_SIZE ,(void *)softtimer_task_func, (void*)&timer_control[SOFTTIMER_NOWAKE], /*lint !e611*/
+-			&timer_control[SOFTTIMER_NOWAKE].softtimer_task))
+-			{
+-				softtimer_print("softtimer_normal task create failed\n");
+-				return BSP_ERROR;
+-			}
+-		timer_ctrl.para = (void*)&timer_control[SOFTTIMER_NOWAKE];
+-		timer_ctrl.timerId =ACORE_SOFTTIMER_NOWAKE_ID;
+-		timer_ctrl.irq_flags = 0;
+-		/* coverity[uninit_use_in_call] */
+-		 ret =bsp_hardtimer_config_init(&timer_ctrl);
+-		if (ret)
+-		{
+-			softtimer_print("bsp_hardtimer_alloc error,softtimer init failed 2\n");
+-			return BSP_ERROR;
+-		}
+-		if(timer_control[SOFTTIMER_NOWAKE].clk%1000)
+-		{
+-			timer_control[SOFTTIMER_NOWAKE].get_curtime = bsp_slice_getcurtime;
+-			timer_control[SOFTTIMER_NOWAKE].get_slice_value = bsp_get_slice_value;
+-		}
+-		else
+-		{
+-			timer_control[SOFTTIMER_NOWAKE].get_curtime = bsp_slice_getcurtime_hrt;
+-			timer_control[SOFTTIMER_NOWAKE].get_slice_value = bsp_get_slice_value_hrt;
+-		}
+-		wakeup_source_init(&timer_control[SOFTTIMER_NOWAKE].wake_lock, "softtimer_nowake");
+-	 }
+-	 softtimer_print("softtimer init success\n");
+-	return BSP_OK;
++			return ret;
++	}
++	if (nowake->support) {
++		ret = softtimer_start(SOFTTIMER_NOWAKE);
++		if (ret) {
++			if (wake->support)
++				softtimer_stop(wake);
++			return ret;
++		}
++	}
++	if (wake->support)
++		mdrv_timer_debug_register(wake->hard_timer_id, get_softtimer_int_stat, 0);
++	smp_store_release(&softtimer_ready, true);
++	return 0;
+ }
+ 
+ s32 show_list(u32 wake_type)
+@@ -589,6 +620,8 @@
+ 	struct softtimer_list * timer = NULL;
+ 	unsigned long flags = 0;
+ 	u64 now_slice = 0;
++	if (!check_softtimer_support_type(wake_type))
++		return -EINVAL;
+ 	softtimer_print("softttimer wakeup %d times\n",timer_control[wake_type].wake_times);
+ 	(void)timer_control[wake_type].get_curtime((u64*)(uintptr_t)&now_slice);
+ 	softtimer_print("id name  expect_cb  now_slice  cb_cost  emerg\n");
+--- a/drivers/hisi/modem/drv/common/include/bsp_softtimer.h
++++ b/drivers/hisi/modem/drv/common/include/bsp_softtimer.h
+@@ -91,6 +91,7 @@
+ 
+ #ifdef CONFIG_MODULE_TIMER
+ int  bsp_softtimer_init(void);
++s32 show_list(u32 wake_type);
+ /*****************************************************************************
+ * º¯ Êý Ãû  :bsp_softtimer_create_timer
+ *

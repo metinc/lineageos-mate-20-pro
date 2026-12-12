@@ -1,0 +1,32 @@
+{
+  "status": "explicit_early_adbd_start_prepared_host_syntax_verified_not_device_tested",
+  "inputs": {
+    "device/huawei/lya/ack/android-init/init.lya-ack-usb.rc": "73f362883ade11eaebfad51c0f6e6ed0154c801c3b1fd7fdb9c71d9cb49b07e0",
+    "work/android/system/core/init/init.cpp": "4070fb5640a42fcd24d1d4b6cb88981b4648be5c9135e984e88800e345bf4f3b",
+    "work/android/system/core/init/action_manager.cpp": "a120dcf1603f41029f1c592098cab52959bc7be48f6296892bfc53304a8c15ae",
+    "work/android/system/core/init/action.cpp": "5925e6533887fe2cda21bc01fe5521ae6aa4fc5da4bc555cc8c3930f7e76e68c",
+    "work/android/system/core/rootdir/init.rc": "fbb9c80c87f31fd728c0657f30b38c68a5c02d5e066d2003dc7a1eaecfe49b3d",
+    "work/android/system/core/init/service_parser.cpp": "90f901cbbf246f31b520a36c85e050a8114e1e23250ae1a414ff695ae026c9f1",
+    "work/android/system/core/init/service.cpp": "dbbc3e02f4249538d39fe467d8b4c367cbd078e16df9ef5a4b598f10e7cdda13"
+  },
+  "host_init_verifier": {
+    "path": "work/out-gapps/host/linux-x86/bin/host_init_verifier",
+    "sha256": "71322c09ffdae590ce48c10104335d774a62194063adf5408866d94fc3238c54",
+    "returncode": 0
+  },
+  "reason": "Initial property events are enqueued after late-init enqueues filesystem/data phases; the observed Keymaster wait can delay USB start/bind actions. Explicit early start/readiness/bind avoids that queue dependency.",
+  "source_based_explanation_only": true,
+  "changes": [
+    "Log property values on entry",
+    "Start the regular early APEX adbd directly",
+    "Wait for its normal FunctionFS-ready property",
+    "Bind the normal g1 gadget directly before late-init",
+    "Keep normal ADB authentication and enforcing domains"
+  ],
+  "hardware_tested": false,
+  "system_image_rebuilt": false,
+  "limits": [
+    "Runtime USB setup/daemon execution was not captured positively in V5; queue ordering is not proven as the sole cause.",
+    "A new system image, matching kernel file pins and actual Android ADB test are still required."
+  ]
+}

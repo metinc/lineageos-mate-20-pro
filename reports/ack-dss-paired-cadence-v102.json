@@ -1,0 +1,21 @@
+{
+  "source": "work/kernel-ack-6.18/keymint-test-v102-device/paired-display-trace.txt",
+  "sha256": "ea702f4be230dce89780957935d072fc4e15a682a03ac1d0aef153681395e179",
+  "arms": 43,
+  "completions": 43,
+  "arm_to_complete": {
+    "count": 43,
+    "median_ms": 40.514,
+    "p90_ms": 40.613
+  },
+  "arm_intervals_under_200ms": {
+    "count": 41,
+    "median_ms": 64.629,
+    "p90_ms": 64.738
+  },
+  "limits": [
+    "Trace clock is local; intervals are not joined to Android timestamps.",
+    "Intervals exclude idle gaps of 200 ms or longer.",
+    "A matching frame-end observation does not prove old DMA has retired."
+  ]
+}

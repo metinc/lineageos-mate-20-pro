@@ -1,0 +1,34 @@
+{
+  "status": "property_only_four_buffer_system_host_built_not_device_tested",
+  "image": {
+    "path": "work/ack-mali-four-buffer-v1/system.img",
+    "sha256": "9f1a3cb282fe89c7bd723e61e843ff89a8651edc675ff6710e58cf42b51cd150",
+    "bytes": 3741319168
+  },
+  "inputs": {
+    "scripts/prepare_ack_mali_four_buffer_image.py": "93a0fc81a633ff16bedaff9d9e6be928f6f8349f595127b1dfacc341de93ee5e",
+    "reports/ack-mali-three-buffer-system.json": "b24b1310581e56bf20c3de6f2ac3ace2f73f953db53df9d1d7f26d579f0df1c7",
+    "reports/ack-mali-three-buffer-vendor.json": "05a57f4d662df0e5c623d6e3063f9d39025d7acd30822c82138938b99c033dc4",
+    "work/ack-mali-three-buffer-v1/system-file-hashes.json": "8193d097bd44c2adce97e38d47b8acdfd132cc920a62f58938d97e18ffa055ee",
+    "device/huawei/lya_ack/four-buffer-diagnostic.prop": "b89607f36db7be434dfa4b3b93a59dfea3da17aae1cc1425420077205e8e3147",
+    "work/ack-mali-three-buffer-v1/system.img": "b26e25a1d3f8b564369a7bcb7dd68e22563d294d8341fe43bfe1c0f3dc9cf7a5",
+    "work/ack-mali-four-buffer-v1/build.prop": "85a90e2305b3ac65d150c493aedaf1692a73f0fe687af91ac399572d4cdbf5b5",
+    "work/ack-mali-four-buffer-v1/system-file-hashes.json": "64c61d9e4514cce649aab5e8667aa1f7ff567f333cbab04ee4fe9e3fc881617b",
+    "work/ack-graphics-system-v3/ack-ext4-labels": "3956b2de1c3a08f322c456ef5d03b2446de8d22cec0376a220c7c40c21a118dc",
+    "work/ack-graphics-system-v3/file_contexts": "708f7682b48c5c5e9c3caf608effaec3427f35ba4a1706db7159e58a6eec2351"
+  },
+  "base_image": {
+    "path": "work/ack-mali-three-buffer-v1/system.img",
+    "sha256": "b26e25a1d3f8b564369a7bcb7dd68e22563d294d8341fe43bfe1c0f3dc9cf7a5",
+    "bytes": 3741319168
+  },
+  "property": "ro.surface_flinger.max_frame_buffer_acquired_buffers=4",
+  "checked_files": 110,
+  "changed_checked_files": [
+    "system/build.prop"
+  ],
+  "limitations": [
+    "Property-only four-buffer derivative; requires a four-slot DSS kernel; Android has not booted this image.",
+    "Checked file hashes do not constitute a byte-for-byte filesystem diff."
+  ]
+}

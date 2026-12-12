@@ -1,0 +1,75 @@
+{
+  "trace_entries": 35169,
+  "arms": 43,
+  "matched_waits": 40,
+  "matched_signals": 40,
+  "wait_drivers": {
+    "dma_fence_array": 40
+  },
+  "wait_ms": {
+    "count": 40,
+    "median_ms": 9.028,
+    "p90_ms": 9.134
+  },
+  "wait_end_to_arm_ms": {
+    "count": 40,
+    "median_ms": 0.039,
+    "p90_ms": 0.049
+  },
+  "signal_to_wait_end_ms": {
+    "count": 40,
+    "median_ms": 0.015,
+    "p90_ms": 0.026
+  },
+  "first_three_pairs": [
+    {
+      "arm_s": 205.048263,
+      "tid": 79,
+      "address": "79c00000",
+      "context": 1240,
+      "seqno": 1,
+      "driver": "dma_fence_array",
+      "timeline": "unbound",
+      "wait_ms": 9.166,
+      "wait_end_to_arm_ms": 0.034,
+      "signal_to_wait_end_ms": 0.015,
+      "signaling_driver": "dma_fence_array"
+    },
+    {
+      "arm_s": 205.112607,
+      "tid": 87,
+      "address": "7ae00000",
+      "context": 1243,
+      "seqno": 1,
+      "driver": "dma_fence_array",
+      "timeline": "unbound",
+      "wait_ms": 9.002,
+      "wait_end_to_arm_ms": 0.039,
+      "signal_to_wait_end_ms": 0.015,
+      "signaling_driver": "dma_fence_array"
+    },
+    {
+      "arm_s": 205.17734,
+      "tid": 88,
+      "address": "79c00000",
+      "context": 1246,
+      "seqno": 1,
+      "driver": "dma_fence_array",
+      "timeline": "unbound",
+      "wait_ms": 8.954,
+      "wait_end_to_arm_ms": 0.052,
+      "signal_to_wait_end_ms": 0.026,
+      "signaling_driver": "dma_fence_array"
+    }
+  ],
+  "limits": [
+    "Same-thread timing does not by itself prove the wait belongs to the following atomic commit.",
+    "Fence arrays can contain multiple dependencies; this trace does not identify their children.",
+    "Fence IDs pair events within this trace, not GPU rendering and display buffers across runs.",
+    "This short synthetic sample does not prove old scanout DMA has retired."
+  ],
+  "source": "work/kernel-ack-6.18/keymint-test-v109-device/combined-trace.txt",
+  "sha256": "ce3eef970c38533e6911574843dcaa5626c9b61f5ceea1a5b9516a4cbd5c67f0",
+  "clock_source": "work/kernel-ack-6.18/keymint-test-v109-device/trace-clock.txt",
+  "clock_sha256": "f540e4c5a5dd1a65fe5965b5dd0ad6b6f40bd8366f6b46534b4c1185667de80f"
+}

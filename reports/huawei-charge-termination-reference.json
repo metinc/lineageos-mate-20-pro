@@ -1,0 +1,35 @@
+{
+  "status": "both_huawei_software_taper_gates_and_installed_iterm_verified",
+  "hardware_termination_tested": false,
+  "installed_battery_iterm_ma": 160,
+  "hi6523_erratum_minimum_iterm_ma": 400,
+  "source_full_checks": 2,
+  "source_current_noise_offset_ma": -10,
+  "ack_qualification_seconds": 30,
+  "ack_max_sample_gap_seconds": 10,
+  "ack_near_cv_arm_mv": 100,
+  "ack_qualified_done_retention_below_cv_mv": 100,
+  "finding": "Voltage-only EOC omitted the software taper gate required because hardware minimum ITERM (400mA) exceeds installed battery ITERM (160mA).",
+  "function_sha256": {
+    "harmony4_charge_is_charging_full": "528e05e6aabad2759b4d1c31727702a790865e6dd3919fe8c5bce0928360c502",
+    "harmony4_hi6523_set_terminal_current": "87c2b2b9e6bdf10c46c53216a503cd2a9637cb2391e46281dc821ec88c048386",
+    "harmony4_hi6523_set_term_enable": "c945e04be7fe28b3ad857a5ce29dfd3decdbb949dc61f1582d1dce58fec1831a",
+    "emui9_charge_is_charging_full": "ecfc894e265ca654c888f3e6aed0bf02139df2c3c9b299e66158b2d9927faf9f",
+    "emui9_hi6523_set_terminal_current": "fafad26a3ecd04bf09806f937a34f6ea0949632a77089b1b3deab82064d85742",
+    "emui9_hi6523_set_term_enable": "fea4215182a5b0508c9ed80f93481f51477871df4eb67cd8015461a3c333feba"
+  },
+  "inputs": {
+    "scripts/check_huawei_charge_termination_reference.py": "e2f7cb0ada727f85665164951efbb5398029a0f2c7e64a79c352267d3d48952e",
+    "work/reference/huawei-lya-harmony4/source-archive.download": "3101918165557079aff31d3839b32f398cca5e1a7d481cc41cca4c7d741d9286",
+    "work/reference/huawei-lya-harmony4/download-manifest.json": "da22df65f98d7ba2931236033101f3a292499fa5563bda326d306dcf888d5985",
+    "work/ack-charger-eoc-v1/reference/Code_Opensource/kernel/drivers/huawei_platform/power/charger/charger_ap/huawei_charger.c": "f858da9ff33226e27341e02820853914d868c2154126b94602671bf0f8dd93e1",
+    "work/ack-charger-eoc-v1/reference/Code_Opensource/kernel/include/huawei_platform/power/huawei_charger.h": "94b7c91f215b5bb52f5ad091d6b42cca4911929daa09701e0a275f6ff0e00559",
+    "work/reference/huawei-lya-harmony4/selected/Code_Opensource/kernel/drivers/power/hisi/charger/schargerV300/hisi_scharger_v300.c": "39e7bd0c58e8856e6011f7d32d887b6fe32f19bacea6a0fb3c6efd83790352e8",
+    "work/kernel/source/drivers/power/hisi/charger/hisi_charger.c": "dc24f3f5ed82ff97bfd8143f4deef607cc7956cfc0b3ecc97665827d54c5385e",
+    "work/kernel/source/include/huawei_platform/power/huawei_charger.h": "8e66603183f9d08b36a3a5496660597a5d1fc684ec48e7fece8a381ecfb3901b",
+    "work/kernel/source/drivers/power/hisi/charger/schargerV300/hisi_scharger_v300.c": "4f2508ac8e6eda884586719a96ff2e11f00dda01c5c9822f36494d7dcaa88de0",
+    "work/touch-battery-reference/live.dtb": "c955011da0490d7db54d6840820c9d34ae76ee8a0259582fc336d096183d4088",
+    "scripts/ack_battery_power.py": "8549ad9b0be13b4f9f2d33e3717bc91f3ae3339d010e7c5790e64e1e984417bf",
+    "device/huawei/lya/ack/battery/lya-charge-termination.h": "2662a5afcbf304f8f7967104065e763264f6e6f71f9f8f4b989fc2107b9bf411"
+  }
+}

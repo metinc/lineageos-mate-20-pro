@@ -1,0 +1,1077 @@
+{
+  "status": "reference_hardware_resources_and_newer_huawei_paths_identified",
+  "touch_verified_under_ack": false,
+  "live_battery_verified_under_ack": false,
+  "touch": {
+    "project": "/ts_kit/touchscreen@70/LAYA171300",
+    "vendor": "Synaptics",
+    "source_enum": "SYNAPTICS_S3706",
+    "controller_identity_query_pending": true,
+    "protocol_variant": 2,
+    "i2c_bus": 7,
+    "i2c_address": 112,
+    "reset_gpio": 15,
+    "irq_gpio": 212,
+    "hardware_lock": 28,
+    "reuse_existing_ack_hwspinlock_provider": true,
+    "vcc_microvolt": 3300000,
+    "iovdd_microvolt": 1850000
+  },
+  "battery": {
+    "pmic": "Hi6421V700",
+    "reference_calibration": {
+      "ate_v_offset_a": 999243,
+      "ate_v_offset_b": 0,
+      "pl_v_offset_a": 1001609,
+      "pl_v_offset_b": -16798,
+      "pl_c_offset_a": 980200,
+      "pl_c_offset_b": 0,
+      "real_soc": 95
+    },
+    "capacity_semantics": "Internal real_soc differs from Android reported capacity; do not expose last saved SOC as live telemetry.",
+    "units": "Translate vendor mAh/mV properties to standard power_supply micro-units where required."
+  },
+  "dt_properties": {
+    "/amba/gpio@e8a0c000": {
+      "compatible": {
+        "hex": "61726d2c706c3036310061726d2c7072696d6563656c6c0061726d2c7072696d6563656c6c3100"
+      },
+      "reg": {
+        "hex": "00000000e8a0c0000000000000001000",
+        "u32": [
+          0,
+          3902849024,
+          0,
+          4096
+        ]
+      },
+      "interrupts": {
+        "hex": "000000000000005500000004",
+        "u32": [
+          0,
+          85,
+          4
+        ]
+      },
+      "gpio-controller": {
+        "hex": ""
+      },
+      "#gpio-cells": {
+        "hex": "00000002",
+        "u32": [
+          2
+        ]
+      },
+      "interrupt-controller": {
+        "hex": ""
+      },
+      "#interrupt-cells": {
+        "hex": "00000002",
+        "u32": [
+          2
+        ]
+      },
+      "clocks": {
+        "hex": "000000c200000023",
+        "u32": [
+          194,
+          35
+        ]
+      },
+      "clock-names": {
+        "hex": "70636c6b5f6770696f31006170625f70636c6b00",
+        "u32": [
+          1885564011,
+          1600614505,
+          1865482337,
+          1885495152,
+          1668049664
+        ]
+      }
+    },
+    "/amba/gpio@fff0f000": {
+      "compatible": {
+        "hex": "61726d2c706c3036310061726d2c7072696d6563656c6c0061726d2c7072696d6563656c6c323600",
+        "u32": [
+          1634889004,
+          1886138422,
+          822108530,
+          1831628914,
+          1768777059,
+          1701604352,
+          1634889004,
+          1886546285,
+          1701012844,
+          1815229952
+        ]
+      },
+      "reg": {
+        "hex": "00000000fff0f0000000000000001000",
+        "u32": [
+          0,
+          4293980160,
+          0,
+          4096
+        ]
+      },
+      "interrupts": {
+        "hex": "000000000000006e00000004",
+        "u32": [
+          0,
+          110,
+          4
+        ]
+      },
+      "gpio-controller": {
+        "hex": ""
+      },
+      "#gpio-cells": {
+        "hex": "00000002",
+        "u32": [
+          2
+        ]
+      },
+      "interrupt-controller": {
+        "hex": ""
+      },
+      "#interrupt-cells": {
+        "hex": "00000002",
+        "u32": [
+          2
+        ]
+      },
+      "clocks": {
+        "hex": "000000de00000023",
+        "u32": [
+          222,
+          35
+        ]
+      },
+      "clock-names": {
+        "hex": "70636c6b5f616f5f6770696f34006170625f70636c6b00"
+      }
+    },
+    "/amba/i2c@FDF0B000": {
+      "compatible": {
+        "hex": "686973696c69636f6e2c64657369676e776172652d69326300"
+      },
+      "reg": {
+        "hex": "00000000fdf0b0000000000000001000",
+        "u32": [
+          0,
+          4260409344,
+          0,
+          4096
+        ]
+      },
+      "interrupts": {
+        "hex": "000000000000013a00000004",
+        "u32": [
+          0,
+          314,
+          4
+        ]
+      },
+      "clocks": {
+        "hex": "0000005500000023",
+        "u32": [
+          85,
+          35
+        ]
+      },
+      "clock-names": {
+        "hex": "636c6b5f693263006170625f70636c6b00"
+      },
+      "reset-reg-base": {
+        "hex": "00000000fff350000000000000001000",
+        "u32": [
+          0,
+          4294135808,
+          0,
+          4096
+        ]
+      },
+      "reset-controller-reg": {
+        "hex": "0000006000000064000000680000000e",
+        "u32": [
+          96,
+          100,
+          104,
+          14
+        ]
+      },
+      "clock-rate": {
+        "hex": "00000000069db9c0",
+        "u32": [
+          0,
+          111000000
+        ]
+      },
+      "pinctrl-names": {
+        "hex": "64656661756c740069646c6500"
+      },
+      "pinctrl-0": {
+        "hex": "00000056000000570000005800000059",
+        "u32": [
+          86,
+          87,
+          88,
+          89
+        ]
+      },
+      "pinctrl-1": {
+        "hex": "0000005a0000005b0000005c0000005d",
+        "u32": [
+          90,
+          91,
+          92,
+          93
+        ]
+      }
+    },
+    "/battery": {
+      "compatible": {
+        "hex": "6875617765692c686973695f6263695f6261747465727900",
+        "u32": [
+          1752523127,
+          1701391464,
+          1769171295,
+          1650682207,
+          1650553972,
+          1702000896
+        ]
+      }
+    },
+    "/clocks@0/apb_pclk": {
+      "compatible": {
+        "hex": "66697865642d636c6f636b00",
+        "u32": [
+          1718188133,
+          1680696172,
+          1868786432
+        ]
+      },
+      "#clock-cells": {
+        "hex": "00000000",
+        "u32": [
+          0
+        ]
+      },
+      "clock-frequency": {
+        "hex": "01312d00",
+        "u32": [
+          20000000
+        ]
+      },
+      "clock-output-names": {
+        "hex": "6170625f70636c6b00"
+      }
+    },
+    "/clocks@0/clk_ppll0": {
+      "compatible": {
+        "hex": "66697865642d636c6f636b00",
+        "u32": [
+          1718188133,
+          1680696172,
+          1868786432
+        ]
+      },
+      "#clock-cells": {
+        "hex": "00000000",
+        "u32": [
+          0
+        ]
+      },
+      "clock-frequency": {
+        "hex": "62f19700",
+        "u32": [
+          1660000000
+        ]
+      },
+      "clock-output-names": {
+        "hex": "636c6b5f70706c6c3000"
+      }
+    },
+    "/clocks@0/clk_ppll2": {
+      "compatible": {
+        "hex": "66697865642d636c6f636b00",
+        "u32": [
+          1718188133,
+          1680696172,
+          1868786432
+        ]
+      },
+      "#clock-cells": {
+        "hex": "00000000",
+        "u32": [
+          0
+        ]
+      },
+      "clock-frequency": {
+        "hex": "7270e000",
+        "u32": [
+          1920000000
+        ]
+      },
+      "clock-output-names": {
+        "hex": "636c6b5f70706c6c3200"
+      }
+    },
+    "/clocks@0/clkin_sys": {
+      "compatible": {
+        "hex": "66697865642d636c6f636b00",
+        "u32": [
+          1718188133,
+          1680696172,
+          1868786432
+        ]
+      },
+      "#clock-cells": {
+        "hex": "00000000",
+        "u32": [
+          0
+        ]
+      },
+      "clock-frequency": {
+        "hex": "0249f000",
+        "u32": [
+          38400000
+        ]
+      },
+      "clock-output-names": {
+        "hex": "636c6b696e5f73797300"
+      }
+    },
+    "/clocks@0/crgctrl@0xfff35000/clk_ap_ppll2": {
+      "compatible": {
+        "hex": "686973696c69636f6e2c6b6972696e2d70706c6c2d6374726c00"
+      },
+      "#clock-cells": {
+        "hex": "00000000",
+        "u32": [
+          0
+        ]
+      },
+      "clocks": {
+        "hex": "0000014c",
+        "u32": [
+          332
+        ]
+      },
+      "clock-output-names": {
+        "hex": "636c6b5f61705f70706c6c3200"
+      }
+    },
+    "/clocks@0/crgctrl@0xfff35000/clk_i2c7": {
+      "compatible": {
+        "hex": "686973696c69636f6e2c6869337878782d636c6b2d6761746500"
+      },
+      "#clock-cells": {
+        "hex": "00000000",
+        "u32": [
+          0
+        ]
+      },
+      "clocks": {
+        "hex": "00000185",
+        "u32": [
+          389
+        ]
+      },
+      "hisilicon,hi3xxx-clkgate": {
+        "hex": "0000001080000000",
+        "u32": [
+          16,
+          2147483648
+        ]
+      },
+      "clock-output-names": {
+        "hex": "636c6b5f6932633700"
+      }
+    },
+    "/clocks@0/crgctrl@0xfff35000/clk_sys_ini": {
+      "compatible": {
+        "hex": "66697865642d666163746f722d636c6f636b00"
+      },
+      "#clock-cells": {
+        "hex": "00000000",
+        "u32": [
+          0
+        ]
+      },
+      "clocks": {
+        "hex": "0000011b",
+        "u32": [
+          283
+        ]
+      },
+      "clock-div": {
+        "hex": "00000002",
+        "u32": [
+          2
+        ]
+      },
+      "clock-mult": {
+        "hex": "00000001",
+        "u32": [
+          1
+        ]
+      },
+      "clock-output-names": {
+        "hex": "636c6b5f7379735f696e6900",
+        "u32": [
+          1668049759,
+          1937339231,
+          1768843520
+        ]
+      }
+    },
+    "/clocks@0/crgctrl@0xfff35000/clkdiv_i2c": {
+      "compatible": {
+        "hex": "686973696c69636f6e2c6869337878782d636c6b2d64697600"
+      },
+      "#clock-cells": {
+        "hex": "00000000",
+        "u32": [
+          0
+        ]
+      },
+      "clocks": {
+        "hex": "0000015d",
+        "u32": [
+          349
+        ]
+      },
+      "clock-output-names": {
+        "hex": "636c6b6469765f69326300"
+      }
+    },
+    "/clocks@0/crgctrl@0xfff35000/clkmux_i2c": {
+      "compatible": {
+        "hex": "686973696c69636f6e2c6869337878782d636c6b2d6d757800"
+      },
+      "#clock-cells": {
+        "hex": "00000000",
+        "u32": [
+          0
+        ]
+      },
+      "clocks": {
+        "hex": "0000011d00000186",
+        "u32": [
+          285,
+          390
+        ]
+      },
+      "clock-output-names": {
+        "hex": "636c6b6d75785f69326300"
+      }
+    },
+    "/clocks@0/crgctrl@0xfff35000/gt_clk_320m_pll": {
+      "compatible": {
+        "hex": "686973696c69636f6e2c636c6b2d6761746500"
+      },
+      "#clock-cells": {
+        "hex": "00000000",
+        "u32": [
+          0
+        ]
+      },
+      "clocks": {
+        "hex": "0000017a",
+        "u32": [
+          378
+        ]
+      },
+      "clock-output-names": {
+        "hex": "67745f636c6b5f3332306d5f706c6c00",
+        "u32": [
+          1735679843,
+          1818976051,
+          842034527,
+          1886153728
+        ]
+      }
+    },
+    "/clocks@0/crgctrl@0xfff35000/sc_div_320m": {
+      "compatible": {
+        "hex": "66697865642d666163746f722d636c6f636b00"
+      },
+      "#clock-cells": {
+        "hex": "00000000",
+        "u32": [
+          0
+        ]
+      },
+      "clocks": {
+        "hex": "0000017b",
+        "u32": [
+          379
+        ]
+      },
+      "clock-div": {
+        "hex": "00000005",
+        "u32": [
+          5
+        ]
+      },
+      "clock-mult": {
+        "hex": "00000001",
+        "u32": [
+          1
+        ]
+      },
+      "clock-output-names": {
+        "hex": "73635f6469765f3332306d00",
+        "u32": [
+          1935892324,
+          1769365299,
+          842034432
+        ]
+      }
+    },
+    "/clocks@0/crgctrl@0xfff35000/sc_sel_320m_pll": {
+      "compatible": {
+        "hex": "686973696c69636f6e2c6869337878782d636c6b2d6d757800"
+      },
+      "#clock-cells": {
+        "hex": "00000000",
+        "u32": [
+          0
+        ]
+      },
+      "clocks": {
+        "hex": "0000015000000120",
+        "u32": [
+          336,
+          288
+        ]
+      },
+      "clock-output-names": {
+        "hex": "73635f73656c5f3332306d5f706c6c00",
+        "u32": [
+          1935892339,
+          1701601075,
+          842034527,
+          1886153728
+        ]
+      }
+    },
+    "/clocks@0/sctrl@0xfff0a000/clk_ap_ppll0": {
+      "compatible": {
+        "hex": "686973696c69636f6e2c6b6972696e2d70706c6c2d6374726c00"
+      },
+      "#clock-cells": {
+        "hex": "00000000",
+        "u32": [
+          0
+        ]
+      },
+      "clocks": {
+        "hex": "0000011f",
+        "u32": [
+          287
+        ]
+      },
+      "clock-output-names": {
+        "hex": "636c6b5f61705f70706c6c3000"
+      }
+    },
+    "/coul_core": {
+      "compatible": {
+        "hex": "686973692c636f756c5f636f726500"
+      },
+      "r_pcb": {
+        "hex": "00006590",
+        "u32": [
+          26000
+        ]
+      },
+      "r_coul_mohm": {
+        "hex": "00000002",
+        "u32": [
+          2
+        ]
+      },
+      "current_offset_a": {
+        "hex": "000f4240",
+        "u32": [
+          1000000
+        ]
+      },
+      "adc_batt_id": {
+        "hex": "0000000b",
+        "u32": [
+          11
+        ]
+      },
+      "adc_batt_temp": {
+        "hex": "0000000a",
+        "u32": [
+          10
+        ]
+      }
+    },
+    "/hwspinlock": {
+      "compatible": {
+        "hex": "686973696c69636f6e2c68777370696e6c6f636b00"
+      },
+      "hwlock,register-width": {
+        "hex": "00000020",
+        "u32": [
+          32
+        ]
+      },
+      "hwlock,bits-per-single": {
+        "hex": "00000004",
+        "u32": [
+          4
+        ]
+      },
+      "hwlock,groups": {
+        "hex": "00000008",
+        "u32": [
+          8
+        ]
+      },
+      "hwlock,offset": {
+        "hex": "000004000000040c0000041800000424000008000000080c0000081800000824",
+        "u32": [
+          1024,
+          1036,
+          1048,
+          1060,
+          2048,
+          2060,
+          2072,
+          2084
+        ]
+      }
+    },
+    "/pctrl@e8a09000": {
+      "compatible": {
+        "hex": "686973696c69636f6e2c706374726c00",
+        "u32": [
+          1751741289,
+          1818846063,
+          1848406115,
+          1953655808
+        ]
+      },
+      "reg": {
+        "hex": "00000000e8a090000000000000001000",
+        "u32": [
+          0,
+          3902836736,
+          0,
+          4096
+        ]
+      }
+    },
+    "/pinmux@fff11000/gpio191_pmx_func": {
+      "pinctrl-single,pins": {
+        "hex": "0000070000000002",
+        "u32": [
+          1792,
+          2
+        ]
+      }
+    },
+    "/pinmux@fff11000/gpio191_pmx_idle": {
+      "pinctrl-single,pins": {
+        "hex": "0000070000000000",
+        "u32": [
+          1792,
+          0
+        ]
+      }
+    },
+    "/pinmux@fff11000/gpio192_pmx_func": {
+      "pinctrl-single,pins": {
+        "hex": "0000070400000002",
+        "u32": [
+          1796,
+          2
+        ]
+      }
+    },
+    "/pinmux@fff11000/gpio192_pmx_idle": {
+      "pinctrl-single,pins": {
+        "hex": "0000070400000000",
+        "u32": [
+          1796,
+          0
+        ]
+      }
+    },
+    "/pinmux@fff11800/gpio191_cfg_func": {
+      "pinctrl-single,pins": {
+        "hex": "0000070000000000",
+        "u32": [
+          1792,
+          0
+        ]
+      }
+    },
+    "/pinmux@fff11800/gpio191_cfg_idle": {
+      "pinctrl-single,pins": {
+        "hex": "0000070000000000",
+        "u32": [
+          1792,
+          0
+        ]
+      }
+    },
+    "/pinmux@fff11800/gpio192_cfg_func": {
+      "pinctrl-single,pins": {
+        "hex": "0000070400000000",
+        "u32": [
+          1796,
+          0
+        ]
+      }
+    },
+    "/pinmux@fff11800/gpio192_cfg_idle": {
+      "pinctrl-single,pins": {
+        "hex": "0000070400000000",
+        "u32": [
+          1796,
+          0
+        ]
+      }
+    },
+    "/spmi@FFF24000/pmic@0/hi6421v700_coul@1": {
+      "compatible": {
+        "hex": "686973696c69636f6e5f6869367878785f636f756c00"
+      },
+      "interrupt-parent": {
+        "hex": "0000022c",
+        "u32": [
+          556
+        ]
+      },
+      "interrupts": {
+        "hex": "0000000900000000",
+        "u32": [
+          9,
+          0
+        ]
+      }
+    },
+    "/spmi@FFF24000/pmic@0/ldo17@26": {
+      "compatible": {
+        "hex": "686973696c69636f6e2d686973692d6c646f00"
+      },
+      "regulator-name": {
+        "hex": "6c646f313700"
+      },
+      "regulator-min-microvolt": {
+        "hex": "002625a0",
+        "u32": [
+          2500000
+        ]
+      },
+      "regulator-max-microvolt": {
+        "hex": "00325aa0",
+        "u32": [
+          3300000
+        ]
+      },
+      "hisilicon,hisi-ctrl": {
+        "hex": "000000260000000100000010",
+        "u32": [
+          38,
+          1,
+          16
+        ]
+      },
+      "hisilicon,hisi-vset": {
+        "hex": "0000006900000007",
+        "u32": [
+          105,
+          7
+        ]
+      },
+      "hisilicon,hisi-n-voltages": {
+        "hex": "00000008",
+        "u32": [
+          8
+        ]
+      },
+      "hisilicon,hisi-vset-table": {
+        "hex": "002625a00027ac40002932e0002ab980002dc6c0002f4d600030d40000325aa0",
+        "u32": [
+          2500000,
+          2600000,
+          2700000,
+          2800000,
+          3000000,
+          3100000,
+          3200000,
+          3300000
+        ]
+      }
+    },
+    "/spmi@FFF24000/pmic@0/ldo29@30": {
+      "compatible": {
+        "hex": "686973696c69636f6e2d686973692d6c646f00"
+      },
+      "regulator-name": {
+        "hex": "6c646f323900"
+      },
+      "regulator-min-microvolt": {
+        "hex": "0016e360",
+        "u32": [
+          1500000
+        ]
+      },
+      "regulator-max-microvolt": {
+        "hex": "001e8480",
+        "u32": [
+          2000000
+        ]
+      },
+      "hisilicon,hisi-ctrl": {
+        "hex": "000000300000000100000010",
+        "u32": [
+          48,
+          1,
+          16
+        ]
+      },
+      "hisilicon,hisi-vset": {
+        "hex": "000000730000000f",
+        "u32": [
+          115,
+          15
+        ]
+      },
+      "hisilicon,hisi-n-voltages": {
+        "hex": "00000010",
+        "u32": [
+          16
+        ]
+      },
+      "hisilicon,hisi-vset-table": {
+        "hex": "0016e3600017a6b000186a0000192d500019f0a0001a5248001ab3f0001b1598001b7740001bd8e8001c3a90001c9c38001cfde0001d5f88001dc130001e8480",
+        "u32": [
+          1500000,
+          1550000,
+          1600000,
+          1650000,
+          1700000,
+          1725000,
+          1750000,
+          1775000,
+          1800000,
+          1825000,
+          1850000,
+          1875000,
+          1900000,
+          1925000,
+          1950000,
+          2000000
+        ]
+      }
+    },
+    "/ts_kit": {
+      "compatible": {
+        "hex": "6875617765692c74735f6b697400"
+      },
+      "bus_type": {
+        "hex": "69326300",
+        "u32": [
+          1764909824
+        ]
+      },
+      "product": {
+        "hex": "6c61796100"
+      },
+      "bus_id": {
+        "hex": "00000007",
+        "u32": [
+          7
+        ]
+      },
+      "irq_gpio": {
+        "hex": "0000002e0000000400000000",
+        "u32": [
+          46,
+          4,
+          0
+        ]
+      },
+      "reset_gpio": {
+        "hex": "000000460000000700000000",
+        "u32": [
+          70,
+          7,
+          0
+        ]
+      },
+      "need_i2c_hwlock": {
+        "hex": "00000001",
+        "u32": [
+          1
+        ]
+      }
+    },
+    "/ts_kit/touchscreen@70": {
+      "compatible": {
+        "hex": "73796e61707469637300"
+      },
+      "ic_type": {
+        "hex": "00000006",
+        "u32": [
+          6
+        ]
+      },
+      "is_multi_protocal": {
+        "hex": "00000002",
+        "u32": [
+          2
+        ]
+      },
+      "slave_address": {
+        "hex": "00000070",
+        "u32": [
+          112
+        ]
+      },
+      "pinctrl-1": {
+        "hex": "000003d0",
+        "u32": [
+          976
+        ]
+      },
+      "pinctrl-0": {
+        "hex": "000003cf",
+        "u32": [
+          975
+        ]
+      },
+      "pinctrl-names": {
+        "hex": "64656661756c740069646c6500"
+      },
+      "ts-kit-iovdd-supply": {
+        "hex": "00000587",
+        "u32": [
+          1415
+        ]
+      },
+      "ts-kit-iovdd-value": {
+        "hex": "001c3a90",
+        "u32": [
+          1850000
+        ]
+      },
+      "ts-kit-vcc-supply": {
+        "hex": "00000584",
+        "u32": [
+          1412
+        ]
+      },
+      "ts-kit-vcc-value": {
+        "hex": "00325aa0",
+        "u32": [
+          3300000
+        ]
+      }
+    },
+    "/ts_kit/touchscreen@70/LAYA171300": {
+      "compatible": {
+        "hex": "73796e6170746963732d4c41594131373133303000"
+      },
+      "ic_type": {
+        "hex": "00000006",
+        "u32": [
+          6
+        ]
+      }
+    }
+  },
+  "capture_inputs": [
+    {
+      "path": "work/touch-battery-reference/live.dtb",
+      "bytes": 681198,
+      "sha256": "c955011da0490d7db54d6840820c9d34ae76ee8a0259582fc336d096183d4088"
+    },
+    {
+      "path": "work/touch-battery-reference/config.gz",
+      "bytes": 36880,
+      "sha256": "923de3f95eaf52ceef302a6b994754acb90af443c1270045c88567bbd74323c3"
+    },
+    {
+      "path": "work/touch-battery-reference/identity.txt",
+      "bytes": 140,
+      "sha256": "88fff2a7f5fc2e39e3f424f8f67945d398cfedd68afa0885a59609f176a809e0"
+    },
+    {
+      "path": "work/touch-battery-reference/touch-chip-attributes.txt",
+      "bytes": 2610,
+      "sha256": "8980f060512e3722ee9b7de529a6cb39900a71e23dab3b1308266a2057f89a01"
+    },
+    {
+      "path": "work/touch-battery-reference/input.txt",
+      "bytes": 7239,
+      "sha256": "db0a5720cb9eb66b81775172228f85f05ae9e4aca2f281f0a937f69c6af2ff13"
+    },
+    {
+      "path": "work/touch-battery-reference/power.txt",
+      "bytes": 21999,
+      "sha256": "568bd949704cb49fb1b0792544c40c31935c7ea8ec775c08621ada4bcd93e2a2"
+    },
+    {
+      "path": "work/touch-battery-reference/coul-calibration.txt",
+      "bytes": 832,
+      "sha256": "65424878e49189e630fc7638153841d32a236aad691ad5831a0bc2898997ed38"
+    }
+  ],
+  "modern_source_inputs": [
+    {
+      "path": "work/reference/huawei-lya-harmony4/selected/Code_Opensource/kernel/drivers/devkit/tpkit/3_0/panel/synaptics/synaptics.h",
+      "bytes": 23621,
+      "sha256": "2f7743a00296a4a5d263c22d907921043e1d7bc85412d9d34178f06ea5b86ab8"
+    },
+    {
+      "path": "work/reference/huawei-lya-harmony4/selected/Code_Opensource/kernel/drivers/devkit/tpkit/3_0/panel/synaptics/synaptics.c",
+      "bytes": 223930,
+      "sha256": "b93c9a86666643d8ebdb3c3ca626cc53c39f7aa648f581a7d7c077ca695c0304"
+    },
+    {
+      "path": "work/reference/huawei-lya-harmony4/selected/Code_Opensource/kernel/drivers/devkit/tpkit/3_0/huawei_ts_kit_core.c",
+      "bytes": 157098,
+      "sha256": "a81a9f1b73a79aa006c2f8527567861a514aad3e06c3f3442980c97b63b28ede"
+    },
+    {
+      "path": "work/reference/huawei-lya-harmony4/selected/Code_Opensource/kernel/drivers/hwspinlock/vendor_hwspinlock.c",
+      "bytes": 12251,
+      "sha256": "f91e08379bf69f81b0252e952abac8b09025468d0c3d75faab1befeb4444292d"
+    },
+    {
+      "path": "work/reference/huawei-lya-harmony4/selected/Code_Opensource/kernel/drivers/i2c/busses/i2c_v300_designware.c",
+      "bytes": 35844,
+      "sha256": "238fa8ab8654370285dc1ce22e39ed286600cc385eba975fc40f7540c174c77e"
+    },
+    {
+      "path": "work/reference/huawei-lya-harmony4/selected/Code_Opensource/kernel/drivers/power/hisi/coul/pmic6xxx/pmic6xxx_coul.c",
+      "bytes": 61684,
+      "sha256": "1092c37c049ef147c4004b21ba92f4270548ab5f2ba7205a3cddbf3867d71180"
+    },
+    {
+      "path": "work/reference/huawei-lya-harmony4/selected/Code_Opensource/kernel/drivers/power/hisi/coul/pmic6xxx/pmic6421v700_coul.h",
+      "bytes": 9484,
+      "sha256": "1e6c9caf3415a69789bbb4802c81347d60c903ee1eac501abe6408cc8277f5f6"
+    },
+    {
+      "path": "work/reference/huawei-lya-harmony4/selected/Code_Opensource/kernel/drivers/power/hisi/coul/coul_core.c",
+      "bytes": 74538,
+      "sha256": "45e2b455b6ba46df7ae1f3d68815c402609656860e9cd420d5a811bc8ff11840"
+    }
+  ],
+  "inspector": {
+    "path": "scripts/inspect_lya_touch_battery.py",
+    "bytes": 7815,
+    "sha256": "5d42f7afe577647b5827ec4d9b2d6d38ed811b611dcb2b583cc42e7f4e46b252"
+  }
+}

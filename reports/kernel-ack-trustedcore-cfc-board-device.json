@@ -1,0 +1,114 @@
+{
+  "status": "reference_android_restored_verified",
+  "before": "e321366f-b013-420b-9c13-1560bc97eb14\n54\n250\n",
+  "preparation_sha256": "f61282ec8e5cf03d3f5f95a5a8de975585dacdc3ad003a00202ea1ecf1a0b5e5",
+  "kernel": {
+    "path": "artifacts/kernel-ack-cfc-board-fc924a334420/kernel.img",
+    "sha256": "fc924a334420f930d587530ef2be27f8abd4738ec4f19912bbd2f8295cec0595",
+    "bytes": 25165824
+  },
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "started_utc": "2026-11-11T23:10:37.708388+00:00",
+  "flash_output": "e321366f-b013-420b-9c13-1560bc97eb14\n54\n250\nCFC_BOARD_WRITE_AND_RAMDISK_VERIFIED\n",
+  "boot_id": "009d4e20-f685-4778-bf5f-3a0ae3006269",
+  "kernel_build_id": "edfefd7cfe1032e23fa799131e6b5e7ae769212b",
+  "live_dtb_verified": true,
+  "live_build_id_verified": true,
+  "cfc_clock_voltage_probe_verified": true,
+  "psi_available": true,
+  "kernel_tainted": 0,
+  "root_usb_verified": true,
+  "firmware_registration_tested": false,
+  "drm_demo_passed": true,
+  "readonly_mounts_verified": true,
+  "reference_restored_and_ramdisk_unchanged": true,
+  "handoff_requested_utc": "2026-11-11T23:15:43.769773+00:00",
+  "handoff_request_returncode": 0,
+  "handoff_request_output": "",
+  "android_adb": {
+    "status": "android_adb_evidence_collected",
+    "pid": 2590251,
+    "process_start_ticks": "6028125",
+    "started_utc": "2026-11-11T23:15:26.654300+00:00",
+    "expected_boot_id": "009d4e20-f685-4778-bf5f-3a0ae3006269",
+    "android_adb_verified": true,
+    "serial": "LYA-ACK-ANDROID17",
+    "identity": {
+      "kernel": "6.18.32-android17-5-maybe-dirty-lya-early",
+      "sdk": "37",
+      "boot_id": "009d4e20-f685-4778-bf5f-3a0ae3006269",
+      "pid1": "init",
+      "uid": "2000",
+      "selinux": "Enforcing",
+      "adbd": "running",
+      "apexd": "",
+      "usb": "adb"
+    },
+    "android-logcat.txt": {
+      "returncode": 0,
+      "stdout_bytes": 18228,
+      "stderr_bytes": 0
+    },
+    "android-mounts.txt": {
+      "returncode": 0,
+      "stdout_bytes": 4509,
+      "stderr_bytes": 0
+    },
+    "android-processes.txt": {
+      "returncode": 0,
+      "stdout_bytes": 12887,
+      "stderr_bytes": 0
+    },
+    "android-init-state.txt": {
+      "returncode": 0,
+      "stdout_bytes": 1107,
+      "stderr_bytes": 59
+    },
+    "ended_utc": "2026-11-11T23:17:39.258263+00:00"
+  },
+  "drm_visible_camera_verified": true,
+  "android_lmkd_psi_initialized": true,
+  "android_ui_verified": false,
+  "remaining_android_blocker": "Huawei Keymaster3/TrustedCore; keystore2 waits for IKeymasterDevice/default, vold for android.security.maintenance.",
+  "lmkd_same_pid_two_samples": 585,
+  "psi_shell_limits": "memory/cpu pressure contents denied to the normal Android shell; kernel files and lmkd monitor initialization separately verified.",
+  "hardware_tested": true,
+  "goal_complete": false,
+  "remaining_requirements": [
+    "Working Huawei TrustedCore/Keymaster transport and sessions",
+    "Android graphical UI/SurfaceFlinger boot verification",
+    "Critical power/thermal/charging support and stability"
+  ],
+  "reference_return": {
+    "boot_id": "a1085949-e0e8-4d5a-abec-c37054be2a00",
+    "battery_capacity": 54,
+    "battery_temperature": 270,
+    "usb_online": true,
+    "root_verified": true,
+    "selinux": "Enforcing",
+    "kernel_and_ramdisk_full_hashes_verified": true,
+    "verified_utc": "2026-11-11T23:21:20.426864+00:00"
+  },
+  "camera_recordings": {
+    "first-boot": {
+      "first_packet": 0.0,
+      "last_packet": 119.933,
+      "packets": 2999,
+      "helper_returncode": 0
+    },
+    "drm-confirmation": {
+      "first_packet": 0.0,
+      "last_packet": 19.9,
+      "packets": 500,
+      "helper_returncode": 0
+    },
+    "android-first-stage": {
+      "first_packet": 0.0,
+      "last_packet": 179.967,
+      "packets": 4502,
+      "helper_returncode": 0
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "status": "recycle_logic_and_sync_file_host_models_passed_not_device_tested",
+  "inputs": {
+    "device/huawei/lya/ack/display/lya-dss-dma.inc": "0a376fe5d9177ac8efa7a48e36daebef250eed8da2919a8ccf1517f17a518cac",
+    "device/huawei/lya/ack/display/lya-dss-fence.h": "9dd70753d90d2022b46d00969ba9d9993ab1fcdaa41bd65bfef7e5ff8db951b0",
+    "device/huawei/lya/ack/display/lya-dss-fence.c": "75d9cfc2263398ab6a056ecda7e4a051d237d5c29b3828aebe223553bc196a9b",
+    "device/huawei/lya/ack/display/lya-dss-hold.inc": "7a0ef2ad94b44fe621c7ef721bd79441c018f62efb60a2d5d48eefb7e0f25fb2",
+    "device/huawei/lya/ack/display/lya-dss-vblank.inc": "7b26f7413220f59381368ff85a4886a34e76130427399098ce6bb1462ec6ac30",
+    "device/huawei/lya/ack/display/lya-dss-kms-direct.inc": "50632f0c34d760618df81fbb7780c2d345dbfe2741b518c6f7f3ad6a5aa954d6",
+    "device/huawei/lya/ack/display/lya-dss-commit-tail.inc": "495f1df2319079c7caf3fa07ab640c93a2ca0cbae18fa906f87e60d1567a2593",
+    "device/huawei/lya/ack/display/lya-dss-frame-observe.h": "f21f2d3d93bc08a25c5e33473cb79d4d9701ee747d0a18f1f458163e0717ecf9",
+    "device/huawei/lya/ack/display/lya-dss-vactive-token.h": "97641156b59451fc5abe5ca96cb7d742f4acc2acf8980a6e4bd815fe86876a47",
+    "device/huawei/lya/ack/display/lya-dss-ldi-window.h": "81f98a20c3b5bdaa0786d78f022870e823d1814c9c92176d0f401dc25cb65107",
+    "device/huawei/lya/ack/display/lya-dss-resv.c": "a065210d23834846254f2288d61c3b2797956c7a96a23186ae344f9b8ef3c712",
+    "device/huawei/lya/ack/display/lya-dss-irq.c": "b48fd63d85f7b9a52173be24ae64de6b9398d593b1a99322618b067b5bda2775",
+    "device/huawei/lya/ack/display/lya-dss-direct.h": "5795632a9bd448daf675f784cb6eb4b3dfefdb65dc7b3fedfdaf79baa4462c47",
+    "device/huawei/lya/ack/display/lya-gpu-scanout-test.c": "d7ff1b92c6686959b6941c15220c2a89007a9573c900fb5d26415c6d178184d4",
+    "device/huawei/lya/ack/display/kirin980-lya-dss-recycle-diagnostic.dtsi": "0f7415e04469b04066567d1d3fac58afb59d70641016fd0a6f403b91483a55b1",
+    "scripts/test_ack_dss_dma.py": "1cadf65cdaae7fdcd6d5efe40a9d79d60bd24adff99a5648f9289608be60c207",
+    "scripts/test_ack_dss_fence.py": "336000f4870a0f2f67b466e245d53cff7c996544b16d960f10f26747ce6c8d26",
+    "scripts/test_ack_dss_hold.py": "49b0e134855746c3ba73b986b27b7678238f64ba13f1fd3d03b1012fa8d7207b",
+    "scripts/test_ack_dss_vblank.py": "eba8351b3b47f7c8ce3f0e9cf89932a263a6b8ae7ca8adff19914f7d731e5505",
+    "scripts/test_ack_dss_kms_direct.py": "f1c93649d6ca6777dce46842864167e9964ad2d0414095f1cc8262894eb49d83",
+    "scripts/test_ack_dss_commit_tail.py": "9f7d307650c50215f5054d9ba46cfc5c6bc1817111ad5be10652f49c7c43b2de",
+    "scripts/test_ack_dss_cpu_access.py": "2e124b431cb6a2ae0185c6f82de278c1524bffaf2164b52a1b34d4b78761093c",
+    "scripts/test_ack_dss_frame_observe.py": "ee268d9cc79f42f0836b4e2548264cebded0d5ec8fbcd24cbd10e3c5a984ddd1",
+    "scripts/test_ack_dss_vactive_token.py": "7ee1a33a94d24ca5810fc66ba84e1e4f008681e3c6b539892fe213efb3c3532d",
+    "scripts/test_ack_dss_ldi_window.py": "087533312bf372219fa2d03830e2c2bd0c5fbcdd858f4d04a13e898144a53667",
+    "scripts/test_ack_dss_resv.py": "61f73ae3986d690cc871c3ed25d225ba03a8175102cdca8905f550844a245523",
+    "scripts/test_ack_dss_irq.py": "21e5906a06727f0b7b39c4668ddf9cbe748758fd54b9b7e32df285dcad355274",
+    "scripts/test_ack_dss_direct.py": "01c517f2f9daa364fa0fa3b96a3b4596d77fc070dcd9375b91ea90e827a18956",
+    "scripts/test_ack_gpu_recycle_fence.py": "5204960a7072a20916c008c74742a7b2a3eb262fd642fc5bdf8dfcc6cb66625f",
+    "scripts/test_ack_dss_recycle_host.py": "b8978d5ae1f1beee9ab6fbb4c8f8236a04fc20606664db45c99d322df2421817"
+  },
+  "bundle_report": {
+    "path": "reports/ack-gpu-diag-bundle-v3.json",
+    "sha256": "f0a28b0750bb1ea8238b9ba7c98e316c8fad7037c155cb146116dd361c334663"
+  },
+  "archive_sha256": "8dfccc448746b648e89c4ac5309fd04aaf294e96ac867a63e49ce762678a2efe",
+  "checks": {
+    "test_ack_dss_dma.py": "DSS CMA allocator/import: DMA identity, physical contiguity, range and overflow passed",
+    "test_ack_dss_fence.py": "DSS fence: stale/coalesced IRQ rejection, one in flight, completion and lifetime passed",
+    "test_ack_dss_hold.py": "DSS diagnostic hold: two buffers, rollback and non-release after programming passed",
+    "test_ack_dss_vblank.py": "DSS TE/DRM callbacks: event arming, modeset and failure handling passed",
+    "test_ack_dss_kms_direct.py": "DSS direct KMS: refresh, active-start, IRQ gate, retention and failures passed",
+    "test_ack_dss_commit_tail.py": "DSS_FLIP_DONE_TAIL_ORDER_PASSED",
+    "test_ack_dss_cpu_access.py": "DSS CPU access: direct path skips shadow mapping; fallback and errors preserved",
+    "test_ack_dss_frame_observe.py": "DSS frame observation: stale, coalesced, mismatched and ordered IRQs passed",
+    "test_ack_dss_vactive_token.py": "DSS vactive token: freshness, monotonicity and one-time claim passed",
+    "test_ack_dss_ldi_window.py": "LDI_WINDOW_SERIALIZED_STATE_MODEL_PASSED",
+    "test_ack_dss_resv.py": "DSS dma-resv: atomic producer snapshot, read fence publication and failures passed",
+    "test_ack_dss_irq.py": "DSS IRQ handler: source selection, stale latch and W1C isolation passed",
+    "test_ack_dss_direct.py": "DSS direct: guarded address, bypass, geometry and write-order host tests passed",
+    "test_ack_gpu_recycle_fence.py": "GPU recycle sync-file: busy, ready, error, timeout and cleanup passed"
+  },
+  "hardware_tested": false,
+  "limitations": [
+    "Mocked frame-end and reservation tests cannot prove physical DMA completion.",
+    "The two-buffer reuse and displayed colors require a device test."
+  ]
+}

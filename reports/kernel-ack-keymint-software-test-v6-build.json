@@ -1,0 +1,126 @@
+{
+  "status": "optional_software_keymint_service_and_policy_built_not_image_or_device_tested",
+  "binary": {
+    "path": "work/out-gapps/target/product/lya/system/system_ext/bin/hw/lya-ack-keymint-software-test",
+    "sha256": "8783f1c5e11c083a8398797617ff1a11c8c1ba65563b45598dcf1fb1856dd86b",
+    "needed": [
+      "android.hardware.security.keymint-V4-ndk.so",
+      "android.hardware.security.rkp-V3-ndk.so",
+      "android.hardware.security.sharedsecret-V1-ndk.so",
+      "android.hardware.security.secureclock-V1-ndk.so",
+      "libbase.so",
+      "libbinder_ndk.so",
+      "libcppbor.so",
+      "libcrypto.so",
+      "libkeymaster_portable.so",
+      "libkeymint.so",
+      "liblog.so",
+      "libpuresoftkeymasterdevice.so",
+      "libutils.so",
+      "libc++.so",
+      "libc.so",
+      "libm.so",
+      "libdl.so"
+    ]
+  },
+  "available_direct_libraries": {
+    "android.hardware.security.keymint-V4-ndk.so": {
+      "path": "work/out-gapps/target/product/lya/system/lib64/android.hardware.security.keymint-V4-ndk.so",
+      "sha256": "f9264544e3216b0ce19873440f2b85989d3696d676b6b3693c5dc57f0f7c91c3"
+    },
+    "android.hardware.security.rkp-V3-ndk.so": {
+      "path": "work/out-gapps/target/product/lya/system/lib64/android.hardware.security.rkp-V3-ndk.so",
+      "sha256": "ad2e2bf4f87f8fa4f86ecc82be0f0d8a9fe2c25cc21835aaae5802b16c2e520a"
+    },
+    "android.hardware.security.sharedsecret-V1-ndk.so": {
+      "path": "work/out-gapps/target/product/lya/system/lib64/android.hardware.security.sharedsecret-V1-ndk.so",
+      "sha256": "79cb43b659340f774ff9abe25ec5f6b081b5db9c706f1751e292caf1f1e7a940"
+    },
+    "android.hardware.security.secureclock-V1-ndk.so": {
+      "path": "work/out-gapps/target/product/lya/system/lib64/android.hardware.security.secureclock-V1-ndk.so",
+      "sha256": "9a0bbc7724f227788b5fa8f702508b1924d31afe213fcae98725eb3ea692256d"
+    },
+    "libbase.so": {
+      "path": "work/out-gapps/target/product/lya/system/lib64/libbase.so",
+      "sha256": "d32279af8f0b6944dc9622ee3f6b4831da2b6bdb490e6e5450cf2ee7a8b5d455"
+    },
+    "libbinder_ndk.so": {
+      "path": "work/out-gapps/target/product/lya/system/lib64/libbinder_ndk.so",
+      "sha256": "218d8c67e3b4788b3c6dbefe6073de6da7afcdc10c5eb829846f4cf04d561228"
+    },
+    "libcppbor.so": {
+      "path": "work/out-gapps/target/product/lya/system/lib64/libcppbor.so",
+      "sha256": "c248d0faa83436b96f0962a2d068942377cc3e3461d1c408c5349f006de88fce"
+    },
+    "libcrypto.so": {
+      "path": "work/out-gapps/target/product/lya/system/lib64/libcrypto.so",
+      "sha256": "8c40c73815e01401517ddc0f48f1b11c7ae02cfcb762ca1c93acbd1624533d93"
+    },
+    "libkeymaster_portable.so": {
+      "path": "work/out-gapps/target/product/lya/system/lib64/libkeymaster_portable.so",
+      "sha256": "319c3b39c867a4dbfd0cd6965fe5c0402796ebc0d21a15554837e9a45c209485"
+    },
+    "libkeymint.so": {
+      "path": "work/out-gapps/target/product/lya/system/lib64/libkeymint.so",
+      "sha256": "90406d9fbff1aeffbdfb15da533f35947c7bbe1b324fc581c6140c667eb28992"
+    },
+    "liblog.so": {
+      "path": "work/out-gapps/target/product/lya/system/lib64/liblog.so",
+      "sha256": "904faabb5b296ef45cb05bde1a73040ae9072fd8f04c6561629c7067633553d4"
+    },
+    "libpuresoftkeymasterdevice.so": {
+      "path": "work/out-gapps/target/product/lya/system/lib64/libpuresoftkeymasterdevice.so",
+      "sha256": "3dead8833a5294e1d1ffe6fbbfa837d2f08866fdcdf58d2b568c867f4b755a3f"
+    },
+    "libutils.so": {
+      "path": "work/out-gapps/target/product/lya/system/lib64/libutils.so",
+      "sha256": "7cc53e87064bf88f9365afdf3bfa71bd5c70eeeba6f65a7ef792d2d43c69e4dc"
+    },
+    "libc++.so": {
+      "path": "work/out-gapps/target/product/lya/system/lib64/libc++.so",
+      "sha256": "b3f9261acf0dc87a012eb19a1d632dab5a78a0991aa3c0ff7af351b28eb38953"
+    }
+  },
+  "software_security_level": true,
+  "normal_products_select_test_modules": false,
+  "keystore_clock_and_sharedsecret_lookup_rules_verified": true,
+  "ramdata_initializer_syntax_verified": true,
+  "ramdata_device_context_and_e2fs_diagnostics_verified": true,
+  "init_syntax_verified": true,
+  "framework_manifest_verified": true,
+  "selinux_neverallows_passed": true,
+  "full_selinux_tests_passed": false,
+  "full_policy_diagnostics_match_prior_system_ext": true,
+  "inputs": {
+    "scripts/verify_ack_keymint_test.py": "9d928f78557d83065c3e92bc407ca49b1d3062da14898b93bdc53844a4f38ae7",
+    "work/android/hardware/interfaces/security/keymint/aidl/default/service.cpp": "4e88dda633247cb239cd683f2d748f62c79c022b87f558d8bb317c3092e1ed19",
+    "work/keymint-software-test/build.log": "55bcc13e3cfab424525700b06716f9916e23236c8d4eb806866f1ce0c9c0de76",
+    "work/keymint-software-test/policy-v6/build.log": "9217dbdc5284146a34b4272b7ca6388831bd83059f69e61c5d734dad23089823",
+    "work/out-gapps/target/product/lya/system/system_ext/etc/selinux/system_ext_sepolicy.cil": "d914a908f793c67bdecbc009f7ab440ab954633d3276a01ff7d1c2f661e83448",
+    "work/out-gapps/target/product/lya/system/system_ext/etc/selinux/system_ext_file_contexts": "f65b49f78f1ce050773fc0938484912e4c4d086be1eeec933c439fece37cbad7",
+    "work/out-gapps/soong/.intermediates/system/sepolicy/sepolicy_neverallows/android_common/timestamp": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "work/keymint-software-test/policy-comparison.json": "68cf431308f86600f6d225b77bf8edc4cb276ef24a0b28d1fd92608e65e8a618",
+    "scripts/build_ack_keymint_test.sh": "8c84a98f42a6b7a54e8dba011394d3894c0a21ad72355f47158b8659f7ffedbe",
+    "device/huawei/lya/ack/keymint-test/BUILD.bazel": "87aa31a3ae235f21bacaabee4dd32cff24f9072cf6b4640aa4655fe4614f134f",
+    "device/huawei/lya/ack/keymint-test/init.lya-ack-ramdata-platform.rc": "1a487b537df5c0120fbed3fe42464516f4afee2d2647db54bb4d07bd23d804c4",
+    "device/huawei/lya/ack/keymint-test/README.md": "76b6672d4c269865ba52e957403feda6229854d4178d516ad1ebcb3d9204d899",
+    "device/huawei/lya/ack/keymint-test/lya_keymint_test.fragment": "489312e88a3a59ac2bea2f97556acfdf928cc5818ddbfe1549818a1ca96af2b0",
+    "device/huawei/lya/ack/keymint-test/init.lya-ack-keymint-test.rc": "27598218717f36bbd8f3b5bd23221fe4aca95d37e785cf1f4abf1c492fd0dcad",
+    "device/huawei/lya/ack/keymint-test/Android.bp": "7a0934befcfa37f1a031317f7f672646640fa8afb5e9ed7f9d3abef13f8858f8",
+    "device/huawei/lya/ack/keymint-test/manifest.lya-ack-keymint-test.xml": "b2ccfde4e1813de83513ffd7ca39de58d9bdd9f313f180ef7868c9401b5071da",
+    "device/huawei/lya/ack/keymint-test/service.cpp": "4834bfc8d002f20bd5e0b560e5a0484976a1ac6027c5e13e94ebb08bb29bbb25",
+    "device/huawei/lya/ack/android-init/sepolicy/keymint_test.te": "1486b3430bbdf01eb6d246050521d75f66f85697bc00634f8b564a9135cb0a72",
+    "device/huawei/lya/ack/android-init/sepolicy/bootlog.te": "f122e74e8610a3699a40769e6117bcdf441f1b620e2624b9c3931cf56c544ba0",
+    "device/huawei/lya/ack/android-init/sepolicy/file_contexts": "f9f1139fd6029fd60637a4148f3a5743fc524f5a1e92c2b7da9b43b2f576c29e",
+    "work/android/system/security/keystore2/src/globals.rs": "bc2beb5c4dc1d5157712707e22969ba688e1368db98165caf3cfd3892a3dab2a",
+    "work/android/frameworks/native/cmds/servicemanager/ServiceManager.cpp": "c01c666a0f5bf21f5a2355f7e9b351af8fc4014e34e28b9098003cf2ca06ec86"
+  },
+  "hardware_tested": false,
+  "limits": [
+    "Full generic policy tests still fail on the same diagnostics with prior-image System-Ext policy and identical other inputs.",
+    "A separate trial image, transitive ELF closure, linker namespaces and matching policy must still be verified.",
+    "Actual binder registration, maintenance publication and Vold progress are not proven.",
+    "SOFTWARE operations provide no TEE isolation or hardware-backed key protection.",
+    "No kernel/device write, firmware registration or Android UI boot is claimed."
+  ]
+}

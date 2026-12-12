@@ -1,0 +1,287 @@
+{
+  "status": "recovery_runtime_staged_qemu_user_loader_smoke_passed",
+  "source_root": "work/out-vanilla/target/product/lya/recovery/root",
+  "runtime_root": "artifacts/ack-usb-recovery-runtime-23a5fbf9e200/root",
+  "identity_sha256": "23a5fbf9e20078d79d1f3b8c9f637d4b0a5729e8a3ac037973fc244da4b27dfd",
+  "files": {
+    "system/bin/adbd": {
+      "architecture": "AArch64",
+      "needed": [
+        "libadbd_fs.so",
+        "liblog.so",
+        "libselinux.so",
+        "libbase.so",
+        "libprocessgroup.so",
+        "libadbd_auth.so",
+        "libcrypto.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ],
+      "interpreter": "/system/bin/linker64",
+      "source": "work/out-vanilla/target/product/lya/recovery/root/system/bin/adbd",
+      "bytes": 2295016,
+      "sha256": "c8449e9a45c8b4ac8dbe2138a0295f581a5249eb4fd0a172c5d7e4075054ecfa"
+    },
+    "system/bin/linker64": {
+      "architecture": "AArch64",
+      "needed": [],
+      "interpreter": null,
+      "source": "work/out-vanilla/target/product/lya/recovery/root/system/bin/linker64",
+      "bytes": 2314640,
+      "sha256": "10740679fe61bcd16fd01ce1898baba0559735bf070fcc6efad2255ef922a920"
+    },
+    "system/lib64/libadbd_fs.so": {
+      "architecture": "AArch64",
+      "needed": [
+        "libprocessgroup.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ],
+      "interpreter": null,
+      "source": "work/out-vanilla/target/product/lya/recovery/root/system/lib64/libadbd_fs.so",
+      "bytes": 40296,
+      "sha256": "e6d5b4b8fca9443f2982cdf859f3851eb9a4cff13e1f6f00116f58d51966f0ab"
+    },
+    "system/lib64/libprocessgroup.so": {
+      "architecture": "AArch64",
+      "needed": [
+        "libbase.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ],
+      "interpreter": null,
+      "source": "work/out-vanilla/target/product/lya/recovery/root/system/lib64/libprocessgroup.so",
+      "bytes": 367280,
+      "sha256": "958b0a7c6c9edb93f744d9d9a09c2aa696a37fde2712bc085bee46c62fbc2a1e"
+    },
+    "system/lib64/libbase.so": {
+      "architecture": "AArch64",
+      "needed": [
+        "liblog.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ],
+      "interpreter": null,
+      "source": "work/out-vanilla/target/product/lya/recovery/root/system/lib64/libbase.so",
+      "bytes": 193944,
+      "sha256": "d32279af8f0b6944dc9622ee3f6b4831da2b6bdb490e6e5450cf2ee7a8b5d455"
+    },
+    "system/lib64/liblog.so": {
+      "architecture": "AArch64",
+      "needed": [
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ],
+      "interpreter": null,
+      "source": "work/out-vanilla/target/product/lya/recovery/root/system/lib64/liblog.so",
+      "bytes": 65760,
+      "sha256": "904faabb5b296ef45cb05bde1a73040ae9072fd8f04c6561629c7067633553d4"
+    },
+    "system/lib64/libc++.so": {
+      "architecture": "AArch64",
+      "needed": [
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ],
+      "interpreter": null,
+      "source": "work/out-vanilla/target/product/lya/recovery/root/system/lib64/libc++.so",
+      "bytes": 1154016,
+      "sha256": "b3f9261acf0dc87a012eb19a1d632dab5a78a0991aa3c0ff7af351b28eb38953"
+    },
+    "system/lib64/libc.so": {
+      "architecture": "AArch64",
+      "needed": [
+        "ld-android.so",
+        "libdl.so"
+      ],
+      "interpreter": null,
+      "source": "work/out-vanilla/target/product/lya/recovery/root/system/lib64/libc.so",
+      "bytes": 1268264,
+      "sha256": "59251d3a7f4f9c16d071fecee809148143de107c77f393ca6551366ac0fc30e6"
+    },
+    "system/lib64/ld-android.so": {
+      "architecture": "AArch64",
+      "needed": [],
+      "interpreter": null,
+      "source": "work/out-vanilla/target/product/lya/recovery/root/system/lib64/ld-android.so",
+      "bytes": 9584,
+      "sha256": "43b3aa2856e82d88a6f223385ce9d7318a93274e9240fa2894845abb03f93b92"
+    },
+    "system/lib64/libdl.so": {
+      "architecture": "AArch64",
+      "needed": [
+        "ld-android.so"
+      ],
+      "interpreter": null,
+      "source": "work/out-vanilla/target/product/lya/recovery/root/system/lib64/libdl.so",
+      "bytes": 18072,
+      "sha256": "e1c5c1e08f2483a1b0f1fb3fe5d53ce7486b8c884662d2e5fd646c31ae85187c"
+    },
+    "system/lib64/libm.so": {
+      "architecture": "AArch64",
+      "needed": [
+        "libc.so"
+      ],
+      "interpreter": null,
+      "source": "work/out-vanilla/target/product/lya/recovery/root/system/lib64/libm.so",
+      "bytes": 228496,
+      "sha256": "e65d6894e9ed578916dc727aa8001be242f1c88eb196c25c65c724c7f2faf18c"
+    },
+    "system/lib64/libselinux.so": {
+      "architecture": "AArch64",
+      "needed": [
+        "libpcre2.so",
+        "liblog.so",
+        "libpackagelistparser.so",
+        "libc.so"
+      ],
+      "interpreter": null,
+      "source": "work/out-vanilla/target/product/lya/recovery/root/system/lib64/libselinux.so",
+      "bytes": 110824,
+      "sha256": "1b4e3b0a69251dddbb341571b7d6a95f8756b8d8c089ccadb7a4847e0394731f"
+    },
+    "system/lib64/libpcre2.so": {
+      "architecture": "AArch64",
+      "needed": [
+        "libc.so"
+      ],
+      "interpreter": null,
+      "source": "work/out-vanilla/target/product/lya/recovery/root/system/lib64/libpcre2.so",
+      "bytes": 375840,
+      "sha256": "4b057288580d6fbe65695e41b5842250ba81934e8df789c252dcaa325ac395cc"
+    },
+    "system/lib64/libpackagelistparser.so": {
+      "architecture": "AArch64",
+      "needed": [
+        "liblog.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ],
+      "interpreter": null,
+      "source": "work/out-vanilla/target/product/lya/recovery/root/system/lib64/libpackagelistparser.so",
+      "bytes": 14784,
+      "sha256": "6f8a36398736531cb9926fe82dd8361372e0f57de438005ce2be87acb63e84a9"
+    },
+    "system/lib64/libadbd_auth.so": {
+      "architecture": "AArch64",
+      "needed": [
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ],
+      "interpreter": null,
+      "source": "work/out-vanilla/target/product/lya/recovery/root/system/lib64/libadbd_auth.so",
+      "bytes": 299304,
+      "sha256": "2109738b8caf307e4bbfb16f6d21758cd49b348bf8f620e3f454ae4d10c1d53b"
+    },
+    "system/lib64/libcrypto.so": {
+      "architecture": "AArch64",
+      "needed": [
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ],
+      "interpreter": null,
+      "source": "work/out-vanilla/target/product/lya/recovery/root/system/lib64/libcrypto.so",
+      "bytes": 1790296,
+      "sha256": "977cd31156942c5270c9d2fcf230ae7ede49d28d06057036b4fdded95f6a51dc"
+    },
+    "system/bin/sh": {
+      "architecture": "AArch64",
+      "needed": [
+        "libc.so"
+      ],
+      "interpreter": "/system/bin/linker64",
+      "source": "work/out-vanilla/target/product/lya/recovery/root/system/bin/sh",
+      "bytes": 293912,
+      "sha256": "50cf9331296301f0cadcab8de5d1a55e86182f7fa24d3f35a1d8567f625dd5c4"
+    },
+    "system/bin/toybox": {
+      "architecture": "AArch64",
+      "needed": [
+        "libcrypto.so",
+        "liblog.so",
+        "libselinux.so",
+        "libz.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ],
+      "interpreter": "/system/bin/linker64",
+      "source": "work/out-vanilla/target/product/lya/recovery/root/system/bin/toybox",
+      "bytes": 578464,
+      "sha256": "0909c851f4515bcef4e7392c0f402ec4866bdf30dcfc605b24913f7ce77c9110"
+    },
+    "system/lib64/libz.so": {
+      "architecture": "AArch64",
+      "needed": [
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ],
+      "interpreter": null,
+      "source": "work/out-vanilla/target/product/lya/recovery/root/system/lib64/libz.so",
+      "bytes": 109816,
+      "sha256": "6a073cd076ac51f8d6c6a8151d194b94bd381646341df0e130f5473d391bb869"
+    }
+  },
+  "file_count": 19,
+  "uncompressed_bytes": 11528608,
+  "build_script_sha256": "65acf9fb24bfd3796d6433ca9500ef7acd7c32a5c98c5435d00b0ed367a51c65",
+  "preparation_script_sha256": "d350e110205e2db41259d8646d61c38d6b574876bd7da6058b59e94acac2f75d",
+  "build_log_sha256": "66448cc4b9a9b13381655ba497dd0fe9ba37a729fd39fe384598203f173c3eb1",
+  "checks": [
+    {
+      "argv": [
+        "system/bin/adbd",
+        "--version"
+      ],
+      "exit_code": 0,
+      "stdout": "Android Debug Bridge Daemon version 1.0.41\n",
+      "stderr": "linker: Warning: failed to find generated linker configuration from \"/linkerconfig/ld.config.txt\"\nWARNING: linker: Warning: failed to find generated linker configuration from \"/linkerconfig/ld.config.txt\"\n"
+    },
+    {
+      "argv": [
+        "system/bin/sh",
+        "-c",
+        "printf ACK_RECOVERY_SHELL_OK"
+      ],
+      "exit_code": 0,
+      "stdout": "ACK_RECOVERY_SHELL_OK",
+      "stderr": "linker: Warning: failed to find generated linker configuration from \"/linkerconfig/ld.config.txt\"\nWARNING: linker: Warning: failed to find generated linker configuration from \"/linkerconfig/ld.config.txt\"\n"
+    },
+    {
+      "argv": [
+        "system/bin/toybox",
+        "echo",
+        "ACK_RECOVERY_TOYBOX_OK"
+      ],
+      "exit_code": 0,
+      "stdout": "ACK_RECOVERY_TOYBOX_OK\n",
+      "stderr": "linker: Warning: failed to find generated linker configuration from \"/linkerconfig/ld.config.txt\"\nWARNING: linker: Warning: failed to find generated linker configuration from \"/linkerconfig/ld.config.txt\"\n"
+    }
+  ],
+  "qemu_version": "qemu-aarch64 version 11.1.3",
+  "adbd_daemon_started": false,
+  "kernel_initramfs_changed": false,
+  "device_contacted": false,
+  "limits": [
+    "Loader/version, shell builtin and Toybox echo checks under QEMU user mode only.",
+    "No PID1, property service, ADB authentication, FunctionFS or USB transport test.",
+    "The staged files are not an initramfs; kernel payload size has not been validated.",
+    "No platform-variant libraries are silently substituted for missing recovery files."
+  ]
+}

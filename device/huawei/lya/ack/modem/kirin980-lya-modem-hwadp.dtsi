@@ -1,0 +1,366 @@
+// SPDX-License-Identifier: GPL-2.0-only
+
+&{/modem-control} {
+	modem-hardware-adapter {
+		compatible = "hisilicon,hardware_adapt";
+		#address-cells = <0x02>;
+		#size-cells = <0x02>;
+		interrupt-parent = <&gic>;
+		ranges;
+
+		cicom0@e0440000 {
+			compatible = "hisilicon,cicom0";
+			reg = <0x00 0xe0440000 0x00 0x1000>;
+			ip_type = <0x01>;
+		};
+
+		cicom1@e0443000 {
+			compatible = "hisilicon,cicom1";
+			reg = <0x00 0xe0443000 0x00 0x1000>;
+			ip_type = <0x02>;
+			status = "disable";
+		};
+
+		hdlc_framer@e0442000 {
+			compatible = "hisilicon,hdlc_framer";
+			reg = <0x00 0xe0442000 0x00 0x1000>;
+			ip_type = <0x03>;
+		};
+
+		bbpmaster@e1f20000 {
+			compatible = "hisilicon,bbpmaster";
+			reg = <0x00 0xe1f20000 0x00 0x00>;
+			ip_type = <0x04>;
+		};
+
+		ahb@38034000 {
+			compatible = "hisilicon,ahb";
+			reg = <0x00 0x38034000 0x00 0x00>;
+			ip_type = <0x07>;
+			status = "disable";
+		};
+
+		wbbp@e1a00000 {
+			compatible = "hisilicon,wbbp";
+			reg = <0x00 0xe1a00000 0x00 0x00>;
+			ip_type = <0x08>;
+		};
+
+		wbbp_drx_sft@fff12000 {
+			compatible = "hisilicon,wbbp_drx_sft";
+			reg = <0x00 0xfff12000 0x00 0x00>;
+			ip_type = <0x09>;
+		};
+
+		wbbp_drx@fff12000 {
+			compatible = "hisilicon,wbbp_drx";
+			reg = <0x00 0xfff12000 0x00 0x00>;
+			ip_type = <0x09>;
+			status = "disable";
+		};
+
+		gbbp@e1800000 {
+			compatible = "hisilicon,gbbp";
+			reg = <0x00 0xe1800000 0x00 0x00>;
+			ip_type = <0x0a>;
+		};
+
+		gbbp_drx_sft@fff12800 {
+			compatible = "hisilicon,gbbp_drx_sft";
+			reg = <0x00 0xfff12800 0x00 0x00>;
+			ip_type = <0x0b>;
+		};
+
+		gbbp_drx@fff12800 {
+			compatible = "hisilicon,gbbp_drx";
+			reg = <0x00 0xfff12800 0x00 0x00>;
+			ip_type = <0x0b>;
+			status = "disable";
+		};
+
+		gbbp1@e1880000 {
+			compatible = "hisilicon,gbbp1";
+			reg = <0x00 0xe1880000 0x00 0x00>;
+			ip_type = <0x0c>;
+		};
+
+		gbbp_drx1_sft@fff12c00 {
+			compatible = "hisilicon,gbbp_drx1_sft";
+			reg = <0x00 0xfff12c00 0x00 0x00>;
+			ip_type = <0x0d>;
+		};
+
+		gbbp_drx1@fff12c00 {
+			compatible = "hisilicon,gbbp_drx1";
+			reg = <0x00 0xfff12c00 0x00 0x00>;
+			ip_type = <0x0d>;
+			status = "disable";
+		};
+
+		ctu@e1f58000 {
+			compatible = "hisilicon,ctu";
+			reg = <0x00 0xe1f58000 0x00 0x00>;
+			ip_type = <0x12>;
+		};
+
+		tdssys@e1b00000 {
+			compatible = "hisilicon,tdssys";
+			reg = <0x00 0xe1b00000 0x00 0x00>;
+			ip_type = <0x13>;
+		};
+
+		upacc@e0453000 {
+			compatible = "hisilicon,upacc";
+			reg = <0x00 0xe0453000 0x00 0x1000>;
+			ip_type = <0x1e>;
+		};
+
+		harq@ea000000 {
+			compatible = "hisilicon,harq";
+			reg = <0x00 0xea000000 0x00 0x1000>;
+			ip_type = <0x1f>;
+			status = "disable";
+		};
+
+		peri_sysctrl@e8a09000 {
+			compatible = "hisilicon,peri_sysctrl";
+			reg = <0x00 0xe8a09000 0x00 0x1000>;
+			ip_type = <0x20>;
+			status = "disable";
+		};
+
+		int8 {
+			compatible = "hisilicon,int8";
+			interrupts = <0x00 0x13 0x04>;
+			int_type = <0x08>;
+		};
+
+		int9 {
+			compatible = "hisilicon,int9";
+			interrupts = <0x00 0x14 0x04>;
+			int_type = <0x09>;
+		};
+
+		int10 {
+			compatible = "hisilicon,int10";
+			interrupts = <0x00 0x15 0x04>;
+			int_type = <0x0a>;
+		};
+
+		int11 {
+			compatible = "hisilicon,int11";
+			interrupts = <0x00 0x16 0x04>;
+			int_type = <0x0b>;
+		};
+
+		int14 {
+			compatible = "hisilicon,int14";
+			interrupts = <0x00 0x24 0x04>;
+			int_type = <0x0e>;
+		};
+
+		int15 {
+			compatible = "hisilicon,int15";
+			interrupts = <0x00 0x26 0x04>;
+			int_type = <0x0f>;
+		};
+
+		int16 {
+			compatible = "hisilicon,int16";
+			interrupts = <0x00 0x25 0x04>;
+			int_type = <0x10>;
+		};
+
+		int17 {
+			compatible = "hisilicon,int17";
+			interrupts = <0x00 0x27 0x04>;
+			int_type = <0x11>;
+		};
+
+		int18 {
+			compatible = "hisilicon,int18";
+			interrupts = <0x00 0x28 0x04>;
+			int_type = <0x12>;
+		};
+
+		int19 {
+			compatible = "hisilicon,int19";
+			interrupts = <0x00 0x2a 0x04>;
+			int_type = <0x13>;
+		};
+
+		int20 {
+			compatible = "hisilicon,int20";
+			interrupts = <0x00 0x29 0x04>;
+			int_type = <0x14>;
+		};
+
+		int21 {
+			compatible = "hisilicon,int21";
+			interrupts = <0x00 0x2b 0x04>;
+			int_type = <0x15>;
+		};
+
+		int22 {
+			compatible = "hisilicon,int22";
+			interrupts = <0x00 0x82 0x04>;
+			int_type = <0x16>;
+		};
+
+		int23 {
+			compatible = "hisilicon,int23";
+			interrupts = <0x00 0x83 0x04>;
+			int_type = <0x17>;
+		};
+
+		int24 {
+			compatible = "hisilicon,int24";
+			interrupts = <0x00 0x84 0x04>;
+			int_type = <0x18>;
+		};
+
+		int25 {
+			compatible = "hisilicon,int25";
+			interrupts = <0x00 0x85 0x04>;
+			int_type = <0x19>;
+		};
+
+		int26 {
+			compatible = "hisilicon,int26";
+			interrupts = <0x00 0x86 0x04>;
+			int_type = <0x1a>;
+		};
+
+		int27 {
+			compatible = "hisilicon,int27";
+			interrupts = <0x00 0x87 0x04>;
+			int_type = <0x1b>;
+		};
+
+		int28 {
+			compatible = "hisilicon,int28";
+			interrupts = <0x00 0x88 0x04>;
+			int_type = <0x1c>;
+		};
+
+		int29 {
+			compatible = "hisilicon,int29";
+			interrupts = <0x00 0x89 0x04>;
+			int_type = <0x1d>;
+		};
+
+		int30 {
+			compatible = "hisilicon,int30";
+			interrupts = <0x00 0x8a 0x04>;
+			int_type = <0x1e>;
+		};
+
+		int31 {
+			compatible = "hisilicon,int31";
+			interrupts = <0x00 0x8b 0x04>;
+			int_type = <0x1f>;
+		};
+
+		int32 {
+			compatible = "hisilicon,int32";
+			interrupts = <0x00 0x8c 0x04>;
+			int_type = <0x20>;
+		};
+
+		int33 {
+			compatible = "hisilicon,int33";
+			interrupts = <0x00 0x78 0x04>;
+			int_type = <0x21>;
+		};
+
+		int42 {
+			compatible = "hisilicon,int42";
+			interrupts = <0x00 0x8e 0x04>;
+			int_type = <0x2a>;
+		};
+
+		int43 {
+			compatible = "hisilicon,int43";
+			interrupts = <0x00 0x8f 0x04>;
+			int_type = <0x2b>;
+		};
+
+		int46 {
+			compatible = "hisilicon,int46";
+			interrupts = <0x00 0x17 0x04>;
+			int_type = <0x2e>;
+		};
+
+		int47 {
+			compatible = "hisilicon,int47";
+			interrupts = <0x00 0x27 0x04>;
+			int_type = <0x2f>;
+		};
+
+		int65 {
+			compatible = "hisilicon,int65";
+			interrupts = <0x00 0x25 0x04>;
+			int_type = <0x41>;
+		};
+
+		int66 {
+			compatible = "hisilicon,int66";
+			interrupts = <0x00 0x85 0x04>;
+			int_type = <0x42>;
+		};
+
+		int67 {
+			compatible = "hisilicon,int67";
+			interrupts = <0x00 0x86 0x04>;
+			int_type = <0x43>;
+		};
+
+		int68 {
+			compatible = "hisilicon,int68";
+			interrupts = <0x00 0x87 0x04>;
+			int_type = <0x44>;
+		};
+
+		int69 {
+			compatible = "hisilicon,int69";
+			interrupts = <0x00 0x88 0x04>;
+			int_type = <0x45>;
+		};
+
+		int70 {
+			compatible = "hisilicon,int70";
+			interrupts = <0x00 0x89 0x04>;
+			int_type = <0x46>;
+		};
+
+		int71 {
+			compatible = "hisilicon,int71";
+			interrupts = <0x00 0x8a 0x04>;
+			int_type = <0x47>;
+		};
+
+		int72 {
+			compatible = "hisilicon,int72";
+			interrupts = <0x00 0x8b 0x04>;
+			int_type = <0x48>;
+		};
+
+		int73 {
+			compatible = "hisilicon,int73";
+			interrupts = <0x00 0x8c 0x04>;
+			int_type = <0x49>;
+		};
+
+		hdlc_deframer_int {
+			compatible = "hisilicon,hdlc_deframer_int";
+			interrupts = <0x00 0x19 0x04>;
+			int_type = <0x0c>;
+		};
+
+		hdlc_framer_int {
+			compatible = "hisilicon,hdlc_framer_int";
+			interrupts = <0x00 0x18 0x04>;
+			int_type = <0x0d>;
+		};
+	};
+};

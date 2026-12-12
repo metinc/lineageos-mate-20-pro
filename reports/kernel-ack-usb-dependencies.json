@@ -1,0 +1,280 @@
+{
+  "status": "read_only_state_audit_implemented_active_usb_port_not_enabled",
+  "driver": "device/huawei/lya/ack/usb/lya-usb-clocks.c",
+  "driver_sha256": "7b09f631e8af22634de3d5900240549e80e3094244a4e954f3f1db1448969b57",
+  "scope": "Standalone one-shot platform observer only. No clock provider, PHY provider, DWC3 child creation, reset/voltage/clock change, USB enumeration or device test. Parent integrates separate lya_usb target.",
+  "integration": {
+    "config": "CONFIG_HUAWEI_LYA_USB_STATE_AUDIT",
+    "depends_on": [
+      "OF",
+      "HAS_IOMEM"
+    ],
+    "object": "lya-usb-state-audit.o",
+    "compatible": "hisilicon,kirin980-usb-state-audit",
+    "root_compatible_required": "huawei,lya",
+    "phandles": [
+      {
+        "property": "hisilicon,pericrg-syscon",
+        "base": "0xfff35000",
+        "size": "0x1000",
+        "required": true
+      },
+      {
+        "property": "hisilicon,sctrl-syscon",
+        "base": "0xfff0a000",
+        "size": "0x1000",
+        "required": true
+      },
+      {
+        "property": "hisilicon,pctrl-syscon",
+        "base": "0xe8a09000",
+        "size": "0x1000",
+        "required": true
+      },
+      {
+        "property": "hisilicon,usb-misc-syscon",
+        "base": "0xff200000",
+        "size": "0x1000",
+        "required": false
+      }
+    ],
+    "mapping": "Parse phandle resources, validate exact base/size, memory resource and32-bit little-endian access, then devm_ioremap shared region. No syscon lookup: ACK syscon construction may attach clocks and deassert resets. devm automatically unmaps on failure/remove.",
+    "target_constraint": "DWC3, active clock/PHY/DP drivers remain disabled. No misc mapping/read if optional phandle omitted. This diagnostic does not acquire functional ownership from firmware.",
+    "output_prefix": "LYA_USB_STATE",
+    "misc_guard": "Before each USB_MISC read: CRG+0x00c bit25 set, CRG+0x04c bits0 and1 set, CRG+0x098 bits6 and7 clear. These are the guarded-access predicates used by the Huawei mar path. Stop on first failed check; never enable hardware to obtain a sample.",
+    "snapshot_limit": "Separate samples are not atomic; firmware can change state. No claim of actual frequency, PMIC gate state, supply voltage or AVS completion from the MMIO samples.",
+    "kernel_source": "drivers/soc/hisilicon/lya-usb-state-audit.c"
+  },
+  "host_checks": {
+    "path": "reports/kernel-ack-usb-state-host-tests.json",
+    "guard_cases": 8224,
+    "full_driver_probe_cases": 91,
+    "kernel_checkpatch": "passed",
+    "scope": "Exact full production C driver compiled against host mocks; guard matrix and full-probe mapping/error paths pass. Actual ACK kernel compile is recorded separately.",
+    "build_report": "reports/kernel-ack-usb-observe-build.json"
+  },
+  "live_board": {
+    "usb_support_dp": 1,
+    "usb_firmware_es": 0,
+    "eye_diagram_param": "0x00fdfee4",
+    "typec": {
+      "path": "/sys/devices/platform/amba/fdf0c000.i2c/i2c-3/3-004e/hw_pd/type_c_port0/otg_default",
+      "mode": "ufp",
+      "data_role": "device",
+      "power_role": "sink",
+      "source": "work/kernel-ack-6.18/usb-bringup/reference-20261110/typec-role.txt"
+    },
+    "ldo23_uv": 3200000,
+    "supply_name": "usb_phy_ldo_33v",
+    "voltage_warning": "Preserve3.2V board setting. Supply name is not an instruction to force3.3V.",
+    "udc_limit": "Working reference UDC exists but was not attached; these facts do not prove a present host USB data link."
+  },
+  "clock_chains": [
+    {
+      "consumer": "clk_usb3phy_ref",
+      "chain": [
+        "clkin_sys38.4MHz",
+        "clk_sys_ini divide2",
+        "clk_usb3otg_ref CRG gate0x40 bit0"
+      ],
+      "observed": {
+        "accuracy": 0,
+        "ancestors": [
+          "clk_sys_ini",
+          "clkin_sys"
+        ],
+        "enable_count": 1,
+        "name": "clk_usb3otg_ref",
+        "parent": "clk_sys_ini",
+        "phase": 0,
+        "prepare_count": 1,
+        "rate_hz": 19200000,
+        "source_line": 556
+      }
+    },
+    {
+      "consumer": "aclk_usb3otg",
+      "chain": [
+        "clk_ppll0 nominal1660MHz",
+        "clk_ap_ppll0 shared PLL control",
+        "sel_sysbus CRG0xac bit0",
+        "div_sysbus_pll divide7",
+        "autodiv_sysbus CRG0x404 bit5 hiword",
+        "autodiv_emmc0bus CRG0x404 bit1 hiword",
+        "aclk_usb3_dvfs CRG0x40 bit1",
+        "aclk_usb3otg voltage/AVS wrapper ID28"
+      ],
+      "observed": {
+        "accuracy": 0,
+        "ancestors": [],
+        "enable_count": 1,
+        "name": "aclk_usb3otg",
+        "parent": null,
+        "phase": 0,
+        "prepare_count": 1,
+        "rate_hz": 237142857,
+        "source_line": 4
+      },
+      "note": "The wrapper friend is not a normal CCF parent in clock_summary. Do not replace it with a raw gate or fixed clock."
+    },
+    {
+      "consumer": "clk_usb3_tcxo_en",
+      "chain": [
+        "clkin_sys38.4MHz",
+        "clk_abb_192 PMIC0x03c bit0 with hwspinlock9/AP-LPM3 vote",
+        "clk_usb_tcxo_en PCTRL0x10 bit1 hiword",
+        "clk_abb_usb fixed factor1:1"
+      ],
+      "observed": {
+        "accuracy": 0,
+        "ancestors": [
+          "clk_usb_tcxo_en",
+          "clk_abb_192",
+          "clkin_sys"
+        ],
+        "enable_count": 1,
+        "name": "clk_abb_usb",
+        "parent": "clk_usb_tcxo_en",
+        "phase": 0,
+        "prepare_count": 1,
+        "rate_hz": 38400000,
+        "source_line": 581
+      }
+    },
+    {
+      "consumer": "clk_usb2phy_ref",
+      "chain": [
+        "clkin_sys38.4MHz",
+        "clkin_sys_div divide2 OR clk_sys_ini divide2",
+        "clk_usb2phy_ref_mux SCTRL0x264 bit14 hiword",
+        "clk_usb2phy_ref SCTRL0x1b0 bit18"
+      ],
+      "observed": {
+        "accuracy": 0,
+        "ancestors": [
+          "clk_usb2phy_ref_mux",
+          "clkin_sys_div",
+          "clkin_sys"
+        ],
+        "enable_count": 1,
+        "name": "clk_usb2phy_ref",
+        "parent": "clk_usb2phy_ref_mux",
+        "phase": 0,
+        "prepare_count": 1,
+        "rate_hz": 19200000,
+        "source_line": 574
+      }
+    },
+    {
+      "consumer": "hclk_usb3otg",
+      "chain": [
+        "shared sel_sysbus/div_sysbus_pll parent",
+        "hclk_usb3otg CRG0x0 bit25"
+      ],
+      "observed": {
+        "accuracy": 0,
+        "ancestors": [
+          "div_sysbus_pll",
+          "sel_sysbus",
+          "clk_ap_ppll0",
+          "clk_ppll0"
+        ],
+        "enable_count": 1,
+        "name": "hclk_usb3otg",
+        "parent": "div_sysbus_pll",
+        "phase": 0,
+        "prepare_count": 1,
+        "rate_hz": 237142857,
+        "source_line": 305
+      }
+    }
+  ],
+  "ownership_and_power_gaps": [
+    {
+      "subject": "ACLK DVFS/AVS",
+      "evidence": "live clkdev-dvfs ID28, sensitive-freq119000/166000kHz, sensitive-volt0/1/3, volt-user-high1; reference CONFIG_HISI_PERIDVFS=y and CONFIG_HISI_DEBUG_FS=n. clk_dvfs.c overrides every profile to PERI_VOLT_3 in this configuration. prepare performs voltage request/AVS wait before friend-clock enable; unprepare releases voltage request.",
+      "implication": "USB2 speed alone does not remove the voltage vote. Do not enable the237.142857MHz leaf without the firmware voltage/AVS contract, and do not lower shared system-bus clocks to approximate61MHz."
+    },
+    {
+      "subject": "ABB shared PMIC clock",
+      "evidence": "clk-kirin-common.c hi3xxx_multicore_abb_clkgate_prepare uses hardware spinlock9, SCTRL SCBAKDATA12+0x43c bits0(AP)/1(LPM3), and PMIC0x03c bit0. It only disables the physical source when the other owner is absent.",
+      "implication": "A PMIC register gate alone is insufficient. Reproduce ownership/vote semantics and bounded spinlock error handling before making it an active CCF provider."
+    },
+    {
+      "subject": "Misc reset/DP ownership",
+      "evidence": "hisi_usb3_misctrl.c uses independent USB and COMBOPHY bits under mutex. First user enables HCLK then asserts CRG0x90 bits6/7, waits100us and deasserts at0x94. Last user asserts reset and disables HCLK. Live usb_support_dp=1.",
+      "implication": "A single isolated USB PHY callback cannot reset shared misc while a DP/combo owner exists. First diagnostic observes only; future ownership belongs in a single shared glue/PHY resource manager."
+    },
+    {
+      "subject": "Combo PHY mode/firmware",
+      "evidence": "pd.c combophy_poweron coordinates DP p3 notification, TCXO, combo PHY, optional firmware update and TCA switch/ack. combophy_is_highspeed_only reads TCA_TCPC mux bits0:1==2 (DP four-lane), not the DWC3 maximum-speed property. Live firmware_es=0 chooses CS rather than ES.",
+      "implication": "Do not trigger the DP-only highspeed branch merely by choosing maximum-speed=high-speed. USB2-only extraction needs a verified minimum PHY path and ownership contract."
+    }
+  ],
+  "working_huawei_ordered_reference": [
+    "Enable the existing board analog regulator; local verified config_usbphy_power then clears SCTRL+0x60c bit12 VREGBYPASS.",
+    "Acquire shared misc owner: first consumer enables HCLK, asserts bits6/7 at CRG+0x90, delays100us, then clears reset via CRG+0x94.",
+    "If combo PHY release is required, read SCTRL+0x08 bit20: ABB branch removes isolation at CRG+0x148 bit25, enables shared TCXO chain, waits10ms and clears PCTRL+0x64 bit25. PAD branch programs alternate clock gates; not interchangeable.",
+    "Release combo PHY via USB_MISC+0xa0 bit1 and wait100us when required by current reset/clock state.",
+    "Enable ACLK through its voltage wrapper and enable USB reference; select DWC3 USB2 ownership by clearing SCTRL+0x618 bit5 and set refclock-select bit4 in SCTRL+0x60c.",
+    "Select19.2MHz USB2 ref through its mux and enable SCTRL gatebit18; wait100us. The100MHz LBINTPLL path is an explicitly requested debug branch, not the default.",
+    "Clear USB2 SIDDQ at SCTRL+0x608 bit0. First combo initialization also changes USB_MISC power-stable/TCA/SSC registers; preserve or replace this only after proving the USB2 minimum sequence.",
+    "Set UTMI30MHz bits8/9 in SCTRL+0x600, wait100us, release USB2 PHY via SCTRL+0x618 bit0.",
+    "A distinct DP-only path sets SS/PIPE disable bits. Ordinary controller release sets USB_MISC+0xa0 bit8, delays100us, then applies VBUS validity overrides at USB_MISC+0x0 bits6/7 and SCTRL+0x600 bits5/6, waiting10ms.",
+    "Program device eye-diagram0x00fdfee4 at SCTRL+0x604. Old full-USB3 path also programs CR VBOOST/firmware; these are not yet proven necessary or safely omitted for the proposed USB2-only path."
+  ],
+  "next_reference_readbacks": [
+    "Compare observer raw CRG/SCTRL/PCTRL state on ACK handoff with a vetted read-only path on the working kernel; no arbitrary full MMIO scan.",
+    "Confirm PMIC0x03c ABB physical enable and SCTRL+0x43c AP/LPM3 votes, plus hardware spinlock9 controller/resource mapping. Reuse existing trusted PMIC read interface.",
+    "Identify actual PERI_VOLT_3 USB vote registers, voltage acknowledgements, hardware spinlock19, optional fast-AVS/mailbox path and error semantics from the selected4.9 config before active DVFS implementation.",
+    "Read existing TCA/Type-C role state and DWC3 core revision via safe driver interfaces; distinguish USB-only, DP-only and combo state. Existing GPIO/CC switch bindings are in the fresh collection.",
+    "Verify that a USB2-only controller can operate without combo PHY firmware initialization and without changing active DP ownership; upstream Hi3670 similarity does not establish this."
+  ],
+  "fresh_reference_manifest": "work/kernel-ack-6.18/usb-bringup/reference-20261110/manifest.json",
+  "source_hashes": {
+    "work/kernel-screen-log/kernel/source/drivers/usb/dwc3/hisi/dwc3-mar.c": "1f815924424ecc68b30684ade06f871df0394e1a21f01d4d34f97815a98a5bda",
+    "work/kernel-screen-log/kernel/source/drivers/usb/dwc3/hisi/hisi_usb3_misctrl.c": "415de968dc2ac8bd54ae04d8a1c530d0243cb63ecdb08541ff142922f871054e",
+    "work/kernel-screen-log/kernel/source/drivers/usb/dwc3/hisi/hisi_usb3_31phy.c": "9b5913f69c25b305d194ca1a6fc28f271e6a5435c8ca0055184487814b345853",
+    "work/kernel-screen-log/kernel/source/drivers/usb/dwc3/hisi/pd.c": "4b163a1286f419ff329ea01aca4a36c93c30bc56d77ef170867f424865ef3c08",
+    "work/kernel-screen-log/kernel/source/drivers/clk/hisi/clk-kirin-common.c": "63baf4c1822581db722b90ec84c139c74d67ffb226d0fadafe8ad24e7cf5440e",
+    "work/kernel-screen-log/kernel/source/drivers/clk/hisi/clk_dvfs.c": "32663f8b1a4358df3d9810cb6c68deaf64bbc764666391bd8a22f794e5ad9b5b",
+    "work/kernel-screen-log/kernel/source/drivers/clk/hisi/dvfs/hisi_peri_dvfs_volt.c": "2a43556fe8833bd0ee82a8888f5a8c58e034983f894d835b046cc16ee43098ec",
+    "work/kernel-screen-log/kernel/source/arch/arm64/boot/dts/auto-generate/config/kirin980/kirin980_clock_cs.dtsi": "e1a449fe718a5a9e90e87fe3161b0a8590097aa841f6028bbcda3e8316bef197",
+    "work/kernel-screen-log/kernel/source/arch/arm64/boot/dts/auto-generate/config/kirin980/kirin980_peri_dvfs_cs.dtsi": "4caa38f24fe47577f619f85e95b6ef6ae6d31cf5fa94d66cfa0f93f58a1f8056",
+    "artifacts/kernel-bpf-query-20261109/.config": "aee9f910330a5d15ada2c06642b7849b6391730dbecea05922c03ac1e4d4787d",
+    "work/kernel-ack-6.18/usb-bringup/reference-20261110/live.dtb": "98c48e73e01ee4c5eadee94e223210da982eb2fab4a879a0330b255c445ceca6",
+    "work/kernel-ack-6.18/usb-bringup/reference-20261110/clock-tree.json": "34afd974bf152e2117f13a8302002c5b3276e06d9bff0095b708f50e2b75d44d",
+    "work/kernel-ack-6.18/usb-bringup/reference-20261110/live-usb-fdt.json": "0d1bd70a02f9d7fce86af7281d909ad7ec56fc877f3645f8c70a32863f355e2b",
+    "work/kernel-ack-6.18/usb-bringup/reference-20261110/typec-role.txt": "63aadb3730ad74baa3d3b60e8511f51d7ce8527ee2040d4c4d83fb9078e936fd",
+    "work/kernel-ack-6.18/usb-bringup/reference-20261110/bus-bindings.txt": "bfdd62785b2f8f18d7c076dc0faddc77c015843d9361de59b3bfdbe7d7d9aff9",
+    "work/kernel-ack-6.18/usb-bringup/reference-20261110/regulator-summary.txt": "38a16690d51aa0d2c31f9ca92564a2a9aabe5bc08b7beeda560455a289a466af",
+    "work/kernel-screen-log/kernel/source/drivers/hisi/ap/platform/kirin980/soc_sctrl_interface.h": "afc6e2042a8558536262b5364807a02245bb633cf7c53950faaadbf8cc039cd9",
+    "work/kernel-screen-log/kernel/source/drivers/hisi/ap/platform/kirin980/soc_crgperiph_interface.h": "b4ac603ede0fe66bf47c58b908d323ca6be02cc0d48ac3db89abbd93dfe94235",
+    "work/kernel-screen-log/kernel/source/drivers/hisi/ap/platform/kirin980/soc_pctrl_interface.h": "b4e17b0f144768ea87b2846b55e6f084133baf6838ed113af50c8d6d71860dd5",
+    "device/huawei/lya/ack/usb/test-usb-state-audit.py": "96951cf357fa90dc20619e401cc4e1e7db9b170a6669654c255217950c1249e0"
+  },
+  "additional_machine_readable_tree": "work/kernel-ack-6.18/usb-bringup/live-clock-dependencies.json",
+  "correction_to_prior_usb_review": {
+    "incorrect_prior_wording": "The earlier quick USB review called offsets0x608/0x60c USB misc. They are accessed by usb3_sc_misc_reg_* and therefore are SCTRL offsets, not the0xff200000 USB_MISC window.",
+    "siddq": {
+      "physical": "0xfff0a608",
+      "block": "SCTRL",
+      "offset": "0x608",
+      "bit": 0,
+      "source": "dwc3-mar.c config_usb_phy_controller uses usb3_sc_misc_reg_clrbit(0,0x608)"
+    },
+    "vregbypass": {
+      "physical": "0xfff0a60c",
+      "block": "SCTRL",
+      "offset": "0x60c",
+      "bit": 12,
+      "source": "dwc3-mar.c config_usbphy_power uses usb3_sc_misc_reg_clrbit(12,0x60c)"
+    },
+    "mapping_source": "mar_get_dts_resource calls init_sc_misc_ctrl_addr(hisi_dwc3->sctrl_reg_base); live sysctrl@fff0a000 reg base0xfff0a000.",
+    "power_order": "The working local repair clears VREGBYPASS after analog supply enable and before PHY/controller release; voltage is the3.2V board setting despite supply name33v."
+  },
+  "design_source": {
+    "path": "work/kernel-ack-6.18/usb-bringup/clock-phy-design.json",
+    "sha256": "820676a656a9a7953c5eaa6f9085bef316017affc8d580714bcb9794a3957e94"
+  }
+}

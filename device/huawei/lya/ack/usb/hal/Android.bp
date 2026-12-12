@@ -1,0 +1,11 @@
+cc_binary {
+    name: "android.hardware.usb-service.lya",
+    vendor: true,
+    compile_multilib: "64",
+    relative_install_path: "hw",
+    srcs: ["UsbPort.cpp"],
+    shared_libs: ["android.hardware.usb-V1-ndk", "libbinder_ndk", "libcutils"],
+    cflags: ["-Wall", "-Werror"],
+    init_rc: ["usb-lya.rc"],
+    vintf_fragments: ["usb-lya.xml"],
+}

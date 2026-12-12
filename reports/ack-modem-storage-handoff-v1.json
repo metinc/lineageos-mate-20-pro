@@ -1,0 +1,23 @@
+{
+  "status": "modem_tree_handoff_arm64_built_and_mount_namespace_test_passed",
+  "candidate_manifest": "work/ack-modem-storage-handoff-v3/manifest.json",
+  "candidate_manifest_sha256": "a644e293dabc4208a1fce10b06f5962a06ddd7be2528f7fc07cd2f275bcf1fa5",
+  "handoff_sha256": "795c7f04eeb6a430678dfb0735d2b26f34371ed7ac368bcc85dbb214e584ccf9",
+  "first_stage_sha256": "f66b1a4ed0ac12c0d6718e52d70ee77436a98842f3e39716d7a5cb6e39cd83e9",
+  "cpio_changed_files": [
+    "sbin/lya-usb-init",
+    "sbin/lya-android-first-stage"
+  ],
+  "base_cpio_bytes": 15185920,
+  "candidate_cpio_bytes": 15191552,
+  "mount_test_filesystem": "tmpfs with the F2FS identity check substituted",
+  "mount_test_fixture_sha256": "d1fb52e942dd3ca537c9a3ad7347eb8a5beb5ae97bd25d03a3fa2104c7627462",
+  "mount_test_checks": [
+    "symlink rejection and FD rollback",
+    "FD transfer across exec",
+    "both mounts attach after staging detach and /mnt replacement",
+    "same working inodes and nodev,nosuid,noexec without read-only",
+    "writes reach the original working tree through either attachment"
+  ],
+  "device_tested": false
+}

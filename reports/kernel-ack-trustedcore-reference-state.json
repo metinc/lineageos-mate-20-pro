@@ -1,0 +1,40 @@
+{
+  "status": "reference_reader_completed",
+  "utc": "2026-11-11T21:57:06.079834+00:00",
+  "returncode": 0,
+  "reader_build_report_sha256": "9b5225890425b3c9342eaa9136909b63a5bd4a16ad0f890ee8dc1d3a8da37ee6",
+  "module_sha256": "68294094157dc7d18cf77471db413b4362047c4f16e5046739c2c18b8e16792b",
+  "kernel_partition_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "ramdisk_partition_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "raw_log": "work/kernel-ack-6.18/tee-port/reader-device.log",
+  "values": {
+    "BOOT_ID": "e321366f-b013-420b-9c13-1560bc97eb14",
+    "TAINT_BEFORE": "512",
+    "cfc_enabled": "1",
+    "code_bytes": "524288",
+    "rules_bytes": "784",
+    "code_alignment_remainder": "0",
+    "MODULE_REMOVED": "1",
+    "TAINT_AFTER": "4608",
+    "BOOT_ID_AFTER": "e321366f-b013-420b-9c13-1560bc97eb14",
+    "BOOT_COMPLETED": "1"
+  },
+  "limits": [
+    "Reads the current reference-kernel CFC guard, not the original raw firmware response.",
+    "A false guard alone cannot prove a recognized firmware CFC-disabled response.",
+    "No TEE calls, session-key reads, CFC writes or boot-partition writes were made.",
+    "An out-of-tree module may leave a kernel taint bit until the next boot even after removal."
+  ],
+  "postcheck": {
+    "boot_completed": true,
+    "same_boot": true,
+    "module_absent": true,
+    "selinux": "Enforcing",
+    "boot_partition_hashes_unchanged": true,
+    "teecd_and_keymaster_running": true,
+    "kernel_taint": 4608,
+    "out_of_tree_taint_bit_added": 4096,
+    "state_log": "work/kernel-ack-6.18/tee-port/reader-after-state.txt",
+    "state_log_sha256": "78fc2f1508d1760ca1cd49cebfbf882ed85c99a4b6a89e272b4ba8e8fffed822"
+  }
+}

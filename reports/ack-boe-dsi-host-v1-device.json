@@ -1,0 +1,63 @@
+{
+  "status": "source_owned_host_fields_device_verified",
+  "boot_report": "reports/user-android17-261117232113890377.json",
+  "boot_id": "903cd50c-0944-4e91-b622-b5029b699909",
+  "kernel_build_id": "e9c61090a12e1d1971a31519e37915eec8b3f275",
+  "kernel_sha256": "1adb4213c53bc4062b98490f5983e905fe01472cf3609859f4194d237115cd3e",
+  "default": "LYA_BOE_DSI_HOST=1; requires native DPHY/DSC/panel power; 0 retains prior host fields",
+  "sources": {
+    "device/huawei/lya/ack/display/lya-boe-dsi-host.h": "140aefb6428956eef4fe81361a3e0e4b981d87a678c4723ee36128374b6df49c",
+    "scripts/test_ack_boe_dsi_host.py": "94d91c457db1387901b65ad8a3ac0407b2fced29d9bbc909f4f104c2745a1df6",
+    "work/root-recovery-20261111/ufs-reference/live.dtb": "b104acf970c633d53634bad116d8bde3bda5ec35835b0a86bd6bf35e863a1e9d",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_mipi_dsi_v501.c": "0ecd8864c3a05c97a0e0b761a0dac62de6eae1c65f5b3779d8059649b50250e3",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_fb_panel.c": "f90ebeff3db24aed2598e6d1cb796f6fcbc8231f6f1db1e2da7992f82ac1c1ca",
+    "work/reference/huawei-lya-harmony4/panel-selected/Code_Opensource/kernel/drivers/devkit/lcdkit/lcdkit3.0/kernel/hisi/src/lcd_kit_utils.c": "4c6175d6b76c912ff05067b01df573117cf414a1317056a2787e8fee7b11d19b",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_mipi_dsi_v501.c": "85dc7837fc1a9a3869f6da554cf90b959767cfc8ff8fa458667593c53623ce18",
+    "work/kernel/source/drivers/devkit/lcdkit/lcdkit3.0/kernel/hisi/src/lcd_kit_utils.c": "a632775f778a4dbdfef9db339ca33b2c9e3d0459b9e65012bffc88a61eff07c0"
+  },
+  "reference_comparison": {
+    "HarmonyOS4": "mipi_init, mipi_dsi_config_dpi_interface, mipi_dsi_video_mode_config, mipi_dsi_horizontal_timing_config, mipi_dsi_vfp_vsync_config, mipi_dsi_auto_ulps_config, mipi_dsi_on_sub2",
+    "EMUI9": "inline host portion of mipi_init and mipi_dsi_on_sub2",
+    "installed_dt": "1440x3120, VESA3x dual slice over single four-lane DSI, compressed width480, pixel320MHz/3, horizontal12/12/12, vertical28/60/16",
+    "change": "Replace retention of 21 defined source-owned fields with checked clearing during powered-down PHY reset and reconstruction before native PHY/packet restart."
+  },
+  "host_validation": [
+    "ACK_BOE_DSI_HOST_PASS compares all 21 fields against actual newer init helpers and actual old inline host initialization, plus both actual final command policies, at480/500MHz.",
+    "Installed DT properties and parser defaults are checked; line cycles581/604, auto-ULPS wake based on actual lane-byte clock.",
+    "Dropped writes to each field, including zero-valued fields, are detected. Active packet engine/HS requests/released PHY reset and unsupported profile reject before writes.",
+    "Existing ULPS/panel failure-boundary and staging/restoration checks pass; kernel built with24 jobs and fresh matching battery calibration."
+  ],
+  "device_validation": [
+    "All 21 inherited source-owned fields matched at initial adoption.",
+    "Startup and two explicit off/on cycles clear host fields while packet engine is off and PHY reset held, then reconstruct/check them before cold PHY restart.",
+    "Inspected35-second video/contact sheet shows two dark intervals, recovered Settings and changed rows after scrolling.",
+    "SurfaceFlinger PID3064 unchanged; brightness1003→0→1003 twice; taint0; no BUG/WARNING/Oops/SError/panic or panel-failure signatures in captured dmesg."
+  ],
+  "limitations": [
+    "This owns source-defined packet/timing/timeout fields, not every DSI register or external clock/reset resource. Defined fields retain unrelated bits, as both Huawei implementations do.",
+    "Cold DSS setup, shared clock/voltage/reset ownership and integrated PM/USB/WLAN reliability remain open.",
+    "Does not establish final moving-frame/stutter acceptance."
+  ],
+  "evidence": {
+    "work/display-reliability/dsi-host/android-start.log": "59f04370eb19025bb67aeb0616860629f0c91617329f476074169ad1af9f1df8",
+    "work/display-reliability/dsi-host/notes.bin": "b7e4c136eb197a80875666b22e9cf60186a0762d76030aeb10a5faa020eceb11",
+    "work/display-reliability/dsi-host/cycles.sh": "6507b27426e6b4d6f2b56dad69b22db417d6eab599f6fb298ab27e2164366735",
+    "work/display-reliability/dsi-host/cycles.txt": "010a4e1fc0645b2cd9ec25a6a1291527def940a924a6fe511b72703740f14005",
+    "work/display-reliability/dsi-host/cycles.mkv": "8d7ba394f966676ce0b2eaf5cb3a83fb1be126a1ba4e655bd44a082fec781d7c",
+    "work/display-reliability/dsi-host/contact.jpg": "f6bf5f25c551761f6f35aadd14046280c6432f2b4e6de51d0dbbcad20a56fa88",
+    "work/display-reliability/dsi-host/post-dmesg.txt": "ccd8948bb3a7db492d113f2ef123a3b0bcf2c79a7368b366a4bb7c026dd2e2dc",
+    "work/display-reliability/dsi-host/post.txt": "257cbe6a04895f771b7066ba132036c4907cfefb64dffaf9dd67ad905539f83f",
+    "work/display-reliability/dsi-host/reference-before.txt": "c1689ffe0b0a1fbee2eaacd334e72914ea9d9c9ed6893b9b132f0924c4acdc9c",
+    "work/display-reliability/dsi-host/reference-return.txt": "b8f80ccec803b9074b942dffdd2797b76185b527333ec55f143de9c384682197"
+  },
+  "reference_return": {
+    "boot_id": "cc33ee41-8571-4af6-9bc7-43a8a32123ff",
+    "root_uid": 0,
+    "boot_completed": 1,
+    "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+    "full_kernel_ramdisk_hashes": "matched",
+    "battery_capacity_percent": 100,
+    "battery_temperature_c": 30,
+    "host_recovery": "A host USB controller reset restored the connection without physical assistance."
+  }
+}

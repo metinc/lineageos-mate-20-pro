@@ -1,0 +1,81 @@
+{
+  "boot_id": "309cec5f-7482-479a-8b99-a79d1fb9e539",
+  "kernel_build_id": "3633e07dd87a2179240933ca3c6dd3239afc049e",
+  "kernel_sha256": "e2ed4dc70fac7021e84053926911ff7a9162602a8cb9cd6e5293a1c77be664fe",
+  "status": "native_post_scaler_public_filters_and_geometry_device_verified",
+  "boot_report": "reports/user-android17-261118101727776027.json",
+  "default": "LYA_POST_SCF follows LYA_DPP_DBUF default1; 0 disables. Trial explicitly selected1; default changed after validation without changing kernel sources.",
+  "source_comparison": [
+    "Actual HarmonyOS4 and EMUI9 init_post_scf plus hisi_dss_post_scl_load_filter_coef/hisi_dss_arsr1p_write_coefs produce identical127-write traces against their own register headers. V501 module mask0x7ff supports post-scaler bit0; installed DT dimensions1440x3120 are checked.",
+    "72 packed public filter words (horizontal/vertical luma six-tap and chroma four-tap,9 phases) precede55 controls: sharpness constants, full-size edges/increments and final ARSR_POST_MODE1 bypass. No private panel calibration is copied.",
+    "Newer source adds null-address validation to coefficient loading; native callback/resource validation rejects missing IO before MMIO, and the native path additionally stops on the first uncertain write/readback failure."
+  ],
+  "ownership": [
+    "Use existing DPP mapping plus restricted coefficient addresses DSS+0x7b0f0..0x7b20c. Initialize after LP policy and before DPP/DBUF, matching Huawei output-module order. Existing stopped/drained LDI, IRQ exclusion, commit mutex and DSS power/clock/voltage guards apply.",
+    "Check each programming write, restore active selector on all paths, request existing first-frame MCTL pipeline0xd flush and compare all fields only after completed frame plus fresh NoC drain. Uncertain failures retain faulted state and buffers.",
+    "This does not assert that coefficient SRAM has separate active/programming shadow banks; its contents are checked before and after the completed transaction. No sleep-time clearing or new gate/domain release."
+  ],
+  "host_validation": [
+    "All127 native fields match both actual source traces. Every dropped write and final-field corruption, missing readiness, selector failures, bank-latch model and sticky fault/no replay pass.",
+    "Panel guard, ULPS, overlay staging/restoration, shell syntax and diff checks pass; calibrated24-job kernel build passed first attempt."
+  ],
+  "device_validation": [
+    "Startup and two explicit wakes passed all127 field readbacks after completed frame/drain, alongside existing CSC/dither, DPP/DBUF, LP policy, LDI/DSI/PHY/DSC resource checks.",
+    "Inspected camera video shows two dark intervals, Settings return and changed rows after scrolling; brightness1003\u21920\u21921003 twice. SurfaceFlinger PID3078 unchanged, taint0, no captured kernel/panel failure signatures.",
+    "Wi-Fi192.168.5.108; ping1.1.1.1 returned1/1 with0% loss."
+  ],
+  "limitations": [
+    "This is source-defined full-size bypass initialization; dynamic sharpening/scaling effects are not enabled or validated.",
+    "Gamma/XCC/HIACE panel calibration, routing and full DSS reset remain incomplete. DSS remains boot-powered with lifetime leases. Integrated suspend and final visual/stutter acceptance remain open."
+  ],
+  "inputs": {
+    "device/huawei/lya/ack/display/lya-boe-post-scf.h": "dd8a9af36a5937f8f8408fa613c07c4ad1e0fe7f4279db70b15a2717be21d6ec",
+    "scripts/test_ack_boe_post_scf.py": "b2c7ca0e4920491055bf8c5f286abe1ddcf68ca9371830d2a37bff5df50b58da",
+    "work/root-recovery-20261111/ufs-reference/live.dtb": "b104acf970c633d53634bad116d8bde3bda5ec35835b0a86bd6bf35e863a1e9d",
+    "work/reference/huawei-lya-harmony4/dfc-selected/Code_Opensource/kernel/drivers/hisi/ap/platform/kirin980/soc_dss_interface.h": "51eedcfdc744d98ffe71649a8f8555e7f38d7e39bd8ed5b37d09adb7c0c3a09e",
+    "work/kernel/source/drivers/hisi/ap/platform/kirin980/soc_dss_interface.h": "c6462025bf21cdf6d2abc5b0d000cb36a567336f93b8e4d3a820555f3a02776d",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_dpe_utils_dssv501.c": "e77f1472ac304cb051efbf5fa4af4113eb80328f93ef13d90547d3f92f277a79",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_overlay_utils_dssv501.c": "8342e14eaf717841019d074b8e237210b09aa4690850f11ae46e47be3bb3d2ac",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_overlay_utils_dssv501.h": "f02e79b54690e1ff908516e39299ed5d7744e09fe07b35ce17c2dafa32ba09e4",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_overlay_cmdlist_utils.h": "282d33250c19a6f59b9720e6ca31acbb37ad51046db915a1b28d0e6192e1c0e1",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_dpe_utils_dssv501.c": "dcd5c4c2a1897e14a258ab58fcc8b1d803aa96edce922f03b40fe63902c5d9f2",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_overlay_utils_dssv501.c": "6d267af5a124d3306af2e3aa0dfdece4a310695f9c28f9c46ae4629f743b9683",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_overlay_utils_dssv501.h": "5969f36a4f34b5af29c0a0335ed9552027fec153a572a9d0c7134a97c4f0ab10",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_overlay_cmdlist_utils.h": "92d78018770b62c68f57980f06dda49be7b2cc58f7f134928f015e5e21a2751e",
+    "device/huawei/lya/ack/display/lya-dss-panel.inc": "3409cf551311bbd86d0ac72a8479a7cd3168e925aca7a8ff3e5819c8bf1e5e2f",
+    "scripts/ack_unified_display_overlay.py": "5a2aa7f0a69d733e01b0b47c4355e46cb0bbacb69d8c9243889afa8630780df5",
+    "scripts/build_ack_unified_kernel.sh": "806431ca16a3b50f3805c3934352a0e28273c0c8ee1ea2294de640794873fc21",
+    "scripts/build_ack_wifi_kbuild_check.sh": "857be2817be7c467b560c59f9cfeee9ed4d593840a02b8d961f5806a36e3d03d",
+    "scripts/test_ack_unified_display_overlay.py": "95091315fc45d6007b45a459fa8bdbe2617a8f6f2ab46c2722cdf4c06b7f0d6a"
+  },
+  "reference_return": {
+    "status": "verified_without_physical_assistance_or_host_reset",
+    "boot_id": "5d4409ff-6aad-4102-b5aa-9bae9ad7af7c",
+    "root_uid": 0,
+    "boot_completed": 1,
+    "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+    "full_kernel_ramdisk_hashes": "matched",
+    "battery_capacity_percent": 100,
+    "battery_temperature_c": 34.0
+  },
+  "evidence": {
+    "work/display-reliability/post-scf/android-start.log": "6b8f70ee456a9093532505b44f75e889ab6434637067fc42d0af5089b1c442f7",
+    "work/display-reliability/post-scf/contact.jpg": "86e50476a2c26632f57076f7692746b7bbbae438e2e434e06a84bf5c142e4bc3",
+    "work/display-reliability/post-scf/cycles.mkv": "49de15a0b33210f0a1ed755d141cb1c68526d1cc407fefb3fdfd8c9a3a91f91f",
+    "work/display-reliability/post-scf/cycles.mkv.capture.json": "74366d29726c18552836690d3e69194a3cb70471ac49009fca353e3761507630",
+    "work/display-reliability/post-scf/cycles.mkv.helper.log": "41f03d4f5960b738c08dbc63908a66c94fb33d45594c9bb376279610b7fb6dbe",
+    "work/display-reliability/post-scf/cycles.mkv.supervisor.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "work/display-reliability/post-scf/cycles.sh": "18e22ed9910415c549d27275700a4e9642ffbe3588b4a5f1ba00c4ebaefb2517",
+    "work/display-reliability/post-scf/cycles.txt": "12338f76d20888fedaa2588b9074ca8194057e8184a47b0860dbc25fb8722a7d",
+    "work/display-reliability/post-scf/initial-android-dmesg.txt": "6fff5f01f2be4494ef382f368a4d506590923aa326570f9a5d62d3c8cf32e836",
+    "work/display-reliability/post-scf/native-dmesg.txt": "81cb2956bd88a438b498bfc02fb1200287e246dfd1e7edc0a2c114cfb0855247",
+    "work/display-reliability/post-scf/native-notes.bin": "8eae8c3d3f727ab51df43e8d5fafc48c69a6f01a9f6d8e5face1bb2d29590795",
+    "work/display-reliability/post-scf/post-dmesg.txt": "904f691b14fc422c555d2021ec1ae8e84ae88eff61ce0913015abcbf4c8920b8",
+    "work/display-reliability/post-scf/post.txt": "a55853bffdb9272da92c6970a0f2a90ec39ad6d4183694ad25a81746c94eba35",
+    "work/display-reliability/post-scf/reference-before.txt": "2692f70af4a7a1fda4f8d61c8e228cc7f9bdb3ff035892cbc277b439f3d552df",
+    "work/display-reliability/post-scf/reference-return.txt": "6d0595b5419965bfd51056f8294064a43693d24b6333fe23faf4884589232b8d",
+    "work/display-reliability/post-scf/source-inputs.json": "0a7e469213f7660a18ed72a21ef1d8edac6de51f66209c3f2ae8f62d4514566b",
+    "work/display-reliability/post-scf/source.trace": "23febe96f0ef02906884d44bce0cf819b2829cdde74168d3638c5ba5f6979487",
+    "work/display-reliability/post-scf/startup-policy-dmesg.txt": "45834f9ccd6ea0856a050e92781784fe39c7ba91be95bfd4e5eb03bf04d755b5"
+  }
+}

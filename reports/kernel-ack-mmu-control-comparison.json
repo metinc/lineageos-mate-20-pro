@@ -1,0 +1,31 @@
+{
+  "status": "static_comparison_not_a_firmware_cause_or_hardware_fix",
+  "working_image_sha256": "bada79b05371660434529fad61ca825bc063bf6f71b449371d40d6b03bd32e5c",
+  "working_raw_image_sha256": "4eda2ef91dc287fd23f37318888a4b029c453d1671721848f5bf33889c3b0221",
+  "working_elf_sha256": "05196fe8b36d2ab9f9d3f963633500f612d202e413b3cb28ae9220cbb7b2b6b7",
+  "ack_image_sha256": "9fa9251d279e5c882cd7e6228e9b5b55942623267577187f40761a1ba86efe3a",
+  "legacy_sctlr_requested": "0x34f5d91d",
+  "ack_sctlr_requested_observed_on_device": "0x200002034f4d91d",
+  "sctlr_added_bits": [
+    37,
+    57
+  ],
+  "sctlr_removed_bits": [
+    16
+  ],
+  "sctlr_meaning": {
+    "16": "nTWI present in legacy request, absent in ACK request",
+    "37": "ITFSB added by ACK",
+    "57": "EPAN added by ACK"
+  },
+  "legacy_tcr_literal": "0x30b5593519",
+  "legacy_initial_t0sz": 25,
+  "legacy_tcr_computed_for_observed_parange_2": "0x32b5593519",
+  "legacy_tcr_is_static_calculation_not_runtime_readback": true,
+  "ack_tcr_in_cortex_a55_emulation": "0x001000f2b5503510",
+  "evidence": {
+    "path": "work/kernel-ack-6.18/mmu-control-comparison/working-49-cpu-setup.txt",
+    "sha256": "c055ae90603119d486621e0c554fed56418c80b819b8a197afbaa77f0984b19e"
+  },
+  "next_test": "Compare write/readback with optional SCTLR/TCR feature bits controlled separately. Preserve page-table geometry when testing 48-bit TCR; a 39-bit TCR requires matching page tables and VA layout. Do not attribute write rejection to HHEE without evidence."
+}

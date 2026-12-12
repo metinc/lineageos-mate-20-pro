@@ -1,0 +1,52 @@
+{
+  "status": "kernel_built_no_dt_activation_not_device_tested",
+  "artifacts": {
+    "work/kernel-ack-6.18/bazel-bin/devices/huawei/lya/keymint-test/lya_keymint_test/Image": {
+      "sha256": "b873e5e482889c05bfb4c0aa099c5142e4846548a2378573eecb3bd27aeda7c3",
+      "bytes": 38914056
+    },
+    "work/kernel-ack-6.18/bazel-bin/devices/huawei/lya/keymint-test/lya_keymint_test/vmlinux": {
+      "sha256": "14a6d8245f44cc3eae57577b3fa7450ef14de0b90c5ff1f758cbdd0b7633f314",
+      "bytes": 234039520
+    },
+    "work/kernel-ack-6.18/keymint-test-v123/kernel-build.log": {
+      "sha256": "02934930f8c169bea7cffadfbae109f59639070e3e0c177d7db41d24b512fff4",
+      "bytes": 2171
+    },
+    "reports/kernel-ack-keymint-test-v123-kernel-inputs.json": {
+      "sha256": "56f9a8eab41fe558c7d41665da81fd960be4d822214c6a278746e83b868621c4",
+      "bytes": 84851
+    },
+    "device/huawei/lya/ack/usb/lya-ppll2-core.h": {
+      "sha256": "b497453ca57ff48623454ef13bdc47c6109a80206acca611a7f1adea417c9da7",
+      "bytes": 1976
+    },
+    "device/huawei/lya/ack/usb/lya-usb-gates.c": {
+      "sha256": "c5436cd68b1516cec68d80840a7b588b34c11b81a26037d5cbe66201d94b2315",
+      "bytes": 18035
+    },
+    "scripts/tests/ack-ppll2-test.c": {
+      "sha256": "16f92bd3a80236d00bbe47ac66730ec7c90872b195a9d526ef97647c41623dbc",
+      "bytes": 1361
+    }
+  },
+  "vmlinux_build_id": "36fd95b50d93a4e41cb3e9d151e799bd7d25e60f",
+  "symbols_verified": [
+    "lya_ldi_ppll2_health",
+    "lya_ldi_voltage_enable",
+    "lya_ldi_voltage_disable",
+    "lya_ldi_voltage_health"
+  ],
+  "checks": [
+    "PPLL2 state model passed hostile mock checks with ASan/UBSan.",
+    "USB clock provider tests passed 654 cases and 151066 assertions with ASan/UBSan.",
+    "Kernel build succeeded with two existing __primary_switched section mismatch warnings.",
+    "The LDI PPLL2 DT property was not present in prepared LYA board sources."
+  ],
+  "limits": [
+    "Output files are in Bazel generated storage and have not been packaged or flashed.",
+    "The local CCF lease is not a firmware vote and does not guarantee that PPLL2 remains enabled.",
+    "Display driver does not yet use the new clock or voltage resources.",
+    "No performance or physical DMA retirement has been established."
+  ]
+}

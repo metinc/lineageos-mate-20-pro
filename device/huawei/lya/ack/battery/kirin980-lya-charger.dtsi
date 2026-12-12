@@ -1,0 +1,46 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* I2C6 and two pin pairs from the actual LYA DT, no charger control/IRQ. */
+/ {
+	lya_charger_mux: pinctrl@fff110bc {
+		compatible = "pinctrl-single";
+		reg = <0 0xfff110bc 0 8>;
+		pinctrl-single,register-width = <32>;
+		pinctrl-single,function-mask = <7>;
+		#pinctrl-cells = <1>;
+		lya_charger_i2c_mux: i2c6-pins {
+			pinctrl-single,pins = <0 1 4 1>;
+		};
+	};
+	lya_charger_pads: pinctrl@fff118f0 {
+		compatible = "pinconf-single";
+		reg = <0 0xfff118f0 0 8>;
+		pinctrl-single,register-width = <32>;
+		#pinctrl-cells = <1>;
+		lya_charger_i2c_pads: i2c6-pads {
+			pinctrl-single,pins = <0 0 4 0>;
+			pinctrl-single,bias-pulldown = <0 2 0 2>;
+			pinctrl-single,bias-pullup = <0 1 0 1>;
+			pinctrl-single,drive-strength = <0x10 0x70>;
+			pinctrl-single,slew-rate = <0 0x80>;
+		};
+	};
+	i2c@fdf0a000 {
+		compatible = "snps,designware-i2c";
+		reg = <0 0xfdf0a000 0 0x1000>;
+		interrupts = <0 225 4>;
+		clocks = <&lya_touch_resources 3>, <&lya_touch_apb>;
+		clock-names = "i2c", "pclk";
+		resets = <&lya_touch_resources 1>;
+		clock-frequency = <100000>;
+		i2c-sda-hold-time-ns = <300>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&lya_charger_i2c_mux>, <&lya_charger_i2c_pads>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+		charger@6b {
+			compatible = "huawei,lya-hi6523-observe";
+			reg = <0x6b>;
+			huawei,observe-charger;
+		};
+	};
+};

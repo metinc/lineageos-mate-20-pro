@@ -1,0 +1,76 @@
+--- a/arch/arm64/kernel/head.S
++++ b/arch/arm64/kernel/head.S
+@@ -327,7 +327,22 @@
+ 	b.eq	init_el2
+ 
+ SYM_INNER_LABEL(init_el1, SYM_L_LOCAL)
++#ifdef CONFIG_HUAWEI_LYA_LEGACY_CPU_STATE
++	/* Measured Huawei handoff: retain the incoming MMU/cache-off state.
++	 * Other entry states keep ACK's standard transition below.
++	 */
++	mrs	x0, sctlr_el1
++	tbnz	x0, #0, .Llya_standard_initial_sctlr
++	tbnz	x0, #2, .Llya_standard_initial_sctlr
++CPU_BE(	orr	x0, x0, #(3 << 24)	)
++CPU_LE(	bic	x0, x0, #(3 << 24)	)
++	b	.Llya_initial_sctlr_ready
++.Llya_standard_initial_sctlr:
++#endif
+ 	mov_q	x0, INIT_SCTLR_EL1_MMU_OFF
++#ifdef CONFIG_HUAWEI_LYA_LEGACY_CPU_STATE
++.Llya_initial_sctlr_ready:
++#endif
+ 	pre_disable_mmu_workaround
+ #ifdef CONFIG_HUAWEI_LYA_DIAG
+ 	.global lya_ack_initial_sctlr_write
+--- a/arch/arm64/mm/proc.S
++++ b/arch/arm64/mm/proc.S
+@@ -137,6 +137,12 @@
+ 
+ 	msr	tcr_el1, x8
+ 	msr	vbar_el1, x9
++#ifdef CONFIG_HUAWEI_LYA_LEGACY_CPU_STATE
++	/* Setup unmasks debug exceptions. Remask until saved debug controls
++	 * and breakpoint state have been restored by the normal resume path.
++	 */
++	msr	daifset, #8
++#endif
+ 	msr	mdscr_el1, x10
+ alternative_if ARM64_HAS_TCR2
+ 	ldr	x2, [x0, #104]
+@@ -474,9 +480,18 @@
+ 	tlbi	vmalle1				// Invalidate local TLB
+ 	dsb	nsh
+ 
++#ifdef CONFIG_HUAWEI_LYA_LEGACY_CPU_STATE
++	mov	x1, #(3 << 20)
++	msr	cpacr_el1, x1			// Match measured legacy FP/ASIMD state
++#else
+ 	msr	cpacr_el1, xzr			// Reset cpacr_el1
++#endif
+ 	mov	x1, MDSCR_EL1_TDCC		// Reset mdscr_el1 and disable
+ 	msr	mdscr_el1, x1			// access to the DCC from EL0
++#ifdef CONFIG_HUAWEI_LYA_LEGACY_CPU_STATE
++	isb
++	msr	daifclr, #8			// Only after resetting the debug controls
++#endif
+ 	reset_pmuserenr_el0 x1			// Disable PMU access from EL0
+ 	reset_amuserenr_el0 x1			// Disable AMU access from EL0
+ 
+--- a/arch/arm64/Kconfig
++++ b/arch/arm64/Kconfig
+@@ -2579,3 +2579,14 @@
+ 	help
+ 	  Compare control-register requests while MMU and D-cache stay off.
+ 	  Stops before MMU activation and requires manual Fastboot recovery.
++
++config HUAWEI_LYA_LEGACY_CPU_STATE
++	bool "LYA measured legacy early processor-state comparison"
++	depends on HUAWEI_LYA_DIAG
++	default n
++	help
++	  Diagnostic-only comparison with the working Huawei4.9 boot state.
++	  Preserve an incoming EL1 SCTLR with MMU/cache off, enable FP/ASIMD,
++	  and unmask debug exceptions after resetting MDSCR. Resume remasks
++	  debug while restoring its saved controls. Other entry states use
++	  ACK's standard initial SCTLR. This is not an Android boot guarantee.

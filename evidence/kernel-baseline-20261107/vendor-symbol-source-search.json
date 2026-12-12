@@ -1,0 +1,1278 @@
+{
+  "method": "Heuristic text search for explicit EXPORT_SYMBOL/EXPORT_SYMBOL_GPL declarations, not compiled/linker export proof. Macro-generated and assembly exports may require separate inspection.",
+  "unique_module_imports": 343,
+  "matches": {
+    "BSP_USB_RegUdiDisableCB": [
+      "drivers/hisi/modem/modem_symbol.c:136:EXPORT_SYMBOL(BSP_USB_RegUdiDisableCB);"
+    ],
+    "BSP_USB_RegUdiEnableCB": [
+      "drivers/hisi/modem/modem_symbol.c:74:EXPORT_SYMBOL(BSP_USB_RegUdiEnableCB);"
+    ],
+    "DRV_MAILBOX_READMAILDATA": [
+      "drivers/hisi/modem/modem_symbol.c:161:EXPORT_SYMBOL(DRV_MAILBOX_READMAILDATA);"
+    ],
+    "DRV_MAILBOX_REGISTERRECVFUNC": [
+      "drivers/hisi/modem/modem_symbol.c:163:EXPORT_SYMBOL(DRV_MAILBOX_REGISTERRECVFUNC);"
+    ],
+    "DRV_MAILBOX_SENDMAIL": [
+      "drivers/hisi/modem/modem_symbol.c:162:EXPORT_SYMBOL(DRV_MAILBOX_SENDMAIL);"
+    ],
+    "TC_NS_RegisterServiceCallbackFunc": [
+      "drivers/hisi/tzdriver/tz_spi_notify.c:438:EXPORT_SYMBOL(TC_NS_RegisterServiceCallbackFunc);"
+    ],
+    "TEEK_CloseSession": [
+      "drivers/hisi/tzdriver/teek_client_api.c:661:EXPORT_SYMBOL(TEEK_CloseSession);"
+    ],
+    "TEEK_FinalizeContext": [
+      "drivers/hisi/tzdriver/teek_client_api.c:404:EXPORT_SYMBOL(TEEK_FinalizeContext);"
+    ],
+    "TEEK_InitializeContext": [
+      "drivers/hisi/tzdriver/teek_client_api.c:368:EXPORT_SYMBOL(TEEK_InitializeContext);"
+    ],
+    "TEEK_InvokeCommand": [
+      "drivers/hisi/tzdriver/teek_client_api.c:749:EXPORT_SYMBOL(TEEK_InvokeCommand);"
+    ],
+    "TEEK_OpenSession": [
+      "drivers/hisi/tzdriver/teek_client_api.c:590:EXPORT_SYMBOL(TEEK_OpenSession);"
+    ],
+    "__alloc_skb": [
+      "net/core/skbuff.c:284:EXPORT_SYMBOL(__alloc_skb);"
+    ],
+    "__alloc_workqueue_key": [
+      "kernel/workqueue.c:4044:EXPORT_SYMBOL_GPL(__alloc_workqueue_key);"
+    ],
+    "__arch_copy_from_user": [
+      "arch/arm64/kernel/arm64ksyms.c:37:EXPORT_SYMBOL(__arch_copy_from_user);"
+    ],
+    "__arch_copy_to_user": [
+      "arch/arm64/kernel/arm64ksyms.c:38:EXPORT_SYMBOL(__arch_copy_to_user);"
+    ],
+    "__check_object_size": [
+      "mm/usercopy.c:311:EXPORT_SYMBOL(__check_object_size);"
+    ],
+    "__class_create": [
+      "drivers/base/class.c:265:EXPORT_SYMBOL_GPL(__class_create);"
+    ],
+    "__const_udelay": [
+      "arch/m32r/lib/delay.c:127:EXPORT_SYMBOL(__const_udelay);",
+      "arch/avr32/kernel/avr32_ksyms.c:54:EXPORT_SYMBOL(__const_udelay);",
+      "arch/openrisc/lib/delay.c:48:EXPORT_SYMBOL(__const_udelay);",
+      "arch/h8300/lib/delay.c:28:EXPORT_SYMBOL(__const_udelay);",
+      "arch/nios2/lib/delay.c:40:EXPORT_SYMBOL(__const_udelay);",
+      "arch/x86/lib/delay.c:169:EXPORT_SYMBOL(__const_udelay);",
+      "arch/x86/um/delay.c:48:EXPORT_SYMBOL(__const_udelay);",
+      "arch/arm64/lib/delay.c:43:EXPORT_SYMBOL(__const_udelay);",
+      "arch/metag/lib/delay.c:44:EXPORT_SYMBOL(__const_udelay);",
+      "arch/unicore32/kernel/ksyms.c:33:EXPORT_SYMBOL(__const_udelay);",
+      "arch/sh/kernel/sh_ksyms_32.c:16:EXPORT_SYMBOL(__const_udelay);",
+      "arch/sh/kernel/sh_ksyms_64.c:43:EXPORT_SYMBOL(__const_udelay);"
+    ],
+    "__cpu_online_mask": [
+      "kernel/cpu.c:2201:EXPORT_SYMBOL(__cpu_online_mask);"
+    ],
+    "__cpu_possible_mask": [
+      "kernel/cpu.c:2198:EXPORT_SYMBOL(__cpu_possible_mask);"
+    ],
+    "__dev_kfree_skb_any": [
+      "net/core/dev.c:2413:EXPORT_SYMBOL(__dev_kfree_skb_any);"
+    ],
+    "__get_free_pages": [
+      "mm/page_alloc.c:4063:EXPORT_SYMBOL(__get_free_pages);"
+    ],
+    "__init_rwsem": [
+      "kernel/locking/rwsem-spinlock.c:53:EXPORT_SYMBOL(__init_rwsem);",
+      "kernel/locking/rwsem-xadd.c:95:EXPORT_SYMBOL(__init_rwsem);"
+    ],
+    "__init_waitqueue_head": [
+      "kernel/sched/wait.c:21:EXPORT_SYMBOL(__init_waitqueue_head);"
+    ],
+    "__ioremap": [
+      "arch/m68k/mm/sun3kmap.c:117:EXPORT_SYMBOL(__ioremap);",
+      "arch/m68k/mm/kmap.c:224:EXPORT_SYMBOL(__ioremap);",
+      "arch/m32r/kernel/m32r_ksyms.c:22:EXPORT_SYMBOL(__ioremap);",
+      "arch/avr32/mm/ioremap.c:74:EXPORT_SYMBOL(__ioremap);",
+      "arch/mips/mm/ioremap.c:191:EXPORT_SYMBOL(__ioremap);",
+      "arch/powerpc/mm/pgtable_64.c:296:EXPORT_SYMBOL(__ioremap);",
+      "arch/powerpc/mm/pgtable_32.c:239:EXPORT_SYMBOL(__ioremap);",
+      "arch/nios2/mm/ioremap.c:168:EXPORT_SYMBOL(__ioremap);",
+      "arch/arm64/mm/ioremap.c:81:EXPORT_SYMBOL(__ioremap);",
+      "arch/metag/mm/ioremap.c:70:EXPORT_SYMBOL(__ioremap);",
+      "arch/frv/kernel/frv_ksyms.c:24:EXPORT_SYMBOL(__ioremap);",
+      "arch/parisc/mm/ioremap.c:92:EXPORT_SYMBOL(__ioremap);",
+      "arch/cris/kernel/crisksyms.c:45:EXPORT_SYMBOL(__ioremap);"
+    ],
+    "__iounmap": [
+      "arch/avr32/mm/ioremap.c:93:EXPORT_SYMBOL(__iounmap);",
+      "arch/mips/mm/ioremap.c:192:EXPORT_SYMBOL(__iounmap);",
+      "arch/powerpc/mm/pgtable_64.c:299:EXPORT_SYMBOL(__iounmap);",
+      "arch/nios2/mm/ioremap.c:187:EXPORT_SYMBOL(__iounmap);",
+      "arch/arm64/mm/ioremap.c:94:EXPORT_SYMBOL(__iounmap);",
+      "arch/hexagon/kernel/hexagon_ksyms.c:30:EXPORT_SYMBOL(__iounmap);",
+      "arch/metag/mm/ioremap.c:89:EXPORT_SYMBOL(__iounmap);",
+      "arch/arm/mm/nommu.c:396:EXPORT_SYMBOL(__iounmap);",
+      "arch/sh/mm/ioremap.c:137:EXPORT_SYMBOL(__iounmap);"
+    ],
+    "__kmalloc": [
+      "mm/slub.c:3948:EXPORT_SYMBOL(__kmalloc);",
+      "mm/slob.c:472:EXPORT_SYMBOL(__kmalloc);",
+      "mm/slab.c:3746:EXPORT_SYMBOL(__kmalloc);"
+    ],
+    "__msecs_to_jiffies": [
+      "kernel/time/time.c:530:EXPORT_SYMBOL(__msecs_to_jiffies);"
+    ],
+    "__mutex_init": [
+      "kernel/locking/mutex.c:66:EXPORT_SYMBOL(__mutex_init);"
+    ],
+    "__napi_schedule": [
+      "net/core/dev.c:4998:EXPORT_SYMBOL(__napi_schedule);"
+    ],
+    "__netdev_alloc_skb": [
+      "net/core/skbuff.c:471:EXPORT_SYMBOL(__netdev_alloc_skb);"
+    ],
+    "__netlink_kernel_create": [
+      "net/netlink/af_netlink.c:2039:EXPORT_SYMBOL(__netlink_kernel_create);"
+    ],
+    "__nlmsg_put": [
+      "net/netlink/af_netlink.c:2122:EXPORT_SYMBOL(__nlmsg_put);"
+    ],
+    "__platform_driver_register": [
+      "drivers/base/platform.c:628:EXPORT_SYMBOL_GPL(__platform_driver_register);"
+    ],
+    "__pm_relax": [
+      "drivers/base/power/wakeup.c:856:EXPORT_SYMBOL_GPL(__pm_relax);"
+    ],
+    "__pm_stay_awake": [
+      "drivers/base/power/wakeup.c:729:EXPORT_SYMBOL_GPL(__pm_stay_awake);"
+    ],
+    "__pm_wakeup_event": [
+      "drivers/base/power/wakeup.c:952:EXPORT_SYMBOL_GPL(__pm_wakeup_event);"
+    ],
+    "__pskb_pull_tail": [
+      "net/core/skbuff.c:1728:EXPORT_SYMBOL(__pskb_pull_tail);"
+    ],
+    "__raw_spin_lock_init": [
+      "kernel/locking/spinlock_debug.c:32:EXPORT_SYMBOL(__raw_spin_lock_init);"
+    ],
+    "__stack_chk_fail": [
+      "kernel/panic.c:632:EXPORT_SYMBOL(__stack_chk_fail);"
+    ],
+    "__stack_chk_guard": [
+      "arch/mips/kernel/process.c:184:EXPORT_SYMBOL(__stack_chk_guard);",
+      "arch/arm64/kernel/process.c:67:EXPORT_SYMBOL(__stack_chk_guard);",
+      "arch/arm/kernel/process.c:43:EXPORT_SYMBOL(__stack_chk_guard);",
+      "arch/sh/kernel/process.c:14:EXPORT_SYMBOL(__stack_chk_guard);"
+    ],
+    "__sw_hweight64": [
+      "lib/hweight.c:70:EXPORT_SYMBOL(__sw_hweight64);",
+      "arch/x86/lib/hweight.S:82:EXPORT_SYMBOL(__sw_hweight64)"
+    ],
+    "__task_pid_nr_ns": [
+      "kernel/pid.c:542:EXPORT_SYMBOL(__task_pid_nr_ns);"
+    ],
+    "__wake_up": [
+      "kernel/sched/wait.c:98:EXPORT_SYMBOL(__wake_up);"
+    ],
+    "__wake_up_sync_key": [
+      "kernel/sched/wait.c:148:EXPORT_SYMBOL_GPL(__wake_up_sync_key);"
+    ],
+    "_raw_spin_lock_bh": [
+      "kernel/locking/spinlock.c:177:EXPORT_SYMBOL(_raw_spin_lock_bh);"
+    ],
+    "_raw_spin_lock_irqsave": [
+      "kernel/locking/spinlock.c:161:EXPORT_SYMBOL(_raw_spin_lock_irqsave);"
+    ],
+    "_raw_spin_unlock_bh": [
+      "kernel/locking/spinlock.c:209:EXPORT_SYMBOL(_raw_spin_unlock_bh);"
+    ],
+    "_raw_spin_unlock_irqrestore": [
+      "kernel/locking/spinlock.c:193:EXPORT_SYMBOL(_raw_spin_unlock_irqrestore);"
+    ],
+    "alloc_chrdev_region": [
+      "fs/char_dev.c:568:EXPORT_SYMBOL(alloc_chrdev_region);"
+    ],
+    "alloc_etherdev_mqs": [
+      "net/ethernet/eth.c:392:EXPORT_SYMBOL(alloc_etherdev_mqs);"
+    ],
+    "atfd_hisi_service_access_register_smc": [
+      "drivers/hisi/modem/modem_symbol.c:165:EXPORT_SYMBOL(atfd_hisi_service_access_register_smc);"
+    ],
+    "autoremove_wake_function": [
+      "kernel/sched/wait.c:287:EXPORT_SYMBOL(autoremove_wake_function);"
+    ],
+    "bbox_check_edition": [
+      "drivers/hisi/modem/modem_symbol.c:102:EXPORT_SYMBOL(bbox_check_edition);"
+    ],
+    "blocking_notifier_call_chain": [
+      "kernel/notifier.c:330:EXPORT_SYMBOL_GPL(blocking_notifier_call_chain);"
+    ],
+    "blocking_notifier_chain_register": [
+      "kernel/notifier.c:231:EXPORT_SYMBOL_GPL(blocking_notifier_chain_register);"
+    ],
+    "blocking_notifier_chain_unregister": [
+      "kernel/notifier.c:284:EXPORT_SYMBOL_GPL(blocking_notifier_chain_unregister);"
+    ],
+    "bsp_acm_close": [
+      "drivers/hisi/modem/modem_symbol.c:126:EXPORT_SYMBOL(bsp_acm_close);"
+    ],
+    "bsp_acm_ioctl": [
+      "drivers/hisi/modem/modem_symbol.c:86:EXPORT_SYMBOL(bsp_acm_ioctl);"
+    ],
+    "bsp_acm_open": [
+      "drivers/hisi/modem/modem_symbol.c:122:EXPORT_SYMBOL(bsp_acm_open);"
+    ],
+    "bsp_acm_read": [
+      "drivers/hisi/modem/modem_symbol.c:78:EXPORT_SYMBOL(bsp_acm_read);"
+    ],
+    "bsp_acm_write": [
+      "drivers/hisi/modem/modem_symbol.c:134:EXPORT_SYMBOL(bsp_acm_write);"
+    ],
+    "bsp_need_loadmodem": [
+      "drivers/hisi/cmdline/hisi_cmdline_parse.c:269:EXPORT_SYMBOL(bsp_need_loadmodem);"
+    ],
+    "bsp_reset_core_notify": [
+      "drivers/hisi/modem/modem_symbol.c:92:EXPORT_SYMBOL(bsp_reset_core_notify);"
+    ],
+    "bsp_socp_get_logbuffer_addr": [
+      "drivers/hisi/modem/drv/buildin/buildin.c:209:EXPORT_SYMBOL(bsp_socp_get_logbuffer_addr);"
+    ],
+    "bsp_socp_get_logbuffer_logcfg": [
+      "drivers/hisi/modem/drv/buildin/buildin.c:226:EXPORT_SYMBOL(bsp_socp_get_logbuffer_logcfg);"
+    ],
+    "bsp_socp_get_logbuffer_size": [
+      "drivers/hisi/modem/drv/buildin/buildin.c:175:EXPORT_SYMBOL(bsp_socp_get_logbuffer_size);"
+    ],
+    "bsp_socp_get_logbuffer_time": [
+      "drivers/hisi/modem/drv/buildin/buildin.c:192:EXPORT_SYMBOL(bsp_socp_get_logbuffer_time);"
+    ],
+    "bsp_socp_get_mem_reserve_stru": [
+      "drivers/hisi/modem/drv/buildin/buildin.c:245:EXPORT_SYMBOL(bsp_socp_get_mem_reserve_stru);"
+    ],
+    "bus_register": [
+      "drivers/base/bus.c:963:EXPORT_SYMBOL_GPL(bus_register);"
+    ],
+    "bus_unregister": [
+      "drivers/base/bus.c:984:EXPORT_SYMBOL_GPL(bus_unregister);"
+    ],
+    "cancel_delayed_work": [
+      "kernel/workqueue.c:3041:EXPORT_SYMBOL(cancel_delayed_work);"
+    ],
+    "cdev_add": [
+      "fs/char_dev.c:572:EXPORT_SYMBOL(cdev_add);"
+    ],
+    "cdev_del": [
+      "fs/char_dev.c:571:EXPORT_SYMBOL(cdev_del);"
+    ],
+    "cdev_init": [
+      "fs/char_dev.c:569:EXPORT_SYMBOL(cdev_init);"
+    ],
+    "class_destroy": [
+      "drivers/base/class.c:597:EXPORT_SYMBOL_GPL(class_destroy);"
+    ],
+    "clear_bit": [
+      "arch/arm64/kernel/arm64ksyms.c:65:EXPORT_SYMBOL(clear_bit);",
+      "arch/sparc/lib/bitops.S:117:EXPORT_SYMBOL(clear_bit)"
+    ],
+    "clk_disable": [
+      "arch/m68k/coldfire/clk.c:113:EXPORT_SYMBOL(clk_disable);",
+      "arch/mips/lantiq/clk.c:139:EXPORT_SYMBOL(clk_disable);",
+      "arch/avr32/mach-at32ap/clock.c:119:EXPORT_SYMBOL(clk_disable);",
+      "arch/mips/bcm63xx/clk.c:337:EXPORT_SYMBOL(clk_disable);",
+      "arch/mips/ralink/clk.c:51:EXPORT_SYMBOL_GPL(clk_disable);",
+      "arch/mips/ar7/clock.c:429:EXPORT_SYMBOL(clk_disable);",
+      "arch/blackfin/mach-bf609/clock.c:103:EXPORT_SYMBOL(clk_disable);",
+      "arch/mips/loongson64/lemote-2f/clock.c:79:EXPORT_SYMBOL(clk_disable);",
+      "arch/arm/mach-mmp/clock.c:77:EXPORT_SYMBOL(clk_disable);",
+      "arch/unicore32/kernel/clock.c:91:EXPORT_SYMBOL(clk_disable);",
+      "arch/arm/mach-w90x900/clock.c:56:EXPORT_SYMBOL(clk_disable);",
+      "arch/c6x/platforms/pll.c:74:EXPORT_SYMBOL(clk_disable);",
+      "arch/arm/mach-omap1/clock.c:649:EXPORT_SYMBOL(clk_disable);",
+      "arch/arm/mach-ep93xx/clock.c:303:EXPORT_SYMBOL(clk_disable);",
+      "arch/arm/mach-davinci/clock.c:124:EXPORT_SYMBOL(clk_disable);",
+      "arch/arm/mach-sa1100/clock.c:96:EXPORT_SYMBOL(clk_disable);",
+      "drivers/sh/clk/core.c:262:EXPORT_SYMBOL_GPL(clk_disable);",
+      "drivers/clk/clk.c:694:EXPORT_SYMBOL_GPL(clk_disable);"
+    ],
+    "clk_enable": [
+      "arch/m68k/coldfire/clk.c:99:EXPORT_SYMBOL(clk_enable);",
+      "arch/mips/lantiq/clk.c:129:EXPORT_SYMBOL(clk_enable);",
+      "arch/avr32/mach-at32ap/clock.c:92:EXPORT_SYMBOL(clk_enable);",
+      "arch/mips/bcm63xx/clk.c:325:EXPORT_SYMBOL(clk_enable);",
+      "arch/mips/ralink/clk.c:46:EXPORT_SYMBOL_GPL(clk_enable);",
+      "arch/mips/ar7/clock.c:424:EXPORT_SYMBOL(clk_enable);",
+      "arch/blackfin/mach-bf609/clock.c:96:EXPORT_SYMBOL(clk_enable);",
+      "arch/mips/loongson64/lemote-2f/clock.c:74:EXPORT_SYMBOL(clk_enable);",
+      "arch/arm/mach-mmp/clock.c:64:EXPORT_SYMBOL(clk_enable);",
+      "arch/unicore32/kernel/clock.c:86:EXPORT_SYMBOL(clk_enable);",
+      "arch/arm/mach-w90x900/clock.c:43:EXPORT_SYMBOL(clk_enable);",
+      "arch/c6x/platforms/pll.c:61:EXPORT_SYMBOL(clk_enable);",
+      "arch/arm/mach-omap1/clock.c:627:EXPORT_SYMBOL(clk_enable);",
+      "arch/arm/mach-ep93xx/clock.c:271:EXPORT_SYMBOL(clk_enable);",
+      "arch/arm/mach-davinci/clock.c:111:EXPORT_SYMBOL(clk_enable);",
+      "arch/arm/mach-sa1100/clock.c:82:EXPORT_SYMBOL(clk_enable);",
+      "drivers/sh/clk/core.c:305:EXPORT_SYMBOL_GPL(clk_enable);",
+      "drivers/clk/clk.c:773:EXPORT_SYMBOL_GPL(clk_enable);"
+    ],
+    "clk_get": [
+      "arch/m68k/coldfire/clk.c:87:EXPORT_SYMBOL(clk_get);",
+      "arch/avr32/mach-at32ap/clock.c:63:EXPORT_SYMBOL(clk_get);",
+      "arch/mips/bcm63xx/clk.c:389:EXPORT_SYMBOL(clk_get);",
+      "arch/mips/ar7/clock.c:452:EXPORT_SYMBOL(clk_get);",
+      "arch/mips/loongson64/lemote-2f/clock.c:54:EXPORT_SYMBOL(clk_get);",
+      "arch/unicore32/kernel/clock.c:75:EXPORT_SYMBOL(clk_get);",
+      "drivers/clk/clkdev.c:210:EXPORT_SYMBOL(clk_get);"
+    ],
+    "clk_prepare": [
+      "drivers/clk/clk.c:626:EXPORT_SYMBOL_GPL(clk_prepare);"
+    ],
+    "clk_unprepare": [
+      "drivers/clk/clk.c:561:EXPORT_SYMBOL_GPL(clk_unprepare);"
+    ],
+    "complete": [
+      "kernel/sched/completion.c:38:EXPORT_SYMBOL(complete);"
+    ],
+    "crypto_alloc_shash": [
+      "crypto/shash.c:454:EXPORT_SYMBOL_GPL(crypto_alloc_shash);"
+    ],
+    "crypto_destroy_tfm": [
+      "crypto/api.c:598:EXPORT_SYMBOL_GPL(crypto_destroy_tfm);"
+    ],
+    "crypto_shash_digest": [
+      "crypto/shash.c:198:EXPORT_SYMBOL_GPL(crypto_shash_digest);"
+    ],
+    "delayed_work_timer_fn": [
+      "kernel/workqueue.c:1509:EXPORT_SYMBOL(delayed_work_timer_fn);"
+    ],
+    "destroy_workqueue": [
+      "kernel/workqueue.c:4121:EXPORT_SYMBOL_GPL(destroy_workqueue);"
+    ],
+    "dev_get_by_name": [
+      "net/core/dev.c:788:EXPORT_SYMBOL(dev_get_by_name);"
+    ],
+    "dev_set_name": [
+      "drivers/base/core.c:954:EXPORT_SYMBOL_GPL(dev_set_name);"
+    ],
+    "device_create": [
+      "drivers/base/core.c:1814:EXPORT_SYMBOL_GPL(device_create);"
+    ],
+    "device_create_file": [
+      "drivers/base/core.c:604:EXPORT_SYMBOL_GPL(device_create_file);"
+    ],
+    "device_destroy": [
+      "drivers/base/core.c:1885:EXPORT_SYMBOL_GPL(device_destroy);"
+    ],
+    "device_register": [
+      "drivers/base/core.c:1213:EXPORT_SYMBOL_GPL(device_register);"
+    ],
+    "device_unregister": [
+      "drivers/base/core.c:1327:EXPORT_SYMBOL_GPL(device_unregister);"
+    ],
+    "devm_clk_get": [
+      "drivers/clk/clk-devres.c:35:EXPORT_SYMBOL(devm_clk_get);"
+    ],
+    "devm_ioremap_resource": [
+      "lib/devres.c:164:EXPORT_SYMBOL(devm_ioremap_resource);"
+    ],
+    "devm_kfree": [
+      "drivers/base/devres.c:890:EXPORT_SYMBOL_GPL(devm_kfree);"
+    ],
+    "devm_kmalloc": [
+      "drivers/base/devres.c:792:EXPORT_SYMBOL_GPL(devm_kmalloc);"
+    ],
+    "devm_request_threaded_irq": [
+      "kernel/irq/devres.c:73:EXPORT_SYMBOL(devm_request_threaded_irq);"
+    ],
+    "disable_irq": [
+      "kernel/irq/manage.c:493:EXPORT_SYMBOL(disable_irq);"
+    ],
+    "disable_irq_nosync": [
+      "kernel/irq/manage.c:474:EXPORT_SYMBOL(disable_irq_nosync);"
+    ],
+    "dma_alloc_from_coherent": [
+      "drivers/base/dma-coherent.c:209:EXPORT_SYMBOL(dma_alloc_from_coherent);"
+    ],
+    "dma_release_from_coherent": [
+      "drivers/base/dma-coherent.c:240:EXPORT_SYMBOL(dma_release_from_coherent);"
+    ],
+    "dmam_alloc_coherent": [
+      "drivers/base/dma-mapping.c:88:EXPORT_SYMBOL(dmam_alloc_coherent);"
+    ],
+    "dmam_free_coherent": [
+      "drivers/base/dma-mapping.c:108:EXPORT_SYMBOL(dmam_free_coherent);"
+    ],
+    "do_gettimeofday": [
+      "kernel/time/timekeeping.c:1213:EXPORT_SYMBOL(do_gettimeofday);"
+    ],
+    "down": [
+      "kernel/locking/semaphore.c:64:EXPORT_SYMBOL(down);"
+    ],
+    "down_interruptible": [
+      "kernel/locking/semaphore.c:89:EXPORT_SYMBOL(down_interruptible);"
+    ],
+    "down_timeout": [
+      "kernel/locking/semaphore.c:169:EXPORT_SYMBOL(down_timeout);"
+    ],
+    "driver_register": [
+      "drivers/base/driver.c:180:EXPORT_SYMBOL_GPL(driver_register);"
+    ],
+    "dubai_log_packet_wakeup_stats": [
+      "drivers/dubai/dubai_stats.c:189:EXPORT_SYMBOL(dubai_log_packet_wakeup_stats);"
+    ],
+    "dummy_dma_ops": [
+      "arch/arm64/mm/dma-mapping.c:586:EXPORT_SYMBOL(dummy_dma_ops);"
+    ],
+    "enable_irq": [
+      "kernel/irq/manage.c:569:EXPORT_SYMBOL(enable_irq);"
+    ],
+    "eth_type_trans": [
+      "net/ethernet/eth.c:204:EXPORT_SYMBOL(eth_type_trans);"
+    ],
+    "fb_register_client": [
+      "drivers/video/fbdev/core/fb_notify.c:27:EXPORT_SYMBOL(fb_register_client);"
+    ],
+    "fget": [
+      "fs/file.c:694:EXPORT_SYMBOL(fget);"
+    ],
+    "filp_close": [
+      "fs/open.c:1139:EXPORT_SYMBOL(filp_close);"
+    ],
+    "filp_open": [
+      "fs/open.c:1024:EXPORT_SYMBOL(filp_open);"
+    ],
+    "find_next_bit": [
+      "lib/find_bit.c:66:EXPORT_SYMBOL(find_next_bit);",
+      "arch/avr32/kernel/avr32_ksyms.c:60:EXPORT_SYMBOL(find_next_bit);",
+      "arch/unicore32/kernel/ksyms.c:29:EXPORT_SYMBOL(find_next_bit);"
+    ],
+    "find_task_by_vpid": [
+      "drivers/hisi/modem/modem_symbol.c:68:EXPORT_SYMBOL(find_task_by_vpid);"
+    ],
+    "find_vpid": [
+      "kernel/pid.c:386:EXPORT_SYMBOL_GPL(find_vpid);"
+    ],
+    "finish_wait": [
+      "kernel/sched/wait.c:277:EXPORT_SYMBOL(finish_wait);"
+    ],
+    "flash_find_ptn": [
+      "block/kirin_partition.c:165:EXPORT_SYMBOL(flash_find_ptn);"
+    ],
+    "flush_workqueue": [
+      "kernel/workqueue.c:2742:EXPORT_SYMBOL(flush_workqueue);"
+    ],
+    "fput": [
+      "fs/file_table.c:341:EXPORT_SYMBOL(fput);"
+    ],
+    "free_irq": [
+      "kernel/irq/manage.c:1605:EXPORT_SYMBOL(free_irq);"
+    ],
+    "free_netdev": [
+      "net/core/dev.c:7856:EXPORT_SYMBOL(free_netdev);"
+    ],
+    "free_pages": [
+      "mm/page_alloc.c:4095:EXPORT_SYMBOL(free_pages);"
+    ],
+    "get_card1_type": [
+      "drivers/mmc/host/dw_mmc_mux_sdsim.c:1032:EXPORT_SYMBOL(get_card1_type);"
+    ],
+    "get_efuse_chipid_value": [
+      "drivers/hisi/modem/modem_symbol.c:84:EXPORT_SYMBOL(get_efuse_chipid_value);"
+    ],
+    "get_efuse_dieid_value": [
+      "drivers/hisi/modem/modem_symbol.c:128:EXPORT_SYMBOL(get_efuse_dieid_value);"
+    ],
+    "get_online_cpus": [
+      "kernel/cpu.c:270:EXPORT_SYMBOL_GPL(get_online_cpus);"
+    ],
+    "gpio_direction_input": [
+      "drivers/gpio/gpiolib.c:2247:EXPORT_SYMBOL_GPL(gpio_direction_input);"
+    ],
+    "gpio_direction_output": [
+      "drivers/gpio/gpiolib.c:2328:EXPORT_SYMBOL_GPL(gpio_direction_output);"
+    ],
+    "gpio_free": [
+      "drivers/gpio/gpiolib-legacy.c:12:EXPORT_SYMBOL_GPL(gpio_free);"
+    ],
+    "gpio_request": [
+      "drivers/gpio/gpiolib-legacy.c:77:EXPORT_SYMBOL_GPL(gpio_request);"
+    ],
+    "gpio_request_one": [
+      "drivers/gpio/gpiolib-legacy.c:65:EXPORT_SYMBOL_GPL(gpio_request_one);"
+    ],
+    "gpio_to_desc": [
+      "drivers/gpio/gpiolib.c:113:EXPORT_SYMBOL_GPL(gpio_to_desc);"
+    ],
+    "gpiod_get_raw_value": [
+      "drivers/gpio/gpiolib.c:2442:EXPORT_SYMBOL_GPL(gpiod_get_raw_value);"
+    ],
+    "gpiod_set_raw_value": [
+      "drivers/gpio/gpiolib.c:2639:EXPORT_SYMBOL_GPL(gpiod_set_raw_value);"
+    ],
+    "gpiod_to_irq": [
+      "drivers/gpio/gpiolib.c:2752:EXPORT_SYMBOL_GPL(gpiod_to_irq);"
+    ],
+    "hid_add_device": [
+      "drivers/hid/hid-core.c:2732:EXPORT_SYMBOL_GPL(hid_add_device);"
+    ],
+    "hid_allocate_device": [
+      "drivers/hid/hid-core.c:2767:EXPORT_SYMBOL_GPL(hid_allocate_device);"
+    ],
+    "hid_destroy_device": [
+      "drivers/hid/hid-core.c:2794:EXPORT_SYMBOL_GPL(hid_destroy_device);"
+    ],
+    "hid_input_report": [
+      "drivers/hid/hid-core.c:1578:EXPORT_SYMBOL_GPL(hid_input_report);"
+    ],
+    "hid_parse_report": [
+      "drivers/hid/hid-core.c:860:EXPORT_SYMBOL_GPL(hid_parse_report);"
+    ],
+    "hifireset_regcbfunc": [
+      "drivers/hisi/modem/modem_symbol.c:159:EXPORT_SYMBOL(hifireset_regcbfunc);"
+    ],
+    "hisi_adc_get_value": [
+      "drivers/hisi/adc/hisi_adc.c:215:EXPORT_SYMBOL(hisi_adc_get_value);"
+    ],
+    "hisi_nve_direct_access": [
+      "drivers/mtd/hisi_nve.c:1547:EXPORT_SYMBOL(hisi_nve_direct_access);"
+    ],
+    "hisi_pmic_reg_read": [
+      "drivers/mfd/hisi_pmic_spmi.c:312:EXPORT_SYMBOL(hisi_pmic_reg_read);",
+      "drivers/mfd/hisi_pmic.c:161:EXPORT_SYMBOL(hisi_pmic_reg_read);"
+    ],
+    "hisi_pmic_reg_write": [
+      "drivers/mfd/hisi_pmic_spmi.c:318:EXPORT_SYMBOL(hisi_pmic_reg_write);",
+      "drivers/mfd/hisi_pmic.c:171:EXPORT_SYMBOL(hisi_pmic_reg_write);"
+    ],
+    "hisi_pmic_special_ocp_register": [
+      "drivers/mfd/hisi_pmic_mntn_spmi.c:199:EXPORT_SYMBOL(hisi_pmic_special_ocp_register);",
+      "drivers/mfd/hisi_pmic_mntn.c:126:EXPORT_SYMBOL(hisi_pmic_special_ocp_register);"
+    ],
+    "hisi_rproc_xfer_sync": [
+      "drivers/hisi/mailbox/hisi_mailbox/hisi_rproc.c:288:EXPORT_SYMBOL(hisi_rproc_xfer_sync);"
+    ],
+    "init_net": [
+      "net/core/net_namespace.c:38:EXPORT_SYMBOL(init_net);"
+    ],
+    "init_timer_key": [
+      "kernel/time/timer.c:825:EXPORT_SYMBOL(init_timer_key);"
+    ],
+    "init_wait_entry": [
+      "kernel/sched/wait.c:206:EXPORT_SYMBOL(init_wait_entry);"
+    ],
+    "invalidate_mapping_pages": [
+      "mm/truncate.c:530:EXPORT_SYMBOL(invalidate_mapping_pages);"
+    ],
+    "irq_of_parse_and_map": [
+      "arch/sparc/kernel/of_device_common.c:24:EXPORT_SYMBOL(irq_of_parse_and_map);",
+      "drivers/of/irq.c:50:EXPORT_SYMBOL_GPL(irq_of_parse_and_map);"
+    ],
+    "irq_to_desc": [
+      "kernel/irq/irqdesc.c:317:EXPORT_SYMBOL(irq_to_desc);",
+      "kernel/irq/irqdesc.c:535:EXPORT_SYMBOL(irq_to_desc);"
+    ],
+    "jiffies": [
+      "kernel/time/jiffies.c:94:EXPORT_SYMBOL(jiffies);"
+    ],
+    "jiffies_to_msecs": [
+      "kernel/time/time.c:269:EXPORT_SYMBOL(jiffies_to_msecs);"
+    ],
+    "kbdev_proxy_register": [
+      "drivers/huawei_platform/inputhub/hi3660/kbhub_channel.c:77:EXPORT_SYMBOL(kbdev_proxy_register);",
+      "drivers/huawei_platform/inputhub/default/kbhub_channel.c:86:EXPORT_SYMBOL(kbdev_proxy_register);"
+    ],
+    "kbhb_get_hall_value": [
+      "drivers/huawei_platform/inputhub/hi3660/kbhub_channel.c:300:EXPORT_SYMBOL(kbhb_get_hall_value);",
+      "drivers/huawei_platform/inputhub/default/kbhub_channel.c:246:EXPORT_SYMBOL(kbhb_get_hall_value);"
+    ],
+    "kernel_kobj": [
+      "kernel/ksysfs.c:207:EXPORT_SYMBOL_GPL(kernel_kobj);"
+    ],
+    "kernel_read": [
+      "fs/exec.c:907:EXPORT_SYMBOL(kernel_read);"
+    ],
+    "kernel_send_kb_cmd": [
+      "drivers/huawei_platform/inputhub/hi3660/kbhub_channel.c:219:EXPORT_SYMBOL(kernel_send_kb_cmd);",
+      "drivers/huawei_platform/inputhub/default/kbhub_channel.c:172:EXPORT_SYMBOL(kernel_send_kb_cmd);"
+    ],
+    "kernel_send_kb_report_event": [
+      "drivers/huawei_platform/inputhub/hi3660/kbhub_channel.c:277:EXPORT_SYMBOL(kernel_send_kb_report_event);",
+      "drivers/huawei_platform/inputhub/default/kbhub_channel.c:224:EXPORT_SYMBOL(kernel_send_kb_report_event);"
+    ],
+    "kfree": [
+      "mm/slub.c:4109:EXPORT_SYMBOL(kfree);",
+      "mm/slob.c:505:EXPORT_SYMBOL(kfree);",
+      "mm/slab.c:3833:EXPORT_SYMBOL(kfree);"
+    ],
+    "kfree_skb": [
+      "net/core/skbuff.c:711:EXPORT_SYMBOL(kfree_skb);"
+    ],
+    "kimage_voffset": [
+      "arch/arm64/mm/mmu.c:51:EXPORT_SYMBOL(kimage_voffset);"
+    ],
+    "kmalloc_caches": [
+      "mm/slab_common.c:835:EXPORT_SYMBOL(kmalloc_caches);"
+    ],
+    "kmalloc_order_trace": [
+      "mm/slab_common.c:1060:EXPORT_SYMBOL(kmalloc_order_trace);"
+    ],
+    "kmem_cache_alloc_trace": [
+      "mm/slub.c:2899:EXPORT_SYMBOL(kmem_cache_alloc_trace);",
+      "mm/slab.c:3642:EXPORT_SYMBOL(kmem_cache_alloc_trace);"
+    ],
+    "kobject_create_and_add": [
+      "lib/kobject.c:759:EXPORT_SYMBOL_GPL(kobject_create_and_add);"
+    ],
+    "kobject_put": [
+      "lib/kobject.c:692:EXPORT_SYMBOL(kobject_put);"
+    ],
+    "kobject_uevent_env": [
+      "lib/kobject_uevent.c:367:EXPORT_SYMBOL_GPL(kobject_uevent_env);"
+    ],
+    "kstrdup": [
+      "mm/util.c:58:EXPORT_SYMBOL(kstrdup);"
+    ],
+    "kstrtoint": [
+      "lib/kstrtox.c:258:EXPORT_SYMBOL(kstrtoint);"
+    ],
+    "kstrtoll": [
+      "lib/kstrtox.c:164:EXPORT_SYMBOL(kstrtoll);"
+    ],
+    "kstrtouint": [
+      "lib/kstrtox.c:227:EXPORT_SYMBOL(kstrtouint);"
+    ],
+    "kthread_create_on_node": [
+      "kernel/kthread.c:349:EXPORT_SYMBOL(kthread_create_on_node);"
+    ],
+    "kthread_stop": [
+      "kernel/kthread.c:528:EXPORT_SYMBOL(kthread_stop);"
+    ],
+    "machine_restart": [
+      "drivers/hisi/modem/modem_symbol.c:124:EXPORT_SYMBOL(machine_restart);"
+    ],
+    "mdrv_socp_bbpmemenable": [
+      "drivers/hisi/modem/drv/buildin/buildin.c:268:EXPORT_SYMBOL(mdrv_socp_bbpmemenable);"
+    ],
+    "mem_map": [
+      "mm/nommu.c:55:EXPORT_SYMBOL(mem_map);",
+      "mm/memory.c:97:EXPORT_SYMBOL(mem_map);"
+    ],
+    "memblock": [
+      "drivers/hisi/modem/modem_symbol.c:146:EXPORT_SYMBOL(memblock);"
+    ],
+    "memcmp": [
+      "lib/string.c:772:EXPORT_SYMBOL(memcmp);",
+      "tools/testing/selftests/powerpc/stringloops/memcmp_64.S:235:EXPORT_SYMBOL(memcmp)",
+      "arch/blackfin/kernel/bfin_ksyms.c:32:EXPORT_SYMBOL(memcmp);",
+      "arch/s390/lib/string.c:321:EXPORT_SYMBOL(memcmp);",
+      "arch/arm64/kernel/arm64ksyms.c:60:EXPORT_SYMBOL(memcmp);",
+      "arch/powerpc/lib/string.S:74:EXPORT_SYMBOL(memcmp)",
+      "arch/powerpc/lib/memcmp_64.S:235:EXPORT_SYMBOL(memcmp)",
+      "arch/arc/kernel/arcksyms.c:54:EXPORT_SYMBOL(memcmp);",
+      "arch/sparc/lib/memcmp.S:29:EXPORT_SYMBOL(memcmp)"
+    ],
+    "memcpy": [
+      "lib/string.c:719:EXPORT_SYMBOL(memcpy);",
+      "arch/m68k/lib/memcpy.c:89:EXPORT_SYMBOL(memcpy);",
+      "arch/m32r/kernel/m32r_ksyms.c:60:EXPORT_SYMBOL(memcpy);",
+      "arch/um/os-Linux/user_syms.c:28:EXPORT_SYMBOL(memcpy);",
+      "arch/avr32/kernel/avr32_ksyms.c:31:EXPORT_SYMBOL(memcpy);",
+      "tools/testing/selftests/powerpc/copyloops/memcpy_64.S:223:EXPORT_SYMBOL(memcpy)",
+      "arch/h8300/kernel/h8300_ksyms.c:34:EXPORT_SYMBOL(memcpy);",
+      "arch/mips/kernel/mips_ksyms.c:49:EXPORT_SYMBOL(memcpy);",
+      "arch/blackfin/kernel/bfin_ksyms.c:30:EXPORT_SYMBOL(memcpy);",
+      "arch/alpha/lib/memcpy.c:162:EXPORT_SYMBOL(memcpy);",
+      "arch/alpha/lib/ev6-memcpy.S:245:\tEXPORT_SYMBOL(memcpy)",
+      "arch/s390/lib/mem.S:91:EXPORT_SYMBOL(memcpy)",
+      "arch/mn10300/kernel/mn10300_ksyms.c:21:EXPORT_SYMBOL(memcpy);",
+      "arch/ia64/lib/memcpy_mck.S:82:EXPORT_SYMBOL(memcpy)",
+      "arch/ia64/lib/memcpy.S:303:EXPORT_SYMBOL(memcpy)",
+      "arch/arm64/kernel/arm64ksyms.c:54:EXPORT_SYMBOL(memcpy);",
+      "arch/nios2/kernel/nios2_ksyms.c:14:EXPORT_SYMBOL(memcpy);",
+      "arch/powerpc/lib/copy_32.S:221:EXPORT_SYMBOL(memcpy)",
+      "arch/powerpc/lib/memcpy_64.S:223:EXPORT_SYMBOL(memcpy)",
+      "arch/tile/lib/exports.c:40:EXPORT_SYMBOL(memcpy);",
+      "arch/x86/lib/memcpy_64.S:44:EXPORT_SYMBOL(memcpy)",
+      "arch/x86/lib/memcpy_32.c:15:EXPORT_SYMBOL(memcpy);",
+      "arch/metag/kernel/metag_ksyms.c:48:EXPORT_SYMBOL(memcpy);",
+      "arch/hexagon/kernel/hexagon_ksyms.c:37:EXPORT_SYMBOL(memcpy);",
+      "arch/xtensa/kernel/xtensa_ksyms.c:42:EXPORT_SYMBOL(memcpy);",
+      "arch/microblaze/kernel/microblaze_ksyms.c:36:EXPORT_SYMBOL(memcpy);",
+      "arch/microblaze/lib/memcpy.c:188:EXPORT_SYMBOL(memcpy);",
+      "arch/unicore32/kernel/ksyms.c:39:EXPORT_SYMBOL(memcpy);",
+      "arch/frv/kernel/frv_ksyms.c:54:EXPORT_SYMBOL(memcpy);",
+      "arch/arm/kernel/armksyms.c:90:EXPORT_SYMBOL(memcpy);",
+      "arch/c6x/kernel/c6x_ksyms.c:66:EXPORT_SYMBOL(memcpy);",
+      "arch/arc/kernel/arcksyms.c:53:EXPORT_SYMBOL(memcpy);",
+      "arch/sparc/lib/memcpy.S:124:EXPORT_SYMBOL(memcpy)",
+      "arch/parisc/lib/memcpy.c:74:EXPORT_SYMBOL(memcpy);",
+      "arch/cris/kernel/crisksyms.c:52:EXPORT_SYMBOL(memcpy);",
+      "arch/sh/kernel/sh_ksyms_32.c:10:EXPORT_SYMBOL(memcpy);",
+      "arch/sh/kernel/sh_ksyms_64.c:39:EXPORT_SYMBOL(memcpy);"
+    ],
+    "memcpy_s": [
+      "drivers/hisi/modem/modem_symbol.c:112:EXPORT_SYMBOL(memcpy_s);"
+    ],
+    "memmove": [
+      "lib/string.c:751:EXPORT_SYMBOL(memmove);",
+      "arch/m68k/lib/memmove.c:103:EXPORT_SYMBOL(memmove);",
+      "arch/um/os-Linux/user_syms.c:31:EXPORT_SYMBOL(memmove);",
+      "arch/mips/kernel/mips_ksyms.c:50:EXPORT_SYMBOL(memmove);",
+      "arch/blackfin/kernel/bfin_ksyms.c:33:EXPORT_SYMBOL(memmove);",
+      "arch/alpha/lib/memmove.S:182:\tEXPORT_SYMBOL(memmove)",
+      "arch/mn10300/kernel/mn10300_ksyms.c:22:EXPORT_SYMBOL(memmove);",
+      "arch/arm64/kernel/arm64ksyms.c:55:EXPORT_SYMBOL(memmove);",
+      "arch/nios2/kernel/nios2_ksyms.c:16:EXPORT_SYMBOL(memmove);",
+      "arch/powerpc/lib/copy_32.S:222:EXPORT_SYMBOL(memmove)",
+      "arch/powerpc/lib/mem_64.S:124:EXPORT_SYMBOL(memmove)",
+      "arch/tile/lib/memmove.c:63:EXPORT_SYMBOL(memmove);",
+      "arch/x86/lib/memmove_64.S:212:EXPORT_SYMBOL(memmove)",
+      "arch/x86/lib/memcpy_32.c:208:EXPORT_SYMBOL(memmove);",
+      "arch/metag/kernel/metag_ksyms.c:50:EXPORT_SYMBOL(memmove);",
+      "arch/xtensa/kernel/xtensa_ksyms.c:43:EXPORT_SYMBOL(memmove);",
+      "arch/microblaze/kernel/microblaze_ksyms.c:37:EXPORT_SYMBOL(memmove);",
+      "arch/unicore32/kernel/ksyms.c:40:EXPORT_SYMBOL(memmove);",
+      "arch/microblaze/lib/memmove.c:214:EXPORT_SYMBOL(memmove);",
+      "arch/arm/kernel/armksyms.c:91:EXPORT_SYMBOL(memmove);",
+      "arch/sparc/lib/memmove.S:61:EXPORT_SYMBOL(memmove)",
+      "arch/sparc/lib/memcpy.S:66:EXPORT_SYMBOL(memmove)",
+      "arch/sh/kernel/sh_ksyms_32.c:12:EXPORT_SYMBOL(memmove);"
+    ],
+    "memset": [
+      "lib/string.c:676:EXPORT_SYMBOL(memset);",
+      "arch/m68k/lib/memset.c:74:EXPORT_SYMBOL(memset);",
+      "arch/m32r/kernel/m32r_ksyms.c:61:EXPORT_SYMBOL(memset);",
+      "arch/um/os-Linux/user_syms.c:32:EXPORT_SYMBOL(memset);",
+      "arch/avr32/kernel/avr32_ksyms.c:30:EXPORT_SYMBOL(memset);",
+      "arch/h8300/kernel/h8300_ksyms.c:35:EXPORT_SYMBOL(memset);",
+      "arch/mips/kernel/mips_ksyms.c:48:EXPORT_SYMBOL(memset);",
+      "arch/blackfin/kernel/bfin_ksyms.c:31:EXPORT_SYMBOL(memset);",
+      "arch/alpha/lib/memset.S:131:\tEXPORT_SYMBOL(memset)",
+      "arch/alpha/lib/ev6-memset.S:603:\tEXPORT_SYMBOL(memset)",
+      "arch/s390/lib/mem.S:64:EXPORT_SYMBOL(memset)",
+      "arch/mn10300/kernel/mn10300_ksyms.c:23:EXPORT_SYMBOL(memset);",
+      "arch/ia64/lib/memset.S:364:EXPORT_SYMBOL(memset)",
+      "arch/arm64/kernel/arm64ksyms.c:53:EXPORT_SYMBOL(memset);",
+      "arch/nios2/kernel/nios2_ksyms.c:15:EXPORT_SYMBOL(memset);",
+      "arch/powerpc/lib/copy_32.S:96:EXPORT_SYMBOL(memset)",
+      "arch/powerpc/lib/mem_64.S:81:EXPORT_SYMBOL(memset)",
+      "arch/tile/lib/memset_64.c:142:EXPORT_SYMBOL(memset);",
+      "arch/x86/lib/memset_64.S:47:EXPORT_SYMBOL(memset)",
+      "arch/tile/lib/memset_32.c:143:EXPORT_SYMBOL(memset);",
+      "arch/x86/lib/memcpy_32.c:21:EXPORT_SYMBOL(memset);",
+      "arch/metag/kernel/metag_ksyms.c:49:EXPORT_SYMBOL(memset);",
+      "arch/hexagon/kernel/hexagon_ksyms.c:38:EXPORT_SYMBOL(memset);",
+      "arch/xtensa/kernel/xtensa_ksyms.c:41:EXPORT_SYMBOL(memset);",
+      "arch/unicore32/kernel/ksyms.c:38:EXPORT_SYMBOL(memset);",
+      "arch/microblaze/lib/memset.c:96:EXPORT_SYMBOL(memset);",
+      "arch/frv/kernel/frv_ksyms.c:55:EXPORT_SYMBOL(memset);",
+      "arch/arm/kernel/armksyms.c:89:EXPORT_SYMBOL(memset);",
+      "arch/parisc/kernel/parisc_ksyms.c:32:EXPORT_SYMBOL(memset);",
+      "arch/sparc/lib/memset.S:68:\tEXPORT_SYMBOL(memset)",
+      "arch/sparc/lib/bzero.S:83:EXPORT_SYMBOL(memset)",
+      "arch/arc/kernel/arcksyms.c:52:EXPORT_SYMBOL(memset);",
+      "arch/cris/kernel/crisksyms.c:53:EXPORT_SYMBOL(memset);",
+      "arch/sh/kernel/sh_ksyms_32.c:11:EXPORT_SYMBOL(memset);",
+      "arch/sh/kernel/sh_ksyms_64.c:40:EXPORT_SYMBOL(memset);"
+    ],
+    "memset_s": [
+      "drivers/hisi/modem/modem_symbol.c:106:EXPORT_SYMBOL(memset_s);"
+    ],
+    "memstart_addr": [
+      "arch/powerpc/mm/init_32.c:63:EXPORT_SYMBOL(memstart_addr);",
+      "arch/powerpc/mm/init_64.c:81:EXPORT_SYMBOL_GPL(memstart_addr);",
+      "arch/arm64/kernel/arm64ksyms.c:43:EXPORT_SYMBOL(memstart_addr);"
+    ],
+    "misc_register": [
+      "drivers/char/misc.c:264:EXPORT_SYMBOL(misc_register);"
+    ],
+    "module_layout": [
+      "kernel/module.c:4394:EXPORT_SYMBOL(module_layout);"
+    ],
+    "msleep": [
+      "kernel/time/timer.c:2078:EXPORT_SYMBOL(msleep);"
+    ],
+    "mutex_lock": [
+      "kernel/locking/mutex.c:109:EXPORT_SYMBOL(mutex_lock);"
+    ],
+    "mutex_trylock": [
+      "kernel/locking/mutex.c:928:EXPORT_SYMBOL(mutex_trylock);"
+    ],
+    "mutex_unlock": [
+      "kernel/locking/mutex.c:443:EXPORT_SYMBOL(mutex_unlock);"
+    ],
+    "napi_complete_done": [
+      "net/core/dev.c:5054:EXPORT_SYMBOL(napi_complete_done);"
+    ],
+    "napi_disable": [
+      "net/core/dev.c:5216:EXPORT_SYMBOL(napi_disable);"
+    ],
+    "napi_gro_receive": [
+      "net/core/dev.c:4748:EXPORT_SYMBOL(napi_gro_receive);"
+    ],
+    "netif_napi_add": [
+      "net/core/dev.c:5200:EXPORT_SYMBOL(netif_napi_add);"
+    ],
+    "netif_receive_skb": [
+      "net/core/dev.c:4384:EXPORT_SYMBOL(netif_receive_skb);"
+    ],
+    "netif_rx": [
+      "net/core/dev.c:3911:EXPORT_SYMBOL(netif_rx);"
+    ],
+    "netif_rx_ni": [
+      "net/core/dev.c:3927:EXPORT_SYMBOL(netif_rx_ni);"
+    ],
+    "netlink_kernel_release": [
+      "net/netlink/af_netlink.c:2049:EXPORT_SYMBOL(netlink_kernel_release);"
+    ],
+    "netlink_unicast": [
+      "net/netlink/af_netlink.c:1328:EXPORT_SYMBOL(netlink_unicast);"
+    ],
+    "nf_register_hook": [
+      "net/netfilter/core.c:232:EXPORT_SYMBOL(nf_register_hook);"
+    ],
+    "nf_unregister_hook": [
+      "net/netfilter/core.c:249:EXPORT_SYMBOL(nf_unregister_hook);"
+    ],
+    "nr_cpu_ids": [
+      "kernel/smp.c:541:EXPORT_SYMBOL(nr_cpu_ids);"
+    ],
+    "of_device_is_available": [
+      "drivers/of/base.c:622:EXPORT_SYMBOL(of_device_is_available);"
+    ],
+    "of_dma_configure": [
+      "drivers/of/device.c:152:EXPORT_SYMBOL_GPL(of_dma_configure);"
+    ],
+    "of_find_compatible_node": [
+      "drivers/of/base.c:969:EXPORT_SYMBOL(of_find_compatible_node);"
+    ],
+    "of_find_node_by_name": [
+      "drivers/of/base.c:909:EXPORT_SYMBOL(of_find_node_by_name);"
+    ],
+    "of_find_property": [
+      "drivers/of/base.c:255:EXPORT_SYMBOL(of_find_property);"
+    ],
+    "of_get_address": [
+      "drivers/of/address.c:677:EXPORT_SYMBOL(of_get_address);"
+    ],
+    "of_get_named_gpio_flags": [
+      "drivers/gpio/gpiolib-of.c:118:EXPORT_SYMBOL(of_get_named_gpio_flags);"
+    ],
+    "of_get_next_available_child": [
+      "drivers/of/base.c:766:EXPORT_SYMBOL(of_get_next_available_child);"
+    ],
+    "of_get_next_child": [
+      "drivers/of/base.c:735:EXPORT_SYMBOL(of_get_next_child);"
+    ],
+    "of_get_property": [
+      "drivers/of/base.c:319:EXPORT_SYMBOL(of_get_property);"
+    ],
+    "of_iomap": [
+      "arch/sparc/kernel/of_device_common.c:51:EXPORT_SYMBOL(of_iomap);",
+      "drivers/of/address.c:770:EXPORT_SYMBOL(of_iomap);"
+    ],
+    "of_n_addr_cells": [
+      "drivers/of/base.c:75:EXPORT_SYMBOL(of_n_addr_cells);"
+    ],
+    "of_n_size_cells": [
+      "drivers/of/base.c:91:EXPORT_SYMBOL(of_n_size_cells);"
+    ],
+    "of_prop_next_u32": [
+      "drivers/of/base.c:2224:EXPORT_SYMBOL_GPL(of_prop_next_u32);"
+    ],
+    "of_property_read_string": [
+      "drivers/of/base.c:1483:EXPORT_SYMBOL_GPL(of_property_read_string);"
+    ],
+    "of_property_read_string_helper": [
+      "drivers/of/base.c:1558:EXPORT_SYMBOL_GPL(of_property_read_string_helper);"
+    ],
+    "of_property_read_u32_index": [
+      "drivers/of/base.c:1236:EXPORT_SYMBOL_GPL(of_property_read_u32_index);"
+    ],
+    "of_property_read_variable_u32_array": [
+      "drivers/of/base.c:1377:EXPORT_SYMBOL_GPL(of_property_read_variable_u32_array);"
+    ],
+    "of_reserved_mem_device_init_by_idx": [
+      "drivers/of/of_reserved_mem.c:396:EXPORT_SYMBOL_GPL(of_reserved_mem_device_init_by_idx);"
+    ],
+    "of_translate_address": [
+      "drivers/of/address.c:633:EXPORT_SYMBOL(of_translate_address);"
+    ],
+    "pfn_valid": [
+      "arch/arm64/mm/init.c:237:EXPORT_SYMBOL(pfn_valid);",
+      "arch/unicore32/mm/init.c:229:EXPORT_SYMBOL(pfn_valid);",
+      "arch/arm/mm/init.c:197:EXPORT_SYMBOL(pfn_valid);"
+    ],
+    "phystart_addr": [
+      "arch/arm64/kernel/arm64ksyms.c:45:EXPORT_SYMBOL(phystart_addr);"
+    ],
+    "pid_task": [
+      "kernel/pid.c:449:EXPORT_SYMBOL(pid_task);"
+    ],
+    "platform_device_register": [
+      "drivers/base/platform.c:469:EXPORT_SYMBOL_GPL(platform_device_register);"
+    ],
+    "platform_device_unregister": [
+      "drivers/base/platform.c:484:EXPORT_SYMBOL_GPL(platform_device_unregister);"
+    ],
+    "platform_driver_unregister": [
+      "drivers/base/platform.c:638:EXPORT_SYMBOL_GPL(platform_driver_unregister);"
+    ],
+    "platform_get_irq": [
+      "drivers/base/platform.c:123:EXPORT_SYMBOL_GPL(platform_get_irq);"
+    ],
+    "platform_get_resource": [
+      "drivers/base/platform.c:80:EXPORT_SYMBOL_GPL(platform_get_resource);"
+    ],
+    "pmu_dcxo_get": [
+      "drivers/mfd/hisi_pmic_dcxo.c:14:EXPORT_SYMBOL(pmu_dcxo_get);"
+    ],
+    "pmu_dcxo_set": [
+      "drivers/mfd/hisi_pmic_dcxo.c:15:EXPORT_SYMBOL(pmu_dcxo_set);"
+    ],
+    "preempt_schedule": [
+      "kernel/sched/core.c:3984:EXPORT_SYMBOL(preempt_schedule);"
+    ],
+    "prepare_to_wait": [
+      "kernel/sched/wait.c:183:EXPORT_SYMBOL(prepare_to_wait);"
+    ],
+    "prepare_to_wait_event": [
+      "kernel/sched/wait.c:242:EXPORT_SYMBOL(prepare_to_wait_event);"
+    ],
+    "print_hex_dump": [
+      "lib/hexdump.c:274:EXPORT_SYMBOL(print_hex_dump);"
+    ],
+    "printk": [
+      "kernel/printk/printk.c:2041:EXPORT_SYMBOL(printk);"
+    ],
+    "proc_create_data": [
+      "fs/proc/generic.c:516:EXPORT_SYMBOL(proc_create_data);"
+    ],
+    "proc_mkdir": [
+      "fs/proc/generic.c:462:EXPORT_SYMBOL(proc_mkdir);"
+    ],
+    "put_online_cpus": [
+      "kernel/cpu.c:289:EXPORT_SYMBOL_GPL(put_online_cpus);"
+    ],
+    "queue_delayed_work_on": [
+      "kernel/workqueue.c:1575:EXPORT_SYMBOL(queue_delayed_work_on);"
+    ],
+    "queue_work_on": [
+      "kernel/workqueue.c:1500:EXPORT_SYMBOL(queue_work_on);"
+    ],
+    "rdr_register_exception": [
+      "drivers/hisi/mntn/blackbox/rdr_exception_core.c:191:EXPORT_SYMBOL(rdr_register_exception);"
+    ],
+    "rdr_register_module_ops": [
+      "drivers/hisi/mntn/blackbox/rdr_module_core.c:236:EXPORT_SYMBOL(rdr_register_module_ops);"
+    ],
+    "rdr_system_error": [
+      "drivers/hisi/mntn/blackbox/rdr_core.c:122:EXPORT_SYMBOL(rdr_system_error);"
+    ],
+    "register_chrdev_region": [
+      "fs/char_dev.c:566:EXPORT_SYMBOL(register_chrdev_region);"
+    ],
+    "register_cpu_notifier": [
+      "kernel/cpu.c:788:EXPORT_SYMBOL(register_cpu_notifier);"
+    ],
+    "register_netdev": [
+      "net/core/dev.c:7442:EXPORT_SYMBOL(register_netdev);"
+    ],
+    "register_pm_notifier": [
+      "kernel/power/main.c:37:EXPORT_SYMBOL_GPL(register_pm_notifier);"
+    ],
+    "register_reboot_notifier": [
+      "kernel/reboot.c:90:EXPORT_SYMBOL(register_reboot_notifier);"
+    ],
+    "register_syscore_ops": [
+      "drivers/base/syscore.c:29:EXPORT_SYMBOL_GPL(register_syscore_ops);"
+    ],
+    "remove_proc_entry": [
+      "fs/proc/generic.c:581:EXPORT_SYMBOL(remove_proc_entry);"
+    ],
+    "request_threaded_irq": [
+      "kernel/irq/manage.c:1735:EXPORT_SYMBOL(request_threaded_irq);"
+    ],
+    "rtc_class_open": [
+      "drivers/rtc/interface.c:630:EXPORT_SYMBOL_GPL(rtc_class_open);"
+    ],
+    "rtc_read_time": [
+      "drivers/rtc/interface.c:58:EXPORT_SYMBOL_GPL(rtc_read_time);"
+    ],
+    "rtc_time64_to_tm": [
+      "drivers/rtc/rtc-lib.c:95:EXPORT_SYMBOL(rtc_time64_to_tm);"
+    ],
+    "rtc_valid_tm": [
+      "drivers/rtc/rtc-lib.c:113:EXPORT_SYMBOL(rtc_valid_tm);"
+    ],
+    "sched_getaffinity": [
+      "drivers/hisi/modem/modem_symbol.c:90:EXPORT_SYMBOL(sched_getaffinity);"
+    ],
+    "sched_setaffinity": [
+      "drivers/hisi/modem/modem_symbol.c:88:EXPORT_SYMBOL(sched_setaffinity);"
+    ],
+    "sched_setscheduler": [
+      "kernel/sched/core.c:4809:EXPORT_SYMBOL_GPL(sched_setscheduler);"
+    ],
+    "schedule": [
+      "kernel/sched/core.c:3904:EXPORT_SYMBOL(schedule);"
+    ],
+    "schedule_timeout": [
+      "kernel/time/timer.c:1853:EXPORT_SYMBOL(schedule_timeout);"
+    ],
+    "scnprintf": [
+      "lib/vsprintf.c:2203:EXPORT_SYMBOL(scnprintf);"
+    ],
+    "sd_sim_detect_run": [
+      "drivers/mmc/host/dw_mmc_mux_sdsim.c:843:EXPORT_SYMBOL(sd_sim_detect_run);",
+      "drivers/hisi/modem/modem_symbol.c:154:EXPORT_SYMBOL(sd_sim_detect_run);"
+    ],
+    "set_bit": [
+      "arch/arm64/kernel/arm64ksyms.c:63:EXPORT_SYMBOL(set_bit);",
+      "arch/sparc/lib/bitops.S:97:EXPORT_SYMBOL(set_bit)"
+    ],
+    "set_efuse_kce_value": [
+      "drivers/hisi/modem/modem_symbol.c:72:EXPORT_SYMBOL(set_efuse_kce_value);"
+    ],
+    "set_gps_ref_clk_enable": [
+      "drivers/hisi/modem/modem_symbol.c:173:EXPORT_SYMBOL(set_gps_ref_clk_enable);"
+    ],
+    "show_stack": [
+      "arch/blackfin/kernel/dumpstack.c:161:EXPORT_SYMBOL(show_stack);",
+      "drivers/hisi/modem/modem_symbol.c:70:EXPORT_SYMBOL(show_stack);"
+    ],
+    "simple_read_from_buffer": [
+      "fs/libfs.c:638:EXPORT_SYMBOL(simple_read_from_buffer);"
+    ],
+    "simple_strtol": [
+      "lib/vsprintf.c:102:EXPORT_SYMBOL(simple_strtol);"
+    ],
+    "simple_write_to_buffer": [
+      "fs/libfs.c:673:EXPORT_SYMBOL(simple_write_to_buffer);"
+    ],
+    "skb_copy_bits": [
+      "net/core/skbuff.c:1817:EXPORT_SYMBOL(skb_copy_bits);"
+    ],
+    "skb_dequeue": [
+      "net/core/skbuff.c:2394:EXPORT_SYMBOL(skb_dequeue);"
+    ],
+    "skb_pull": [
+      "net/core/skbuff.c:1484:EXPORT_SYMBOL(skb_pull);"
+    ],
+    "skb_push": [
+      "net/core/skbuff.c:1468:EXPORT_SYMBOL(skb_push);"
+    ],
+    "skb_put": [
+      "net/core/skbuff.c:1449:EXPORT_SYMBOL(skb_put);"
+    ],
+    "skb_queue_purge": [
+      "net/core/skbuff.c:2430:EXPORT_SYMBOL(skb_queue_purge);"
+    ],
+    "skb_queue_tail": [
+      "net/core/skbuff.c:2491:EXPORT_SYMBOL(skb_queue_tail);"
+    ],
+    "smp_call_function_single": [
+      "kernel/up.c:24:EXPORT_SYMBOL(smp_call_function_single);",
+      "kernel/smp.c:297:EXPORT_SYMBOL(smp_call_function_single);"
+    ],
+    "snprintf": [
+      "lib/vsprintf.c:2179:EXPORT_SYMBOL(snprintf);"
+    ],
+    "snprintf_s": [
+      "drivers/hisi/modem/modem_symbol.c:120:EXPORT_SYMBOL(snprintf_s);"
+    ],
+    "spmi_driver_register": [
+      "drivers/spmi_hisi/hisi-spmi-core.c:684:EXPORT_SYMBOL_GPL(spmi_driver_register);"
+    ],
+    "spmi_get_irq_byname": [
+      "drivers/spmi_hisi/of_hisi_spmi.c:136:EXPORT_SYMBOL_GPL(spmi_get_irq_byname);"
+    ],
+    "strcat_s": [
+      "drivers/hisi/modem/modem_symbol.c:148:EXPORT_SYMBOL(strcat_s);"
+    ],
+    "strcmp": [
+      "lib/string.c:335:EXPORT_SYMBOL(strcmp);",
+      "arch/blackfin/kernel/bfin_ksyms.c:45:EXPORT_SYMBOL(strcmp);",
+      "arch/s390/lib/string.c:219:EXPORT_SYMBOL(strcmp);",
+      "arch/arm64/kernel/arm64ksyms.c:49:EXPORT_SYMBOL(strcmp);",
+      "arch/x86/lib/string_32.c:113:EXPORT_SYMBOL(strcmp);",
+      "arch/arc/kernel/arcksyms.c:57:EXPORT_SYMBOL(strcmp);",
+      "arch/cris/kernel/crisksyms.c:56:EXPORT_SYMBOL(strcmp);"
+    ],
+    "strcpy_s": [
+      "drivers/hisi/modem/modem_symbol.c:142:EXPORT_SYMBOL(strcpy_s);"
+    ],
+    "strlen": [
+      "lib/string.c:485:EXPORT_SYMBOL(strlen);",
+      "arch/m32r/kernel/m32r_ksyms.c:64:EXPORT_SYMBOL(strlen);",
+      "arch/alpha/lib/strlen.S:58:\tEXPORT_SYMBOL(strlen)",
+      "arch/alpha/lib/ev67-strlen.S:50:\tEXPORT_SYMBOL(strlen)",
+      "arch/s390/lib/string.c:48:EXPORT_SYMBOL(strlen);",
+      "arch/ia64/lib/strlen.S:194:EXPORT_SYMBOL(strlen)",
+      "arch/arm64/kernel/arm64ksyms.c:51:EXPORT_SYMBOL(strlen);",
+      "arch/tile/lib/strlen_64.c:35:EXPORT_SYMBOL(strlen);",
+      "arch/tile/lib/strlen_32.c:36:EXPORT_SYMBOL(strlen);",
+      "arch/x86/lib/string_32.c:175:EXPORT_SYMBOL(strlen);",
+      "arch/sparc/lib/strlen.S:82:EXPORT_SYMBOL(strlen)",
+      "arch/arc/kernel/arcksyms.c:58:EXPORT_SYMBOL(strlen);",
+      "arch/sh/kernel/sh_ksyms_32.c:17:EXPORT_SYMBOL(strlen);",
+      "arch/sh/kernel/sh_ksyms_64.c:44:EXPORT_SYMBOL(strlen);"
+    ],
+    "strncasecmp": [
+      "lib/string.c:63:EXPORT_SYMBOL(strncasecmp);"
+    ],
+    "strncat_s": [
+      "drivers/hisi/modem/modem_symbol.c:118:EXPORT_SYMBOL(strncat_s);"
+    ],
+    "strncmp": [
+      "lib/string.c:360:EXPORT_SYMBOL(strncmp);",
+      "arch/blackfin/kernel/bfin_ksyms.c:46:EXPORT_SYMBOL(strncmp);",
+      "arch/arm64/kernel/arm64ksyms.c:50:EXPORT_SYMBOL(strncmp);",
+      "arch/powerpc/lib/string.S:58:EXPORT_SYMBOL(strncmp)",
+      "arch/x86/lib/string_32.c:138:EXPORT_SYMBOL(strncmp);",
+      "arch/sparc/lib/strncmp_64.S:32:EXPORT_SYMBOL(strncmp)",
+      "arch/sparc/lib/strncmp_32.S:120:EXPORT_SYMBOL(strncmp)"
+    ],
+    "strncpy_s": [
+      "drivers/hisi/modem/modem_symbol.c:140:EXPORT_SYMBOL(strncpy_s);"
+    ],
+    "strnlen": [
+      "lib/string.c:502:EXPORT_SYMBOL(strnlen);",
+      "arch/s390/lib/string.c:61:EXPORT_SYMBOL(strnlen);",
+      "arch/arm64/kernel/arm64ksyms.c:52:EXPORT_SYMBOL(strnlen);",
+      "arch/tile/lib/strnlen_32.c:47:EXPORT_SYMBOL(strnlen);",
+      "arch/tile/lib/strnlen_64.c:48:EXPORT_SYMBOL(strnlen);",
+      "arch/x86/lib/string_32.c:234:EXPORT_SYMBOL(strnlen);"
+    ],
+    "strrchr": [
+      "lib/string.c:412:EXPORT_SYMBOL(strrchr);",
+      "arch/alpha/lib/ev67-strrchr.S:110:\tEXPORT_SYMBOL(strrchr)",
+      "arch/alpha/lib/strrchr.S:88:\tEXPORT_SYMBOL(strrchr)",
+      "arch/s390/lib/string.c:237:EXPORT_SYMBOL(strrchr);",
+      "arch/arm64/kernel/arm64ksyms.c:48:EXPORT_SYMBOL(strrchr);",
+      "arch/unicore32/kernel/ksyms.c:37:EXPORT_SYMBOL(strrchr);",
+      "arch/arm/kernel/armksyms.c:88:EXPORT_SYMBOL(strrchr);"
+    ],
+    "strsep": [
+      "lib/string.c:603:EXPORT_SYMBOL(strsep);"
+    ],
+    "strstr": [
+      "lib/string.c:822:EXPORT_SYMBOL(strstr);",
+      "arch/um/os-Linux/user_syms.c:23:EXPORT_SYMBOL(strstr);",
+      "arch/s390/lib/string.c:280:EXPORT_SYMBOL(strstr);",
+      "arch/x86/lib/strstr_32.c:32:EXPORT_SYMBOL(strstr);"
+    ],
+    "sys_access": [
+      "drivers/hisi/modem/modem_symbol.c:132:EXPORT_SYMBOL(sys_access);"
+    ],
+    "sys_close": [
+      "fs/open.c:1159:EXPORT_SYMBOL(sys_close);"
+    ],
+    "sys_fsync": [
+      "drivers/hisi/modem/modem_symbol.c:116:EXPORT_SYMBOL(sys_fsync);"
+    ],
+    "sys_getdents64": [
+      "drivers/hisi/modem/modem_symbol.c:108:EXPORT_SYMBOL(sys_getdents64);"
+    ],
+    "sys_ioctl": [
+      "drivers/hisi/modem/modem_symbol.c:98:EXPORT_SYMBOL(sys_ioctl);"
+    ],
+    "sys_llseek": [
+      "drivers/hisi/modem/modem_symbol.c:94:EXPORT_SYMBOL(sys_llseek);"
+    ],
+    "sys_lseek": [
+      "drivers/hisi/modem/modem_symbol.c:144:EXPORT_SYMBOL(sys_lseek);"
+    ],
+    "sys_mkdir": [
+      "drivers/hisi/modem/modem_symbol.c:138:EXPORT_SYMBOL(sys_mkdir);"
+    ],
+    "sys_open": [
+      "drivers/hisi/modem/modem_symbol.c:114:EXPORT_SYMBOL(sys_open);"
+    ],
+    "sys_read": [
+      "drivers/hisi/modem/modem_symbol.c:130:EXPORT_SYMBOL(sys_read);"
+    ],
+    "sys_rename": [
+      "drivers/hisi/modem/modem_symbol.c:82:EXPORT_SYMBOL(sys_rename);"
+    ],
+    "sys_rmdir": [
+      "drivers/hisi/modem/modem_symbol.c:76:EXPORT_SYMBOL(sys_rmdir);"
+    ],
+    "sys_unlink": [
+      "drivers/hisi/modem/modem_symbol.c:96:EXPORT_SYMBOL(sys_unlink);"
+    ],
+    "sys_write": [
+      "drivers/hisi/modem/modem_symbol.c:104:EXPORT_SYMBOL(sys_write);"
+    ],
+    "sysfs_create_group": [
+      "fs/sysfs/group.c:158:EXPORT_SYMBOL_GPL(sysfs_create_group);"
+    ],
+    "system_wq": [
+      "kernel/workqueue.c:346:EXPORT_SYMBOL(system_wq);"
+    ],
+    "test_and_set_bit": [
+      "arch/arm64/kernel/arm64ksyms.c:64:EXPORT_SYMBOL(test_and_set_bit);",
+      "arch/sparc/lib/bitops.S:33:EXPORT_SYMBOL(test_and_set_bit)"
+    ],
+    "unregister_chrdev_region": [
+      "fs/char_dev.c:567:EXPORT_SYMBOL(unregister_chrdev_region);"
+    ],
+    "unregister_cpu_notifier": [
+      "kernel/cpu.c:796:EXPORT_SYMBOL(unregister_cpu_notifier);"
+    ],
+    "unregister_netdev": [
+      "net/core/dev.c:7938:EXPORT_SYMBOL(unregister_netdev);"
+    ],
+    "up": [
+      "kernel/locking/semaphore.c:189:EXPORT_SYMBOL(up);"
+    ],
+    "vfree": [
+      "mm/nommu.c:227:EXPORT_SYMBOL(vfree);",
+      "mm/vmalloc.c:1563:EXPORT_SYMBOL(vfree);"
+    ],
+    "vfs_stat": [
+      "fs/stat.c:125:EXPORT_SYMBOL(vfs_stat);"
+    ],
+    "vmalloc": [
+      "mm/nommu.c:306:EXPORT_SYMBOL(vmalloc);",
+      "mm/vmalloc.c:1795:EXPORT_SYMBOL(vmalloc);"
+    ],
+    "vmap": [
+      "mm/nommu.c:421:EXPORT_SYMBOL(vmap);",
+      "mm/vmalloc.c:1616:EXPORT_SYMBOL(vmap);"
+    ],
+    "vscnprintf": [
+      "lib/vsprintf.c:2152:EXPORT_SYMBOL(vscnprintf);"
+    ],
+    "vsnprintf": [
+      "lib/vsprintf.c:2123:EXPORT_SYMBOL(vsnprintf);"
+    ],
+    "vunmap": [
+      "mm/nommu.c:427:EXPORT_SYMBOL(vunmap);",
+      "mm/vmalloc.c:1581:EXPORT_SYMBOL(vunmap);"
+    ],
+    "wait_for_completion": [
+      "kernel/sched/completion.c:124:EXPORT_SYMBOL(wait_for_completion);"
+    ],
+    "wait_for_completion_timeout": [
+      "kernel/sched/completion.c:143:EXPORT_SYMBOL(wait_for_completion_timeout);"
+    ],
+    "wake_up_process": [
+      "kernel/sched/core.c:2463:EXPORT_SYMBOL(wake_up_process);"
+    ],
+    "wakeup_source_add": [
+      "drivers/base/power/wakeup.c:201:EXPORT_SYMBOL_GPL(wakeup_source_add);"
+    ],
+    "wakeup_source_drop": [
+      "drivers/base/power/wakeup.c:128:EXPORT_SYMBOL_GPL(wakeup_source_drop);"
+    ],
+    "wakeup_source_prepare": [
+      "drivers/base/power/wakeup.c:94:EXPORT_SYMBOL_GPL(wakeup_source_prepare);"
+    ],
+    "wakeup_source_remove": [
+      "drivers/base/power/wakeup.c:338:EXPORT_SYMBOL_GPL(wakeup_source_remove);"
+    ]
+  },
+  "not_matched": [
+    "__cfi_report",
+    "cpu_number",
+    "param_ops_uint"
+  ]
+}

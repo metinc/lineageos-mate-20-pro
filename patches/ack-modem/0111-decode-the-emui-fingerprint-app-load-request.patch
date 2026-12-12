@@ -1,0 +1,61 @@
+Subject: [PATCH] Decode the EMUI fingerprint app load request
+
+Translate the installed sensor-info application request into the existing
+signed TA loader without changing its secure-world validation.
+
+diff --git a/drivers/hisi/tzdriver/core/session_manager.c b/drivers/hisi/tzdriver/core/session_manager.c
+--- a/drivers/hisi/tzdriver/core/session_manager.c
++++ b/drivers/hisi/tzdriver/core/session_manager.c
+@@ -314,21 +314,50 @@
+ 	return ret;
+ }
+ 
++/* EMUI 9 used the same ioctl number and size before adding secfile_type. */
++struct lya_emui_load_app {
++	u8 uuid[UUID_LEN];
++	u32 file_size;
++	u32 reserved;
++	__aligned_u64 file_addr;
++};
++
++static_assert(sizeof(struct lya_emui_load_app) ==
++	sizeof(struct load_secfile_ioctl_struct));
++static_assert(offsetof(struct lya_emui_load_app, file_size) == 16);
++
+ int tc_ns_load_secfile(struct tc_ns_dev_file *dev_file,
+ 	const void __user *argp)
+ {
++	/* fd1bbfb2-9a62-4b27-8fdb-a503529076af in the EMUI client UUID layout. */
++	static const u8 lya_fp_sensor_info_uuid[UUID_LEN] = {
++		0xb2, 0xbf, 0x1b, 0xfd, 0x62, 0x9a, 0x27, 0x4b,
++		0x8f, 0xdb, 0xa5, 0x03, 0x52, 0x90, 0x76, 0xaf,
++	};
++	union {
++		struct load_secfile_ioctl_struct current_request;
++		struct lya_emui_load_app emui_request;
++	} request;
++	struct load_secfile_ioctl_struct ioctl_arg;
+ 	int ret;
+-	struct load_secfile_ioctl_struct ioctl_arg = { 0, {0}, 0, {NULL} };
+ 
+ 	if (!dev_file || !argp) {
+ 		tloge("Invalid params !\n");
+ 		return -EINVAL;
+ 	}
+ 
+-	if (copy_from_user(&ioctl_arg, argp, sizeof(ioctl_arg))) {
++	if (copy_from_user(&request, argp, sizeof(request))) {
+ 		tloge("copy from user failed\n");
+ 		ret = -ENOMEM;
+ 		return ret;
++	}
++
++	ioctl_arg = request.current_request;
++	if (!memcmp(request.emui_request.uuid, lya_fp_sensor_info_uuid, UUID_LEN)) {
++		ioctl_arg.secfile_type = LOAD_TA;
++		memcpy(ioctl_arg.uuid, request.emui_request.uuid, UUID_LEN);
++		ioctl_arg.file_size = request.emui_request.file_size;
++		ioctl_arg.file_addr = request.emui_request.file_addr;
+ 	}
+ 
+ 	mutex_lock(&g_load_app_lock);

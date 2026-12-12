@@ -1,0 +1,43 @@
+// Experimental LYA-only standalone installation of the unchanged Google APK.
+// Inputs are generated locally from the pinned MindTheGapps APEX; see README.md.
+// MTG declares these payloads proprietary and provides no Soong license module.
+// Do not inherit an unrelated open-source license for the APK or its XMLs.
+soong_namespace {}
+
+package {
+    default_applicable_licenses: [],
+}
+
+android_app_import {
+    name: "LyaGmsCore",
+    owner: "gapps",
+    apk: "proprietary/PrebuiltGmsCoreVic.apk",
+    filename: "PrebuiltGmsCoreVic.apk",
+    preprocessed: true,
+    presigned: true,
+    privileged: true,
+    product_specific: true,
+    dex_preopt: {
+        enabled: false,
+    },
+    required: [
+        "lya-gms-privapp-allowlist",
+        "lya-gms-preinstalled-packages",
+    ],
+}
+
+prebuilt_etc {
+    name: "lya-gms-privapp-allowlist",
+    src: "proprietary/privapp_allowlist_com.google.android.gmssystem.xml",
+    filename: "privapp_allowlist_com.google.android.gmssystem.xml",
+    sub_dir: "permissions",
+    product_specific: true,
+}
+
+prebuilt_etc {
+    name: "lya-gms-preinstalled-packages",
+    src: "proprietary/preinstalled_packages_com.google.android.gmssystem.xml",
+    filename: "preinstalled_packages_com.google.android.gmssystem.xml",
+    sub_dir: "sysconfig",
+    product_specific: true,
+}

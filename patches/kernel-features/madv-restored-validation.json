@@ -1,0 +1,124 @@
+{
+  "static_pass": true,
+  "kernel_units_compiled": false,
+  "target_runtime_tested": false,
+  "flash_ready": false,
+  "baseline_source_mutations": 0,
+  "config_changes": [],
+  "checks": [
+    {
+      "name": "source_revision",
+      "passed": true,
+      "details": "e8787d9a77f81aa0a4a65e7b6ff18b12322b553d"
+    },
+    {
+      "name": "all_input_hashes",
+      "passed": true,
+      "details": 11
+    },
+    {
+      "name": "0001-vma-reserve-wipeonfork-bit.patch_hash",
+      "passed": true,
+      "details": "399b40673470242bd0ddf78eda17ae86109528873ce527f189eeecbd9e2f6539"
+    },
+    {
+      "name": "0001-vma-reserve-wipeonfork-bit.patch_apply",
+      "passed": true,
+      "details": "temporary source snapshot only"
+    },
+    {
+      "name": "0002-correct-mpx-bitmask.patch_hash",
+      "passed": true,
+      "details": "bb7afd20a74246efc9e53f01f22708ac02ac265914cf7c1e5a19b75f94b8d3ce"
+    },
+    {
+      "name": "0002-correct-mpx-bitmask.patch_apply",
+      "passed": true,
+      "details": "temporary source snapshot only"
+    },
+    {
+      "name": "0003-mm-add-wipeonfork.patch_hash",
+      "passed": true,
+      "details": "97b46f79885aa70d90e49cc58e64f8df73ba996e91b9f3a49aa78db298e2a22e"
+    },
+    {
+      "name": "0003-mm-add-wipeonfork.patch_apply",
+      "passed": true,
+      "details": "temporary source snapshot only"
+    },
+    {
+      "name": "0004-fork-defer-wipe-anon-vma-until-fault.patch_hash",
+      "passed": true,
+      "details": "492dd176a95bc753490953726a07f7b81362ecba7f2bd6ab97b79310029a3bb2"
+    },
+    {
+      "name": "0004-fork-defer-wipe-anon-vma-until-fault.patch_apply",
+      "passed": true,
+      "details": "temporary source snapshot only"
+    },
+    {
+      "name": "arm_uapi_values",
+      "passed": true,
+      "details": "ARM64 and ARM32 generic UAPI:18/19"
+    },
+    {
+      "name": "vma_flag_no_collision",
+      "passed": true,
+      "details": "0x02000000 replaces the unused ARM VM_ARCH_2 slot"
+    },
+    {
+      "name": "mpx_uses_mask_not_bit_number",
+      "passed": true,
+      "details": "upstream fa87b91 fix included"
+    },
+    {
+      "name": "mapping_restrictions_and_clear",
+      "passed": true,
+      "details": "private anonymous only; KEEP clears the inherited flag"
+    },
+    {
+      "name": "deferred_anon_vma",
+      "passed": true,
+      "details": "no parent anon_vma reuse for wiped child"
+    },
+    {
+      "name": "no_parent_page_table_copy",
+      "passed": true,
+      "details": "child retains VMA while page tables are omitted"
+    },
+    {
+      "name": "huawei_spf_unchanged",
+      "passed": true,
+      "details": 5
+    },
+    {
+      "name": "huawei_uffd_reset_unchanged",
+      "passed": true,
+      "details": "existing child reset remains"
+    },
+    {
+      "name": "complete_series_reverse",
+      "passed": true,
+      "details": "all11files byte-identical to baseline"
+    },
+    {
+      "name": "baseline_preserved",
+      "passed": true,
+      "details": "read-only baseline inputs unchanged"
+    }
+  ],
+  "patched_files_sha256": {
+    "arch/alpha/include/uapi/asm/mman.h": "f06a137168dbf73145d0f5c6ac14012771285fb06ad8105b11522e1343f23212",
+    "arch/mips/include/uapi/asm/mman.h": "348a23a640376cbcbc529ba64336e9a3d46d2f23b314f8b383f7c4e15e1a998a",
+    "arch/parisc/include/uapi/asm/mman.h": "f3780fd946df9ccdb4afc53b2a75bf7d0872d2c94abb0e14434a0d5f059f363e",
+    "arch/x86/Kconfig": "53e005d6b64a02f44f7a68488dd025bdcd13b69584f37f88fb294303cedaca40",
+    "arch/xtensa/include/uapi/asm/mman.h": "ea44f10d8383b47fccd9c296ecad2ff309c4abe2d59e6a2e206ecb5c504232d0",
+    "fs/proc/task_mmu.c": "9c7cf1fdc000da07296207230be0333756f472cf083cf7d70e7cc3cdd25d120e",
+    "include/linux/mm.h": "947eddb2a16a3379a883750d2ca653e68c63ebaf4cf9c153c268c9e6419d1ac4",
+    "include/trace/events/mmflags.h": "1131369c49e70a042aa420d4a7dcbcfc19fa49419056e1520f261129e4edbbcf",
+    "include/uapi/asm-generic/mman-common.h": "9ccf61063281c14b1c3f39fa45d66c8d22f88b1c0e3d918f05fdde68d9ec672b",
+    "kernel/fork.c": "593bb18007fae3733edda46adaebd7114f65957e7ecb164dc7f0bdbafa9ab523",
+    "mm/madvise.c": "0153d8ba8f27c17ec566249c153f1212fce775395ee4525115af78af0c44bc4c"
+  },
+  "kernel_compile_blocker": "OEM CFI/RANDSTRUCT/STRUCTLEAK plugins and CFI runtime absent; existing baseline build evidence in docs/kernel-build.md; no protection disabled"
+}

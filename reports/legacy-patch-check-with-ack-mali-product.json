@@ -1,0 +1,307 @@
+{
+  "timestamp_utc": "2026-11-15T15:03:54.398872+00:00",
+  "mode": "check",
+  "status": "validated",
+  "projects": {
+    "build/make": {
+      "upstream_head": "90d006387398ae6899145e6531a304500cfa0f70",
+      "unrelated_dirty_paths_preserved": []
+    },
+    "system/sepolicy": {
+      "upstream_head": "d61fd80832f558d52de026097d30d695634e8b0f",
+      "unrelated_dirty_paths_preserved": []
+    },
+    "packages/modules/vndk": {
+      "upstream_head": "bcab18ef7ad195c3452e78b2eaf9bf7e4998c171",
+      "unrelated_dirty_paths_preserved": []
+    },
+    "system/core": {
+      "upstream_head": "65d661b1a536701e8b118be4e9728d7b5ca727c9",
+      "unrelated_dirty_paths_preserved": []
+    },
+    "device/phh/treble": {
+      "upstream_head": "ad694645eb591f00b3acced10b546397812435ec",
+      "unrelated_dirty_paths_preserved": []
+    },
+    "build/release": {
+      "upstream_head": "c85f4aebe46714235599a9bd6430a0fe30c6e8d5",
+      "unrelated_dirty_paths_preserved": []
+    },
+    "hardware/interfaces": {
+      "upstream_head": "a0221f11248a924532444fc7de85d41998b9fe1e",
+      "unrelated_dirty_paths_preserved": []
+    },
+    "frameworks/av": {
+      "upstream_head": "1c5914737a1a89d0c5b3e52e8289019eab3f8cbf",
+      "unrelated_dirty_paths_preserved": []
+    },
+    "frameworks/base": {
+      "upstream_head": "1df617a1093e41562fd1f43f27de0cfb4af817e5",
+      "unrelated_dirty_paths_preserved": []
+    },
+    "prebuilts/vndk/v28": {
+      "upstream_head": "204f1bad00aaf480ba33233f7b8c2ddaa03155dd",
+      "unrelated_dirty_paths_preserved": []
+    },
+    "build/soong": {
+      "upstream_head": "a528a88bd553d2a449ad9338a3e944b89a164971",
+      "unrelated_dirty_paths_preserved": []
+    },
+    "vendor/hardware_overlay": {
+      "upstream_head": "bb0bbb9e1314e5312f718ca1d3ea320137d14370",
+      "unrelated_dirty_paths_preserved": []
+    },
+    "vendor/magisk": {
+      "upstream_head": "d8056f8032a0f60f365ddfe5e9fccd7eaf3a655d",
+      "unrelated_dirty_paths_preserved": []
+    },
+    "packages/modules/Connectivity": {
+      "upstream_head": "7c04d866538e6f689823b769fb5c1e614ca0e295",
+      "unrelated_dirty_paths_preserved": []
+    }
+  },
+  "results": [
+    {
+      "project": "build/make",
+      "file": "001-build-enable-selinux-28-30.patch",
+      "sha256": "32d416d03dc3d4f86de5d310bd4ee0d4c20f9fe7f847e74e837d76af1fbcbc35",
+      "upstream_head": "90d006387398ae6899145e6531a304500cfa0f70",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "build/make",
+      "file": "005-build-legacy-vndk-paths.patch",
+      "sha256": "dcc0dc71ee8a4e9c01892a546f22bc85aa22d6005cd68ef40d892813351c7c81",
+      "upstream_head": "90d006387398ae6899145e6531a304500cfa0f70",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "system/sepolicy",
+      "file": "002-sepolicy-restore-28-30-mappings.patch",
+      "sha256": "25c0f4d79fc50cd732a9f61138848c8ac186402dce1a9fd04bea0d9b1ce13eed",
+      "upstream_head": "d61fd80832f558d52de026097d30d695634e8b0f",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "system/sepolicy",
+      "file": "025-sepolicy-huawei-capability-and-fuseblk-compat.patch",
+      "sha256": "51dc42630af0038eb41c5e2acf63041f25f39e36deb1c8b145ddcfcb5829008b",
+      "upstream_head": "d61fd80832f558d52de026097d30d695634e8b0f",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "packages/modules/vndk",
+      "file": "003-vndk-restore-v29-apex.patch",
+      "sha256": "37a60a91a1ea5d00f5f1792cf7954e8887728abdad869fe31cfd736c5aa1a56d",
+      "upstream_head": "bcab18ef7ad195c3452e78b2eaf9bf7e4998c171",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "packages/modules/vndk",
+      "file": "004-vndk-restore-v28-apex.patch",
+      "sha256": "be2a221dcf779d9e924f2e580adc82153925d1af656d8af5bad94a31acf91c4b",
+      "upstream_head": "bcab18ef7ad195c3452e78b2eaf9bf7e4998c171",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "system/core",
+      "file": "006-init-read-legacy-ueventd-paths.patch",
+      "sha256": "76430a4d4a3b2bd036df35a2c98eb68b4b938936275c84470663be3843d6201b",
+      "upstream_head": "65d661b1a536701e8b118be4e9728d7b5ca727c9",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "system/core",
+      "file": "027-processgroup-tolerate-absent-legacy-schedtune.patch",
+      "sha256": "765b15128e2aca6d14ac50ba56b44ab5bacb383fea5a68b0834749d78dc4ec10",
+      "upstream_head": "65d661b1a536701e8b118be4e9728d7b5ca727c9",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "device/phh/treble",
+      "file": "007-treble-detect-vndk-and-kirin980.patch",
+      "sha256": "e95b466995e748243adf3284cccd74a58be0e48311e673fdad20116c4a6a850c",
+      "upstream_head": "ad694645eb591f00b3acced10b546397812435ec",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "device/phh/treble",
+      "file": "008-treble-require-adb-authentication.patch",
+      "sha256": "a20319c9e142b459b4e4af15accebd9d74ade68ce0e291d1cef8e67952be1220",
+      "upstream_head": "ad694645eb591f00b3acced10b546397812435ec",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "device/phh/treble",
+      "file": "009-treble-guard-lya-storage-and-services.patch",
+      "sha256": "9faa3721c5eb15afed8c81f476b19a41348d2e000187fff51acc493c85904701",
+      "upstream_head": "ad694645eb591f00b3acced10b546397812435ec",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "device/phh/treble",
+      "file": "010-treble-use-current-devpts-policy-type.patch",
+      "sha256": "2563ec8d714a9c98db746d321566e66127248088dc86e9b5fe9069b446940175",
+      "upstream_head": "ad694645eb591f00b3acced10b546397812435ec",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "device/phh/treble",
+      "file": "013-treble-bind-lya-libraries-after-apex-activation.patch",
+      "sha256": "a56d95ac9f2fb6fa6a89892ee9015c1da270845152a5639d61465541bbbae701",
+      "upstream_head": "ad694645eb591f00b3acced10b546397812435ec",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "device/phh/treble",
+      "file": "019-treble-drop-removed-lya-daemon-packages.patch",
+      "sha256": "a57b38c6ffb2d20f158a5f72825c5d45c3ca8e3ce6beb635df517ce6f7a8365f",
+      "upstream_head": "ad694645eb591f00b3acced10b546397812435ec",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "device/phh/treble",
+      "file": "021-treble-use-lineage-charger-resources-for-lya.patch",
+      "sha256": "4b671ef3468dd14de988a66dcbf609cd76725cf7c7236a455440ecf1967d6e50",
+      "upstream_head": "ad694645eb591f00b3acced10b546397812435ec",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "device/phh/treble",
+      "file": "022-treble-implement-bluetooth-audio-v6-peripheral-fallback.patch",
+      "sha256": "186402c6d952a4555314cc6c11059bfd044c17eb6e5224f9268cc90d561a0b74",
+      "upstream_head": "ad694645eb591f00b3acced10b546397812435ec",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "device/phh/treble",
+      "file": "024-treble-declare-existing-init-service-users.patch",
+      "sha256": "04c478c04409e354bcb976ba43d1e6e9a5ce2884c59a422523ccc8273973d2cf",
+      "upstream_head": "ad694645eb591f00b3acced10b546397812435ec",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "device/phh/treble",
+      "file": "028-treble-skip-legacy-fixups-for-ack-core.patch",
+      "sha256": "49833421fa00fe42ad7e5c7267b63ad17cb8cd6d77fb63dd0ef7a5dbe59e02a9",
+      "upstream_head": "ad694645eb591f00b3acced10b546397812435ec",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "device/phh/treble",
+      "file": "029-treble-recognize-ack-mali-product.patch",
+      "sha256": "2aa253e3753c44696259d1c1c8b115816723c87dfa7e263d95b746765838a98f",
+      "upstream_head": "ad694645eb591f00b3acced10b546397812435ec",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "build/release",
+      "file": "011-release-retain-legacy-gralloc-negotiation.patch",
+      "sha256": "bead49eeda3f12583fec40836d7d218b9dba2e83585b0f96d6f8ad3b5f2228e9",
+      "upstream_head": "c85f4aebe46714235599a9bd6430a0fe30c6e8d5",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "hardware/interfaces",
+      "file": "012-interfaces-restore-light-and-vibrator-hidl.patch",
+      "sha256": "2b6535116ad218a9f96c1d7d19bd1a20d3379582f4019dfb3129fb892d982844",
+      "upstream_head": "a0221f11248a924532444fc7de85d41998b9fe1e",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "hardware/interfaces",
+      "file": "016-interfaces-restore-fcm3-definitions.patch",
+      "sha256": "cdb8807b499b1e8f87f2736654b83be44c6ad74ca0f82620d3aab2d0650a7552",
+      "upstream_head": "a0221f11248a924532444fc7de85d41998b9fe1e",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "frameworks/av",
+      "file": "014-av-restore-audio-hidl4-client.patch",
+      "sha256": "1db067da7e1f6b553a83d51427d30121a2bf1846ebd4f277fb5f70d2eaf169b9",
+      "upstream_head": "1c5914737a1a89d0c5b3e52e8289019eab3f8cbf",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "frameworks/base",
+      "file": "015-base-report-audio-hidl4-version.patch",
+      "sha256": "43b9ecdf029acaaca7861cd9ac03cb531f0eaa2d031e06e80a9e941862828c63",
+      "upstream_head": "1df617a1093e41562fd1f43f27de0cfb4af817e5",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "prebuilts/vndk/v28",
+      "file": "017-vndk28-disambiguate-protobuf-compat-modules.patch",
+      "sha256": "460d31c2bd4d331e663e0c0db134261639d667949657e2d0d8c456e976f9f7fa",
+      "upstream_head": "204f1bad00aaf480ba33233f7b8c2ddaa03155dd",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "build/soong",
+      "file": "018-soong-forward-host-go-memory-limit.patch",
+      "sha256": "ba0e8d277d909d64525b6e330412388832598e5d575fdb2d5feb739c34255d3f",
+      "upstream_head": "a528a88bd553d2a449ad9338a3e944b89a164971",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "vendor/hardware_overlay",
+      "file": "020-overlays-select-existing-lya-helper-app.patch",
+      "sha256": "e431ac9f454097af5a22208941cd33aba54d7ea9fc592b9447fe85a0670432e8",
+      "upstream_head": "bb0bbb9e1314e5312f718ca1d3ea320137d14370",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "vendor/hardware_overlay",
+      "file": "030-overlay-recognize-ack-mali-product.patch",
+      "sha256": "bf54040c7ef364c8fbd87ff0f5a0b8d1a7e96c0da818c65dde426c2d1dc1e488",
+      "upstream_head": "bb0bbb9e1314e5312f718ca1d3ea320137d14370",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "vendor/magisk",
+      "file": "023-magisk-adapt-resetprop-to-current-bionic-headers.patch",
+      "sha256": "b40673cf49717acb6589195bd2cc8794f0c52052f71cc0d3bed8ab7478d45add",
+      "upstream_head": "d8056f8032a0f60f365ddfe5e9fccd7eaf3a655d",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "packages/modules/Connectivity",
+      "file": "026-connectivity-fix-clat-ingress-checksum.patch",
+      "sha256": "2b0f52c10f43da05102601ba6af6ae3828d89475081b6c13ec3f9e631ee51e50",
+      "upstream_head": "7c04d866538e6f689823b769fb5c1e614ca0e295",
+      "action": "already-applied",
+      "applied": true
+    }
+  ],
+  "compilation": "not-run",
+  "boot_test": "not-run"
+}

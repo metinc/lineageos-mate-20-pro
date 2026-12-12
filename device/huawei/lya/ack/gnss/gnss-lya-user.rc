@@ -1,0 +1,21 @@
+on post-fs-data
+    mkdir /data/vendor/gnss 0770 system system
+
+on zygote-start
+    chown gps system /sys/hi110x_ps/gnss_lowpower_state
+    chmod 0660 /sys/hi110x_ps/gnss_lowpower_state
+    start vendor.lya-gnss-receiver
+    start vendor.lya-gnss-hal
+
+service vendor.lya-gnss-receiver /vendor/bin/hignss_hisi -normal
+    class hal
+    user gps
+    group gps system inet wakelock
+    disabled
+
+service vendor.lya-gnss-hal /vendor/bin/hw/android.hardware.gnss-service.lya
+    class hal
+    interface aidl android.hardware.gnss.IGnss/default
+    user system
+    group system gps wakelock
+    disabled

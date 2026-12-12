@@ -1,0 +1,775 @@
+--- a/drivers/hisi/modem/drv/pm_om/pm_om.c
++++ b/drivers/hisi/modem/drv/pm_om/pm_om.c
+@@ -52,6 +52,10 @@
+ #include <osl_malloc.h>
+ #include <securec.h>
+ #include <bsp_nvim.h>
++#include <bsp_s_memory.h>
++#include <linux/io.h>
++#include <linux/ioport.h>
++#include <linux/of_reserved_mem.h>
+ #include <bsp_ipc.h>
+ #include <bsp_slice.h>
+ #include <bsp_modem_log.h>
+@@ -109,120 +113,73 @@
+ 	PM_OM_MAGIC_AOSA,    /*43-AOSA : OSA ACORE */
+ 	0, 0 ,0, 0
+ };
+-u32 ring_buffer_in(struct ring_buffer *rb, void *data, u32 len)
+-{
+-	/* 首先拷贝 rb->write到buffer末尾的一段数据 */
+-	int ret;
+-	u32 left = min(len,  rb->size - rb->write);
+-	ret = memcpy_s((void *)(rb->buf + rb->write), rb->size, (void *)data, (unsigned long)left);/*lint !e124 */
+-	if(ret)
+-	{
+-		pmom_pr_err("rb->buf + rb->write memcpy ret = %d\n", ret);
+-	}
+-	/* 接着将剩余待写入数据 (如果还有的话)从buffer的开始位置拷贝 */
+-	ret = memcpy_s((void *)rb->buf, rb->size, (void *)(data + left), (unsigned long)(len - left));/*lint !e124 */
+-	if(ret)
+-	{
+-		pmom_pr_err("rb->buf memcpy ret = %d\n", ret);
+-	}
+-
+-	rb->write += len;
+-	rb->write %= (rb->size);
+-
+-	return len;
+-}
+-
+-u32 ring_buffer_in_with_header(
+-	struct ring_buffer *rb,
+-	void *head,
+-	u32 head_len,
+-	void *data,
+-	u32 data_len)
+-{
+-	u32 len;
+-
+-	len  = ring_buffer_in(rb, head, head_len);
+-	len += ring_buffer_in(rb, data, data_len);
+-	return len;
+-}
+-
+-int pm_om_log_out(u32 mod_id, u32 typeid, u32 data_len , void *data)
+-{
+-	struct pm_om_log_header log_head;
+-	u32  head_len  = sizeof(log_head);
+-	u32  left_size;
+-	int  ret       = PM_OM_OK;
+-	unsigned long flags = 0;
+-	u32  consuming_time = 0;
+-	UNUSED(flags);
+-	if(mod_id>=PM_OM_MOD_ID_ENUM_MAX)
+-	{
+-		pmom_pr_err("mod_id:(%d)\n", mod_id);
++static void pm_om_append(struct ring_buffer *rb, const void *data, u32 len)
++{
++	u32 first = min(len, rb->size - rb->write);
++
++	memcpy_toio((__force void __iomem *)(rb->buf + rb->write), data, first);
++	if (len > first)
++		memcpy_toio((__force void __iomem *)rb->buf, data + first, len - first);
++	rb->write = (rb->write + len) % rb->size;
++}
++
++static int pm_om_log_out(u32 mod_id, u32 type, u32 data_len, void *data)
++{
++	struct pm_om_log *log = &g_pmom_ctrl.log;
++	struct pm_om_log_header head;
++	unsigned long flags;
++	bool notify = false;
++	int ret = PM_OM_OK;
++
++	if (mod_id >= PM_OM_MOD_ID_ENUM_MAX || (data_len && !data))
+ 		return PM_OM_ERR;
+-	}
+-	/* 记录log过长会影响DRX寻呼(栈上变量) */
+ 	if (data_len > PM_OM_LOG_MAX_LEN)
+-	{
+ 		return PM_OM_ERR_LEN_LIMIT;
+-	}
+-
+-	if (g_pmom_ctrl.log.init_flag != PM_OM_INIT_MAGIC)
+-	{
++	if (smp_load_acquire(&log->init_flag) != PM_OM_INIT_MAGIC)
+ 		return PM_OM_ERR_INIT;
+-	}
+-
+-	if (pm_om_log_mod_is_off(g_pmom_ctrl.log.smem->nv_cfg.mod_sw_bitmap, mod_id))
+-	{
++	if (pm_om_log_mod_is_off(log->smem->nv_cfg.mod_sw_bitmap, mod_id))
+ 		return PM_OM_ERR_MOD_OFF;
+-	}
+-
+-	log_head.typeid    = typeid;
+-	log_head.length    = data_len;
+-	log_head.timestamp = bsp_get_slice_value();
+-	log_head.magic     = g_pm_om_magic_tbl[mod_id];
+-	pm_om_spin_lock(&g_pmom_ctrl.log.lock, flags);/*lint !e550: (Warning -- Symbol '__dummy' not accessed)*/
+-	/* 操作ring buffer之前, 先将核间指针取到本核 */
+-	g_pmom_ctrl.log.rb.write     = g_pmom_ctrl.log.smem->mem_info.write;
+-	g_pmom_ctrl.log.rb.read      = g_pmom_ctrl.log.smem->mem_info.read;
+-	log_head.sn        = (g_pmom_ctrl.log.smem->sn)++;
+-
+-	/* 出现log覆盖: 抛弃新数据 */
+-	left_size = bsp_ring_buffer_writable_size(&g_pmom_ctrl.log.rb);
+-	if ((head_len + data_len) > left_size)
+-	{
+-		g_pmom_ctrl.log.buf_is_full = 1;
+-		goto out; /*lint !e801 */
+-	}
+-	else
+-	{
+-		g_pmom_ctrl.log.buf_is_full = 0;
+-	}
+-
+-	(void)ring_buffer_in_with_header(&g_pmom_ctrl.log.rb, (void *)&log_head, head_len, data, data_len);
+-
+-	/* 数据写入之后更新核间ring buffer 写指针 */
+-	g_pmom_ctrl.log.smem->mem_info.write = g_pmom_ctrl.log.rb.write;
++
++	head.typeid = type;
++	head.length = data_len;
++	head.timestamp = bsp_get_slice_value();
++	head.magic = g_pm_om_magic_tbl[mod_id];
++
++	spin_lock_irqsave(&log->lock, flags);
++	if (bsp_ipc_spin_trylock(IPC_SEM_PM_OM_LOG)) {
++		spin_unlock_irqrestore(&log->lock, flags);
++		return -EAGAIN;
++	}
++
++	log->rb.write = READ_ONCE(log->smem->mem_info.write);
++	log->rb.read = READ_ONCE(log->smem->mem_info.read);
++	if (log->rb.read >= log->rb.size || log->rb.write >= log->rb.size) {
++		ret = -EIO;
++		goto unlock;
++	}
++
++	/* One byte stays free to distinguish full and empty rings. */
++	log->buf_is_full = sizeof(head) + data_len >= bsp_ring_buffer_writable_size(&log->rb);
++	head.sn = log->smem->sn++;
++	if (log->buf_is_full)
++		goto unlock;
++
++	pm_om_append(&log->rb, &head, sizeof(head));
++	if (data_len)
++		pm_om_append(&log->rb, data, data_len);
+ 	cache_sync();
+-	
+-out:
+-	consuming_time = pm_om_log_time_rec(log_head.timestamp);
+-
+-	/* bsp_ipc_spin_unlock可保证调用cache_sync冲出write buffer */
+-	pm_om_spin_unlock((&g_pmom_ctrl.log.lock), flags);
+-
+-	/* 写入数据超过log水线,唤醒acore写文件 */
+-	if (bsp_ring_buffer_readable_size(&g_pmom_ctrl.log.rb) >= g_pmom_ctrl.log.threshold && !g_pmom_ctrl.log.buf_is_full)
+-	{
+-		(void)pm_om_fwrite_trigger();
+-	}
+-
+-	pm_om_log_time_print(consuming_time);/*lint !e522 */
++	WRITE_ONCE(log->smem->mem_info.write, log->rb.write);
++	notify = bsp_ring_buffer_readable_size(&log->rb) >= log->threshold;
++
++unlock:
++	cache_sync();
++	bsp_ipc_spin_unlock(IPC_SEM_PM_OM_LOG);
++	spin_unlock_irqrestore(&log->lock, flags);
++
++	if (notify)
++		pm_om_fwrite_trigger();
++	pm_om_log_time_print(pm_om_log_time_rec(head.timestamp));
+ 	return ret;
+-}
+-
+-struct pm_om_ctrl *pm_om_ctrl_get(void)
+-{
+-	return &g_pmom_ctrl;
+ }
+ 
+ int bsp_pm_log(u32 mod_id, u32 data_len , void *data)
+@@ -304,12 +261,33 @@
+ 	return dump_area;
+ }
+ 
++static bool pm_om_socp_reserved(void)
++{
++	struct device_node *node __free(device_node) =
++		of_find_node_by_path("/reserved-memory/modem-socp");
++	struct reserved_mem *region;
++
++	if (!node || !of_device_is_available(node) || !of_property_read_bool(node, "no-map"))
++		return false;
++	region = of_reserved_mem_lookup(node);
++	return region && region->base == DDR_SOCP_ADDR && region->size == DDR_SOCP_SIZE &&
++	       region_intersects(region->base, region->size, IORESOURCE_SYSTEM_RAM,
++				 IORES_DESC_NONE) == REGION_DISJOINT;
++}
++
+ __init int bsp_pm_om_log_init(void)
+ {
+ 	DRV_PM_OM_CFG_STRU nv_cfg = {0};
+-	void *temp = NULL;
++	void __iomem *socp = NULL;
++	size_t limit = SHM_SIZE_PM_OM;
+ 	int ret;
+ 	
++	if (g_pmom_ctrl.platform)
++		return 0;
++	if (!bsp_shared_mem_ready() || !bsp_icc_ready() ||
++	    SHM_OFFSET_PM_OM + SHM_SIZE_PM_OM > g_mem_ctrl.sddr_mem_size)
++		return -ENODEV;
++
+ 	ret = memset_s((void *)&nv_cfg, sizeof(nv_cfg), 0, sizeof(nv_cfg));
+ 	if(ret)
+ 	{
+@@ -337,16 +315,35 @@
+ 	if (PM_OM_USE_NORMAL_DDR == nv_cfg.mem_ctrl && PM_OM_PROT_MAGIC2 == g_pmom_ctrl.log.smem->file_head.reserved)
+ 	{
+ 		/* 使用socp的1M往后的内存 */
+-		temp = ioremap_wc((MMU_VA_T)DDR_SOCP_ADDR, (unsigned long)DDR_SOCP_SIZE);
+-		g_pmom_ctrl.log.smem = (struct pm_om_smem_cfg *)((uintptr_t)temp + PM_OM_SOCP_OFFSET);
+-	}
+-
+-	g_pmom_ctrl.log.rb.buf       = (char *)((uintptr_t)g_pmom_ctrl.log.smem + sizeof(struct pm_om_smem_cfg));
+-	g_pmom_ctrl.log.rb.size      = g_pmom_ctrl.log.smem->mem_info.size;
++		if (!pm_om_socp_reserved())
++			return -ENODEV;
++		socp = ioremap_wc(DDR_SOCP_ADDR + PM_OM_SOCP_OFFSET,
++				  DDR_SOCP_SIZE - PM_OM_SOCP_OFFSET);
++		if (!socp)
++			return -ENOMEM;
++		g_pmom_ctrl.log.smem = (__force void *)socp;
++		limit = DDR_SOCP_SIZE - PM_OM_SOCP_OFFSET;
++	}
++
++	g_pmom_ctrl.log.rb.size = READ_ONCE(g_pmom_ctrl.log.smem->mem_info.size);
++	if (g_pmom_ctrl.log.rb.size <= sizeof(struct pm_om_log_header) ||
++	    g_pmom_ctrl.log.rb.size > limit - sizeof(struct pm_om_smem_cfg)) {
++		if (socp)
++			iounmap(socp);
++		g_pmom_ctrl.log.smem = NULL;
++		return -EINVAL;
++	}
++	g_pmom_ctrl.log.rb.buf = (char *)(g_pmom_ctrl.log.smem + 1);
+ 	g_pmom_ctrl.log.rb.read      = 0;
+ 	g_pmom_ctrl.log.rb.write     = 0;
+ 	g_pmom_ctrl.log.threshold    = (g_pmom_ctrl.log.smem->nv_cfg.log_threshold[PM_OM_CPUID] * g_pmom_ctrl.log.rb.size)/100;
+-	(void)pm_om_platform_init();
++	ret = pm_om_platform_init();
++	if (ret) {
++		if (socp)
++			iounmap(socp);
++		g_pmom_ctrl.log.smem = NULL;
++		return ret;
++	}
+ 	(void)pm_om_debug_init();
+ 	//pmom_pr_err("ok\n");
+ 
+--- a/drivers/hisi/modem/drv/pm_om/modem_log_linux.c
++++ b/drivers/hisi/modem/drv/pm_om/modem_log_linux.c
+@@ -61,6 +61,7 @@
+ #include <osl_generic.h>
+ #include <osl_thread.h>
+ #include <bsp_ipc.h>
++#include <bsp_icc.h>
+ #include <bsp_slice.h>
+ #include <bsp_ring_buffer.h>
+ #include <bsp_modem_log.h>
+@@ -95,7 +96,7 @@
+ 
+ struct modem_log
+ {
+-	struct wakeup_source  wake_lock;
++	struct wakeup_source *wake_lock;
+ 	struct notifier_block pm_notify;
+ 	u32 init_flag;
+ };
+@@ -104,6 +105,11 @@
+ struct modem_log g_modem_log;
+ 
+ /*lint --e{64,826,785,528}*//*64&826:list_for_each_entry, 785 Too few initializers for struct define; 528: module_init*/
++
++static struct wakeup_source *modem_log_wake_source(void)
++{
++	return smp_load_acquire(&g_modem_log.init_flag) ? g_modem_log.wake_lock : NULL;
++}
+ 
+ static struct logger_log *get_modem_log_from_name(const char* name)
+ {
+@@ -120,7 +126,7 @@
+     return NULL;
+ }
+ 
+-struct logger_log *get_modem_log_from_minor(int minor)
++static struct logger_log *get_modem_log_from_minor(int minor)
+ {
+     struct logger_log *log = NULL;
+ 
+@@ -135,7 +141,7 @@
+     return NULL;
+ }
+ 
+-int kernel_user_memcpy(void* dest, u32 destMax, void* src, u32 count)
++static int kernel_user_memcpy(void* dest, u32 destMax, void* src, u32 count)
+ {/*lint --e{715} suppress destMax not referenced*/
+ 	/* coverity[HW_CBG_C_COPY_TO_USER] */
+     unsigned long ret;
+@@ -150,24 +156,23 @@
+     return 0;
+ }
+ 
+-void modem_log_ring_buffer_get(struct log_usr_info * usr_info, struct ring_buffer *rb)
+-{
+-	int ret;
+-	if (usr_info  && usr_info->mem)
+-	{
+-		rb->buf   = usr_info->ring_buf;
+-		rb->read  = usr_info->mem->read;
+-		rb->write = usr_info->mem->write;
+-		rb->size  = usr_info->mem->size;
+-	}
+-	else
+-	{
+-		ret = memset_s((void *)rb, sizeof(*rb), 0, sizeof(*rb));
+-		if(ret)
+-		{
+-			modem_log_pr_err("rb memset ret = %d\n", ret);
+-		}
+-	}
++void modem_log_ring_buffer_get(struct log_usr_info *info, struct ring_buffer *rb)
++{
++	u32 read, write;
++
++	*rb = (struct ring_buffer){};
++	if (!info || !info->mem || !info->ring_buf || !info->ring_size)
++		return;
++
++	read = READ_ONCE(info->mem->read);
++	write = READ_ONCE(info->mem->write);
++	if (read >= info->ring_size || write >= info->ring_size)
++		return;
++
++	rb->buf = info->ring_buf;
++	rb->read = read;
++	rb->write = write;
++	rb->size = info->ring_size;
+ }
+ 
+ static unsigned int modem_log_poll(struct file *file, poll_table *wait)
+@@ -229,12 +234,11 @@
+ 
+ 		prepare_to_wait(&log->wq, &wait, TASK_INTERRUPTIBLE);
+ 
+-		if (!log->usr_info->mem_is_ok)
++		if (!READ_ONCE(log->usr_info->mem_is_ok))
+ 		{
+ 			goto skip_read;
+ 		}
+ 
+-		modem_log_ring_buffer_get(log->usr_info, &rb);
+ 
+ 		if (log->usr_info->read_func)
+ 		{
+@@ -247,6 +251,12 @@
+ 			}
+ 		}
+ 
++		modem_log_ring_buffer_get(log->usr_info, &rb);
++		if (!rb.size) {
++			mutex_unlock(&log->mutex);
++			ret = -EIO;
++			break;
++		}
+ 		ret = is_ring_buffer_empty(&rb);
+ skip_read:
+ 		mutex_unlock(&log->mutex);
+@@ -265,7 +275,7 @@
+ 			break;
+ 		}
+ 
+-		__pm_relax(&g_modem_log.wake_lock); /*lint !e455*/
++		__pm_relax(modem_log_wake_source()); /*lint !e455*/
+ 		schedule();
+ 		modem_log_pr_debug("give up cpu in modem_log_read\n");
+ 	}
+@@ -278,15 +288,19 @@
+ 
+ 	mutex_lock(&log->mutex);
+ 
+-	len = bsp_ring_buffer_readable_size(&rb);
+-	len = min(len, (u32)count);
+-	ret = bsp_ring_buffer_out(&rb, buf, len, (MEMCPY_FUNC)kernel_user_memcpy);
++	modem_log_ring_buffer_get(log->usr_info, &rb);
++	if (!rb.size) {
++		ret = -EIO;
++		goto out;
++	}
++	len = min_t(size_t, bsp_ring_buffer_readable_size(&rb), count);
++	ret = bsp_ring_buffer_out(&rb, buf, len, kernel_user_memcpy);
+ 	if(ret < 0)
+ 	{
+ 		goto out;
+ 	}
+ 
+-	log->usr_info->mem->read = rb.read;
++	WRITE_ONCE(log->usr_info->mem->read, rb.read);
+ 
+ 	modem_log_pr_debug("%s exit\n", __func__);
+ 
+@@ -371,7 +385,7 @@
+ 	}
+ 	mutex_unlock(&log->mutex);
+ 
+-	__pm_relax(&g_modem_log.wake_lock); /*lint !e455*/
++	__pm_relax(modem_log_wake_source()); /*lint !e455*/
+ 
+ 	modem_log_pr_debug("%s entry\n", __func__);
+ 	return 0;
+@@ -388,18 +402,15 @@
+ /*
+  * modem_log_wakeup_all - wake up all waitquque
+  */
+-void modem_log_wakeup_all(void)
++static void modem_log_wakeup_all(void)
+ {
+     struct logger_log *log = NULL;
+     list_for_each_entry(log, &modem_log_list, logs)
+     {
+ 		if (log->usr_info->mem && log->usr_info->mem->read != log->usr_info->mem->write)
+ 		{
+-			__pm_wakeup_event(&g_modem_log.wake_lock, jiffies_to_msecs((long)HZ));
+-			if((&log->wq)!=NULL)
+-			{
++			__pm_wakeup_event(modem_log_wake_source(), MSEC_PER_SEC);
+ 			wake_up_interruptible(&log->wq);
+-			}
+ 		}
+     }
+ }
+@@ -408,7 +419,7 @@
+ /*
+  * modem_log_ipc_handler - wake up waitquque
+  */
+-void modem_log_ipc_handler(u32 data)
++static void modem_log_ipc_handler(u32 data)
+ {/*lint --e{715} suppress data not referenced*/
+ 	modem_log_pr_debug("ipc = 0x%x\n", data);
+ 	modem_log_wakeup_all();
+@@ -417,7 +428,7 @@
+ /*
+  * modem_log_notify - modem log pm notify
+  */
+-s32 modem_log_notify(struct notifier_block *notify_block, unsigned long mode, void *unused)
++static s32 modem_log_notify(struct notifier_block *notify_block, unsigned long mode, void *unused)
+ {/*lint --e{715} suppress notify_block&unused not referenced*/
+     struct logger_log *log = NULL;
+ 
+@@ -430,11 +441,8 @@
+ 	    {
+ 			if ((log->usr_info->mem) && (log->usr_info->mem->read != log->usr_info->mem->write) && (log->usr_info->mem->app_is_active))
+ 			{
+-				__pm_wakeup_event(&g_modem_log.wake_lock, jiffies_to_msecs((long)HZ));
+-				if((&log->wq)!=NULL)
+-				{
++				__pm_wakeup_event(modem_log_wake_source(), MSEC_PER_SEC);
+ 				wake_up_interruptible(&log->wq);
+-				}
+ 			}
+ 	    }
+ 		break;
+@@ -503,6 +511,7 @@
+ out_rm_node:
+ 	list_del(&log->logs);
+ out_free_log:
++	kfree(log->misc.name);
+ 	kfree(log);
+ out:
+ 	return ret;
+@@ -532,11 +541,8 @@
+ 	/* if reader is not ready, no need to wakeup waitqueue */
+ 	if (usr_info->mem && usr_info->mem->app_is_active)  /*lint !e456*/
+ 	{
+-		__pm_stay_awake(&g_modem_log.wake_lock); /*lint !e454*/
+-		if((&log->wq)!=NULL)
+-		{
++		__pm_stay_awake(modem_log_wake_source()); /*lint !e454*/
+ 		wake_up_interruptible(&log->wq);
+-		}
+ 	}
+ 	modem_log_pr_debug("%s\n", __func__); /*lint !e456*/
+ } /*lint !e454*/
+@@ -554,29 +560,43 @@
+  */
+ int __init modem_log_init(void)
+ {
+-	wakeup_source_init(&g_modem_log.wake_lock, "modem_log_wake");
++	int ret;
++
++	if (g_modem_log.init_flag)
++		return 0;
++
++	if (!bsp_icc_ready())
++		return -ENODEV;
++
++	g_modem_log.wake_lock = wakeup_source_register(NULL, "modem_log_wake");
++	if (!g_modem_log.wake_lock)
++		return -ENOMEM;
+ 
+ 	g_modem_log.pm_notify.notifier_call = modem_log_notify;
+-	register_pm_notifier(&g_modem_log.pm_notify);
+-
+-
+-	if(0 != bsp_ipc_int_connect((IPC_INT_LEV_E)IPC_ACPU_INT_SRC_CCPU_MODEM_LOG, 
+-		(voidfuncptr)modem_log_ipc_handler, IPC_ACPU_INT_SRC_CCPU_MODEM_LOG))
+-	{
+-		goto ipc_err;
+-	}
+-	if(0 != bsp_ipc_int_enable((IPC_INT_LEV_E)IPC_ACPU_INT_SRC_CCPU_MODEM_LOG))
+-	{
+-		goto ipc_err;
+-	}
+-
+-	g_modem_log.init_flag = 1;
+-	modem_log_pr_err("init ok\n");
+-
++	ret = register_pm_notifier(&g_modem_log.pm_notify);
++	if (ret)
++		goto unregister_wake;
++
++	ret = bsp_ipc_int_connect(IPC_ACPU_INT_SRC_CCPU_MODEM_LOG,
++				  modem_log_ipc_handler, IPC_ACPU_INT_SRC_CCPU_MODEM_LOG);
++	if (ret)
++		goto unregister_notifier;
++
++	ret = bsp_ipc_int_enable(IPC_ACPU_INT_SRC_CCPU_MODEM_LOG);
++	if (ret)
++		goto disconnect_irq;
++
++	smp_store_release(&g_modem_log.init_flag, 1);
+ 	return 0;
+-ipc_err:
+-	modem_log_pr_err("ipc err\n");
+-	return MODEM_LOG_NO_IPC_SRC;
++
++disconnect_irq:
++	bsp_ipc_int_disconnect(IPC_ACPU_INT_SRC_CCPU_MODEM_LOG);
++unregister_notifier:
++	unregister_pm_notifier(&g_modem_log.pm_notify);
++unregister_wake:
++	wakeup_source_unregister(g_modem_log.wake_lock);
++	g_modem_log.wake_lock = NULL;
++	return ret;
+ }
+ 
+ #ifndef CONFIG_HISI_BALONG_MODEM_MODULE
+--- a/drivers/hisi/modem/drv/pm_om/pm_om_debug.c
++++ b/drivers/hisi/modem/drv/pm_om/pm_om_debug.c
+@@ -70,6 +70,24 @@
+ #undef THIS_MODU
+ #define THIS_MODU mod_pm_om
+ 
++void pm_om_log_show(void);
++void pm_om_debug_show(void);
++u32 pm_om_feature_on(void);
++s32 pm_wakeup_ccore(enum debug_wake_type type);
++void debug_pm_wake_lock(void);
++void debug_pm_wake_unlock(void);
++void print_ccpu_lowpower_info(void);
++int cp_pm_notify(struct notifier_block *nb, unsigned long event, void *dummy);
++void pm_wakeup_init(void);
++void pm_om_help(void);
++void pm_om_notify_other_core(pm_om_icc_data_type data);
++int balong_modem_pm_info_init(void);
++void balong_modem_pm_info_exit(void);
++int pm_info_cb_common(struct pm_info_usr_data *usr_data, u32 test_value);
++int pm_info_cb1(struct pm_info_usr_data *usr_data);
++int pm_info_cb2(struct pm_info_usr_data *usr_data);
++void pm_info_reg_test(void);
++
+ struct pm_om_debug g_pmom_debug;
+ char *wakelock_name[]={
+     "TLPHY" ,
+@@ -192,9 +210,9 @@
+     }
+ 
+ 	linux_plat = (struct pm_om_platform *)ctrl->platform;
+-	ctrl->log.init_flag = PM_OM_INIT_MAGIC;
+-	ctrl->log.smem->nv_cfg.mod_sw_bitmap = 0xFFFFFFFFFFFFFFFF;
+-	linux_plat->log_info.mem_is_ok = 1;
++	ctrl->log.smem->nv_cfg.mod_sw_bitmap = U64_MAX;
++	WRITE_ONCE(linux_plat->log_info.mem_is_ok, 1);
++	smp_store_release(&ctrl->log.init_flag, PM_OM_INIT_MAGIC);
+ 
+ 	return 0;
+ }
+@@ -217,12 +235,12 @@
+ }
+ void debug_pm_wake_lock(void)
+ {
+-    __pm_stay_awake(&g_pmom_debug.wakelock_debug);
++    __pm_stay_awake(g_pmom_debug.wakelock_debug);
+ } /*lint !e454*/
+ 
+ void debug_pm_wake_unlock(void)
+ {
+-    __pm_relax(&g_pmom_debug.wakelock_debug); /*lint !e455*/
++    __pm_relax(g_pmom_debug.wakelock_debug); /*lint !e455*/
+ }
+ 
+ static s32 pm_wakeup_icc_msg(u32 id , u32 len, void* context)
+@@ -429,16 +447,21 @@
+ {
+ 	char* dump_base = NULL;
+ 
+-    wakeup_source_init(&g_pmom_debug.wakelock_debug, "cp_pm_wakeup");
++    g_pmom_debug.wakelock_debug = wakeup_source_register(NULL, "cp_pm_wakeup");
++	if (!g_pmom_debug.wakelock_debug)
++		return;
++	g_pmom_debug.pm.notifier_call = cp_pm_notify;
++	if (register_pm_notifier(&g_pmom_debug.pm)) {
++		wakeup_source_unregister(g_pmom_debug.wakelock_debug);
++		g_pmom_debug.wakelock_debug = NULL;
++		return;
++	}
+ 
+ 	/* 即使注册icc失败(有错误打印),只影响调测,不影响功能 */
+ 	(void)bsp_icc_event_register(ICC_CHN_IFC << 16 | IFC_RECV_FUNC_WAKEUP, \
+ 		(read_cb_func)pm_wakeup_icc_msg, NULL, NULL, NULL);
+ 	(void)bsp_icc_event_register(ICC_CHN_MCORE_ACORE << 16 | MCORE_ACORE_FUNC_WAKEUP, \
+ 		(read_cb_func)pm_wakeup_icc_msg, NULL, NULL, NULL);
+-
+-	g_pmom_debug.pm.notifier_call = cp_pm_notify;
+-	register_pm_notifier(&g_pmom_debug.pm);
+ 
+ 	if(!g_pmom_debug.cdrx_dump_addr)
+ 	{
+@@ -575,7 +598,7 @@
+ 		}
+ 		if((mod_id > (ssize_t)PM_MOD_BEGIN && mod_id < (ssize_t)PM_MOD_END)||(mod_id == (ssize_t)PM_OM_MDRV))
+ 		{
+-			ctrl->log.init_flag = PM_OM_INIT_MAGIC;
++			smp_store_release(&ctrl->log.init_flag, PM_OM_INIT_MAGIC);
+ 			linux_plat->log_info.mem_is_ok = 1;
+ 			pm_om_log_mod_on(&(ctrl->log.smem->nv_cfg.mod_sw_bitmap), (u32)mod_id);
+ 		}
+@@ -669,7 +692,7 @@
+     .attrs = pm_stat_info_off_attributes,
+ };
+ 
+-static int __init pm_info_probe(struct platform_device *pdev)
++static int pm_info_probe(struct platform_device *pdev)
+ {
+     int ret = 0;
+     struct pm_om_ctrl *ctrl = pm_om_ctrl_get();
+@@ -742,30 +765,19 @@
+ 	struct pm_om_platform *platform = NULL;
+ 	UNUSED(flags);
+ 	platform = (struct pm_om_platform *)ctrl->platform;
+-	if (ctrl->log.smem->nv_cfg.mod_sw_bitmap)
+-	{
+-		if (PM_OM_PROT_MAGIC1 == ctrl->log.smem->mem_info.magic)
+-		{
+-			pm_om_spin_lock(&ctrl->log.lock, flags);/*lint !e550: (Warning -- Symbol '__dummy' not accessed)*/
+-			ctrl->log.smem->mem_info.magic = PM_OM_PROT_MAGIC2;
+-			pm_om_spin_unlock(&ctrl->log.lock, flags);
+-			if (platform)
+-			{
+-				platform->log_info.mem_is_ok = 1; /*[false alarm]*/
+-			}
+-			ctrl->log.init_flag = PM_OM_INIT_MAGIC;
+-		}
+-		else if (PM_OM_PROT_MAGIC2 == ctrl->log.smem->mem_info.magic)
+-		{
+-			ctrl->log.init_flag = PM_OM_INIT_MAGIC;
+-			pm_om_spin_lock(&ctrl->log.lock, flags);/*lint !e550: (Warning -- Symbol '__dummy' not accessed)*/
+-			if (platform)
+-			{
+-				platform->log_info.mem_is_ok = 1; /*[false alarm]*/
+-			}
+-			pm_om_spin_unlock(&ctrl->log.lock, flags);
+-		}
+-	}
++	spin_lock_irqsave(&ctrl->log.lock, flags);
++	if (!bsp_ipc_spin_trylock(IPC_SEM_PM_OM_LOG)) {
++		u32 magic = READ_ONCE(ctrl->log.smem->mem_info.magic);
++
++		if (ctrl->log.smem->nv_cfg.mod_sw_bitmap &&
++		    (magic == PM_OM_PROT_MAGIC1 || magic == PM_OM_PROT_MAGIC2)) {
++			WRITE_ONCE(ctrl->log.smem->mem_info.magic, PM_OM_PROT_MAGIC2);
++			WRITE_ONCE(platform->log_info.mem_is_ok, 1);
++			smp_store_release(&ctrl->log.init_flag, PM_OM_INIT_MAGIC);
++		}
++		bsp_ipc_spin_unlock(IPC_SEM_PM_OM_LOG);
++	}
++	spin_unlock_irqrestore(&ctrl->log.lock, flags);
+     ret = memset_s((void *)&g_pmom_debug, sizeof(g_pmom_debug), 0, sizeof(g_pmom_debug));
+     if(ret)
+     {
+--- a/drivers/hisi/modem/drv/pm_om/pm_om_debug.h
++++ b/drivers/hisi/modem/drv/pm_om/pm_om_debug.h
+@@ -78,7 +78,7 @@
+ 	struct notifier_block pm;
+ 	char   *cdrx_dump_addr;
+ 	char   *cdrx_dump_corepm_addr;
+-	struct wakeup_source wakelock_debug;
++	struct wakeup_source *wakelock_debug;
+ };
+ 
+ int pm_om_debug_init(void);
+--- a/drivers/hisi/modem/drv/pm_om/pm_om_platform.c
++++ b/drivers/hisi/modem/drv/pm_om/pm_om_platform.c
+@@ -63,10 +63,12 @@
+ #define THIS_MODU mod_pm_om
+ struct pm_om_platform g_pmom_platform;
+ 
+-int pm_log_read(struct log_usr_info *usr_info, char *buf, u32 count)
++static int pm_log_read(struct log_usr_info *usr_info, char *buf, u32 count)
+ {/*lint --e{715} suppress buf&count not referenced*/
+ 	struct ring_buffer rb;
+ 	modem_log_ring_buffer_get(usr_info, &rb);
++	if (!rb.size)
++		return -EIO;
+ 
+     if(bsp_ring_buffer_writable_size(&rb) <= 200) /* 提前清空buffer */
+     {
+@@ -99,7 +101,8 @@
+ 	g_pmom_platform.log_info.dev_name  = dev_name;
+ 	g_pmom_platform.log_info.mem       = &(ctrl->log.smem->mem_info);
+ 	g_pmom_platform.log_info.ring_buf  = ctrl->log.rb.buf;
+-	g_pmom_platform.log_info.read_func = (USR_READ_FUNC)pm_log_read;
++	g_pmom_platform.log_info.ring_size = ctrl->log.rb.size;
++	g_pmom_platform.log_info.read_func = pm_log_read;
+ 
+ 	ret = bsp_modem_log_register(&g_pmom_platform.log_info);
+ 	if (ret)
+--- a/drivers/hisi/modem/drv/pm_om/pm_om_pressure.c
++++ b/drivers/hisi/modem/drv/pm_om/pm_om_pressure.c
+@@ -1,3 +1,4 @@
++#include "pm_om_pressure.h"
+ #include <bsp_softtimer.h>
+ #include <bsp_pm.h>
+ #include <bsp_pm_om.h>
+--- a/drivers/hisi/modem/drv/common/include/bsp_modem_log.h
++++ b/drivers/hisi/modem/drv/common/include/bsp_modem_log.h
+@@ -91,6 +91,7 @@
+ 	char               *dev_name;     /* misc device name */
+ 	u32                mem_is_ok;     /* whether are two momory block(ring buffer & ring buffer info) initilized  */
+ 	char               *ring_buf;     /* The data area(ring buffer) */
++	u32                ring_size;     /* validated AP mapping length */
+ 	struct log_mem     *mem;          /* The management area(ring buffer info) */
+ 	u32                wake_interval; /* The interval of wakeup acore to trigger log file write, just used in ccore */
+ 	USR_READ_FUNC      read_func;     /* user function in log read method */
+@@ -123,6 +124,8 @@
+  * bsp_modem_log_init - for ccore init decleration
+  */
+ int bsp_modem_log_init(void);
++int modem_log_init(void);
++void modem_log_fwrite_trigger_force(void);
+ 
+ #ifdef __cplusplus
+ }

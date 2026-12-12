@@ -1,0 +1,59 @@
+{
+  "status": "text_console_kernel_host_verified_not_device_tested",
+  "built_utc": "2026-11-08T17:41:55.058721+00:00",
+  "kernel_release": "4.9.148-lya-diag-20261108+",
+  "raw_image_sha256": "8f04e230658f3fcbb5eacf40750a9100e3ac456597b6d8751220940e1d053514",
+  "vmlinux_sha256": "78ec3e9ef5b3345907495e343fa55c258f7a345bfd14c85938255cb0f01db8f6",
+  "patch": "patches/kernel/0021-lya-early-screen-console.patch",
+  "patch_sha256": "2368c733fbea2cceab487f2b60dbe534211d09725dab616a55b9909cd542c6c0",
+  "host_test_report": "reports/kernel-screen-hold-host-tests.json",
+  "module_report": "reports/kernel-screen-hold-modules.json",
+  "module_imports_verified": 389,
+  "existing_signed_modules_reused": {
+    "balong_modem.ko": "f0a5b9ec0b0971ced81759fe895469318f9b3195ea02ee863945f07bbed63ce7",
+    "hisi_dummy_ko.ko": "046e91e541280b3f6619bba1fc2580bcd462cc74e405bb6f68ccedb41465f642",
+    "sw.ko": "13092970e3ae449140cb1c940023f79f3227d55dcb6ccca31269c50d9c58d117"
+  },
+  "required_ramdisk_sha256": "b3751029679dfcb4a09a5131eeaf269c67cc80408e25c6dd7e5c870425d29183",
+  "required_modem_driver_sha256": "40590bb074bdb28f9152bb5712854c2dba17f55106ba5a412d0e334d27848d7d",
+  "display": {
+    "rows": 52,
+    "text_columns": 46,
+    "glyph_pixels": [
+      24,
+      48
+    ],
+    "behavior": "Numbered circular rows; newest row yellow; real printk and initcall output.",
+    "start": "setup_arch after early_ioremap_init, before FDT scan",
+    "stop": "Native display activation intentionally skipped; mode-change and logo-release guards remain."
+  },
+  "files": {
+    "kernel.img": {
+      "bytes": 25165824,
+      "sha256": "fd838ca972c72a2e6fa4f2eeb09861c1978af83e77cb7596c152a0f00e96b557"
+    },
+    "Image.gz": {
+      "bytes": 15186183,
+      "sha256": "534b2432aa1eeab52f405a05d74801d330fcbeda30fa29d0e49f213358d08493"
+    }
+  },
+  "limitations": [
+    "This deliberately changes display activation and idle power cleanup; it is not a production kernel.",
+    "Android UI is not expected while native framebuffer activation is skipped.",
+    "A later boot failure/success must be interpreted with these intentional changes in mind.",
+    "Hardware boot of this diagnostic variant remains unverified."
+  ],
+  "followup_patches": {
+    "patches/kernel/0022-lya-screen-console-handoff.patch": "ddf349c126a2cb49e16d653ec972d7f11c245d0cf867526d37ab691b0383e29d",
+    "patches/kernel/0023-lya-screen-console-hold-display.patch": "6c26007f23a0839a28d60f0084434b559e82bb4d64bc3b6cf28ec0e104c00cb9"
+  },
+  "parent_preparation_report": "reports/kernel-screen-handoff-preparation.json",
+  "diagnostic_only_behavior": [
+    "Latch enabled only after exact early framebuffer guard passes.",
+    "Skip native Huawei FB driver registration and LCD Kit activation for this boot.",
+    "Preserve existing regulator supply resolution, skip only late unused regulator cleanup.",
+    "Skip late unused clock shutdown.",
+    "Preserve pixel bounds, mode-change check and stop-before-free safeguards.",
+    "Other framebuffer-dependent probes defer because resource-ready flag remains unset."
+  ]
+}

@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0
+# Isolated Android boot trial: a real EXT4 /data backed exclusively by RAM.
+# UFS partitions and the staged system image remain read-only.
+on early-init && property:ro.boot.lya_keymint_test=1 && property:ro.debuggable=1
+    # Authorized USB debugging in this private bring-up profile; key auth remains.
+    setprop service.adb.root 1
+
+on fs && property:ro.boot.lya_keymint_test=1 && property:ro.debuggable=1
+    wait /dev/block/ram0 5
+    exec_start lya_ack_ramdata_format
+    mount ext4 /dev/block/ram0 /data nodev nosuid noatime
+    restorecon /data
+    setprop ro.crypto.state unencrypted
+
+on post-fs-data && property:ro.boot.lya_keymint_test=1 && property:ro.debuggable=1
+    # Direct RAM-data mounting skips mount_all's unencrypted-device event.
+    # This event starts Android's main and late_start service classes.
+    mkdir /data/adbroot 0700 root root encryption=None
+    write /data/adbroot/enabled 1
+    trigger nonencrypted
+
+# ram0 is the kernel BRD device (major1, minor0), never a UFS partition.
+# The paired ACK config provides exactly one 1-GiB RAM block device.
+service lya_ack_ramdata_format /system/bin/mke2fs -t ext4 -b 4096 -I 256 -m 0 -O verity -E lazy_itable_init=0,lazy_journal_init=0,nodiscard -F /dev/block/ram0
+    disabled
+    oneshot
+    user root
+    group root
+    seclabel u:r:e2fs:s0
+    stdio_to_kmsg
+
+service prng_seeder /system/bin/prng_seeder --source /dev/random
+    override
+    user prng_seeder
+    group prng_seeder
+    stdio_to_kmsg
+    socket prng_seeder stream+listen 0666 prng_seeder prng_seeder

@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "status": "reviewed_registered_and_applied_as_legacy_014_015",
+  "build_verified": false,
+  "runtime_verified": false,
+  "projects": {
+    "av": {
+      "path": "frameworks/av",
+      "repo": "https://github.com/LineageOS/android_frameworks_av",
+      "revision": "1c5914737a1a89d0c5b3e52e8289019eab3f8cbf",
+      "patch": "0001-av-restore-audio-hidl4-client.patch",
+      "files_sha256": {
+        "media/libaudiohal/Android.bp": "00855cd03cd7937625b3e754b3a38234a955c894bff186dc6d95bb960f2017fa",
+        "media/libaudiohal/FactoryHal.cpp": "294811c22343249177043faf2b0eb72bce1df4e501e19061609d5a474a09bd2c",
+        "media/libaudiohal/impl/Android.bp": "2765da42ead3f2580cad54c055d8349edd9d17514c2f169402dc783b7d42ddb5",
+        "media/libaudiohal/impl/ConversionHelperHidl.h": "3adf29728e63ced648fa77f8e2319340bf36e13afdb0046df0320e4e0098f4cc",
+        "media/libaudiohal/impl/CoreConversionHelperHidl.cpp": "912d005fedab2f3305360d7688693cedb68a566a969e71199ac5e644535913e6",
+        "media/libaudiohal/impl/CoreConversionHelperHidl.h": "427912425945eb2400492529dc9a19316f40fd032d69efdb7bf7e6fb71b153fc",
+        "media/libaudiohal/impl/DeviceHalHidl.cpp": "47cb24d6e3d3a1b9103c921a37cd3a8b6b83fade4091516882e8c45e7dca37b0",
+        "media/libaudiohal/impl/DeviceHalHidl.h": "d8a17f94e97699ef74307a6703fad2df482863859128a1c112f6c78266e7d738",
+        "media/libaudiohal/impl/DevicesFactoryHalEntry.cpp": "9f80c0b2f59c66fab524f768c7d8bc26ede062816eb1a05a8fcec970305b582b",
+        "media/libaudiohal/impl/DevicesFactoryHalHidl.cpp": "42e277d8964b6bc2f25d9e2974659f7399bf15e36f457a4106883d5b7f6bf297",
+        "media/libaudiohal/impl/DevicesFactoryHalHidl.h": "b00756989c56daa11ab999ee9ec6ff2fa7cbbd08837c21930288a6f6eb8ad7ed",
+        "media/libaudiohal/impl/EffectBufferHalHidl.cpp": "2c18e4b771c053266e579c08ab7b47d954f4774b79f6121be5433ab63ee20e2a",
+        "media/libaudiohal/impl/EffectBufferHalHidl.h": "e805be626f6d2d7449f732f54524395d9557ee374e2566b025bd0a36f7255938",
+        "media/libaudiohal/impl/EffectConversionHelperHidl.cpp": "e02b1963f4f837f35d02e755f47fa566e741582b9e97f1995120dce957f991e7",
+        "media/libaudiohal/impl/EffectConversionHelperHidl.h": "8124d443626f7cc40e4a7269919ab5a656890025dae0825131d28c377e73e905",
+        "media/libaudiohal/impl/EffectHalHidl.cpp": "0078ea7773d420e03ff8ebc524be7ba6c28280dfaf7b8ba953fbebc0b0df13df",
+        "media/libaudiohal/impl/EffectHalHidl.h": "9bfa6baecb34a75ff0833e1b406a126fef860cf19fd16871dfec57ce31f2c0a3",
+        "media/libaudiohal/impl/EffectsFactoryHalEntry.cpp": "dafda4af8e7f0793c89361b33b1be073482c8a6c5a260a568538e8465f1c96a7",
+        "media/libaudiohal/impl/EffectsFactoryHalHidl.cpp": "d56fdc94c2d962cdc98dbb2c274fc71953c33771f73f2a94bee0a05b9781a4b4",
+        "media/libaudiohal/impl/EffectsFactoryHalHidl.h": "be99bd31210152a9c2b7bcf4d7ae3b4cf1b61dae2ef90f6af6b2d2ac807cdaf9",
+        "media/libaudiohal/impl/StreamHalHidl.cpp": "9441c848c0f90a67aad66926e5935d4fec0a35d1c703ca8e785067d580d537ae",
+        "media/libaudiohal/impl/StreamHalHidl.h": "d291d00d7f14b64eb1dd1b2de40d5f0cb70d9fab17d741894a9f1be5e9568801"
+      },
+      "patch_sha256": "1db067da7e1f6b553a83d51427d30121a2bf1846ebd4f277fb5f70d2eaf169b9"
+    },
+    "base": {
+      "path": "frameworks/base",
+      "repo": "https://github.com/LineageOS/android_frameworks_base",
+      "revision": "1df617a1093e41562fd1f43f27de0cfb4af817e5",
+      "patch": "0002-base-report-audio-hidl4-version.patch",
+      "files_sha256": {
+        "media/java/android/media/AudioHalVersionInfo.java": "c3bd9a94ddb0de4c50175dc3932608793bdc3f000b4f97c4a983274af672cdd7"
+      },
+      "patch_sha256": "43b9ecdf029acaaca7861cd9ac03cb531f0eaa2d031e06e80a9e941862828c63"
+    },
+    "interfaces": {
+      "path": "hardware/interfaces",
+      "repo": "https://github.com/LineageOS/android_hardware_interfaces",
+      "revision": "a0221f11248a924532444fc7de85d41998b9fe1e",
+      "files_sha256": {
+        "audio/4.0/Android.bp": "f39da9119d106d2f2b5a73123919371542cc38d4abf741301952a53c8ed841c2",
+        "audio/4.0/IDevice.hal": "5860cf040a3d5d771967ecf648b00d06876a7120da985ee2b3e95d01f634dd20",
+        "audio/4.0/IDevicesFactory.hal": "cf82a0249e918fdc657e189895e92d60af0491868477e82cdc30f6cab0ca2c65",
+        "audio/4.0/IPrimaryDevice.hal": "be3dc9baed45a0d330152eca3ca24fa419b375b20a41644c88d4fb46b72784d2",
+        "audio/4.0/IStream.hal": "3e3acb70c4e6c7d578f511f4a44ee764ab9126f887a3bf65d523c42e40012bf6",
+        "audio/4.0/IStreamIn.hal": "d5de64e66b95f135dd42492250a309134b8227203ef3524440798c66b6f5a392",
+        "audio/4.0/IStreamOut.hal": "888ac906461327fa0bd93854d5109be8c292a33afdb467164826970a8bd5b789",
+        "audio/common/4.0/Android.bp": "3ded2d035e603f29d6817b66a9eaa960b3620a52f72dc0b8940894f82f383325",
+        "audio/common/all-versions/default/Android.bp": "8a9ac7b73f1dc5289eefda661e51557aff8795bd1d15c9c913cd35e94296165a",
+        "audio/common/all-versions/util/include/common/all-versions/VersionMacro.h": "acee7ca7ba06b89b52aae7253c809b3c9397b6d7b3d9ca24e8ad006dfd9ad1c9",
+        "audio/core/all-versions/default/util/Android.bp": "c31f5c5a4f44e96710f037d39c2abe85ec18a15c6ee0ac3d1337911e4b592a70",
+        "audio/core/all-versions/default/util/CoreUtils.cpp": "3f705bb2fbb365cebe425d14b17487bb1e1bd3fe488e97cb8130d9fa80cbb724",
+        "audio/core/all-versions/default/util/include/util/CoreUtils.h": "7efdeff938ad41cdc8a4b816d2ec3f0df6390f2cb6834ba2762d7ec431996c9c",
+        "audio/effect/4.0/Android.bp": "f84fc2410d3150f9dd4848a77dad60c78b98b5d6bb9a8b251f2fb847816f97f0",
+        "audio/effect/4.0/IEffect.hal": "bac81bffbe2661d5b6839087d2dd3a27eded66e60c6c76d35c68d54014cd5c06",
+        "audio/effect/4.0/IEffectsFactory.hal": "5a746e81175489eb2371b88864c36c9bb63bc64ef799fae74cd96003b013c0d1",
+        "audio/effect/all-versions/default/util/Android.bp": "0c07560e329d23319d6831a8059b3165bb796fc4705aea4340d61c7b2562cc81"
+      }
+    }
+  },
+  "upstream_removal": "https://android.googlesource.com/platform/frameworks/av/+/5e327e94a31c7e58c74e793a99c896e8e9bacbc2",
+  "historical_av": "673733ea38f2fae2552b43ff0b01338c6393b5d2",
+  "restlessos_reference": "https://github.com/cawilliamson/treble_restlessos/blob/a10dd1c044535e04d3743ebc21b79319a0db0cc4/patches/trebledroid/platform_frameworks_av/0025-Revert-Remove-framework-support-for-audio-HIDL-HAL-V.patch",
+  "integration": {
+    "report": "reports/legacy-patch-application-with-audio.json",
+    "recheck_report": "reports/legacy-patch-check-with-audio.json",
+    "build_verified": false,
+    "runtime_verified": false
+  }
+}

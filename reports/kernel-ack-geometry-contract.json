@@ -1,0 +1,57 @@
+{
+  "status": "39bit_experiment_completed_MMU_still_disabled",
+  "current_ack": {
+    "kernel_va_bits": 48,
+    "identity_va_bits": 48,
+    "kernel_root_level": 0,
+    "identity_root_level": 0,
+    "tcr_readback": "0x32b5503510"
+  },
+  "normal_ack_39bit_config": {
+    "kernel_va_bits": 39,
+    "identity_va_bits": 48,
+    "kernel_root_level": 1,
+    "identity_root_level": 0,
+    "note": "IDMAP_VA_BITS is an independent constant of 48; changing CONFIG_ARM64_VA_BITS alone leaves the early TTBR0 geometry at 48 bits."
+  },
+  "proposed_full_geometry_comparison": {
+    "kernel_va_bits": 39,
+    "identity_va_bits": 39,
+    "kernel_root_level": 1,
+    "identity_root_level": 1,
+    "expected_kimage_vaddr": "0xffffffc080000000",
+    "expected_first_kernel_va_with_load_offset": "0xffffffc080080000",
+    "expected_tcr_for_parange_2": "0x32b5593519",
+    "scope": "Only the pinned LYA diagnostic image, with both tables rebuilt consistently. This is a firmware-compatibility experiment, not proof that 39 bits is required."
+  },
+  "requirements": [
+    "Select supported ARM64_VA_BITS_39 in the diagnostic fragment and derive table root levels from build configuration.",
+    "Scope a matching IDMAP_VA_BITS=39 override to this LYA diagnostic configuration; retain upstream 48 elsewhere.",
+    "Adapt the provisional mapper, which currently intentionally rejects anything except 48-bit VA.",
+    "Recompute kernel virtual addresses, allocation bounds and initial identity/FDT table sizes; retain guards and unchanged reserved_pg_dir.",
+    "Update host and QEMU page walkers for separate TTBR0/TTBR1 start levels; validate every mapping, permissions and neighboring holes against the actual linked Image.",
+    "Verify TCR T0SZ/T1SZ=25, HA/HD=0, expected SCTLR and successful virtual-entry handoff in the actual emulated Image before flashing."
+  ],
+  "remaining_differences": [
+    "ACK 39-bit KIMAGE_VADDR differs from the legacy Huawei virtual base.",
+    "MAIR attribute index ordering remains modern ACK; a MAIR-only write must not be used with incompatible PTE AttrIndx values."
+  ],
+  "sources": {
+    "work/kernel-ack-6.18/lya-kernel/arch/arm64/Kconfig": "1e44fb039b7b98db1911f8993eca453e2432928a318a15b406f9a03a2eb2b244",
+    "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/kernel-pgtable.h": "f57fe7e772d9162e30f1d92166f6f1fda6c5b5ec2a74bac81ccf412e676914fa",
+    "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/memory.h": "e39e06164beb5296da07018eae18c35954ed95f86fe738eeefa473899f3c5f1a",
+    "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/mmu_context.h": "f636996df82d060f597c41981a2e27903588aa977f9835ad660d83c548d8e0ff",
+    "work/kernel-ack-6.18/lya-kernel/arch/arm64/kernel/pi/map_range.c": "89df5612ee1745bbb351541456b43678aabe3b229003554d1b0b38f35d3d9c9a",
+    "work/kernel-ack-6.18/lya-kernel/arch/arm64/kernel/pi/map_kernel.c": "5fc68cace51caa0d29bb58d0d2f8f7f6f6777553393010efae2bda479c8d4c66",
+    "device/huawei/lya/ack/lya-boot-map.h": "d1ab1192a473b0534b744969e06cbff43048e66741bc34c8696be46136c89aae",
+    "device/huawei/lya/ack/lya-boot-map.c": "f3ca8e7401e51579242fd0e1d9ee6ae6e5fc3f21487e4139b773b7ba1c730152",
+    "scripts/tests/ack-mmu-gdb.py": "e23d265659f40fa71acab765819c64d808f12a0dd0d46fb7e1fb15f442cd7e40"
+  },
+  "static_audit_commit": "0b2cfe9",
+  "experiment_result": {
+    "build_report": "reports/kernel-ack-geometry-build.json",
+    "device_report": "reports/kernel-ack-geometry-device.json",
+    "tcr_readback": "0x32b5593519",
+    "sctlr_readback": "0x30500800"
+  }
+}

@@ -1,0 +1,49 @@
+diff --git a/libs/hwui/renderthread/CanvasContext.cpp b/libs/hwui/renderthread/CanvasContext.cpp
+index 4f4223833..132f09b27 100644
+--- a/libs/hwui/renderthread/CanvasContext.cpp
++++ b/libs/hwui/renderthread/CanvasContext.cpp
+@@ -602,7 +602,7 @@ void CanvasContext::prepareTree(TreeInfo& info, int64_t* uiFrameInfo, int64_t sy
+         info.out.skippedFrameReason = SkippedFrameReason::NothingToDraw;
+     }
+ 
+-    if (!info.out.skippedFrameReason) {
++    if (!info.out.skippedFrameReason && mNativeSurface) {
+         int err = mNativeSurface->reserveNext();
+         if (err != OK) {
+             info.out.skippedFrameReason = SkippedFrameReason::NoBuffer;
+@@ -614,7 +614,7 @@ void CanvasContext::prepareTree(TreeInfo& info, int64_t* uiFrameInfo, int64_t sy
+                 return;
+             }
+         }
+-    } else {
++    } else if (info.out.skippedFrameReason) {
+         mCurrentFrameInfo->setSkippedFrameReason(*info.out.skippedFrameReason);
+     }
+ 
+@@ -696,6 +696,10 @@ void CanvasContext::draw(bool solelyTextureViewUpdates) {
+             return SkippedFrameReason::DrawingOff;
+         }
+ 
++        if (!mHardwareBuffer && !mRenderPipeline->isSurfaceReady()) {
++            return SkippedFrameReason::NoOutputTarget;
++        }
++
+         if (dirty.isEmpty() && Properties::skipEmptyFrames && !surfaceRequiresRedraw()) {
+             return SkippedFrameReason::NothingToDraw;
+         }
+diff --git a/libs/hwui/renderthread/DrawFrameTask.cpp b/libs/hwui/renderthread/DrawFrameTask.cpp
+index 826d00e1f..5f343f319 100644
+--- a/libs/hwui/renderthread/DrawFrameTask.cpp
++++ b/libs/hwui/renderthread/DrawFrameTask.cpp
+@@ -192,7 +192,10 @@ bool DrawFrameTask::syncFrameState(TreeInfo& info) {
+ 
+     // This is after the prepareTree so that any pending operations
+     // (RenderNode tree state, prefetched layers, etc...) will be flushed.
+-    bool hasTarget = mContext->hasOutputTarget();
++    // A retained SurfaceControl does not make a lost EGL surface drawable.
++    IRenderPipeline* pipeline = mContext->getRenderPipeline();
++    bool hasTarget = mContext->hasOutputTarget()
++            && (pipeline->hasHardwareBuffer() || pipeline->isSurfaceReady());
+     if (CC_UNLIKELY(!hasTarget || !canDraw)) {
+         if (!hasTarget) {
+             mSyncResult |= SyncResult::LostSurfaceRewardIfFound;

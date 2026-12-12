@@ -1,0 +1,32 @@
+{
+  "status": "icc_wakeup_publication_and_reentry_checks_passed",
+  "sources": {
+    "drivers/hisi/modem/drv/icc/icc_linux.c": "73749cf4d356b7454c4f9302f1e962e010432b81d9c2af41468a50dd66b0299a",
+    "drivers/hisi/modem/drv/icc/icc_core.c": "6830db52baf90ea970e2cc69b4526b85cb4ac054e55326b12acddc1c4eeadead"
+  },
+  "extracted_sha256": "7399b8be239d11a98a8884b1d33fb362021e64d5f163ef2d7b8928db31435349",
+  "test_sha256": "9006a50b296b66acf1fc8f88a724a20d3f426e43430cfd4ed7f1ba678722adc1",
+  "compiler_sha256": "15261046b6ea9504da0ae57b9d65ebc869ab1942aecb1af2819762b9b5251957",
+  "binary_sha256": "b654e1b963fd07453e75cbb78f986cfe1e2459249d84589dbac56fb2ab061848",
+  "results": [
+    "startup case 0 and reentry passed",
+    "startup case 1 and reentry passed",
+    "startup case 2 and reentry passed",
+    "startup case 3 and reentry passed",
+    "startup case 4 and reentry passed",
+    "startup case 5 and reentry passed",
+    "startup case 6 and reentry passed"
+  ],
+  "coverage": [
+    "Wakeup registration failure returns before channel/task/IRQ publication.",
+    "Missing shared DDR leaves startup retryable. Readiness follows successful IRQ enable.",
+    "Registered wakeup source and shared semaphore precede channel startup.",
+    "Retry is rejected without changing live control state after success or any injected failure.",
+    "Channel, debug, shared-task, IRQ-connect and IRQ-enable failures propagate.",
+    "Extracted production C with host stand-ins and ASan/UBSan."
+  ],
+  "limitations": [
+    "No live kernel, IRQ concurrency, firmware exchange or device boot.",
+    "Legacy partial channel/task/IRQ teardown remains unqualified; wakeup source has boot lifetime."
+  ]
+}

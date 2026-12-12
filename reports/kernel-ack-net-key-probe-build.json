@@ -1,0 +1,17 @@
+{
+  "status": "af_key_open_close_probe_built_not_device_tested",
+  "binary": {
+    "path": "work/ack-net-key-probe/net-key-probe",
+    "sha256": "b58008c275c9b8775b1ab18c29a1dd325f642728e675b9c5c8212e436720fce1"
+  },
+  "operation": "UID0/argc1 gate, socket(AF_KEY, SOCK_RAW|SOCK_CLOEXEC, PF_KEY_V2), close",
+  "key_messages_sent": false,
+  "runtime_requirement": "Android ADB after PID1 handoff; native diagnostic adbd deliberately permits only AF_UNIX sockets",
+  "success_stdout": "AF_KEY_RCU_SOCKET_CLOSE_OK\n",
+  "failure_exit": "kernel errno (e.g. 97 for EAFNOSUPPORT); 125 for rejected invocation",
+  "inputs": {
+    "scripts/build_ack_net_key_probe.py": "5c70846fd2689c36b67b0c5bee38396709cbfa889f108f08a65b612cbc412936",
+    "scripts/tests/ack-net-key-probe.S": "0bcd3b145eb9f09543d7f0c2aaa2487827bbd584b6f7befd4fdc1c9aa4b98ccb",
+    "work/android/prebuilts/clang/host/linux-x86/clang-r584948b/bin/clang": "15261046b6ea9504da0ae57b9d65ebc869ab1942aecb1af2819762b9b5251957"
+  }
+}

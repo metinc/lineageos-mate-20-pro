@@ -1,0 +1,43 @@
+{
+  "framework_revision": "1df617a1093e41562fd1f43f27de0cfb4af817e5",
+  "packages": [
+    {
+      "package": "com.google.android.gms",
+      "shared_user_id": "com.google.uid.shared",
+      "shared_user_max_sdk_resource": "0x7f0c00d6 integer/sharedUserMaxSdkVersionValue",
+      "resource_values": [
+        {
+          "qualifier": "default",
+          "value": 0
+        },
+        {
+          "qualifier": "v36",
+          "value": 35
+        }
+      ],
+      "selected_value_at_sdk_37": 35,
+      "leaving_shared_user_at_sdk_37": true
+    },
+    {
+      "package": "com.google.android.gsf",
+      "shared_user_id": "com.google.uid.shared",
+      "shared_user_max_sdk_resource": "0x7f080001 integer/sharedUserMaxSdkVersionValue",
+      "resource_values": [
+        {
+          "qualifier": "default",
+          "value": 36
+        }
+      ],
+      "selected_value_at_sdk_37": 36,
+      "leaving_shared_user_at_sdk_37": true
+    }
+  ],
+  "framework_enable_shared_uid_migration": true,
+  "fresh_install_ignores_shared_uid_for_leaving_packages": true,
+  "signature_chain_common_prefix": true,
+  "gsf_signer_is_immediate_gms_ancestor": true,
+  "shared_uid_and_permission_capabilities_granted": true,
+  "no_observed_static_signature_or_uid_installation_blocker": true,
+  "apksig_reverse_update_check_note": "The API is directional. GSF -> GMS lineage succeeds; GMS -> GSF is a rollback and is rejected because rollback capability is false. This is not a PackageManager shared-UID compatibility failure.",
+  "full_android_build_or_runtime_test": false
+}

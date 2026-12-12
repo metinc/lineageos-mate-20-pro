@@ -1,0 +1,107 @@
+{
+  "status": "shared_record_layouts_match",
+  "archive_sha256": "3101918165557079aff31d3839b32f398cca5e1a7d481cc41cca4c7d741d9286",
+  "source_build": "work/ack-modem-all-v20",
+  "input_commands_sha256": "2d731d479ed001d631ee9508203acaa8a8a62a60150627ac7cf59c9d094e5a5e",
+  "patched_source_sha256": "ffac66b287d71110858b082da12e269dbc9eb64fc06246edc545b8aebd522a58",
+  "records": [
+    {
+      "name": "RNIC_DSFLOW_STATS_STRU",
+      "bytes": 16,
+      "alignment": 4,
+      "complete_field_layout_sha256": "5b2c15f72f5edbbddd258050502f74306a3a5dcb0b8614e51bbaf3c3641db4b0"
+    },
+    {
+      "name": "RNIC_TETHER_INFO_STRU",
+      "bytes": 24,
+      "alignment": 1,
+      "complete_field_layout_sha256": "0e03ef18d8ffd95afba42c2d3419b7f13bd9ce9991cdf81d91ef462cd5963463"
+    },
+    {
+      "name": "RNIC_DIAL_MODE_STRU",
+      "bytes": 16,
+      "alignment": 4,
+      "complete_field_layout_sha256": "b52443fe03fa094b92bab5642603efc2a74e64e09bc6c35889621a5e54f2496e"
+    },
+    {
+      "name": "RNIC_NAPI_CFG_STRU",
+      "bytes": 48,
+      "alignment": 4,
+      "complete_field_layout_sha256": "b2d44ba6ae20a5ae58b2e8f0b6ccb696cf52c680b4a7ebc543baed5c8ff7a1e4"
+    },
+    {
+      "name": "RNIC_NAPI_LB_CFG_STRU",
+      "bytes": 336,
+      "alignment": 4,
+      "complete_field_layout_sha256": "1a8b5a8b764ff3cb60e76a0475e5f80675b47c55145c4dd154b1a874da940411"
+    },
+    {
+      "name": "RNIC_FEATURE_CFG_STRU",
+      "bytes": 384,
+      "alignment": 4,
+      "complete_field_layout_sha256": "3328ab30b60f88520857c072b3d550b9e00c3c560c0e21d7019da74d8f46187c"
+    },
+    {
+      "name": "RNIC_IMS_DATA_PROC_IND_STRU",
+      "bytes": 28,
+      "alignment": 4,
+      "complete_field_layout_sha256": "73a77ea2a1d1a6767f0140d387a1c8c92c00172149e297e37361aefcdc38df19"
+    },
+    {
+      "name": "RNIC_TIMER_CTX_STRU",
+      "bytes": 16,
+      "alignment": 4,
+      "complete_field_layout_sha256": "7dc674dbb1e14533f9db681b0afdf80c9e1bdbb85a9c6756b80d7c97ed0eeba0"
+    },
+    {
+      "name": "RNIC_TIMER_INFO_STRU",
+      "bytes": 28,
+      "alignment": 4,
+      "complete_field_layout_sha256": "41f807ab0603b40f767f01c240b6f87a3b2d0627ee0c56a4b97cee97cb461cb1"
+    },
+    {
+      "name": "RNIC_MNTN_COMM_HEADER_STRU",
+      "bytes": 8,
+      "alignment": 2,
+      "complete_field_layout_sha256": "c5914e840b62eeb89c23c2fb28e27b7999c962cda5f034ff8b1269e6be922f21"
+    },
+    {
+      "name": "RNIC_MNTN_PKT_STATS_STRU",
+      "bytes": 76,
+      "alignment": 4,
+      "complete_field_layout_sha256": "0d627a93bf090c6800b690303056a4392964485c7ee26c35e9b2fc13d1e6c2ec"
+    },
+    {
+      "name": "RNIC_MNTN_NAIP_INFO_STRU",
+      "bytes": 308,
+      "alignment": 4,
+      "complete_field_layout_sha256": "1acb5d296485a18c50ac79a4fd2153f24cff4c30e178bd871782a21ec662b0b2"
+    },
+    {
+      "name": "RNIC_MNTN_DIAL_CONN_EVT_STRU",
+      "bytes": 24,
+      "alignment": 4,
+      "complete_field_layout_sha256": "41dc4db0451530f1869706e858abee7cc699b975649438452f0032983a65d8cc"
+    },
+    {
+      "name": "RNIC_MNTN_DIAL_DISCONN_EVT_STRU",
+      "bytes": 32,
+      "alignment": 4,
+      "complete_field_layout_sha256": "f97330eeff7d7130bfd86e009b2812ca7669877df9a0365a21cae1f6f5525408"
+    },
+    {
+      "name": "RNIC_STATS_INFO_STRU",
+      "bytes": 16,
+      "alignment": 4,
+      "complete_field_layout_sha256": "b010da6b1c27d0a915b1f961408024f37d62d97096878cd4abf65d9415666dc2"
+    }
+  ],
+  "scope": "All 15 named records in the selected shared headers; full field/type/offset/size/alignment dumps match.",
+  "limitations": [
+    "RNIC SPE configuration is excluded: CONFIG_BALONG_SPE is not enabled.",
+    "Compile-time layout evidence only; no firmware communication or cellular acceptance.",
+    "Private kernel structures intentionally changed; native alignment has separate compiler assertions.",
+    "The original source alone downgrades pragma-pack errors and aliases bare string/stdarg headers to kernel headers."
+  ],
+  "normalization": "Only staging-root paths in anonymous record source locations are normalized; field types, offsets, sizes and alignments remain exact."
+}

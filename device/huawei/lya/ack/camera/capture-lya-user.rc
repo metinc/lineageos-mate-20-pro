@@ -1,0 +1,5 @@
+service vendor.camera-provider-lya /vendor/bin/hw/android.hardware.camera.provider-V4-lya-capture
+    class hal
+    user cameraserver
+    group camera
+    interface aidl android.hardware.camera.provider.ICameraProvider/internal/0

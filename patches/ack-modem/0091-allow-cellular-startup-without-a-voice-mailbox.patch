@@ -1,0 +1,65 @@
+--- a/drivers/hisi/modem/oam/gu/comm/osa/v_msg.c
++++ b/drivers/hisi/modem/oam/gu/comm/osa/v_msg.c
+@@ -56,6 +56,13 @@
+ #include "mdrv.h"
+ #include "pam_tag.h"
+ 
++#ifdef __KERNEL__
++#include <linux/kconfig.h>
++#define VOS_HAS_HIFI_MAILBOX IS_REACHABLE(CONFIG_HIFI_MAILBOX)
++#else
++#define VOS_HAS_HIFI_MAILBOX 1
++#endif
++
+  /* LINUX ²»Ö§³Ö */
+ #if (VOS_VXWORKS== VOS_OS_VER)
+ #include "stdio.h"
+@@ -308,6 +315,7 @@
+     return;
+ }
+ 
++#if VOS_HAS_HIFI_MAILBOX
+ /*****************************************************************************
+  Function   : VOS_DRVMB_OSAMsg_CB
+  Description: DRV MB dallback func, read Msg data from MB, and then send it to receiver.
+@@ -381,6 +389,8 @@
+     return ;
+ }
+ 
++#endif
++
+ /*****************************************************************************
+  Function   : VOS_DRVMB_Init
+  Description: Init the DRV's mailebox channle.
+@@ -390,6 +400,7 @@
+  *****************************************************************************/
+ VOS_UINT32 VOS_DRVMB_Init(VOS_VOID)
+ {
++#if VOS_HAS_HIFI_MAILBOX
+ #if (OSA_CPU_ACPU == VOS_OSA_CPU)
+     /* Register HIFI->ACPU OSA normal Msg CallBack */
+     if (VOS_OK != DRV_MAILBOX_REGISTERRECVFUNC(MAILBOX_MAILCODE_HIFI_TO_ACPU_VOS_MSG_NORMAL,
+@@ -434,6 +445,8 @@
+ 
+ #endif
+ 
++#endif
++    /* ICC startup does not require a voice DSP mailbox. */
+     return VOS_OK;
+ }
+ 
+@@ -470,9 +483,11 @@
+     /* Get the Msg Length */
+     ulDataLen   = pstMsgCtrlBlk->ulLength + VOS_MSG_HEAD_LENGTH;
+ 
+-    ulResult     = DRV_MAILBOX_SENDMAIL(pstMsgPara->ulMailBoxCode,
+-                                        *ppMsg,
+-                                        ulDataLen );
++#if VOS_HAS_HIFI_MAILBOX
++    ulResult = DRV_MAILBOX_SENDMAIL(pstMsgPara->ulMailBoxCode, *ppMsg, ulDataLen);
++#else
++    ulResult = MAILBOX_TARGET_NOT_READY;
++#endif
+ 
+     (VOS_VOID)VOS_FreeMsg(Pid, *ppMsg ); /* need free the Msg memory */
+ 

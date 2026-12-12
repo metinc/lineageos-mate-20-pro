@@ -1,0 +1,141 @@
+{
+  "status": "bounded_held_adbd_probe_passed_cold_setup_before_daemon_restart",
+  "boot_id": "70e59e1b-b2cd-467d-9787-25ea143c1a0c",
+  "kernel_build_id": "39706dcf27acd139a5a28a990c1f2ef8d27bc80e",
+  "kernel_notes_sha256": "43032002f222448dbc1199ab88cf03a7cb4b19ff9877e95b08f6e25aeafeb9a8",
+  "kernel_image_sha256": "f2d53d39030c4f6aa0afafcb6d6276ec129e884b0ac65acb870452ed08e7bce7",
+  "launcher_report": {
+    "path": "reports/user-android17-261118132559647823.json",
+    "sha256": "361cc679c6d6359060aa1af6072a0da3d69ef5da2893458dafe34db7357eef67"
+  },
+  "probe_generator": {
+    "path": "scripts/prepare_ack_usb_hold_probe.py",
+    "sha256": "8bc827a3c2ba0d69728eff73cea0e90b6dea0c9ee9004df6a936df30356f3b9d"
+  },
+  "generated_probe": {
+    "path": "work/display-reliability/usb-reconnect/held-adbd-test.sh",
+    "sha256": "333010ac5207bc4419c3fd4ef8a77533a342b3ff15a29daf4b984da0c850cd99"
+  },
+  "analyzer": {
+    "path": "scripts/analyze_ack_usb_resume.py",
+    "sha256": "ec09df09c4214fc442aa73781acf193226cc94a58a78e7d0afcc02af08cd243c"
+  },
+  "source_observation": {
+    "files": [
+      {
+        "path": "work/kernel-ack-6.18/keymint-kernel/drivers/usb/gadget/function/f_fs.c",
+        "sha256": "176e1b8d0ed1f4c45287a8bd950b0ad1ab2db2eafc07b95175f585046d3cfbc5"
+      },
+      {
+        "path": "work/android/packages/modules/adb/daemon/usb.cpp",
+        "sha256": "0b6d1ca8976541f0d7b5a0e6deb449dca3273aca4c48658b7f04b3ccc6ccc9f7"
+      },
+      {
+        "path": "work/android/system/core/rootdir/init.usb.configfs.rc",
+        "sha256": "1384154db54fe5a8b3fb62f9c8e9c6732c379066c941364c25d853ac55aa994b"
+      }
+    ],
+    "meaning": "On disable/shutdown adbd tears down its FunctionFS connection. Closing descriptors unregisters the configfs gadget; reopening sets ffs.ready and init binds it again. DWC3 system resume can briefly reconnect the old binding before that userspace restart."
+  },
+  "trace_comparison": [
+    {
+      "trace": "work/display-reliability/pm-recheck/resume-evidence/trace.txt",
+      "sha256": "0eac4a607c1fe82a4edef083d3414e4dc89377540da080ce987cf4e5fd743efe",
+      "buffer_counts": [
+        4191,
+        4191
+      ],
+      "first_setup_after_machine_resume_seconds": 0.694193,
+      "init_restart_between_first_connection_and_setup": false
+    },
+    {
+      "trace": "work/display-reliability/wlan-quiesce-paired/retry-evidence/trace.txt",
+      "sha256": "019734de28de82378e3c72a3c2f193b6820f468c08c3b1dac0fd3bb043e80972",
+      "buffer_counts": [
+        7164,
+        7164
+      ],
+      "first_setup_after_machine_resume_seconds": 21.883027,
+      "init_restart_between_first_connection_and_setup": true
+    },
+    {
+      "trace": "work/display-reliability/usb-reconnect/held-evidence/trace.txt",
+      "sha256": "b7365a0442b7b398c3d2038d8d71d52be286ba36bb82ccbce579b952a3a7d7d2",
+      "buffer_counts": [
+        5079,
+        5079
+      ],
+      "first_setup_after_machine_resume_seconds": 0.550968,
+      "init_restart_between_first_connection_and_setup": false
+    }
+  ],
+  "controlled_probe": {
+    "mechanism": "SIGSTOP one verified adbd PID before explicit freeze. After resume, observe UDC for at most3 seconds before guarded SIGCONT; EXIT cleanup also releases the same process if still held. This is a diagnostic experiment, not a normal-use workaround.",
+    "adbd_pid": 2452,
+    "sleep_seconds": 6.851617,
+    "resume_request_return_uptime": 159.36,
+    "configured_while_stopped_uptime": 159.72,
+    "adbd_release_uptime": 159.75,
+    "configured_after_restart_uptime": 161.0,
+    "surfaceflinger_pid": 3060,
+    "taint": 0,
+    "storage_crc32": "15d59234",
+    "internet_ping_received": 2,
+    "visible_evidence": "Inspected camera contact sheet confirms Settings visible after wake; no lit-start off/on assertion for this capture.",
+    "wifi": "Closed before sleep and reopened after USB observation, using the maintained runner.",
+    "kernel_driver_change": false
+  },
+  "validation": [
+    "Generated probe bytes exactly match the executed6336-byte script; shell syntax passed.",
+    "Analyzer agrees with manually inspected fast, delayed and held traces; recorded event counts show no buffer overwrite.",
+    "Probe passed actual sleep, kernel enumeration while daemon stopped, automatic FunctionFS restart/re-enumeration, UI/storage and traffic checks."
+  ],
+  "inference": "The cold hardware path can enumerate promptly; delayed enumeration is associated with FunctionFS restarting during the first host enumeration. This supports a lifecycle race but does not establish a general fix or exclude other controller behavior.",
+  "evidence": [
+    {
+      "path": "work/display-reliability/usb-reconnect/held-run.log",
+      "sha256": "16cd6659509fdc514be5df74b1d8dee379c0f77394be224186f0a53a8c486bf4"
+    },
+    {
+      "path": "work/display-reliability/usb-reconnect/held-evidence/trace.txt",
+      "sha256": "b7365a0442b7b398c3d2038d8d71d52be286ba36bb82ccbce579b952a3a7d7d2"
+    },
+    {
+      "path": "work/display-reliability/usb-reconnect/held-evidence/dmesg.txt",
+      "sha256": "d455b6f3da5097be3aa1279adc36e910d8275e4b3f5abf25678c322a31cc8c67"
+    },
+    {
+      "path": "work/display-reliability/usb-reconnect/held-evidence/logcat.txt",
+      "sha256": "408fa5fb31a8c8ea472b2da3dfa21c876c5e801eb1e5f8386afd7ac53d568881"
+    },
+    {
+      "path": "work/display-reliability/usb-reconnect/held-adbd.mkv",
+      "sha256": "ac01c318f7c66582a6b8d349262f8615e42f45ec93c0ff9848182e1098267919"
+    },
+    {
+      "path": "work/display-reliability/usb-reconnect/held-host-usb.txt",
+      "sha256": "df7720af23e0ca62b32a2635b80c71d65cff8a091dad9ec6f30c7516c4c29bf3"
+    },
+    {
+      "path": "work/display-reliability/usb-reconnect/trace-comparison.json",
+      "sha256": "94e4d33bc0932b779df0b74426c8580ba127e204905da0dabeb6f2662f8bed0f"
+    }
+  ],
+  "next_work": "Implement and validate correct reconnect ownership/readiness across cold resume and the ensuing FunctionFS rebind, preserving native diagnostic behavior. Do not adopt SIGSTOP or fixed sleeps as the normal solution.",
+  "reference_return": {
+    "boot_id": "d770a7db-a08c-452f-ac49-b32b6e19bc5f",
+    "root_uid": 0,
+    "boot_completed": 1,
+    "full_kernel_ramdisk_hashes_match": true,
+    "capacity_percent": 100,
+    "temperature_deci_c": 340,
+    "evidence": {
+      "path": "work/display-reliability/usb-reconnect/reference-return.txt",
+      "sha256": "7d257b5f575cb5367199f8983455f69a069e7b1bd74d1755df2123fb74da4a71"
+    }
+  },
+  "limitations": [
+    "One held-daemon trial; not a general fix or unique-cause proof. The delayed comparison used Wi-Fi enabled, while the held trial closed it before sleep.",
+    "Connection ordering and process scheduling differ across trials. Validate any lifecycle change with ordinary unpaused resume before enabling it."
+  ]
+}

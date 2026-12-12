@@ -1,0 +1,130 @@
+--- a/drivers/hisi/modem/drv/loadm/load_image.c
++++ b/drivers/hisi/modem/drv/loadm/load_image.c
+@@ -54,6 +54,10 @@
+ #endif
+ #include <linux/version.h>
+ #include <linux/io.h>
++#include <linux/blkdev.h>
++#include <linux/magic.h>
++#include <linux/mount.h>
++#include <linux/namei.h>
+ #include <linux/jiffies.h>
+ #include <linux/slab.h>
+ #include <linux/file.h>
+@@ -87,15 +91,12 @@
+ #define SECBOOT_BUFLEN  (0x100000/8)    /*128KB*/
+ #endif
+ 
+-#define MODEM_IMAGE_PATH    "/modem_fw/"
+-#define NVM_IMAGE_PATH      "/mnvm2:0/modem_nv/"
+-#define MBN_IMAGE_PATH      "/mnvm2:0/mbn_nv/"
+ #define NVM_IMAGE_PATH_DATA      "/mnt/modem/mnvm2:0/modem_nv/"
+ #define MBN_IMAGE_PATH_DATA      "/mnt/modem/mnvm2:0/mbn_nv/"
+ #define MODEM_COLD_PATCH_PATH "/patch_hw/modem_fw/"
+ #define VRL_SIZE                    (0x1000)  /*VRL 4K*/
+ 
+-#define MODEM_IMAGE_PATH_VENDOR    "/vendor/modem/modem_fw/"
++#define MODEM_IMAGE_PATH    "/mnt/modem/modem_fw/"
+ #define MODEM_CERT_PATH             "/product/region_comm/china/modemCert/"
+ 
+ 
+@@ -115,7 +116,7 @@
+     const char* name;
+ };
+ 
+-static const struct image_type_name modem_images_root[] =
++static const struct image_type_name modem_images_vendor[] =
+ {
+     {MODEM, DDR_MCORE_ADDR,         DDR_MCORE_SIZE,       MODEM_IMAGE_PATH,  "balong_modem.bin"},
+     {DSP,   DDR_TLPHY_IMAGE_ADDR,  DDR_TLPHY_IMAGE_SIZE, MODEM_IMAGE_PATH,  "phy.bin"},
+@@ -125,31 +126,6 @@
+     {CAS,   0,                      0,                    MODEM_IMAGE_PATH,  "cas.bin"}, /* Ô¤Áô */
+     {MODEM_DTB, DDR_MCORE_DTS_ADDR, DDR_MCORE_DTS_SIZE,   MODEM_IMAGE_PATH,  "modem_dt.img"},
+ #ifdef FEATURE_NV_SEC_ON
+-    {NVM,   0,                          0,                NVM_IMAGE_PATH,   "nv_rdwr.bin"},
+-    {NVM_S, 0,                          0,                NVM_IMAGE_PATH,   "nv_rdwr.bin"},
+-    {MBN_R, 0,                          0,                MBN_IMAGE_PATH,   "comm.bin"},
+-    {MBN_A, 0,                          0,                MBN_IMAGE_PATH,   "carrier.bin"},
+-#endif
+-#ifdef CONFIG_COLD_PATCH
+-    {MODEM_COLD_PATCH, DDR_MCORE_ADDR,         DDR_MCORE_SIZE,       MODEM_COLD_PATCH_PATH,  "balong_modem.bin.p"},
+-    {DSP_COLD_PATCH,   DDR_MCORE_ADDR,         DDR_MCORE_SIZE,       MODEM_COLD_PATCH_PATH,  "phy.bin.p"},
+-#endif
+-#ifdef BALONG_MODEM_CERT
+-    {MODEM_CERT, SHM_SIZE_SEC_CERT,  SHM_SIZE_SEC_CERT    ,MODEM_CERT_PATH,   "modemCert.cert"},
+-#endif
+-    {SOC_MAX,       0,              0,                    "",                ""},
+-};
+-
+-static const struct image_type_name modem_images_vendor[] =
+-{
+-    {MODEM, DDR_MCORE_ADDR,         DDR_MCORE_SIZE,       MODEM_IMAGE_PATH_VENDOR,  "balong_modem.bin"},
+-    {DSP,   DDR_TLPHY_IMAGE_ADDR,  DDR_TLPHY_IMAGE_SIZE, MODEM_IMAGE_PATH_VENDOR,  "phy.bin"},
+-    {HIFI,  DDR_HIFI_ADDR,          DDR_HIFI_SIZE,        MODEM_IMAGE_PATH_VENDOR,  "hifi.img"},/* Ô¤Áô */
+-    {TAS,   0,                      0,                    MODEM_IMAGE_PATH_VENDOR,  "tas.bin"},
+-    {WAS,   0,                      0,                    MODEM_IMAGE_PATH_VENDOR,  "was.bin"},
+-    {CAS,   0,                      0,                    MODEM_IMAGE_PATH_VENDOR,  "cas.bin"}, /* Ô¤Áô */
+-    {MODEM_DTB, DDR_MCORE_DTS_ADDR, DDR_MCORE_DTS_SIZE,   MODEM_IMAGE_PATH_VENDOR,  "modem_dt.img"},
+-#ifdef FEATURE_NV_SEC_ON
+     {NVM,   0,                          0,                NVM_IMAGE_PATH_DATA,   "nv_rdwr.bin"},
+     {NVM_S, 0,                          0,                NVM_IMAGE_PATH_DATA,   "nv_rdwr.bin"},
+     {MBN_R, 0,                          0,                MBN_IMAGE_PATH_DATA,   "comm.bin"},
+@@ -165,38 +141,38 @@
+     {SOC_MAX,       0,              0,                    "",                ""},
+ };
+ 
+-static const struct image_type_name *modem_images = modem_images_root;
+-
+ static unsigned int g_images_size[SOC_MAX] = {0};
+ 
+ /*lint -save -e651 -e708 -e570 -e64 -e785*/
+ static DEFINE_MUTEX(load_proc_lock);
+ /*lint -restore */
+ 
+- int modem_dir_init(void)
++int modem_dir_init(void)
+ {
+-    if(!bsp_access((s8*) MODEM_IMAGE_PATH_VENDOR,0))
+-    {
+-         WRITE_ONCE(modem_images, modem_images_vendor);
+-     }
+-     else if(!bsp_access((s8*) MODEM_IMAGE_PATH,0))
+-     {
+-          WRITE_ONCE(modem_images, modem_images_root);
+-     }
+-     else
+-     {
+-         sec_print_err("error: path /vendor/modem/modem_fw/  and path /modem_fw/ can't access, return\n" );
+-         return -EACCES;
+-     }
+-
+-    sec_print_info("info: path %s   can access\n", modem_images->dir);
+-    return 0;
++    const unsigned int restricted = MNT_NODEV | MNT_NOSUID | MNT_NOEXEC;
++    struct path path;
++    struct super_block *sb;
++    bool valid;
++    int ret;
++
++    ret = kern_path(MODEM_IMAGE_PATH, LOOKUP_DIRECTORY | LOOKUP_NO_SYMLINKS, &path);
++    if (ret)
++        return ret;
++
++    sb = path.mnt->mnt_sb;
++    valid = path.dentry == path.mnt->mnt_root && sb->s_magic == EXT4_SUPER_MAGIC &&
++            sb->s_bdev && bdev_partno(sb->s_bdev) == 47 &&
++            !strcmp(sb->s_bdev->bd_disk->disk_name, "sdd") &&
++            __mnt_is_readonly(path.mnt) && sb_rdonly(sb) && bdev_read_only(sb->s_bdev) &&
++            (path.mnt->mnt_flags & restricted) == restricted;
++    path_put(&path);
++    return valid ? 0 : -ENODEV;
+ }
+ 
+ static int get_image(struct image_type_name *image, enum SVC_SECBOOT_IMG_TYPE type,
+ 		     u32 run_addr, u32 ddr_size)
+ {
+-	const struct image_type_name *entry = READ_ONCE(modem_images);
++	const struct image_type_name *entry = modem_images_vendor;
+ 
+ 	if (!!run_addr != !!ddr_size ||
+ 	    (ddr_size && ddr_size - 1 > U32_MAX - run_addr))

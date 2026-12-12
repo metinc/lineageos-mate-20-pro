@@ -1,0 +1,73 @@
+{
+  "status": "android17_heap_profile_verified_font_manager_filemap_wait_watchdog_returned",
+  "before_boot_id": "070ad88c-26d9-489e-b816-6a9463b27163",
+  "battery_capacity": 100,
+  "battery_temperature": 230,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "f292c9c3c219dfa1c5fe8582faeacb86e1dcc9592bc805ff599391e9c1b7b1eb",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-515801700d1e/kernel.img",
+  "kernel_sha256": "515801700d1e17a4e73d46bd7a7027a9797b42c5187219eea1e84157b8c244d1",
+  "kernel_build_id": "9414588d08b78132ab74cc6c31ad53e2b919d72b",
+  "system_image": {
+    "path": "artifacts/android17-ack-graphics-system-8f57c7619366/system.img",
+    "sha256": "8f57c76193667dc932bac9cda3e487d6dcc98f7537018e09674f11c69ce5de72",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "e2ae683acf3edca557e7df94e42a7c1d3c3034c2d686b0c592a69f7a4bd83207",
+  "graphics_vendor_image": {
+    "path": "artifacts/android17-ack-graphics-vendor-9011320b8127/vendor.img",
+    "sha256": "9011320b81279c439e55298f3e286acbb51a87159abbf567b903d1de2eff65ed",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-13T08:28:46.372138+00:00",
+  "flash_returncode": 0,
+  "flash_output": "070ad88c-26d9-489e-b816-6a9463b27163\n100\n230\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.170 secs (148034258 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "2f8b6d65-b685-4af7-b94e-f256d50b8eb9",
+  "live_build_id_verified": true,
+  "live_dtb_verified": true,
+  "kernel_tainted": 0,
+  "root_usb_verified": true,
+  "reference_kernel_restored_before_handoff": true,
+  "reference_restore_log": {
+    "path": "work/kernel-ack-6.18/keymint-test-v30-device/restore-before-handoff.log",
+    "sha256": "e21c49b03fce5e1ba0dcb43977d2b5686dfb5eafdd9b0a31b9fd727b60cd0abb"
+  },
+  "graphics_mounts_verified": true,
+  "android_handoff_requested_utc": "2026-11-13T08:35:37.132822+00:00",
+  "android_watchdog_seconds": 1200,
+  "bringup_dexopt_skip_applied": true,
+  "standard_4g_heap_profile_verified": true,
+  "bringup_profile_applied_utc": "2026-11-13T08:38:37.815369+00:00",
+  "bringup_profile_evidence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v30-device/bringup-dexopt-profile.txt",
+    "sha256": "4f259ceacc433b08d30e3e71cbfcf70051487cc4d6145a505059da598959a2e5"
+  },
+  "selinux_enforcing_verified": true,
+  "heap_runtime_evidence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v30-device/bringup-dexopt-profile.txt",
+    "sha256": "4f259ceacc433b08d30e3e71cbfcf70051487cc4d6145a505059da598959a2e5"
+  },
+  "completion_proven": false,
+  "visible_android_ui_proven": false,
+  "font_manager_diagnosis": {
+    "java_task": "FontManagerService_create",
+    "pid": 3605,
+    "tid": 4837,
+    "native_path": "FreeType font scan through FT_Stream_ReadULong",
+    "kernel_wait": "folio_wait_bit_common -> filemap_fault",
+    "interpretation": "Font worker observed waiting for file-backed pages; no proof of permanent deadlock or sole cause",
+    "late_timeout_multiplier": 5,
+    "zygote_restart_requested": true,
+    "late_settings_watchdog_update_succeeded": false
+  },
+  "reference_return_verified": true,
+  "reference_return_evidence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v30-device/reference-return.txt",
+    "sha256": "7dcaaac1507e556bf60f41d0d7b4b3758c2a5502e2bbb4fae0e0132ceec31c92"
+  },
+  "reference_return_boot_id": "b4fd24b7-d5bf-4f3e-a7ba-75360c499b1c"
+}

@@ -1,0 +1,86 @@
+// SPDX-License-Identifier: GPL-2.0-only
+
+&{/modem-control} {
+	modem-timers {
+		compatible = "hisilicon,timer_device";
+		#address-cells = <2>;
+		#size-cells = <2>;
+		interrupt-parent = <&gic>;
+		ranges;
+
+		timer@fff18020 {
+			reg = <0 0xfff18020 0 0x1000>;
+			interrupts = <0 57 4>;
+			request_id = <7>;
+			need_adp_connect_isr = <1>;
+			periphid = <0xa000>;
+			clock-frequency = <32764>;
+			sr_flag = <0>;
+			wakesrc = <1>;
+			timer_name = "acpu osa";
+		};
+
+		timer@fff1a020 {
+			reg = <0 0xfff1a020 0 0x1000>;
+			interrupts = <0 61 4>;
+			request_id = <0>;
+			need_adp_connect_isr = <0>;
+			periphid = <0xa000>;
+			clock-frequency = <32764>;
+			sr_flag = <0>;
+			wakesrc = <1>;
+			timer_name = "asofttimer wake";
+		};
+
+		timer@e8a02020 {
+			reg = <0 0xe8a02020 0 0x1000>;
+			interrupts = <0 71 4>;
+			request_id = <8>;
+			need_adp_connect_isr = <1>;
+			periphid = <0xa000>;
+			clock-frequency = <32764>;
+			sr_flag = <1>;
+			wakesrc = <0>;
+			timer_name = "acpu om_timer";
+		};
+
+		timer@e8a03000 {
+			reg = <0 0xe8a03000 0 0x1000>;
+			interrupts = <0 72 4>;
+			request_id = <3>;
+			need_adp_connect_isr = <0>;
+			periphid = <0xa000>;
+			clock-frequency = <32764>;
+			sr_flag = <1>;
+			wakesrc = <0>;
+			timer_name = "acpu softtimer_nowake";
+		};
+	};
+
+	modem-slice@fff0a534 {
+		compatible = "hisilicon,timer_stamp", "hisilicon,timer_slice";
+		reg = <0 0xfff0a534 0 0x1000>;
+		offset = <0 4>;
+		increase_count_flag = <1>;
+		clock-frequency = <32764>;
+		need_map = <1>;
+	};
+
+	modem-slice@fff08000 {
+		compatible = "hisilicon,hrttimer_slice";
+		reg = <0 0xfff08000 0 0x2000>;
+		offset = <0x1008 0x100c>;
+		increase_count_flag = <1>;
+		clock-frequency = <1920000>;
+		sr_flag = <0>;
+		need_map = <1>;
+	};
+
+	modem-softtimers {
+		compatible = "hisilicon,softtimer_support_type";
+		support_wake = <1>;
+		support_unwake = <1>;
+		wake-frequency = <32764>;
+		unwake-frequency = <32764>;
+	};
+};

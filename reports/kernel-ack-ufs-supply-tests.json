@@ -1,0 +1,23 @@
+{
+  "status": "actual_shared_supply_driver_host_tests_passed",
+  "stdout": "ACTUAL_REGULATOR_VCC_CYCLE_PASS 139 cases\nACTUAL_SHARED_SUPPLY_TEST_PASS SID/constraints/rail state/read errors/read-only ops\n",
+  "hardware_tested": false,
+  "inputs": {
+    "device/huawei/lya/ack/ufs/lya-ufs-pmic-adopt.c": "4dc422bbafd49437c664bbaed2da2180d3b69fa7e558c149c29e5dc9b48fa6b9",
+    "device/huawei/lya/ack/ufs/lya-ufs-vcc-ack.c": "dba972a80ad2b8747b4c3a792254265093b51a44c24447190cf883102d8a83d1",
+    "device/huawei/lya/ack/ufs/lya-ufs-vcc-ack.h": "71d5de2ddf75d7f477f659b9cc9b6ed18429396d06c63437c45656ff1450b5f0",
+    "device/huawei/lya/ack/ufs/lya-ufs-reset.c": "513429b4a65caeb4d744ffeb10f20a3831abc889c20b586a8a0b386aa17d7025",
+    "device/huawei/lya/ack/ufs/lya-ufs-reset.h": "4a01ba31e688ecec434b7c0b3bb4050edaa85a136ee91aa43b3ab22386856d04",
+    "device/huawei/lya/ack/ufs/lya-ufs-sequence.h": "1e1ba58198dad38a5ba46bfd164bbe8310c6a2e345566fc871ca29ced0200429",
+    "work/kernel-ack-6.18/common/drivers/regulator/core.c": "b5c39004dea80083b232ed3bef1079bd1d9df0e8f4e15ee34d87a6a81d6a06c5",
+    "work/kernel-ack-6.18/ufs-port/supply-tests/actual-regulator-hw.inc": "bb7f5cff287e7b4b5c65b8a73b631a1c6d04ffd00b3626c396f2107b0215b1af",
+    "work/kernel-ack-6.18/ufs-port/supply-tests/test.c": "7fca308cec7f8b4558d743653048b4921e467b8f1928f2d19a57e19b5b6cb1f8",
+    "work/kernel-ack-6.18/ufs-port/supply-tests/include/shim.h": "6ada3ca7786264cbec2b7b8391d3ccca04af4361d31ff39f0ddc2fd0ca308e59",
+    "scripts/test_ack_ufs_supply_adoption.py": "eeb4d201f26245f73d132aeb251755ae4977c782a2e3a793d015fdb751174ff9"
+  },
+  "limits": [
+    "Kernel regulator core, SPMI and firmware are stubbed.",
+    "No voltage, rail, timing or actual resource ownership proved.",
+    "Partial registration is modeled; real devres cleanup remains kernel-owned."
+  ]
+}

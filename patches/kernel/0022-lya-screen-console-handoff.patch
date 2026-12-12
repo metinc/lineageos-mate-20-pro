@@ -1,0 +1,72 @@
+--- a/drivers/video/fbdev/hisi/dss/hisi_fb.c
++++ b/drivers/video/fbdev/hisi/dss/hisi_fb.c
+@@ -2545,6 +2545,9 @@
+ 
+ 	HISI_FB_DEBUG("fb%d, +.\n", hisifd->index);
+ 
++	/* Diagnostic output ends before publishing native framebuffer state. */
++	lya_screen_console_stop();
++
+ 	ret = hisi_fb_register(hisifd);
+ 	if (ret) {
+ 		dev_err(dev, "fb%d hisi_fb_register failed, error=%d!\n", hisifd->index, ret);
+@@ -2840,8 +2843,6 @@
+ {
+ 	int ret = 0;
+ 
+-	lya_screen_console_stop();
+-
+ 	ret = platform_driver_register(&hisi_fb_driver);
+ 	if (ret) {
+ 		HISI_FB_ERR("platform_driver_register failed, error=%d!\n", ret);
+--- a/drivers/video/fbdev/hisi/dss/hisi_mipi_dsi.c
++++ b/drivers/video/fbdev/hisi/dss/hisi_mipi_dsi.c
+@@ -1,3 +1,4 @@
++#include <linux/lya_screen_console.h>
+ /* Copyright (c) 2013-2014, Hisilicon Tech. Co., Ltd. All rights reserved.
+ *
+ * This program is free software; you can redistribute it and/or modify
+@@ -1141,6 +1142,9 @@
+ {
+ 	struct hisi_fb_data_type *hisifd = NULL;
+ 	int ret = 0;
++
++	/* Stop before native display power, clock or interrupt changes. */
++	lya_screen_console_stop();
+ 
+ 	if (NULL == pdev) {
+ 		HISI_FB_ERR("pdev is NULL");
+--- a/drivers/video/fbdev/hisi/dss/hisi_dpe.c
++++ b/drivers/video/fbdev/hisi/dss/hisi_dpe.c
+@@ -1,3 +1,4 @@
++#include <linux/lya_screen_console.h>
+ /* Copyright (c) 2013-2014, Hisilicon Tech. Co., Ltd. All rights reserved.
+ *
+ * This program is free software; you can redistribute it and/or modify
+@@ -2774,6 +2775,9 @@
+ 	struct dss_vote_cmd *pdss_vote_cmd = NULL;
+ 	uint64_t pxl_clk_rate = 0;
+ 	int ret = 0;
++
++	/* Stop before native display power, clock or interrupt changes. */
++	lya_screen_console_stop();
+ 
+ 	if (NULL == pdev) {
+ 		HISI_FB_ERR("pdev is NULL");
+--- a/drivers/devkit/lcdkit/lcdkit3.0/kernel/hisi/src/lcd_kit_power.c
++++ b/drivers/devkit/lcdkit/lcdkit3.0/kernel/hisi/src/lcd_kit_power.c
+@@ -1,3 +1,4 @@
++#include <linux/lya_screen_console.h>
+ /* Copyright (c) 2017-2018, Huawei terminal Tech. Co., Ltd. All rights reserved.
+ *
+ * This program is free software; you can redistribute it and/or modify
+@@ -394,6 +395,9 @@
+ {
+ 	int ret = LCD_KIT_OK;
+ 
++	/* Stop before native display power, clock or interrupt changes. */
++	lya_screen_console_stop();
++
+ 	if (power_hdl->lcd_vsp.buf && power_hdl->lcd_vsp.buf[0] == REGULATOR_MODE) {
+ 		/* lcd scharger vcc get*/
+ 		ret = vcc_cmds_tx(pdev, bias_get_cmds, ARRAY_SIZE(bias_get_cmds));

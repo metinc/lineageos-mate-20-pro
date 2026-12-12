@@ -1,0 +1,4 @@
+/vendor/bin/lya-speaker-broker            u:object_r:lya_audio_broker_exec:s0
+/dev/lya-(speaker|microphone)            u:object_r:lya_audio_pcm_device:s0
+/dev/lya-voice                           u:object_r:lya_audio_voice_device:s0
+/dev/socket/lya-(speaker|microphone|voice) u:object_r:lya_audio_broker_socket:s0

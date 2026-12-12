@@ -1,0 +1,11 @@
+service lya-trustedcore-prepare /system/bin/lya_trustedcore_storage prepare
+    user root
+    group root
+    disabled
+    oneshot
+
+service lya-trustedcore-verify /system/bin/lya_trustedcore_storage verify
+    user root
+    group root
+    disabled
+    oneshot

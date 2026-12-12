@@ -1,0 +1,156 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * Staged identity only, from the captured LYA EMUI 9 device tree.
+ * Do not include in a build until GPIO, pinctrl, clocks, IRQs and power
+ * ownership are resolved. The vendor uses of_find_compatible_node(), which
+ * can find disabled nodes, so status is not an initialization barrier.
+ */
+/ {
+	lya_wifi_osc32k: wifi-osc32k {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <32764>;
+	};
+	lya_wifi_pmu32kb: wifi-pmu32kb {
+		compatible = "huawei,lya-wifi-pmu32kb-adopt";
+		#clock-cells = <0>;
+		clocks = <&lya_wifi_osc32k>;
+		clock-names = "osc32k";
+		hisilicon,pmic = <&{/spmi/pmic@9}>;
+		status = "disabled";
+	};
+	/* Observed on the running EMUI reference with wlan0 associated. */
+	lya_wifi_mux25: pinctrl@fff11050 {
+		compatible = "pinctrl-single";
+		reg = <0 0xfff11050 0 0x1c>;
+		pinctrl-single,register-width = <32>;
+		pinctrl-single,function-mask = <7>;
+		#pinctrl-cells = <1>;
+		status = "disabled";
+		lya_wifi_gpio25_mux: wifi-gpio25-pins {
+			pinctrl-single,pins = <0 0 8 0 0x18 0>;
+		};
+	};
+	lya_wifi_mux31_33: pinctrl@fff110d4 {
+		compatible = "pinctrl-single";
+		reg = <0 0xfff110d4 0 0x44>;
+		pinctrl-single,register-width = <32>;
+		pinctrl-single,function-mask = <7>;
+		#pinctrl-cells = <1>;
+		status = "disabled";
+		lya_wifi_gpio31_mux: wifi-gpio31-pins {
+			pinctrl-single,pins = <0 0>;
+		};
+		lya_wifi_gpio32_mux: wifi-gpio32-pins {
+			pinctrl-single,pins = <0x18 0 0x2c 0>;
+		};
+		lya_wifi_gpio33_mux: wifi-gpio33-pins {
+			pinctrl-single,pins = <0x34 0 0x38 0>;
+		};
+		lya_pcie_perst_mux: pcie-perst-pins {
+			/* Reference GPIO268 (GPIO33 line 4), function zero. */
+			pinctrl-single,pins = <0x40 0>;
+		};
+		lya_bfgx_uart_mux: bfgx-uart-pins {
+			/* GPIO259–262: UART4 RX, TX, CTS and RTS. */
+			pinctrl-single,pins = <0x1c 1 0x20 1 0x24 1 0x28 1>;
+		};
+	};
+	lya_wifi_gpio_clocks: wifi-gpio-clocks {
+		compatible = "huawei,lya-wifi-gpio-clocks";
+		#clock-cells = <1>;
+		clocks = <&lya_touch_apb>;
+		clock-names = "apb";
+		hisilicon,sctrl-syscon = <&usb_audit_sctrl>;
+		status = "disabled";
+	};
+	lya_wifi_gpio25: gpio@fff0e000 {
+		compatible = "arm,pl061", "arm,primecell";
+		reg = <0 0xfff0e000 0 0x1000>;
+		interrupts = <0 109 4>;
+		gpio-controller;
+		#gpio-cells = <2>;
+		interrupt-controller;
+		#interrupt-cells = <2>;
+		clocks = <&lya_wifi_gpio_clocks 0>;
+		clock-names = "apb_pclk";
+		pinctrl-names = "default";
+		pinctrl-0 = <&lya_wifi_gpio25_mux>;
+		status = "disabled";
+	};
+	lya_wifi_gpio31: gpio@fff00000 {
+		compatible = "arm,pl061", "arm,primecell";
+		reg = <0 0xfff00000 0 0x1000>;
+		interrupts = <0 352 4>;
+		gpio-controller;
+		#gpio-cells = <2>;
+		interrupt-controller;
+		#interrupt-cells = <2>;
+		clocks = <&lya_wifi_gpio_clocks 1>;
+		clock-names = "apb_pclk";
+		pinctrl-names = "default";
+		pinctrl-0 = <&lya_wifi_gpio31_mux>;
+		status = "disabled";
+	};
+	lya_wifi_gpio32: gpio@fff01000 {
+		compatible = "arm,pl061", "arm,primecell";
+		reg = <0 0xfff01000 0 0x1000>;
+		interrupts = <0 353 4>;
+		gpio-controller;
+		#gpio-cells = <2>;
+		interrupt-controller;
+		#interrupt-cells = <2>;
+		clocks = <&lya_wifi_gpio_clocks 2>;
+		clock-names = "apb_pclk";
+		pinctrl-names = "default";
+		pinctrl-0 = <&lya_wifi_gpio32_mux>;
+		status = "disabled";
+	};
+	lya_wifi_gpio33: gpio@fff02000 {
+		compatible = "arm,pl061", "arm,primecell";
+		reg = <0 0xfff02000 0 0x1000>;
+		interrupts = <0 354 4>;
+		gpio-controller;
+		#gpio-cells = <2>;
+		interrupt-controller;
+		#interrupt-cells = <2>;
+		clocks = <&lya_wifi_gpio_clocks 3>;
+		clock-names = "apb_pclk";
+		pinctrl-names = "default";
+		pinctrl-0 = <&lya_wifi_gpio33_mux>;
+		status = "disabled";
+	};
+	lya_hi1103_identity: hi110x {
+		compatible = "hisilicon,hi110x", "hisilicon,hi1102";
+		hi110x,subchip_type = "hi1103";
+		/* Name from reference; an ACK clock provider is still required. */
+		huawei,pmu_clk32b = "clk_pmu32kb";
+		clocks = <&lya_wifi_pmu32kb>;
+		clock-names = "clk_pmu32kb";
+		hi110x,gpio_power_on = <&lya_wifi_gpio32 2 0>;
+		hi110x,gpio_wlan_power_on = <&lya_wifi_gpio25 0 0>;
+		hi110x,gpio_bfgx_power_on = <&lya_wifi_gpio25 2 0>;
+		hi110x,gpio_ssi_clk = <&lya_wifi_gpio33 1 0>;
+		hi110x,gpio_ssi_data = <&lya_wifi_gpio33 2 0>;
+		hi110x,asic_version;
+		status = "disabled";
+	};
+	lya_hi1103_wifi: hisi_wifi {
+		compatible = "hisilicon,hisi_wifi";
+		hi110x,gpio_host_wakeup_wlan = <&lya_wifi_gpio32 7 0>;
+		hi110x,gpio_wlan_wakeup_host = <&lya_wifi_gpio31 4 0>;
+		status = "disabled";
+	};
+	lya_hi1103_bfgx: hisi_bfgx {
+		compatible = "hisilicon,hisi_bfgx";
+		hi110x,gpio_bfgx_wakeup_host = <&lya_wifi_gpio25 6 0>;
+		hi110x,uart_port = "/dev/ttyAMA4";
+		hi110x,uart_pclk_normal;
+		status = "disabled";
+	};
+	lya_hi1103_customization: hisi_cust_cfg {
+		compatible = "hi110x,customize", "hi1102,customize";
+		ini_file_name = "/vendor/etc/cfg_laya_lx9_vb.ini";
+		status = "disabled";
+	};
+};

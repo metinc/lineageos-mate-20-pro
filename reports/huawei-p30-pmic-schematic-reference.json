@@ -1,0 +1,48 @@
+{
+  "status": "user_supplied_p30_schematic_visually_reviewed_comparison_reference_only",
+  "source": "User-supplied file; original publisher and exact board revision not independently verified",
+  "path_relative_to_project": "evidence/hardware/ilide.info-huawei-p30-pr_Hi6421V700.pdf",
+  "original_path_before_workspace_flattening": "../ilide.info-huawei-p30-pr_Hi6421V700.pdf",
+  "bytes": 1138071,
+  "sha256": "4c2205caadc855121aea448da9782142a951a59d1c8b1caf13ae31fa6c32c431",
+  "pages": 63,
+  "visually_reviewed_pdf_pages": [
+    14,
+    17
+  ],
+  "observations": [
+    {
+      "pdf_page": 14,
+      "sheet": 12,
+      "title": "Hi6421 DIGITAL INTERFACE",
+      "component": "U1000 HI6421V700",
+      "pins": {
+        "SRP": "F13",
+        "SRN": "F14",
+        "HKADC_IN10": "E17",
+        "SPMI_CLK": "K7",
+        "SPMI_DATA": "K6"
+      }
+    },
+    {
+      "pdf_page": 17,
+      "sheet": 15,
+      "title": "Battery & Fuel gauge",
+      "sense_resistor": "R1504 2mOhm between SRN and SRP",
+      "temperature_channel": "HKADC_IN10, BATT_TS_CON, 18k pullup to VOUT5_1V8",
+      "battery_id_channel": "HKADC_IN11, BATT_ID_CON, 68k pullup to VOUT5_1V8"
+    }
+  ],
+  "lya_corroboration": {
+    "independent_input": "work/touch-battery-reference/live.dtb",
+    "sha256": "c955011da0490d7db54d6840820c9d34ae76ee8a0259582fc336d096183d4088",
+    "r_coul_mohm": 2,
+    "adc_batt_temp": 10
+  },
+  "limitations": [
+    "Different phone board; do not copy GPIOs, regulator assignments, straps or component variants without LYA verification.",
+    "Schematic does not establish fuel-gauge register semantics, mailbox protocol or SOC algorithm.",
+    "Does not replace actual LYA battery profile selection or live charging telemetry."
+  ],
+  "driver_configuration_changed_based_on_pdf": false
+}

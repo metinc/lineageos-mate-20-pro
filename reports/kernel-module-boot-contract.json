@@ -1,0 +1,43 @@
+{
+  "date": "2026-11-07",
+  "source": "read-only ADB capture of existing EMUI9 vendor init files",
+  "files": {
+    "init.balong_modem.rc": {
+      "device_path": "/vendor/etc/init/init.balong_modem.rc",
+      "bytes": 1281,
+      "sha256": "8573320a8830b8682097c2e1b3c7527cb4e803c22c6ae1dd4a24662a25c5a75d"
+    },
+    "init.ko.rc": {
+      "device_path": "/vendor/etc/init/init.ko.rc",
+      "bytes": 314,
+      "sha256": "5ddfaa18f685a263be438222d228d80d878c8a290c6f548aec4086430a608c73"
+    }
+  },
+  "modules": {
+    "balong_modem": {
+      "device_path": "/vendor/modem/modem_driver/balong_modem.ko",
+      "trigger": "on fs: start modem_driver",
+      "service": "/vendor/bin/insmod",
+      "service_properties": [
+        "disabled",
+        "oneshot",
+        "class late_start",
+        "seclabel u:r:modem_driver:s0"
+      ],
+      "ordering_note": "Explicit on-fs start runs independently of its late_start class. post-fs waits for modem_sysboot_start; post-fs-data writes 1."
+    },
+    "hisi_dummy_ko": {
+      "device_path": "/vendor/lib/modules/hisi_dummy_ko.ko",
+      "trigger": "on post-fs: exec vendor_modprobe modprobe -a -d /vendor/lib/modules hisi_dummy_ko.ko"
+    },
+    "sw": {
+      "device_path": "/vendor/lib/modules/sw.ko",
+      "trigger": "Not found in the inspected init rules; accessory activation remains unaudited."
+    }
+  },
+  "deployment_requirement": "A future candidate must provide the jointly built module set before the on-fs modem_driver start. A replacement first performed at post-fs-data is too late for this start path.",
+  "deployment_method_selected": false,
+  "vendor_modified": false,
+  "phone_writes": 0,
+  "flash_ready": false
+}

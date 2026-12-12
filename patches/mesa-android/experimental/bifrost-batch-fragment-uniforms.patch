@@ -1,0 +1,155 @@
+diff --git a/src/gallium/drivers/panfrost/pan_cmdstream.c b/src/gallium/drivers/panfrost/pan_cmdstream.c
+--- a/src/gallium/drivers/panfrost/pan_cmdstream.c
++++ b/src/gallium/drivers/panfrost/pan_cmdstream.c
+@@ -1496,6 +1496,50 @@
+ }
+ #endif
+ 
++#if PAN_ARCH == 7
++/* The CPU fills each table while constructing the batch. The first draw to
++ * use a table queues its job, and every consumer depends on that same job.
++ * Only append reads from BOs with no preceding writer in the batch.
++ */
++static unsigned
++panfrost_gather_uniform_batch(struct panfrost_batch *batch, uint64_t destination,
++                             const uint64_t *sources, unsigned first,
++                             unsigned last)
++{
++   const unsigned capacity = 512;
++   unsigned count = 0;
++   for (unsigned i = first; i <= last; ++i)
++      count += sources[i] != 0;
++
++   uint64_t *words = batch->uniform_batch_words;
++   if (!words || words[0] + count > capacity) {
++      struct pan_ptr transfer = pan_pool_alloc_aligned(
++         &batch->pool.base, (1 + 2 * capacity) * sizeof(*words), 16);
++      if (!transfer.cpu)
++         return 0;
++
++      words = transfer.cpu;
++      words[0] = 0;
++      batch->uniform_batch_words = words;
++
++      panlib_gather_uniform_batch(batch, panlib_1d(2), PANLIB_BARRIER_NONE,
++                                 transfer.gpu);
++      batch->uniform_batch_dep = batch->jm.jobs.vtc_jc.job_index;
++   }
++
++   unsigned entry = words[0];
++   for (unsigned i = first; i <= last; ++i) {
++      if (!sources[i])
++         continue;
++      words[2 * entry + 1] = sources[i];
++      words[2 * entry + 2] = destination + 4 * i;
++      entry++;
++   }
++   words[0] = entry;
++   return batch->uniform_batch_dep;
++}
++#endif
++
+ static uint64_t
+ panfrost_emit_const_buf(struct panfrost_batch *batch,
+                         mesa_shader_stage stage, unsigned *buffer_count,
+@@ -1512,6 +1556,7 @@
+    uint64_t gpu_sources[PAN_MAX_PUSH] = {0};
+    unsigned first_gpu_word = PAN_MAX_PUSH;
+    unsigned last_gpu_word = 0;
++   bool can_batch_gpu_sources = true;
+    uint64_t gpu_bases[PIPE_MAX_CONSTANT_BUFFERS] = {0};
+    if (stage == MESA_SHADER_FRAGMENT)
+       batch->fragment_uniform_dep = 0;
+@@ -1639,9 +1684,13 @@
+             }
+ 
+             if (cb->buffer) {
+-               if (!gpu_bases[ubo_adj])
++               if (!gpu_bases[ubo_adj]) {
++                  struct panfrost_resource *resource = pan_resource(cb->buffer);
++                  can_batch_gpu_sources &=
++                     !panfrost_batch_writes_bo(batch, resource->bo);
+                   gpu_bases[ubo_adj] =
+                      panfrost_map_constant_buffer_gpu(batch, buf, ubo_adj);
++               }
+ 
+                gpu_sources[i] = gpu_bases[ubo_adj] + src.offset;
+                first_gpu_word = MIN2(first_gpu_word, i);
+@@ -1668,7 +1717,11 @@
+       push_cpu[i] = fau->words[i].constant;
+ 
+ #if PAN_ARCH == 7
+-   if (first_gpu_word != PAN_MAX_PUSH) {
++   if (first_gpu_word != PAN_MAX_PUSH && can_batch_gpu_sources)
++      batch->fragment_uniform_dep = panfrost_gather_uniform_batch(
++         batch, push_transfer.gpu, gpu_sources, first_gpu_word, last_gpu_word);
++
++   if (first_gpu_word != PAN_MAX_PUSH && !batch->fragment_uniform_dep) {
+       unsigned count = last_gpu_word - first_gpu_word + 1;
+       uint64_t sources = pan_pool_upload_aligned(&batch->pool.base,
+          &gpu_sources[first_gpu_word], count * sizeof(gpu_sources[0]), 8);
+diff --git a/src/gallium/drivers/panfrost/pan_job.c b/src/gallium/drivers/panfrost/pan_job.c
+--- a/src/gallium/drivers/panfrost/pan_job.c
++++ b/src/gallium/drivers/panfrost/pan_job.c
+@@ -343,6 +343,16 @@
+    return !!(*util_dynarray_element(&batch->bos, pan_bo_access, handle));
+ }
+ 
++bool
++panfrost_batch_writes_bo(const struct panfrost_batch *batch, struct panfrost_bo *bo)
++{
++   unsigned handle = panfrost_bo_handle(bo);
++   unsigned size = util_dynarray_num_elements(&batch->bos, pan_bo_access);
++   const pan_bo_access *access = util_dynarray_begin(&batch->bos);
++
++   return handle < size && (access[handle] & PAN_BO_ACCESS_WRITE);
++}
++
+ static void
+ panfrost_batch_add_bo_old(struct panfrost_batch *batch, struct panfrost_bo *bo,
+                           uint32_t flags)
+diff --git a/src/gallium/drivers/panfrost/pan_job.h b/src/gallium/drivers/panfrost/pan_job.h
+--- a/src/gallium/drivers/panfrost/pan_job.h
++++ b/src/gallium/drivers/panfrost/pan_job.h
+@@ -140,6 +140,8 @@
+ 
+    /* Bifrost GPU staging job for the current fragment fast uniforms. */
+    unsigned fragment_uniform_dep;
++   unsigned uniform_batch_dep;
++   uint64_t *uniform_batch_words;
+    unsigned nr_push_uniforms[MESA_SHADER_STAGES];
+    unsigned nr_uniform_buffers[MESA_SHADER_STAGES];
+    unsigned nr_varying_attribs[MESA_SHADER_STAGES];
+@@ -222,6 +224,9 @@
+ 
+ void panfrost_batch_add_bo(struct panfrost_batch *batch, struct panfrost_bo *bo);
+ 
++bool panfrost_batch_writes_bo(const struct panfrost_batch *batch,
++                             struct panfrost_bo *bo);
++
+ void panfrost_batch_write_bo(struct panfrost_batch *batch,
+                              struct panfrost_bo *bo);
+ 
+diff --git a/src/panfrost/libpan/libpan_copy.cl b/src/panfrost/libpan/libpan_copy.cl
+--- a/src/panfrost/libpan/libpan_copy.cl
++++ b/src/panfrost/libpan/libpan_copy.cl
+@@ -68,6 +68,19 @@
+ }
+ 
+ #if PAN_ARCH == 7
++/* The first 64-bit entry is the number of source/destination pairs. */
++KERNEL(32)
++panlib_gather_uniform_batch(global const uint64_t *words)
++{
++   uint count = (uint)words[0];
++   uint stride = 32 * cl_num_groups.x;
++   for (uint i = cl_global_id.x; i < count; i += stride) {
++      uintptr_t src = words[2 * i + 1];
++      uintptr_t dst = words[2 * i + 2];
++      *(global uint32_t *)dst = *(global const uint32_t *)src;
++   }
++}
++
+ /* Zero address entries are populated by the CPU. */
+ KERNEL(32)
+ panlib_gather_push_uniforms(global uint32_t *dst,

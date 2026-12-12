@@ -1,0 +1,43 @@
+{
+  "status": "signed_reference_cfc_reader_host_verified_not_loaded",
+  "source": "device/huawei/lya/ack/tee/reference-state/lya_tc_reference_state.c",
+  "source_sha256": "203c29dfb4d9aeead37086ab07979d342e42231c05aa9d28d50150f3407ec3e5",
+  "builder_sha256": "3fb0cf792cb9ff22424e1942d00b20c44889272a685856a01b40a2347b30db07",
+  "module": "work/kernel-ack-6.18/tee-port/reference-reader/20261111T215611.298976Z/lya_tc_reference_state.ko",
+  "module_sha256": "68294094157dc7d18cf77471db413b4362047c4f16e5046739c2c18b8e16792b",
+  "module_bytes": 221251,
+  "vermagic": "4.9.148-lya-diag-20261108+ SMP preempt mod_unload modversions aarch64",
+  "import_crcs": {
+    "module_layout": "0xc3a13926",
+    "param_ops_int": "0xcfeb421f",
+    "param_ops_ulong": "0xf64bcf4a",
+    "__stack_chk_guard": "0x8f678b07",
+    "__stack_chk_fail": "0xdb7305a1",
+    "printk": "0x27e1a049",
+    "probe_kernel_read": "0x2e1da9fb",
+    "kallsyms_lookup_name": "0xe007de41"
+  },
+  "certificate_sha256": "c96f3e832e024480ecfead3b900b4dfe4bf677e00ab18cf679ecd57abee1e2e8",
+  "signature_verified": true,
+  "certificate_in_kernel": true,
+  "compiler_plugins_match": true,
+  "protected_kernel_inputs": {
+    "work/kernel-reference-capture/out/.config": "aee9f910330a5d15ada2c06642b7849b6391730dbecea05922c03ac1e4d4787d",
+    "work/kernel-reference-capture/out/Module.symvers": "57d458cba4d752d14f5de60a59a7f8f221d9a3dcbdddff19164094b98e109ae8",
+    "work/kernel-reference-capture/out/arch/arm64/boot/Image": "b5200eac22f7619149461ab394fde6b21e813de16f6b4dcd28b8259eebe915de",
+    "work/kernel-reference-capture/out/include/generated/autoconf.h": "8b27f2919205e7cd438ed953cbe65dc931bae07d4cf2496fa23852a3edaec8c9",
+    "work/kernel-reference-capture/out/include/generated/utsrelease.h": "ab5185549efb44f7efbd85b716e4fe15e6e3641e34164c11a7bdc160aa00524a",
+    "work/kernel-reference-capture/kernel/source/randomize_layout_seed": "9a91153964bc56c5d30af8fa9579383d62f94001c0797461fc6dccc37374a89f",
+    "work/kernel-reference-capture/kernel/source/Makefile": "6a6051b1b07a2bd74dcc946dd4761e2f86c5d77585fe7e3566a164db2921b3b0",
+    "work/kernel-reference-capture/out/kernel/.kallsyms.o.cmd": "873db7da2ee63550dba17450864530107fe46ccb0ffe4deceb2d51af4ebad98f"
+  },
+  "protected_kernel_inputs_unchanged": true,
+  "build_log": "work/kernel-ack-6.18/tee-port/reference-reader/20261111T215611.298976Z/build.log",
+  "signature_verification": "CMS Verification successful",
+  "phone_operations": 0,
+  "limits": [
+    "Only fixed reference CFC boolean and code/rule region sizes are read.",
+    "No session keys, command queues or private memory buffers are read.",
+    "The boolean alone cannot distinguish a disabled CFC reply from an unrecognized firmware reply."
+  ]
+}

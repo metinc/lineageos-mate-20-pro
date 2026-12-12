@@ -1,0 +1,229 @@
+{
+  "status": "foundation_milestone_verified_lineage24_android17_physical_setup_ui_and_usb",
+  "before_boot_id": "ab11e201-4e43-47cc-a156-913754ac85b4",
+  "battery_capacity": 100,
+  "battery_temperature": 280,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "f15dad09ed750deccbce5f04ac000f8a398cfc56e0db4b10a2c780e9b1cf87bf",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-1882f23a0ad6/kernel.img",
+  "kernel_sha256": "1882f23a0ad6b461eefdb65c0f6267dd9654cd878b58c1a5f0d283fe43136e61",
+  "kernel_build_id": "92097a0b6cc27d3056c021c48bbf387a95e6bef2",
+  "system_image": {
+    "path": "artifacts/android17-ack-graphics-system-8f57c7619366/system.img",
+    "sha256": "8f57c76193667dc932bac9cda3e487d6dcc98f7537018e09674f11c69ce5de72",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "e2ae683acf3edca557e7df94e42a7c1d3c3034c2d686b0c592a69f7a4bd83207",
+  "graphics_vendor_image": {
+    "path": "artifacts/android17-ack-graphics-vendor-d16b629745b7/vendor.img",
+    "sha256": "d16b629745b7644b685a658894eb10c0a46eaff52cbe094d64f3c815522a016a",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-13T09:53:12.032694+00:00",
+  "flash_returncode": 0,
+  "flash_output": "ab11e201-4e43-47cc-a156-913754ac85b4\n100\n280\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.198 secs (127100121 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "68f420d7-597d-48c6-a4a9-a46545889d53",
+  "live_build_id_verified": true,
+  "live_dtb_verified": true,
+  "kernel_tainted": 0,
+  "root_usb_verified": true,
+  "reference_kernel_restored_before_handoff": true,
+  "reference_restore_evidence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v32-device/restore-before-handoff.log",
+    "sha256": "664c783f948af437e708a77dfc528e2c03da1f89c95ea5888b585fb8fcb6a19f"
+  },
+  "host_controls_snapshot": {
+    "path": "work/kernel-ack-6.18/keymint-test-v32-device/host-controls.json",
+    "sha256": "aa4379a4d4297adb96e38d10eb0d4b2310469d457ae933de9b942d69d046884c",
+    "files": 11
+  },
+  "graphics_mounts_verified": true,
+  "android_handoff_requested_utc": "2026-11-13T10:01:32.052681+00:00",
+  "android_watchdog_seconds": 2400,
+  "bringup_dexopt_skip_applied": true,
+  "standard_4g_heap_profile_verified": true,
+  "net_key_rcu_probe_passed": true,
+  "net_key_probe_argc_gate_verified": true,
+  "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+  "bringup_profile_applied_utc": "2026-11-13T10:06:06.320579+00:00",
+  "bringup_profile_evidence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v32-device/bringup-dexopt-profile.txt",
+    "sha256": "bd218b24d902c6790dbbd5eb8fe8179a5dcc4c148235ded367adaa7496c5e821"
+  },
+  "hardware_timeout_multiplier_verified": 5,
+  "visible_android_ui_proven": true,
+  "completion_proven": true,
+  "initial_probe_upload_race": {
+    "error": "early /data was still read-only",
+    "initial_log": "work/kernel-ack-6.18/keymint-test-v32-device/bringup-profile-worker.log",
+    "resumed_in_same_boot": true,
+    "resume_log": "work/kernel-ack-6.18/keymint-test-v32-device/bringup-profile-resume.log"
+  },
+  "last_verified_utc": "2026-11-13T10:07:50.764309+00:00",
+  "perfetto_relay_runtime_fix": {
+    "property": "traced.relay_producer_port",
+    "old_value": "vsock://-1:2010",
+    "new_value": "",
+    "scope": "runtime test only; immutable System V3 retains its AVF product default",
+    "source_origin": "work/android/packages/modules/Virtualization/build/apex/product_packages.mk:41",
+    "observed_pid": "3335",
+    "same_pid_seconds": 133.76999999999998,
+    "evidence": {
+      "perfetto-relay-properties-before.txt": {
+        "path": "work/kernel-ack-6.18/keymint-test-v32-device/perfetto-relay-properties-before.txt",
+        "sha256": "aafab999356d7db1476e5c9a04f43485d145e45eb0dbe75c569cc7202227d002"
+      },
+      "perfetto-relay-clear.txt": {
+        "path": "work/kernel-ack-6.18/keymint-test-v32-device/perfetto-relay-clear.txt",
+        "sha256": "e92a5ba4499ae51d8818e38c70f1fb38c885fb454ba62ec8198b3ed92df86158"
+      },
+      "perfetto-after-clear-1.txt": {
+        "path": "work/kernel-ack-6.18/keymint-test-v32-device/perfetto-after-clear-1.txt",
+        "sha256": "b6f4631f23e97452c52d47935601ea01f5ba07492b8d693ac9e650b837b7358b"
+      },
+      "perfetto-after-clear-2.txt": {
+        "path": "work/kernel-ack-6.18/keymint-test-v32-device/perfetto-after-clear-2.txt",
+        "sha256": "4e608bf2c4d28cee8ea2913bcd5bef66cd00b163e424760f28102326b118a00b"
+      }
+    }
+  },
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-13T10:41:20.411431+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "84eb820c3a10b106615f10d2e3d7fb1640c1e9e76265ae90d6e735f8e324471f"
+    },
+    "evidence": {
+      "path": "work/kernel-ack-6.18/keymint-test-v32-device/maintained-bringup-profile.txt",
+      "sha256": "9b01327ff083a8f9d14fb366f8ce873b96fcd739079850d102c63724c78f457a"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true
+  },
+  "previous_maintained_profile": {
+    "applied_utc": "2026-11-13T10:17:22.425846+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "c5a6ccb34b24191dc99d95163f6cedfcdec63af86ca60e826f8fa2413762280b"
+    },
+    "evidence": {
+      "path": "work/kernel-ack-6.18/keymint-test-v32-device/maintained-bringup-profile.txt",
+      "sha256": "1515beed9e3c842892613d3b0a1b25282bf65657c60f6e919d7c391a110861af"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "does_not_prove_android_ui": true,
+    "source_snapshot": "work/kernel-ack-6.18/keymint-test-v32-device/host-controls-at-test/maintained-profile-v1.py",
+    "log_snapshot": "work/kernel-ack-6.18/keymint-test-v32-device/host-controls-at-test/maintained-profile-v1.txt"
+  },
+  "physical_display_ui_verified": true,
+  "android_boot_completed": true,
+  "usb_bidirectional_roundtrip_verified": true,
+  "kernel_live_build_id_reverified": true,
+  "foundation_requirements_verified": true,
+  "final_verified_utc": "2026-11-13T10:43:25.952712+00:00",
+  "stable_processes": {
+    "system_server": 8576,
+    "systemui": 13023,
+    "setupwizard": 14297
+  },
+  "runtime_profile_source_snapshot": "work/kernel-ack-6.18/keymint-test-v32-device/host-controls-at-test/maintained-profile-final.py",
+  "usb_reenumeration_observed": {
+    "recovered_in_same_boot": true,
+    "original_stream_exit": 255,
+    "resumed_log": "work/kernel-ack-6.18/keymint-test-v32-device/android-logcat-after-usb-reconnect.txt"
+  },
+  "limitations": [
+    "Diagnostic host-assisted boot; cold unattended UI boot not independently repeated",
+    "Volatile 1 GiB RAM data and 2400-second automatic return watchdog",
+    "CPU0 only; PWM G1 UFS; software rendering into retained boot scanout",
+    "Reference Health/Power/Audio HALs; no real battery/charging/audio hardware support claim",
+    "No completed touch, radio, Wi-Fi, camera, GPU or secure Huawei TEE port",
+    "Vendor V10 retains mode0660; maintained runtime profile sets DRM card0 to0666 with SELinux Enforcing",
+    "App zygote preload timeout300000 and ART first-boot skip are diagnostic settings"
+  ],
+  "foundation_evidence": {
+    "foundation-final-live-check.txt": {
+      "path": "work/kernel-ack-6.18/keymint-test-v32-device/foundation-final-live-check.txt",
+      "sha256": "b44856765c68b347d1578e4d00d64a14fe9cc4866affd1a4d5c9357321e804c7",
+      "bytes": 122
+    },
+    "final-kernel-notes.bin": {
+      "path": "work/kernel-ack-6.18/keymint-test-v32-device/final-kernel-notes.bin",
+      "sha256": "7bb0e1ac7672605dfeb3d855defbfb85e7429e1194bd1084f61ebdbf6fadfc4a",
+      "bytes": 84
+    },
+    "ui-live-identity.txt": {
+      "path": "work/kernel-ack-6.18/keymint-test-v32-device/ui-live-identity.txt",
+      "sha256": "f305c9427282ce6cbb13f327e43307c637b28e94d003854d8e6bedabc09daaaf",
+      "bytes": 311
+    },
+    "usb-roundtrip.json": {
+      "path": "work/kernel-ack-6.18/keymint-test-v32-device/usb-roundtrip.json",
+      "sha256": "d891f7000eae2a4d9b3883b9fdad9fdc6ab50e614f59399d71002a421f57960f",
+      "bytes": 461
+    },
+    "android-screen-after-card-access.png": {
+      "path": "work/kernel-ack-6.18/keymint-test-v32-device/android-screen-after-card-access.png",
+      "sha256": "8d2d6ede43ca07ef0c082078ff52267365396caff5228c25a51a9489c03e1850",
+      "bytes": 89910
+    },
+    "android-ui-after-card-access.jpg": {
+      "path": "work/kernel-ack-6.18/keymint-test-v32-device/android-ui-after-card-access.jpg",
+      "sha256": "8886da1846224f3816e02449785926c8c4b74e66a9596708dd91cefd32d0b78c",
+      "bytes": 280213
+    },
+    "android-ui-after-card-access.mkv.capture.json": {
+      "path": "work/kernel-ack-6.18/keymint-test-v32-device/android-ui-after-card-access.mkv.capture.json",
+      "sha256": "b4ee169c8db0b54790b3be9ff1054f3c10261faddfc631ecca55830a9c305ea6",
+      "bytes": 440
+    },
+    "drm-card-app-access-test.txt": {
+      "path": "work/kernel-ack-6.18/keymint-test-v32-device/drm-card-app-access-test.txt",
+      "sha256": "332e674759d9861aade24d75ee620569a0b1727181a9971205775b777cea7417",
+      "bytes": 599
+    },
+    "webview-ordered-framework-restart.txt": {
+      "path": "work/kernel-ack-6.18/keymint-test-v32-device/webview-ordered-framework-restart.txt",
+      "sha256": "d7ffed0ecb3d212f8193186770c90f6fe2bb0e5d332d9477688f7c0532f7abf9",
+      "bytes": 88
+    },
+    "webview-preload-timeout-request.json": {
+      "path": "work/kernel-ack-6.18/keymint-test-v32-device/webview-preload-timeout-request.json",
+      "sha256": "5d89a1e6ffe0dd018a553a87b59dfe7cb2cbe218a8e2f6bc007545e079901e89",
+      "bytes": 3819
+    },
+    "maintained-bringup-profile.txt": {
+      "path": "work/kernel-ack-6.18/keymint-test-v32-device/maintained-bringup-profile.txt",
+      "sha256": "9b01327ff083a8f9d14fb366f8ce873b96fcd739079850d102c63724c78f457a",
+      "bytes": 533
+    },
+    "wake-and-start-setupwizard.txt": {
+      "path": "work/kernel-ack-6.18/keymint-test-v32-device/wake-and-start-setupwizard.txt",
+      "sha256": "990bb71010d5c434ff495e2adaab6f67d1554cbdd89ad5312dcf8d030731c8a6",
+      "bytes": 322
+    }
+  },
+  "foundation_milestone_complete": true,
+  "production_rom_complete": false,
+  "trial_finished": true,
+  "reference_return_verified": true,
+  "reference_return_boot_id": "785a28a8-d943-479c-af66-7d6fe672e67a",
+  "reference_return_evidence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v32-device/reference-return.txt",
+    "sha256": "77efb9c69ed50e0bf2f26e59308271cf9e5f7b0aa09628562bfe07894804122e"
+  },
+  "reference_battery_capacity": 100,
+  "reference_battery_temperature": 280
+}

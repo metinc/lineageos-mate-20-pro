@@ -1,0 +1,105 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* Conservative bring-up policy; keep independent CPU/GPU hardware guards. */
+&{/cpus/cpu@0} { #cooling-cells = <2>; };
+&{/cpus/cpu@400} { #cooling-cells = <2>; };
+&{/cpus/cpu@600} { #cooling-cells = <2>; };
+
+/ {
+	lya_thermal: lya-thermal {
+		compatible = "huawei,lya-thermal";
+		#thermal-sensor-cells = <1>;
+		huawei,cpu-temperature = <&{/lya-cpu-temperature}>;
+		huawei,battery-supply = "lya-battery";
+		hisilicon,usb-voltage = <&usb_voltage>;
+	};
+	thermal-zones {
+		cluster0 {
+			polling-delay = <1000>;
+			polling-delay-passive = <1000>;
+			thermal-sensors = <&lya_thermal 0>;
+			trips {
+				lya_cpu0_hot: passive {
+					temperature = <70000>;
+					hysteresis = <5000>;
+					type = "passive";
+				};
+				critical {
+					temperature = <105000>;
+					hysteresis = <0>;
+					type = "critical";
+				};
+			};
+			cooling-maps {
+				all-cpu-domains {
+					trip = <&lya_cpu0_hot>;
+					cooling-device = <&{/cpus/cpu@0} 0xffffffff 0xffffffff>,
+						<&{/cpus/cpu@400} 0xffffffff 0xffffffff>,
+						<&{/cpus/cpu@600} 0xffffffff 0xffffffff>;
+				};
+			};
+		};
+		cluster1 {
+			polling-delay = <1000>;
+			polling-delay-passive = <1000>;
+			thermal-sensors = <&lya_thermal 1>;
+			trips {
+				lya_cpu1_hot: passive {
+					temperature = <70000>;
+					hysteresis = <5000>;
+					type = "passive";
+				};
+				critical {
+					temperature = <105000>;
+					hysteresis = <0>;
+					type = "critical";
+				};
+			};
+			cooling-maps {
+				all-cpu-domains {
+					trip = <&lya_cpu1_hot>;
+					cooling-device = <&{/cpus/cpu@0} 0xffffffff 0xffffffff>,
+						<&{/cpus/cpu@400} 0xffffffff 0xffffffff>,
+						<&{/cpus/cpu@600} 0xffffffff 0xffffffff>;
+				};
+			};
+		};
+		gpu {
+			polling-delay = <1000>;
+			polling-delay-passive = <1000>;
+			thermal-sensors = <&lya_thermal 2>;
+			trips {
+				critical {
+					temperature = <85000>;
+					hysteresis = <0>;
+					type = "critical";
+				};
+			};
+		};
+		battery {
+			polling-delay = <5000>;
+			polling-delay-passive = <5000>;
+			thermal-sensors = <&lya_thermal 3>;
+			trips {
+				lya_battery_hot: passive {
+					temperature = <42000>;
+					hysteresis = <2000>;
+					type = "passive";
+				};
+			};
+			cooling-maps {
+				all-cpu-domains {
+					trip = <&lya_battery_hot>;
+					cooling-device = <&{/cpus/cpu@0} 0xffffffff 0xffffffff>,
+						<&{/cpus/cpu@400} 0xffffffff 0xffffffff>,
+						<&{/cpus/cpu@600} 0xffffffff 0xffffffff>;
+				};
+			};
+		};
+		system_h {
+			/* The board sensor is read on demand until the allocator is enabled. */
+			polling-delay = <0>;
+			polling-delay-passive = <0>;
+			thermal-sensors = <&lya_thermal 4>;
+		};
+	};
+};

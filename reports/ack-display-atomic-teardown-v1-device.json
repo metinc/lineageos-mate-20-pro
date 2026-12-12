@@ -1,0 +1,86 @@
+{
+  "status": "atomic_teardown_rejection_fixed_on_device_panel_and_retirement_incomplete",
+  "boot_report": "reports/user-android17-261117151509614584.json",
+  "kernel_build_id": "04313896af35379d48a0be6aa4a9bfe746677eb6",
+  "boot_id": "af2cd683-98c5-41c2-858e-2c5e19e67897",
+  "baseline_composer_sha256": "269d23ba321904db9e781c396e539c8024aa12ad8b12df5a30f6beb33c16c545",
+  "patched_composer": {
+    "path": "work/display-reliability/composer-patched",
+    "sha256": "d55f5731cc7b72704d65290d7e06d995eb1a2193b80d7fec52457b7418b81f24"
+  },
+  "build_log": {
+    "path": "work/display-reliability/composer-build.log",
+    "sha256": "ec9efd20a6f877ebaff176c1ea9eab08c71c11d5778f154fd55a8a784855b26c"
+  },
+  "build_jobs": 24,
+  "host_test": "scripts/test_ack_composer_teardown.py passed",
+  "runtime_method": "Temporary bind mount over the vendor executable and init service restart; vendor loop1 remained read-only. Selected system/vendor image files unchanged.",
+  "post_restart_surfaceflinger_pid": 5531,
+  "post_restart_composer_pid": 5533,
+  "post_test_kernel_taint": 0,
+  "baseline_failure": [
+    "Cannot update plane of a disabled CRTC",
+    "primary plane missing",
+    "setPowerMode(Off) BAD_PARAMETER"
+  ],
+  "corrected_commit": {
+    "kernel_uptime_seconds": 900.160748,
+    "trace": {
+      "path": "reports/ack-display-atomic-teardown-v1-trace.txt",
+      "sha256": "e9261a71ddc2a3394fe532ce1e19559f555cfbad211b56032a74701927660da8"
+    },
+    "result": "Plane detached, CRTC mode cleared, connector detached and CRTC disabled in one accepted blocking atomic transaction."
+  },
+  "evidence": {
+    "drm-debug-off.txt": {
+      "path": "work/display-reliability/drm-debug-off.txt",
+      "sha256": "60536b543763a5569ea6b600fea470d991408e85d232a5a7d849bd820fd338c9"
+    },
+    "patched-off-state.txt": {
+      "path": "work/display-reliability/patched-off-state.txt",
+      "sha256": "d8cfbcdaaec33bbc516e95bf4e73c0ae53f214e6580d3056087a8bedc55001a0"
+    },
+    "patched-wake-state.txt": {
+      "path": "work/display-reliability/patched-wake-state.txt",
+      "sha256": "02a6899e86b6e37cbaf1438dc213cbad77716ec1afc829322b83ce7884e6df52"
+    },
+    "patched-off.jpg": {
+      "path": "work/display-reliability/patched-off.jpg",
+      "sha256": "5d333a68199ba11b731dc6cc814945bd20c6e3d804641190935ac361185c90db"
+    },
+    "patched-wake.jpg": {
+      "path": "work/display-reliability/patched-wake.jpg",
+      "sha256": "3012a8e90d5f2da96fa9d723488cdc7bb31816775a2c43f765aef10f7df72ed8"
+    }
+  },
+  "remaining": [
+    "The direct driver still has no hardware panel-off callback; accepted KMS disable does not establish panel shutdown.",
+    "Wake still logs could not create drm fb -22; under investigation.",
+    "Physical buffer retirement still uses the experimental later-submission rule.",
+    "Cold panel initialization, independent physical button off/on and short suspend/resume acceptance remain unverified."
+  ],
+  "framebuffer_import_followup": {
+    "evidence": {
+      "path": "work/display-reliability/import-debug-full.txt",
+      "sha256": "a17cc31e3756b92bcc2393d87efea38ffd1f712c26f46bdfd3f054bf76e56e1b"
+    },
+    "kernel_rejections": [
+      "Framebuffer height 72 is below the configured minimum 3120.",
+      "Framebuffer width 1920 exceeds the configured maximum 1440."
+    ],
+    "meaning": "Composer imports off-screen layer buffers as well as the full-screen client target. Framebuffer object bounds are currently conflated with the fixed scanout geometry.",
+    "does_not_establish_wake_failure": true
+  },
+  "reference_return": {
+    "evidence": {
+      "path": "work/display-reliability/reference-return.txt",
+      "sha256": "375c8736983f2373db73b729c3f1378b84980e3b855501676111af7fb5fe9987"
+    },
+    "boot_id": "b02032cf-6d59-4654-af7c-b26cf518fe30",
+    "boot_completed": true,
+    "root": true,
+    "kernel_and_ramdisk_readback_verified": true,
+    "capacity_percent": 100,
+    "temperature_tenths_c": 340
+  }
+}

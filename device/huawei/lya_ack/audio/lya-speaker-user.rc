@@ -1,0 +1,17 @@
+service vendor.lya-speaker /vendor/bin/lya-speaker-broker
+    class hal
+    user audio
+    group audio
+    socket lya-speaker seqpacket 0660 audio audio
+
+service vendor.lya-microphone /vendor/bin/lya-speaker-broker capture
+    class hal
+    user audio
+    group audio
+    socket lya-microphone seqpacket 0660 audio audio
+
+service vendor.lya-voice /vendor/bin/lya-speaker-broker voice
+    class hal
+    user audio
+    group audio
+    socket lya-voice seqpacket 0660 audio audio

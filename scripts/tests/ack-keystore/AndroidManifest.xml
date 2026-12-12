@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lya.trustedcore.probe">
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="37" />
+    <application android:allowBackup="false" android:label="LYA Keystore Check" />
+    <instrumentation android:name=".KeystoreCheck"
+        android:targetPackage="org.lya.trustedcore.probe" />
+</manifest>

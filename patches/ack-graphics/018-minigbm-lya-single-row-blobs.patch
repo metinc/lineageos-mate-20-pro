@@ -1,0 +1,27 @@
+diff --git a/dumb_driver.c b/dumb_driver.c
+--- a/dumb_driver.c
++++ b/dumb_driver.c
+@@ -130,10 +130,22 @@
+ 	return lya_bo_cpu_sync(bo, mapping, false);
+ }
+ 
++static int lya_dumb_bo_create(struct bo *bo, uint32_t width, uint32_t height, uint32_t format,
++			      uint64_t use_flags)
++{
++	/* BLOB buffers are byte arrays. Keep their single row instead of
++	 * allocating 64 times their size for a tiled render target.
++	 */
++	if (format == DRM_FORMAT_R8 && height == 1 && !(use_flags & BO_USE_HW_MASK))
++		return drv_dumb_bo_create_ex(bo, width, height, format, use_flags,
++					     BO_QUIRK_DUMB32BPP);
++	return drv_dumb_bo_create(bo, width, height, format, use_flags);
++}
++
+ const struct backend backend_lya = {
+ 	.name = "lya-boot-display",
+ 	.init = lya_dumb_init,
+-	.bo_create = drv_dumb_bo_create,
++	.bo_create = lya_dumb_bo_create,
+ 	.bo_create_with_modifiers = dumb_bo_create_with_modifiers,
+ 	.bo_destroy = drv_dumb_bo_destroy,
+ 	.bo_import = drv_prime_bo_import,

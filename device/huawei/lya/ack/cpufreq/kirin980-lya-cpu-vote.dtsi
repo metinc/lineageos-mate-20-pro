@@ -1,0 +1,128 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* Experimental LYA hardware votes with in-driver CPU temperature guard.
+ * OPP lists are the observed 9.1 board policy, filtered for this device.
+ */
+/ {
+    lya_cpu_vote_clk: lya-cpu-vote-clock {
+        compatible = "huawei,kirin980-lya-cpu-vote-clock";
+        #clock-cells = <1>;
+        huawei,experimental-cpu-vote;
+        hisilicon,cpu-vote-owner = <&usb_voltage>;
+        huawei,cpu-temperature = <&lya_cpu_temperature>;
+    };
+    lya_cpu_opp0: lya-cpu-opp-0 {
+        compatible = "operating-points-v2";
+        opp-shared;
+        opp-830000000 { opp-hz = /bits/ 64 <830000000>; clock-latency-ns = <2000000>; };
+        opp-980000000 { opp-hz = /bits/ 64 <980000000>; clock-latency-ns = <2000000>; };
+        opp-1056000000 { opp-hz = /bits/ 64 <1056000000>; clock-latency-ns = <2000000>; };
+        opp-1152000000 { opp-hz = /bits/ 64 <1152000000>; clock-latency-ns = <2000000>; };
+        opp-1248000000 { opp-hz = /bits/ 64 <1248000000>; clock-latency-ns = <2000000>; };
+        opp-1325000000 { opp-hz = /bits/ 64 <1325000000>; clock-latency-ns = <2000000>; };
+        opp-1421000000 { opp-hz = /bits/ 64 <1421000000>; clock-latency-ns = <2000000>; };
+        opp-1517000000 { opp-hz = /bits/ 64 <1517000000>; clock-latency-ns = <2000000>; };
+        opp-1613000000 { opp-hz = /bits/ 64 <1613000000>; clock-latency-ns = <2000000>; };
+        opp-1709000000 { opp-hz = /bits/ 64 <1709000000>; clock-latency-ns = <2000000>; };
+        opp-1805000000 { opp-hz = /bits/ 64 <1805000000>; clock-latency-ns = <2000000>; };
+    };
+    lya_cpu_opp1: lya-cpu-opp-1 {
+        compatible = "operating-points-v2";
+        opp-shared;
+        opp-826000000 { opp-hz = /bits/ 64 <826000000>; clock-latency-ns = <2000000>; };
+        opp-903000000 { opp-hz = /bits/ 64 <903000000>; clock-latency-ns = <2000000>; };
+        opp-1018000000 { opp-hz = /bits/ 64 <1018000000>; clock-latency-ns = <2000000>; };
+        opp-1114000000 { opp-hz = /bits/ 64 <1114000000>; clock-latency-ns = <2000000>; };
+        opp-1210000000 { opp-hz = /bits/ 64 <1210000000>; clock-latency-ns = <2000000>; };
+        opp-1306000000 { opp-hz = /bits/ 64 <1306000000>; clock-latency-ns = <2000000>; };
+        opp-1402000000 { opp-hz = /bits/ 64 <1402000000>; clock-latency-ns = <2000000>; };
+        opp-1517000000 { opp-hz = /bits/ 64 <1517000000>; clock-latency-ns = <2000000>; };
+        opp-1594000000 { opp-hz = /bits/ 64 <1594000000>; clock-latency-ns = <2000000>; };
+        opp-1671000000 { opp-hz = /bits/ 64 <1671000000>; clock-latency-ns = <2000000>; };
+        opp-1805000000 { opp-hz = /bits/ 64 <1805000000>; clock-latency-ns = <2000000>; };
+        opp-1920000000 { opp-hz = /bits/ 64 <1920000000>; clock-latency-ns = <2000000>; };
+    };
+    lya_cpu_opp2: lya-cpu-opp-2 {
+        compatible = "operating-points-v2";
+        opp-shared;
+        opp-1460000000 { opp-hz = /bits/ 64 <1460000000>; clock-latency-ns = <2000000>; };
+        opp-1594000000 { opp-hz = /bits/ 64 <1594000000>; clock-latency-ns = <2000000>; };
+        opp-1671000000 { opp-hz = /bits/ 64 <1671000000>; clock-latency-ns = <2000000>; };
+        opp-1767000000 { opp-hz = /bits/ 64 <1767000000>; clock-latency-ns = <2000000>; };
+        opp-1863000000 { opp-hz = /bits/ 64 <1863000000>; clock-latency-ns = <2000000>; };
+        opp-1959000000 { opp-hz = /bits/ 64 <1959000000>; clock-latency-ns = <2000000>; };
+        opp-2036000000 { opp-hz = /bits/ 64 <2036000000>; clock-latency-ns = <2000000>; };
+        opp-2112000000 { opp-hz = /bits/ 64 <2112000000>; clock-latency-ns = <2000000>; };
+        opp-2208000000 { opp-hz = /bits/ 64 <2208000000>; clock-latency-ns = <2000000>; };
+        opp-2304000000 { opp-hz = /bits/ 64 <2304000000>; clock-latency-ns = <2000000>; };
+        opp-2420000000 { opp-hz = /bits/ 64 <2420000000>; clock-latency-ns = <2000000>; };
+        opp-2496000000 { opp-hz = /bits/ 64 <2496000000>; clock-latency-ns = <2000000>; };
+        opp-2600000000 { opp-hz = /bits/ 64 <2600000000>; clock-latency-ns = <2000000>; };
+    };
+};
+
+&usb_voltage { huawei,enable-cpu-vote; };
+
+&{/cpus} {
+    cpu-map {
+        cluster0 {
+            core0 { cpu = <&{/cpus/cpu@0}>; };
+            core1 { cpu = <&{/cpus/cpu@100}>; };
+            core2 { cpu = <&{/cpus/cpu@200}>; };
+            core3 { cpu = <&{/cpus/cpu@300}>; };
+        };
+        cluster1 {
+            core0 { cpu = <&{/cpus/cpu@400}>; };
+            core1 { cpu = <&{/cpus/cpu@500}>; };
+        };
+        cluster2 {
+            core0 { cpu = <&{/cpus/cpu@600}>; };
+            core1 { cpu = <&{/cpus/cpu@700}>; };
+        };
+    };
+};
+
+/*
+ * The LYA reference DT assigns 317, 752 and 1024 capacity at 1805, 1920
+ * and 2600 MHz. Express the same ratios per MHz for ACK's topology parser,
+ * which multiplies each value by its policy's maximum frequency.
+ */
+&{/cpus/cpu@0} {
+    clocks = <&lya_cpu_vote_clk 0>;
+    operating-points-v2 = <&lya_cpu_opp0>;
+    capacity-dmips-mhz = <446>;
+};
+&{/cpus/cpu@100} {
+    clocks = <&lya_cpu_vote_clk 0>;
+    operating-points-v2 = <&lya_cpu_opp0>;
+    capacity-dmips-mhz = <446>;
+};
+&{/cpus/cpu@200} {
+    clocks = <&lya_cpu_vote_clk 0>;
+    operating-points-v2 = <&lya_cpu_opp0>;
+    capacity-dmips-mhz = <446>;
+};
+&{/cpus/cpu@300} {
+    clocks = <&lya_cpu_vote_clk 0>;
+    operating-points-v2 = <&lya_cpu_opp0>;
+    capacity-dmips-mhz = <446>;
+};
+&{/cpus/cpu@400} {
+    clocks = <&lya_cpu_vote_clk 1>;
+    operating-points-v2 = <&lya_cpu_opp1>;
+    capacity-dmips-mhz = <995>;
+};
+&{/cpus/cpu@500} {
+    clocks = <&lya_cpu_vote_clk 1>;
+    operating-points-v2 = <&lya_cpu_opp1>;
+    capacity-dmips-mhz = <995>;
+};
+&{/cpus/cpu@600} {
+    clocks = <&lya_cpu_vote_clk 2>;
+    operating-points-v2 = <&lya_cpu_opp2>;
+    capacity-dmips-mhz = <1000>;
+};
+&{/cpus/cpu@700} {
+    clocks = <&lya_cpu_vote_clk 2>;
+    operating-points-v2 = <&lya_cpu_opp2>;
+    capacity-dmips-mhz = <1000>;
+};

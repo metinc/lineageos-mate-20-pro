@@ -1,0 +1,12 @@
+package {
+    default_applicable_licenses: [],
+}
+
+android_app_set {
+    name: "HuaweiCamera",
+    set: "proprietary/HuaweiCamera.apks",
+    enabled: select(soong_config_variable("lya_ack", "defer_camera"), {
+        true: false,
+        default: true,
+    }),
+}

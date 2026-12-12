@@ -1,0 +1,158 @@
+{
+  "status": "actual_compiled_policy_approved_swiftshader_domains_verified",
+  "method": "Inverse neverallow assertions against actual linked binary; the approved four permissions must violate the inverse assertion, while servicemanager must pass it.",
+  "cases": [
+    {
+      "domain": "surfaceflinger",
+      "execmem_allowed": true,
+      "inverse_neverallow_returncode": 255,
+      "command": [
+        "work/out-gapps/host/linux-x86/bin/sepolicy-analyze",
+        "work/ack-graphics-policy-check/policy",
+        "neverallow",
+        "-n",
+        "neverallow surfaceflinger self:process execmem;"
+      ],
+      "log": "work/ack-swiftshader-policy-check/surfaceflinger.log"
+    },
+    {
+      "domain": "bootanim",
+      "execmem_allowed": true,
+      "inverse_neverallow_returncode": 255,
+      "command": [
+        "work/out-gapps/host/linux-x86/bin/sepolicy-analyze",
+        "work/ack-graphics-policy-check/policy",
+        "neverallow",
+        "-n",
+        "neverallow bootanim self:process execmem;"
+      ],
+      "log": "work/ack-swiftshader-policy-check/bootanim.log"
+    },
+    {
+      "domain": "zygote",
+      "execmem_allowed": true,
+      "inverse_neverallow_returncode": 255,
+      "command": [
+        "work/out-gapps/host/linux-x86/bin/sepolicy-analyze",
+        "work/ack-graphics-policy-check/policy",
+        "neverallow",
+        "-n",
+        "neverallow zygote self:process execmem;"
+      ],
+      "log": "work/ack-swiftshader-policy-check/zygote.log"
+    },
+    {
+      "domain": "system_server",
+      "execmem_allowed": true,
+      "inverse_neverallow_returncode": 255,
+      "command": [
+        "work/out-gapps/host/linux-x86/bin/sepolicy-analyze",
+        "work/ack-graphics-policy-check/policy",
+        "neverallow",
+        "-n",
+        "neverallow system_server self:process execmem;"
+      ],
+      "log": "work/ack-swiftshader-policy-check/system_server.log"
+    },
+    {
+      "domain": "servicemanager",
+      "execmem_allowed": false,
+      "inverse_neverallow_returncode": 0,
+      "command": [
+        "work/out-gapps/host/linux-x86/bin/sepolicy-analyze",
+        "work/ack-graphics-policy-check/policy",
+        "neverallow",
+        "-n",
+        "neverallow servicemanager self:process execmem;"
+      ],
+      "log": "work/ack-swiftshader-policy-check/servicemanager.log"
+    }
+  ],
+  "neverallows_disabled": false,
+  "inputs": {
+    "work/out-gapps/host/linux-x86/bin/sepolicy-analyze": "10cf86f3d15df9aa41a51b67430666a35ed5863e248734ca8bb6e8d5cc3488a7",
+    "work/ack-swiftshader-policy-check/compiled-policy": "9980ca11671a4502ae5e9d7903fe4b8c073751973c00ca6a8f2ee8cd95177341",
+    "work/ack-swiftshader-policy-check/surfaceflinger.log": "db78698990e72f7190c95d77da329172585e0c542d5c28ec468d4cd52c1673d1",
+    "work/ack-swiftshader-policy-check/bootanim.log": "3c8f116dfe05e91b6fd2949b8df4a4b501c4d94f582a942d7d53423f385ea688",
+    "work/ack-swiftshader-policy-check/zygote.log": "4b6a8ebbe7e7c19cfb61054d02167b1a61093d163b0baf63b31b0468e60565bf",
+    "work/ack-swiftshader-policy-check/system_server.log": "fd646790703fe2ecc754fdc0ba060c037e2070c650a806050ffd4700d7a47a0e",
+    "work/ack-swiftshader-policy-check/servicemanager.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "work/ack-graphics-vendor-v4/combined-policy": "9980ca11671a4502ae5e9d7903fe4b8c073751973c00ca6a8f2ee8cd95177341",
+    "work/ack-swiftshader-policy-check/image-pair-surfaceflinger.log": "db78698990e72f7190c95d77da329172585e0c542d5c28ec468d4cd52c1673d1",
+    "work/ack-swiftshader-policy-check/image-pair-bootanim.log": "3c8f116dfe05e91b6fd2949b8df4a4b501c4d94f582a942d7d53423f385ea688",
+    "work/ack-swiftshader-policy-check/image-pair-zygote.log": "4b6a8ebbe7e7c19cfb61054d02167b1a61093d163b0baf63b31b0468e60565bf",
+    "work/ack-swiftshader-policy-check/image-pair-system_server.log": "fd646790703fe2ecc754fdc0ba060c037e2070c650a806050ffd4700d7a47a0e",
+    "work/ack-swiftshader-policy-check/image-pair-servicemanager.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "hardware_fix_verified": false,
+  "actual_image_pair_policy_cases": [
+    {
+      "domain": "surfaceflinger",
+      "execmem_allowed": true,
+      "inverse_neverallow_returncode": 255,
+      "command": [
+        "work/out-gapps/host/linux-x86/bin/sepolicy-analyze",
+        "work/ack-graphics-vendor-v4/combined-policy",
+        "neverallow",
+        "-n",
+        "neverallow surfaceflinger self:process execmem;"
+      ],
+      "log": "work/ack-swiftshader-policy-check/image-pair-surfaceflinger.log"
+    },
+    {
+      "domain": "bootanim",
+      "execmem_allowed": true,
+      "inverse_neverallow_returncode": 255,
+      "command": [
+        "work/out-gapps/host/linux-x86/bin/sepolicy-analyze",
+        "work/ack-graphics-vendor-v4/combined-policy",
+        "neverallow",
+        "-n",
+        "neverallow bootanim self:process execmem;"
+      ],
+      "log": "work/ack-swiftshader-policy-check/image-pair-bootanim.log"
+    },
+    {
+      "domain": "zygote",
+      "execmem_allowed": true,
+      "inverse_neverallow_returncode": 255,
+      "command": [
+        "work/out-gapps/host/linux-x86/bin/sepolicy-analyze",
+        "work/ack-graphics-vendor-v4/combined-policy",
+        "neverallow",
+        "-n",
+        "neverallow zygote self:process execmem;"
+      ],
+      "log": "work/ack-swiftshader-policy-check/image-pair-zygote.log"
+    },
+    {
+      "domain": "system_server",
+      "execmem_allowed": true,
+      "inverse_neverallow_returncode": 255,
+      "command": [
+        "work/out-gapps/host/linux-x86/bin/sepolicy-analyze",
+        "work/ack-graphics-vendor-v4/combined-policy",
+        "neverallow",
+        "-n",
+        "neverallow system_server self:process execmem;"
+      ],
+      "log": "work/ack-swiftshader-policy-check/image-pair-system_server.log"
+    },
+    {
+      "domain": "servicemanager",
+      "execmem_allowed": false,
+      "inverse_neverallow_returncode": 0,
+      "command": [
+        "work/out-gapps/host/linux-x86/bin/sepolicy-analyze",
+        "work/ack-graphics-vendor-v4/combined-policy",
+        "neverallow",
+        "-n",
+        "neverallow servicemanager self:process execmem;"
+      ],
+      "log": "work/ack-swiftshader-policy-check/image-pair-servicemanager.log"
+    }
+  ],
+  "actual_image_pair_policy_checked": true,
+  "system_image_sha256": "09916346de99ecff6c50998711461a8d02a71da2a3c58c4d62ef501efcf6f514",
+  "vendor_image_sha256": "0160c9d5a3fcdd4178a577637ab04982b64ab7841b49ac67c1ceac4d32b361f6"
+}

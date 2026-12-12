@@ -1,0 +1,22 @@
+{
+  "status": "independent_read_prepared_before_replacement_drain_and_gpu_completion",
+  "trace": {
+    "path": "work/display-reliability/queued-trace-v6.txt",
+    "sha256": "96ad70c344f6d7b7916d0f2a7f5557b11c09631f7ce4c86188cb738952981c2a"
+  },
+  "entries_in_buffer": 11329,
+  "selected_events": [
+    "lya-gpu-queued--5876    [005] .....   909.770233: lya_retain_prepare: lya_retain new_producer_read",
+    "kworker/u32:3-90      [007] .....   909.912229: lya_kms_direct_drain: lya_dss_bus_drain complete",
+    "kworker/u32:3-90      [007] d..1.   909.912230: dma_fence_signaled: driver=lya-dss timeline=lya-scanout context=40310 seqno=1",
+    "irq/30-panfrost-588     [000] ...1.   909.916419: dma_fence_signaled: driver=panfrost timeline=panfrost-js-0 context=7 seqno=42454",
+    "irq/30-panfrost-588     [000] d..2.   909.916422: dma_fence_signaled: driver=drm_sched timeline=pan_js context=40303 seqno=4"
+  ],
+  "old_read_timestamp_ns": 909428530068,
+  "producer_timestamp_ns": 909432720693,
+  "gpu_completed_after_old_read_ns": 4190625,
+  "limits": [
+    "Trace contains several explicitly enabled intervals. The selected events are from the final successful probe.",
+    "Fence timestamps and ftrace clocks have different offsets; only ordering/deltas within each clock are compared."
+  ]
+}

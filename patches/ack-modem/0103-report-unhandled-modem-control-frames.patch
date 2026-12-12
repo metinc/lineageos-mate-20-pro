@@ -1,0 +1,12 @@
+--- a/drivers/hisi/modem/drv/icc/icc_core.c
++++ b/drivers/hisi/modem/drv/icc/icc_core.c
+@@ -475,6 +475,9 @@
+ 		icc_debug_before_recv(&packet);
+ 		(void)read_cb(packet.channel_id, packet.len, read_context);
+ 		icc_debug_after_recv(&packet);
++	} else if (channel->id == ICC_CHN_IFC && packet.len) {
++		pr_warn_ratelimited("Balong IFC receive blocked: function=%u length=%u\n",
++				    GET_FUNC_ID(packet.channel_id), packet.len);
+ 	}
+ 
+ 	return;

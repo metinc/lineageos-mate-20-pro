@@ -1,0 +1,15 @@
+diff --git a/rootdir/Android.bp b/rootdir/Android.bp
+--- a/rootdir/Android.bp
++++ b/rootdir/Android.bp
+@@ -167,7 +167,10 @@ prebuilt_etc {
+ 
+ prebuilt_etc {
+     name: "init.usb.configfs.rc",
+-    src: "init.usb.configfs.rc",
++    src: select(soong_config_variable("lya_ack", "user_usb_configfs"), {
++        true: ":lya-user-usb-configfs-source",
++        default: "init.usb.configfs.rc",
++    }),
+     sub_dir: "init/hw",
+ }
+ 

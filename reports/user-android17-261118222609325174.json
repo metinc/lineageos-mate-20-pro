@@ -1,0 +1,37 @@
+{
+  "boot_id": "279a3b8a-121a-4c75-ab26-e5c6afd901da",
+  "kernel_build_id": "2123e8803fac7e2425e56e60bac747b1ab78fbf3",
+  "kernel_sha256": "00fdaeee30c9cbd77164e2c89730aa219de542c60212a85dd4a7835fdeb4b7ae",
+  "status": "handoff_and_diagnostic_profile_verified",
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-18T22:28:27.481968+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "c214d073c1e5c375f8320899116342aa28fae1d363495abfcd447d6b401bb8a5"
+    },
+    "evidence": {
+      "path": "work/user-android17-261118222609325174/maintained-bringup-profile.txt",
+      "sha256": "0c55fd42bb150011210913657d8dd32424576582603ca56bfc5f819760408390"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "usb_rebind_after_suspend": true,
+    "automatic_system_suspend": {
+      "enabled": true,
+      "helper_sha256": "89de013390580110543b0d6c7f44ce500839dfba7db3f80b3ea3cbcaa4492b17",
+      "evidence": {
+        "path": "work/user-android17-261118222609325174/automatic-system-pm.txt",
+        "sha256": "69797a25a271cc1ed38843d75fc72b6cd3be7d8406328d453a033f731687a712"
+      }
+    },
+    "selinux_mode": "Permissive",
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "primary_drm_node": "/dev/dri/card0",
+    "display_node_selector_sha256": "dc619b93c0857880049c219c4426fb8168b32c524b85a0f2af863cc2c9fd78c1",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true,
+    "touch_ui_test_profile": null
+  }
+}

@@ -1,0 +1,237 @@
+--- a/drivers/hisi/modem/include/drv/acore/hisocket.h
++++ b/drivers/hisi/modem/include/drv/acore/hisocket.h
+@@ -56,6 +56,8 @@
+ 
+ #include "product_config.h"
+ #include "securec.h"
++
++struct timeval;
+ 
+ typedef struct {
+     unsigned int fds_bits;
+--- a/drivers/hisi/modem/drv/diag/comm/diag_comm.c
++++ b/drivers/hisi/modem/drv/diag/comm/diag_comm.c
+@@ -68,35 +68,55 @@
+ #include "scm_debug.h"
+ #include "scm_rate_ctrl.h"
+ 
+-__init int diag_init(void)
++static bool diag_ready;
++
++bool diag_transport_ready(void)
+ {
+-    u32 ret = 0;
++    return smp_load_acquire(&diag_ready);
++}
++
++int diag_init(void)
++{
++    struct wakeup_source *wake;
++    int ret;
++
++    if (diag_transport_ready())
++        return -EALREADY;
++
++    wake = wakeup_source_register(NULL, "diag_srv_lock");
++    if (!wake)
++        return -ENOMEM;
+ 
+     ret = PPM_InitPhyPort();
+     if(ret)
+     {
+         diag_error("init ppm fail, ret:0x%x\n", ret);
+-        return ret;
++        goto unregister_wake;
+     }
+ 
+     ret = CPM_PortAssociateInit();
+     if(ret)
+     {
+         diag_error("init cpm fail, ret:0x%x\n", ret);
+-        return ret;
++        goto unregister_wake;
+     }
+     ret = scm_init();
+     if(ret)
+     {
+         diag_error("init scm fail, ret:0x%x\n", ret);
+-        return ret;
++        goto unregister_wake;
+     }
+ 
+-    diag_ServiceInit();
+     diag_report_init();
++    diag_ServiceInit(wake);
+     msp_ServiceInit();
++    smp_store_release(&diag_ready, true);
+ 
+     return ERR_MSP_SUCCESS;
++
++unregister_wake:
++    wakeup_source_unregister(wake);
++    return ret;
+ }
+ 
+ 
+--- a/drivers/hisi/modem/drv/diag/serivce/diag_service.h
++++ b/drivers/hisi/modem/drv/diag/serivce/diag_service.h
+@@ -112,7 +112,6 @@
+ {
+     SOCP_CODER_SRC_ENUM_U32         ulIndChannelID;    /* 编码源通道ID，固定配置 */
+     SOCP_CODER_SRC_ENUM_U32         ulCnfChannelID;    /* 编码源通道ID，固定配置 */
+-    struct wakeup_source            stWakelock;
+ }DIAG_SRV_CTRL;
+ 
+ /*****************************************************************************
+@@ -129,7 +128,9 @@
+ void diag_SrvcDestroyPkt(diag_frame_head_stru *pFrame);
+ u32 diag_ServiceProc(void *pData, u32 ulDatalen);
+ void diag_ServiceProcReg(DRV_DIAG_SERVICE_FUNC pServiceFn);
+-void diag_ServiceInit(void);
++int diag_init(void);
++bool diag_transport_ready(void);
++void diag_ServiceInit(struct wakeup_source *wake);
+ void diag_SrvcPackWrite(SOCP_BUFFER_RW_STRU *pRWBuffer, const void * pPayload, u32 u32DataLen );
+ u32 diag_SrvcPackIndSend(DIAG_MSG_REPORT_HEAD_STRU *pData);
+ u32 diag_ServicePackData(DIAG_MSG_REPORT_HEAD_STRU *pData);
+--- a/drivers/hisi/modem/drv/diag/serivce/diag_service.c
++++ b/drivers/hisi/modem/drv/diag/serivce/diag_service.c
+@@ -94,6 +94,8 @@
+ 
+ DIAG_SRVC_MAIN_STRU  g_stDiagSrvc = {};
+ 
++static struct wakeup_source *diag_wake;
++
+ DIAG_SRV_CTRL g_SrvCtrl = {
+     SOCP_CODER_SRC_PS_IND,
+     SOCP_CODER_SRC_CNF,
+@@ -468,6 +470,9 @@
+     diag_frame_head_stru *pHeader;
+     diag_frame_head_stru *pProcHead = NULL;
+ 
++    if (!diag_transport_ready())
++        return ERR_MSP_NO_INITILIZATION;
++
+     if((NULL == pData)||(ulDatalen < sizeof(diag_service_head_stru)))
+     {
+         diag_error("para error:ulDatalen=0x%x\n", ulDatalen);
+@@ -484,12 +489,12 @@
+         diag_PTR(EN_DIAG_PTR_SERVICE_1, 1, pHeader->u32CmdId, 0 );
+ 
+         /* 开始处理，不允许睡眠 */
+-        __pm_stay_awake(&g_SrvCtrl.stWakelock);
++        __pm_stay_awake(diag_wake);
+ 
+         ulRet = diag_GetSrvData(pHeader, ulDatalen, &pProcHead);
+         if(ulRet != SERVICE_MSG_PROC)
+         {
+-            __pm_relax(&g_SrvCtrl.stWakelock);
++            __pm_relax(diag_wake);
+             return ulRet;
+         }
+ 
+@@ -512,7 +517,7 @@
+         }
+ 
+         /* 处理结束，允许睡眠 */
+-        __pm_relax(&g_SrvCtrl.stWakelock);
++        __pm_relax(diag_wake);
+     }
+     else
+     {
+@@ -537,22 +542,20 @@
+     g_fnService = pServiceFn;
+ }
+ 
+-void diag_ServiceInit(void)
++void diag_ServiceInit(struct wakeup_source *wake)
+ {
+     u32 ret;
+ 
+     spin_lock_init(&g_stSrvIndSrcBuffSpinLock);
+     spin_lock_init(&g_stSrvCnfSrcBuffSpinLock);
+ 
+-    wakeup_source_init(&g_SrvCtrl.stWakelock, "diag_srv_lock");
++    diag_wake = wake;
+ 
+     /* 创建节点保护信号量*/
+     osl_sem_init(1, &g_stDiagSrvc.ListSem);
+ 
+     /* 初始化请求链表 */
+     INIT_LIST_HEAD(&g_stDiagSrvc.ListHeader);
+-
+-    msp_ServiceProcReg(DIAG_FRAME_MSP_SID_DIAG_SERVICE, diag_ServiceProc);
+ 
+     /* coverity[alloc_arg] */
+     ret = diag_CreateDFR("DFRReqA", DIAG_DFR_BUFFER_MAX, &g_stDFRreq);
+@@ -568,6 +571,8 @@
+     {
+         diag_error("diag_CreateDFR DFR_Cnf failed.\n");
+     }
++
++    msp_ServiceProcReg(DIAG_FRAME_MSP_SID_DIAG_SERVICE, diag_ServiceProc);
+ }
+ 
+ /*****************************************************************************
+@@ -714,6 +719,9 @@
+     u32 ulIndex = 0;
+     u32 ulFrameHeaderSize = 0;
+     u32 ulSendLen = 0;
++
++    if (!diag_transport_ready())
++        return ERR_MSP_NO_INITILIZATION;
+ 
+     ulFrameHeaderSize = pData->ulHeaderSize - sizeof(DIAG_SRV_SOCP_HEADER_STRU);
+ 
+--- a/drivers/hisi/modem/drv/diag/report/diag_report.c
++++ b/drivers/hisi/modem/drv/diag/report/diag_report.c
+@@ -211,6 +211,9 @@
+     DIAG_MSG_REPORT_HEAD_STRU   stDiagHead;
+     unsigned long  ulLockLevel;
+ 
++    if (!diag_transport_ready())
++        return ERR_MSP_NO_INITILIZATION;
++
+     pstTransInfo = &stTransHeader.trans_header;
+     pstTransInfo->ulModule = pstData->ulPid;
+     pstTransInfo->ulMsgId  = pstData->ulMsgId;
+@@ -434,6 +437,9 @@
+     s32 len = 0;
+     s32 usRet = 0;
+ 
++    if (!diag_transport_ready())
++        return ERR_MSP_NO_INITILIZATION;
++
+     /* 由于底软打印中会增加[], HIDS识别时会认为底软中的[] 为行号，因此此处默认填写[] */
+     usRet = strcat_s(string, DIAG_DRV_PRINTLOG_MAX_BUFF_LEN, fmt);
+     if(usRet != EOK)
+--- a/drivers/hisi/modem/drv/diag/scm/scm_init.c
++++ b/drivers/hisi/modem/drv/diag/scm/scm_init.c
+@@ -61,6 +61,7 @@
+ #include "scm_debug.h"
+ #include "diag_system_debug.h"
+ #include "scm_rate_ctrl.h"
++#include "scm_init.h"
+ 
+ u32 scm_src_buff_init(void)
+ {
+--- a/drivers/hisi/modem/drv/diag/scm/scm_common.c
++++ b/drivers/hisi/modem/drv/diag/scm/scm_common.c
+@@ -54,6 +54,7 @@
+   1 头文件包含
+ *****************************************************************************/
+ #include <linux/of_platform.h>
++#include <linux/platform_device.h>
+ #include <mdrv.h>
+ #include "scm_debug.h"
+ #include "scm_ind_src.h"
+@@ -95,6 +96,9 @@
+ 
+ #ifdef CONFIG_ARM64
+ 
++    if (!modem_socp_pdev)
++        return NULL;
++
+     pVirtAdd = dma_alloc_coherent(&modem_socp_pdev->dev, ulSize, &ulAddress, GFP_KERNEL);
+ #else
+     pVirtAdd = dma_alloc_coherent(NULL, ulSize, &ulAddress, GFP_KERNEL);

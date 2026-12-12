@@ -1,0 +1,150 @@
+{
+  "status": "native_panel_rail_off_wake_and_ui_device_verified_cold_host_and_system_suspend_pending",
+  "boot_report": "reports/user-android17-261117183140484394.json",
+  "boot_id": "56002609-2f8f-4c5b-9439-1fe8541919bc",
+  "kernel_build_id": "e88b17ec89b690d44df2dd03b63b124b00eac6ee",
+  "kernel_sha256": "bba58a49e15afbaa853ec3fe90ac17cb5f6174f9a029368dd5080d6cb1061811",
+  "build_jobs": 24,
+  "build_manifest": {
+    "path": "work/lya-wifi-private-build/user-261117183140484394-manifest.json",
+    "sha256": "3a8b7151f96ef8dfaf41a1ae4d34771341342d219c610be03a1b9aab363e988b"
+  },
+  "evidence": {
+    "panel-power-start-v2.log": {
+      "path": "work/display-reliability/panel-power-start-v2.log",
+      "sha256": "1e7ef1d36d1d96786488a834f25c014f87ed8a7819769544fc86e86fbbed81d1"
+    },
+    "panel-power-initial.txt": {
+      "path": "work/display-reliability/panel-power-initial.txt",
+      "sha256": "a91fc768ad8684a9b462e175858bfa932dc40f47378517f4ff3c7a4a1a716762"
+    },
+    "panel-power-notes.bin": {
+      "path": "work/display-reliability/panel-power-notes.bin",
+      "sha256": "2118c178975ae9d31a8fb300797a2b2b5d04a884a820fd7745efdb6c698aac48"
+    },
+    "panel-power-android.txt": {
+      "path": "work/display-reliability/panel-power-android.txt",
+      "sha256": "89b2d620b8a7aad7dae7f079a3357391728000748db1276ea8da3c4b85cd77d8"
+    },
+    "panel-power-android-times.json": {
+      "path": "work/display-reliability/panel-power-android-times.json",
+      "sha256": "ca915187f4136258819a3928b28e959885552c3a000d076791d8e940fc7b938f"
+    },
+    "panel-power-android.mkv": {
+      "path": "work/display-reliability/panel-power-android.mkv",
+      "sha256": "5f36b7bbaa8061116bfb294034495b0fdb06e50e0c2ccc41fb3b9ad7ad590f30"
+    },
+    "panel-power-android.mkv.capture.json": {
+      "path": "work/display-reliability/panel-power-android.mkv.capture.json",
+      "sha256": "38954e11317590df4e6fe2ab1c71cc6ecba48806269573232ba01be7845c00c8"
+    },
+    "panel-power-frame-picks.json": {
+      "path": "work/display-reliability/panel-power-frame-picks.json",
+      "sha256": "1323471cfb29e34cc3d8b38f566c8228da449866cd325fdcbdb321bff495c7f4"
+    },
+    "panel-power-before.jpg": {
+      "path": "work/display-reliability/panel-power-before.jpg",
+      "sha256": "5b3554abf7b0716bcc5ba9319beabec0abf382773718434871f31e48cd544b62"
+    },
+    "panel-power-asleep1.jpg": {
+      "path": "work/display-reliability/panel-power-asleep1.jpg",
+      "sha256": "b6221107cab1a87cb60c5d39232b0d52ee9b2f51c3b35d48d25ee48e643677ab"
+    },
+    "panel-power-wake1.jpg": {
+      "path": "work/display-reliability/panel-power-wake1.jpg",
+      "sha256": "9a7bf01eb8721b44e45fa5441f91dc3e6d624481772871bad051ada219a24efc"
+    },
+    "panel-power-scrolled1.jpg": {
+      "path": "work/display-reliability/panel-power-scrolled1.jpg",
+      "sha256": "e44ed0afe2f3c22d2a970666752b71f77cd315c231bb76045e64929ba5b698fa"
+    },
+    "panel-power-asleep2.jpg": {
+      "path": "work/display-reliability/panel-power-asleep2.jpg",
+      "sha256": "66d3deeacb60dd8977969e541a484e668e634be89ccfb23a237179f11c57dc61"
+    },
+    "panel-power-wake2.jpg": {
+      "path": "work/display-reliability/panel-power-wake2.jpg",
+      "sha256": "37ff71926c31530c89d05e192b7a6c9bf57b7c6d8133ac1d7899728bfa24cfec"
+    },
+    "panel-power-scrolled2.jpg": {
+      "path": "work/display-reliability/panel-power-scrolled2.jpg",
+      "sha256": "e9ed655cc7ea26e214238ea8e0427c2f3dc128046aeb5a1145788b510b903789"
+    },
+    "panel-power-postcheck-return.txt": {
+      "path": "work/display-reliability/panel-power-postcheck-return.txt",
+      "sha256": "346889f3d36aaad99debca58d810eae108d3247a02139e3a6a231a927a5bc03f"
+    },
+    "panel-power-reference-return.txt": {
+      "path": "work/display-reliability/panel-power-reference-return.txt",
+      "sha256": "da183a38bda4f864d733d71d7b63028ddac048e62b593f0dcfdd0e5c43b8e00b"
+    }
+  },
+  "source_contract": {
+    "inputs": {
+      "newer_common": {
+        "path": "work/reference/huawei-lya-harmony4/panel-selected/Code_Opensource/kernel/drivers/devkit/lcdkit/lcdkit3.0/kernel/common/src/lcd_kit_common.c",
+        "sha256": "823f8eda563f3b9841a27201109eb989d6d0e5c173b8fda46f81f5cf5bcc26f6"
+      },
+      "newer_adaptation": {
+        "path": "work/reference/huawei-lya-harmony4/panel-selected/Code_Opensource/kernel/drivers/devkit/lcdkit/lcdkit3.0/kernel/hisi/adapt/lcd_kit_adapt.c",
+        "sha256": "f309cf73797df4c0307efc0de91bdfc4eda8392d44b5e0898250c429464cfbb7"
+      },
+      "newer_power": {
+        "path": "work/reference/huawei-lya-harmony4/panel-selected/Code_Opensource/kernel/drivers/devkit/lcdkit/lcdkit3.0/kernel/hisi/src/lcd_kit_power.c",
+        "sha256": "aaca3aac058f4ce85ab4b5363f5514efe6070f31ec0345203bf302f7ac6343ba"
+      },
+      "working_common": {
+        "path": "work/kernel/source/drivers/devkit/lcdkit/lcdkit3.0/kernel/common/src/lcd_kit_common.c",
+        "sha256": "c9a349c99fdaa204341fd9ee5f4574bf4ac8d5dc3ebbf69429b78ffb6a199141"
+      },
+      "working_power": {
+        "path": "work/kernel/source/drivers/devkit/lcdkit/lcdkit3.0/kernel/hisi/src/lcd_kit_power.c",
+        "sha256": "2b84d52cbb6bd928fe27ebc194f16b837a54246a9626caae031372034ad31f17"
+      },
+      "working_pmic": {
+        "path": "work/kernel/source/arch/arm64/boot/dts/auto-generate/config/kirin980/hisi_6421v700_pmic_spmi.dtsi",
+        "sha256": "8bf367dc961ac161809fce358939892d8093ae7f1656dbf842b205783d63685f"
+      },
+      "installed_dt": {
+        "path": "work/kernel-boot-test/early-diag/stock-live.dts",
+        "sha256": "f344728cfe7bc2ad3904bfb3ce5f803f5ff6b21fb4c3492a034ad5b9d3376922"
+      }
+    },
+    "findings": [
+      "Harmony4 and EMUI9 lcd_kit_event_handler split GPIO/regulator power stages from DSI commands. lcd_kit_reset_power_ctrl drives reset; lcd_kit_aod_power_ctrl drives the installed AOD GPIO. Newer shared power-status/board defaults are not copied over installed LYA assignments.",
+      "Installed selected BOE: AOD GPIO0, reset GPIO54, VCI GPIO180; IOVCC LDO4/1850000uV, VDD LDO25/1250000uV.",
+      "LDO4 enable0x1b mask1, selector0x5e mask7/index5; LDO25 enable0x2c mask1, selector0x6f mask15/index10. RMW preserves other bits. Secure SPMI USID9 transport is shared with existing USB/UFS/touch providers.",
+      "GPIO0/6 gates: PERICRG0x10 masks1/0x40, status+12. GPIO22: SCTRL0x160 mask0x800/status+12. Installed reset and VCI mux/pad windows are initialized through pinctrl.",
+      "Power-on stage: AOD0/1ms, IOVCC1/5ms, VCI1/5ms; LP stage: RESET1/5ms, VDD1/5ms, touch notifications, DSI commands. Off: AOD1 before DSI sleep; after host ULPS, RESET0/10ms, VDD0/5ms, VCI0/1ms, IOVCC0/1ms.",
+      "Matching generated PMIC DTS was not found under its working-source filename in the newer archive. Register/voltage tables are from working source and installed firmware, not a claimed newer PMIC table or EMUI12 binary corroboration."
+    ]
+  },
+  "implementation": [
+    "Built-in native owner validates inherited output GPIO directions, high reset/VCI and exact enabled rail selectors before regulator registration. Exclusive regulator handles adopt one existing enable vote, preventing 30s unused cleanup and excluding additional consumers.",
+    "Owner retains regulator handles for its built-in lifetime. A failed claim keeps the provider bound/faulted and acquired votes alive; the display refuses a faulted owner. Suppressed bind/unbind attributes prevent routine removal.",
+    "Immutable park and ordered NoC retirement precede AOD/DSI/ULPS and physical power-down. Wake establishes panel supplies/reset before checked ULPS exit, installed commands, brightness restore and LDI restart.",
+    "Each GPIO/rail set is independently read back. First failure latches power fault and stops the remaining sequence, without rollback or release of retained display storage.",
+    "Unified overlay stages provider sources, GPIO/pinctrl/PMIC DT and matched Kbuild entries, then restores generated inputs. Power control requires checked ULPS. Device trial used LYA_BOE_POWER=1; after validation the unified default selects it with ULPS, with LYA_BOE_POWER=0 opt-out."
+  ],
+  "observations": [
+    "Reference Android before trial: root and expected reference boot UUID/kernel release; regulator summary showed LDO4 at1850mV and LDO25 at1250mV, both enabled, selected BOE consumer; GPIO0 was panel-path output high.",
+    "Fresh matched calibration and standard protected launcher; restored/read-back reference partitions before persistent Android handoff. Initial compile stopped before flash for a missing OF header; retry built and booted successfully.",
+    "Owner adopted LDO4/LDO25 and GPIO0/54/180 at uptime6.84s; votes survived unused-regulator cleanup. Android boot_completed1; SurfaceFlinger PID3050 unchanged and kernel taint0 throughout the exercise.",
+    "Both requested sleep phases: regulator sysfs independently reported IOVCC and VDD disabled, bl_power4, actual_brightness0. Both wakes reported enabled rails and actual brightness1003, then1737 after request changed0.02 to0.06 while off.",
+    "Kernel successful power-off/on state0/1 and checked ULPS entry PHY_STATUS0x1/exit0x1fb9 or0x1fbd. Saved log contains no panel failure, WARNING, BUG/Oops or SError marker.",
+    "Individually inspected video frames show dark sleep, first wake to Settings, changed rows after scroll, second wake preserving those rows, and scroll back to top rows. No obvious stale UI or corrupt blocks in the inspected frames.",
+    "No graphics-service interruption, native DRM takeover, runtime vendor override or PC recovery during UI exercise. Test trap restores original brightness0.39763778 and automatic mode1.",
+    "Final trial check confirmed original brightness/mode, unchanged SurfaceFlinger and zero taint; full reference kernel/ramdisk hashes matched before controlled reboot. Returned reference Android has root, boot completion and matching full hashes; real battery capture preserved."
+  ],
+  "host_validation": [
+    "test_ack_panel_power.py: actual transition/readback callback, installed ordering/delays, idempotence, every power-stage failure, GPIO/PMIC write and readback errors.",
+    "test_ack_dsi_ulps.py: actual resume stops before LDI/DSI after power-on failure; existing ULPS acknowledgement/clock failures remain covered.",
+    "test_ack_panel_brightness.py, test_ack_unified_display_overlay.py, shell syntax and diff checks passed. Successful 24-job unified kernel build."
+  ],
+  "limitations": [
+    "Panel controller initializes after physical rail/reset power-down, while host clocks/PHY timing/DSS/DSC configuration remain inherited. Initial adoption still requires working bootloader panel state; full cold host bring-up remains unfinished.",
+    "No system suspend/resume acceptance and no new native fence takeover in this boot; prior ownership implementation is unchanged.",
+    "Earlier diagonal bands and complete stutter/corruption acceptance remain unresolved; limited steady frames do not establish every normal-use condition.",
+    "Diagnostic permissive/ART-skip/watchdog environment remains in use."
+  ]
+}

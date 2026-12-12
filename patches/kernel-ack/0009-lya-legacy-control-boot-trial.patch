@@ -1,0 +1,40 @@
+--- a/arch/arm64/mm/proc.S
++++ b/arch/arm64/mm/proc.S
+@@ -557,6 +557,14 @@
+ 	 * Prepare SCTLR
+ 	 */
+ 	mov_q	x0, INIT_SCTLR_EL1_MMU_ON
++#ifdef CONFIG_HUAWEI_LYA_DIAG
++	/* LYA firmware compatibility trial: exact working 4.9 enable value.
++	 * TCR readback requires ARM64_MTE=n; preserve the 48-bit page tables.
++	 */
++	bic	x0, x0, #SCTLR_ELx_ITFSB
++	bic	x0, x0, #SCTLR_EL1_EPAN
++	orr	x0, x0, #SCTLR_EL1_nTWI
++#endif
+ 	ret					// return to head.S
+ 
+ 	.unreq	mair
+--- a/arch/arm64/kernel/head.S
++++ b/arch/arm64/kernel/head.S
+@@ -491,7 +491,19 @@
+ #endif
+ 
+ 	set_sctlr_el1	x0
+-
++#ifdef CONFIG_HUAWEI_LYA_DIAG
++	/* A returned MSR is not proof that firmware accepted its value. */
++	mrs	x4, sctlr_el1
++	tbnz	x4, #0, .Llya_mmu_enabled
++	stp	x29, x30, [sp, #-16]!
++	bl	lya_diag_mmu_registers
++	ldp	x29, x30, [sp], #16
++	lya_entry_checkpoint 31, "ACK: MMU ENABLE WAS NOT ACCEPTED"
++SYM_INNER_LABEL(lya_diag_mmu_rejected_halt, SYM_L_GLOBAL)
++	wfe
++	b	lya_diag_mmu_rejected_halt
++.Llya_mmu_enabled:
++#endif
+ 	ret
+ SYM_FUNC_END(__enable_mmu)
+ 

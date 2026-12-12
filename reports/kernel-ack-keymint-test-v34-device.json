@@ -1,0 +1,270 @@
+{
+  "status": "returned_to_reference_real_touch_ui_actions_verified_render_delay_remains",
+  "before_boot_id": "b228acbc-0b7d-4bb0-a2af-bf43e51fe73a",
+  "battery_capacity": 100,
+  "battery_temperature": 240,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "4a0cbac8a9c3b37c310d5296cda66920c4cac713d79c6a4a9bf110776269f526",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-6804afcf75d2/kernel.img",
+  "kernel_sha256": "6804afcf75d2e1778c62911abe609fe4f8fad40651d242dc3d444b42fef283fd",
+  "kernel_build_id": "116078333dfdebe0947c4c8e2d40fe8f98bb06c5",
+  "system_image": {
+    "path": "artifacts/android17-ack-graphics-system-8f57c7619366/system.img",
+    "sha256": "8f57c76193667dc932bac9cda3e487d6dcc98f7537018e09674f11c69ce5de72",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "e2ae683acf3edca557e7df94e42a7c1d3c3034c2d686b0c592a69f7a4bd83207",
+  "graphics_vendor_image": {
+    "path": "artifacts/android17-ack-graphics-vendor-d16b629745b7/vendor.img",
+    "sha256": "d16b629745b7644b685a658894eb10c0a46eaff52cbe094d64f3c815522a016a",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-13T12:59:57.154349+00:00",
+  "flash_returncode": 0,
+  "flash_output": "b228acbc-0b7d-4bb0-a2af-bf43e51fe73a\n100\n240\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.184 secs (136770782 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "3c0c59a0-12a9-4dc2-bfb3-41e98e4ba967",
+  "live_build_id_verified": true,
+  "live_dtb_verified": true,
+  "kernel_tainted": 0,
+  "root_usb_verified": true,
+  "reference_kernel_restored_before_handoff": true,
+  "reference_kernel_readback_verified": true,
+  "required_ramdisk_readback_verified": true,
+  "all_non_target_partitions_read_only": true,
+  "reference_restore_evidence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v34-device/restore-before-handoff.log",
+    "sha256": "e21c49b03fce5e1ba0dcb43977d2b5686dfb5eafdd9b0a31b9fd727b60cd0abb"
+  },
+  "graphics_mounts_verified": true,
+  "android_handoff_requested_utc": "2026-11-13T13:07:53.548054+00:00",
+  "android_watchdog_seconds": 2400,
+  "android_root_usb_build_id_verified": true,
+  "touch_controller_product": "S3718AR",
+  "touch_controller_firmware_id": 2889601,
+  "touch_width_correction_in_running_kernel": true,
+  "touch_android_ui_response_verified": true,
+  "battery_observer_in_running_kernel": false,
+  "touch_user_report": "User performed two slow swipes; physical display was completely black during the swipes",
+  "touch_physical_motion_events_verified": true,
+  "touch_down_move_up_verified": true,
+  "touch_evdev_complete_contacts": 11,
+  "touch_evdev_sync_frames": 824,
+  "touch_width_max_observed": 4,
+  "touch_width_within_declared_range": true,
+  "touch_motion_report": {
+    "path": "reports/kernel-ack-touch-motion-v34.json",
+    "sha256": "7eaccea10050f39539c72190b61e040ba659b43a1e491fc38077ea54f75552f4"
+  },
+  "bootanimation_physical_camera_verified": true,
+  "bootanimation_camera": {
+    "path": "work/kernel-ack-6.18/keymint-test-v34-device/android-after-swipes.jpg",
+    "sha256": "1caddd661b265846ca291904da0b02f4fe37f0c7497f34e49560d9f8b457a7ab"
+  },
+  "user_reported_black_phase_preceded_bootanimation": true,
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-13T13:23:36.342035+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "2ba2649801cf087a2f060edd09fa0eab32bd4eac5e0ade3974808399ceb1d716"
+    },
+    "evidence": {
+      "path": "work/kernel-ack-6.18/keymint-test-v34-device/maintained-bringup-profile.txt",
+      "sha256": "44beb5e5883e69733f25c43a38167a01a832ce9bbc78ca95abf7c33a2402396b"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true,
+    "touch_ui_test_profile": {
+      "requested": true,
+      "all_actions_succeeded": false,
+      "actions": [
+        {
+          "action": "screen_timeout",
+          "returncode": 20,
+          "stdout": "",
+          "stderr": "cmd: Can't find service: settings\n"
+        }
+      ],
+      "helper": {
+        "path": "scripts/ack_touch_ui_profile.py",
+        "sha256": "ee460b110b4d67933b9001b8d0e2a6f149787ad9eeac3f1c93480563b2587da7"
+      },
+      "google_play_services_left_available": true,
+      "does_not_prove_responsive_ui": true
+    }
+  },
+  "touch_ui_test_profile_retries": [
+    {
+      "requested": true,
+      "settings_provider_ready": true,
+      "all_actions_succeeded": false,
+      "actions": [
+        {
+          "action": "screen_timeout",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "stay_awake_on_power",
+          "returncode": 134,
+          "stdout": "",
+          "stderr": "Aborted \n"
+        }
+      ],
+      "applied_utc": "2026-11-13T13:26:21.306183+00:00",
+      "evidence": {
+        "path": "work/kernel-ack-6.18/keymint-test-v34-device/ui-profile-retry-01/touch-ui-test-profile.json",
+        "sha256": "c703598de389977cc531b54cef1a316e13a0176ff5b3e99ab901f72fa2d82ee5"
+      },
+      "helper": {
+        "path": "scripts/ack_touch_ui_profile.py",
+        "sha256": "79a448b41116d3c9792c04df2d57a2ed77e00a26802bb8cf78ea360aa9c89f08"
+      },
+      "google_play_services_left_available": true,
+      "does_not_prove_responsive_ui": true,
+      "runner": {
+        "path": "scripts/apply_ack_android_bringup_profile.py",
+        "sha256": "e12cf1797ee6a6f6f38abc994e0c70333412b0f3c9a39dccd292f052816ea316"
+      }
+    },
+    {
+      "requested": true,
+      "settings_provider_ready": true,
+      "all_actions_succeeded": true,
+      "actions": [
+        {
+          "action": "screen_timeout",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "stay_awake_on_power",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "disable_unported_bluetooth",
+          "returncode": 0,
+          "stdout": "Package com.android.bluetooth new state: disabled-user\npackage:com.android.bluetooth\n",
+          "stderr": ""
+        },
+        {
+          "action": "stop_play_store",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "wake_display",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ],
+      "applied_utc": "2026-11-13T13:27:26.075493+00:00",
+      "evidence": {
+        "path": "work/kernel-ack-6.18/keymint-test-v34-device/ui-profile-retry-02/touch-ui-test-profile.json",
+        "sha256": "c8f09bdf61dba0cf5a3450aeff14b0e932c0879f2b250caca1b9394146c8bdf3"
+      },
+      "helper": {
+        "path": "scripts/ack_touch_ui_profile.py",
+        "sha256": "804f2c4e058ee1be8d7f476ec5880ef117a652347cfd4dc99f1a8a385eb06c14"
+      },
+      "google_play_services_left_available": true,
+      "does_not_prove_responsive_ui": true,
+      "runner": {
+        "path": "scripts/apply_ack_android_bringup_profile.py",
+        "sha256": "e12cf1797ee6a6f6f38abc994e0c70333412b0f3c9a39dccd292f052816ea316"
+      }
+    }
+  ],
+  "touch_ui_responsiveness_acceptable": false,
+  "touch_real_vision_button_test": {
+    "user_report": "User physically tapped Vision settings; response after about 5 seconds, then black app surface with battery icon",
+    "physical_finger_events": {
+      "path": "work/kernel-ack-6.18/keymint-test-v34-device/android-touch-events-through-vision-tap.txt",
+      "sha256": "c449697ad3bed361153bdc6c9106c9794b0235654ab97cf7d7445c8408cb9c29"
+    },
+    "subsequent_settings_startup_anr_pid": 6409,
+    "kernel_touch_events_reached_setupwizard_action": true
+  },
+  "accessibility_settings_visible_verified": true,
+  "accessibility_settings_camera": {
+    "path": "work/kernel-ack-6.18/keymint-test-v34-device/settings-visible.jpg",
+    "sha256": "c3cca23ae72520731cc291e5a6bc95c93962c28123ff66ea873698cd029987ff"
+  },
+  "accessibility_settings_user_confirmation": "The settings are visible now.",
+  "source_supported_legacy_app_attach": {
+    "enabled": true,
+    "scope": "volatile /data on /dev/block/ram0 only",
+    "applied_at_uptime": 1811.15,
+    "evidence": {
+      "path": "work/kernel-ack-6.18/keymint-test-v34-device/legacy-app-attach.log",
+      "sha256": "5c91f91830704a51446ddf92e4b7e155498487f4460d35c65c83b6a7368065fe"
+    },
+    "command": {
+      "path": "work/kernel-ack-6.18/keymint-test-v34-device/legacy-app-attach.sh",
+      "sha256": "28c657f399e89c805f152b437c883d686c8b075a69118168fea07a7b53b9b456"
+    },
+    "sources": {
+      "work/android/frameworks/base/services/core/java/com/android/server/am/ActivityManagerConstants.java": "4fae8381850d9c850dbae44d38a3ad5c1d630da9f3e2f379e50121e1e42f2c9b",
+      "work/android/frameworks/base/services/core/java/com/android/server/am/ActivityManagerService.java": "d61d3962392cc4e3d8ffab66eb9c6782d988d2a030b3b53b1dbe48716d2d898b"
+    },
+    "does_not_prove_performance_fixed": true
+  },
+  "touch_real_warm_menu_test": {
+    "user_report": "Real finger tap opened Display size & text after about 10 seconds, with black intermediate screen; user suspects rendering delay",
+    "camera": {
+      "path": "work/kernel-ack-6.18/keymint-test-v34-device/display-size-text-after-real-tap.jpg",
+      "sha256": "f235883cf7782379c05e952febe1440b65a49f227b4c528887e78fc8aeffd8f2"
+    },
+    "actual_page_camera_verified": true,
+    "touch_ui_responsiveness_acceptable": false
+  },
+  "settings_frame_latency_report": {
+    "path": "reports/kernel-ack-settings-frame-latency-v34.json",
+    "sha256": "bd7f3a6c5b4be9cbe2a0a3fbd35ed09dcc078705359181b78f9106fb419b0548"
+  },
+  "animations_disabled_in_volatile_test_data": {
+    "evidence": {
+      "path": "work/kernel-ack-6.18/keymint-test-v34-device/disable-ui-animations.log",
+      "sha256": "5f70f425ba3b3e458412e9fe3f028911ba9e11cc5985d23c7a3df16d2958fea8"
+    },
+    "command": {
+      "path": "work/kernel-ack-6.18/keymint-test-v34-device/disable-ui-animations.sh",
+      "sha256": "6b71a020b9b2ac97a3c796a77b01224c578ce6b9e566205a38208063aed99a99"
+    },
+    "applied_uptime": 2737.37,
+    "effect_on_responsiveness_not_yet_verified": true
+  },
+  "touch_real_back_navigation_without_animations": {
+    "user_report": "Back to Accessibility took about 3 seconds; still slow, but faster and no intermediate black image",
+    "real_finger_action_verified": true,
+    "render_delay_remains": true,
+    "comparison_is_different_navigation_not_a_controlled_speedup_benchmark": true
+  },
+  "final_touch_motion_report": {
+    "path": "reports/kernel-ack-touch-motion-v34-final.json",
+    "sha256": "1fddb643b5c6c3e23b61429fd5f321cb78dc62626f33f7843d43820d7362ed51"
+  },
+  "reference_return_verified": true,
+  "reference_return_boot_id": "b1d4b4f5-8368-4c72-9ba8-76a71ad7b18e",
+  "reference_return_battery_capacity": 100,
+  "reference_return_battery_temperature": 310,
+  "reference_return_verified_utc": "2026-11-13T13:52:07.495631+00:00",
+  "reference_return_evidence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v34-device/reference-return-verified.txt",
+    "sha256": "53271a9fb3a9e1ef131bf700d7367fd1422f30855bce94bf83b8eb28b1029289"
+  }
+}

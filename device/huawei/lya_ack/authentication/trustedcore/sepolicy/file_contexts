@@ -1,0 +1,6 @@
+/system/bin/lya_trustedcore_storage u:object_r:lya_trustedcore_storage_exec:s0
+/data/unencrypted/lya-trustedcore(/.*)? u:object_r:lya_trustedcore_backing_file:s0
+/sec_storage(/.*)? u:object_r:tee_data_file:s0
+/system/bin/lya-tee-auth/tee_auth_daemon u:object_r:system_teecd_exec:s0
+/dev/socket/tui_daemon u:object_r:system_teecd_socket:s0
+/dev/socket/tee-multi-user u:object_r:system_teecd_socket:s0

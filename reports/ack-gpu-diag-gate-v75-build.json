@@ -1,0 +1,27 @@
+{
+  "status": "optional_gpu_probe_gate_and_native_watchdog_supervisor_host_tested_kernel_linked",
+  "image_sha256": "eadfd1853889bbc73a44e8714b2c636c47b3179c96b275ebe1cd3c0ae0e86e93",
+  "inputs": {
+    "device/huawei/lya/ack/gpu/lya-gpu-diag-gate.c": "aa5a54e57b8426df68019ce4ff6b956229d1e2a363d6f4d227b960035cae8fb2",
+    "device/huawei/lya/ack/android-init/gpu-diagnostic-arm.h": "36cc3ae52ba1d408bdee869e92faada19d824ac80b95f04f908f9dc4d7d77497",
+    "scripts/test_ack_gpu_diag_gate.py": "1405b8e253b3893f5d11b21188572a35a0a2fed69ba736075f67a4f6595ac600",
+    "scripts/test_ack_gpu_diag_supervisor.py": "1d1c6ba0d96fbf7d6c08af136e2c37fcd291f0654b3176dd2fbdcab7cdf4266c",
+    "device/huawei/lya/ack/gpu/kirin980-lya-gpu-display-diagnostic.dtsi": "86dea34d1a9de8f52d3d1b372a387ad53491f5d7e270430d24da7dd9e043f118"
+  },
+  "hardware_tested": false,
+  "flashed": false,
+  "gpu_irq_and_direct_dt_enabled": false,
+  "watchdog_seconds": 2400,
+  "kernel_parameter": "lya_gpu_diag_gate.armed",
+  "symbols": [
+    "lya_gpu_diag_probe_allowed",
+    "lya_gpu_diag_arm",
+    "panfrost_probe"
+  ],
+  "limits": [
+    "Probe gate is an operational root-controlled guard, not an adversarial boundary.",
+    "The activation DT fragment was compiled only against a modeled base; it is not included in this image.",
+    "Real watchdog, device probe ordering and recovery were not tested.",
+    "Existing __primary_switched section mismatch build warnings."
+  ]
+}

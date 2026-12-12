@@ -1,0 +1,10 @@
+on post-fs-data
+    write /sys/bus/platform/devices/119bf000.sensorhub-boot/start 1
+    start vendor.lya-motion-hal
+
+service vendor.lya-motion-hal /vendor/bin/hw/android.hardware.sensors-service.lya
+    class hal
+    interface aidl android.hardware.sensors.ISensors/default
+    user root
+    group root
+    disabled

@@ -1,0 +1,41 @@
+{
+  "status": "host_guard_and_init_syntax_verified_not_device_tested",
+  "hardware_tested": false,
+  "inputs": {
+    "work/android/device/phh/treble/rw-system.sh": "466946e33ee14fbbec0c4b07f696c5c49ab646400e13d268caccf74d1d188a5a",
+    "patches/legacy/028-treble-skip-legacy-fixups-for-ack-core.patch": "49833421fa00fe42ad7e5c7267b63ad17cb8cd6d77fb63dd0ef7a5dbe59e02a9",
+    "device/huawei/lya/ack/android-init/init.lya-ack.rc": "a846fa661c0f2614ee18d6243d03a7cb8f2438f34aa3e3900cd4b1b8d2af86d6",
+    "device/huawei/lya/ack/android-init/init.lya-ack-platform.rc": "68f9d3ecf6d983b9ef8efe07f91ef6669dc73e78c8dd8c4dbd3a4e0511cd001d",
+    "work/out-gapps/host/linux-x86/bin/host_init_verifier": "71322c09ffdae590ce48c10104335d774a62194063adf5408866d94fc3238c54"
+  },
+  "guard_cases": [
+    {
+      "entry": "/system/etc/init/hw/init.lya-ack.rc",
+      "returncode": 0
+    },
+    {
+      "entry": "",
+      "returncode": 37
+    },
+    {
+      "entry": "/system/etc/init/hw/other.rc",
+      "returncode": 37
+    }
+  ],
+  "init_verifier": [
+    {
+      "file": "init.lya-ack.rc",
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "file": "init.lya-ack-platform.rc",
+      "returncode": 0,
+      "stderr": ""
+    }
+  ],
+  "limits": [
+    "Only the actual shell guard prefix is executed; legacy fixups themselves are not exercised.",
+    "Host verifier confirms syntax, not target import resolution, SELinux access or successful mounts."
+  ]
+}

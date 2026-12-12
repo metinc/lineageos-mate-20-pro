@@ -1,0 +1,43 @@
+{
+  "boot_id": "0b51ae18-1d3c-4836-a1e0-f8a584355f9b",
+  "kernel_build_id": "2392a7128f8b1608b6c71a94a2f33ae7fa70aa15",
+  "kernel_sha256": "ab00dbd0e3ed27956f02033487acf6037338cc3823f8bfcf8ce19af506c810fd",
+  "status": "handoff_and_diagnostic_profile_verified",
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-19T05:23:43.636030+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "c214d073c1e5c375f8320899116342aa28fae1d363495abfcd447d6b401bb8a5"
+    },
+    "evidence": {
+      "path": "work/user-android17-261119052126587478/maintained-bringup-profile.txt",
+      "sha256": "de13d09590611e8a2f7d705248482667624b4eabb481ab0bf0b894735b5cbe2b"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "usb_rebind_after_suspend": true,
+    "automatic_system_suspend": {
+      "enabled": true,
+      "helper_sha256": "89de013390580110543b0d6c7f44ce500839dfba7db3f80b3ea3cbcaa4492b17",
+      "evidence": {
+        "path": "work/user-android17-261119052126587478/automatic-system-pm.txt",
+        "sha256": "69797a25a271cc1ed38843d75fc72b6cd3be7d8406328d453a033f731687a712"
+      }
+    },
+    "selinux_mode": "Permissive",
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "primary_drm_node": "/dev/dri/card0",
+    "display_node_selector_sha256": "dc619b93c0857880049c219c4426fb8168b32c524b85a0f2af863cc2c9fd78c1",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true,
+    "touch_ui_test_profile": null
+  },
+  "thermal_hal_image_profile": {
+    "vendor_name": "vendor-thermal-v4.img",
+    "vendor_sha256": "466cee1b0dde4457e6ed2ae76a90705416fe61c0403fe55cbc92bfe4d6f1509e",
+    "handoff_sha256": "2957748490397eda65cc7610b1885e11a24f22c322bae31b9c493f15630949c1",
+    "mounts_sha256": "0a88132d2dc0ed50cf45b8c74057dd67236992dc1133ee9059f3ca6dea0e734c"
+  }
+}

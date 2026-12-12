@@ -1,0 +1,38 @@
+{
+  "status": "android17_conservative_charger_control_boot_and_inhibit_verified_net_charge_not_established",
+  "boot_id": "ecc273af-9f07-4b2b-8ae6-663b06dec027",
+  "kernel_build_id": "f16d9f1befceecc12a826aa4841b0887630f248d",
+  "kernel_image_sha256": "0500b024319604dfa464c18a32dcbe406266abc9b4d721fb14a9d5905f9213d4",
+  "implementation_commit": "6e87c5d",
+  "build_fix_commit": "7802281",
+  "root_verified": true,
+  "taint": 0,
+  "fresh_calibration_and_preflash_comparison_passed": true,
+  "matched_handoff_and_reference_readback_passed": true,
+  "watchdog_retained": true,
+  "control_enabled": true,
+  "control_faulted": false,
+  "inhibit_and_auto_readback_passed": true,
+  "input_limit_ma": 100,
+  "charge_limit_ma": 100,
+  "positive_net_battery_charge_verified": false,
+  "observed_issue": "USB input capped at 100 mA cannot cover active Android load; hardware charge phase coexists with net battery discharge.",
+  "first_sample": {
+    "voltage_uv": 4155003,
+    "current_out_ua": 613994,
+    "temperature_decic": 339,
+    "capacity": 99
+  },
+  "cpu_gpu_thermal_acceptance_complete": false,
+  "physical_attach_detach_tested": false,
+  "evidence": {
+    "work/ack-charging-control/candidate-first/inhibit.txt": "8705bb5a8147160ec6419758414524f6cc83585a90553e01339c1764a4e4bc63",
+    "work/ack-charging-control/candidate-first/state.txt": "f19e4eba3c82f68157eb8c9beda09b919803eb0a3074bbeb50e558baa45c1e96",
+    "work/ack-charging-control/candidate-first/android-battery.txt": "3a77aac7635f560c09225a8089a7167bc9950f7a858e0f9f843b65b4712b7a70",
+    "work/ack-charging-control/candidate-first/android-battery-pid1.txt": "a14c80cfa3c160ee1d8f77f55dc103bab3bbecead931abe83da00f77f8c86fc8",
+    "work/ack-charging-control/candidate-first/auto-recovery.txt": "03ffc014c6aacb6e647c0c677bd687f289566c76072f6d4a313d8ad2e565e37d",
+    "work/ack-charging-control/candidate-first/identity.json": "fc3dc3b5c7e8c5322697a5596499c12fd2824a2b704db3574231df454b39932d"
+  },
+  "android_boot_completed": true,
+  "android_battery_report_captured_in_pid1_namespace": true
+}

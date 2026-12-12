@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "scope": "Host memory control and release defaults for the LYA Android user builds.",
+  "patches": [
+    {
+      "file": "0018-soong-limit-dex-concurrency.patch",
+      "project": "build/soong",
+      "sha256": "f35acf783895301312c1c8047d307f76041eea2cf78dcd19e8847a1a3392412e",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "a528a88bd553d2a449ad9338a3e944b89a164971"
+        }
+      },
+      "reason": "Schedule D8 and R8 in Soong's high-memory pool so release builds can bound concurrent Java optimizer heaps."
+    },
+    {
+      "file": "0028-make-phh-default-usb-debugging-overridable.patch",
+      "project": "device/phh/treble",
+      "sha256": "701fec66545774ebc6047b14c24857e161f538a4b35d9061b97522f63933e670",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "ad694645eb591f00b3acced10b546397812435ec"
+        }
+      },
+      "reason": "Let the signed user profiles default to USB debugging off while retaining the existing diagnostic default."
+    },
+    {
+      "file": "0029-select-lya-functionfs-init.patch",
+      "project": "system/core",
+      "sha256": "a3df85ab1cf183b6e9fea65a8deed89a05e7e2660ccc31e5dd30367a7b0517dc",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "65d661b1a536701e8b118be4e9728d7b5ca727c9"
+        }
+      },
+      "reason": "Choose the LYA FunctionFS source in the existing module to give the installed init file one build rule."
+    },
+    {
+      "file": "0033-settings-handle-removed-usb-ports.patch",
+      "project": "packages/apps/Settings",
+      "sha256": "f34bd0f99b73884eb6541db2eda67978a3bc98ed95f585f7816e8f69500d2879",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "2f16bfe2c784623a324350cd19dae7f6066e2cfb"
+        }
+      },
+      "reason": "Keep USB Settings usable when a port disappears between enumeration and its status request."
+    },
+    {
+      "file": "0006-audio-lya-speaker.patch",
+      "project": "hardware/interfaces",
+      "sha256": "5788dd67408375aacaddba7b349114186814a4c3b506769f3673a331d469b6a0",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "a0221f11248a924532444fc7de85d41998b9fe1e"
+        }
+      },
+      "reason": "Route Android PCM playback to the verified Huawei speaker endpoint."
+    },
+    {
+      "file": "0007-audio-lya-microphone.patch",
+      "project": "hardware/interfaces",
+      "sha256": "76d849fa68cca290835824cd454379df2dcf50ec27124b694de7f13203de5ec1",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "a0221f11248a924532444fc7de85d41998b9fe1e"
+        }
+      },
+      "reason": "Route Android PCM capture to the verified Huawei microphone endpoint."
+    },
+    {
+      "file": "0008-silence-lya-telephony-stub-input.patch",
+      "project": "hardware/interfaces",
+      "sha256": "a49c6d6a131fa1df395ca32b4d43476758b8b3473016658a9ba16748c316cee5",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "a0221f11248a924532444fc7de85d41998b9fe1e"
+        }
+      },
+      "reason": "Keep the simulated telephony input silent on LYA."
+    },
+    {
+      "file": "0009-audio-lya-voice-mode.patch",
+      "project": "hardware/interfaces",
+      "sha256": "1322884b5aaccd4589d9d14dfd16fdb01ec50f8a6b01529485b9afdb8dbf58f6",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "a0221f11248a924532444fc7de85d41998b9fe1e"
+        }
+      },
+      "reason": "Connect the Huawei voice route for Android call mode."
+    },
+    {
+      "file": "0032-use-confined-lya-audio-broker.patch",
+      "project": "hardware/interfaces",
+      "sha256": "13205a145083f10009f66055f9e883bf0942d0f11ebe160a9bc199e99fd0f936",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "a0221f11248a924532444fc7de85d41998b9fe1e"
+        }
+      },
+      "reason": "Verify the confined audio broker UID in signed user builds and preserve the diagnostic socket protocol."
+    }
+  ]
+}

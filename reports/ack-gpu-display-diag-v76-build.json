@@ -1,0 +1,31 @@
+{
+  "status": "combined_gpu_display_diagnostic_kernel_built_host_checks_only",
+  "image_sha256": "0a05bcc3cadbe74664044166506f1a4edb7226d7c2e45a8be70d13e1d809e175",
+  "image_gz_sha256": "d179cf2c854e7845b9a949a745cbdfcc927fd7d88c36ce807695fa76b9cd98eb",
+  "image_gz_bytes": 14607229,
+  "inputs": {
+    "device/huawei/lya/ack/gpu/kirin980-lya-gpu-display-diagnostic.dtsi": "86dea34d1a9de8f52d3d1b372a387ad53491f5d7e270430d24da7dd9e043f118",
+    "device/huawei/lya/ack/gpu/lya-gpu-diag-gate.c": "aa5a54e57b8426df68019ce4ff6b956229d1e2a363d6f4d227b960035cae8fb2",
+    "device/huawei/lya/ack/android-init/gpu-diagnostic-arm.h": "36cc3ae52ba1d408bdee869e92faada19d824ac80b95f04f908f9dc4d7d77497",
+    "scripts/test_ack_gpu_diag_supervisor.py": "1d1c6ba0d96fbf7d6c08af136e2c37fcd291f0654b3176dd2fbdcab7cdf4266c",
+    "scripts/prepare_ack_keymint_test_kernel.py": "d9dce558842f73a399216ebfeeecd8742e42ccfed907bc9054d14b7e4bf36d47"
+  },
+  "hardware_tested": false,
+  "flashed": false,
+  "dt_nodes_available_but_deferred_until_watchdog_gate": true,
+  "watchdog_seconds": 2400,
+  "symbols": [
+    "lya_gpu_diag_probe_allowed",
+    "lya_gpu_diag_arm",
+    "panfrost_probe",
+    "lya_kms_direct_prepare",
+    "lya_dss_direct_execute"
+  ],
+  "limits": [
+    "No runtime proof of deferred probe or watchdog recovery.",
+    "No GPU power-on, GPU job, hardware IRQ or direct scanout tested.",
+    "The image is not yet packaged for the device or cleared by all flash preflight checks.",
+    "Existing __primary_switched section mismatch build warnings."
+  ],
+  "embedded_watchdog_sha256": "e7cdc027fe3dcbda8aeeb98cc140518896ba985dd0cf9c1c478d9565e1c5c5a0"
+}

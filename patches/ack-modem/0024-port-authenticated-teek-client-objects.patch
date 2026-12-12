@@ -1,0 +1,52 @@
+--- a/drivers/hisi/tzdriver/core/teek_client_api.c
++++ b/drivers/hisi/tzdriver/core/teek_client_api.c
+@@ -243,7 +243,7 @@
+ /*
+  * This function checks a operation is valid or not.
+  */
+-uint32_t teek_check_operation(const struct teec_operation *operation)
++static uint32_t teek_check_operation(const struct teec_operation *operation)
+ {
+ 	uint32_t param_type[TEE_PARAM_NUM] = {0};
+ 	uint32_t idex;
+--- a/drivers/hisi/tzdriver/core/session_manager.c
++++ b/drivers/hisi/tzdriver/core/session_manager.c
+@@ -871,7 +871,7 @@
+ 	return ret;
+ }
+ 
+-void free_session_token_buf(struct tc_ns_session *session)
++static void free_session_token_buf(struct tc_ns_session *session)
+ {
+ #ifdef CONFIG_AUTH_ENHANCE
+ 	if (session &&
+--- a/drivers/hisi/tzdriver/core/gp_ops.c
++++ b/drivers/hisi/tzdriver/core/gp_ops.c
+@@ -250,7 +250,7 @@
+ 
+ static bool is_kernel_addr_valid(const void *addr)
+ {
+-	if (virt_addr_valid((unsigned long)(uintptr_t)addr) ||
++	if (virt_addr_valid((const void *)(uintptr_t)addr) ||
+ 		vmalloc_addr_valid(addr) || modules_addr_valid(addr))
+ 		return true;
+ 
+@@ -1011,8 +1011,7 @@
+ 			/* free temp buffer */
+ 			temp_buf = local_tmpbuf[index].temp_buffer;
+ 			tlogd("free temp buf, i = %u\n", index);
+-			if (virt_addr_valid(
+-				(unsigned long)(uintptr_t)temp_buf) &&
++			if (virt_addr_valid(temp_buf) &&
+ 				!ZERO_OR_NULL_PTR(
+ 				(unsigned long)(uintptr_t)temp_buf)) {
+ 				mailbox_free(temp_buf);
+@@ -1025,7 +1024,7 @@
+ 		} else if (param_type == TEEC_ION_SGLIST_INPUT) {
+ 			temp_buf = local_tmpbuf[index].temp_buffer;
+ 			tlogd("free ion sglist buf, i = %u\n", index);
+-			if (virt_addr_valid((uint64_t)(uintptr_t)temp_buf) &&
++			if (virt_addr_valid(temp_buf) &&
+ 				!ZERO_OR_NULL_PTR(
+ 				(unsigned long)(uintptr_t)temp_buf)) {
+ 				mailbox_free(temp_buf);

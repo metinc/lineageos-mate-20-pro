@@ -1,0 +1,44 @@
+{
+  "status": "text_console_kernel_host_verified_not_device_tested",
+  "built_utc": "2026-11-08T17:18:40.614287+00:00",
+  "kernel_release": "4.9.148-lya-diag-20261108+",
+  "raw_image_sha256": "70bd706e6b43c0cc56f50aed4bcca015a2b15bbc7c069b3ab501ad2d652a0dce",
+  "vmlinux_sha256": "edf974260c42d995f464ddcba80fe85d68a7fd0b6a08508f5ff447624720152b",
+  "patch": "patches/kernel/0021-lya-early-screen-console.patch",
+  "patch_sha256": "2368c733fbea2cceab487f2b60dbe534211d09725dab616a55b9909cd542c6c0",
+  "host_test_report": "reports/kernel-screen-console-host-tests.json",
+  "module_report": "reports/kernel-screen-console-modules.json",
+  "module_imports_verified": 389,
+  "existing_signed_modules_reused": {
+    "balong_modem.ko": "f0a5b9ec0b0971ced81759fe895469318f9b3195ea02ee863945f07bbed63ce7",
+    "hisi_dummy_ko.ko": "046e91e541280b3f6619bba1fc2580bcd462cc74e405bb6f68ccedb41465f642",
+    "sw.ko": "13092970e3ae449140cb1c940023f79f3227d55dcb6ccca31269c50d9c58d117"
+  },
+  "required_ramdisk_sha256": "b3751029679dfcb4a09a5131eeaf269c67cc80408e25c6dd7e5c870425d29183",
+  "required_modem_driver_sha256": "40590bb074bdb28f9152bb5712854c2dba17f55106ba5a412d0e334d27848d7d",
+  "display": {
+    "rows": 52,
+    "text_columns": 46,
+    "glyph_pixels": [
+      24,
+      48
+    ],
+    "behavior": "Numbered circular rows; newest row yellow; real printk and initcall output.",
+    "start": "setup_arch after early_ioremap_init, before FDT scan",
+    "stop": "Before hisi_fb_init and before any hisifb_free_logo_buffer page release"
+  },
+  "files": {
+    "kernel.img": {
+      "bytes": 25165824,
+      "sha256": "43a5db829f7703534781f59f3fd9c51cf45dc21c1f4468bcb621591c02fcd84d"
+    },
+    "Image.gz": {
+      "bytes": 15187048,
+      "sha256": "1a8f0416b8328c5e79253794c90f94de2fa6c7bd3293ea02ad2fedfab6900b1c"
+    }
+  },
+  "limitations": [
+    "Hardware text rendering and candidate boot still unverified.",
+    "No output before this early setup_arch point or after display handoff."
+  ]
+}

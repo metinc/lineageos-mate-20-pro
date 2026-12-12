@@ -1,0 +1,47 @@
+{
+  "boot_id": "612e9a8f-eb23-4345-a639-94af4155dc87",
+  "kernel_build_id": "e1f9b9c9bdfbff533ff54f1305ea1bbe83594a88",
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-17T00:42:24.981125+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "f69384e9bc528d997b6e43b4fd92b348e7b8bd65c11b4fd1feb6c243e1b62335"
+    },
+    "evidence": {
+      "path": "work/ack-legacy-calctx-v1/maintained-bringup-profile.txt",
+      "sha256": "e3ff0a6ce8b4c54b8d8b2ae48555ed9a58b69c010081d2b9dc31366af7a5258a"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "selinux_mode": "Permissive",
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "primary_drm_node": "/dev/dri/card0",
+    "display_node_selector_sha256": "dc619b93c0857880049c219c4426fb8168b32c524b85a0f2af863cc2c9fd78c1",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true,
+    "touch_ui_test_profile": null
+  },
+  "status": "associated_after_auth_failure_not_proven_fixed",
+  "image_sha256": "d0557ac9da7b83c5c47e0a7a2d31f6a33dc40bc6a1c33282781ce36cd69d5b7a",
+  "evidence": {
+    "wifi-initial": {
+      "path": "work/ack-legacy-calctx-v1/wifi-initial.txt",
+      "sha256": "f472e766c62deb702c0d4049c3f2e5c2f874da65a4d639525b39e82643355bdc"
+    },
+    "wifi-connect": {
+      "path": "work/ack-legacy-calctx-v1/wifi-connect.txt",
+      "sha256": "1760e0a6a574bb3045948b6e84ffa7f3ae18eba3b4cc695e21ea849818726857"
+    },
+    "network-final": {
+      "path": "work/ack-legacy-calctx-v1/network-final.txt",
+      "sha256": "38fe3c8d728d4e9cfd5201b185742134d52673a229f9e090725225d304b2590c"
+    }
+  },
+  "limitations": [
+    "Reference default source flags are evidence, not proof of the exact closed firmware build configuration.",
+    "Five authentication no-ACK results occurred before the connection; one successful connection does not prove a fix.",
+    "No wire-level capture proves all translated event types were exercised."
+  ]
+}

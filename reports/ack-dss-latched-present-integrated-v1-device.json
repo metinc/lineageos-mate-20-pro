@@ -1,0 +1,261 @@
+{
+  "status": "latched_present_queued_gpu_and_android_managed_sleep_verified_default_acceptance_pending",
+  "label": "user-261118164957601026",
+  "identity": {
+    "boot_id": "ea658f44-0398-4938-aca9-4d859dfc293d",
+    "build_id": "ecd9e7a5b6799c64d39fa50f5fd0476bdd7fa434",
+    "notes_sha256": "490ec5adb195dc0555e4c49c9994208d8fa122caa243120da948eecfdafff8dd",
+    "uid": "0"
+  },
+  "image_sha256": "fe1c852da45caa690eef369530a9b3f606e46c7e90454c48eebed13901f54cd9",
+  "launcher": {
+    "path": "reports/user-android17-261118164957601026.json",
+    "sha256": "3f84704345105f31c1755102a8afd47f5b9b1291102965366301d8d25449d1b6"
+  },
+  "build_manifest": {
+    "path": "work/lya-wifi-private-build/user-261118164957601026-manifest.json",
+    "sha256": "19e832525109eaaec375226e1da029146f72eb75980db62bde420fa7ad91c44d"
+  },
+  "packaged_display_inputs_match": true,
+  "flags": [
+    "LYA_STOPPED_HANDOFF=1",
+    "LYA_LATCH_PRESENT=1",
+    "LYA_PM_DIAGNOSTIC=1",
+    "LYA_PSTORE_DIAGNOSTIC=1",
+    "LYA_USB_SYSTEM_PM=1",
+    "LYA_UFS_SYSTEM_PM=1"
+  ],
+  "implementation": {
+    "path": "reports/ack-dss-latched-present-v1-device.json",
+    "sha256": "d6e81b091c25003e31033eb881b61daac257cd5a0b0d9a6dad506e2daaf3b3cd"
+  },
+  "ui": {
+    "fences": {
+      "path": "work/display-reliability/latched-present-integrated/fence-analysis.json",
+      "sha256": "37bb4d70a4b1aaf3ba79c9e3e1e976ea4b34d8d649468f7d4fb76fda33162370"
+    },
+    "pacing": {
+      "path": "work/display-reliability/latched-present-integrated/ui-pacing.json",
+      "sha256": "4de69507124090afddec2b7f1028acfc3cef78fcd9542ab885078e666a107162"
+    },
+    "trace": {
+      "path": "work/display-reliability/latched-present-integrated/ui-trace.txt",
+      "sha256": "6e5f3aa1b849bcca3c6e566e754da0a2a32f82a8acbf83d0f19c197cabda2adb"
+    },
+    "script": {
+      "path": "work/display-reliability/latched-present-integrated/ui-test.sh",
+      "sha256": "c7075b54b62e3fe5dc07f400a934a4e1eb36f54962062b4bdfbdd33096e49625"
+    },
+    "log": {
+      "path": "work/display-reliability/latched-present-integrated/ui-run.log",
+      "sha256": "fcc414a75202841f8ab823a0c1e06ff532a2c5b3fae4a12c01430fc9661644c3"
+    },
+    "gfxinfo": {
+      "path": "reports/ack-latched-present-integrated-gfxinfo.json",
+      "sha256": "18071f5b17ec0c7dcf50f1974c5250fe71690073422b1585fdc5b501f947e730"
+    },
+    "present_read_pairs": 281,
+    "latch_spacing_median_ms": 16.168,
+    "bounded_latch_retries": 4
+  },
+  "automatic_sleep": {
+    "probe": {
+      "path": "work/display-reliability/latched-present-integrated/automatic-test.sh",
+      "sha256": "8261ee13ee5de9963058c279f3dc5af33f31501b8374a21989e89b3217978e69"
+    },
+    "launch": {
+      "path": "work/display-reliability/latched-present-integrated/launch-auto.sh",
+      "sha256": "b07878d6d1429c47fa324ce0123c671041da60b4744dad794fc1e545e067f7a2"
+    },
+    "log": {
+      "path": "work/display-reliability/latched-present-integrated/automatic-run.log",
+      "sha256": "8e74fc8d2c9b31c316c75814b4810fddaa3453bb9f2929b444c2da1b91215f91"
+    },
+    "evidence": {
+      "dmesg.txt": {
+        "path": "work/display-reliability/latched-present-integrated/automatic-evidence/dmesg.txt",
+        "sha256": "f44c5cffee2c0a0c6a170c3b3032362a95a6ce3d7ce4916acd3c83fbf5720e43"
+      },
+      "ip.txt": {
+        "path": "work/display-reliability/latched-present-integrated/automatic-evidence/ip.txt",
+        "sha256": "c1115b92a25db0ce65dff18aaa514ccad7133aa380cb4cf325ca00255b8c6760"
+      },
+      "logcat.txt": {
+        "path": "work/display-reliability/latched-present-integrated/automatic-evidence/logcat.txt",
+        "sha256": "374ed3b30872a3af293c6eb7c8738dd86a21b85bcacb94d835336b9fd7126432"
+      },
+      "power-before-recovery.txt": {
+        "path": "work/display-reliability/latched-present-integrated/automatic-evidence/power-before-recovery.txt",
+        "sha256": "0835b9bbcf7037c76c73b9db842bcfcd9252bac5c9c19097fdc4065a5b3c5259"
+      },
+      "result-rc": {
+        "path": "work/display-reliability/latched-present-integrated/automatic-evidence/result-rc",
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      "suspend-before-recovery.txt": {
+        "path": "work/display-reliability/latched-present-integrated/automatic-evidence/suspend-before-recovery.txt",
+        "sha256": "7fd8e3e38d647b9e70f912383e6a896b826f51fbf6f6a424d0812a1c59cc8e6e"
+      },
+      "suspend-before.txt": {
+        "path": "work/display-reliability/latched-present-integrated/automatic-evidence/suspend-before.txt",
+        "sha256": "90971640cc4a5cc6dafe71097bf807c067218da77c547c7f93ac18c867cb5784"
+      },
+      "trace.txt": {
+        "path": "work/display-reliability/latched-present-integrated/automatic-evidence/trace.txt",
+        "sha256": "5fec22f79090d8ad9505e1033fa5dd358b214fae191612413b97e97f13c14da7"
+      },
+      "wifi-dump.txt": {
+        "path": "work/display-reliability/latched-present-integrated/automatic-evidence/wifi-dump.txt",
+        "sha256": "2de6707e8e05d4b4d2f8c93b7f28518a902e77eb164835d2350908821b377b45"
+      },
+      "wifi-status.txt": {
+        "path": "work/display-reliability/latched-present-integrated/automatic-evidence/wifi-status.txt",
+        "sha256": "27b9bc4ff045acb5a9af6e6fd48c8f07c8320ed80bcc3175c020ccb59507daf3"
+      }
+    },
+    "post_observation": {
+      "path": "work/display-reliability/latched-present-integrated/post-auto.txt",
+      "sha256": "bef0543541a87aa0b14a0e6f28cf52e3f07fd365e5a5dda3fc24feeb6b90823e"
+    },
+    "machine_interval": [
+      327.710514,
+      336.999812
+    ],
+    "machine_sleep_seconds": 9.289298,
+    "request_tid": 5121,
+    "service_tgid": 2608,
+    "wake_irq": 13,
+    "rtc_fallback_seconds": 15,
+    "success_before_after": [
+      0,
+      1
+    ],
+    "fail_before_after": [
+      0,
+      0
+    ],
+    "wlan_quiesce_ret": 0,
+    "wlan_resume_ret": 0,
+    "storage_crc32_before_after": "15d59234",
+    "internet_packets_received_after": 2,
+    "surfaceflinger_pid_before_after": 3060,
+    "taint_after": 0,
+    "usb_configured_seconds_after_observer_return": 0.21,
+    "usb_first_setup_after_machine_end_seconds": 0.728173,
+    "host_usb": {
+      "path": "work/display-reliability/latched-present-integrated/host-usb.txt",
+      "sha256": "45b9519a58b594c198d4327c1f4c9eeacf7d02eb5d21f91f6c1d5963d21e9b94"
+    },
+    "usb_analysis": {
+      "path": "work/display-reliability/latched-present-integrated/usb-analysis.json",
+      "sha256": "a204d41b7312e8c5e76a4c1f38fdcd41f22283a4c1e55df19e9f53b962109547"
+    },
+    "no_pc_recovery_during_sleep_trial": true,
+    "native_panel_d2_reset_frame_drain_checks_after_wake": true
+  },
+  "queued_gpu": {
+    "probe_build": {
+      "path": "reports/ack-gpu-scanout-queued-test-build.json",
+      "sha256": "d3ad5003f871868c017bd3d23aea36b8f23693e6adae1694b3bce5e22a567780"
+    },
+    "staged_verification": {
+      "path": "work/display-reliability/latched-present-integrated/verify-gpu.txt",
+      "sha256": "e7dca0a5b044f0fa114fbd9260a61d884c17ca836eedb12569f26bd1b486a5ce"
+    },
+    "script": {
+      "path": "work/display-reliability/latched-present-integrated/queued-test.sh",
+      "sha256": "3be9618b762928466e07865505c1b77ab9eae622d007b0f3a82345cb7000e044"
+    },
+    "log": {
+      "path": "work/display-reliability/latched-present-integrated/queued-run.log",
+      "sha256": "a17b47a34e89f6a7b63d4ad8d7a45885abe505f0a0f61bfc1165c2893e49de9b"
+    },
+    "trace": {
+      "path": "work/display-reliability/latched-present-integrated/queued-trace.txt",
+      "sha256": "1c96699d54f5793e32f2240cb482b326ceaba6bb66302636735853fffa2c1ad8"
+    },
+    "analysis": {
+      "path": "work/display-reliability/latched-present-integrated/queued-analysis.json",
+      "sha256": "5b60c6bddd49577d157669fcfac3712f3ce5e0d50d070402ceb62c5b267ed7bc"
+    },
+    "producer_after_old_read_ns": 4189583,
+    "new_current_read_remained_pending": true,
+    "taint_after": 0,
+    "post_restart": {
+      "path": "work/display-reliability/latched-present-integrated/post-gpu-restart.txt",
+      "sha256": "5b7153caab929095898cd5dcdad8550deff126f532d9ba6cd6372367928d83e6"
+    },
+    "intrusive_test_limitation": "Native DRM master required intentional graphics service stops; the framework restarted. Post-restart photo shows Settings. This does not establish seamless graphics-service restart."
+  },
+  "wlan_preparation": {
+    "script": {
+      "path": "work/display-reliability/latched-present-integrated/wifi-arm.sh",
+      "sha256": "eb36896ccc88dc09e6a01aba713f9fee462ef5975f44f5adaf6b534638495b83"
+    },
+    "log": {
+      "path": "work/display-reliability/latched-present-integrated/wifi-arm.txt",
+      "sha256": "a3f25476662df3513e8074352b89b14ac594fb6914eba251002a96e50f88057c"
+    },
+    "firmware_transport_pm_enabled_via_real_close_reopen": true,
+    "station_guard_preserved": true,
+    "host_pm_default_enabled": false
+  },
+  "camera": {
+    "ui_contact": {
+      "path": "work/display-reliability/latched-present-integrated/ui-contact.jpg",
+      "sha256": "982bd564849344b55923682048d9b9500223fee59e696092a54a76ac2761b614"
+    },
+    "sleep_contact": {
+      "path": "work/display-reliability/latched-present-integrated/automatic-contact.jpg",
+      "sha256": "6222bcf1ac58f61c12f47e6e7ae34ae7658d916cffd5c777895d8c52f377cf91"
+    },
+    "gpu_contact": {
+      "path": "work/display-reliability/latched-present-integrated/queued-contact.jpg",
+      "sha256": "86b7036dd520c551664a5bfd024a7055abbb4f2de97a15d44ae0f65ba2d69690"
+    },
+    "post_gpu_photo": {
+      "path": "work/display-reliability/latched-present-integrated/post-gpu.jpg",
+      "sha256": "e6025b42ca63063f632a8e040a5760a723c67b515ee7b2b32cc5348bd4d58535"
+    },
+    "captures": [
+      {
+        "path": "work/display-reliability/latched-present-integrated/ui.mkv.capture.json",
+        "sha256": "68c65eab829668c4d03e26bb422b7725ab1126f5eab6b96a17eef05fdf02ff50"
+      },
+      {
+        "path": "work/display-reliability/latched-present-integrated/automatic.mkv.capture.json",
+        "sha256": "a585c37525b03924bcac559cc581d04e95e5a467a20593a14761a46e9090401e"
+      },
+      {
+        "path": "work/display-reliability/latched-present-integrated/queued.mkv.capture.json",
+        "sha256": "b4938a898e6178fa5db81abddee44e593bd8e657bcfb466d37fb506900621ac4"
+      },
+      {
+        "path": "work/display-reliability/latched-present-integrated/post-gpu.jpg.capture.json",
+        "sha256": "a74d193f2b7d2ef86930e7b24c474f75771feb7b8470981b8dc2678b1ff28d85"
+      }
+    ],
+    "archive": {
+      "path": "work/display-reliability/latched-present-integrated/archive-verification.json",
+      "sha256": "ee7e90717580ee83f95dbf836b3889072b44cef5be4bdbfac759b785e077c85a"
+    },
+    "observation": "Changed Settings rows before sleep, dark sleep interval and Settings return, native color buffers, deliberate framework restart and subsequent clean Settings photo."
+  },
+  "remaining": [
+    "Promote and verify the display pacing path in the ordinary unified profile.",
+    "Integrate default PM/WLAN readiness and validate repeated automatic screen-off/wake without manual arming while retaining genuine firmware and recovery guards.",
+    "Shared display resource dependencies remain pinned; full DSS cold release is incomplete."
+  ],
+  "reference_return": {
+    "evidence": {
+      "path": "work/display-reliability/latched-present-integrated/reference-return.txt",
+      "sha256": "fdd3e898b125946bdb7d21f51803040db52ac0b6015487315e7205121d095bad"
+    },
+    "root_uid": 0,
+    "boot_complete": true,
+    "full_kernel_ramdisk_hashes_match": true,
+    "capacity_percent": 100,
+    "temperature_c": 35.0
+  },
+  "kernel_fault_signatures": []
+}

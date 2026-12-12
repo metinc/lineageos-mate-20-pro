@@ -1,0 +1,75 @@
+{
+  "status": "host_test_run_checks_passed",
+  "output": "PASS three SKB contexts, socket L2 normalization, actual timing and cleanup\nPASS packet/repeat bounds, cumulative repeated execution and duration saturation\nPASS bounded output and canaries, metadata query, resize and nonlinear rejection\nPASS allocator/UACCESS failures, interruption, capability, FD references and unknown tails\nPASS actual syscall prefix: larger zero tails, nonzero tails, size/uaccess/LSM rejection\nTEST_RUN_HOST_PASSED assertions=55251\n",
+  "source_sha256": {
+    "include/uapi/linux/bpf.h": "0231d4f65c54c9a92b10450e58f0746ab69ac75504fc89b6fc994aa5b688be92",
+    "include/linux/bpf.h": "3c1f1fc1954895110e1bd61d9cb69b9a712028552b67ada61030e44dddb437ed",
+    "kernel/bpf/syscall.c": "30bc154d29520d0bec2fca4df3adecaeaef809be0dfa6fff2adbf21496405500",
+    "net/core/filter.c": "3238c0369b882a7d4661ce34ea65957099b53ccd292bae83b639137ba5481790",
+    "net/Makefile": "8627193a49cba837d2a0b7e7d312abf95e53a27aadbec44ee8df08129d95068f",
+    "net/bpf/Makefile": "3423aa265b4df9e11f2c74c4ede38142e21fe62d65398d90e06d83c9ebf9b4a5",
+    "net/bpf/test_run.c": "17aa8072ac841865beb56b6d7379181808a711698e7768f1cd763cb3e6af79ef"
+  },
+  "test_sha256": {
+    "verify_bpf_test_run.py": "08a722854b32ff8d42c553a09c55f1727931e11617d2ab89dffd2cdf87fba257",
+    "test_run_host_shim.h": "44fea8a91b03b9eaec48296d14794fe785c55b82a3dffb8b346bf5fdf0e40ebd",
+    "test_run_host_program.h": "3b2d9d35772a68bb6a4bbf8bc2dce8f585d47d99cefecfef6aef7e8bce8cae28",
+    "test_run_cases.c": "bdbd23eccea11019137afa8267632091b57b97fb59775daac42738f15c0ba674"
+  },
+  "allocation_leak_tracking": "Explicit live allocation and reference counters; LeakSanitizer disabled because sandbox tracing prevents it from running.",
+  "compiler_flags": [
+    "-std=gnu11",
+    "-O1",
+    "-g",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-Wno-unused-function",
+    "-Wno-unused-parameter",
+    "-Wno-sign-compare",
+    "-Wno-misleading-indentation",
+    "-fno-strict-aliasing",
+    "-fno-pie",
+    "-no-pie",
+    "-fsanitize=address,undefined"
+  ],
+  "sanitizers": [
+    "address",
+    "undefined"
+  ],
+  "extracted_functions": [
+    "bpf_test_run_skb",
+    "bpf_test_finish",
+    "bpf_prog_test_run_skb",
+    "bpf_prog_test_run"
+  ],
+  "syscall_prefix_tested": true,
+  "mutation_tests": {
+    "missing_program_put": {
+      "rejected": true,
+      "returncode": -6,
+      "first_error": "FAIL /tmp/lya-bpf-test-run-host-rkfzm7yr/missing_program_put.c:509 live_allocations==0&&prog_refs==1&&rcu_depth==0&&preempt_depth==0"
+    },
+    "missing_output_capacity_bound": {
+      "rejected": true,
+      "returncode": -6,
+      "first_error": "FAIL /tmp/lya-bpf-test-run-host-rkfzm7yr/missing_output_capacity_bound.c:534 invoke()==(caps[i]<64?-ENOSPC:0)"
+    },
+    "run_without_rcu": {
+      "rejected": true,
+      "returncode": -6,
+      "first_error": "FAIL /tmp/lya-bpf-test-run-host-rkfzm7yr/run_without_rcu.c:248 rcu_depth==1&&preempt_depth==1"
+    },
+    "missing_socket_free": {
+      "rejected": true,
+      "returncode": -6,
+      "first_error": "FAIL /tmp/lya-bpf-test-run-host-rkfzm7yr/missing_socket_free.c:509 live_allocations==0&&prog_refs==1&&rcu_depth==0&&preempt_depth==0"
+    }
+  },
+  "limitations": [
+    "BPF execution is a controlled callback, not the verifier/interpreter/JIT.",
+    "SKB/socket allocation, RCU, preemption, time, and user copies are tracked stubs; actual kernel concurrency and network side effects require separate tests.",
+    "The syscall prefix is extracted exactly through security_bpf; only TEST_RUN is routed afterward. Other syscall commands are not exercised.",
+    "Mock packet resizing exercises the production output/cleanup paths but does not execute real skb modification helpers."
+  ]
+}

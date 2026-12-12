@@ -1,0 +1,39 @@
+diff --git a/src/gallium/drivers/panfrost/pan_resource.c b/src/gallium/drivers/panfrost/pan_resource.c
+index 688ee97..215fbab 100644
+--- a/src/gallium/drivers/panfrost/pan_resource.c
++++ b/src/gallium/drivers/panfrost/pan_resource.c
+@@ -16,6 +16,7 @@
+ 
+ #include "frontend/winsys_handle.h"
+ #include "util/format/u_format.h"
++#include "util/hash_table.h"
+ #include "util/os_misc.h"
+ #include "util/u_debug_image.h"
+ #include "util/u_drm.h"
+@@ -2507,17 +2508,19 @@ panfrost_invalidate_resource(struct pipe_context *pctx,
+                              struct pipe_resource *prsrc)
+ {
+    struct panfrost_context *ctx = pan_context(pctx);
+-   struct panfrost_batch *batch = panfrost_get_render_batch(ctx);
+    struct panfrost_resource *rsrc = pan_resource(prsrc);
+-
+-   if (!batch) {
+-      mesa_loge("panfrost_invalidate_resource failed");
+-      return;
+-   }
++   struct hash_entry *entry = _mesa_hash_table_search(ctx->writers, rsrc);
++   struct panfrost_batch *batch = entry ? entry->data : NULL;
+ 
+    rsrc->constant_stencil = true;
+ 
+-   /* Handle the glInvalidateFramebuffer case */
++   /* Invalidation applies to the resource's pending stores. The writer
++    * may belong to a different framebuffer, and starting a new batch
++    * here can submit that writer before we can discard its store.
++    */
++   if (!batch || batch->type != PANFROST_BATCH_RENDER)
++      return;
++
+    if (batch->key.zsbuf.texture == prsrc)
+       batch->resolve &= ~PIPE_CLEAR_DEPTHSTENCIL;
+ 

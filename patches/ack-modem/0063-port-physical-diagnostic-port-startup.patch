@@ -1,0 +1,474 @@
+--- a/drivers/hisi/modem/drv/diag/ppm/OmCommonPpm.c
++++ b/drivers/hisi/modem/drv/diag/ppm/OmCommonPpm.c
+@@ -105,7 +105,6 @@
+ /*****************************************************************************
+   4 函数实现
+ *****************************************************************************/
+-extern u32 PPM_SockPortInit(void);
+ void PPM_RegDisconnectCb(PPM_DisconnectTLPortFuc cb)
+ {
+     g_disconnectCb = cb;
+@@ -340,7 +339,7 @@
+ 
+ 
+ 
+-void PPM_PortPseudoSyncGetSmp(OM_PROT_HANDLE_ENUM_UINT32 enHandle)
++static void PPM_PortPseudoSyncGetSmp(OM_PROT_HANDLE_ENUM_UINT32 enHandle)
+ {
+     return;
+ }
+@@ -493,7 +492,7 @@
+ }
+ 
+ 
+-u32 PPM_PortSendCheckParm(OM_PROT_HANDLE_ENUM_UINT32 enHandle, u8 *pucVirAddr, u8 *pucPhyAddr, u32 ulDataLen)
++static u32 PPM_PortSendCheckParm(OM_PROT_HANDLE_ENUM_UINT32 enHandle, u8 *pucVirAddr, u8 *pucPhyAddr, u32 ulDataLen)
+ {
+     if((OM_USB_CFG_PORT_HANDLE == enHandle)
+         || (OM_HSIC_CFG_PORT_HANDLE == enHandle))
+@@ -688,37 +687,39 @@
+ *****************************************************************************/
+ int PPM_InitPhyPort(void)
+ {
+-    if (BSP_OK != PPM_PortInit())
+-    {
+-        diag_error("PPM_PortInit failed\n");
+-        return BSP_ERROR;
+-    }
+-
+-
+-    if(BSP_OK != PPM_PortSwtichInit())
+-    {
+-        diag_error("PPM_PortSwtichInit fail\n");
+-        return BSP_ERROR;
+-    }
++    int ret;
++
++    if (!bsp_icc_ready())
++        return -ENODEV;
++
++    ret = PPM_PortSwtichInit();
++    if (ret)
++        return ret;
++
++    ret = PPM_PortInit();
++    if (ret)
++        PPM_PortSwitchExit();
++    return ret;
++}
++
++int PPM_PortInit(void)
++{
++    int usb = -EOPNOTSUPP;
++    int vcom;
++
++    memset(&g_stAcpuDebugInfo, 0, sizeof(g_stAcpuDebugInfo));
++    memset(g_astOMPortUDIHandle, BSP_ERROR, sizeof(g_astOMPortUDIHandle));
++    scm_SpinLockInit(&g_stPpmPortSwitchSpinLock);
++
++#if defined(CONFIG_USB) || defined(CONFIG_BALONG_PCIE_CDEV)
++    usb = PPM_UsbPortInit();
++#endif
++    vcom = PPM_VComPortInit();
++    if (usb && vcom)
++        return -ENODEV;
+ 
+     diag_crit("diag ppm init ok\n");
+-    return BSP_OK;
+-}
+-
+-u32 PPM_PortInit(void)
+-{
+-    (void)memset_s(&g_stAcpuDebugInfo, sizeof(g_stAcpuDebugInfo), 0, sizeof(g_stAcpuDebugInfo));
+-    (void)memset_s(g_astOMPortUDIHandle, sizeof(g_astOMPortUDIHandle), BSP_ERROR, sizeof(g_astOMPortUDIHandle));
+-    scm_SpinLockInit(&g_stPpmPortSwitchSpinLock);
+-
+-    /* USB承载的虚拟端口通道的初始化 */
+-    PPM_UsbPortInit();
+-
+-    /* Vcom承载的虚拟端口通道的初始化 */
+-    PPM_VComPortInit();
+-
+-
+-    return BSP_OK;
++    return 0;
+ }
+ 
+ 
+--- a/drivers/hisi/modem/drv/diag/ppm/OmCommonPpm.h
++++ b/drivers/hisi/modem/drv/diag/ppm/OmCommonPpm.h
+@@ -264,7 +264,8 @@
+ 
+ extern void   PPM_GetSendDataLen(SOCP_CODER_DST_ENUM_U32 enChanID, u32 ulDataLen, u32 *pulSendDataLen, CPM_PHY_PORT_ENUM_UINT32 *penPhyport);
+ 
+-extern u32 PPM_PortInit(void);
++int PPM_PortInit(void);
++void OmOpenLog(u32 ulFlag);
+ 
+ extern int PPM_InitPhyPort(void);
+ 
+--- a/drivers/hisi/modem/drv/diag/ppm/OmUsbPpm.c
++++ b/drivers/hisi/modem/drv/diag/ppm/OmUsbPpm.c
+@@ -210,7 +210,7 @@
+ }
+ 
+ 
+-u32 PPM_UsbIndSendData(u8 *pucVirAddr, u8 *pucPhyAddr, u32 ulDataLen)
++static u32 PPM_UsbIndSendData(u8 *pucVirAddr, u8 *pucPhyAddr, u32 ulDataLen)
+ {
+     return PPM_PortSend(OM_USB_IND_PORT_HANDLE, pucVirAddr, pucPhyAddr, ulDataLen);
+ }
+@@ -218,9 +218,9 @@
+ 
+ u32 PPM_UsbCfgPortInit(void)
+ {
+-    mdrv_usb_reg_enablecb((USB_UDI_ENABLE_CB_T)PPM_UsbCfgPortOpen);
+-
+-    mdrv_usb_reg_disablecb((USB_UDI_DISABLE_CB_T)PPM_UsbCfgPortClose);
++    if (mdrv_usb_reg_disablecb(PPM_UsbCfgPortClose) ||
++        mdrv_usb_reg_enablecb(PPM_UsbCfgPortOpen))
++        return BSP_ERROR;
+ 
+     CPM_PhySendReg(CPM_CFG_PORT,  PPM_UsbCfgSendData);
+ 
+@@ -230,9 +230,9 @@
+ 
+ u32 PPM_UsbIndPortInit(void)
+ {
+-    mdrv_usb_reg_enablecb((USB_UDI_ENABLE_CB_T)PPM_UsbIndPortOpen);
+-
+-    mdrv_usb_reg_disablecb((USB_UDI_DISABLE_CB_T)PPM_UsbIndPortClose);
++    if (mdrv_usb_reg_disablecb(PPM_UsbIndPortClose) ||
++        mdrv_usb_reg_enablecb(PPM_UsbIndPortOpen))
++        return BSP_ERROR;
+ 
+     CPM_PhySendReg(CPM_IND_PORT,  PPM_UsbIndSendData);
+ 
+@@ -252,6 +252,7 @@
+     /* USB 承载的OM配置端口的初始化 */
+     if (BSP_OK != PPM_UsbCfgPortInit())
+     {
++        CPM_PhySendReg(CPM_IND_PORT, NULL);
+         return (u32)BSP_ERROR;
+     }
+ 
+--- a/drivers/hisi/modem/drv/diag/ppm/OmVcomPpm.c
++++ b/drivers/hisi/modem/drv/diag/ppm/OmVcomPpm.c
+@@ -110,7 +110,7 @@
+ }
+ 
+ 
+-void PPM_VComEvtCB(u32 ulChan, u32 ulEvent)
++static void PPM_VComEvtCB(u32 ulChan, u32 ulEvent)
+ {
+     OM_LOGIC_CHANNEL_ENUM_UINT32        enChannel;
+     bool                            ulSndMsg;
+@@ -252,62 +252,46 @@
+ 
+ 
+ 
+-void PPM_VComCfgPortInit(void)
+-{
++static int ppm_vcom_port_init(u32 channel, CPM_PHY_PORT_ENUM_UINT32 port,
++                             CPM_SEND_FUNC send,
++                             u32 (*receive)(u32, u8 *, u32))
++{
++    int ret;
++
+ #if (FEATURE_ON == FEATURE_LOGCAT_SINGLE_CHANNEL)
+-    /* 配置数据走VCOM28，会有数据下发 */
+-    DMS_RegOmChanDataReadCB(PPM_VCOM_CHAN_CTRL, PPM_VComCfgReadData);
+-    /*CTRL口事件回调*/
+-    DMS_RegOmChanEventCB(PPM_VCOM_CHAN_CTRL, PPM_VComEvtCB);
++    ret = DMS_RegOmChanDataReadCB(channel, receive);
++    if (!ret)
++        ret = DMS_RegOmChanEventCB(channel, PPM_VComEvtCB);
+ #else
+-    struct diag_vcom_cb_ops_s ops;
+-
+-    ops.event_cb = PPM_VComEvtCB;
+-    ops.data_rx_cb = PPM_VComCfgReadData;
+-    diag_vcom_register_ops(PPM_VCOM_CHAN_CTRL, &ops);
++    struct diag_vcom_cb_ops_s ops = {
++        .event_cb = PPM_VComEvtCB,
++        .data_rx_cb = receive,
++    };
++
++    ret = diag_vcom_register_ops(channel, &ops);
+ #endif
+-
+-    CPM_PhySendReg(CPM_VCOM_CFG_PORT, PPM_VComCfgSendData);
+-
+-    return;
+-}
+-
+-
+-
+-void PPM_VComIndPortInit(void)
+-{
+-#if (FEATURE_ON == FEATURE_LOGCAT_SINGLE_CHANNEL)
+-    /* 可维可测数据数据上报走VCOM31，不会有数据下发 */
+-    DMS_RegOmChanDataReadCB(PPM_VCOM_CHAN_DATA, NULL);
+-    /*DATA口事件回调*/
+-    DMS_RegOmChanEventCB(PPM_VCOM_CHAN_DATA, PPM_VComEvtCB);
+-#else
+-    struct diag_vcom_cb_ops_s ops;
+-
+-    ops.event_cb = PPM_VComEvtCB;
+-    ops.data_rx_cb = NULL;
+-    diag_vcom_register_ops(PPM_VCOM_CHAN_DATA, &ops);
+-#endif
+-
+-    CPM_PhySendReg(CPM_VCOM_IND_PORT, PPM_VComIndSendData);
+-
+-    return;
+-}
+-
+-
+-
+-void PPM_VComPortInit(void)
+-{
+-    (void)memset_s(g_stVComDebugInfo, sizeof(g_stVComDebugInfo), 0, sizeof(g_stVComDebugInfo));
+-
+-    /* Vcom 口OM IND通道的初始化 */
+-    PPM_VComIndPortInit();
+-
+-    /* Vcom 口OM CNF通道的初始化 */
+-    PPM_VComCfgPortInit();
+-
+-
+-    return;
++    if (ret)
++        return ret;
++
++    CPM_PhySendReg(port, send);
++    return 0;
++}
++
++int PPM_VComPortInit(void)
++{
++    int ret;
++
++    memset(&g_stVComDebugInfo, 0, sizeof(g_stVComDebugInfo));
++    ret = ppm_vcom_port_init(PPM_VCOM_CHAN_DATA, CPM_VCOM_IND_PORT,
++                             PPM_VComIndSendData, NULL);
++    if (ret)
++        return ret;
++
++    ret = ppm_vcom_port_init(PPM_VCOM_CHAN_CTRL, CPM_VCOM_CFG_PORT,
++                             PPM_VComCfgSendData, PPM_VComCfgReadData);
++    if (ret)
++        CPM_PhySendReg(CPM_VCOM_IND_PORT, NULL);
++    return ret;
+ }
+ 
+ 
+--- a/drivers/hisi/modem/drv/diag/ppm/OmVcomPpm.h
++++ b/drivers/hisi/modem/drv/diag/ppm/OmVcomPpm.h
+@@ -119,18 +119,14 @@
+ 
+ OM_VCOM_DEBUG_INFO *PPM_VComGetIndInfo(void);
+ 
+-void   PPM_VComCfgPortInit(void);
+-
+-void   PPM_VComIndPortInit(void);
+-
+ void   GU_OamErrLogVComPortInit(void);
+ 
+ void   PPM_VComInfoShow(void);
+ 
+ #ifdef DIAG_SYSTEM_A_PLUS_B_CP
+-static inline void   PPM_VComPortInit(void){return;}
++static inline int PPM_VComPortInit(void) { return -EOPNOTSUPP; }
+ #else
+-void   PPM_VComPortInit(void);
++int PPM_VComPortInit(void);
+ #endif
+ /*****************************************************************************
+   5 全局变量声明
+--- a/drivers/hisi/modem/drv/diag/ppm/diag_vcom.h
++++ b/drivers/hisi/modem/drv/diag/ppm/diag_vcom.h
+@@ -54,6 +54,7 @@
+ *****************************************************************************/
+ #include <product_config.h>
+ #include <linux/types.h>
++#include <linux/errno.h>
+ 
+ 
+ /*****************************************************************************
+@@ -101,14 +102,21 @@
+ *******************************************************************************/
+ 
+ #ifdef CONFIG_DIAG_NETLINK
++int diag_vcom_init(void);
+ extern int diag_vcom_register_ops(uint32_t channel, struct diag_vcom_cb_ops_s *ops);
+ 
+ extern int diag_vcom_report_om_data(uint32_t channel, uint8_t *data, uint32_t len, uint8_t mode);
+ 
+ #else
+-static inline int diag_vcom_register_ops(uint32_t channel, struct diag_vcom_cb_ops_s *ops){return 0;};
+-static inline int diag_vcom_report_om_data(uint32_t channel, uint8_t *data, uint32_t len, uint8_t mode){return 0;};
+-static inline int diag_vcom_init(void){return 0;};
++static inline int diag_vcom_register_ops(uint32_t channel, struct diag_vcom_cb_ops_s *ops)
++{
++    return -EOPNOTSUPP;
++}
++static inline int diag_vcom_report_om_data(uint32_t channel, uint8_t *data, uint32_t len, uint8_t mode)
++{
++    return -EOPNOTSUPP;
++}
++static inline int diag_vcom_init(void) { return -EOPNOTSUPP; }
+ 
+ 
+ #endif
+--- a/drivers/hisi/modem/drv/diag/ppm/OmPortSwitch.c
++++ b/drivers/hisi/modem/drv/diag/ppm/OmPortSwitch.c
+@@ -242,6 +242,13 @@
+         return (u32)BSP_ERROR;
+     }
+ 
++    if (ulPhyPort == CPM_OM_PORT_TYPE_USB) {
++        if (!CPM_PhySendReady(CPM_CFG_PORT) || !CPM_PhySendReady(CPM_IND_PORT))
++            return (u32)-ENODEV;
++    } else if (!CPM_PhySendReady(CPM_VCOM_CFG_PORT) || !CPM_PhySendReady(CPM_VCOM_IND_PORT)) {
++        return (u32)-ENODEV;
++    }
++
+     diag_crit("ulPhyPort:%s ulEffect:%s.\n",
+                      (ulPhyPort == CPM_OM_PORT_TYPE_USB) ? "USB"  : "VCOM",
+                      (ulEffect  == true) ? "TRUE" : "FALSE");
+@@ -318,18 +325,22 @@
+ 
+     (void)memset_s(&g_stPpmPortSwitchInfo, sizeof(g_stPpmPortSwitchInfo), 0, sizeof(g_stPpmPortSwitchInfo));
+ 
+-    ret = bsp_icc_event_register((ICC_CHN_IFC<<16 | IFC_RECV_FUNC_PPM_NV), (read_cb_func)ppm_ap_nv_icc_read_cb,  (void *)NULL, (write_cb_func)NULL, (void *)NULL);
++    ppm_port_switch.sn = 0;
++    ret = bsp_icc_event_register(ICC_CHN_IFC << 16 | IFC_RECV_FUNC_PPM_NV,
++                                 ppm_ap_nv_icc_read_cb, NULL, NULL, NULL);
+     if(ret)
+     {
+         diag_error("icc_event_register fail, channel id:0x%x ret:0x%x\n", (ICC_CHN_IFC<<16 | IFC_RECV_FUNC_PPM_NV), ret);
+         return BSP_ERROR;
+     }
+-    ppm_port_switch.sn = 0;
+-
+-
+     return BSP_OK;
+ }
+ 
++void PPM_PortSwitchExit(void)
++{
++    bsp_icc_event_unregister(ICC_CHN_IFC << 16 | IFC_RECV_FUNC_PPM_NV);
++}
++
+ 
+ void PPM_PortSwitchInfoShow(void)
+ {
+--- a/drivers/hisi/modem/drv/diag/ppm/OmPortSwitch.h
++++ b/drivers/hisi/modem/drv/diag/ppm/OmPortSwitch.h
+@@ -115,6 +115,7 @@
+ void PPM_RegDisconnectCb(PPM_DisconnectTLPortFuc cb);
+ u32 PPM_LogPortSwitch(u32  ulPhyPort, bool ulEffect);
+ int PPM_PortSwtichInit(void);
++void PPM_PortSwitchExit(void);
+ void ppm_cp_port_switch_read_cb(void* context);
+ void ppm_ap_port_switch_read_cb(void* context);
+ u32 PPM_PhyPortSwitch(u32 ulPhyPort);
+--- a/drivers/hisi/modem/drv/diag/cpm/diag_port_manager.c
++++ b/drivers/hisi/modem/drv/diag/cpm/diag_port_manager.c
+@@ -96,10 +96,8 @@
+ *****************************************************************************/
+ void CPM_PhySendReg(CPM_PHY_PORT_ENUM_UINT32 enPhyPort, CPM_SEND_FUNC pSendFunc)
+ {
+-    if (CPM_PORT_BUTT > enPhyPort)
+-    {
+-        CPM_PHY_SEND_FUNC(enPhyPort - CPM_IND_PORT) = pSendFunc;
+-    }
++    if (enPhyPort >= CPM_IND_PORT && enPhyPort < CPM_PORT_BUTT)
++        WRITE_ONCE(CPM_PHY_SEND_FUNC(enPhyPort - CPM_IND_PORT), pSendFunc);
+ 
+     return;
+ }
+@@ -204,6 +202,12 @@
+  输出参数  : 无
+  返 回 值  : BSP_OK:成功，其他为失败
+ *****************************************************************************/
++bool CPM_PhySendReady(CPM_PHY_PORT_ENUM_UINT32 port)
++{
++    return port >= CPM_IND_PORT && port < CPM_PORT_BUTT &&
++           READ_ONCE(CPM_PHY_SEND_FUNC(port - CPM_IND_PORT)) != NULL;
++}
++
+ int CPM_PortAssociateInit(void)
+ {
+     u32 i;
+@@ -230,11 +234,15 @@
+     /* 检测参数*/
+     if (CPM_OM_PORT_TYPE_USB == g_stPortCfg.enPortNum)
+     {
++        if (!CPM_PhySendReady(CPM_CFG_PORT) || !CPM_PhySendReady(CPM_IND_PORT))
++            return -ENODEV;
+         CPM_ConnectPorts(CPM_CFG_PORT, CPM_OM_CFG_COMM);
+         CPM_ConnectPorts(CPM_IND_PORT, CPM_OM_IND_COMM);
+     }
+     else if (CPM_OM_PORT_TYPE_VCOM == g_stPortCfg.enPortNum)
+     {
++        if (!CPM_PhySendReady(CPM_VCOM_CFG_PORT) || !CPM_PhySendReady(CPM_VCOM_IND_PORT))
++            return -ENODEV;
+         CPM_ConnectPorts(CPM_VCOM_CFG_PORT, CPM_OM_CFG_COMM);
+         CPM_ConnectPorts(CPM_VCOM_IND_PORT, CPM_OM_IND_COMM);
+     }
+@@ -247,6 +255,8 @@
+     /* NV项不正确时按USB输出处理 */
+     else
+     {
++        if (!CPM_PhySendReady(CPM_CFG_PORT) || !CPM_PhySendReady(CPM_IND_PORT))
++            return -ENODEV;
+         CPM_ConnectPorts(CPM_CFG_PORT, CPM_OM_CFG_COMM);
+         CPM_ConnectPorts(CPM_IND_PORT, CPM_OM_IND_COMM);
+ 
+--- a/drivers/hisi/modem/drv/diag/cpm/diag_port_manager.h
++++ b/drivers/hisi/modem/drv/diag/cpm/diag_port_manager.h
+@@ -168,6 +168,7 @@
+   10 函数声明
+ *****************************************************************************/
+ void   CPM_PhySendReg(CPM_PHY_PORT_ENUM_UINT32 enPhyPort, CPM_SEND_FUNC pSendFunc);
++bool CPM_PhySendReady(CPM_PHY_PORT_ENUM_UINT32 port);
+ void   CPM_LogicRcvReg(CPM_LOGIC_PORT_ENUM_UINT32 enLogicPort, CPM_RCV_FUNC pRcvFunc);
+ void   CPM_ConnectPorts(CPM_PHY_PORT_ENUM_UINT32 enPhyPort, CPM_LOGIC_PORT_ENUM_UINT32 enLogicPort);
+ void   CPM_DisconnectPorts(CPM_PHY_PORT_ENUM_UINT32 enPhyPort, CPM_LOGIC_PORT_ENUM_UINT32 enLogicPort);
+--- a/drivers/hisi/modem/drv/diag/comm/diag_comm.c
++++ b/drivers/hisi/modem/drv/diag/comm/diag_comm.c
+@@ -56,6 +56,7 @@
+ #include <linux/module.h>
+ #include <bsp_socp.h>
+ #include "OmCommonPpm.h"
++#include "OmPortSwitch.h"
+ #include "scm_init.h"
+ #include "diag_port_manager.h"
+ #include "diag_service.h"
+@@ -102,13 +103,13 @@
+     if(ret)
+     {
+         diag_error("init cpm fail, ret:0x%x\n", ret);
+-        goto unregister_wake;
++        goto unregister_ppm;
+     }
+     ret = scm_init();
+     if(ret)
+     {
+         diag_error("init scm fail, ret:0x%x\n", ret);
+-        goto unregister_wake;
++        goto unregister_ppm;
+     }
+ 
+     diag_report_init();
+@@ -118,6 +119,8 @@
+ 
+     return ERR_MSP_SUCCESS;
+ 
++unregister_ppm:
++    PPM_PortSwitchExit();
+ unregister_wake:
+     wakeup_source_unregister(wake);
+     return ret;

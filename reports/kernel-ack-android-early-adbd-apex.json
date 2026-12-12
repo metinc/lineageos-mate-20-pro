@@ -1,0 +1,52 @@
+{
+  "status": "uncompressed_normal_adbd_apex_built_and_signature_verified_not_device_tested",
+  "build": {
+    "pid": 2073640,
+    "start_ticks": "4989471",
+    "status": "completed",
+    "started_utc": "2026-11-11T20:22:20.114111+00:00",
+    "returncode": 0,
+    "ended_utc": "2026-11-11T20:25:50.837855+00:00"
+  },
+  "artifact": {
+    "path": "artifacts/android17-early-adbd-472dfbc2c33a/com.android.adbd.lya_early.apex",
+    "sha256": "472dfbc2c33ad5538bc14b2d605a3b6d191dcf59715cd1d735ecb767866c6feb",
+    "bytes": 12296192
+  },
+  "inputs": {
+    "device/huawei/lya/ack/android-init/Android.bp": "06c4cea2200584888bd143608cb568bb520104c004f6c6446eba838dfcb5ae4f",
+    "device/huawei/lya/common.mk": "7b35a8ff20aacc95bd1174354d5eeec693a6aff3460f392368db54f0e435d6b4",
+    "work/android/system/apex/apexd/apexd.cpp": "c10e7fc3dcb913b1bb34c8a74cea6a1218d51d038ea3200f1e89d45dbf969c46",
+    "work/android/packages/modules/adb/apex/apex_manifest.json": "3eb24707c2592cbb537d556086211bb5f6ee5afdef7a036333ab3d5027551c4a",
+    "work/android/packages/modules/adb/apex/adbd.rc": "6e3178a7592af91f618207506777b470b7990a4ebae0ab9d241f676c5d40af1e",
+    "work/early-adbd-apex-build/build.log": "99784a59d265da93554b99bf10db3bcd6330ccdfdd1d2a25554f9a289edd8bfa",
+    "work/early-adbd-apex-build/avb-verification.log": "4ea3e47e75dda7df4951dc4c143487589f1b28a0e7ee7c509b00435b290b50a0",
+    "work/early-adbd-apex-build/verify.py": "da07194399f8c3e76a2233a54ed29d6e61593a82ebabe310ffb3c3babe41910f"
+  },
+  "manifest_name": "com.android.adbd",
+  "checks": {
+    "uncompressed_apex": true,
+    "expected_source_public_key": true,
+    "payload_avb_signature_verified": true,
+    "normal_apex_daemon_bytes_unchanged": true,
+    "regular_adbd_init_service": true,
+    "linkerconfig_validation_passed": true,
+    "host_apex_verifier_passed": true,
+    "apex_sepolicy_tests_passed": true
+  },
+  "daemon_sha256": "efe955bc0011246e557557dde16dddce96d5162c8e38bd8b04c89297c646ff85",
+  "aosp_boot_property": "androidboot.apex.early_adbd=1",
+  "kernel_cmdline_configured": false,
+  "included_in_new_system_image": false,
+  "hardware_tested": false,
+  "remaining": [
+    "Build/check the system image containing this APEX",
+    "Provision the existing trusted public ADB key using the standard Android key path",
+    "Release the diagnostic gadget and create the Android configfs gadget/FunctionFS mount",
+    "Enable the AOSP boot argument and pin/verify the matching new kernel/image before a hardware test"
+  ],
+  "limits": [
+    "This does not resolve the Keymaster/TEE wait or demonstrate Android ADB on hardware.",
+    "Authentication and normal ADB source code are unchanged."
+  ]
+}

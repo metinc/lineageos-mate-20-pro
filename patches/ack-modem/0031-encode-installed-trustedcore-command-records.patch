@@ -1,0 +1,256 @@
+--- a/drivers/hisi/tzdriver/teek_ns_client.h
++++ b/drivers/hisi/tzdriver/teek_ns_client.h
+@@ -262,6 +262,7 @@
+ };
+ 
+ struct mb_cmd_pack {
++	u8 uuid[1 + sizeof(struct tc_uuid)];
+ 	struct tc_ns_operation operation;
+ #ifdef CONFIG_AUTH_ENHANCE
+ 	unsigned char login_data[MAX_SHA_256_SZ * NUM_OF_SO + HASH_PLAINTEXT_ALIGNED_SIZE + IV_BYTESIZE];
+--- a/drivers/hisi/tzdriver/core/smc_smp.h
++++ b/drivers/hisi/tzdriver/core/smc_smp.h
+@@ -80,6 +80,18 @@
+ void smc_free_data(void);
+ int tc_ns_smc(struct tc_ns_smc_cmd *cmd);
+ int tc_ns_smc_with_no_nr(struct tc_ns_smc_cmd *cmd);
++struct lya_tc_command;
++int tc_ns_submit_mailbox_command(struct tc_ns_smc_cmd *cmd,
++	struct mb_cmd_pack *pack, bool resume);
++/* The installed transport owns command authentication, cache synchronization,
++ * reply validation, and the lifetime of all published payloads. On a verified
++ * response it returns zero and updates wire in place. Pending replies retain
++ * the same caller-owned pack. On a terminal reply or transport error the caller
++ * releases the pack and its associated buffers, so the transport must resolve
++ * firmware ownership or retain a separate backing before returning.
++ */
++int lya_tc_exchange_mailbox_command(struct lya_tc_command *wire,
++	const struct mb_cmd_pack *pack, bool resume);
+ int teeos_log_exception_archive(unsigned int eventid, const char *exceptioninfo);
+ void set_cmd_send_state(void);
+ int init_smc_svc_thread(void);
+--- a/drivers/hisi/tzdriver/core/gp_ops.c
++++ b/drivers/hisi/tzdriver/core/gp_ops.c
+@@ -1261,7 +1261,8 @@
+ 			return ret;
+ 		}
+ 
+-		*tee_ret = tc_ns_smc_with_no_nr(op_params->smc_cmd);
++		*tee_ret = tc_ns_submit_mailbox_command(op_params->smc_cmd,
++			op_params->mb_pack, true);
+ 		ret = post_process_token(call_params, op_params);
+ 		if (ret) {
+ 			tloge("no nr smc post proc token failed\n");
+@@ -1324,7 +1325,7 @@
+ 	if (ret)
+ 		goto free_src;
+ 
+-	tee_ret = tc_ns_smc(op_params.smc_cmd);
++	tee_ret = tc_ns_submit_mailbox_command(op_params.smc_cmd, op_params.mb_pack, false);
+ 	reset_session_id(call_params, &op_params, tee_ret);
+ 
+ 	ret = post_process_token(call_params, &op_params);
+--- a/drivers/hisi/tzdriver/auth/security_auth_enhance.c
++++ b/drivers/hisi/tzdriver/auth/security_auth_enhance.c
+@@ -1208,8 +1208,10 @@
+ 	struct session_secure_params *ree_secure_params)
+ {
+ 	struct tc_ns_smc_cmd smc_cmd = { {0}, 0 };
++	struct mb_cmd_pack *mb_pack;
+ 	kuid_t kuid;
+ 	uint32_t uid;
++	int ret;
+ 
+ 	kuid = current_uid();
+ 	uid = kuid.val;
+@@ -1236,7 +1238,12 @@
+ 	smc_cmd.params_phys = virt_to_phys((void *)ree_secure_params);
+ 	smc_cmd.params_h_phys = virt_to_phys((void *)ree_secure_params) >> ADDR_TRANS_NUM;
+ 
+-	if (tc_ns_smc(&smc_cmd)) {
++	mb_pack = mailbox_alloc_cmd_pack();
++	if (!mb_pack)
++		return -ENOMEM;
++	ret = tc_ns_submit_mailbox_command(&smc_cmd, mb_pack, false);
++	mailbox_free(mb_pack);
++	if (ret) {
+ 		ree_secure_params->payload.ree2tee.challenge_word = 0;
+ 		tloge("tc ns smc returns error, ret = %d\n", smc_cmd.ret_val);
+ 		return -EPERM;
+--- a/drivers/hisi/tzdriver/core/mailbox_mempool.c
++++ b/drivers/hisi/tzdriver/core/mailbox_mempool.c
+@@ -512,7 +512,8 @@
+ 
+ static int mailbox_register(const void *mb_pool, unsigned int size)
+ {
+-	struct tc_ns_operation *operation = NULL;
++	struct mb_cmd_pack *mb_pack;
++	struct tc_ns_operation *operation;
+ 	struct tc_ns_smc_cmd *smc_cmd = NULL;
+ 	int ret = 0;
+ 
+@@ -522,13 +523,14 @@
+ 		return -EIO;
+ 	}
+ 
+-	operation = kzalloc(sizeof(*operation), GFP_KERNEL);
+-	if (ZERO_OR_NULL_PTR((unsigned long)(uintptr_t)operation)) {
++	mb_pack = kzalloc(sizeof(*mb_pack), GFP_KERNEL);
++	if (!mb_pack) {
+ 		tloge("alloc operation failed\n");
+ 		ret = -EIO;
+ 		goto free_smc_cmd;
+ 	}
+ 
++	operation = &mb_pack->operation;
+ 	operation->paramtypes = TEE_PARAM_TYPE_VALUE_INPUT |
+ 		(TEE_PARAM_TYPE_VALUE_INPUT << TEE_PARAM_NUM);
+ 	operation->params[0].value.a = virt_to_phys(mb_pool);
+@@ -541,13 +543,12 @@
+ 	smc_cmd->operation_phys = virt_to_phys(operation);
+ 	smc_cmd->operation_h_phys = virt_to_phys(operation) >> ADDR_TRANS_NUM;
+ 
+-	if (tc_ns_smc(smc_cmd)) {
++	if (tc_ns_submit_mailbox_command(smc_cmd, mb_pack, false)) {
+ 		tloge("resigter mailbox failed\n");
+ 		ret = -EIO;
+ 	}
+ 
+-	kfree(operation);
+-	operation = NULL;
++	kfree(mb_pack);
+ free_smc_cmd:
+ 	kfree(smc_cmd);
+ 	smc_cmd = NULL;
+--- a/drivers/hisi/tzdriver/core/session_manager.c
++++ b/drivers/hisi/tzdriver/core/session_manager.c
+@@ -296,7 +296,7 @@
+ 	smc_cmd.operation_h_phys =
+ 		virt_to_phys(&mb_pack->operation) >> ADDR_TRANS_NUM;
+ 
+-	smc_ret = tc_ns_smc(&smc_cmd);
++	smc_ret = tc_ns_submit_mailbox_command(&smc_cmd, mb_pack, false);
+ 	if (smc_ret) {
+ 		tloge("smc call returns error ret 0x%x\n", smc_ret);
+ 		ret = -EFAULT;
+@@ -696,7 +696,7 @@
+ 		pack_load_frame_cmd(load_size, params, &smc_cmd);
+ 		params->mb_pack->operation.params[3].value.a = index;
+ 		smc_cmd.dev_file_id = params->dev_file->dev_file_id;
+-		smc_ret = tc_ns_smc(&smc_cmd);
++		smc_ret = tc_ns_submit_mailbox_command(&smc_cmd, params->mb_pack, false);
+ 		tlogd("configid=%u, ret=%d, load_flag=%d, index=%u\n",
+ 			params->mb_pack->operation.params[1].value.a, smc_ret,
+ 			load_flag, index);
+--- a/drivers/hisi/tzdriver/core/tzdebug.c
++++ b/drivers/hisi/tzdriver/core/tzdebug.c
+@@ -85,7 +85,7 @@
+ 	smc_cmd.operation_h_phys = virt_to_phys(&mb_pack->operation) >>
+ 		ADDR_TRANS_NUM;
+ 
+-	if (tc_ns_smc(&smc_cmd)) {
++	if (tc_ns_submit_mailbox_command(&smc_cmd, mb_pack, false)) {
+ 		ret = -EPERM;
+ 		tloge("send dump mem failed\n");
+ 	}
+--- a/drivers/hisi/tzdriver/core/tz_spi_notify.c
++++ b/drivers/hisi/tzdriver/core/tz_spi_notify.c
+@@ -599,7 +599,7 @@
+ 
+ 	/* A failed command may still have made the physical page visible. */
+ 	g_notify_published = true;
+-	if (tc_ns_smc(&smc_cmd)) {
++	if (tc_ns_submit_mailbox_command(&smc_cmd, mb_pack, false)) {
+ 		ret = -EPERM;
+ 		tloge("register notify mem failed\n");
+ 	}
+@@ -632,7 +632,7 @@
+ 	smc_cmd.operation_h_phys =
+ 		virt_to_phys(&mb_pack->operation) >> ADDR_TRANS_NUM;
+ 
+-	if (tc_ns_smc(&smc_cmd)) {
++	if (tc_ns_submit_mailbox_command(&smc_cmd, mb_pack, false)) {
+ 		ret = -EPERM;
+ 		tloge("unregister notify mem failed\n");
+ 	}
+--- a/drivers/hisi/tzdriver/core/tc_client_driver.c
++++ b/drivers/hisi/tzdriver/core/tc_client_driver.c
+@@ -132,7 +132,7 @@
+ 	smc_cmd.operation_h_phys =
+ 		virt_to_phys(&mb_pack->operation) >> ADDR_TRANS_NUM;
+ 
+-	if (tc_ns_smc(&smc_cmd)) {
++	if (tc_ns_submit_mailbox_command(&smc_cmd, mb_pack, false)) {
+ 		ret = -EPERM;
+ 		tloge("smc call returns error ret 0x%x\n", smc_cmd.ret_val);
+ 	}
+--- /dev/null
++++ b/drivers/hisi/tzdriver/core/installed_smc.c
+@@ -0,0 +1,67 @@
++// SPDX-License-Identifier: GPL-2.0-only
++#include <linux/string.h>
++#include <asm/memory.h>
++#include "smc_smp.h"
++#include "lya-trustedcore-abi.h"
++
++static_assert(offsetof(struct mb_cmd_pack, operation) == 24);
++static_assert(sizeof_field(struct mb_cmd_pack, uuid) == 17);
++
++int tc_ns_submit_mailbox_command(struct tc_ns_smc_cmd *cmd,
++	struct mb_cmd_pack *pack, bool resume)
++{
++	struct lya_tc_command wire;
++	phys_addr_t uuid_phys;
++	int ret;
++
++	if (!cmd || !pack)
++		return TEEC_ERROR_BAD_PARAMETERS;
++
++	/* Pending commands keep the same mailbox record until terminal reply. */
++	if (!resume) {
++		pack->uuid[0] = cmd->global_cmd;
++		memcpy(pack->uuid + 1, cmd->uuid, sizeof(cmd->uuid));
++	}
++	uuid_phys = virt_to_phys(pack->uuid);
++	wire = (struct lya_tc_command) {
++		.uuid_phys = lower_32_bits(uuid_phys),
++		.uuid_h_phys = upper_32_bits(uuid_phys),
++		.cmd_id = cmd->cmd_id,
++		.dev_file_id = cmd->dev_file_id,
++		.context_id = cmd->context_id,
++		.agent_id = cmd->agent_id,
++		.operation_phys = cmd->operation_phys,
++		.operation_h_phys = cmd->operation_h_phys,
++		.login_method = cmd->login_method,
++		.login_data_phy = cmd->login_data_phy,
++		.login_data_h_addr = cmd->login_data_h_addr,
++		.login_data_len = cmd->login_data_len,
++		.err_origin = cmd->err_origin,
++		.ret_val = cmd->ret_val,
++		.event_nr = cmd->event_nr,
++		.uid = cmd->uid,
++		.ca_pid = cmd->ca_pid,
++		.token_phys = cmd->token_phys,
++		.token_h_phys = cmd->token_h_phys,
++		.pid = cmd->pid,
++		.params_phys = cmd->params_phys,
++		.params_h_phys = cmd->params_h_phys,
++		.eventindex = cmd->eventindex,
++		.real_pid = cmd->ca_pid,
++		.started = cmd->started,
++	};
++	ret = lya_tc_exchange_mailbox_command(&wire, pack, resume);
++	if (ret) {
++		cmd->err_origin = TEEC_ORIGIN_COMMS;
++		cmd->ret_val = TEEC_ERROR_COMMUNICATION;
++		return cmd->ret_val;
++	}
++
++	cmd->context_id = wire.context_id;
++	cmd->err_origin = wire.err_origin;
++	cmd->ret_val = wire.ret_val;
++	cmd->event_nr = wire.event_nr;
++	cmd->eventindex = wire.eventindex;
++	cmd->started = wire.started;
++	return cmd->ret_val;
++}

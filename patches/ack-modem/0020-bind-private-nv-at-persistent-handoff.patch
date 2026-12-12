@@ -1,0 +1,80 @@
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_emmc.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_emmc.c
+@@ -47,13 +47,18 @@
+  */
+ 
+ 
++#include <linux/blkdev.h>
+ #include <linux/cred.h>
+ #include <linux/err.h>
+ #include <linux/file.h>
+ #include <linux/fs.h>
++#include <linux/magic.h>
++#include <linux/moduleparam.h>
++#include <linux/mount.h>
+ #include <linux/mutex.h>
+ #include <linux/namei.h>
+ #include <linux/overflow.h>
++#include <linux/sched.h>
+ #include <linux/sizes.h>
+ #include <product_config.h>
+ #include <securec.h>
+@@ -177,6 +182,58 @@
+ 	return ret;
+ }
+ 
++static int nv_bind_handoff(const char *value, const struct kernel_param *kp)
++{
++	const unsigned int flags = LOOKUP_DIRECTORY | LOOKUP_NO_SYMLINKS;
++	const unsigned int restricted = MNT_NODEV | MNT_NOSUID | MNT_NOEXEC;
++	struct path stage, raw;
++	struct super_block *sb;
++	int ret;
++
++	/* Only the native userspace PID 1 may bind, never the command line. */
++	if (task_pid_nr(current) != 1 || !current->mm ||
++	    !uid_eq(current_euid(), GLOBAL_ROOT_UID))
++		return -EPERM;
++	if (!value || !sysfs_streq(value, "1"))
++		return -EINVAL;
++	ret = kern_path("/mnt/lya-a17-stage", flags, &stage);
++	if (ret)
++		return ret;
++
++	sb = stage.mnt->mnt_sb;
++	if (stage.dentry != stage.mnt->mnt_root ||
++	    sb->s_magic != F2FS_SUPER_MAGIC || !sb->s_bdev ||
++	    bdev_partno(sb->s_bdev) != 67 ||
++	    strcmp(sb->s_bdev->bd_disk->disk_name, "sdd") ||
++	    __mnt_is_readonly(stage.mnt) || bdev_read_only(sb->s_bdev) ||
++	    (stage.mnt->mnt_flags & restricted) != restricted) {
++		ret = -EINVAL;
++		goto put_stage;
++	}
++
++	ret = vfs_path_lookup(stage.dentry, stage.mnt,
++			      "unencrypted/lya-ack/modem-nv-v1/raw",
++			      flags | LOOKUP_NO_XDEV, &raw);
++	if (!ret) {
++		ret = nv_private_storage_init(&raw);
++		path_put(&raw);
++	}
++put_stage:
++	path_put(&stage);
++	return ret;
++}
++
++static int nv_handoff_status(char *buffer, const struct kernel_param *kp)
++{
++	return scnprintf(buffer, PAGE_SIZE, "%u\n", nv_private_storage_ready());
++}
++
++static const struct kernel_param_ops nv_handoff_ops = {
++	.set = nv_bind_handoff,
++	.get = nv_handoff_status,
++};
++module_param_cb(private_nv, &nv_handoff_ops, NULL, 0600);
++
+ /*
+  *get file info in back ,default,nvdload
+  */

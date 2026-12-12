@@ -1,0 +1,216 @@
+{
+  "status": "opt_in_functionfs_rebind_policy_passed_two_consecutive_wifi_enabled_rtc_cycles",
+  "boot_id": "434f79ad-31eb-4d5a-b3b8-8c00dcfb0979",
+  "build_id": "b22de189ef7d1370dea1a8294e2bb5a4d51ab9b0",
+  "notes_sha256": "e860554b0cbe2774fd22c25148896cac5ff2be006cc540a763c6fced0714b468",
+  "kernel_image_sha256": "cb8f5f4d238bcd6cde954952ee8dec13752da0343aa84de25d6c6a8233ab0a0a",
+  "launcher_report": {
+    "path": "reports/user-android17-261118135401093468.json",
+    "sha256": "59d67cef535460d6e3b164439377ce84c6e58b9f1363db7806df153a39e8ba61"
+  },
+  "build_manifest": {
+    "path": "work/lya-wifi-private-build/user-261118135401093468-manifest.json",
+    "sha256": "9dbcf2c5ef5a43d6283ffac22e6b5091fcccb4578e02ade69d6bccb89de308a1"
+  },
+  "source": [
+    {
+      "path": "device/huawei/lya/ack/usb/udc-rebind-suspend.inc",
+      "sha256": "aea3358cc5de0a8aaaec70b5112e7a82e898dbd933c75efb52f3ebfb362fd383"
+    },
+    {
+      "path": "scripts/ack_usb_rebind_overlay.py",
+      "sha256": "387b09a39643d3f88ab8cc0bbb77e2615c3b42746bf939f2c02eab900a8e6907"
+    },
+    {
+      "path": "scripts/ack_unified_display_overlay.py",
+      "sha256": "7393e67d2771601936f31afde8236fde2b66c43c3e804a6ea3ce6938c21fa022"
+    },
+    {
+      "path": "scripts/start_android17.py",
+      "sha256": "d63e05d40aa69a8f0cf14aaf88f9b29771a4dc5b22ec231c486f68312c8b5c4b"
+    },
+    {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "f74402b28a382b04f5ff1390e3a29ff525915fd8c423e73a2707e7c77373ac17"
+    }
+  ],
+  "host_test": {
+    "path": "scripts/test_ack_usb_rebind.py",
+    "sha256": "5513f673ca375c98ed38007ea691f2b8b3014061b00ebe875fefa5e7c4b35f5d"
+  },
+  "host_test_result": "ACK_USB_REBIND_CALLBACK_PASS",
+  "runner": {
+    "path": "scripts/ack_integrated_resume_test.sh",
+    "sha256": "c4f17bbb097540b7c4e7e0ee1b97e625e11298cb42bec824bf8200828ede8628"
+  },
+  "policy": {
+    "attribute": "/sys/class/udc/ff100000.dwc3/rebind_after_suspend",
+    "default": 0,
+    "android_trial_value": 1,
+    "enabled_by_launcher_profile": true,
+    "scope": "Configured, connected, started gadget; FunctionFS owner closes and republishes descriptors on DISABLE. Gadget child system suspend disconnects and closes allow_connect; successful fresh binding reopens it.",
+    "unconfigured_guard": "Preserve normal resume when no DISABLE event may be generated.",
+    "pm_test_freezer": "Does not run device-suspend callback.",
+    "native_gadget": "Policy stays default-off; no device PM callback pullup change for that case.",
+    "daemon_paused": false,
+    "reconnect_delay_added": false,
+    "host_controller_reset_used": false
+  },
+  "source_comparison": {
+    "modern": {
+      "path": "work/reference/huawei-lya-harmony4/selected/Code_Opensource/kernel/drivers/usb/dwc3/gadget.c",
+      "sha256": "6e55acf7fda04c4c59f27116ff05bff4cf935438377d6e1062a361f69fe7638e"
+    },
+    "working_emui9": {
+      "path": "work/kernel/source/drivers/usb/dwc3/gadget.c",
+      "sha256": "906c5086220051f7c54e5737604bf7d3c5ee112fa96ecb0e95b40299d2b034e5"
+    },
+    "finding": "Both dwc3_gadget_resume implementations honor desired gadget_pullup. ACK honors softconnect. The new generic UDC policy uses normal pullup(0) before controller suspend; no newer hardware register or delay sequence is inferred as a FunctionFS fix."
+  },
+  "cycles": [
+    {
+      "cycle": 1,
+      "mode": "wifi_enabled",
+      "machine_sleep_seconds": 7.483714,
+      "wake_irq": "13 lya-soc-rtc",
+      "configured_seconds_after_request_return": 1.24,
+      "first_setup_seconds_after_machine_resume": 0.644798,
+      "trace_entries_written_and_retained": [
+        3243,
+        3243
+      ],
+      "init_rebind_between_first_connection_and_setup": false,
+      "storage_crc32": "15d59234",
+      "storage_bytes": 65536,
+      "internet_ping_received": 2,
+      "surfaceflinger_pid": 3056,
+      "taint": 0,
+      "evidence": [
+        {
+          "path": "work/display-reliability/usb-rebind-suspend/final-cycle-1.log",
+          "sha256": "e8ba8f870dc517da74f26c98bbdb4e2c4c62d3b56279ce50f667766efb13c9e0"
+        },
+        {
+          "path": "work/display-reliability/usb-rebind-suspend/final-cycle-1-evidence/trace.txt",
+          "sha256": "5ebbbe2023cf14a4e554ee1d9735c905a3afaf60e067500752765436185682e6"
+        },
+        {
+          "path": "work/display-reliability/usb-rebind-suspend/final-cycle-1-evidence/dmesg.txt",
+          "sha256": "33dcb4cf20a5ed8f510551f7159f665bd0703139e9bff11c648bbf047153b034"
+        },
+        {
+          "path": "work/display-reliability/usb-rebind-suspend/final-cycle-1-evidence/logcat.txt",
+          "sha256": "e5df448612c0eba76398a0eefc2ebc58b7e776f100b079ffd4630f9c13656462"
+        }
+      ]
+    },
+    {
+      "cycle": 2,
+      "mode": "wifi_enabled",
+      "machine_sleep_seconds": 6.894264,
+      "wake_irq": "13 lya-soc-rtc",
+      "configured_seconds_after_request_return": 1.27,
+      "first_setup_seconds_after_machine_resume": 0.74182,
+      "trace_entries_written_and_retained": [
+        3158,
+        3158
+      ],
+      "init_rebind_between_first_connection_and_setup": false,
+      "storage_crc32": "15d59234",
+      "storage_bytes": 65536,
+      "internet_ping_received": 2,
+      "surfaceflinger_pid": 3056,
+      "taint": 0,
+      "evidence": [
+        {
+          "path": "work/display-reliability/usb-rebind-suspend/final-cycle-2.log",
+          "sha256": "69f581a48849c22131f170ca14966a5f1302ed45bf7d755d10934e4fa61ec613"
+        },
+        {
+          "path": "work/display-reliability/usb-rebind-suspend/final-cycle-2-evidence/trace.txt",
+          "sha256": "00af2ceebff931b73c5aabccdb67c4db5108700ed2b23794163b225c03118f30"
+        },
+        {
+          "path": "work/display-reliability/usb-rebind-suspend/final-cycle-2-evidence/dmesg.txt",
+          "sha256": "b2ce6557df49844e61f1eedb9cfdf3d6238972673d54ddfa3ca30d9218858e5e"
+        },
+        {
+          "path": "work/display-reliability/usb-rebind-suspend/final-cycle-2-evidence/logcat.txt",
+          "sha256": "a360b8b58db306317beb65d13f8e429ea4ada92d7b4767f7ae10b8e4278372c8"
+        }
+      ]
+    }
+  ],
+  "host_usb": {
+    "path": "work/display-reliability/usb-rebind-suspend/final-host-usb.txt",
+    "sha256": "4cbaabe5ff26b3ead2c9eb93ab436b35940a2df364ce3f17dfe6a670519f5eb3"
+  },
+  "camera": {
+    "recording": {
+      "path": "work/display-reliability/usb-rebind-suspend/final-paired.mkv",
+      "sha256": "808956bdead8bcd4b937c81d725d215ebbc21ac914e61ada8814892636bb4f37"
+    },
+    "state": {
+      "path": "work/display-reliability/usb-rebind-suspend/final-paired.mkv.capture.json",
+      "sha256": "2699a8b99d9c28446742ec284bbe40bb00c7cdf4de4e21650d0c605e43943e0d"
+    },
+    "contact_sheet": {
+      "path": "work/display-reliability/usb-rebind-suspend/final-contact.jpg",
+      "sha256": "2eeac73802ebbf2e0b07897511f291fe2e807499e837cd7a0f815a8fb5c4a7f4"
+    },
+    "observed": "Inspected recording shows Settings before and after both cycles and changed rows after runner swipes. Contact-sheet gray gaps are not independently treated as physical screen-off evidence.",
+    "brightness_zero_before_sleep": "Asserted by each executed runner."
+  },
+  "preliminary_trials": {
+    "kernel_image_sha256": "32944bde41a52cbdfcf7ee71fbc4f8ec028640be022519d1f4082f5b38a5226e",
+    "launcher_report": {
+      "path": "reports/user-android17-261118134715670256.json",
+      "sha256": "d7919156f4595414e9dbc4d799edda0dce56131d2cae7a09add61c049b867563"
+    },
+    "exact_callback_source": {
+      "path": "work/display-reliability/usb-rebind-suspend/initial-udc-rebind-suspend.inc",
+      "sha256": "dfe38b215b9f1c4794602549e844c2aa2db47de65800741f9433a4dd78628ebd"
+    },
+    "scope": "Configured-path trials before adding the unconfigured-state guard. One closed-WLAN and one Wi-Fi-enabled RTC cycle passed. Final acceptance above uses the guard-corrected build.",
+    "evidence": [
+      {
+        "path": "work/display-reliability/usb-rebind-suspend/closed-run.log",
+        "sha256": "5101925b5cfecbd13966f3e416ba4f2b773c248d21191e4ef37b92f25ebf5783"
+      },
+      {
+        "path": "work/display-reliability/usb-rebind-suspend/connected-run.log",
+        "sha256": "7992108e6f6ab97c67254d3361bc1c93eedef74d10ac75e4b78bb4b4a9f71251"
+      },
+      {
+        "path": "work/display-reliability/usb-rebind-suspend/closed-analysis.json",
+        "sha256": "e2e8483e6b21366af95f9417e55d32ee34ad693153e042f38b73fdace330878d"
+      },
+      {
+        "path": "work/display-reliability/usb-rebind-suspend/connected-analysis.json",
+        "sha256": "1e524a9c9dfcacc9fdbe296edcf43f8d3fcb39a2631c130bb434a8302be1a724"
+      },
+      {
+        "path": "work/display-reliability/usb-rebind-suspend/host-usb.txt",
+        "sha256": "bd462541529e5d21dfc4a5df4f14f19421327f3a14fc39704e04f38c7dbaea48"
+      }
+    ]
+  },
+  "limitations": [
+    "Isolated manual RTC cycles with pm_test=freezer restored between trials; unrestricted Android autosuspend remains unverified.",
+    "Unconfigured-state guard has host coverage; physical unplugged-cable suspend is unverified.",
+    "USB/UFS and WLAN transport PM remain opt-in; no WoWLAN or retained-association claim.",
+    "Shared DSS/AXI/channel cold setup, releasable resources, full DSS reset and final corruption/stutter acceptance remain incomplete."
+  ],
+  "reference_return": {
+    "evidence": {
+      "path": "work/display-reliability/usb-rebind-suspend/reference-return.txt",
+      "sha256": "2d86a2ae2ef104e0790b8d906b75eba66f28057bffe294448696090c2b824569"
+    },
+    "boot_id": "89d59523-5ede-4e65-a959-ab9739228b4f",
+    "root_uid": 0,
+    "boot_completed": true,
+    "full_kernel_and_ramdisk_hashes_match": true,
+    "battery_capacity_percent": 100,
+    "battery_temperature_celsius": 34.0
+  }
+}

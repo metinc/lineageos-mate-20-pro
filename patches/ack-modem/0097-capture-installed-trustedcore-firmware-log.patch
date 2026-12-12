@@ -1,0 +1,153 @@
+--- a/drivers/hisi/tzdriver/core/installed_smc.c
++++ b/drivers/hisi/tzdriver/core/installed_smc.c
+@@ -1,11 +1,19 @@
+ // SPDX-License-Identifier: GPL-2.0-only
++#include <linux/capability.h>
+ #include <linux/delay.h>
++#include <linux/device.h>
+ #include <linux/errno.h>
+ #include <linux/init.h>
+ #include <linux/kthread.h>
++#include <linux/mm.h>
++#include <linux/mutex.h>
+ #include <linux/sched/task.h>
++#include <linux/sizes.h>
+ #include <linux/string.h>
++#include <linux/sysfs.h>
++#include <linux/vmalloc.h>
+ #include <linux/workqueue.h>
++#include <asm/cacheflush.h>
+ #include <asm/memory.h>
+ #include "agent.h"
+ #include "cmdmonitor.h"
+@@ -143,6 +151,109 @@
+ 	return cmd->ret_val;
+ }
+ 
++/* The installed LYA RDR table assigns 256 KiB to TrustedCore. */
++#define TC_NS_LOG_SIZE SZ_256K
++
++static DEFINE_MUTEX(installed_log_lock);
++static bool installed_log_attempted;
++static void *installed_log;
++
++static int tc_ns_register_installed_log(void)
++{
++	struct tc_ns_smc_cmd cmd = {
++		.global_cmd = true,
++		.cmd_id = GLOBAL_CMD_ID_REGISTER_LOG_MEM,
++	};
++	struct page *pages[TC_NS_LOG_SIZE / PAGE_SIZE];
++	unsigned int order = get_order(TC_NS_LOG_SIZE);
++	struct mb_cmd_pack *pack;
++	struct page *first;
++	phys_addr_t phys, operation;
++	unsigned long cached;
++	void *log;
++	unsigned int i;
++	int ret = -ENOMEM;
++
++	pack = mailbox_alloc_cmd_pack();
++	if (!pack)
++		return -ENOMEM;
++	first = alloc_pages(GFP_KERNEL | GFP_DMA32 | __GFP_ZERO, order);
++	if (!first)
++		goto free_pack;
++	for (i = 0; i < ARRAY_SIZE(pages); i++)
++		pages[i] = pfn_to_page(page_to_pfn(first) + i);
++	/* Match the stock RDR reader's Normal Non-Cacheable mapping. */
++	log = vmap(pages, ARRAY_SIZE(pages), VM_MAP, pgprot_writecombine(PAGE_KERNEL));
++	if (!log) {
++		__free_pages(first, order);
++		goto free_pack;
++	}
++	cached = (unsigned long)page_address(first);
++	dcache_clean_inval_poc(cached, cached + TC_NS_LOG_SIZE);
++	phys = page_to_phys(first);
++	operation = virt_to_phys(&pack->operation);
++	cmd.operation_phys = lower_32_bits(operation);
++	cmd.operation_h_phys = upper_32_bits(operation);
++	/* EMUI sends two VALUE_INPUT parameters for command 0xf. */
++	pack->operation.paramtypes = TEEC_VALUE_INPUT | (TEEC_VALUE_INPUT << 4);
++	pack->operation.params[0].value.a = lower_32_bits(phys);
++	pack->operation.params[0].value.b = upper_32_bits(phys);
++	pack->operation.params[1].value.a = TC_NS_LOG_SIZE;
++	/* The firmware may retain the physical range until reboot. */
++	installed_log_attempted = true;
++	ret = tc_ns_submit_mailbox_command(&cmd, pack, TC_NS_MAILBOX_ONCE);
++	if (ret) {
++		pr_warn("TrustedCore firmware log registration returned %#x (origin %#x)\n",
++			cmd.ret_val, cmd.err_origin);
++		vunmap(log);
++		ret = -EREMOTEIO;
++	} else {
++		smp_store_release(&installed_log, log);
++	}
++free_pack:
++	mailbox_free(pack);
++	return ret;
++}
++
++static ssize_t installed_log_read(struct file *file, struct kobject *kobj,
++	const struct bin_attribute *attr, char *buf, loff_t pos, size_t count)
++{
++	const char *log = smp_load_acquire(&installed_log);
++
++	if (!capable(CAP_SYS_ADMIN))
++		return -EPERM;
++	if (!log)
++		return -ENODATA;
++	dma_rmb();
++	memcpy(buf, log + pos, count);
++	return count;
++}
++
++static ssize_t installed_log_write(struct file *file, struct kobject *kobj,
++	const struct bin_attribute *attr, char *buf, loff_t pos, size_t count)
++{
++	int ret;
++
++	if (!capable(CAP_SYS_ADMIN))
++		return -EPERM;
++	if (pos || (count != 1 && count != 2) || buf[0] != '1' ||
++	    (count == 2 && buf[1] != '\n'))
++		return -EINVAL;
++
++	mutex_lock(&installed_log_lock);
++	ret = installed_log_attempted ? -EBUSY : tc_ns_register_installed_log();
++	mutex_unlock(&installed_log_lock);
++	return ret ? ret : count;
++}
++
++static struct bin_attribute installed_log_attr = __BIN_ATTR(firmware_log, 0600,
++	installed_log_read, installed_log_write, TC_NS_LOG_SIZE);
++
++int tc_ns_install_log_file(struct device *dev)
++{
++	return device_create_bin_file(dev, &installed_log_attr);
++}
++
+ int tc_ns_submit_client_mailbox_command(struct tc_ns_smc_cmd *cmd,
+ 	struct mb_cmd_pack *pack, enum tc_ns_mailbox_submission submission,
+ 	const struct tc_ns_session *session)
+--- a/drivers/hisi/tzdriver/core/smc_smp.h
++++ b/drivers/hisi/tzdriver/core/smc_smp.h
+@@ -94,6 +94,7 @@
+ 	const struct tc_ns_session *session);
+ int tc_ns_submit_session_params_command(struct tc_ns_smc_cmd *cmd,
+ 	struct mb_cmd_pack *pack, const void *params);
++int tc_ns_install_log_file(struct device *dev);
+ int tc_ns_start_installed_exchange(void);
+ int tc_ns_start_installed_service(void);
+ void tc_ns_stop_installed_service(void);
+--- a/drivers/hisi/tzdriver/core/tc_client_driver.c
++++ b/drivers/hisi/tzdriver/core/tc_client_driver.c
+@@ -1138,6 +1138,8 @@
+ 		lya_tc_exchange_stop();
+ 		goto class_device_destroy;
+ 	}
++	if (tc_ns_install_log_file(class_dev))
++		tloge("failed to publish the installed firmware log control\n");
+ 	smp_store_release(&g_client_ready, true);
+ 	return 0;
+ 

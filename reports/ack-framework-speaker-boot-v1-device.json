@@ -1,0 +1,42 @@
+{
+  "status": "speaker_playback_verified_after_guarded_android17_restart",
+  "date": "2026-11-20",
+  "profile": "GNSS v2 via start_android17.py with framework speaker defaults",
+  "previous_boot_id": "8da725d0-51b8-4334-a90b-8e5193b8bb1d",
+  "previous_kernel_build_id": "0d391f1736018cf148f3e3d99904f8fd77e2ebc9",
+  "boot_id": "1548835c-77fa-4c87-abe3-fd2d0e2abb17",
+  "kernel_build_id": "ce686b378d44993e525c7c08a05919e20ddba621",
+  "kernel_sha256": "d917450252f43a8018de37d174a37cc7f201b0517e5704cc1f4d66c2a46f55ce",
+  "speaker_files": {
+    "v-aud-9b32dc4e1752.img": "27925bd58e9f2515d28e9d128cb8b91e526a5c0b8876b3553b78916e0f4d845b",
+    "speaker-handoff.cpio": "22084a3fa75454d6ac72377851d91acbd6708a5fe80d41d7c05b04056c6cc327",
+    "mounts.sh": "7d3e8b047b51c4f316fb3e2a1bdd946e7f8fb5ee9f383920bb66cb02dfedffeb"
+  },
+  "audio_apex_sha256": "ec05982bb4e4ed874eca9d6319db91677c8039736355c217d617ddb3142b796d",
+  "speaker_broker_sha256": "7f94da47f616b5efb067abef601f563080d4d7dfc2adf63070f76cca4b25a5f0",
+  "installed_by_boot": true,
+  "speaker_initialized_by_init": true,
+  "speaker_broker_capabilities": [
+    "SYS_RAWIO"
+  ],
+  "runtime_audio_hotswap_or_properties_applied": false,
+  "codec2_selection": "aidl",
+  "decoder": "c2.android.mp3.decoder",
+  "audio_offload_disable_property_accepted": false,
+  "app": "org.lineageos.twelve/.ViewActivity",
+  "file": "/Music/test.mp3",
+  "mp3_sha256": "9eb2739446b47b937479965b6c1270b2341eb7d9506f0eb814f141e87e717549",
+  "amplifier_prepared_status": "0x00011ca0",
+  "recording": {
+    "recording_sha256": "c3d7298fcc814ed80af284c4f6ec5b2b3ba02341b952aa55253bf32ae237992c",
+    "matching_windows": 16,
+    "matching_span_seconds": 12.5,
+    "criterion": "At least four 250-ms waveform matches above 0.16 correlation, spanning at least 2 s, with <=15-ms timing residual and <=1% clock-rate difference."
+  },
+  "user_confirmed_audible": true,
+  "gnss_aidl_service_registered": true,
+  "gnss_fix_retested": false,
+  "persistent_userdata": true,
+  "selinux_mode": "Permissive",
+  "kernel_taint": 0
+}

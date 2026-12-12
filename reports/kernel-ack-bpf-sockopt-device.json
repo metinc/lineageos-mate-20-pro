@@ -1,0 +1,37 @@
+{
+  "status": "native_adbd_seccomp_prevents_inet_socket_contract_not_exercised",
+  "utc": "2026-11-12T17:27:02.988512+00:00",
+  "physical_device_used": true,
+  "boot_id": "bece6d75-38cd-440c-8bbf-3dd1420cad7b",
+  "kernel_sha256": "0af02389bdce2e9c87dade888f4d2126e3d850c2a0b14b1d15c81350d974b82d",
+  "probe": {
+    "path": "work/kernel-ack-6.18/bpf-sockopt-probe/lya-bpf-sockopt-probe",
+    "sha256": "d839996dd0995f318b613583931372984a58687031639fda3be722c2df10a9ef",
+    "bytes": 6408,
+    "elf": {
+      "architecture": "AArch64",
+      "needed": [],
+      "interpreter": null
+    }
+  },
+  "returncode": 1,
+  "log_sha256": "dd70572f83e34e2ba5f7c6605fbe6c7928bc1f7437aa1c549e52e12cebd86f01",
+  "kernel_log_sha256": "6c8c112ced7f6061da50d65a780152779be77d5ace4053bb02447f2ec3a03f9d",
+  "jit_restore_verified": true,
+  "owned_cgroup_cleanup_verified": true,
+  "same_boot_untainted_verified": true,
+  "inputs": {
+    "scripts/run_ack_bpf_sockopt_device.py": "f54aa9384e32c3fe362f8536a600e587d6c9f59b4b5ff548e1b6c9ce546da80b",
+    "reports/kernel-ack-bpf-sockopt-probe-build.json": "0100887bd245b85da9050521b40887caa1b0ad66e6abba933efab69f9431cd4d",
+    "reports/kernel-ack-bpf-sockopt-qemu.json": "f36f80fc2af305bb8ea528cbb6152032297f5ea18ef3abd0b4ae4dc6fa7592b8"
+  },
+  "limits": [
+    "Tests a small equivalent program in an owned cgroup, not the complete Android Netd program."
+  ],
+  "hardware_contract_verified": false,
+  "blocked_syscall": "socket(AF_INET6, SOCK_DGRAM|SOCK_CLOEXEC, 0)",
+  "blocked_result": -1,
+  "native_adbd_seccomp": 2,
+  "pid1_seccomp": 0,
+  "baseline_socket_without_bpf_hooks_result": -1
+}

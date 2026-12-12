@@ -1,0 +1,261 @@
+{
+  "status": "native_d2_aif_primary_AXI1_routing_device_verified",
+  "scope": "Reconstruct physical D2 AIF0 channel6 AXI1 route on resume; AIF credits remain inherited.",
+  "source_comparison": {
+    "traces": [
+      [
+        [
+          28864,
+          4294967295,
+          28865
+        ],
+        [
+          28868,
+          4294967295,
+          28868
+        ],
+        [
+          28872,
+          4294967295,
+          28872
+        ],
+        [
+          28864,
+          4294967295,
+          2779108709
+        ],
+        [
+          28868,
+          4294967295,
+          2779108705
+        ],
+        [
+          28872,
+          4294967295,
+          2779108717
+        ]
+      ],
+      [
+        [
+          28864,
+          4294967295,
+          28865
+        ],
+        [
+          28868,
+          4294967295,
+          28868
+        ],
+        [
+          28872,
+          4294967295,
+          28872
+        ],
+        [
+          28864,
+          4294967295,
+          2779108709
+        ],
+        [
+          28868,
+          4294967295,
+          2779108705
+        ],
+        [
+          28872,
+          4294967295,
+          2779108717
+        ]
+      ]
+    ],
+    "inputs": {
+      "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_overlay_utils_dssv501.c": "8342e14eaf717841019d074b8e237210b09aa4690850f11ae46e47be3bb3d2ac",
+      "work/reference/huawei-lya-harmony4/dfc-selected/Code_Opensource/kernel/drivers/hisi/ap/platform/kirin980/soc_dss_interface.h": "51eedcfdc744d98ffe71649a8f8555e7f38d7e39bd8ed5b37d09adb7c0c3a09e",
+      "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_overlay_utils_dssv501.h": "f02e79b54690e1ff908516e39299ed5d7744e09fe07b35ce17c2dafa32ba09e4",
+      "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_overlay_utils_dssv501.c": "6d267af5a124d3306af2e3aa0dfdece4a310695f9c28f9c46ae4629f743b9683",
+      "work/kernel/source/drivers/hisi/ap/platform/kirin980/soc_dss_interface.h": "c6462025bf21cdf6d2abc5b0d000cb36a567336f93b8e4d3a820555f3a02776d"
+    }
+  },
+  "default": "LYA_AIF follows LYA_MIF then native RDMA/DFC/MCTL/DPP defaults; setting 0 omits the property.",
+  "host_validation": {
+    "path": "work/display-reliability/aif/host-tests.txt",
+    "sha256": "68d63e74abb8dd50ecded601fc6ffcf133d8c1114ef01e4f28f2a2f445c0c2db"
+  },
+  "inputs": [
+    {
+      "path": "device/huawei/lya/ack/display/lya-boe-aif.h",
+      "sha256": "733f92b5c535041e9b663800a60ec736a8b24e7d90178da66a516d0e54e9f6d0"
+    },
+    {
+      "path": "device/huawei/lya/ack/display/lya-dss-panel.inc",
+      "sha256": "8fad6ef09b0e3168f4ed935af799b3650b5006c4988d9d3b7211dc3b841dbfdd"
+    },
+    {
+      "path": "scripts/analyze_ack_aif_init.py",
+      "sha256": "d27fe0a035f669b1d4d2aab21f4dea532a638b824fde90f6d51976df722822e1"
+    },
+    {
+      "path": "scripts/test_ack_boe_aif.py",
+      "sha256": "f26fb9f22b84294b26dc7d02d95d1996c4963c0afa10e6864b81b8ca65450f1a"
+    },
+    {
+      "path": "scripts/ack_unified_display_overlay.py",
+      "sha256": "f246284afb87731e3d82701e6ce4313ba1d06dff9812273991205d0c72cf6d1a"
+    },
+    {
+      "path": "scripts/build_ack_unified_kernel.sh",
+      "sha256": "5dcd969c00c3759ad4c3dda891e35492856abf5483cbff4ec034048105850f9b"
+    },
+    {
+      "path": "scripts/build_ack_wifi_kbuild_check.sh",
+      "sha256": "9f83f63a61943c25acffdda2cc6c002ad12bc841e14f3aea1ebf85f7d55e1127"
+    },
+    {
+      "path": "scripts/test_ack_unified_display_overlay.py",
+      "sha256": "eb9d04483f8f4ab4b0914a8f28a5bca0b10235b9690aab70c89f8e8a45311d1d"
+    }
+  ],
+  "limitations": [
+    "No complete AXI credit/bandwidth policy reconstruction, channel reset, DMA buffer reset or full DSS cold-reset claim.",
+    "Routing registers do not prove DMA retirement.",
+    "Normal USB/UFS/WLAN transport PM guards remain.",
+    "Reference kernel has no /dev/mem node; a read-only reader returned 1 with no data, so no reference AIF register observation is claimed.",
+    "ACK route was already AXI1 at initial observation; no hardware bank-clear/injected route-loss acceptance claim."
+  ],
+  "build_correction": "First compile failed before flash because the read hook was in the pointer-returning LUT helper. Corrected to the unsigned pipeline read function; failed build evidence preserved.",
+  "failed_build_log": {
+    "path": "work/display-reliability/aif/android-start.log",
+    "sha256": "445335a0aef7b096591f411dae0935610c0e5e2aeec895fea051ee3e4e4f62e5"
+  },
+  "identity": {
+    "boot_id": "da3e2c67-e1b9-4f4b-bf68-e7264bf2dddf",
+    "build_id": "b98a24da3c3b3e8d3c83cc9dfa8cc84e2272ac34",
+    "notes_sha256": "8aa5693e8070812183fb34d5f6d282cdaa4c90b0dff7c7e5effe0dde4b71cae5"
+  },
+  "image_sha256": "588788016911dbdf5749fa55335a0bf52c9579ebc1e3d4c3a8ff460bc57de197",
+  "initial_ack_registers": {
+    "aif_ch6_ctl": "0xf001",
+    "aif_ch6_hs": "0x1ff7f0",
+    "aif_ch6_ls": "0x1ff7f0",
+    "aif_shadow_read": "0",
+    "scope": "Inherited ACK state before the off/on trial; not a direct register observation on reference Android."
+  },
+  "validation": {
+    "display_cycles": 2,
+    "surfaceflinger_pid_before_and_after": 3064,
+    "brightness_before_and_wake": 1003,
+    "brightness_sleep": 0,
+    "kernel_taint": 0,
+    "internet_ping_received": 1,
+    "programming_and_completed_frame_drain_checks_passed": true,
+    "kernel_fault_signatures": [],
+    "camera_observation": "Contact sheet inspected: two dark intervals, Settings return and changed rows after swipes; optical bands consistent with earlier reference observations.",
+    "initial_and_post_registers_equal": true,
+    "post_registers": [
+      "0xf001",
+      "0x1ff7f0",
+      "0x1ff7f0",
+      "0x0"
+    ],
+    "no_recovery_during_display_cycles": true,
+    "actual_system_suspend_tested": false
+  },
+  "launcher_report": {
+    "path": "reports/user-android17-261118150613735431.json",
+    "sha256": "4e2bc60f38a1e812ff86e88b44b59396feae78145dc9dd16abe7822835f39956"
+  },
+  "build_manifest": {
+    "path": "work/lya-wifi-private-build/user-261118150613735431-manifest.json",
+    "sha256": "09e43cab653007f40b9b4523bbaae859382cd5c2079a69d641eb104db5a20df7"
+  },
+  "evidence": [
+    {
+      "path": "work/display-reliability/aif/identity.json",
+      "sha256": "274d561dda58ec2eb2b326339a34b2c65ba753aa6e68725a58ba0175053b7137"
+    },
+    {
+      "path": "work/display-reliability/aif/final-start.log",
+      "sha256": "7b020cfab57770d1d433de7b7a97bfa1a879c1158e4f42061cc60e0d20148b1f"
+    },
+    {
+      "path": "work/display-reliability/aif/prepare.sh",
+      "sha256": "f6def5824f9fc22ebdd4073592bcd05d3d2409b7a1f3c9abc7e897b13a3ff2e2"
+    },
+    {
+      "path": "work/display-reliability/aif/prepare.txt",
+      "sha256": "bb66aed12f7432b188427d1101703218c8e0799f565e4c351b79a83c38e03696"
+    },
+    {
+      "path": "work/display-reliability/aif/cycles.sh",
+      "sha256": "db808c815a558beb9611a98537ca01a4f0718dd4996a3c26978fb9b2979dbd45"
+    },
+    {
+      "path": "work/display-reliability/aif/cycles.txt",
+      "sha256": "a4cb21340ed9a6ca8d8b1cfeb7474ffbf5ba696842ed4f8ad463bc6cfb953d80"
+    },
+    {
+      "path": "work/display-reliability/aif/cycles.mkv",
+      "sha256": "def1bef8e532379f89961593854afed619d79da54228f3d7d67b114d2a3d5ab6"
+    },
+    {
+      "path": "work/display-reliability/aif/cycles.mkv.capture.json",
+      "sha256": "841092c7693a4a7c09fd185df29c41941a8aebaa7240515afb8ff75c6f80e900"
+    },
+    {
+      "path": "work/display-reliability/aif/contact.jpg",
+      "sha256": "473806c38169e70251ea22593645d5fc76f24552fc0099f74bc89d4aadbdd81c"
+    },
+    {
+      "path": "work/display-reliability/aif/post.sh",
+      "sha256": "646c0d68d4f4a8da40979278d899a9bbb8505a006b4def7f1c657b775482f66c"
+    },
+    {
+      "path": "work/display-reliability/aif/post.txt",
+      "sha256": "7b4b1d1789293b47cc2b964759a91327d3e28e71e7c7e287cb2dccb51e1fb669"
+    },
+    {
+      "path": "work/display-reliability/aif/post-dmesg.txt",
+      "sha256": "ce83826c6cc9b33ec45bcc95370025057a925610901f0480021ef44744a91362"
+    },
+    {
+      "path": "work/display-reliability/aif/initial-aif.bin",
+      "sha256": "3863e0fae30d4a40ba59086237932a987edd908a9a50187c3de08340040b105b"
+    },
+    {
+      "path": "work/display-reliability/aif/post-aif.bin",
+      "sha256": "3863e0fae30d4a40ba59086237932a987edd908a9a50187c3de08340040b105b"
+    },
+    {
+      "path": "work/display-reliability/aif/read-aif.S",
+      "sha256": "efbf2e06b58b614cad1fed292aca37cf79f6bdb17a69ccbaf5967a511f2c9da2"
+    },
+    {
+      "path": "work/display-reliability/aif/read-aif",
+      "sha256": "fd5f39078becaaa41d1ff08cc41f3b0ec5d8c2db9b49fdaf04c17d83327a2a69"
+    },
+    {
+      "path": "work/display-reliability/aif/source-traces.json",
+      "sha256": "55048827aed003c3b91e9c4ed2012b1fab1f9e9b43b821b9d7e39fb22de404bf"
+    }
+  ],
+  "packaged_display_source_hashes_match": true,
+  "verified_camera_archive": {
+    "path": "work/display-reliability/aif/archive-verification.json",
+    "sha256": "bce25a1a23947008e9a4d3bcce2d0e5dcfedf42cbaabd968ec310f0912f40afa",
+    "local_originals_retained": true
+  },
+  "reference_return": {
+    "root_uid": 0,
+    "boot_completed": 1,
+    "boot_uuid": "66cba64f-3781-4cb0-a2a8-2b47852991ac",
+    "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+    "full_kernel_ramdisk_hashes_match": true,
+    "notes_match": true,
+    "battery_capacity_percent": 100,
+    "battery_temperature_deci_celsius": 330,
+    "evidence": {
+      "path": "work/display-reliability/aif/reference-return.txt",
+      "sha256": "6892addd408765265532fbc0ffef133e78ed01851ae09a0bb368d767ee7f0a29"
+    }
+  }
+}

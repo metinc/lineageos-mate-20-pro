@@ -1,0 +1,20 @@
+{
+  "status": "opt_in_drm_plane_validation_host_mock_tested_and_kernel_linked",
+  "image_sha256": "55c9b4e8b2cd4954e25713fbeaf0e7e84d8baba0dd9a452ed9985a4c9c715678",
+  "input_sha256": {
+    "device/huawei/lya/ack/display/lya-dss-dma.inc": "90226c17a06b8069c10bb3d4a8675fc18afd52dbd2386d9a28ec811e866b1f5b",
+    "scripts/test_ack_dss_dma.py": "512ecf825fdffbd20dfa41397905d1b57fef330e2a363676823462da9c7f7174",
+    "scripts/prepare_ack_keymint_test_kernel.py": "7dc5e9bae6ac9ec129ebe206ffb1fd771c75d6a077e4cba806d13aad9541daa9"
+  },
+  "generated_driver_sha256": "0874b6836523f4f620cebe86e8b57b35e4af604fb36f3d4ded4c99ac5f241f69",
+  "hardware_tested": false,
+  "flashed": false,
+  "gpu_irq_and_cma_dt_enabled": false,
+  "watchdog_seconds": 2400,
+  "limits": [
+    "Plane update still copies; no direct scanout or GPU rendering executed.",
+    "No hardware proof of display completion, SMMU settings or buffer release.",
+    "The default DRM commit uses software vblank; direct scanout requires a hardware-backed replacement.",
+    "Existing __primary_switched section mismatch build warnings."
+  ]
+}

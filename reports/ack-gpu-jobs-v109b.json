@@ -1,0 +1,317 @@
+{
+  "matched_wait_parents": 40,
+  "matched_late_child_jobs": 40,
+  "contexts": {
+    "25": 40
+  },
+  "queue_to_run": {
+    "count": 40,
+    "median_ms": 61.668,
+    "p90_ms": 61.894
+  },
+  "run_to_done": {
+    "count": 40,
+    "median_ms": 8.769,
+    "p90_ms": 8.785
+  },
+  "queue_to_done": {
+    "count": 40,
+    "median_ms": 70.444,
+    "p90_ms": 70.63
+  },
+  "wait": {
+    "count": 40,
+    "median_ms": 8.976,
+    "p90_ms": 9.037
+  },
+  "jobs_with_unschedulable_event": 40,
+  "jobs_with_gpu_predecessor": 40,
+  "gpu_predecessor_queue_to_run": {
+    "count": 78,
+    "median_ms": 61.485,
+    "p90_ms": 61.804
+  },
+  "gpu_predecessor_run_to_done": {
+    "count": 78,
+    "median_ms": 0.504,
+    "p90_ms": 8.779
+  },
+  "jobs_with_predecessor_crtc_signal": 40,
+  "predecessor_crtc_signal_to_run": {
+    "count": 40,
+    "median_ms": 0.03,
+    "p90_ms": 0.04
+  },
+  "jobs_with_lya_dss_signal_during_queue": 40,
+  "lya_dss_queue_to_signal": {
+    "count": 40,
+    "median_ms": 46.412,
+    "p90_ms": 46.665
+  },
+  "lya_dss_signal_to_job_run": {
+    "count": 40,
+    "median_ms": 15.259,
+    "p90_ms": 15.276
+  },
+  "first_three_jobs": [
+    {
+      "context": 25,
+      "seqno": 583,
+      "queue_to_run_ms": 75.229,
+      "run_to_done_ms": 8.793,
+      "queue_to_done_ms": 84.022,
+      "wait_ms": 9.171,
+      "observed_dependency_signals": [
+        {
+          "context": 27,
+          "seqno": 576,
+          "driver": "drm_sched",
+          "timeline": "pan_js",
+          "queue_to_signal_ms": 75.216,
+          "signal_to_run_ms": 0.013
+        },
+        {
+          "context": 1240,
+          "seqno": 1,
+          "driver": "lya-dss",
+          "timeline": "lya-scanout",
+          "queue_to_signal_ms": 59.794,
+          "signal_to_run_ms": 15.435
+        }
+      ],
+      "gpu_predecessors": [
+        {
+          "context": 27,
+          "seqno": 576,
+          "queue_to_run_ms": 74.757,
+          "run_to_done_ms": 0.51,
+          "observed_dependency_signals": [
+            {
+              "context": 6,
+              "seqno": 398,
+              "driver": "lya-boot-display",
+              "timeline": "CRTC:35-crtc-0",
+              "queue_to_signal_ms": 74.723,
+              "signal_to_run_ms": 0.034
+            },
+            {
+              "context": 1240,
+              "seqno": 1,
+              "driver": "lya-dss",
+              "timeline": "lya-scanout",
+              "queue_to_signal_ms": 59.847,
+              "signal_to_run_ms": 14.91
+            }
+          ]
+        }
+      ],
+      "unschedulable_events": 1
+    },
+    {
+      "context": 25,
+      "seqno": 584,
+      "queue_to_run_ms": 60.946,
+      "run_to_done_ms": 8.776,
+      "queue_to_done_ms": 69.722,
+      "wait_ms": 8.985,
+      "observed_dependency_signals": [
+        {
+          "context": 27,
+          "seqno": 577,
+          "driver": "drm_sched",
+          "timeline": "pan_js",
+          "queue_to_signal_ms": 60.921,
+          "signal_to_run_ms": 0.025
+        },
+        {
+          "context": 25,
+          "seqno": 583,
+          "driver": "drm_sched",
+          "timeline": "pan_js",
+          "queue_to_signal_ms": 5.293,
+          "signal_to_run_ms": 55.653
+        },
+        {
+          "context": 1241,
+          "seqno": 1,
+          "driver": "lya-dss",
+          "timeline": "lya-scanout",
+          "queue_to_signal_ms": 45.689,
+          "signal_to_run_ms": 15.257
+        }
+      ],
+      "gpu_predecessors": [
+        {
+          "context": 27,
+          "seqno": 577,
+          "queue_to_run_ms": 60.623,
+          "run_to_done_ms": 0.341,
+          "observed_dependency_signals": [
+            {
+              "context": 6,
+              "seqno": 399,
+              "driver": "lya-boot-display",
+              "timeline": "CRTC:35-crtc-0",
+              "queue_to_signal_ms": 60.593,
+              "signal_to_run_ms": 0.03
+            },
+            {
+              "context": 25,
+              "seqno": 583,
+              "driver": "drm_sched",
+              "timeline": "pan_js",
+              "queue_to_signal_ms": 5.338,
+              "signal_to_run_ms": 55.285
+            },
+            {
+              "context": 1241,
+              "seqno": 1,
+              "driver": "lya-dss",
+              "timeline": "lya-scanout",
+              "queue_to_signal_ms": 45.734,
+              "signal_to_run_ms": 14.889
+            }
+          ]
+        },
+        {
+          "context": 25,
+          "seqno": 583,
+          "queue_to_run_ms": 75.229,
+          "run_to_done_ms": 8.793,
+          "observed_dependency_signals": [
+            {
+              "context": 27,
+              "seqno": 576,
+              "driver": "drm_sched",
+              "timeline": "pan_js",
+              "queue_to_signal_ms": 75.216,
+              "signal_to_run_ms": 0.013
+            },
+            {
+              "context": 1240,
+              "seqno": 1,
+              "driver": "lya-dss",
+              "timeline": "lya-scanout",
+              "queue_to_signal_ms": 59.794,
+              "signal_to_run_ms": 15.435
+            }
+          ]
+        }
+      ],
+      "unschedulable_events": 1
+    },
+    {
+      "context": 25,
+      "seqno": 585,
+      "queue_to_run_ms": 61.659,
+      "run_to_done_ms": 8.773,
+      "queue_to_done_ms": 70.432,
+      "wait_ms": 8.981,
+      "observed_dependency_signals": [
+        {
+          "context": 27,
+          "seqno": 578,
+          "driver": "drm_sched",
+          "timeline": "pan_js",
+          "queue_to_signal_ms": 61.631,
+          "signal_to_run_ms": 0.028
+        },
+        {
+          "context": 25,
+          "seqno": 584,
+          "driver": "drm_sched",
+          "timeline": "pan_js",
+          "queue_to_signal_ms": 5.8,
+          "signal_to_run_ms": 55.859
+        },
+        {
+          "context": 1242,
+          "seqno": 1,
+          "driver": "lya-dss",
+          "timeline": "lya-scanout",
+          "queue_to_signal_ms": 46.389,
+          "signal_to_run_ms": 15.27
+        }
+      ],
+      "gpu_predecessors": [
+        {
+          "context": 27,
+          "seqno": 578,
+          "queue_to_run_ms": 61.332,
+          "run_to_done_ms": 0.34,
+          "observed_dependency_signals": [
+            {
+              "context": 6,
+              "seqno": 400,
+              "driver": "lya-boot-display",
+              "timeline": "CRTC:35-crtc-0",
+              "queue_to_signal_ms": 61.298,
+              "signal_to_run_ms": 0.034
+            },
+            {
+              "context": 25,
+              "seqno": 584,
+              "driver": "drm_sched",
+              "timeline": "pan_js",
+              "queue_to_signal_ms": 5.844,
+              "signal_to_run_ms": 55.488
+            },
+            {
+              "context": 1242,
+              "seqno": 1,
+              "driver": "lya-dss",
+              "timeline": "lya-scanout",
+              "queue_to_signal_ms": 46.433,
+              "signal_to_run_ms": 14.899
+            }
+          ]
+        },
+        {
+          "context": 25,
+          "seqno": 584,
+          "queue_to_run_ms": 60.946,
+          "run_to_done_ms": 8.776,
+          "observed_dependency_signals": [
+            {
+              "context": 27,
+              "seqno": 577,
+              "driver": "drm_sched",
+              "timeline": "pan_js",
+              "queue_to_signal_ms": 60.921,
+              "signal_to_run_ms": 0.025
+            },
+            {
+              "context": 25,
+              "seqno": 583,
+              "driver": "drm_sched",
+              "timeline": "pan_js",
+              "queue_to_signal_ms": 5.293,
+              "signal_to_run_ms": 55.653
+            },
+            {
+              "context": 1241,
+              "seqno": 1,
+              "driver": "lya-dss",
+              "timeline": "lya-scanout",
+              "queue_to_signal_ms": 45.689,
+              "signal_to_run_ms": 15.257
+            }
+          ]
+        }
+      ],
+      "unschedulable_events": 1
+    }
+  ],
+  "limits": [
+    "Run-to-done includes scheduler, driver and interrupt handling, not only physical GPU execution.",
+    "The last observed child is selected from captured signals; earlier unobserved events are possible.",
+    "Same-worker wait-to-arm association is temporal and lacks a shared DRM atomic-state ID.",
+    "The display trace uses truncated 32-bit fence IDs; wraparound could cause collisions.",
+    "Dependency signals seen during the queue interval do not prove which dependency is critical or when omitted dependencies were signaled.",
+    "One short synthetic scroll with tracing overhead; no DMA-retirement proof."
+  ],
+  "source": "work/kernel-ack-6.18/keymint-test-v109b-device/trace-with-temp.txt",
+  "sha256": "ab902be9522093ae1a3adcefbd84c83742755a8f862448e43eb2c9a70537af9b",
+  "clock_source": "work/kernel-ack-6.18/keymint-test-v109b-device/trace-clock.txt",
+  "clock_sha256": "f540e4c5a5dd1a65fe5965b5dd0ad6b6f40bd8366f6b46534b4c1185667de80f"
+}

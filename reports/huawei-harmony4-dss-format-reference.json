@@ -1,0 +1,26 @@
+{
+  "status": "huawei_kirin980_rgb_dfc_reference_extracted_and_mapping_host_tested_not_device_tested",
+  "archive_sha256": "3101918165557079aff31d3839b32f398cca5e1a7d481cc41cca4c7d741d9286",
+  "selected_files": {
+    "Code_Opensource/kernel/drivers/hisi/ap/platform/kirin980/soc_dss_interface.h": {
+      "sha256": "51eedcfdc744d98ffe71649a8f8555e7f38d7e39bd8ed5b37d09adb7c0c3a09e",
+      "bytes": 119429
+    },
+    "Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/overlay/hisi_dss_dfc.c": {
+      "sha256": "1bfb14f5590c49f21b5e3be5fce74e4b1ace452c3fe7ea54ada2fe4d66c12ca1",
+      "bytes": 19873
+    },
+    "Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/overlay/hisi_dss_dfc.h": {
+      "sha256": "1b4b7f73e134af606e9a699e6f7d1fb3e5d874f0a3f42c16651d14b240bbc286",
+      "bytes": 1131
+    }
+  },
+  "implementation": {
+    "path": "device/huawei/lya/ack/display/lya-dss-format.h",
+    "sha256": "868099c1f5bcb22841cfa6f50a7213aa5edb0e3b5ebb47d68e1c5a1862abb61b"
+  },
+  "limits": [
+    "Computes register values only; no device-tree selection or register writes.",
+    "Panel color, alpha and synchronization are not hardware verified."
+  ]
+}

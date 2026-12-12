@@ -1,0 +1,69 @@
+--- a/drivers/hisi/tzdriver/core/installed_smc.c
++++ b/drivers/hisi/tzdriver/core/installed_smc.c
+@@ -238,7 +238,7 @@
+ 	installed_service_pack = NULL;
+ }
+ 
+-int __init tc_ns_start_installed_exchange(void)
++int tc_ns_start_installed_exchange(void)
+ {
+ 	int ret;
+ 
+--- a/drivers/hisi/tzdriver/core/tc_client_driver.c
++++ b/drivers/hisi/tzdriver/core/tc_client_driver.c
+@@ -19,6 +19,7 @@
+ #include <linux/types.h>
+ #include <linux/fs.h>
+ #include <linux/platform_device.h>
++#include <linux/capability.h>
+ #include <linux/cdev.h>
+ #include <linux/spinlock_types.h>
+ #include <linux/spinlock.h>
+@@ -81,6 +82,7 @@
+ #include "dynamic_ion_mem.h"
+ #include "ko_adapt.h"
+ #include "tz_pm.h"
++#include "../../modem/drv/sec_nvim/nv_private.h"
+ 
+ static dev_t g_tc_ns_client_devt;
+ static struct class *g_driver_class;
+@@ -1117,7 +1119,7 @@
+ 	return 0;
+ }
+ 
+-static __init int tc_init(void)
++static int tc_init(void)
+ {
+ 	struct device *class_dev = NULL;
+ 	int ret = 0;
+@@ -1172,7 +1174,28 @@
+ MODULE_DESCRIPTION("TrustCore ns-client driver");
+ MODULE_VERSION("1.10");
+ 
+-/* The built-in CFC provider registers at device initcall. */
+-late_initcall_sync(tc_init);
++static int tc_start_after_handoff(const char *value, const struct kernel_param *kp)
++{
++	static atomic_t attempted = ATOMIC_INIT(0);
++
++	if (!current->mm || !capable(CAP_SYS_ADMIN))
++		return -EPERM;
++	if (!value || !sysfs_streq(value, "1"))
++		return -EINVAL;
++	/* Native PID 1 binds private NV only after the reference partitions
++	 * have been restored and the return watchdog is armed.
++	 */
++	if (!nv_private_storage_ready())
++		return -EAGAIN;
++	/* Once submitted, firmware may own the queue even after an error. */
++	if (atomic_xchg(&attempted, 1))
++		return -EBUSY;
++	return tc_init();
++}
++
++static const struct kernel_param_ops tc_start_ops = {
++	.set = tc_start_after_handoff,
++};
++module_param_cb(start_after_handoff, &tc_start_ops, NULL, 0200);
+ module_exit(tc_exit);
+ MODULE_LICENSE("GPL");

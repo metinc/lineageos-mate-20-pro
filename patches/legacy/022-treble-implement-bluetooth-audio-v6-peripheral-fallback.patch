@@ -1,0 +1,46 @@
+diff --git a/bluetooth/audio/hal/BluetoothAudioProvider.h b/bluetooth/audio/hal/BluetoothAudioProvider.h
+--- a/bluetooth/audio/hal/BluetoothAudioProvider.h
++++ b/bluetooth/audio/hal/BluetoothAudioProvider.h
+@@ -136,6 +136,16 @@
+       const A2dpConfigurationHint& hint,
+       std::optional<audio::A2dpConfiguration>* _aidl_return);
+ 
++  ndk::ScopedAStatus getLeAudioAseCodecConfiguredParameters(
++      const std::optional<std::vector<std::optional<
++          ::aidl::android::hardware::bluetooth::audio::LeAudioAseConfiguration>>>&
++          in_sinkAseConfiguration,
++      const std::optional<std::vector<std::optional<
++          ::aidl::android::hardware::bluetooth::audio::LeAudioAseConfiguration>>>&
++          in_sourceAseConfiguration,
++      std::optional<::aidl::android::hardware::bluetooth::audio::IBluetoothAudioProvider::
++                        LeAudioAseCodecConfiguredResponse>* _aidl_return) override;
++
+   virtual bool isValid(const SessionType& sessionType) = 0;
+ 
+  protected:
+diff --git a/bluetooth/audio/hal/BluetoothAudioProvider.cpp b/bluetooth/audio/hal/BluetoothAudioProvider.cpp
+--- a/bluetooth/audio/hal/BluetoothAudioProvider.cpp
++++ b/bluetooth/audio/hal/BluetoothAudioProvider.cpp
+@@ -304,6 +304,22 @@
+   return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
+ }
+ 
++ndk::ScopedAStatus BluetoothAudioProvider::getLeAudioAseCodecConfiguredParameters(
++    const std::optional<std::vector<std::optional<
++        ::aidl::android::hardware::bluetooth::audio::LeAudioAseConfiguration>>>&
++        in_sinkAseConfiguration,
++    const std::optional<std::vector<std::optional<
++        ::aidl::android::hardware::bluetooth::audio::LeAudioAseConfiguration>>>&
++        in_sourceAseConfiguration,
++    std::optional<::aidl::android::hardware::bluetooth::audio::IBluetoothAudioProvider::
++                      LeAudioAseCodecConfiguredResponse>* _aidl_return) {
++  // Match the platform default: LE Audio peripheral codec configuration is unsupported.
++  (void)in_sinkAseConfiguration;
++  (void)in_sourceAseConfiguration;
++  (void)_aidl_return;
++  return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
++}
++
+ }  // namespace audio
+ }  // namespace bluetooth
+ }  // namespace hardware

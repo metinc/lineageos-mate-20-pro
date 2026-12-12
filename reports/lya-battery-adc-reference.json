@@ -1,0 +1,63 @@
+{
+  "status": "official_adc_protocol_and_actual_reference_dt_audited_not_ack_hardware_tested",
+  "hardware_tested": false,
+  "adc_request_sent": false,
+  "battery_temperature_supported": false,
+  "battery_adc_channel": 10,
+  "request_header": "0xb020c",
+  "response_header": "0x80b020c",
+  "modern_tx_symbol_is_legacy_mbx16_alias": true,
+  "modern_rx_symbol": "HISI_LPM3_ACPU_MBX_1",
+  "legacy_rx_symbol": "HISI_RPROC_LPM3_MBX0",
+  "reference_mailboxes": {
+    "16": {
+      "index": 16,
+      "src_bit": 0,
+      "des_bit": 3,
+      "used": 1
+    },
+    "0": {
+      "index": 0,
+      "src_bit": 3,
+      "des_bit": 0,
+      "used": 1,
+      "interrupts": [
+        0,
+        197,
+        4
+      ]
+    }
+  },
+  "response_fields": {
+    "channel_bits": [
+      0,
+      7
+    ],
+    "status_bits": [
+      8,
+      15
+    ],
+    "adc_bits": [
+      16,
+      31
+    ]
+  },
+  "remaining_work": [
+    "Implement shared ownership under the existing IPC owner or a proper mailbox provider; do not map the IPC block twice.",
+    "Validate asynchronous reply channel/status, serialization, timeout and stale replies before publishing readings.",
+    "Verify the actual NTC table and compensation and compare ACK readings against reference Android."
+  ],
+  "inputs": {
+    "scripts/inspect_lya_battery_adc.py": "cb0d466b101c851e6cc2ad584306ded0a15f1ce393d93f8894e7400b3198c7b3",
+    "work/reference/huawei-lya-harmony4/adc-mailbox-selected-manifest.json": "0d970a76616d2167a09d6ca5ae50ab32bc1e1150714ab4c5fbd93616f177411f",
+    "work/reference/huawei-lya-harmony4/battery-register-selected-manifest.json": "7398c1deeaa3208cfd43af3af634d9f880d510f6f7419136ce797333a0873115",
+    "work/reference/huawei-lya-harmony4/coul-selected-manifest.json": "592a7169f8c11005c94dbbf27e6a2297d6691a112ae1372285adeafac8b00d33",
+    "work/reference/huawei-lya-harmony4/selected/Code_Opensource/kernel/drivers/hisi/adc/adc.c": "a396378558995af397a4d7d91ff422ddfa592ce5fd3b65d1af219b92886aec76",
+    "work/reference/huawei-lya-harmony4/selected/Code_Opensource/kernel/include/linux/hisi/hisi_rproc.h": "adfcc6a1ea40480d017b8900ef032d8bdaa5b878e4fcc837161b41eec70cbcd3",
+    "work/reference/huawei-lya-harmony4/selected/Code_Opensource/kernel/drivers/hisi/mailbox/ipc_mailbox/ipc_mailbox_dev.c": "453010b8547f7a79324ff3d642fbc5f8a0c3e235b7e0b5c2bd1d39ffdaa61feb",
+    "work/reference/huawei-lya-harmony4/selected/Code_Opensource/kernel/drivers/power/hisi/coul/coul_temp.c": "4da220aca94f29820d64707c364f7756e73baa330ab151940ab9bc567e3024ff",
+    "work/kernel-screen-log/kernel/source/drivers/hisi/adc/hisi_adc.c": "55af02852ec8d37e36cd8e1204fea45297b37f1f6495f7315beb80a183d380d4",
+    "work/touch-battery-reference/live.dtb": "c955011da0490d7db54d6840820c9d34ae76ee8a0259582fc336d096183d4088",
+    "device/huawei/lya/ack/usb/lya-usb-voltage.c": "649ee62d59adf2461bc21f0fb1e586f1cc27878ac1e6770a1add389adcdd112c"
+  }
+}

@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: GPL-2.0-only
+load("//build/kernel/kleaf:kernel.bzl", "kernel_build")
+package(default_visibility = ["//visibility:public"])
+
+kernel_build(
+    name = "lya_display",
+    srcs = ["//display-kernel:common_kernel_sources"],
+    outs = ["Image", "Image.gz", "System.map", "vmlinux"],
+    arch = "arm64",
+    check_defconfig = "match",
+    defconfig = "//devices/huawei/lya:lya_early_defconfig",
+    post_defconfig_fragments = ["lya_display.fragment"],
+    make_goals = ["Image", "Image.gz"],
+    makefile = "//display-kernel:Makefile",
+)

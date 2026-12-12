@@ -1,0 +1,52 @@
+{
+  "boot_id": "491d8132-6dcc-43ce-b296-016043d546a9",
+  "kernel_build_id": "36cf479321ba5c03d015ab972a9719a481be88ba",
+  "kernel_sha256": "03054ef55a666a1cfd5ffdd7ed2404adbd4d799b17e7c2b3c82b7762d895195d",
+  "status": "handoff_and_diagnostic_profile_verified",
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-20T14:47:04.234778+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "c214d073c1e5c375f8320899116342aa28fae1d363495abfcd447d6b401bb8a5"
+    },
+    "evidence": {
+      "path": "work/user-android17-261120144438304343/maintained-bringup-profile.txt",
+      "sha256": "fbde24e791b1804d01ae8034e36a55d3ca1422f8d3d352065a638a42287dc862"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "usb_rebind_after_suspend": true,
+    "automatic_system_suspend": {
+      "enabled": true,
+      "helper_sha256": "89de013390580110543b0d6c7f44ce500839dfba7db3f80b3ea3cbcaa4492b17",
+      "evidence": {
+        "path": "work/user-android17-261120144438304343/automatic-system-pm.txt",
+        "sha256": "69797a25a271cc1ed38843d75fc72b6cd3be7d8406328d453a033f731687a712"
+      }
+    },
+    "selinux_mode": "Permissive",
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "primary_drm_node": "/dev/dri/card0",
+    "display_node_selector_sha256": "dc619b93c0857880049c219c4426fb8168b32c524b85a0f2af863cc2c9fd78c1",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true,
+    "touch_ui_test_profile": null
+  },
+  "mtp_system_profile": {
+    "system_name": "system-mtp-v1.img",
+    "system_sha256": "6b3db8a11b2066160275b46237df997b847fec94440b52271804bb4bcfef9447",
+    "vendor_name": "vendor-mtp-v1.img",
+    "vendor_sha256": "7ad7eb78dd41e80b05ec5f0b41ef2b7cf9336a98b8947eec6087c6cb172fbdfe",
+    "handoff_sha256": "07ad9d53890f110389190cc1e2a2d36cd4a38531610dfd2ee3091b75aa57fba3",
+    "mounts_sha256": "9416215f6c812900f3e6c6de27c24d6af62ce924c32577b8e4b9a88abe2c245c",
+    "configfs_rc_sha256": "897422203d640f18400d0c15a190e8556b6f93a8a9ee7503dac034c3e2c25a22"
+  },
+  "thermal_hal_image_profile": {
+    "vendor_name": "vendor-thermal-v4.img",
+    "vendor_sha256": "466cee1b0dde4457e6ed2ae76a90705416fe61c0403fe55cbc92bfe4d6f1509e",
+    "handoff_sha256": "2957748490397eda65cc7610b1885e11a24f22c322bae31b9c493f15630949c1",
+    "mounts_sha256": "0a88132d2dc0ed50cf45b8c74057dd67236992dc1133ee9059f3ca6dea0e734c"
+  }
+}

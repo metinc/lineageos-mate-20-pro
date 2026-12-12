@@ -1,0 +1,63 @@
+{
+  "status": "speaker_playback_complete",
+  "boot_id": "607084e5-5ab6-444d-89cc-fadc36963f52",
+  "kernel_build_id": "5eedbd320d0d9b7283e38fb32c9fa789b9d23569",
+  "mp3_sha256": "9eb2739446b47b937479965b6c1270b2341eb7d9506f0eb814f141e87e717549",
+  "pcm_sha256": "ac49703fd7fae5fdc850e2feac0c51b4ac5e403bfd306a78aceece280bf986f6",
+  "expected_frames": 10726923,
+  "elapsed_seconds": 224.137,
+  "returncode": 0,
+  "reported_audio_errors": [],
+  "source": "host MP3 decode to 48kHz stereo S16_LE; device hardware DMA playback",
+  "microphone_or_listening_confirmation": false,
+  "output": "SPEAKER_PLAYBACK_COMPLETE\n",
+  "android_sdk": 37,
+  "kernel_release": "6.18.32-lya-early+",
+  "kernel_sha256": "7e06fab2269fd23fdbc8eb6219eb3e47c91cb74e22c40c78e9d697f9967e5170",
+  "decoded_duration_seconds": 223.477563,
+  "observed_frames": 10726923,
+  "kernel_taint": 0,
+  "hardware_path": "ASP DMA5/6 -> SLIMbus SoC/HI6403 ports0/1 -> direct M1L/R -> S4 I2S -> CS35L36 at I2C4 0x50 -> built-in speaker",
+  "amplifier_device_id": "0x00035a36",
+  "receiver_amplifier_enabled": false,
+  "acceptance": "Full requested track completed with exit0, exact hardware DMA frame count, bus_fault0 and no reported audio errors; no microphone/listening confirmation required.",
+  "diagnostic_settings": {
+    "selinux": "Permissive",
+    "art": "skip",
+    "return_watchdog_minutes": 40,
+    "reference_kernel_restored_and_readback_verified_before_handoff": true
+  },
+  "scope_limits": [
+    "Root-native playback with host MP3 decode; Android application audio HAL integration deferred.",
+    "No microphone, calls, receiver, Bluetooth or broader audio acceptance.",
+    "Prior Wi-Fi, graphics, UFS and battery baseline retained; no unrelated retesting."
+  ],
+  "evidence": {
+    "work/ack-audio-speaker-v1/final/playback.json": "12561b40a3c44ca7f82e3de0ceb443ede0ea6a31472160bbb4c85cee007e4c53",
+    "work/ack-audio-speaker-v1/final/playback.txt": "2cb3673517ca43c77d90ea8b91423f8b6cf334b81073ba039cdbad0cf0fdb49d",
+    "work/ack-audio-speaker-v1/final/dmesg-before.txt": "31e840b6601e36f30829cd2107f7bd849cec24dd31a4af2ea9d796c46e98287c",
+    "work/ack-audio-speaker-v1/final/dmesg-after.txt": "03a284e7fd272d9d9ed711a3c3821cde98143afb60d893e080d424f8a6e9f77c",
+    "work/lya-wifi-private-build/user-261118213321940795-manifest.json": "c92f62db269a6b27fed6f7223df8067bb59370a43f1eafa8da736b81dcbee707",
+    "work/ack-audio-speaker-v1/boot-reports/user-android17-261118213321940795.json": "e29cf6f79d2492e0fcd114b578857624f8c7242ab9ddfa5dbac12c965091d58b"
+  },
+  "audio_sources": {
+    "device/huawei/lya/ack/audio/inputs.json": "b5bf3c1229637bd2b7ad2e662d89e33337f511aea7d4fdc3c7e45452aca5361c",
+    "device/huawei/lya/ack/audio/lya-speaker-amp.inc": "8bb96654e4d09fca451a1ac833c7dfeed9bccc63eef9b7b79e96556b64360472",
+    "device/huawei/lya/ack/audio/lya-speaker-play.c": "156874ee1fa05ef40d64ae7258a8c2e53f03d3c96b5ccf4ff332f641d61d9e0a",
+    "device/huawei/lya/ack/audio/lya-speaker-pll.inc": "a2300a125aad8618eb7c88586ff7ae4e1f65f31dbbf7cd7c781a32504db0917c",
+    "device/huawei/lya/ack/audio/lya-speaker.c": "62c8cf04c92ab1186202a1931ba6d201608978e2a679172f19801a023972b96f",
+    "device/huawei/lya/ack/audio/slimbus_debug.h": "07d684b08679579f3b6e2ac53065b71ee085891d3f1a72b215148988d2a53d00",
+    "device/huawei/lya/ack/audio/slimbus_drv.h": "6fa512af90d4acfec887c007cc792188716e0ba9b368c49c772d5aa53a522d16"
+  },
+  "hardware_log": [
+    "[   97.793757] lya-speaker lya-speaker: enumerate ea=aaaac1000200 class=0 la=d0",
+    "[   97.793805] lya-speaker lya-speaker: enumerate ea=aaaabbbb0600 class=0 la=d1",
+    "[   97.793838] lya-speaker lya-speaker: enumerate ea=aaaac1000100 class=254 la=20",
+    "[   97.793869] lya-speaker lya-speaker: enumerate ea=aaaabbbb0500 class=254 la=21",
+    "[   97.793901] lya-speaker lya-speaker: enumerate ea=aaaac1000000 class=253 la=40",
+    "[   97.793932] lya-speaker lya-speaker: enumerate ea=aaaabbbb0400 class=253 la=41",
+    "[   97.814716] lya-speaker lya-speaker: speaker amp ID=00035a36 ret=0",
+    "[  113.242680] lya-speaker lya-speaker: speaker amp ID=00035a36 ret=0",
+    "[  337.180621] lya-speaker lya-speaker: speaker finished frames=10726923 bus_fault=0"
+  ]
+}

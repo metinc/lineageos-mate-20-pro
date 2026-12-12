@@ -1,0 +1,42 @@
+{
+  "status": "live_sdp_rescan_passed_udc_suspend_policy_loss_found",
+  "boot_id": "5f3af580-6e5d-4823-8846-5e118dcef81e",
+  "kernel_build_id": "35b93d09e4f439d624f71fa95eaf64fd9d4b4183",
+  "kernel_sha256": "38820705903935d3b8697c6bce40d45ffd412074f4b08666515dafd5d1b07705",
+  "source_state_after": {
+    "managed": "1",
+    "generation": "2",
+    "kind": "1",
+    "present": "1",
+    "data": "1",
+    "fault": "0",
+    "pm": "0",
+    "stopping": "0",
+    "stopped_dctl": "0cf00a00",
+    "stopped_dsts": "00d29079"
+  },
+  "charger_after": [
+    "valid=1 sequence=41 capacity=91 voltage_uv=4198620 current_out_ua=55763 average_out_ua=98400 temperature_decic=332 nominal_fcc_uah=4069000 remaining_uah=3534849 unusable_uah=44759 full_uah=3882825 status=3 health=1 online=1 phase=2 control_enabled=1 control_faulted=0 control_current_ma=400 monitor_awake=1",
+    "revision=0x0200 input_code=2 charge_enabled=1 charge_ma=400 voltage_mv=4400 termination_enabled=0 watchdog_code=2 hiz=0"
+  ],
+  "physical_cable_changed": false,
+  "real_pmic_and_comparator_used": true,
+  "temporary_wakelock_released": true,
+  "rebind_after_suspend_before": 1,
+  "rebind_after_suspend_after": 0,
+  "pm_acceptance": false,
+  "taint": 0,
+  "next_change": "Inherit the opt-in suspend/rebind policy on every replacement UDC through its controller firmware node.",
+  "evidence": {
+    "work/ack-usb-source-v1/rescan-evidence/after.txt": "fc74e104c69e334b99db65e1f8c421f2a1b6804d4f8631268cff84d44ef8d58e",
+    "work/ack-usb-source-v1/rescan-evidence/before.txt": "346f8eee72fe58656a4c8c18074ee5f286244fd922415d28fedbbb4c170fc7a6",
+    "work/ack-usb-source-v1/rescan-evidence/dmesg.txt": "0d3e3a4351c6c7132caf719e70a201a064ea1c404dd4b71cbacfb80f2ad4622a",
+    "work/ack-usb-source-v1/rescan-evidence/final-health.txt": "5a6b475b41a857274ef497ffb6e0d105a33a53bb667df319c5146f47c4ba8340",
+    "work/ack-usb-source-v1/rescan-evidence/progress.txt": "738d5b71e264ec52ad3f5b3544d981125dcbcc2167bb904179bdd5e7537852ad",
+    "work/ack-usb-source-v1/rescan-evidence/result.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "work/ack-usb-source-v1/rescan-evidence/wakelock-release.txt": "d3f33ea4e1cbf117683d51dc768b563eb71f572d179fae4bfd406bb423aba2e9"
+  },
+  "inputs": {
+    "reports/user-android17-261119032154236291.json": "39775fba56df64267586895c3438d2c401f961cad0951addb93caede221aefea"
+  }
+}

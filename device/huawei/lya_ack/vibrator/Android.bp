@@ -1,0 +1,11 @@
+cc_binary {
+    name: "android.hardware.vibrator-service.lya",
+    vendor: true,
+    compile_multilib: "64",
+    relative_install_path: "hw",
+    srcs: ["Vibrator.cpp"],
+    shared_libs: ["android.hardware.vibrator-V1-ndk", "libbase", "libbinder_ndk"],
+    cflags: ["-Wall", "-Wextra", "-Werror"],
+    init_rc: ["vibrator-lya.rc"],
+    vintf_fragments: ["vibrator-lya.xml"],
+}

@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Compiled dependency providers, not an active USB2 PHY or a flash candidate.
+CONFIG_BUILTIN_DTB_NAME="hisilicon/kirin980-lya-usb-power"
+CONFIG_COMMON_CLK=y
+CONFIG_HWSPINLOCK=y
+CONFIG_HWSPINLOCK_KIRIN980=y
+CONFIG_HUAWEI_LYA_USB_VOLTAGE=y
+CONFIG_HUAWEI_LYA_USB_ACTIVE=y
+
+# Same USB scaffold as lya_usb.fragment; only the built-in DT differs.
+# Kept self-contained because Kleaf checks every fragment's requested values.
+CONFIG_SPMI=y
+CONFIG_HUAWEI_LYA_SECURE_SPMI=y
+CONFIG_REGULATOR=y
+CONFIG_REGULATOR_HI6421V700_USB=y
+CONFIG_HUAWEI_LYA_USB_STATE_AUDIT=y
+CONFIG_USB_SUPPORT=y
+# CONFIG_USB is not set
+CONFIG_USB_GADGET=y
+CONFIG_USB_DWC3=y
+CONFIG_USB_DWC3_GADGET=y
+CONFIG_CONFIGFS_FS=y
+CONFIG_USB_CONFIGFS=y
+CONFIG_USB_CONFIGFS_F_FS=y

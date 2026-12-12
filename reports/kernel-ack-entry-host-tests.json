@@ -1,0 +1,14 @@
+{
+  "status": "passed_renderer_emulation_only",
+  "result": "PASS: 35 cases; all logo pixels, guards, clipping and preserved registers/NZCV",
+  "source_sha256": "15749eb9f409746f00b25a5b581d65b08e03d15a2bb8479412b6d2bea19a94dd",
+  "font_sha256": "58631b023067d50e1d04bebede0d3b4229c8b0bb3d173c46ccbfb2283628d0eb",
+  "tests": {
+    "ack-entry-test.c": "7a41f50c75f56cb09c9fe06a3486206f0892d2f470ce290928f0cdb47fbbc0b2",
+    "ack-entry-wrapper.S": "67e452a48044eead94584fe2f9ce094e358e76f0a3c63e93d4ae3d1e6db50ab3"
+  },
+  "limitations": [
+    "Privileged CurrentEL/SCTLR gate is not executed in user-mode QEMU.",
+    "No physical display, MMU handoff or HHEE behavior emulated."
+  ]
+}

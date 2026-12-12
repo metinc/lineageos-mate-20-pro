@@ -1,0 +1,7 @@
+--- a/drivers/hisi/modem/drv/sysboot/sysboot_balong.c
++++ b/drivers/hisi/modem/drv/sysboot/sysboot_balong.c
+@@ -131,2 +131,3 @@
+-module_init(bsp_modem_module_init);
++/* SOCP consumers need the clock provider bound by deferred probing. */
++late_initcall_sync(bsp_modem_module_init);
+ #endif

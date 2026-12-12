@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* EMUI 9 uses GPIO26.5 for Volume Up and GPIO26.2 for Volume Down. */
+/ {
+	volume-keys {
+		compatible = "gpio-keys";
+		label = "LYA Volume Keys";
+		pinctrl-names = "default";
+		pinctrl-0 = <&lya_volume_key_pads>;
+
+		key-volume-up {
+			label = "Volume Up";
+			linux,code = <115>; /* KEY_VOLUMEUP */
+			gpios = <&lya_touch_irq_gpio 5 1>; /* GPIO_ACTIVE_LOW */
+			debounce-interval = <15>;
+		};
+
+		key-volume-down {
+			label = "Volume Down";
+			linux,code = <114>; /* KEY_VOLUMEDOWN */
+			gpios = <&lya_touch_irq_gpio 2 1>; /* GPIO_ACTIVE_LOW */
+			debounce-interval = <15>;
+		};
+	};
+};
+
+&lya_touch_pads {
+	/* Extend the existing controller over GPIO213's pad, without mapping it twice. */
+	reg = <0 0xfff11f00 0 0x18>;
+
+	lya_volume_key_pads: volume-key-pads {
+		pinctrl-single,pins = <0x08 0 0x14 0>;
+		pinctrl-single,bias-pulldown = <0 2 0 2>;
+		pinctrl-single,bias-pullup = <1 1 0 1>;
+		pinctrl-single,drive-strength = <0 0x70>;
+		pinctrl-single,slew-rate = <0 0x80>;
+	};
+};

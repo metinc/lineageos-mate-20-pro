@@ -1,0 +1,45 @@
+{
+  "status": "stock_kaslr_control_passed_three_markers_observed",
+  "staged_utc": "2026-11-08T16:10:15.192636+00:00",
+  "previous_boot_id": "73a9e359-e622-4bda-82f0-9cf684e5d6fe",
+  "candidate_sha256": "b842e06ab5ba72f4374b0aa40093826c23ffeb57762c327a0137794bee65d9f0",
+  "staged_hash_verified": true,
+  "preparation_report": "reports/kernel-visual-kaslr-control.json",
+  "manual_fastboot_rollback_helper": "work/kernel-visual-diag/restore-kaslr-stock.py",
+  "required_ramdisk_sha256": "b3751029679dfcb4a09a5131eeaf269c67cc80408e25c6dd7e5c870425d29183",
+  "write_started_utc": "2026-11-08T16:10:32.269290+00:00",
+  "flash_output": "KASLR_STOCK_KERNEL_WRITE_VERIFIED\n6144+0 records in\n6144+0 records out\n25165824 bytes transferred in 0.167 secs (150693556 bytes/sec)\n",
+  "flash_returncode": 0,
+  "reboot_returncode": 0,
+  "reboot_output": "",
+  "reboot_requested_utc": "2026-11-08T16:10:44.549836+00:00",
+  "control_boot_id": "8d603e6f-e6cc-47f8-a0ab-163eeeeeaa5b",
+  "control_kernel": "4.9.148",
+  "android_boot_completed": true,
+  "selinux": "Enforcing",
+  "partition_and_module_hashes": {
+    "/dev/block/by-name/kernel": "b842e06ab5ba72f4374b0aa40093826c23ffeb57762c327a0137794bee65d9f0",
+    "/dev/block/by-name/recovery_ramdisk": "b3751029679dfcb4a09a5131eeaf269c67cc80408e25c6dd7e5c870425d29183",
+    "/dev/block/by-name/modem_driver": "40590bb074bdb28f9152bb5712854c2dba17f55106ba5a412d0e334d27848d7d",
+    "/vendor/lib/modules/hisi_dummy_ko.ko": "4652e7b8f687b48ac0c194b59d69de1ccbc9ab7e8ac281b98a733f7b23cd262f",
+    "/vendor/lib/modules/sw.ko": "ed74ba00b649fe255bbdc0bbfedb8139d3eb96a618d582238eb5f4f14491f9e3",
+    "/vendor/modem/modem_driver/balong_modem.ko": "8a0c8ff94045c5356a9378a8708bcfa3eab443a5c17c7d156cd8760a442f88bd"
+  },
+  "entry_records": [
+    {
+      "file": "work/kernel-visual-diag/control-8d603e6f-e6cc-47f8-a0ab-163eeeeeaa5b/boot-logs/early/sys-pstore-console-ramoops-0",
+      "text": "LYA_VISUAL_S3 status=U\nctrl=00000028 addr=37623800 stride=00000168\nx0=00000000 y0=00000000 x1=00000167 y1=00000c2f\nchctl=0000f001 secure=00000000\n"
+    }
+  ],
+  "control_evidence": "work/kernel-visual-diag/control-8d603e6f-e6cc-47f8-a0ab-163eeeeeaa5b",
+  "verified_utc": "2026-11-08T16:11:56.603911+00:00",
+  "camera_observation": {
+    "green_bar_seen": true,
+    "white_bar_seen": true,
+    "yellow_bar_seen": true,
+    "frame": "work/kernel-visual-diag/camera/kaslr-stock-frames/frame-33.jpg",
+    "sha256": "bff69ff79ad2bd1db8b2157d830861780712a373ce1a04219fa2425a027a459f",
+    "video": "work/kernel-visual-diag/camera/kaslr-stock-boot.mkv",
+    "verified_utc": "2026-11-08T16:15:25.787035+00:00"
+  }
+}

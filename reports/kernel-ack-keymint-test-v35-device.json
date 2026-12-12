@@ -1,0 +1,111 @@
+{
+  "status": "returned_to_reference_after_calibrated_coul_live_reads_verified",
+  "before_boot_id": "b1d4b4f5-8368-4c72-9ba8-76a71ad7b18e",
+  "battery_capacity": 100,
+  "battery_temperature": 300,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "f6f6ad77e132ed4e004c050730b9b3a4d37639b510458047c7654b164b3fec05",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-16fb87ba6e85/kernel.img",
+  "kernel_sha256": "16fb87ba6e85527f109b4c228da8901882179b023aba97ddfa6a7ef3b9075c93",
+  "kernel_build_id": "290a34deea484b21892a8589250625635699dd8d",
+  "system_image": {
+    "path": "artifacts/android17-ack-graphics-system-8f57c7619366/system.img",
+    "sha256": "8f57c76193667dc932bac9cda3e487d6dcc98f7537018e09674f11c69ce5de72",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "e2ae683acf3edca557e7df94e42a7c1d3c3034c2d686b0c592a69f7a4bd83207",
+  "graphics_vendor_image": {
+    "path": "artifacts/android17-ack-graphics-vendor-d16b629745b7/vendor.img",
+    "sha256": "d16b629745b7644b685a658894eb10c0a46eaff52cbe094d64f3c815522a016a",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-13T13:53:15.482417+00:00",
+  "flash_returncode": 0,
+  "flash_output": "b1d4b4f5-8368-4c72-9ba8-76a71ad7b18e\n100\n300\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.191 secs (131758240 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "b7299006-8951-44bc-99b8-0aa8eda8f50a",
+  "live_build_id_verified": true,
+  "live_dtb_verified": true,
+  "kernel_tainted": 0,
+  "root_usb_verified": true,
+  "reference_kernel_restored_before_handoff": true,
+  "reference_kernel_readback_verified": true,
+  "required_ramdisk_readback_verified": true,
+  "all_non_target_partitions_read_only": true,
+  "reference_restore_evidence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v35-device/restore-before-handoff.log",
+    "sha256": "e21c49b03fce5e1ba0dcb43977d2b5686dfb5eafdd9b0a31b9fd727b60cd0abb"
+  },
+  "battery_observer_hardware_verified": true,
+  "battery_power_supply_registered": false,
+  "battery_android_capacity_status_verified": false,
+  "battery_temperature_supported": false,
+  "battery_samples": {
+    "evidence": {
+      "path": "work/kernel-ack-6.18/keymint-test-v35-device/coul-samples.txt",
+      "sha256": "33e20398ff7463071afbee03fe245bf9bc1ef82dad9411989a955a0a984c81ef"
+    },
+    "read_command": {
+      "path": "work/kernel-ack-6.18/keymint-test-v35-device/read-coul-samples.sh",
+      "sha256": "5a021fcc5192e55b20572d8d4322498cb326578ed7f2c38298829c4b8e39773a"
+    },
+    "count": 6,
+    "voltage_uv_range": [
+      4326378,
+      4326460
+    ],
+    "current_out_ua_range": [
+      22,
+      1017
+    ],
+    "first": {
+      "voltage_uv": 4326460,
+      "current_out_ua": 895,
+      "voltage_raw": 5596210,
+      "current_raw": 118,
+      "cc_in_raw": 15388805,
+      "cc_out_raw": 9639741,
+      "saved_soc_raw": 228
+    },
+    "last": {
+      "voltage_uv": 4326409,
+      "current_out_ua": 1017,
+      "voltage_raw": 5596144,
+      "current_raw": 134,
+      "cc_in_raw": 15388954,
+      "cc_out_raw": 9642575,
+      "saved_soc_raw": 228
+    },
+    "positive_current_means_discharge": true,
+    "saved_soc_is_backup_register_not_live_android_capacity": true,
+    "reference_before_boot": {
+      "path": "work/kernel-ack-6.18/keymint-test-v35-device/reference-battery-before-observer.txt",
+      "sha256": "698cd6aa11be1622a2dcaca3bf7fe2505f0cfff6cf7e0387387d3d9d6ec08630"
+    },
+    "reference_current_now_is_negative_fifo_average_in_ma_not_instantaneous_ua": true,
+    "measurements_are_different_boot_load_conditions_not_a_simultaneous_precision_comparison": true,
+    "reference_units_source_hashes": {
+      "work/kernel-screen-log/kernel/source/drivers/power/hisi/hisi_bci_battery.c": "20713837564f0e7d3d72aeb7010cea1d2f796d4b9fca119a99d13778afd3e8b3",
+      "work/kernel-screen-log/kernel/source/drivers/power/hisi/coul/hisi_coul_drv.c": "519ad6cd1c2b673a2cab684cd2c4864e99bcceafbad97fc304cd2bd56640e50a",
+      "work/kernel-screen-log/kernel/source/drivers/power/hisi/coul/hisi_coul_core.c": "3d32635e46402c590ff461df04c6921d54d1050b164b391e63c57b1d41a3f267"
+    }
+  },
+  "battery_probe_evidence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v35-device/coul-probe.txt",
+    "sha256": "79c6bd7fce9464f1a180b5867317b58c2da2157561f3f2449e3bcfd2cafbe2cd"
+  },
+  "kernel_tainted_after_reads": 0,
+  "updated_utc": "2026-11-13T13:59:47.512841+00:00",
+  "reference_return_verified": true,
+  "reference_return_boot_id": "032685c1-aa6f-4950-a5c2-723ad3819887",
+  "reference_return_battery_capacity": 100,
+  "reference_return_battery_temperature": 320,
+  "reference_return_verified_utc": "2026-11-13T14:02:24.134508+00:00",
+  "reference_return_evidence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v35-device/reference-return-verified.txt",
+    "sha256": "8062c290871251dc493685f62af438415ef3e0373520bd00b64fc567a292c179"
+  }
+}

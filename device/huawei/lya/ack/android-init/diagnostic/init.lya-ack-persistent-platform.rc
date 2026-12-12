@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0
+# loop2 is bound to the preformatted, unencrypted userdata.img by native PID1
+# preparation. Never format here: a missing/broken image must remain recoverable.
+on early-init && property:ro.boot.lya_keymint_test=1 && property:ro.debuggable=1
+    setprop service.adb.root 1
+
+on fs && property:ro.boot.lya_keymint_test=1 && property:ro.debuggable=1
+    wait /dev/block/loop2 5
+    mount ext4 /dev/block/loop2 /data nodev nosuid noatime
+    restorecon /data
+    setprop ro.crypto.state unencrypted
+    setprop ro.lya.data_mode persistent
+
+on post-fs-data && property:ro.boot.lya_keymint_test=1 && property:ro.debuggable=1
+    mkdir /data/adbroot 0700 root root encryption=None
+    write /data/adbroot/enabled 1
+    trigger nonencrypted
+
+service prng_seeder /system/bin/prng_seeder --source /dev/random
+    override
+    user prng_seeder
+    group prng_seeder
+    stdio_to_kmsg
+    socket prng_seeder stream+listen 0666 prng_seeder prng_seeder

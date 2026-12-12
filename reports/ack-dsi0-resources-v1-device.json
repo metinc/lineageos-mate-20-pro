@@ -1,0 +1,66 @@
+{
+  "boot_id": "2ddedfd1-b902-4b94-800d-14c17413433e",
+  "kernel_build_id": "e445c8e951b8ea219c7b67086bc09e1887c507e8",
+  "kernel_sha256": "e07e944461f403c56bb9081105915bac75e194c9bfa172c47b1e2225796973dd",
+  "status": "dsi0_ccf_clock_reset_sleep_wake_device_verified",
+  "boot_report": "reports/user-android17-261118090746038460.json",
+  "default": "LYA_DSI_RESOURCES=1 in unified wrapper; 0 disables.",
+  "ownership": [
+    "Existing sole PERICRG CCF owner registers private REF/CFG/APB and cfgbus clocks; no new public output IDs. Explicit quiet-client adoption does not pulse inherited gates.",
+    "REF/CFG parents SYS_INI; APB parent live-divided SYSBUS. Freeze divider after first prepare; retain actual CCF parent references across sleep and uncertain failures.",
+    "Client commit mutex, stopped/drained LDI, gated IRQ, held power/voltage and quiet packet/PHY checks precede clock shutdown. Huawei order: REF, CFG, APB off then external reset assert; reset deassert then REF, CFG, APB on.",
+    "No DSI MMIO while APB is off; capture sleep status before shutdown. Wake reconstructs host/PHY fields and only the source-defined LPCLK policy."
+  ],
+  "host_validation": [
+    "Actual private CCF callback fixture: adoption, parent pins, failed writes, divider mismatch, inherited-on refusal and sticky fault behavior.",
+    "Resource core matches actual HarmonyOS4 and EMUI9 reset/clock orders; ULPS actual resume fixture rejects resource failures before DSI/LDI writes.",
+    "DPHY reset-policy test, staging tests, shell syntax and diff checks pass. Calibrated24-job kernel build passed; first compile failed a const parent pointer and was corrected before flashing."
+  ],
+  "device_validation": [
+    "Android boot completion1, native resource transitions ret0 held0/off1 asleep and held7/off0 awake, faulted0; cfgbus118571428Hz.",
+    "Two explicit camera-verified off/on cycles: brightness1003→0→1003, Settings restored and rows changed after scrolling. SurfaceFlinger PID3061 unchanged, kernel taint0, no captured fault signatures.",
+    "Per-wake power/PLL, host/PHY reconstruction and completed-frame LDI active checks passed. Wi-Fi192.168.5.108 and1.1.1.1 ping1/1 succeeded."
+  ],
+  "limitations": [
+    "Short wake validation, not complete suspend/stutter acceptance. Camera bands/doubled text also occur on reference optical controls; this trial does not establish corruption-free moving frames.",
+    "Remaining DSS leaf clocks/reset, PCTRL stop-count rate ownership, cold DPP/DBUF/pipeline and integrated PM remain incomplete. Parent power/voltage lifetime pins retained; no domain power-off/release."
+  ],
+  "reference_return": {
+    "status": "verified_without_physical_assistance_after_host_xhci_rebind",
+    "boot_id": "a5d34ac1-54e1-4e0d-832b-181597dba93e",
+    "root_uid": 0,
+    "boot_completed": 1,
+    "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+    "full_kernel_ramdisk_hashes": "matched",
+    "battery_capacity_percent": 100,
+    "battery_temperature_c": 31,
+    "host_reset": "ADB returned after the host USB controller was rebound."
+  },
+  "inputs": {
+    "device/huawei/lya/ack/display/lya-dsi0-resources.h": "409fbf5bf2f854badd49bdc5e76e244342ab5f1aba27fd9374bc07ca54acb380",
+    "device/huawei/lya/ack/display/lya-dsi-resources-core.h": "f13c1b5fe3c0b212b1b426ef6a8247d8c7dc4e0ee037282b13db074425eacbac",
+    "device/huawei/lya/ack/display/lya-dss-panel.inc": "179940ae8fe6665669fa9e23e3700535be1db127c51e9b1f24d5aa19ed507881",
+    "device/huawei/lya/ack/display/lya-boe-dphy.h": "5d56bf0c547f55d1fb734fedc36b34df7df06d085be130f136878de22a30d1cd",
+    "device/huawei/lya/ack/usb/lya-dsi0-clocks-owner.inc": "5b1045e9be2ba58209955aeb047bfb1d872ad38093969fed5c17ad3268310668",
+    "device/huawei/lya/ack/usb/lya-usb-gates.c": "962caa12a2045edc37a4f9077bbf157fe002e5a08c54d04d5bc993e7486b47d4",
+    "scripts/test_ack_dsi0_clocks.py": "ab9757118d92efa4f32919fcb4adc3d1b1ec38d7659df6270649e4b8f1eac0de",
+    "scripts/test_ack_dsi_ulps.py": "a332edc28f1c91422f06ce4b38bc3034d63773b04a358f572c0cd46e9a15dc38",
+    "scripts/test_ack_boe_dphy.py": "ba7c98deb21b45c17d183517e967b2b98d8d494aa898e6a4fab7f93362a1f691",
+    "scripts/ack_unified_display_overlay.py": "a3f76b97c8e0c262b8835219042186b6984665eb78bfb9733a868f92ce45b01d",
+    "scripts/build_ack_unified_kernel.sh": "4c6a7d0ad0dea770d3fc7453b77200a15aa3b17ccca8b1943bd6340f3690470b"
+  },
+  "evidence": {
+    "work/display-reliability/dsi-resources/android-start-v2.log": "e47415e7bab07c35f3c615476e87acb7265d8fdcf5b8deb37d257e01fa1283a5",
+    "work/display-reliability/dsi-resources/android-start.log": "feb5813b3610d104b97d483960fbb043f2f3dcd006deca11aebfff68a78530fb",
+    "work/display-reliability/dsi-resources/contact.jpg": "d4b739ca876591f393dc49a3d1de4939166c53d3888a472b47212d0038387b76",
+    "work/display-reliability/dsi-resources/cycles.mkv": "c15b983bd163d5d7cacf1767cf97971e4f2390a1cec082f9957e47c194cffbde",
+    "work/display-reliability/dsi-resources/cycles.mkv.capture.json": "d093f80040fe3a327662240f3b606a6ba7b2db220c1bd8603f7e9086b853daa7",
+    "work/display-reliability/dsi-resources/cycles.mkv.helper.log": "fed33ca8447f796496a510c2ed2ebf6e2abd8b4750545ec790c5f673a1d20cfb",
+    "work/display-reliability/dsi-resources/cycles.mkv.supervisor.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "work/display-reliability/dsi-resources/cycles.sh": "017c8b16f1b3a3b640af21fb6ac4bd129d856cdc04b018bd56354d0ba44c5305",
+    "work/display-reliability/dsi-resources/cycles.txt": "2569ba9b98ea241ecce594c52e342a891bad366633001d3c963e6ce336af93b0",
+    "work/display-reliability/dsi-resources/post-dmesg.txt": "276125c63b9880ef6f7791f25182416fa067b1039d918db47e68d5be1500877f",
+    "work/display-reliability/dsi-resources/post.txt": "4e2a0fb498b7a0d2d7ab7e0847c081c025d6559908176d71b538e05bed096dc9",
+    "work/display-reliability/dsi-resources/reference-return.txt": "fbec764083a0dd37d374eeac56a4c186db53fa10f7a31166e496667be5957f16"
+  }
+}

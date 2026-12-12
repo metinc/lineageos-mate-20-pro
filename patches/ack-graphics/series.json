@@ -1,0 +1,259 @@
+{
+  "schema_version": 1,
+  "scope": "ACK Android graphics foundation and opt-in DRM driver selection; GPU rendering and direct scanout remain under development.",
+  "patches": [
+    {
+      "file": "001-minigbm-lya-linear-backend.patch",
+      "project": "external/minigbm",
+      "sha256": "e4aafcbde9115c23ca19be787247f2268b555a6b2988d5870de8ebf70fc711bd",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "ce79bbee67b3e2ea7abb110e1415e9ceceaa6471"
+        }
+      },
+      "reason": "Register the actual lya-boot-display DRM name with a restricted linear RGB/data-buffer allocator; do not advertise unavailable camera/video/protected/cursor capabilities."
+    },
+    {
+      "file": "002-minigbm-release-lya-allocator-master.patch",
+      "project": "external/minigbm",
+      "sha256": "bdb6c3f027d1c22cbcf1d78c5d1c86aff9661f218660aec2fa6d7673f45af768",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "ce79bbee67b3e2ea7abb110e1415e9ceceaa6471"
+        }
+      },
+      "reason": "Release implicit primary-node DRM master when the LYA allocator opens card0 first; retain BO access and allow the composer to own KMS."
+    },
+    {
+      "file": "003-minigbm-select-display-driver.patch",
+      "project": "external/minigbm",
+      "sha256": "e7ccb1f29b815cdd343f534733fae7a518c4fd561a4447b65b739cd15cd78296",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "ce79bbee67b3e2ea7abb110e1415e9ceceaa6471"
+        }
+      },
+      "reason": "Select a configured DRM display driver by name before probing GPU render nodes; fail closed if absent."
+    },
+    {
+      "file": "004-composer-select-display-driver.patch",
+      "project": "external/drm_hwcomposer",
+      "sha256": "d12d7b7ff23a369250d83122fb8531f97cdd2637895f6c529c8186a025c058eb",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "87daba89b05fabc7f1e9316e3f283f19fd0c45cd"
+        }
+      },
+      "reason": "Filter explicitly selected KMS cards by DRM driver name and scan across numbering gaps."
+    },
+    {
+      "file": "005-composer-force-client.patch",
+      "project": "external/drm_hwcomposer",
+      "sha256": "910402c491268f3e3df518bbcb0f0dc5f674e50d5fa5f90193e803744307eea7",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "87daba89b05fabc7f1e9316e3f283f19fd0c45cd"
+        }
+      },
+      "reason": "Opt in to GPU client composition while keeping direct client-target scanout; avoid direct app buffer promotion during Panfrost synchronization bring-up."
+    },
+    {
+      "file": "006-composer-select-client-planner.patch",
+      "project": "external/drm_hwcomposer",
+      "sha256": "bce54e2ee17085bc2237768de8c8201214624c6833312a7138e05b761312c803",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "87daba89b05fabc7f1e9316e3f283f19fd0c45cd"
+        }
+      },
+      "reason": "Use the client-capable layer planner when the explicit force-client property is enabled."
+    },
+    {
+      "file": "007-base-vendor-skip-deprecated-cas.patch",
+      "project": "build/make",
+      "sha256": "418b91338f4d0eac1d038e6789594e51c6a557b2ed89161bae0568ee194f5fdd",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "90d006387398ae6899145e6531a304500cfa0f70"
+        }
+      },
+      "reason": "Avoid installing obsolete CAS 1.2 only in the 202604 ACK Mali product; keep all other products unchanged."
+    },
+    {
+      "file": "008-avf-relay-mali-bringup.patch",
+      "project": "packages/modules/Virtualization",
+      "sha256": "aca29e6993bea1b47987bfb904e6e01f86bb327501cf3f8a1346326be0dc4c8c",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "22f1c9ee92b146e10c8f5e71338618f77ab1631e"
+        }
+      },
+      "reason": "Omit the unavailable AVF vsock tracing endpoint only for the LYA ACK Mali product; retain local Perfetto tracing."
+    },
+    {
+      "file": "009-minigbm-lya-cpu-dmabuf-sync.patch",
+      "project": "external/minigbm",
+      "sha256": "a46f8098a0e3fe32c6f3c4995dc6c68b34dc851e945153d8a0f3eb7334473ed4",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "ce79bbee67b3e2ea7abb110e1415e9ceceaa6471"
+        }
+      },
+      "reason": "Synchronize LYA CPU buffer mappings with DMA-BUF implicit fences and cache access; propagate CPU synchronization errors."
+    },
+    {
+      "file": "010-minigbm-per-buffer-cpu-lock.patch",
+      "project": "external/minigbm",
+      "sha256": "cf1f218ae73ad43cb59cc0d03b1a4d476f84e4d47574637b7b03cca9e28d71cb",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "ce79bbee67b3e2ea7abb110e1415e9ceceaa6471"
+        }
+      },
+      "reason": "Keep each buffer alive while CPU fence waits run outside the global allocator mutex, with per-buffer CPU access serialization."
+    },
+    {
+      "file": "011-minigbm-lya-cpu-access-lifetime.patch",
+      "project": "external/minigbm",
+      "sha256": "d004e7ef5cf0bfce9fa9a125adf889610249a6f23ab172734abdb4d73ee4fa0b",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "ce79bbee67b3e2ea7abb110e1415e9ceceaa6471"
+        }
+      },
+      "reason": "Balance LYA CPU mapping references and DMA-BUF access intervals; reject overlapping CPU writes."
+    },
+    {
+      "file": "012-minigbm-mapper-busy-error.patch",
+      "project": "external/minigbm",
+      "sha256": "22106fca506a6fb2ddc32b772005d72cce703e6ef11586662b948757e4222509",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "ce79bbee67b3e2ea7abb110e1415e9ceceaa6471"
+        }
+      },
+      "reason": "Report temporarily busy CPU buffers as NO_RESOURCES so Android can retry."
+    },
+    {
+      "file": "013-gralloc5-error-translation.patch",
+      "project": "frameworks/native",
+      "sha256": "2580feea263c0703809fc6cf7b0993ef816e533cca4651a446a147ed3162b714",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "a96adf2c6e62dbb22299cd83bbb9ea4bc569e985"
+        }
+      },
+      "reason": "Translate stable mapper errors to Android status values before GraphicBufferMapper consumes them."
+    },
+    {
+      "file": "014-gralloc5-unlock-errors.patch",
+      "project": "frameworks/native",
+      "sha256": "87d00e2fd39f89f6aaae467beccc7f1b40cbd71c241f9d033b31e09828c2cc6d",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "a96adf2c6e62dbb22299cd83bbb9ea4bc569e985"
+        }
+      },
+      "reason": "Propagate Mapper 5 unlock errors to GraphicBuffer clients while retaining legacy mapper behavior."
+    },
+    {
+      "file": "015-client-target-dmabuf-release.patch",
+      "project": "frameworks/native",
+      "sha256": "4b21fbd9911f5b6c484879f1cd65b8311b274e84acef09d7109596a4e1e9132a",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "a96adf2c6e62dbb22299cd83bbb9ea4bc569e985"
+        }
+      },
+      "reason": "When opted in for LYA, merge the prior client target DMA-BUF reservation fence into its explicit release fence; fail closed on export or merge errors."
+    },
+    {
+      "file": "016-client-target-fence-diagnostic.patch",
+      "project": "frameworks/native",
+      "sha256": "0a2ba83b532d55970da546f583bcfef7e2e16d920176153528e882d42cb2e859",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "a96adf2c6e62dbb22299cd83bbb9ea4bc569e985"
+        }
+      },
+      "reason": "Offer bounded opt-in observation of reservation and merged client-target fence members."
+    },
+    {
+      "file": "017-composer-atomic-teardown.patch",
+      "project": "external/drm_hwcomposer",
+      "sha256": "4879f47c367b6e66b83bd59894f27e20d9bba885de5ec6df6fe15fc1c33c3fbf",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "87daba89b05fabc7f1e9316e3f283f19fd0c45cd"
+        }
+      },
+      "reason": "Detach prior planes in the same atomic transaction as CRTC teardown so fixed-mode drivers accept display off."
+    },
+    {
+      "file": "018-minigbm-lya-single-row-blobs.patch",
+      "project": "external/minigbm",
+      "sha256": "5027c5aa73db2173e7e11054b53bded2606b0c894c93391d5faa946b64505e09",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "ce79bbee67b3e2ea7abb110e1415e9ceceaa6471"
+        }
+      },
+      "reason": "Allocate LYA byte buffers as a single row while preserving the normal display allocation path."
+    },
+    {
+      "file": "019-hwui-handle-surface-recreation-failure.patch",
+      "project": "frameworks/base",
+      "sha256": "a2e0f01c711db440f9dcc5e19d1eab81619d0a46c4f9eded4a1be2a6de08a384",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "1df617a1093e41562fd1f43f27de0cfb4af817e5"
+        }
+      },
+      "reason": "Report failed EGL surface recreation to CanvasContext so it drops the affected frame instead of drawing with no surface."
+    },
+    {
+      "file": "020-hwui-skip-frames-after-surface-loss.patch",
+      "project": "frameworks/base",
+      "sha256": "13c864f784f97591b9e1a5f968cff2ee416ba1e818dd832479bf6b6dbec358ce",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "1df617a1093e41562fd1f43f27de0cfb4af817e5"
+        }
+      },
+      "reason": "When an allocation failure drops an EGL surface, request a relayout and skip frames while the render target is unavailable."
+    },
+    {
+      "file": "021-minigbm-lya-yv12-textures.patch",
+      "project": "external/minigbm",
+      "sha256": "f29e65108b8c31ac6a6403185ebfd75f8c86c0ca574d64820dabe5402f913c24",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "ce79bbee67b3e2ea7abb110e1415e9ceceaa6471"
+        }
+      },
+      "reason": "Support linear YV12 textures for software-decoded video on LYA."
+    },
+    {
+      "file": "022-minigbm-lya-afbc-rgbx.patch",
+      "project": "external/minigbm",
+      "sha256": "01a2b93c934fbd55f3e89ca912b9cc040b7501c4d6026f18bfdbbdeab600bfef",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "ce79bbee67b3e2ea7abb110e1415e9ceceaa6471"
+        }
+      },
+      "reason": "Offer split-block AFBC for ordinary RGBX GPU rendering on the opt-in LYA client-composition profile."
+    },
+    {
+      "file": "023-avf-relay-shared-ack-mali.patch",
+      "project": "packages/modules/Virtualization",
+      "sha256": "8bdd537be22b400bfbffba011d3a68cd50d8c3d63ef99bc85a9365e6e27e9598",
+      "validation": {
+        "source_tree": {
+          "upstream_head": "22f1c9ee92b146e10c8f5e71338618f77ab1631e"
+        }
+      },
+      "reason": "Use the same disabled AVF trace relay across the ACK Mali products."
+    }
+  ]
+}

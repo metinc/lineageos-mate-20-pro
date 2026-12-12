@@ -1,0 +1,145 @@
+--- a/drivers/hisi/tzdriver/core/installed_smc.c
++++ b/drivers/hisi/tzdriver/core/installed_smc.c
+@@ -1,11 +1,27 @@
+ // SPDX-License-Identifier: GPL-2.0-only
+ #include <linux/errno.h>
++#include <linux/init.h>
+ #include <linux/string.h>
+ #include <asm/memory.h>
+ #include "agent.h"
+ #include "mailbox_mempool.h"
+ #include "smc_smp.h"
+ #include "lya-trustedcore-exchange.h"
++#include "lya-trustedcore-startup.h"
++
++#ifdef MODULE
++#error "The installed TrustedCore queue requires a built-in driver"
++#endif
++
++#define TC_NS_STARTUP_BUDGET 1000
++#define TC_NS_RING_LOCK_BUDGET 1000
++#define TC_NS_DISPATCH_BUDGET 1000
++#define TC_NS_SMC_BUDGET 1000
++#define TC_NS_WAIT_TIMEOUT_MS 15000
++
++/* Firmware owns the registered queue until reboot. */
++static struct lya_tc_startup_native installed_startup;
++static struct lya_tc_exchange_native installed_exchange;
+ 
+ static_assert(offsetof(struct mb_cmd_pack, operation) == 24);
+ static_assert(sizeof_field(struct mb_cmd_pack, uuid) == 17);
+@@ -138,10 +154,19 @@
+ 	return submit_mailbox_command(cmd, pack, submission, NULL, NULL);
+ }
+ 
+-int tc_ns_bind_installed_exchange(struct lya_tc_exchange_native *native,
+-	const struct lya_tc_bootstrap *boot, unsigned int lock_budget, unsigned int budget,
+-	unsigned int smc_budget, unsigned int timeout_ms)
++int __init tc_ns_start_installed_exchange(void)
+ {
+-	return lya_tc_exchange_native_bind(native, boot, &tc_ns_installed_agent_io,
+-		lock_budget, budget, smc_budget, timeout_ms);
++	int ret;
++
++	ret = lya_tc_startup_native_init(&installed_startup);
++	if (ret)
++		return ret;
++	ret = lya_tc_startup_native_run(&installed_startup, TC_NS_STARTUP_BUDGET);
++	if (ret)
++		return ret;
++
++	return lya_tc_exchange_native_bind(&installed_exchange,
++		&installed_startup.state.boot, &tc_ns_installed_agent_io,
++		TC_NS_RING_LOCK_BUDGET, TC_NS_DISPATCH_BUDGET, TC_NS_SMC_BUDGET,
++		TC_NS_WAIT_TIMEOUT_MS);
+ }
+--- a/drivers/hisi/tzdriver/core/smc_smp.h
++++ b/drivers/hisi/tzdriver/core/smc_smp.h
+@@ -94,11 +94,7 @@
+ 	const struct tc_ns_session *session);
+ int tc_ns_submit_session_params_command(struct tc_ns_smc_cmd *cmd,
+ 	struct mb_cmd_pack *pack, const void *params);
+-struct lya_tc_exchange_native;
+-struct lya_tc_bootstrap;
+-int tc_ns_bind_installed_exchange(struct lya_tc_exchange_native *native,
+-	const struct lya_tc_bootstrap *boot, unsigned int lock_budget, unsigned int budget,
+-	unsigned int smc_budget, unsigned int timeout_ms);
++int tc_ns_start_installed_exchange(void);
+ int teeos_log_exception_archive(unsigned int eventid, const char *exceptioninfo);
+ void set_cmd_send_state(void);
+ int init_smc_svc_thread(void);
+--- a/drivers/hisi/tzdriver/core/tc_client_driver.c
++++ b/drivers/hisi/tzdriver/core/tc_client_driver.c
+@@ -65,6 +65,8 @@
+ #include "tc_ns_client.h"
+ #include "mailbox_mempool.h"
+ #include "tz_spi_notify.h"
++#include "cmdmonitor.h"
++#include "lya-trustedcore-exchange.h"
+ #include "static_ion_mem.h"
+ #include "teec_daemon_auth.h"
+ #include "security_auth_enhance.h"
+@@ -1042,14 +1044,16 @@
+ {
+ 	int ret;
+ 
+-	ret = smc_context_init(class_dev);
+-	if (ret)
++	ret = tc_ns_start_installed_exchange();
++	if (ret) {
++		tloge("installed TrustedCore startup failed: %d\n", ret);
+ 		return ret;
++	}
+ 
+ 	ret = mailbox_mempool_init();
+ 	if (ret) {
+ 		tloge("tz mailbox init failed\n");
+-		goto smc_data_free;
++		goto stop_exchange;
+ 	}
+ 
+ 	ret = tz_spi_init(class_dev, g_dev_node);
+@@ -1057,11 +1061,14 @@
+ 		tloge("tz spi init failed\n");
+ 		goto release_mailbox;
+ 	}
+-	return 0;
++
++	init_cmd_monitor();
++	return 0;
++
+ release_mailbox:
+ 	mailbox_mempool_destroy();
+-smc_data_free:
+-	smc_free_data();
++stop_exchange:
++	lya_tc_exchange_stop();
+ 	return ret;
+ }
+ 
+@@ -1129,14 +1136,14 @@
+ 	cdev_del(&g_tc_ns_client_cdev);
+ 	tlogd("tz client exit");
+ 	tui_exit();
++	agent_exit();
+ 	tz_spi_exit();
+ 	/* run-time environment exit should before teeos exit */
+ 	device_destroy(g_driver_class, g_tc_ns_client_devt);
+ 	class_destroy(g_driver_class);
+ 	unregister_chrdev_region(g_tc_ns_client_devt, 1);
+-	smc_free_data();
+-	agent_exit();
+ 	mailbox_mempool_destroy();
++	lya_tc_exchange_stop();
+ 	tee_exit_shash_handle();
+ 	release_hw_info();
+ }
+@@ -1145,6 +1152,7 @@
+ MODULE_DESCRIPTION("TrustCore ns-client driver");
+ MODULE_VERSION("1.10");
+ 
+-fs_initcall_sync(tc_init);
++/* The built-in CFC provider registers at device initcall. */
++late_initcall_sync(tc_init);
+ module_exit(tc_exit);
+ MODULE_LICENSE("GPL");

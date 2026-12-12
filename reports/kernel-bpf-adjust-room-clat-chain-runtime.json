@@ -1,0 +1,35 @@
+{
+  "status": "clat_checksum_failure_reproduced",
+  "mode": "chain",
+  "expected_cases": 4,
+  "started_utc": "2026-11-08T23:12:45.634485+00:00",
+  "boot_id": "0b2e5d04-4968-4281-a7e0-04caaec2a0ac",
+  "kernel_sha256": "519e7913fdf73183836f15f0cd0ae2e38f7b9d2c97b1d6576c434c98ef1ed32b",
+  "module_sha256": "9fed48158a004c4b90e15c43db896583e9846ccfd10f5e06797ab577651114db",
+  "loader_sha256": "e66bdf789e2d151583a560ba8d714b7a0fad3909bca9c910cbd9d66cfa09c5b5",
+  "before_taint": "4608",
+  "limitations": [
+    "Owned real skbs; no interface attachment, transmission, NIC offload or device allocation-failure injection."
+  ],
+  "returncode": 1,
+  "stdout": "BPF_ADJUST_ROOM_MODULE_PROBE_BEGIN\nFAIL signed real-SKB harness init result=-117 expected=0\n",
+  "stderr": "",
+  "kernel_messages": [
+    "[  106.819458] [pid:8853,cpu2,bpf-adjust-room]lya_skb_adjust_test: PASS case=clat-raw-none helpers=31,40,50",
+    "[  106.819458] [pid:8853,cpu2,bpf-adjust-room]lya_skb_adjust_test: PASS case=clat-ether-none helpers=31,40,50",
+    "[  106.819488] [pid:8853,cpu2,bpf-adjust-room]lya_skb_adjust_test: CLAT_CHECKSUM case=clat-raw-complete actual=db05 oracle=7b20 initial_ipv6_first20=8d1a",
+    "[  106.819488] [pid:8853,cpu2,bpf-adjust-room]lya_skb_adjust_test: FAIL case=clat-raw-complete reason=chain-checksum errno=-117",
+    "[  106.819488] [pid:8853,cpu2,bpf-adjust-room]lya_skb_adjust_test: CLAT_CHECKSUM case=clat-ether-complete actual=db05 oracle=7b20 initial_ipv6_first20=8d1a",
+    "[  106.819488] [pid:8853,cpu2,bpf-adjust-room]lya_skb_adjust_test: FAIL case=clat-ether-complete reason=chain-checksum errno=-117",
+    "[  106.819519] [pid:8853,cpu2,bpf-adjust-room]lya_skb_adjust_test: COMPLETE mode=chain passed_tests=2 expected=4 chain_errno=-117 no_network_operations=1"
+  ],
+  "passed_cases": 2,
+  "failed_cases": [
+    "[  106.819488] [pid:8853,cpu2,bpf-adjust-room]lya_skb_adjust_test: FAIL case=clat-raw-complete reason=chain-checksum errno=-117",
+    "[  106.819488] [pid:8853,cpu2,bpf-adjust-room]lya_skb_adjust_test: FAIL case=clat-ether-complete reason=chain-checksum errno=-117"
+  ],
+  "open_blocker": true,
+  "module_unloaded": true,
+  "after_taint": "4608",
+  "finished_utc": "2026-11-08T23:12:46.432641+00:00"
+}

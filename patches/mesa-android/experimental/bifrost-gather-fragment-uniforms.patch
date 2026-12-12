@@ -1,0 +1,209 @@
+diff --git a/src/gallium/drivers/panfrost/pan_cmdstream.c b/src/gallium/drivers/panfrost/pan_cmdstream.c
+--- a/src/gallium/drivers/panfrost/pan_cmdstream.c
++++ b/src/gallium/drivers/panfrost/pan_cmdstream.c
+@@ -1508,6 +1508,15 @@
+    if (!ss)
+       return 0;
+ 
++#if PAN_ARCH == 7
++   uint64_t gpu_sources[PAN_MAX_PUSH] = {0};
++   unsigned first_gpu_word = PAN_MAX_PUSH;
++   unsigned last_gpu_word = 0;
++   uint64_t gpu_bases[PIPE_MAX_CONSTANT_BUFFERS] = {0};
++   if (stage == MESA_SHADER_FRAGMENT)
++      batch->fragment_uniform_dep = 0;
++#endif
++
+    /* Allocate room for the sysval and the uniforms */
+    size_t sys_size = sizeof(float) * 4 * ss->sysvals.sysval_count;
+    struct pan_ptr transfer =
+@@ -1613,22 +1622,7 @@
+             batch->num_wg_sysval[sysval_comp] = ptr;
+       }
+ 
+-      /* Grab the mapped memory. We only do this path for sysvals & user
+-       * buffers, which are already CPU mapped. We do not use this path for
+-       * "real" UBOs for a few reasons. First, real UBOs are generally mapped
+-       * write-combine, so reading them here is very expensive. Second, real
+-       * UBOs may be written from the GPU, which would require a full stall to
+-       * get the results fro m the GPU. Third, it may happen that *this* batch
+-       * is writing the UBO which would require us to split the batch *and*
+-       * stall, which we lack the batch tracking primitives to do correctly.
+-       *
+-       * The "proper" way to push true UBOs is on-device. Either we would
+-       * dispatch a small compute kernel to run this logic at the start of the
+-       * draw, or we would wire up nir_opt_preamble to compute kernels to the
+-       * same effect. We will likely do this for Vulkan.
+-       *
+-       * For now, use the straightforward correct implementation.
+-       */
++      /* Stage resource-backed Bifrost fragment uniforms on the GPU. */
+       const void *mapped_ubo;
+       if (src.ubo == sysval_ubo) {
+          mapped_ubo = sysvals;
+@@ -1636,6 +1630,26 @@
+          unsigned ubo_adj = src.ubo - (src.ubo > sysval_ubo ? 1 : 0);
+ 
+          struct pipe_constant_buffer *cb = &buf->cb[ubo_adj];
++#if PAN_ARCH == 7
++         if (stage == MESA_SHADER_FRAGMENT && ubo_adj != 0) {
++            if (!(buf->enabled_mask & BITFIELD_BIT(ubo_adj)) ||
++                src.offset + sizeof(uint32_t) > cb->buffer_size) {
++               push_cpu[i] = 0;
++               continue;
++            }
++
++            if (cb->buffer) {
++               if (!gpu_bases[ubo_adj])
++                  gpu_bases[ubo_adj] =
++                     panfrost_map_constant_buffer_gpu(batch, buf, ubo_adj);
++
++               gpu_sources[i] = gpu_bases[ubo_adj] + src.offset;
++               first_gpu_word = MIN2(first_gpu_word, i);
++               last_gpu_word = i;
++               continue;
++            }
++         }
++#endif
+          assert(!cb->buffer && cb->user_buffer &&
+                 "only user buffers use this path");
+ 
+@@ -1653,6 +1667,21 @@
+    pan_fau_foreach_imm(fau, i)
+       push_cpu[i] = fau->words[i].constant;
+ 
++#if PAN_ARCH == 7
++   if (first_gpu_word != PAN_MAX_PUSH) {
++      unsigned count = last_gpu_word - first_gpu_word + 1;
++      uint64_t sources = pan_pool_upload_aligned(&batch->pool.base,
++         &gpu_sources[first_gpu_word], count * sizeof(gpu_sources[0]), 8);
++      if (!sources)
++         return 0;
++
++      panlib_gather_push_uniforms(batch, panlib_1d(DIV_ROUND_UP(count, 32)),
++         PANLIB_BARRIER_NONE, push_transfer.gpu + 4 * first_gpu_word,
++         sources, count);
++      batch->fragment_uniform_dep = batch->jm.jobs.vtc_jc.job_index;
++   }
++#endif
++
+    return ubos.gpu;
+ }
+ 
+diff --git a/src/gallium/drivers/panfrost/pan_jm.c b/src/gallium/drivers/panfrost/pan_jm.c
+--- a/src/gallium/drivers/panfrost/pan_jm.c
++++ b/src/gallium/drivers/panfrost/pan_jm.c
+@@ -942,9 +942,11 @@
+                           const struct pan_ptr *vertex_job,
+                           const struct pan_ptr *tiler_job)
+ {
++   /* The tiler needs both existing dependency slots. Order staging
++    * through the vertex job on the split path. */
+    unsigned vertex =
+       pan_jc_add_job(&batch->jm.jobs.vtc_jc, MALI_JOB_TYPE_VERTEX, false, false,
+-                     0, 0, vertex_job, false);
++                     batch->fragment_uniform_dep, 0, vertex_job, false);
+ 
+    pan_jc_add_job(&batch->jm.jobs.vtc_jc, MALI_JOB_TYPE_TILER, false, false,
+                   vertex, 0, tiler_job, false);
+@@ -1021,7 +1023,8 @@
+          batch, pan_section_ptr(tiler.cpu, INDEXED_VERTEX_JOB, VERTEX_DRAW));
+ 
+       pan_jc_add_job(&batch->jm.jobs.vtc_jc, MALI_JOB_TYPE_INDEXED_VERTEX,
+-                     false, false, 0, 0, &tiler, false);
++                     false, false, batch->fragment_uniform_dep, 0,
++                     &tiler, false);
+ #endif
+    } else {
+       jm_emit_vertex_job(batch, info, &invocation, vertex.cpu);
+diff --git a/src/gallium/drivers/panfrost/pan_job.h b/src/gallium/drivers/panfrost/pan_job.h
+--- a/src/gallium/drivers/panfrost/pan_job.h
++++ b/src/gallium/drivers/panfrost/pan_job.h
+@@ -138,6 +138,8 @@
+    uint64_t depth_stencil;
+    uint64_t blend;
+ 
++   /* Bifrost GPU staging job for the current fragment fast uniforms. */
++   unsigned fragment_uniform_dep;
+    unsigned nr_push_uniforms[MESA_SHADER_STAGES];
+    unsigned nr_uniform_buffers[MESA_SHADER_STAGES];
+    unsigned nr_varying_attribs[MESA_SHADER_STAGES];
+diff --git a/src/gallium/drivers/panfrost/pan_shader.c b/src/gallium/drivers/panfrost/pan_shader.c
+--- a/src/gallium/drivers/panfrost/pan_shader.c
++++ b/src/gallium/drivers/panfrost/pan_shader.c
+@@ -202,6 +202,14 @@
+       inputs.fau.pushable_ubos |= BITFIELD_BIT(PAN_UBO_SYSVALS);
+    }
+ 
++   /* Bifrost fragment uniforms backed by resources are staged by a
++    * compute job in the draw's job chain. */
++   if (dev->arch == 7 && s->info.stage == MESA_SHADER_FRAGMENT) {
++      unsigned nr = MIN2(s->info.num_ubos, 32);
++      inputs.fau.pushable_ubos |= BITFIELD_MASK(nr) &
++                                  ~BITFIELD_BIT(PAN_UBO_SYSVALS);
++   }
++
+    inputs.fau.promote_immediates = true;
+ 
+    if (dev->arch >= 9) {
+diff --git a/src/panfrost/compiler/bifrost/bi_opt_push_ubo.c b/src/panfrost/compiler/bifrost/bi_opt_push_ubo.c
+--- a/src/panfrost/compiler/bifrost/bi_opt_push_ubo.c
++++ b/src/panfrost/compiler/bifrost/bi_opt_push_ubo.c
+@@ -18,6 +18,8 @@
+           (ins->seg == BI_SEG_UBO);
+ }
+ 
++#define MAX_UBO_WORDS (65536 / 16)
++
+ static bool
+ bi_is_pushable_ubo(bi_context *ctx, bi_instr *ins)
+ {
+@@ -28,14 +30,13 @@
+    unsigned ubo = pan_res_handle_get_index(ins->src[1].value);
+    unsigned offset = ins->src[0].value;
+ 
+-   return ctx->inputs->fau.pushable_ubos & BITFIELD_BIT(ubo) &&
++   return ubo < 32 && (offset / 4) < MAX_UBO_WORDS &&
++          (ctx->inputs->fau.pushable_ubos & BITFIELD_BIT(ubo)) &&
+           (offset & 0x3) == 0;
+ }
+ 
+ /* Represents use data for a single UBO */
+ 
+-#define MAX_UBO_WORDS (65536 / 16)
+-
+ struct bi_ubo_block {
+    BITSET_DECLARE(pushed, MAX_UBO_WORDS);
+    uint8_t range[MAX_UBO_WORDS];
+@@ -76,9 +77,6 @@
+             continue;
+       }
+ 
+-      if (word >= MAX_UBO_WORDS)
+-         continue;
+-
+       /* Must use max if the same base is read with different channel
+        * counts, which is possible with nir_opt_shrink_vectors */
+       uint8_t *range = res.blocks[ubo].range;
+diff --git a/src/panfrost/libpan/libpan_copy.cl b/src/panfrost/libpan/libpan_copy.cl
+--- a/src/panfrost/libpan/libpan_copy.cl
++++ b/src/panfrost/libpan/libpan_copy.cl
+@@ -67,6 +67,18 @@
+    panlib_copy_mem_body((uintptr_t)dst, (uintptr_t)src, size);
+ }
+ 
++#if PAN_ARCH == 7
++/* Zero address entries are populated by the CPU. */
++KERNEL(32)
++panlib_gather_push_uniforms(global uint32_t *dst,
++                            global const uint64_t *sources, uint32_t count)
++{
++   uint32_t i = cl_global_id.x;
++   if (i < count && sources[i])
++      dst[i] = *(global const uint32_t *)(uintptr_t)sources[i];
++}
++#endif
++
+ #if PAN_ARCH >= 10
+ /* The workgroup count is derived from the copy size on the command stream
+  * and may be capped, so each thread loops until the whole size is covered.

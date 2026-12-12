@@ -1,0 +1,113 @@
+{
+  "status": "normal_default_early_off_on_with_active_wlan_guard_verified",
+  "tested_invocation": "python3 scripts/start_android17.py",
+  "identity": {
+    "boot_id": "089e120b-9029-487e-b19e-d99737dfae95",
+    "build_id": "7ea801ee28153a9e2245f121d93f640b489eb912",
+    "notes_sha256": "1658fefd7fddd13439a69566424ad4034574c896cdea35b5cca3ff34642d7a2c",
+    "uid": "0",
+    "launcher": "reports/user-android17-261118172748311350.json"
+  },
+  "image_sha256": "4ba2ece81769fd858fa2fa9cbbdcbfd75d5c9f52911658dc02e500c4d5a0385f",
+  "launcher": {
+    "path": "reports/user-android17-261118172748311350.json",
+    "sha256": "4038be8a14003206bc794c0a5b653a31d76a753827ce2b0581cef648a56a35e4"
+  },
+  "build_manifest": {
+    "path": "work/lya-wifi-private-build/user-261118172748311350-manifest.json",
+    "sha256": "030439b69c43bc0b2712eff6207ed241eb91e3baed78de099ef68f3f47f78133"
+  },
+  "accepted_repeated_sleep_manifest": {
+    "path": "work/lya-wifi-private-build/user-261118171239290095-manifest.json",
+    "sha256": "012435baa89d65cee2e805fe23db2b5b77c6fe6a5979a41a6f64fecd7284aa0f"
+  },
+  "display_inputs_and_config_match_repeated_sleep_build": true,
+  "probe": {
+    "path": "work/display-reliability/automatic-pm-early-guard/early-test.sh",
+    "sha256": "38cfe403e170c724c122ce699c5c784ac522e3b7e873fd971355d37c240f3301"
+  },
+  "run": {
+    "path": "work/display-reliability/automatic-pm-early-guard/early-run.log",
+    "sha256": "e788cceff7b49a5e1e3fc4b3de61f3a77a6e9e4bd2990de68d85a5b29eec6ef4"
+  },
+  "post": {
+    "path": "work/display-reliability/automatic-pm-early-guard/post.txt",
+    "sha256": "c4a8e09cf19cfe210a9f2e4fc7f6dcd1f8884ff0e40090181c4297854bbcf80d"
+  },
+  "evidence": {
+    "dmesg.txt": {
+      "path": "work/display-reliability/automatic-pm-early-guard/evidence/dmesg.txt",
+      "sha256": "516a92ce7763c7db9a100dde6a3a4950355f0f79fa5550c260aa7928cbe8b627"
+    },
+    "result-rc": {
+      "path": "work/display-reliability/automatic-pm-early-guard/evidence/result-rc",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "station-before.txt": {
+      "path": "work/display-reliability/automatic-pm-early-guard/evidence/station-before.txt",
+      "sha256": "fe9ea51d16b65583379997505a5285ad53f3ca09d969ee6f5214726a466139ff"
+    },
+    "trace.txt": {
+      "path": "work/display-reliability/automatic-pm-early-guard/evidence/trace.txt",
+      "sha256": "3f2f9122a1d58d9ec61768a5444308eba32010dc80569fcb3e538871aa0ffd58"
+    }
+  },
+  "camera": {
+    "capture": {
+      "path": "work/display-reliability/automatic-pm-early-guard/early.mkv.capture.json",
+      "sha256": "0a30180ef0044cfac074fdb852ecde8f664c6a0555441573e1153e565500616e"
+    },
+    "contact": {
+      "path": "work/display-reliability/automatic-pm-early-guard/contact.jpg",
+      "sha256": "60878bde513038abed6a00e26ddd1c2c8b87a5dfcc951b54c05b3a9c8ab9f3fc"
+    },
+    "archive": {
+      "path": "work/display-reliability/automatic-pm-early-guard/archive-verification.json",
+      "sha256": "a3a4a54a3c69dbae70d5859d92cd37b4cef97637a1bc94e5bb8b6b3305400d93"
+    },
+    "observation": "Launcher/Settings, dark off interval, Settings return and changed rows after the scripted swipe."
+  },
+  "station_guard_active_at_start": true,
+  "screen_on_before_uptime": 94.76,
+  "screen_off_observed_uptime": 96.96,
+  "passed_after_wake_uptime": 102.83,
+  "surfaceflinger_pid_before_after": 3034,
+  "taint": 0,
+  "suspend_success_before_after": [
+    0,
+    0
+  ],
+  "suspend_fail_before_after": [
+    0,
+    0
+  ],
+  "captured_machine_suspends": 0,
+  "trace_retained_written": [
+    2430,
+    2430
+  ],
+  "internet_packets_received_after": 2,
+  "automatic_pm_preserved": true,
+  "wlan_pm_preserved": true,
+  "kernel_fault_signatures": [],
+  "pc_recovery_during_trial": false,
+  "rtc_fallback_seconds": 20,
+  "rtc_fallback_used": false,
+  "limits": [
+    "Scripted Android off/wake input, not a new physical-key IRQ trial; unchanged physical key source has separate device proof.",
+    "No system sleep was expected while the WLAN guard remained active. Real sleep/recovery is covered by the two matched-source/config automatic-PM cycles.",
+    "Current diagnostic boot retains permissive SELinux, ART skip, recovery watchdog and pinned display dependencies."
+  ],
+  "reference_return": {
+    "evidence": {
+      "path": "work/display-reliability/automatic-pm-early-guard/reference-return.txt",
+      "sha256": "8a9dbf82e425d3ad9e7b2fc835a786cf5774d5030a2bbd5f4b84a314793c7775"
+    },
+    "root_uid": 0,
+    "boot_complete": true,
+    "full_kernel_ramdisk_hashes_match": true,
+    "capacity_percent": 100,
+    "temperature_c": 32.0,
+    "reason": "Intentional end of acceptance, not recovery from a fault."
+  }
+}

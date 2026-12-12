@@ -1,0 +1,608 @@
+{
+  "status": "mali_vendor_host_built_not_device_tested",
+  "image": {
+    "path": "work/ack-mali-images-v1/vendor.img",
+    "sha256": "b86801c729e3fe6b2cbca38ca9aa2a67fb2da91eb896f2447b99707724cde526",
+    "bytes": 268435456
+  },
+  "system_image_sha256": "39c5b205a2d1c22162f5a8f975ec5200a85ed7df883962a0010dcc52cfeef658",
+  "files": {
+    "vendor/apex/com.android.hardware.audio.apex": {
+      "sha256": "02b4299923f9a8af7ccfabc0bdb5c5a3b457a2d230cb4c82dfc6cd7855532ae0",
+      "bytes": 69230592,
+      "mode": "0o644"
+    },
+    "vendor/bin/hw/android.hardware.composer.hwc3-service.drm": {
+      "sha256": "0a92ff64c4523e061d3bb41c35f0eb3ae50236b0e8d3bd3a37dce891b7676253",
+      "bytes": 352536,
+      "mode": "0o755"
+    },
+    "vendor/bin/hw/android.hardware.graphics.allocator-service.minigbm": {
+      "sha256": "5eb406e1948bc5afb2962ae6a547f34714ff19483fecc9971ab1321ee5a8dc1d",
+      "bytes": 40416,
+      "mode": "0o755"
+    },
+    "vendor/bin/hw/android.hardware.health-service.example": {
+      "sha256": "48d276875750b67ca1833abddd48b6c9a5c15523252f68b8501a7651a352b52d",
+      "bytes": 205864,
+      "mode": "0o755"
+    },
+    "vendor/bin/hw/android.hardware.power-service.example": {
+      "sha256": "b9b856f8d4ea3977bdafbcb458589400f60bcd1e995c37a0f2dac42b6a77b595",
+      "bytes": 49176,
+      "mode": "0o755"
+    },
+    "vendor/build.prop": {
+      "sha256": "a5d99edc1e1025823361156fccdb6dfdb33b5f97a86cb0ae19dcca4a2b1a6e43",
+      "bytes": 3215,
+      "mode": "0o644"
+    },
+    "vendor/etc/aidl/hfp/hfp_codec_capabilities.xml": {
+      "sha256": "529743e516cbc71b86c038f8969feda1a3d028986db2a51f1366a0bb034cf9c7",
+      "bytes": 3499,
+      "mode": "0o644"
+    },
+    "vendor/etc/aidl/le_audio/aidl_audio_set_configurations.bfbs": {
+      "sha256": "44ce7fad20b2d3990cbf7b3705700c105d48b62d5ea549d95e8a10c8c382c00d",
+      "bytes": 5352,
+      "mode": "0o644"
+    },
+    "vendor/etc/aidl/le_audio/aidl_audio_set_scenarios.bfbs": {
+      "sha256": "0aba425fa07361e908b76c76c3b2a1de0f753d653f77275ce9dce7509b21efc2",
+      "bytes": 744,
+      "mode": "0o644"
+    },
+    "vendor/etc/aidl/le_audio/aidl_default_audio_set_configurations.json": {
+      "sha256": "cfb8d8f32eebc90e594aaf536e0bf45f7ee4347691bcd47efeddd8b54c7588c9",
+      "bytes": 298625,
+      "mode": "0o644"
+    },
+    "vendor/etc/aidl/le_audio/aidl_default_audio_set_scenarios.json": {
+      "sha256": "25026d8656b51e36efbc27537e9eca7c2cc9f4b92be6549553001687227b121b",
+      "bytes": 16381,
+      "mode": "0o644"
+    },
+    "vendor/etc/audio_effects_config.xml": {
+      "sha256": "834bd23e17a980ba81cddfa72c44871fd39e4df95a26c78aa477fdfcada3a8d5",
+      "bytes": 10790,
+      "mode": "0o644"
+    },
+    "vendor/etc/audio_policy_configuration.xml": {
+      "sha256": "7b5981137bcf324d1f66d331a134a4facbba758622c4567ec310eb7b26719022",
+      "bytes": 1808,
+      "mode": "0o644"
+    },
+    "vendor/etc/audio_policy_volumes.xml": {
+      "sha256": "c76950c2751984d6edc10c892068e2dce1bfdc9ee4622a8a01a082ae3cb017b5",
+      "bytes": 13583,
+      "mode": "0o644"
+    },
+    "vendor/etc/bluetooth_with_le_audio_policy_configuration_7_0.xml": {
+      "sha256": "59615b080e62635347c24511168fad0f6e1f959e520d9cf402e7e6f98be4b914",
+      "bytes": 3792,
+      "mode": "0o644"
+    },
+    "vendor/etc/default_volume_tables.xml": {
+      "sha256": "9b865f9fe272bdd0f23357f630da21ffd73742358e7e33bfcdf6c853e9e59f79",
+      "bytes": 5643,
+      "mode": "0o644"
+    },
+    "vendor/etc/init/allocator.rc": {
+      "sha256": "6399fd2e6ab2b4297a64eac9d3593d9c4dd9c0cfd12094ac75f3858f1ff7ad4e",
+      "bytes": 266,
+      "mode": "0o644"
+    },
+    "vendor/etc/init/android.hardware.health-service.example.rc": {
+      "sha256": "c1a8a66c52719cdce5d0d6d88b39b3e453e7f1133405371162c7b86031cb63cc",
+      "bytes": 545,
+      "mode": "0o644"
+    },
+    "vendor/etc/init/hwc3-drm.rc": {
+      "sha256": "4dc24ee1cd109644dbebcc0e4b4ef60bee2dda2c9f21ca38bbfc4a5de085a0a9",
+      "bytes": 325,
+      "mode": "0o644"
+    },
+    "vendor/etc/init/init.lya-ack-graphics.rc": {
+      "sha256": "0cd29879ef29b9923ec7f68b0e3c266e5c19f28a5396c42c6737051dc9738ee6",
+      "bytes": 124,
+      "mode": "0o644"
+    },
+    "vendor/etc/init/power-default.rc": {
+      "sha256": "12326790b57d19de204ad26bfd9f12381c1b9d6becf0409686cce6dcdb2d8c70",
+      "bytes": 130,
+      "mode": "0o644"
+    },
+    "vendor/etc/primary_audio_policy_configuration.xml": {
+      "sha256": "cffc32aa4eee6a8c0c5071711247ab4bd03c053b73df1241f7e2b53a304fe5ca",
+      "bytes": 5393,
+      "mode": "0o644"
+    },
+    "vendor/etc/r_submix_audio_policy_configuration.xml": {
+      "sha256": "44aa04e6a3fe674bf22e1e87fee602ca4d42e701740bf96f0101fe6c3b2abe09",
+      "bytes": 2105,
+      "mode": "0o644"
+    },
+    "vendor/etc/selinux/plat_pub_versioned.cil": {
+      "sha256": "e1799f152b9cde1859bb884ba5e28729d4eddd7a9fce1e1bf1c530a9b00864a2",
+      "bytes": 593899,
+      "mode": "0o644"
+    },
+    "vendor/etc/selinux/plat_sepolicy_vers.txt": {
+      "sha256": "9ccf1380024ff3eada859a5835f3358166aa75c36cb0b2c16dcfccad7131940a",
+      "bytes": 7,
+      "mode": "0o644"
+    },
+    "vendor/etc/selinux/precompiled_sepolicy": {
+      "sha256": "836d707fe900fc828302f593529c32a02d2bcdd5911bff6af088e7f5ec6a2277",
+      "bytes": 866686,
+      "mode": "0o644"
+    },
+    "vendor/etc/selinux/vendor_file_contexts": {
+      "sha256": "90466195abc6497cf61547d276a01e9169a1b5cea8755446dd8f5548a5572abe",
+      "bytes": 26662,
+      "mode": "0o644"
+    },
+    "vendor/etc/selinux/vendor_hwservice_contexts": {
+      "sha256": "73c43ff00e1fffbfd0e1a20f7612777cf577a841ccce2949167a3f6a41f16ab5",
+      "bytes": 251,
+      "mode": "0o644"
+    },
+    "vendor/etc/selinux/vendor_keystore2_key_contexts": {
+      "sha256": "b626b36b3085ab596211432436a370e3d9bd368ca6fd8c241100404497e94ce8",
+      "bytes": 181,
+      "mode": "0o644"
+    },
+    "vendor/etc/selinux/vendor_property_contexts": {
+      "sha256": "d34aca606801ffb6e973d0315b58834752fc0c4df7ae629fc1b3b269fdbe0cd5",
+      "bytes": 1977,
+      "mode": "0o644"
+    },
+    "vendor/etc/selinux/vendor_seapp_contexts": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": "0o644"
+    },
+    "vendor/etc/selinux/vendor_sepolicy.cil": {
+      "sha256": "3b0758c361f0fec8e2291fafb36717cdd5ab35d6505f8052e70d0658acf2526c",
+      "bytes": 226181,
+      "mode": "0o644"
+    },
+    "vendor/etc/selinux/vendor_service_contexts": {
+      "sha256": "01257ef0d5324ef8a7b51fb86276fbeefaf4af710a739fd07ec0d18b827bce9b",
+      "bytes": 2081,
+      "mode": "0o644"
+    },
+    "vendor/etc/ueventd.rc": {
+      "sha256": "5be0c0be3f8cdcc7ab5eca285dee5f486d0c8bd1442335fe79bae9fbb575bc63",
+      "bytes": 144,
+      "mode": "0o644"
+    },
+    "vendor/etc/vintf/manifest/allocator.xml": {
+      "sha256": "7f2924173b7b9a4ec765986032fda70c67dba08bc1b1241505be2aaa3f20454a",
+      "bytes": 293,
+      "mode": "0o644"
+    },
+    "vendor/etc/vintf/manifest/android.hardware.health-service.example.xml": {
+      "sha256": "56fb94fe88596561b53458ccb8d565b200a2b4f308704e56474993ee7668e91b",
+      "bytes": 313,
+      "mode": "0o644"
+    },
+    "vendor/etc/vintf/manifest/hwc3-drm.xml": {
+      "sha256": "1eec97669217d852e61f9bb04b933332ed543205a36af70d537540c6abf35b06",
+      "bytes": 285,
+      "mode": "0o644"
+    },
+    "vendor/etc/vintf/manifest/mapper.minigbm.xml": {
+      "sha256": "89ea599e25d05f4316d88982b4ea9aa817add552da1817895d5e104e3a33d4c6",
+      "bytes": 246,
+      "mode": "0o644"
+    },
+    "vendor/etc/vintf/manifest/power-default.xml": {
+      "sha256": "15db679648069f9c3bca9aaa7f348f010950fffaa1afb72e4241bd71330255ef",
+      "bytes": 284,
+      "mode": "0o644"
+    },
+    "vendor/etc/vintf/manifest.xml": {
+      "sha256": "50bc4a476ec14cbce3d24ccc16ab297ac9245adacbdf892ca6c8e6a1aa27ac19",
+      "bytes": 62,
+      "mode": "0o644"
+    },
+    "vendor/lib/android.hardware.common-V2-ndk.so": {
+      "sha256": "0cc4c90f490add4bcbb5fc077901905f2cdb3ea636e33ce381f9ffa44b95ef23",
+      "bytes": 8788,
+      "mode": "0o644"
+    },
+    "vendor/lib/android.hardware.graphics.allocator-V2-ndk.so": {
+      "sha256": "4d14ebbbc675be069e8f3ea31374e3339b8407b765c781e692ebd8668b4b792c",
+      "bytes": 28128,
+      "mode": "0o644"
+    },
+    "vendor/lib/android.hardware.graphics.common-V7-ndk.so": {
+      "sha256": "4bdb3e7a144dae4f7a03326fcd408047614ccb445562ca2dbd6bf01ea121b815",
+      "bytes": 18408,
+      "mode": "0o644"
+    },
+    "vendor/lib/android.hardware.graphics.common@1.0.so": {
+      "sha256": "03b30dd86f3b027d9af5e51d7e1ba1fe7d506466c06e7be53592b537f8082fd4",
+      "bytes": 2592,
+      "mode": "0o644"
+    },
+    "vendor/lib/android.hardware.graphics.common@1.1.so": {
+      "sha256": "a9b51bd145db5901b647cd4a37268c0abb216c10daf078f03f95da8f0e6a57e0",
+      "bytes": 2632,
+      "mode": "0o644"
+    },
+    "vendor/lib/android.hardware.graphics.common@1.2.so": {
+      "sha256": "3ff8905379abccdb9ace8f79dcad1866d0569c628f6dafa4627c462f0cae2bf7",
+      "bytes": 3324,
+      "mode": "0o644"
+    },
+    "vendor/lib/android.hardware.graphics.mapper@4.0.so": {
+      "sha256": "f03963e4ecdbd089e8aa4d8cfbd7602aac1452031464f60cff854108ca13faa1",
+      "bytes": 104224,
+      "mode": "0o644"
+    },
+    "vendor/lib/egl/libEGL_mesa.so": {
+      "sha256": "22c9d19e861e16f0e97845b0b054f59777193f4fe13ef2f6436d852d0e2cded8",
+      "bytes": 319725,
+      "mode": "0o644"
+    },
+    "vendor/lib/egl/libGLESv1_CM_mesa.so": {
+      "sha256": "291d9a0a59d78bef7e31ebb56e34f689ebe07c6f31e13feb885de1974958169f",
+      "bytes": 38809,
+      "mode": "0o644"
+    },
+    "vendor/lib/egl/libGLESv2_mesa.so": {
+      "sha256": "a536ead8344542f700246f5e1d2a85589a3280981435aeb34f8641a31dfcb64d",
+      "bytes": 87833,
+      "mode": "0o644"
+    },
+    "vendor/lib/hw/mapper.minigbm.so": {
+      "sha256": "a79751382dfacd662b6783324690243525f06d4b8883e0396155c7b8098cc6f8",
+      "bytes": 104956,
+      "mode": "0o644"
+    },
+    "vendor/lib/hw/vulkan.pastel.so": {
+      "sha256": "f614ad019660c78037041874c75d6450e02ab26041fc87a050cb45a38de7433e",
+      "bytes": 17908520,
+      "mode": "0o644"
+    },
+    "vendor/lib/libbase.so": {
+      "sha256": "8f281a80d49134130d983f30235a24c43a04a1f0f622f932d66bbbde73f3cd58",
+      "bytes": 140760,
+      "mode": "0o644"
+    },
+    "vendor/lib/libc++.so": {
+      "sha256": "4cf3104139bc88095c87894cd4e6f734795a3c33ec9c5b511efb7dda174bfcba",
+      "bytes": 849472,
+      "mode": "0o644"
+    },
+    "vendor/lib/libcutils.so": {
+      "sha256": "b78543b0445b73acdc4f720bd51ad497cb33cb6e6e8a68c2a5ea299451d352c5",
+      "bytes": 61904,
+      "mode": "0o644"
+    },
+    "vendor/lib/libdmabufheap.so": {
+      "sha256": "593974492dca9010b5d940f30e57c0e424e007cf67b3d9153bf7c692941513af",
+      "bytes": 45192,
+      "mode": "0o644"
+    },
+    "vendor/lib/libdrm.so": {
+      "sha256": "8b3e19c3ed310baba49ee03b0bd40582ff3eb09fc6755e439cb4595e6c2ac3aa",
+      "bytes": 62040,
+      "mode": "0o644"
+    },
+    "vendor/lib/libgallium_dri.so": {
+      "sha256": "76c1b69ceb16e9b575a221392f5d6818116450365557ecf45d7d140adc605ae3",
+      "bytes": 21495600,
+      "mode": "0o644"
+    },
+    "vendor/lib/libgralloctypes.so": {
+      "sha256": "16d8ed1b2fcd248ad523c21b787372ee0780695aefdf3ef44015a48d59358240",
+      "bytes": 52628,
+      "mode": "0o644"
+    },
+    "vendor/lib/libhardware.so": {
+      "sha256": "73f3245f34e959d5adc4611b4e1fb689be0aa836dc46ce894c906dc96205ca56",
+      "bytes": 5484,
+      "mode": "0o644"
+    },
+    "vendor/lib/libhidlbase.so": {
+      "sha256": "321b95af777d9b243a9aa2b8941146390652276e96d06ca33195bc16ad092063",
+      "bytes": 491360,
+      "mode": "0o644"
+    },
+    "vendor/lib/libminigbm_gralloc.so": {
+      "sha256": "b3c8cea2a85a7c6154f8683732094b6cde089c411235d651a7f6ab25213717ae",
+      "bytes": 65440,
+      "mode": "0o644"
+    },
+    "vendor/lib/libutils.so": {
+      "sha256": "a6e9e9d4485125453435a61a053ee942cbe55ac35408202f7e1737cd8f2899cf",
+      "bytes": 82804,
+      "mode": "0o644"
+    },
+    "vendor/lib64/android.hardware.common-V2-ndk.so": {
+      "sha256": "e4fec87af636f974eb52b5c65264512c6b553d49d19d7e938bf802b025d9983d",
+      "bytes": 18856,
+      "mode": "0o644"
+    },
+    "vendor/lib64/android.hardware.common.fmq-V1-ndk.so": {
+      "sha256": "7fb5e1f19d583ea72628353849b6f8f613b81428ddfe04ba4c4c11241062c5a3",
+      "bytes": 14448,
+      "mode": "0o644"
+    },
+    "vendor/lib64/android.hardware.drm.common-V1-ndk.so": {
+      "sha256": "d26d5100f68708785a953eeceea2ee9b74ef3b0bcbca64ea3fbc3f67173c5a49",
+      "bytes": 14448,
+      "mode": "0o644"
+    },
+    "vendor/lib64/android.hardware.graphics.allocator-V2-ndk.so": {
+      "sha256": "5bb6607285bd0329e4d8ac5021bb4b5430cb4ac84b4df1529fabbb46575c8a2b",
+      "bytes": 44496,
+      "mode": "0o644"
+    },
+    "vendor/lib64/android.hardware.graphics.allocator-V3-ndk.so": {
+      "sha256": "d1a73aff03d032f2fdc86aa42dba8a569ad4bc6b79b397878bbf7112cf0df4de",
+      "bytes": 52744,
+      "mode": "0o644"
+    },
+    "vendor/lib64/android.hardware.graphics.allocator@2.0.so": {
+      "sha256": "5dd9a9b406d37a4f1e80c94835ceb013cba40f2c3cd6e129730ea3b710213db4",
+      "bytes": 94528,
+      "mode": "0o644"
+    },
+    "vendor/lib64/android.hardware.graphics.allocator@3.0.so": {
+      "sha256": "60c1de4eb3732356d299df15488ec4743666a75c6472d82c466d84403ae42db6",
+      "bytes": 94520,
+      "mode": "0o644"
+    },
+    "vendor/lib64/android.hardware.graphics.allocator@4.0.so": {
+      "sha256": "aaea3c68bf339b5badb8b4f11737bb604f0a3fe9b6f635cfe0617487514b0a0a",
+      "bytes": 86200,
+      "mode": "0o644"
+    },
+    "vendor/lib64/android.hardware.graphics.common-V7-ndk.so": {
+      "sha256": "7b7c9753a8754478ac4f8e11542c22d3dfd1fd0527ed56a0af7e5ae83fdaab02",
+      "bytes": 31520,
+      "mode": "0o644"
+    },
+    "vendor/lib64/android.hardware.graphics.common@1.0.so": {
+      "sha256": "bf2b89115edd1e2ae45ab095add7863d8114a5b599a1809abcdea9f6ab8e8229",
+      "bytes": 10720,
+      "mode": "0o644"
+    },
+    "vendor/lib64/android.hardware.graphics.common@1.1.so": {
+      "sha256": "b354942fa372308b8f29e4bc65258d037a345bbe140c3c39d73272ac1ceca487",
+      "bytes": 10736,
+      "mode": "0o644"
+    },
+    "vendor/lib64/android.hardware.graphics.common@1.2.so": {
+      "sha256": "8fe9de1a1f47441ead0a8f1c61ace042a48efe0be65c8de46751f448353cc68f",
+      "bytes": 10768,
+      "mode": "0o644"
+    },
+    "vendor/lib64/android.hardware.graphics.composer3-V5-ndk.so": {
+      "sha256": "f9701fd0b2f2bdf1e688fbc4fedd2f9b88bc87ba1b25592da1fae1b1dedede9c",
+      "bytes": 231992,
+      "mode": "0o644"
+    },
+    "vendor/lib64/android.hardware.graphics.mapper@2.0.so": {
+      "sha256": "ba82d64bdb517b17d1ea6741232365af2194d22bc3f1acb66b09d186a79bca1f",
+      "bytes": 102920,
+      "mode": "0o644"
+    },
+    "vendor/lib64/android.hardware.graphics.mapper@2.1.so": {
+      "sha256": "66d39624e6d2397cec5a789797dd8433cfb3ecd98c8c763f301a453aad8855f3",
+      "bytes": 103040,
+      "mode": "0o644"
+    },
+    "vendor/lib64/android.hardware.graphics.mapper@3.0.so": {
+      "sha256": "3244d8f2205a542d9db571185414f4f72afbf2e76080e0c806a47f75393b7042",
+      "bytes": 115456,
+      "mode": "0o644"
+    },
+    "vendor/lib64/android.hardware.graphics.mapper@4.0.so": {
+      "sha256": "79de2befd12dbda4516b408ee78e75810dfb0fef29bcec86badc1382d331f85d",
+      "bytes": 157144,
+      "mode": "0o644"
+    },
+    "vendor/lib64/android.hardware.health-V5-ndk.so": {
+      "sha256": "875f2b33a192db8f8f4b1318b5010e320b10454b68e1c95e22c6d69c8341e566",
+      "bytes": 69384,
+      "mode": "0o644"
+    },
+    "vendor/lib64/android.hardware.power-V7-ndk.so": {
+      "sha256": "58414b1a9239ed864aaf444ae222d7274d288a239ce92e3a69fdffb54b814ce7",
+      "bytes": 102656,
+      "mode": "0o644"
+    },
+    "vendor/lib64/drm_hwcomposer_atom_reporter.so": {
+      "sha256": "c142cd209a7a2c072a240f38d3680745fcc37c4ec0895f764530e4653674f2a0",
+      "bytes": 15432,
+      "mode": "0o644"
+    },
+    "vendor/lib64/egl/libEGL_mesa.so": {
+      "sha256": "79b1eb0a9a4bc0d11d02f062143452a6921bceddfcc90f7a8987d1889ca4044b",
+      "bytes": 404241,
+      "mode": "0o644"
+    },
+    "vendor/lib64/egl/libGLESv1_CM_mesa.so": {
+      "sha256": "b3dad5ac14d7e6068b745932250cef33ad64edd69c38c42d9e6b65abb64f5096",
+      "bytes": 73481,
+      "mode": "0o644"
+    },
+    "vendor/lib64/egl/libGLESv2_mesa.so": {
+      "sha256": "7e8fa2db46e35d21a803da7695d750b25e1333a1952cca66c135fb16af95234c",
+      "bytes": 148785,
+      "mode": "0o644"
+    },
+    "vendor/lib64/hw/mapper.minigbm.so": {
+      "sha256": "95f6744cee70f44db4e177197af7fe20930244b7587a0cd8a74a0d7db9fbc7bd",
+      "bytes": 149952,
+      "mode": "0o644"
+    },
+    "vendor/lib64/hw/vulkan.pastel.so": {
+      "sha256": "8250f4d630b47ffbb6e8a5864018e3df30bb2edd74b6a28cc3917540dc45e5be",
+      "bytes": 27393976,
+      "mode": "0o644"
+    },
+    "vendor/lib64/libaconfig_storage_read_api_cc.so": {
+      "sha256": "ec6ce5b8faea008cf9c55f06428f44f0443a2f7c59c8cc450492fd94e6f06e28",
+      "bytes": 178528,
+      "mode": "0o644"
+    },
+    "vendor/lib64/libbase.so": {
+      "sha256": "5431d4eef61c82ac233f47e94abe0e7f0124213e57f72c94bb3a7a8338f30c1b",
+      "bytes": 193944,
+      "mode": "0o644"
+    },
+    "vendor/lib64/libc++.so": {
+      "sha256": "b3f9261acf0dc87a012eb19a1d632dab5a78a0991aa3c0ff7af351b28eb38953",
+      "bytes": 1154016,
+      "mode": "0o644"
+    },
+    "vendor/lib64/libcutils.so": {
+      "sha256": "ad974b626a041e65c09433f7699470ae2bdcdeba0fbb03932dcde433185db572",
+      "bytes": 93776,
+      "mode": "0o644"
+    },
+    "vendor/lib64/libdmabufheap.so": {
+      "sha256": "0e436440048cdc35d7770559d1715273493a38c47325ea880baf803599517b4d",
+      "bytes": 73352,
+      "mode": "0o644"
+    },
+    "vendor/lib64/libdrm.so": {
+      "sha256": "9015fa473f0dacb629897c1ef5280c081c59d970240676a8b8cf1dcdf60ecf41",
+      "bytes": 96880,
+      "mode": "0o644"
+    },
+    "vendor/lib64/libfmq.so": {
+      "sha256": "95312cfe7f6af7fa27aa5c718ebfed4297daaf13567042ff93c75a3857f04970",
+      "bytes": 23080,
+      "mode": "0o644"
+    },
+    "vendor/lib64/libgallium_dri.so": {
+      "sha256": "fbbc0da0afb63f16b8594c6ba032ae2b5c415c9ebb361fee4810d012ceeb5f73",
+      "bytes": 22635752,
+      "mode": "0o644"
+    },
+    "vendor/lib64/libgralloctypes.so": {
+      "sha256": "917486506b3416dfd9934a1516e4c7d42c2d31818b91932a14fc3e718eb1df2a",
+      "bytes": 81112,
+      "mode": "0o644"
+    },
+    "vendor/lib64/libhardware.so": {
+      "sha256": "dc5ca9c12d7efd9f085bcd38f510a4ccd5896874e46249a71ae18bef5d8e1d56",
+      "bytes": 10992,
+      "mode": "0o644"
+    },
+    "vendor/lib64/libhidlbase.so": {
+      "sha256": "90fe8f57cf143eb2ba3e00518803224e02e9bbadb0ee72a9f65351b9cb80f232",
+      "bytes": 716216,
+      "mode": "0o644"
+    },
+    "vendor/lib64/libminigbm_gralloc.so": {
+      "sha256": "7c1b435e1c158a184e71be94271d5a3159a51a0fff5f75b16b572bf1df729f54",
+      "bytes": 98416,
+      "mode": "0o644"
+    },
+    "vendor/lib64/libminigbm_gralloc4_utils.so": {
+      "sha256": "d897a0b94346ae60522027a4bdaf585942fa50fccb20565c51f7fcea8a8979b5",
+      "bytes": 40048,
+      "mode": "0o644"
+    },
+    "vendor/lib64/libpng.so": {
+      "sha256": "535773a167543e7ad44608b6f25becca54fb6bf81d47925964b5af41e0a80b85",
+      "bytes": 222992,
+      "mode": "0o644"
+    },
+    "vendor/lib64/libui.so": {
+      "sha256": "42cb44263fc3d883010ea4ce202880677bb1b7a150c3387bf8e7a861cfe43234",
+      "bytes": 432424,
+      "mode": "0o644"
+    },
+    "vendor/lib64/libutils.so": {
+      "sha256": "965548212b46e88cebe2031f0c49c6388fde5192ef6c147e627325b4dc813cc4",
+      "bytes": 140448,
+      "mode": "0o644"
+    },
+    "vendor/lib64/libz.so": {
+      "sha256": "66508fa1e36989698dec25805a78661fc5f7089f86cab93b3a004215b7ad086c",
+      "bytes": 109808,
+      "mode": "0o644"
+    }
+  },
+  "actual_system_policy_linked": true,
+  "neverallows_disabled": false,
+  "native_hal_service_contexts_checked": true,
+  "sphal_dependency_labels_checked": true,
+  "audio_reference_apex": {
+    "manifest": {
+      "name": "com.android.hardware.audio",
+      "version": "1",
+      "requireNativeLibs": [
+        "libapexsupport.so",
+        "libbinder_ndk.so",
+        "libc.so",
+        "libdl.so",
+        "liblog.so",
+        "libm.so",
+        "libvndksupport.so"
+      ]
+    },
+    "image": {
+      "path": "work/ack-graphics-vendor-v11/root/apex/com.android.hardware.audio.apex",
+      "sha256": "02b4299923f9a8af7ccfabc0bdb5c5a3b457a2d230cb4c82dfc6cd7855532ae0",
+      "bytes": 69230592
+    },
+    "root": "work/ack-graphics-vendor-v11/audio-apex-check/root",
+    "init_rc": {
+      "path": "work/ack-graphics-vendor-v11/audio-apex-check/root/etc/android.hardware.audio.service-aidl.example.rc",
+      "sha256": "5096f6cadf1bb27e4cfc54d31e34f743c4b64eae4f72a3f6115818a3b94868c5"
+    },
+    "elfs_checked": 63,
+    "instances": [
+      [
+        "android.hardware.audio.core",
+        "4",
+        "IConfig/default"
+      ],
+      [
+        "android.hardware.audio.core",
+        "4",
+        "IModule/default"
+      ],
+      [
+        "android.hardware.audio.effect",
+        "4",
+        "IFactory/default"
+      ]
+    ],
+    "host_verified": true,
+    "real_huawei_audio_verified": false,
+    "host_report": {
+      "path": "work/ack-graphics-vendor-v11/audio-apex-check/report.json",
+      "sha256": "3b2f9629c2449013f752ed0b190d507cb07b8d993bad3b458c2b8ec0949a7cf1"
+    }
+  },
+  "health_reference_service": {
+    "instance": "android.hardware.health.IHealth/default",
+    "version": 5,
+    "implementation": "unmodified AOSP health-service.example",
+    "real_battery_telemetry_verified": false
+  },
+  "power_reference_service": {
+    "instance": "android.hardware.power.IPower/default",
+    "version": 7,
+    "implementation": "unmodified AOSP power-service.example",
+    "real_huawei_power_control_verified": false
+  },
+  "inputs": {
+    "reports/ack-mali-images-v1.json": "328b65180609eeb0311da865701182ccff6403cf49db4556b332b8168a9ae81c",
+    "work/ack-mali-vendor-candidate/stage-report.json": "84a51e8eb88c8177f30dc5e8c4af60920c7f8ff9c019be7a176c9e93d1620c71",
+    "reports/kernel-ack-graphics-vendor.json": "334496eac55564d49871b3a24cbf419c613a78651e8ad7d04f5c068509150c3a",
+    "work/ack-mali-images-v1/vendor-file-hashes.json": "48a8bb3d8a43473a19a531307ac16cabe555baf65654bb5d815fa2fdbede451f",
+    "reports/ack-mali-system-image.json": "d6a744d3d8dbcd031a9326bed720c52d68ccd0a61df1546f9018f44e81c69fd3"
+  }
+}

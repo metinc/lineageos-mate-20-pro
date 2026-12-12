@@ -1,0 +1,619 @@
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_private.h b/drivers/hisi/modem/drv/sec_nvim/nv_private.h
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_private.h
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_private.h
+@@ -3,6 +3,12 @@
+ #define BALONG_NV_PRIVATE_H
+ 
+ #include <linux/types.h>
++
++#define NV_PRIVATE_BACKUP_MARKER NV_DATA_ROOT_PATH "/back_flag.bin"
++#define NV_PRIVATE_DEBUG_SWITCH NV_DATA_ROOT_PATH "/debug_switch.txt"
++#define NV_PRIVATE_DDR_DUMP NV_DATA_ROOT_PATH "/ddr_nv.bin"
++#define NV_PRIVATE_FILE_DUMP NV_DATA_ROOT_PATH "/nv_file.bin"
++#define NV_PRIVATE_LOG NV_DATA_ROOT_PATH "/NvLog.txt"
+ 
+ struct path;
+ #ifdef CONFIG_COLD_PATCH
+@@ -17,6 +23,7 @@
+ int nv_private_file_access(const char *name, int mode);
+ int nv_private_file_remove(const char *name);
+ int nv_private_promote_backup(void);
++int nv_private_mark_backup(bool dirty);
+ int nv_private_tree_check(void);
+ bool nv_private_storage_ready(void);
+ int modem_nv_init(void);
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_emmc.c b/drivers/hisi/modem/drv/sec_nvim/nv_emmc.c
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_emmc.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_emmc.c
+@@ -905,6 +905,11 @@
+ 	NV_DATA_ROOT_PATH "/modem_nv/nv_flag.txt",
+ 	NV_DATA_ROOT_PATH "/mbn_nv/carrier.bin",
+ 	NV_DATA_ROOT_PATH "/mbn_nv/comm.bin",
++	NV_PRIVATE_BACKUP_MARKER,
++	NV_PRIVATE_DEBUG_SWITCH,
++	NV_PRIVATE_DDR_DUMP,
++	NV_PRIVATE_FILE_DUMP,
++	NV_PRIVATE_LOG,
+ };
+ 
+ static int nv_working_directory(const char *name, struct path *dir)
+@@ -938,6 +943,15 @@
+ 
+ 	*leaf = strrchr(path, '/') + 1;
+ 	path += sizeof(NV_DATA_ROOT_PATH) - 1;
++	if (*leaf == path + 1) {
++		if (!nv_private_storage_ready())
++			return -ENODEV;
++		if (!nv_private_dir(&nv_working_tree))
++			return -EINVAL;
++		*parent = nv_working_tree;
++		path_get(parent);
++		return 0;
++	}
+ 	return nv_working_directory(strncmp(path, "/modem_nv/", sizeof("/modem_nv/") - 1) ?
+ 				    "mbn_nv" : "modem_nv", parent);
+ }
+@@ -1135,6 +1149,26 @@
+ 	return nv_working_change(name, NULL);
+ }
+ 
++int nv_private_mark_backup(bool dirty)
++{
++	struct file *marker;
++	int ret;
++
++	if (!dirty)
++		return nv_private_file_remove(NV_PRIVATE_BACKUP_MARKER);
++
++	marker = nv_private_file_open(NV_PRIVATE_BACKUP_MARKER, O_WRONLY | O_CREAT);
++	if (IS_ERR(marker))
++		return PTR_ERR(marker);
++	ret = vfs_fsync(marker, 0);
++	fput(marker);
++	if (ret)
++		return ret;
++
++	/* A crash after a raw write must leave the marker discoverable. */
++	return nv_working_sync_dir(&nv_working_tree);
++}
++
+ int nv_private_promote_backup(void)
+ {
+ 	struct qstr name = QSTR_INIT("nv_rdwr.bin", sizeof("nv_rdwr.bin") - 1);
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_comm.c b/drivers/hisi/modem/drv/sec_nvim/nv_comm.c
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_comm.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_comm.c
+@@ -76,56 +76,6 @@
+ struct nv_global_ctrl_stru * g_flash_emmc_info_ptr = NULL;
+ 
+ /*****************************************************************************
+- 函 数 名  : nv_create_flag_file
+- 功能描述  : 创建文件标志
+- 输入参数  : 无
+- 输出参数  : 无
+- 返 回 值  :
+-*****************************************************************************/
+-void nv_create_flag_file(const s8* path)
+-{
+-    FILE* fp;
+-
+-    if(!mdrv_file_access(path,0))
+-        return;
+-    fp = mdrv_file_open((char*)path, (char*)NV_FILE_WRITE);
+-
+-    if(fp){
+-        mdrv_file_close(fp);
+-        return;
+-    }
+-    else
+-        return;
+-}
+-
+-/*****************************************************************************
+- 函 数 名  : nv_delete_flag_file
+- 功能描述  : 删除文件标志
+- 输入参数  : 无
+- 输出参数  : 无
+- 返 回 值  :
+-*****************************************************************************/
+-void nv_delete_flag_file(const s8* path)
+-{
+-    if(mdrv_file_access((char*)path,0))
+-        return;
+-    else
+-        mdrv_file_remove((char*)path);
+-}
+-
+-/*****************************************************************************
+- 函 数 名  : nv_flag_file_isExist
+- 功能描述  : 检查文件标志是否存在
+- 输入参数  : 无
+- 输出参数  : 无
+- 返 回 值  :
+-*****************************************************************************/
+-bool nv_flag_file_isExist(const s8* path)
+-{
+-    return (mdrv_file_access((char*)path,0) == 0)?true:false;
+-}
+-
+-/*****************************************************************************
+  函 数 名  : nv_data_writeback
+  功能描述  : 回写NV镜像到各分区，包括工作分区和备份区
+  输入参数  : 无
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_comm.h b/drivers/hisi/modem/drv/sec_nvim/nv_comm.h
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_comm.h
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_comm.h
+@@ -236,9 +236,6 @@
+ s32 nv_icc_msg_proc(u32 chanid, u32 len, void * pdata);
+ u32 nv_icc_send(u32 chanid,u8* pdata,u32 len);
+ u32 nv_get_file_len(FILE * fp);
+-void nv_create_flag_file(const s8* path);
+-void nv_delete_flag_file(const s8* path);
+-bool nv_flag_file_isExist(const s8* path);
+ u32  nv_data_writeback(void);
+ bool nv_read_right(void);
+ void nv_modify_print_sw(u32 arg);
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_base.c b/drivers/hisi/modem/drv/sec_nvim/nv_base.c
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_base.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_base.c
+@@ -924,11 +924,6 @@
+     if (!nv_private_storage_ready())
+         return -ENODEV;
+ 
+-    /* coverity[Event check_return] *//* coverity[Event unchecked_value] */
+-    if(mdrv_file_access(MODEM_LOG_ROOT"/drv/nv",0))
+-        (void)mdrv_file_mkdir(MODEM_LOG_ROOT"/drv/nv");
+-
+-
+     ret = bsp_nvm_kernel_init();
+ 
+     if (ret)
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_partition_bakup.c b/drivers/hisi/modem/drv/sec_nvim/nv_partition_bakup.c
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_partition_bakup.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_partition_bakup.c
+@@ -48,6 +48,7 @@
+ 
+ 
+ #include <linux/vmalloc.h>
++#include <linux/mutex.h>
+ #include <bsp_nvim.h>
+ #include "nv_comm.h"
+ #include "nv_ctrl.h"
+@@ -55,10 +56,28 @@
+ #include "nv_index.h"
+ #include "nv_partition_img.h"
+ #include "nv_partition_bakup.h"
++#include "nv_private.h"
+ 
+ #define THIS_MODU mod_nv
+ 
+ extern struct nv_path_info_stru g_nv_path;
++
++static DEFINE_MUTEX(nv_backup_lock);
++
++static u32 nv_bak_finish_write(void)
++{
++    u32 ret = nv_file_update(NV_BACK_PATH);
++
++    if (ret) {
++        nv_record("Backup NV index refresh failed: %#x\n", ret);
++        return ret;
++    }
++    if (nv_private_mark_backup(false)) {
++        nv_record("Backup NV marker could not be cleared\n");
++        return BSP_ERR_NV_WRITE_FILE_FAIL;
++    }
++    return NV_OK;
++}
+ 
+ /*****************************************************************************
+ Function   :nv_bak_rwbuf
+@@ -69,6 +88,7 @@
+ u32 nv_bak_rwbuf(void)
+ {
+     u32 ret;
++    int marker_error;
+ 
+     FILE* fp = NULL;
+     u8* buf;
+@@ -77,6 +97,8 @@
+     nv_global_info_s* ddr_info = (nv_global_info_s*)NV_GLOBAL_INFO_ADDR;
+     nv_file_info_s *finfo = (nv_file_info_s*)(NV_GLOBAL_CTRL_INFO_ADDR + NV_GLOBAL_CTRL_INFO_SIZE);;
+ 
++    guard(mutex)(&nv_backup_lock);
++
+     nv_debug_printf("%s start\n", __func__);
+     if(0 == ddr_info->nminfo.mem_buf_addr)
+     {
+@@ -89,7 +111,11 @@
+     offset = finfo[NV_FILE_ATTRIBUTE_RDWR-1].file_offset;
+     length = finfo[NV_FILE_ATTRIBUTE_RDWR-1].file_size;
+ 
+-    nv_create_flag_file((s8*)NV_BACK_FLAG_PATH);
++    marker_error = nv_private_mark_backup(true);
++    if (marker_error) {
++        nv_record("Backup NV marker could not be synced: %d\n", marker_error);
++        return BSP_ERR_NV_WRITE_FILE_FAIL;
++    }
+ 
+     fp = nv_file_open((s8*)NV_BACK_PATH,(s8*)NV_FILE_WRITE);
+     if(NULL == fp)
+@@ -98,7 +124,11 @@
+         return BSP_ERR_NV_NO_FILE;
+     }
+ 
+-    (void)nv_file_seek(fp, offset, SEEK_SET);
++    ret = nv_file_seek(fp, offset, SEEK_SET);
++    if (ret) {
++        nv_file_close(fp);
++        return ret;
++    }
+     buf = (u8*)SHD_DDR_P2V(ddr_info->nminfo.mem_buf_addr);
+     ret = (u32)nv_file_write(buf,1,length, fp);
+     (void)nv_file_close(fp);
+@@ -108,15 +138,7 @@
+         return BSP_ERR_NV_WRITE_FILE_FAIL;
+     }
+ 
+-    if(nv_file_update(NV_BACK_PATH))
+-    {
+-        nv_record("updata fail!\n");
+-    }
+-
+-    nv_delete_flag_file((s8*)NV_BACK_FLAG_PATH);
+-    nv_debug_printf("%s end\n", __func__);
+-
+-    return NV_OK;
++    return nv_bak_finish_write();
+ }
+ 
+ /*****************************************************************************
+@@ -130,11 +152,18 @@
+ u32 nv_bak_flush(void)
+ {
+     u32 ret;
++    int marker_error;
+ 
+     FILE* fp = NULL;
+     nv_global_info_s* ddr_info = (nv_global_info_s*)NV_GLOBAL_INFO_ADDR;
+ 
+-    nv_create_flag_file((s8*)NV_BACK_FLAG_PATH);
++    guard(mutex)(&nv_backup_lock);
++
++    marker_error = nv_private_mark_backup(true);
++    if (marker_error) {
++        nv_record("Backup NV marker could not be synced: %d\n", marker_error);
++        return BSP_ERR_NV_WRITE_FILE_FAIL;
++    }
+ 
+     fp = nv_file_open((s8*)NV_BACK_PATH,(s8*)NV_FILE_WRITE);
+     if(NULL == fp)
+@@ -151,14 +180,7 @@
+         return BSP_ERR_NV_WRITE_FILE_FAIL;
+     }
+ 
+-    if(nv_file_update(NV_BACK_PATH))
+-    {
+-        nv_record("updata fail!\n");
+-    }
+-
+-    nv_delete_flag_file((s8*)NV_BACK_FLAG_PATH);
+-
+-    return NV_OK;
++    return nv_bak_finish_write();
+ }
+ 
+ /*****************************************************************************
+@@ -195,9 +217,10 @@
+     u8 *pdata;
+     nv_file_info_s* file_info = (nv_file_info_s*)(NV_GLOBAL_CTRL_INFO_ADDR + NV_GLOBAL_CTRL_INFO_SIZE);
+ 
+-    if(nv_flag_file_isExist((s8 *)NV_BACK_FLAG_PATH))
+-    {
+-        nv_record("%s file is invalid!\n", (s8*)NV_BACK_FLAG_PATH);
++    guard(mutex)(&nv_backup_lock);
++
++    if (nv_private_file_access(NV_PRIVATE_BACKUP_MARKER, 0) != -ENOENT) {
++        nv_record("Backup NV is incomplete or its marker cannot be checked\n");
+         return NV_ERROR;
+     }
+ 
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_debug.c b/drivers/hisi/modem/drv/sec_nvim/nv_debug.c
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_debug.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_debug.c
+@@ -51,6 +51,9 @@
+ #include <linux/slab.h>
+ #include <linux/vmalloc.h>
+ #include <linux/rtc.h>
++#include <linux/file.h>
++#include <linux/fs.h>
++#include <linux/mutex.h>
+ #include <product_config.h>
+ #include <securec.h>
+ #include <bsp_dump.h>
+@@ -69,7 +72,7 @@
+ #include "nv_debug.h"
+ #include "nv_index.h"
+ #include "acore_nv_stru_drv.h"
+-#include "mdrv_rfile.h"
++#include "nv_private.h"
+ 
+ #define THIS_MODU mod_nv
+ 
+@@ -157,7 +160,8 @@
+ u32 nv_debug_init(void)
+ {
+     u32 ret;
+-    s32 fd = 0;
++    debug_ctrl_union_t saved;
++    FILE *file;
+ 
+     ret = bsp_nvm_read(NV_ID_DRV_NV_DEBUG_CFG,(u8*)&(g_nv_debug_cfg),(u32)sizeof(NV_DEBUG_CFG_STRU));
+     if(ret)
+@@ -189,34 +193,12 @@
+ 
+     /*if or not print info when write nv*/
+     (void)memset_s(&NV_DEBUG_CTRL_VALUE, sizeof(debug_ctrl_union_t), 0, sizeof(debug_ctrl_union_t));
+-    ret = (u32)bsp_access(NV_DEBUG_SWICH_PATH, 0);
+-    if(ret)
+-    {
+-        nv_printf("[debug info]debug file %s not exist, not a error\n", NV_DEBUG_SWICH_PATH);
+-    }
+-    else
+-    {
+-        fd = bsp_open(NV_DEBUG_SWICH_PATH, RFILE_RDONLY, 0660);
+-        if(fd < 0)
+-        {
+-            nv_printf("open %s fail\n", NV_DEBUG_SWICH_PATH);
+-        }
+-        else
+-        {
+-            ret = (u32)bsp_read((u32)fd, (s8 *)&NV_DEBUG_CTRL_VALUE, (u32)sizeof(debug_ctrl_union_t));
+-            if(bsp_close((u32)fd))
+-            {
+-                nv_printf("close debug file %s fail\n", NV_DEBUG_SWICH_PATH);
+-                return NV_OK;
+-            }
+-            if(sizeof(debug_ctrl_union_t) != ret)
+-            {
+-                nv_printf("read file fail, ret = 0x%x\n", ret);
+-                return NV_OK;
+-            }
+-        }
+-    }
+-
++    file = nv_file_open(NV_PRIVATE_DEBUG_SWITCH, NV_FILE_READ);
++    if (file) {
++        ret = nv_file_read((u8 *)&saved, 1, sizeof(saved), file);
++        if (nv_file_close(file) == NV_OK && ret == sizeof(saved))
++            NV_DEBUG_CTRL_VALUE = saved;
++    }
+     return NV_OK;
+ }
+ 
+@@ -273,7 +255,6 @@
+ }
+ 
+ 
+-#define BACK_DDR_DATA_PATH MODEM_LOG_ROOT"/drv/nv/ddr_nv.bin"
+ u32 nv_debug_store_ddr_data(void)
+ {
+     u32 ret = 0;
+@@ -286,16 +267,16 @@
+         return NV_OK;
+     }
+ 
+-    dst_fp = mdrv_file_open(BACK_DDR_DATA_PATH, NV_FILE_WRITE);
++    dst_fp = nv_file_open(NV_PRIVATE_DDR_DUMP, NV_FILE_WRITE);
+     if(!dst_fp)
+     {
+-        nv_printf("open %s fail\n", BACK_DDR_DATA_PATH);
++        nv_printf("open %s fail\n", NV_PRIVATE_DDR_DUMP);
+         ret = BSP_ERR_NV_OPEN_FILE_FAIL;
+         goto out;
+     }
+     buf = (u8 *)NV_GLOBAL_CTRL_INFO_ADDR;
+     size = SHM_MEM_NV_SIZE - NV_GLOBAL_INFO_SIZE;
+-    ret = (u32)mdrv_file_write(buf, 1, size, dst_fp);
++    ret = (u32)nv_file_write(buf, 1, size, dst_fp);
+     if(ret != size)
+     {
+         nv_printf("nv wite file error, ret = 0x%x, size = 0x%x\n", ret, size);
+@@ -305,7 +286,7 @@
+     ret = NV_OK;
+ out:
+     nv_printf("ret = 0x%x\n", ret);
+-    if(dst_fp){mdrv_file_close(dst_fp);}
++    if(dst_fp){nv_file_close(dst_fp);}
+     return ret;
+ }
+ 
+@@ -314,7 +295,7 @@
+     FILE* src_fp;
+     FILE* dst_fp;
+     void * buf;
+-    char * dst = MODEM_LOG_ROOT"/drv/nv/nv_file.bin";
++    const char *dst = NV_PRIVATE_FILE_DUMP;
+     u32 ret;
+     u32 len;
+ 
+@@ -353,7 +334,7 @@
+         return len;
+     }
+     /*open dst file*/
+-    dst_fp = mdrv_file_open(dst, NV_FILE_WRITE);
++    dst_fp = nv_file_open(dst, NV_FILE_WRITE);
+     if(!dst_fp)
+     {
+         nv_file_close(src_fp);
+@@ -361,7 +342,7 @@
+         return BSP_ERR_NV_OPEN_FILE_FAIL;
+     }
+     /*write src file info*/
+-    ret = (u32)mdrv_file_write((void *)src, 1, (u32)strlen(src), dst_fp);
++    ret = (u32)nv_file_write((u8 *)src, 1, (u32)strlen(src), dst_fp);
+     if(ret != strlen(src))
+     {
+         nv_printf("write file info fail\n");
+@@ -373,7 +354,7 @@
+     if(!buf)
+     {
+         nv_file_close(src_fp);
+-        mdrv_file_close(dst_fp);
++        nv_file_close(dst_fp);
+         nv_printf("alloc buff fail ,len = 0x%x\n", len);
+         return BSP_ERR_NV_MALLOC_FAIL;
+     }
+@@ -388,22 +369,22 @@
+     if(ret != len)
+     {
+         nv_file_close(src_fp);
+-        mdrv_file_close(dst_fp);
++        nv_file_close(dst_fp);
+         vfree(buf);
+         nv_printf("read file len err, ret = 0x%x len = 0x%x\n", ret, len);
+         return BSP_ERR_NV_READ_FILE_FAIL;
+     }
+-    ret = (u32)mdrv_file_write(buf, 1, len, dst_fp);
++    ret = (u32)nv_file_write(buf, 1, len, dst_fp);
+     if(ret != len)
+     {
+         nv_file_close(src_fp);
+-        mdrv_file_close(dst_fp);
++        nv_file_close(dst_fp);
+         vfree(buf);
+         nv_printf("write file len err, ret = 0x%x len = 0x%x\n", ret, len);
+         return BSP_ERR_NV_WRITE_DATA_FAIL;
+     }
+     nv_file_close(src_fp);
+-    mdrv_file_close(dst_fp);
++    nv_file_close(dst_fp);
+     vfree(buf);
+     return NV_OK;
+ }
+@@ -416,22 +397,22 @@
+ *****************************************************************************/
+ u32 nv_debug_switch(debug_ctrl_union_t debug_switch, u32 type)
+ {
+-    s32 fd = 0;
++    FILE *file;
+     u32 ret = 0;
+ 
+     switch(type)
+     {
+         case NV_DEBUG_SWITCH_TYPE_FOREVER:
+-            fd = bsp_open(NV_DEBUG_SWICH_PATH, RFILE_RDWR|RFILE_CREAT, 0660);
+-            if(fd < 0)
++            file = nv_file_open(NV_PRIVATE_DEBUG_SWITCH, NV_FILE_WRITE);
++            if (!file)
+             {
+-                nv_printf("create %s fail\n", NV_DEBUG_SWICH_PATH);
++                nv_printf("create %s fail\n", NV_PRIVATE_DEBUG_SWITCH);
+                 return NV_ERROR;
+             }
+-            ret = (u32)bsp_write_sync((u32)fd, (const s8*)&debug_switch, (u32)sizeof(debug_ctrl_union_t));
+-            if(bsp_close((u32)fd))
++            ret = nv_file_write((u8 *)&debug_switch, 1, sizeof(debug_switch), file);
++            if (nv_file_close(file))
+             {
+-                nv_printf("close %s fail\n", NV_DEBUG_SWICH_PATH);
++                nv_printf("close %s fail\n", NV_PRIVATE_DEBUG_SWITCH);
+                 return NV_ERROR;
+             }
+             if(sizeof(debug_ctrl_union_t) != ret)
+@@ -776,60 +757,42 @@
+ }
+ 
+ 
+-/*系统启动log记录接口，保存到 NV_LOG_PATH 中，大小限定在 NV_LOG_MAX_SIZE*/
+-void nv_record(char* fmt,...)
+-{
+-    char   buffer[256];
+-    va_list arglist;
+-    FILE* fp = NULL;
+-    u32 ret;
+-    u32 file_len;
+-    u32 buffer_size = 0;
+-
+-    va_start(arglist, fmt);
+-    /* coverity[secure_coding] */
+-    vsnprintf(buffer,(size_t)256, fmt, arglist);/* unsafe_function_ignore: vsnprintf *//* [false alarm]:format string */
+-    va_end(arglist);
+-
+-    nv_printf("%s",buffer);
+-
+-    if(bsp_b5000_is_esl_emu_version())
+-    {
++static DEFINE_MUTEX(nv_log_lock);
++
++void nv_record(char *fmt, ...)
++{
++    char buffer[256];
++    struct file *file;
++    va_list args;
++    loff_t pos = 0;
++    size_t len;
++    ssize_t written;
++
++    va_start(args, fmt);
++    len = vscnprintf(buffer, sizeof(buffer), fmt, args);
++    va_end(args);
++    nv_printf("%s", buffer);
++
++    if (!len || !in_task() || in_atomic() || irqs_disabled() ||
++        bsp_b5000_is_esl_emu_version() || !mutex_trylock(&nv_log_lock))
+         return;
+-    }
+-
+-    if(mdrv_file_access((char*)NV_LOG_PATH,0))
+-    {
+-        fp = mdrv_file_open((char*)NV_LOG_PATH,"w+");
+-        if(!fp)
+-            return;
+-    }
+-    else
+-    {
+-        fp = mdrv_file_open((char*)NV_LOG_PATH,"r+");
+-        if(!fp)
+-            return;
+-        if(mdrv_file_seek(fp,(long)0,SEEK_END))
+-        {
+-            mdrv_file_close(fp);
+-            return;
+-        }
+-        file_len = (u32)mdrv_file_tell(fp);
+-        if((file_len + strlen(buffer))>= NV_LOG_MAX_SIZE)
+-        {
+-            mdrv_file_close(fp);
+-            fp = mdrv_file_open((char*)NV_LOG_PATH,"w+");
+-            if(!fp)
+-                return;
+-        }
+-    }
+-    ret = (u32)mdrv_file_write(buffer,1,(unsigned int)strlen(buffer),fp);
+-    if(ret != strlen(buffer))
+-    {
+-        buffer_size = (u32)strlen(buffer);
+-        nv_printf("mdrv_file_write   nv   log err!  ret :0x%x buffer len :0x%x\n",ret,buffer_size);
+-    }
+-    mdrv_file_close(fp);
++
++    file = nv_private_file_open(NV_PRIVATE_LOG, O_WRONLY | O_CREAT | O_APPEND);
++    if (IS_ERR(file))
++        goto unlock;
++    if (i_size_read(file_inode(file)) >= NV_LOG_MAX_SIZE - len) {
++        fput(file);
++        file = nv_private_file_open(NV_PRIVATE_LOG, O_WRONLY | O_TRUNC);
++        if (IS_ERR(file))
++            goto unlock;
++    }
++    written = kernel_write(file, buffer, len, &pos);
++    fput(file);
++    if (written != len)
++        nv_printf("Private NV log write returned %zd\n", written);
++
++unlock:
++    mutex_unlock(&nv_log_lock);
+ }
+ 
+ void nv_get_current_sys_time(struct rtc_time *tm)

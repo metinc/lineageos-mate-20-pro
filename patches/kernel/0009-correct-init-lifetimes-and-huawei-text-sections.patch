@@ -1,0 +1,193 @@
+diff --git a/drivers/usb/dwc3/hisi/pd.c b/drivers/usb/dwc3/hisi/pd.c
+--- a/drivers/usb/dwc3/hisi/pd.c
++++ b/drivers/usb/dwc3/hisi/pd.c
+@@ -999,7 +999,7 @@
+ }
+ 
+ /*lint +e715 +e747 +e455*/
+-static int __init pd_probe(struct platform_device *pdev)
++static int pd_probe(struct platform_device *pdev)
+ {
+ 	int ret;
+ 	struct device *dev = &pdev->dev;
+diff --git a/drivers/hisi/hisee/hisi_hisee.c b/drivers/hisi/hisee/hisi_hisee.c
+--- a/drivers/hisi/hisee/hisi_hisee.c
++++ b/drivers/hisi/hisee/hisi_hisee.c
+@@ -1644,7 +1644,7 @@
+ }
+ 
+ 
+-static int __init hisee_probe(struct platform_device *pdev)
++static int hisee_probe(struct platform_device *pdev)
+ {
+ 	struct device *pdevice = &(pdev->dev);
+ 	int ret = HISEE_OK;
+diff --git a/drivers/hisi/timekeeper/hisi_timekeeper.c b/drivers/hisi/timekeeper/hisi_timekeeper.c
+--- a/drivers/hisi/timekeeper/hisi_timekeeper.c
++++ b/drivers/hisi/timekeeper/hisi_timekeeper.c
+@@ -56,7 +56,7 @@
+ 	return;
+ }
+ 
+-static int __init hisi_timekeeper_probe(struct platform_device *pdev)
++static int hisi_timekeeper_probe(struct platform_device *pdev)
+ {
+ 	struct rtc_device *rtc = NULL;
+ 	struct device_node *np = pdev->dev.of_node;
+diff --git a/drivers/hisi/modem/drv/loadm/loadm_phone.c b/drivers/hisi/modem/drv/loadm/loadm_phone.c
+--- a/drivers/hisi/modem/drv/loadm/loadm_phone.c
++++ b/drivers/hisi/modem/drv/loadm/loadm_phone.c
+@@ -220,7 +220,7 @@
+     .attrs = his_modem_attributes,
+ };
+ 
+-static int __init his_modem_probe(struct platform_device *pdev)
++static int his_modem_probe(struct platform_device *pdev)
+ {
+     int ret = 0;
+     kthread_run(modem_sysboot_wait_start,NULL,"modem_sysboot_start");
+diff --git a/drivers/hisi/modem/drv/onoff/power_on.c b/drivers/hisi/modem/drv/onoff/power_on.c
+--- a/drivers/hisi/modem/drv/onoff/power_on.c
++++ b/drivers/hisi/modem/drv/onoff/power_on.c
+@@ -175,7 +175,7 @@
+  调用函数  :
+  被调函数  :
+ *****************************************************************************/
+-static int __init his_boot_probe(struct platform_device *pdev)
++static int his_boot_probe(struct platform_device *pdev)
+ {
+     int rt;
+     u32 channel_id = ICC_CHN_IFC << 16 | IFC_RECV_FUNC_ONOFF;
+diff --git a/drivers/hisi/modem/drv/onoff/bsp_modem_boot.c b/drivers/hisi/modem/drv/onoff/bsp_modem_boot.c
+--- a/drivers/hisi/modem/drv/onoff/bsp_modem_boot.c
++++ b/drivers/hisi/modem/drv/onoff/bsp_modem_boot.c
+@@ -253,7 +253,7 @@
+ static DEVICE_ATTR(modem_state, 0660, balong_power_get, modem_state_write);
+ /*lint -restore */
+ 
+-static int __init bsp_power_probe(struct platform_device *pdev)
++static int bsp_power_probe(struct platform_device *pdev)
+ {
+     int ret = 0;
+ 
+diff --git a/drivers/hisi/modem/drv/pm_om/pm_om_debug.c b/drivers/hisi/modem/drv/pm_om/pm_om_debug.c
+--- a/drivers/hisi/modem/drv/pm_om/pm_om_debug.c
++++ b/drivers/hisi/modem/drv/pm_om/pm_om_debug.c
+@@ -645,7 +645,7 @@
+     .attrs = pm_stat_info_off_attributes,
+ };
+ 
+-static int __init pm_info_probe(struct platform_device *pdev)
++static int pm_info_probe(struct platform_device *pdev)
+ {
+     int ret = 0;
+     struct pm_om_ctrl *ctrl = pm_om_ctrl_get();
+diff --git a/drivers/hisi/modem/drv/socp/socp_ind_delay.c b/drivers/hisi/modem/drv/socp/socp_ind_delay.c
+--- a/drivers/hisi/modem/drv/socp/socp_ind_delay.c
++++ b/drivers/hisi/modem/drv/socp/socp_ind_delay.c
+@@ -243,7 +243,7 @@
+ * 返 回 值  : 成功与否
+ *****************************************************************************/
+ 
+-static int __init socp_memalloc_probe(struct platform_device *pdev)
++static int socp_memalloc_probe(struct platform_device *pdev)
+ {
+     u32 ulTimeout=0;
+     s32 ret;
+diff --git a/drivers/hisi/modem/drv/sysctrl/sysctrl.c b/drivers/hisi/modem/drv/sysctrl/sysctrl.c
+--- a/drivers/hisi/modem/drv/sysctrl/sysctrl.c
++++ b/drivers/hisi/modem/drv/sysctrl/sysctrl.c
+@@ -122,7 +122,7 @@
+ }
+ EXPORT_SYMBOL_GPL(bsp_sysctrl_addr_phy_byindex);
+ 
+-int __init sysctrl_init(void)
++int sysctrl_init(void)
+ {
+ 	u32 i;
+ 	struct device_node *node = NULL;
+diff --git a/drivers/staging/android/ion/hisi/of_hisi_ion.c b/drivers/staging/android/ion/hisi/of_hisi_ion.c
+--- a/drivers/staging/android/ion/hisi/of_hisi_ion.c
++++ b/drivers/staging/android/ion/hisi/of_hisi_ion.c
+@@ -131,7 +131,7 @@
+ 	return NULL;
+ }
+ 
+-static int  hisi_ion_reserve_area(struct reserved_mem *rmem)
++static int __init hisi_ion_reserve_area(struct reserved_mem *rmem)
+ {
+ 	char *status   = NULL;
+ 	int  namesize = 0;
+diff --git a/drivers/staging/android/ion/ion_secsg_heap.c b/drivers/staging/android/ion/ion_secsg_heap.c
+--- a/drivers/staging/android/ion/ion_secsg_heap.c
++++ b/drivers/staging/android/ion/ion_secsg_heap.c
+@@ -58,7 +58,7 @@
+ static struct ion_sec_cma hisi_secsg_cmas[SEC_SG_CMA_NUM];
+ static unsigned int secsg_cma_num;
+ 
+-int hisi_sec_cma_set_up(struct reserved_mem *rmem)
++int __init hisi_sec_cma_set_up(struct reserved_mem *rmem)
+ {
+ 	phys_addr_t align = PAGE_SIZE << max(MAX_ORDER - 1, pageblock_order);
+ 	phys_addr_t mask = align - 1;
+diff --git a/drivers/staging/android/ion/ion_dma_pool_heap.c b/drivers/staging/android/ion/ion_dma_pool_heap.c
+--- a/drivers/staging/android/ion/ion_dma_pool_heap.c
++++ b/drivers/staging/android/ion/ion_dma_pool_heap.c
+@@ -75,7 +75,7 @@
+ 
+ struct cma *hisi_camera_pool;
+ 
+-static int  hisi_camera_pool_set_up(struct reserved_mem *rmem)
++static int __init hisi_camera_pool_set_up(struct reserved_mem *rmem)
+ {
+ 	phys_addr_t align = PAGE_SIZE << max(MAX_ORDER - 1, pageblock_order);
+ 	phys_addr_t mask = align - 1;
+diff --git a/drivers/hisi/modem/drv/buildin/buildin.c b/drivers/hisi/modem/drv/buildin/buildin.c
+--- a/drivers/hisi/modem/drv/buildin/buildin.c
++++ b/drivers/hisi/modem/drv/buildin/buildin.c
+@@ -278,7 +278,7 @@
+ *
+ * 返 回 值  : 成功与否
+ *****************************************************************************/
+-static int socp_reserve_area(struct reserved_mem *rmem)
++static int __init socp_reserve_area(struct reserved_mem *rmem)
+ {
+     char *status  ;
+ 
+diff --git a/mm/hisi/pmalloc.c b/mm/hisi/pmalloc.c
+--- a/mm/hisi/pmalloc.c
++++ b/mm/hisi/pmalloc.c
+@@ -50,7 +50,8 @@
+ 
+ static LIST_HEAD(pmalloc_final_list);
+ static __initdata LIST_HEAD(pmalloc_tmp_list);
+-static struct list_head *pmalloc_list = &pmalloc_tmp_list;
++/* Redirected to pmalloc_final_list by pmalloc_late_init before init is freed. */
++static struct list_head *pmalloc_list __refdata = &pmalloc_tmp_list;
+ static DEFINE_MUTEX(pmalloc_mutex);
+ static struct kobject *pmalloc_kobject;
+ 
+diff --git a/scripts/mod/modpost.c b/scripts/mod/modpost.c
+--- a/scripts/mod/modpost.c
++++ b/scripts/mod/modpost.c
+@@ -892,7 +892,7 @@
+ 		".kprobes.text", ".cpuidle.text"
+ #define OTHER_TEXT_SECTIONS ".ref.text", ".head.text", ".spinlock.text", \
+ 		".fixup", ".entry.text", ".exception.text", ".text.*", \
+-		".coldtext"
++		".coldtext", ".cfc.text"
+ 
+ #define INIT_SECTIONS      ".init.*"
+ #define MEM_INIT_SECTIONS  ".meminit.*"
+diff --git a/drivers/hisi/modem/modem_symbol.c b/drivers/hisi/modem/modem_symbol.c
+--- a/drivers/hisi/modem/modem_symbol.c
++++ b/drivers/hisi/modem/modem_symbol.c
+@@ -151,7 +151,7 @@
+ 
+ extern int dw_mci_check_himntn(int feature);
+ EXPORT_SYMBOL(dw_mci_check_himntn);
+-EXPORT_SYMBOL(sd_sim_detect_run);
++/* sd_sim_detect_run is already exported by dw_mmc_mux_sdsim.c. */
+ EXPORT_SYMBOL(detect_status_to_string);
+ EXPORT_SYMBOL(sd_sim_detect_status_current);
+ 

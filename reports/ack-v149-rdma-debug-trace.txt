@@ -1,0 +1,68 @@
+GPU_KMS_RENDERER Mali-G76 MC10 (Panfrost)
+GPU_KMS_BOTH_BUFFERS_RENDERED_AND_READ_BACK
+GPU_KMS_FIRST_SUBMITTED
+GPU_KMS_FLIP_EVENT sequence=35 timestamp=80.420610
+GPU_KMS_TWO_BUFFERS_SUBMITTED_CHECK_KERNEL_AND_DISPLAY
+GPU_KMS_EXPORTED_DISPLAY_FENCES_IDENTIFIED
+GPU_KMS_FLIP_EVENT sequence=37 timestamp=80.452918
+GPU_KMS_THREE_BUFFERS_SUBMITTED
+GPU_KMS_FLIP_EVENT sequence=40 timestamp=80.501388
+GPU_KMS_RECYCLE_FRAME 0 buffer=0 channel=2
+GPU_KMS_FLIP_EVENT sequence=52 timestamp=80.695253
+GPU_KMS_RECYCLE_FRAME 1 buffer=1 channel=0
+GPU_KMS_FLIP_EVENT sequence=64 timestamp=80.889098
+GPU_KMS_RECYCLE_FRAME 2 buffer=2 channel=1
+GPU_KMS_FLIP_EVENT sequence=76 timestamp=81.082916
+GPU_KMS_RECYCLE_FRAME 3 buffer=0 channel=2
+GPU_KMS_FLIP_EVENT sequence=88 timestamp=81.276773
+GPU_KMS_RECYCLE_FRAME 4 buffer=1 channel=0
+GPU_KMS_FLIP_EVENT sequence=100 timestamp=81.470616
+GPU_KMS_RECYCLE_FRAME 5 buffer=2 channel=1
+GPU_KMS_THREE_RECYCLE_FENCE_AND_RENDER_PASSED
+LYA_RDMA_DEBUG_TRACE_BEGIN
+        linker64-649     [006] .....    80.337550: lya_kms_direct_update_locked: lya_mctl_itf phase=latch status=0000002f
+        linker64-649     [006] .....    80.337551: lya_kms_direct_update_locked: lya_rdma_debug phase=latch dbg0=00920030 dbg1=45008888
+        linker64-649     [006] .....    80.352646: lya_kms_direct_update_locked: lya_mctl_itf phase=before_retire status=0000003f
+        linker64-649     [006] .....    80.352647: lya_kms_direct_update_locked: lya_rdma_debug phase=before_retire dbg0=c0000000 dbg1=00000000
+        linker64-649     [006] .....    80.352648: lya_kms_direct_update_locked: lya_mctl_itf phase=retire status=0000003f
+   kworker/u32:2-79      [002] .....    80.886787: lya_kms_direct_update_locked: lya_mctl_itf phase=latch status=0000002f
+   kworker/u32:2-79      [002] .....    80.886790: lya_kms_direct_update_locked: lya_rdma_debug phase=latch dbg0=00a90033 dbg1=4a048848
+   kworker/u32:2-79      [002] .....    80.901881: lya_kms_direct_update_locked: lya_mctl_itf phase=before_retire status=0000003f
+   kworker/u32:2-79      [002] .....    80.901883: lya_kms_direct_update_locked: lya_rdma_debug phase=before_retire dbg0=c0000000 dbg1=00000000
+   kworker/u32:2-79      [002] .....    80.901886: lya_kms_direct_update_locked: lya_mctl_itf phase=retire status=0000003f
+   kworker/u32:2-79      [002] .....    80.919094: lya_kms_direct_update_locked: lya_mctl_itf phase=latch status=0000002f
+   kworker/u32:2-79      [002] .....    80.919096: lya_kms_direct_update_locked: lya_rdma_debug phase=latch dbg0=00870033 dbg1=45008888
+   kworker/u32:2-79      [002] .....    80.934189: lya_kms_direct_update_locked: lya_mctl_itf phase=before_retire status=0000003f
+   kworker/u32:2-79      [002] .....    80.934192: lya_kms_direct_update_locked: lya_rdma_debug phase=before_retire dbg0=c0000000 dbg1=00000000
+   kworker/u32:2-79      [002] .....    80.934196: lya_kms_direct_update_locked: lya_mctl_itf phase=retire status=0000003f
+   kworker/u32:2-79      [002] .....    80.967564: lya_kms_direct_update_locked: lya_mctl_itf phase=latch status=0000002f
+   kworker/u32:2-79      [002] .....    80.967566: lya_kms_direct_update_locked: lya_rdma_debug phase=latch dbg0=00210033 dbg1=40008888
+   kworker/u32:2-79      [002] .....    80.982659: lya_kms_direct_update_locked: lya_mctl_itf phase=before_retire status=0000003f
+   kworker/u32:2-79      [002] .....    80.982662: lya_kms_direct_update_locked: lya_rdma_debug phase=before_retire dbg0=c0000000 dbg1=00000000
+   kworker/u32:2-79      [002] .....    80.982666: lya_kms_direct_update_locked: lya_mctl_itf phase=retire status=0000003f
+   kworker/u32:2-79      [002] .....    81.161429: lya_kms_direct_update_locked: lya_mctl_itf phase=latch status=0000002f
+   kworker/u32:2-79      [002] .....    81.161431: lya_kms_direct_update_locked: lya_rdma_debug phase=latch dbg0=00210033 dbg1=40008888
+   kworker/u32:2-79      [002] .....    81.176525: lya_kms_direct_update_locked: lya_mctl_itf phase=before_retire status=0000003f
+   kworker/u32:2-79      [002] .....    81.176528: lya_kms_direct_update_locked: lya_rdma_debug phase=before_retire dbg0=c0000000 dbg1=00000000
+   kworker/u32:2-79      [002] .....    81.176532: lya_kms_direct_update_locked: lya_mctl_itf phase=retire status=0000003f
+   kworker/u32:2-79      [002] .....    81.355274: lya_kms_direct_update_locked: lya_mctl_itf phase=latch status=0000002f
+   kworker/u32:2-79      [002] .....    81.355277: lya_kms_direct_update_locked: lya_rdma_debug phase=latch dbg0=00200033 dbg1=40008888
+   kworker/u32:2-79      [002] .....    81.370370: lya_kms_direct_update_locked: lya_mctl_itf phase=before_retire status=0000003f
+   kworker/u32:2-79      [002] .....    81.370373: lya_kms_direct_update_locked: lya_rdma_debug phase=before_retire dbg0=c0000000 dbg1=00000000
+   kworker/u32:2-79      [002] .....    81.370377: lya_kms_direct_update_locked: lya_mctl_itf phase=retire status=0000003f
+   kworker/u32:2-79      [002] .....    81.549092: lya_kms_direct_update_locked: lya_mctl_itf phase=latch status=0000002f
+   kworker/u32:2-79      [002] .....    81.549094: lya_kms_direct_update_locked: lya_rdma_debug phase=latch dbg0=00210033 dbg1=40008888
+   kworker/u32:2-79      [002] .....    81.564187: lya_kms_direct_update_locked: lya_mctl_itf phase=before_retire status=0000003f
+   kworker/u32:2-79      [002] .....    81.564190: lya_kms_direct_update_locked: lya_rdma_debug phase=before_retire dbg0=c0000000 dbg1=00000000
+   kworker/u32:2-79      [002] .....    81.564194: lya_kms_direct_update_locked: lya_mctl_itf phase=retire status=0000003f
+   kworker/u32:2-79      [002] .....    81.742950: lya_kms_direct_update_locked: lya_mctl_itf phase=latch status=0000002f
+   kworker/u32:2-79      [002] .....    81.742953: lya_kms_direct_update_locked: lya_rdma_debug phase=latch dbg0=00b80033 dbg1=4a048848
+   kworker/u32:2-79      [002] .....    81.758044: lya_kms_direct_update_locked: lya_mctl_itf phase=before_retire status=0000003f
+   kworker/u32:2-79      [002] .....    81.758047: lya_kms_direct_update_locked: lya_rdma_debug phase=before_retire dbg0=c0000000 dbg1=00000000
+   kworker/u32:2-79      [002] .....    81.758051: lya_kms_direct_update_locked: lya_mctl_itf phase=retire status=0000003f
+   kworker/u32:2-79      [002] .....    81.936793: lya_kms_direct_update_locked: lya_mctl_itf phase=latch status=0000002f
+   kworker/u32:2-79      [002] .....    81.936796: lya_kms_direct_update_locked: lya_rdma_debug phase=latch dbg0=00c40033 dbg1=4a048848
+   kworker/u32:2-79      [002] .....    81.951888: lya_kms_direct_update_locked: lya_mctl_itf phase=before_retire status=0000003f
+   kworker/u32:2-79      [002] .....    81.951890: lya_kms_direct_update_locked: lya_rdma_debug phase=before_retire dbg0=c0000000 dbg1=00000000
+   kworker/u32:2-79      [002] .....    81.951894: lya_kms_direct_update_locked: lya_mctl_itf phase=retire status=0000003f
+LYA_RDMA_DEBUG_TRACE_END

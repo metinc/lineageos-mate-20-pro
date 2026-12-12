@@ -1,0 +1,31 @@
+{
+  "timestamp_utc": "2026-11-12T19:19:14.259552+00:00",
+  "mode": "check",
+  "status": "validated",
+  "projects": {
+    "external/minigbm": {
+      "upstream_head": "ce79bbee67b3e2ea7abb110e1415e9ceceaa6471",
+      "unrelated_dirty_paths_preserved": []
+    }
+  },
+  "results": [
+    {
+      "project": "external/minigbm",
+      "file": "001-minigbm-lya-linear-backend.patch",
+      "sha256": "e4aafcbde9115c23ca19be787247f2268b555a6b2988d5870de8ebf70fc711bd",
+      "upstream_head": "ce79bbee67b3e2ea7abb110e1415e9ceceaa6471",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "external/minigbm",
+      "file": "002-minigbm-release-lya-allocator-master.patch",
+      "sha256": "bdb6c3f027d1c22cbcf1d78c5d1c86aff9661f218660aec2fa6d7673f45af768",
+      "upstream_head": "ce79bbee67b3e2ea7abb110e1415e9ceceaa6471",
+      "action": "already-applied",
+      "applied": true
+    }
+  ],
+  "compilation": "not-run",
+  "boot_test": "not-run"
+}

@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "status": "isolated_source_review_candidate",
+  "source_repository": "https://github.com/Coconutat/android_kernel_huawei_kirin980",
+  "source_revision": "e8787d9a77f81aa0a4a65e7b6ff18b12322b553d",
+  "files_sha256": {
+    "arch/alpha/include/uapi/asm/mman.h": "a9c9dc6674a6aef1c9dd51b5a8050589b3343667253943baad2084a11665bae1",
+    "arch/mips/include/uapi/asm/mman.h": "3394428538de4dc4cbce65f933cf946e1de9b5693b0324f8bd0bb0c095335959",
+    "arch/parisc/include/uapi/asm/mman.h": "3a2ab583b0f5ed754e39f9f38284d76c578576b361729e572e608d4984077bb6",
+    "arch/x86/Kconfig": "feae26dababf240c6d2209a8fe2205fb7365635a1186528e9f084e6e272ec3b5",
+    "arch/xtensa/include/uapi/asm/mman.h": "bccd83fbfb45f143d023b8f2cd2238c12ea1cf8024e46a2262b063baf4c99c94",
+    "fs/proc/task_mmu.c": "067c056e1ed0a4e85e0987a4069fe556fe8d64440724c0988788573a89f733f1",
+    "include/linux/mm.h": "11fcd2131b28a1918f3a8b381bf2ce9854e59c864ffb63bd7fd21b14b9e8258f",
+    "include/trace/events/mmflags.h": "e607c9015ec82ec58da1271fde30eceb7fc866400c4affab9ed3c8a4f83e04b0",
+    "include/uapi/asm-generic/mman-common.h": "64e15c0846ed08f2547148931bc18d7585ef26982e2078b9cf928145e3f0257b",
+    "kernel/fork.c": "1976e77f8d7170ea5d954d2b27cc78ff41cfcd4ccb59f35055d80b62b64e6af6",
+    "mm/madvise.c": "55498c507af9edf2f90230e4ad469d5c1c6836f2969f8bd2071e7b8d026fd1ca"
+  },
+  "patches": [
+    {
+      "file": "0001-vma-reserve-wipeonfork-bit.patch",
+      "sha256": "399b40673470242bd0ddf78eda17ae86109528873ce527f189eeecbd9e2f6539",
+      "upstream_commit": "df3735c5b40fad8d0d28eb8ab065fe955b3347ee",
+      "upstream_url": "https://github.com/torvalds/linux/commit/df3735c5b40fad8d0d28eb8ab065fe955b3347ee",
+      "upstream_patch_sha256": "399b40673470242bd0ddf78eda17ae86109528873ce527f189eeecbd9e2f6539",
+      "adaptation": "Unmodified upstream prerequisite; next patch corrects its MPX mask typo."
+    },
+    {
+      "file": "0002-correct-mpx-bitmask.patch",
+      "sha256": "bb7afd20a74246efc9e53f01f22708ac02ac265914cf7c1e5a19b75f94b8d3ce",
+      "upstream_commit": "fa87b91c94a8fd2c8502b6761be2d08a8e9bcf55",
+      "upstream_url": "https://github.com/torvalds/linux/commit/fa87b91c94a8fd2c8502b6761be2d08a8e9bcf55",
+      "upstream_patch_sha256": "bb7afd20a74246efc9e53f01f22708ac02ac265914cf7c1e5a19b75f94b8d3ce",
+      "adaptation": "Unmodified upstream fix; required with prerequisite despite ARM64 not using MPX."
+    },
+    {
+      "file": "0003-mm-add-wipeonfork.patch",
+      "sha256": "97b46f79885aa70d90e49cc58e64f8df73ba996e91b9f3a49aa78db298e2a22e",
+      "upstream_commit": "d2cd9ede6e193dd7d88b6d27399e96229a551b19",
+      "upstream_url": "https://github.com/torvalds/linux/commit/d2cd9ede6e193dd7d88b6d27399e96229a551b19",
+      "upstream_patch_sha256": "6fe5306f30edc4e33aafd5acb5b990d3b05d88189fdb7b989ded7d31f4b49a18",
+      "adaptation": "Context adapted to Huawei4.9; preserves speculative page fault and existing userfaultfd reset."
+    },
+    {
+      "file": "0004-fork-defer-wipe-anon-vma-until-fault.patch",
+      "sha256": "492dd176a95bc753490953726a07f7b81362ecba7f2bd6ab97b79310029a3bb2",
+      "upstream_commit": "93949bb21b52aae924fd26f9775c8655dd9e885e",
+      "upstream_url": "https://github.com/torvalds/linux/commit/93949bb21b52aae924fd26f9775c8655dd9e885e",
+      "upstream_patch_sha256": "903b06f35dbdb5f3fc27281325ef4d09b08ea379c06f64258aa911ea3aa8a40a",
+      "adaptation": "Context-only adaptation of required anon_vma correctness fix."
+    }
+  ],
+  "pixel_reference": {
+    "revision": "5a72ebfd04ec1d3199873ea8b7334c7bb251be1b",
+    "path": "backport-tools/README.md",
+    "url": "https://github.com/xbill9/android_kernel_google_msm-4.9/blob/5a72ebfd04ec1d3199873ea8b7334c7bb251be1b/backport-tools/README.md",
+    "sha256": "96728afe60bcb4f3d28735cce810cdffb3bc985340994c11e2bf5670b5d71a33"
+  },
+  "bionic_requirement": {
+    "revision": "ff3bb041547924ac1a7504e4b3bd3ea18169ca2f",
+    "path": "libc/upstream-openbsd/android/include/arc4random.h"
+  },
+  "registered_in_kernel_prepare": false,
+  "kernel_units_compiled": false,
+  "target_runtime_tested": false,
+  "config_changes": [],
+  "flash_ready": false
+}

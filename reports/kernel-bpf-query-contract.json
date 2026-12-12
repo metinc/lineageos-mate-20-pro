@@ -1,0 +1,38 @@
+{
+  "status": "source_contract_checked",
+  "android_connectivity_commit": "7c04d866538e6f689823b769fb5c1e614ca0e295",
+  "reference_kernel_commit": "48bda3e412ba343d546382a5f8dc02a00cbaef99",
+  "inputs": {
+    "work/android/packages/modules/Connectivity/bpf/netd/BpfHandler.cpp": "6e12bb65318d2a9109c6d04a693c10c517cd7ca868debe289f499b43fc14f0c4",
+    "work/android/packages/modules/Connectivity/bpf/syscall_wrappers/include/BpfSyscallWrappers.h": "3a4357dd87df81b4321ee1539eed488e24a1947bc377c9c598d1118691988fa6",
+    "work/kernel-4.14-review/source/kernel/bpf/syscall.c": "ddee4019a8e19929dbad9e3ce985ae2532a87d389e03237dd473b367ef1753cc",
+    "work/kernel-4.14-review/source/kernel/bpf/cgroup.c": "db63319141e2fa79e24d4bb97444e6a1e6b2002c834dfc9ddd0d1908c2ed38f8",
+    "work/kernel-4.14-review/source/kernel/cgroup/cgroup.c": "9f01aa3019f87473f42ec54e78fbe420a4c1d0b97d6a1e02e6d667b372b562e4"
+  },
+  "consumer": "BpfHandler checks attached program IDs with queryProgram after attachment when kernel selection enables the corresponding hooks. Android17 minimum remains 5.10.",
+  "wire_abi": {
+    "command": 16,
+    "target_fd": 0,
+    "attach_type": 4,
+    "query_flags": 8,
+    "attach_flags_output": 12,
+    "prog_ids": 16,
+    "prog_cnt_in_out": 24,
+    "implemented_prefix_bytes": 28,
+    "kernel_union_bytes_unchanged": 48
+  },
+  "implemented": [
+    "CAP_NET_ADMIN gate, existing global unprivileged BPF gate retained",
+    "Existing ingress/egress types only; unknown flags/types/tails rejected",
+    "Direct or effective inherited single program ID; flags describe local attachment even for effective queries",
+    "Count-only query with zero input count or null ID pointer",
+    "cgroup reference and common cgroup_mutex cover traversal, ID dereference and user copies",
+    "Existing attach/detach, inheritance, data path and cgroup_bpf structure unchanged"
+  ],
+  "limits": [
+    "No BPF_F_ALLOW_MULTI or additional socket/cgroup hook implementation.",
+    "Single-program capacity is zero or one; input count zero requests count-only per reference, so no multi-result ENOSPC case is claimed.",
+    "Nonzero input attach_flags is ignored as an output field, matching the inspected reference.",
+    "No change to kernel version, loader guards, selected programs, Android systemimages or live firewall configuration."
+  ]
+}

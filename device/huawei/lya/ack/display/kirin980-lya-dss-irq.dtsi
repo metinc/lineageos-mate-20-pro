@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* Compile-only: enabling this node owns and reprograms PDP interrupt masks. */
+/ {
+	lya_dss_irq: dss-irq@e8612000 {
+		compatible = "huawei,kirin980-lya-dss-irq";
+		reg = <0 0xe8612000 0 0x1000>, <0 0xe867d000 0 0x1000>;
+		interrupt-parent = <&gic>;
+		interrupts = <0 245 4>;
+		huawei,experimental-dss-irq;
+		status = "disabled";
+	};
+};

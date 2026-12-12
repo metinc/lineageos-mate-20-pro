@@ -1,0 +1,50 @@
+{
+  "status": "single_feature_experiment_completed_MMU_still_disabled",
+  "reference_49": {
+    "hw_afdbm_config": false,
+    "va_bits": 39,
+    "tcr_literal": "0x30b5593519",
+    "tcr_requested_with_observed_parange_2": "0x32b5593519",
+    "mair_requested": "0xbbff440c0400",
+    "tcr_ha_requested": false,
+    "tcr_hd_requested": false,
+    "note": "TCR value is derived from linked code and observed PARange, not a new live readback of the working kernel."
+  },
+  "ack_hardware_observation": {
+    "report": "reports/kernel-ack-boot-map-device.json",
+    "hw_afdbm_config": true,
+    "va_bits": 48,
+    "tcr_readback": "0xb2b5503510",
+    "tcr_ha": true,
+    "tcr_hd": false
+  },
+  "next_experiment": {
+    "config": "Disable CONFIG_ARM64_HW_AFDBM in LYA screen fragment, preserving 48-bit geometry, mappings, MAIR, SCTLR request and firmware diagnostics.",
+    "expected_tcr_for_parange_2": "0x32b5503510",
+    "requirements": [
+      "Rebuild and inspect embedded config.",
+      "Check TCR.HA/HD are clear in every QEMU case before MMU enable.",
+      "Revalidate map permissions, PI transition, guard and firmware display against the new linked Image.",
+      "Use physical rollback and partition readback as for earlier diagnostic boots."
+    ],
+    "hardware_result": "completed_see_experiment_result"
+  },
+  "limitations": [
+    "This configuration difference is not proof of the firmware rejection cause.",
+    "MAIR index ordering and 39/48-bit address geometry remain separate differences; changing either requires coherent page-table validation."
+  ],
+  "sources": {
+    "work/kernel-screen-log/out/.config": "aee9f910330a5d15ada2c06642b7849b6391730dbecea05922c03ac1e4d4787d",
+    "artifacts/kernel-ack-screen-20a22e54cfff/kernel.config": "7f5855e0c44e9ec427ae7453df559423b9ba16f4aea99ef08cced9ae18a7a177",
+    "work/kernel-screen-log/out/vmlinux": "05196fe8b36d2ab9f9d3f963633500f612d202e413b3cb28ae9220cbb7b2b6b7",
+    "work/kernel-screen-log/kernel/source/arch/arm64/mm/proc.S": "e2757ef5783e2444dfd4063e2d382d234cf7c167b3bd3753b7095d7711c09581",
+    "work/kernel-ack-6.18/lya-kernel/arch/arm64/mm/proc.S": "3409a3c511242ca14bc7827d7a9deef676a0fee7c5517a4b21144146cc30b72c",
+    "work/kernel-ack-6.18/boot-map-host-tests/working-49-cpu-setup.txt": "3b22727503ffd0b7e07e1bb35cc423592b7dd08263ee07537bffb4900051deab"
+  },
+  "experiment_result": {
+    "report": "reports/kernel-ack-afdbm-off-device.json",
+    "tcr_readback": "0x00000032b5503510",
+    "sctlr_readback": "0x30500800",
+    "hardware_result": "intended_TCR_change_verified_MMU_still_disabled"
+  }
+}

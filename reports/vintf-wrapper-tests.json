@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "test_count": 15,
+  "command": "python3 -m unittest discover -s tests -p test_check_vendor_compatibility.py -v",
+  "scope": "wrapper guards, native --check-one and --check-compat wiring with synthetic inputs and mocked execution; not native VINTF validation",
+  "actual_captured_input_validation": {
+    "count": 12,
+    "status": "passed"
+  },
+  "native_validation": "not_run_missing_build_outputs_and_host_tools",
+  "phone_operations": 0,
+  "files": {
+    "scripts/check_vendor_compatibility.py": "f1b8eedcc277bbe7e368686b35bbd3d341668d938fef40bd012fe9f8bee7dfc5",
+    "tests/test_check_vendor_compatibility.py": "92962b5b232167835f0ea87fb61df9518e1077fc5cc7d87444f95ef90ff4d987",
+    "docs/offline-vintf-check.md": "49dd6f276d70a705ecda6aa2dc73cca4c11e881d028ef775c1ddb06872caa6be"
+  }
+}

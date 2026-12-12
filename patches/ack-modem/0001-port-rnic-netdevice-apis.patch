@@ -1,0 +1,154 @@
+--- a/drivers/hisi/modem/tafnew/acore/rnic/driver/rnic_dev_main.c
++++ b/drivers/hisi/modem/tafnew/acore/rnic/driver/rnic_dev_main.c
+@@ -726,7 +726,7 @@
+ 		dev->max_mtu = rnic_check_rmnet_iwlan(devid) ?
+ 			       RNIC_MAX_MTU : RNIC_DEFAULT_MTU;
+ #endif
+-		memcpy(dev->dev_addr, dst_mac, ETH_ALEN); /* unsafe_function_ignore: memcpy */
++		eth_hw_addr_set(dev, dst_mac);
+ 		dev->netdev_ops = &rnic_dev_ops;
+ 
+ 		priv = (struct rnic_dev_priv_s *)netdev_priv(dev);
+@@ -740,7 +740,7 @@
+ 		skb_queue_head_init(&priv->napi_queue);
+ 		skb_queue_head_init(&priv->pend_queue);
+ 		skb_queue_head_init(&priv->process_queue);
+-		netif_napi_add(dev, &priv->napi, rnic_napi_poll, 16);
++		netif_napi_add_weight(dev, &priv->napi, rnic_napi_poll, 16);
+ 
+ 
+ 		memcpy(priv->v4_eth_header.h_dest, dst_mac, ETH_ALEN);   /* unsafe_function_ignore: memcpy */
+--- a/drivers/hisi/modem/tafnew/acore/rnic/driver/rnic_dev_handle.c
++++ b/drivers/hisi/modem/tafnew/acore/rnic/driver/rnic_dev_handle.c
+@@ -213,7 +213,7 @@
+  Output       : None
+  Return Value : void
+ *****************************************************************************/
+-void rnic_napi_schedule(void *info)
++static void rnic_napi_schedule(void *info)
+ {
+ 	struct rnic_dev_priv_s *priv = (struct rnic_dev_priv_s *)info;
+ 	uint32_t cur_cpu;
+@@ -238,7 +238,7 @@
+  Output       : None
+  Return Value : void
+ *****************************************************************************/
+-void rnic_napi_schedule_smp_on(struct rnic_dev_priv_s *priv, int targ_cpu)
++static void rnic_napi_schedule_smp_on(struct rnic_dev_priv_s *priv, int targ_cpu)
+ {
+ 	int wait = 0; /* asynchronous IPI */
+ 
+@@ -265,7 +265,7 @@
+ 
+ 	napi_cpu = atomic_read(&priv->napi_cpu);
+ 	if ((napi_cpu >= 0) && (napi_cpu < nr_cpu_ids)) {
+-		get_online_cpus();
++		cpus_read_lock();
+ 		if (!cpu_online(napi_cpu)) {
+ 			rnic_napi_schedule(priv);
+ 			priv->lb_stats[napi_cpu].dispatch_fail_num++;
+@@ -273,7 +273,7 @@
+ 		else {
+ 			rnic_napi_schedule_smp_on(priv, napi_cpu);
+ 		}
+-		put_online_cpus();
++		cpus_read_unlock();
+ 	}
+ }
+ 
+@@ -321,12 +321,11 @@
+  Description  : Packet reveive function of packet for non napi.
+  Input        : skb: sk buffer
+                 priv: private info of netdevice
+-                in_intr: in interrupt
+  Output       : None
+  Return Value : void
+ *****************************************************************************/
+ STATIC void rnic_net_rx_skb(struct sk_buff *skb,
+-					struct rnic_dev_priv_s *priv, bool in_intr)
++					struct rnic_dev_priv_s *priv)
+ {
+ 	struct rnic_dev_ethhdr *eth;
+ 	uint32_t data_len = skb->len;
+@@ -338,10 +337,8 @@
+ 
+ 	skb->protocol = eth_type_trans(skb, priv->netdev);
+ 
+-	if (in_intr)
+-		netif_rx(skb);
+-	else
+-		netif_rx_ni(skb);
++	/* ACK netif_rx handles both interrupt and process context. */
++	netif_rx(skb);
+ 
+ 	priv->stats.rx_packets++;
+ 	priv->stats.rx_bytes += data_len;
+@@ -364,9 +361,9 @@
+ 		if (priv->napi_enable)
+ 			__skb_queue_tail(&priv->pend_queue, skb);
+ 		else
+-			rnic_net_rx_skb(skb, priv, true);
++			rnic_net_rx_skb(skb, priv);
+ 	} else {
+-		rnic_net_rx_skb(skb, priv, false);
++		rnic_net_rx_skb(skb, priv);
+ 	}
+ }
+ 
+--- a/drivers/hisi/modem/tafnew/acore/rnic/driver/rnic_dev_handle.h
++++ b/drivers/hisi/modem/tafnew/acore/rnic/driver/rnic_dev_handle.h
+@@ -88,6 +88,9 @@
+ void rnic_spe_start_xmit(int port, struct sk_buff *skb);
+ #endif /* CONFIG_BALONG_SPE */
+ 
++void rnic_show_data_stats(uint8_t devid);
++void rnic_show_napi_stats(uint8_t devid);
++
+ int rnic_napi_poll(struct napi_struct *napi, int budget);
+ 
+ #if (defined(CONFIG_HISI_BALONG_EXTRA_MODEM_MBB))
+--- a/drivers/hisi/modem/tafnew/acore/rnic/driver/rnic_dev.h
++++ b/drivers/hisi/modem/tafnew/acore/rnic/driver/rnic_dev.h
+@@ -284,6 +284,8 @@
+   6. Function declarations
+ *******************************************************************************/
+ 
++int rnic_init(void);
++
+ struct net_device *rnic_get_netdev_by_devid(uint8_t devid);
+ struct rnic_dev_priv_s *rnic_get_priv(uint8_t devid);
+ 
+--- a/drivers/hisi/modem/tafnew/acore/rnic/driver/rnic_ondemand.c
++++ b/drivers/hisi/modem/tafnew/acore/rnic/driver/rnic_ondemand.c
+@@ -292,22 +292,19 @@
+ 	return rnic_ondemand_write_config(user_buf, count, ppos, cfg_type);
+ }
+ 
+-STATIC const struct file_operations rnic_dial_mode_ops = {
+-	.owner	= THIS_MODULE,
+-	.read	= rnic_dial_mode_read,
+-	.write	= rnic_dial_mode_write,
++STATIC const struct proc_ops rnic_dial_mode_ops = {
++	.proc_read	= rnic_dial_mode_read,
++	.proc_write	= rnic_dial_mode_write,
+ };
+ 
+-STATIC const struct file_operations rnic_idle_time_ops = {
+-	.owner	= THIS_MODULE,
+-	.read	= rnic_idle_time_read,
+-	.write	= rnic_idle_time_write,
++STATIC const struct proc_ops rnic_idle_time_ops = {
++	.proc_read	= rnic_idle_time_read,
++	.proc_write	= rnic_idle_time_write,
+ };
+ 
+-STATIC const struct file_operations rnic_event_report_ops = {
+-	.owner	= THIS_MODULE,
+-	.read	= rnic_event_report_read,
+-	.write	= rnic_event_report_write,
++STATIC const struct proc_ops rnic_event_report_ops = {
++	.proc_read	= rnic_event_report_read,
++	.proc_write	= rnic_event_report_write,
+ };
+ 
+ /*****************************************************************************

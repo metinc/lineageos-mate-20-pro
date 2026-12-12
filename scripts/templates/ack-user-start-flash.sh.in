@@ -1,0 +1,24 @@
+#!/system/bin/sh
+set -eu
+[ "$(id -u)" = 0 ]
+[ "$(cat /proc/sys/kernel/random/boot_id)" = @BOOT@ ]
+[ "$(getprop sys.boot_completed)" = 1 ]
+[ "$(cat /sys/class/power_supply/Battery/capacity)" -ge 25 ]
+[ "$(cat /sys/class/power_supply/Battery/temp)" -le 380 ]
+[ "$(blockdev --getsize64 /dev/block/sdd40)" = 25165824 ]
+[ "$(blockdev --getsize64 /dev/block/sdd42)" = 33554432 ]
+[ "$(sha256sum /data/local/tmp/lya-user-start.img | cut -d' ' -f1)" = @IMAGE_SHA@ ]
+[ "$(sha256sum /dev/block/sdd40 | cut -d' ' -f1)" = 8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689 ]
+[ "$(sha256sum /dev/block/sdd42 | cut -d' ' -f1)" = 47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25 ]
+[ "$(sha256sum /data/unencrypted/lya-ack/system.img | cut -d' ' -f1)" = 8c964b4e1b757b4904d841291356ea385ff9ab418415c4dbc6c782d892e23175 ]
+[ "$(sha256sum /data/unencrypted/lya-ack/vendor-display-v1.img | cut -d' ' -f1)" = 32dc99b3229002bbb46be236651644592c032faeb74a9a1bb55681f01c2df1e3 ]
+[ "$(sha256sum /data/local/tmp/lya-user-fscrypt-probe | cut -d' ' -f1)" = fd2ff072ec81974634e5e74057267c5858fd1678178c7f330e0d3413e9a91f66 ]
+chmod 0755 /data/local/tmp/lya-user-fscrypt-probe
+for image in system.img vendor-display-v1.img userdata.img; do
+ /data/local/tmp/lya-user-fscrypt-probe "/data/unencrypted/lya-ack/$image"
+done
+dd if=/data/local/tmp/lya-user-start.img of=/dev/block/sdd40 bs=1048576
+sync
+[ "$(sha256sum /dev/block/sdd40 | cut -d' ' -f1)" = @IMAGE_SHA@ ]
+[ "$(sha256sum /dev/block/sdd42 | cut -d' ' -f1)" = 47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25 ]
+echo UNIFIED_BATTERY_FLASH_READBACK_OK

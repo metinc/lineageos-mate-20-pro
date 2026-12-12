@@ -1,0 +1,21 @@
+{
+  "timestamp_utc": "2026-11-07T14:57:01.378776+00:00",
+  "host_only": true,
+  "phone_scripts_executed": false,
+  "phone_connected_or_mutated": false,
+  "tests": [
+    {
+      "command": "python3 -m unittest discover -s tests -p test_apply_patches.py -v",
+      "passed": 7,
+      "failed": 0
+    },
+    {
+      "command": "python3 -m unittest discover -s tests -p test_legacy_runtime_guards.py -v",
+      "passed": 7,
+      "failed": 0
+    }
+  ],
+  "compile": "not-run",
+  "boot": "not-run",
+  "pending_source_patch": "012-interfaces-restore-light-and-vibrator-hidl.patch"
+}

@@ -1,0 +1,20 @@
+{
+  "status": "health_passes_next_hintmanager_fatal_requires_power_hal",
+  "boot_id": "4bfa3847-31ff-4e9d-b980-85a0b6ba84af",
+  "fatal": "HintManagerService.java:334 mSupportInfo.headroom dereference after createIPower returns null",
+  "correction": "Package unmodified AOSP power-service.example AIDL V7; getSupportInfo returns nonnull structure with CPU/GPU headroom unsupported",
+  "correction_device_tested": true,
+  "real_huawei_power_control_verified": false,
+  "inputs": {
+    "work/kernel-ack-6.18/keymint-test-v25-device/android-logcat-stream.txt": "138404959ed5bd7c9d4bd693a152b414e209661cfe15dc04ebdd14cc04d9d6f3",
+    "work/kernel-ack-6.18/keymint-test-v25-device/health-service-live.txt": "bea1f24337b6232fe84c1112e9a5bd371e70613e3ce318ee29e46800b133462e",
+    "work/android/frameworks/base/services/core/java/com/android/server/power/hint/HintManagerService.java": "85017aa127ca2e905eedfb3d49bbbd66d20f4fa3ba121b7a8f4a7ff36aa59d77",
+    "work/android/hardware/interfaces/power/aidl/default/Power.cpp": "37e22d976fe44a0b7025e4a0ec8cf6db5a4f79205091f8257db1554269107350",
+    "work/android/hardware/interfaces/power/aidl/default/power-default.xml": "31292ec20cb010484cfa17d64bc280f7d1fd15d3c7cee87022a698928820b34a"
+  },
+  "correction_result": "V26 Power HAL registered in hal_power_default under Enforcing; HintManager starts5ms, performance_hint/window/activity/package registered; no SystemServer fatal observed",
+  "correction_evidence": {
+    "path": "reports/kernel-ack-keymint-test-v26-device.json",
+    "sha256": "123d410e203b304d09b98c069d95d9bc0fd995789c5e574e16e96edb73e9b7f9"
+  }
+}

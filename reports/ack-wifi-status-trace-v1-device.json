@@ -1,0 +1,30 @@
+{
+  "boot_id": "611d5b4f-8086-41c4-ab2a-7231a81cbe7a",
+  "kernel_build_id": "735669beab6b8282e99b6b70e71d4d8a636efe19",
+  "launcher_report": "reports/user-android17-261117120957781853.json",
+  "build": "24 jobs, fresh matching battery captures, 573-file staging audit",
+  "observations": {
+    "5ghz_join": "channel=36 band=1 bw=1 idx=0 rate=0e000b00",
+    "status": "Each five-retry 5-GHz timeout has a preceding len=4 raw=01000000 status update; cached_auth=1 replaces base_status=5201 with 5251.",
+    "2ghz": "Initial and automatic-reconnect snapshots disconnected; 2.4-GHz auth response timeouts 5201 also present. Final snapshot disconnected.",
+    "radio": "869 AP beacons, no other filtered management frames; zero kernel drops"
+  },
+  "source_comparison": {
+    "cfg_id": 2021,
+    "old_and_new_status_layout": "auth byte, association byte, two reserved bytes; both hosts compute 5250 + cached auth status at timeout",
+    "limit": "Source agreement and received byte do not prove private firmware semantics or successful radio TX."
+  },
+  "next": "Test a source-supported 20-MHz join control with verified effective parameters and restoration; inspect remaining channel/RF private ABI instead of treating 5251 as an AP reject.",
+  "captures": {
+    "work/wifi-status-trace-trial-20261117/automatic-reconnect.txt": "c4cc56bd25050c0d00d21628103d4c5c1e85e0fe7f4ed2c701baa1888c0f07a7",
+    "work/wifi-status-trace-trial-20261117/radio-capture.log": "2f58f6acc8b39beb46bbfe0dfbbe49006ecf5e2fcf588510b6098df1485de1da",
+    "work/wifi-status-trace-trial-20261117/initial.txt": "4662e14b1132dbe4f3a3ec12405d91cf5efadd2bb43d9843bbbc342b491c70ec",
+    "work/wifi-status-trace-trial-20261117/radio.pcap.adapter.txt": "e96025abecf37e2d4adeb4c791ee59a059d4aec1336b8cebe1bc0897ce402cc5",
+    "work/wifi-status-trace-trial-20261117/trial.log": "d8e6778caae0236643d842f86e3946696a16f52faa8a31f2fe7e0d93430b1d44",
+    "work/wifi-status-trace-trial-20261117/trial.py": "b1ecaae2ac79752a579035e4dd8ff0584d057119a1a43dcd64c31d289c75dfe8",
+    "work/wifi-status-trace-trial-20261117/wifi-dump.txt": "1276988b62334f8c37b570b5be1bd4ea10e2605c5440d11f8e434c5aa3e990a0",
+    "work/wifi-status-trace-trial-20261117/direct-5ghz.txt": "989a75f9f456d4b5b03877762fde5f38fcb949b9b6f3c7c7cd43c6c0e638e287",
+    "work/wifi-status-trace-trial-20261117/unpinned-final.txt": "7b1085dcc7d7b78f10810de01f9c173a0834d0d3d97b82543978d5b110920e61",
+    "work/wifi-status-trace-trial-20261117/radio.pcap": "61f354b404d5975c27a76e56ac2ef455a48d2adead1778ff429038cbe7473c9e"
+  }
+}

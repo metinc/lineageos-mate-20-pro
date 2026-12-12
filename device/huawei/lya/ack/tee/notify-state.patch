@@ -1,0 +1,177 @@
+--- a/core/tz_spi_notify.c
++++ b/core/tz_spi_notify.c
+@@ -16,6 +16,7 @@
+  */
+ #include "tz_spi_notify.h"
+ #include <linux/slab.h>
++#include <linux/capability.h>
+ #include <linux/cpu.h>
+ #include <linux/fs.h>
+ #include <linux/uaccess.h>
+@@ -185,6 +186,57 @@
+ 	.callback_list = LIST_HEAD_INIT(g_ta_callback_func_list.callback_list),
+ };
+ static DECLARE_WORK(tc_notify_work, tc_notify_fn);
++
++static struct device *g_notify_state_dev;
++static u32 g_notify_wakes_matched;
++static u32 g_notify_wakes_unmatched;
++static u32 g_notify_shadow_requests;
++static u32 g_notify_shadow_zero_targets;
++static u32 g_notify_shadow_queued;
++static u32 g_notify_shadow_queue_failures;
++static int g_notify_shadow_queue_error;
++static u32 g_notify_fiq_requests;
++static u32 g_notify_fiq_broadcasts;
++static u32 g_notify_shadow_exits;
++
++static ssize_t notify_state_show(struct device *dev,
++	struct device_attribute *attr, char *buf)
++{
++	const struct notify_data_struct *page = g_notify_data;
++	const struct notify_context_stats *stats;
++	unsigned int filled = 0, wake_entries = 0, i;
++
++	if (!capable(CAP_SYS_ADMIN))
++		return -EPERM;
++	/* The attribute is removed and its readers drained before freeing the page. */
++	stats = &page->meta.context.meta;
++	for (i = 0; i < NOTIFY_DATA_ENTRY_COUNT; i++) {
++		/* The aligned first wire word carries the 31-bit type and Filled bit. */
++		u32 control = READ_ONCE(*(const u32 *)&page->entry[i]);
++
++		if (!(control & BIT(31)))
++			continue;
++		filled++;
++		if ((control & ~BIT(31)) == NOTIFY_DATA_ENTRY_WAKEUP)
++			wake_entries++;
++	}
++
++	return sysfs_emit(buf,
++		"irq=%d wakes_sent=%u wakes_received=%u wakes_matched=%u wakes_unmatched=%u "
++		"shadows_sent=%u shadows_received=%u filled=%u wake_entries=%u missed=%#x "
++		"shadow_requests=%u fiq_requests=%u fiq_broadcasts=%u shadow_exits=%u "
++		"shadow_zero_targets=%u shadow_queued=%u shadow_queue_failures=%u shadow_queue_error=%d\n",
++		g_notify_irq, READ_ONCE(stats->send_w), READ_ONCE(stats->recv_w),
++		READ_ONCE(g_notify_wakes_matched), READ_ONCE(g_notify_wakes_unmatched),
++		READ_ONCE(stats->send_s), READ_ONCE(stats->recv_s), filled, wake_entries,
++		READ_ONCE(stats->missed), READ_ONCE(g_notify_shadow_requests),
++		READ_ONCE(g_notify_fiq_requests), READ_ONCE(g_notify_fiq_broadcasts),
++		READ_ONCE(g_notify_shadow_exits), READ_ONCE(g_notify_shadow_zero_targets),
++		READ_ONCE(g_notify_shadow_queued), READ_ONCE(g_notify_shadow_queue_failures),
++		READ_ONCE(g_notify_shadow_queue_error));
++}
++static struct device_attribute dev_attr_notify_state =
++	__ATTR(notify_state, 0400, notify_state_show, NULL);
+ static struct workqueue_struct *g_tz_spi_wq;
+ 
+ static void walk_callback_list(
+@@ -351,20 +403,38 @@
+ 
+ static void tc_notify_wakeup_fn(const struct notify_data_entry *entry)
+ {
+-	const struct notify_context_wakeup *tc_notify_wakeup = NULL;
++	pid_t caller = entry->context.wakeup.ca_thread_id;
++	int ret = smc_wakeup_ca(caller);
+ 
+-	tc_notify_wakeup = &(entry->context.wakeup);
+-	smc_wakeup_ca(tc_notify_wakeup->ca_thread_id);
+-	tlogd("notify data entry wakeup ca: %d\n",
+-		tc_notify_wakeup->ca_thread_id);
++	/* Only this worker updates the counters after IRQ setup. */
++	if (IS_ENABLED(CONFIG_HUAWEI_LYA_FINGERPRINT)) {
++		if (caller > 0 && !ret)
++			WRITE_ONCE(g_notify_wakes_matched, g_notify_wakes_matched + 1);
++		else
++			WRITE_ONCE(g_notify_wakes_unmatched, g_notify_wakes_unmatched + 1);
++	}
++	tlogd("notify data entry wakeup ca: %d\n", caller);
+ }
+ 
+ static void tc_notify_shadow_fn(const struct notify_data_entry *entry)
+ {
+-	const struct notify_context_shadow *tc_notify_shadow = NULL;
++	u64 target = entry->context.shadow.target_tcb;
++	int ret;
+ 
+-	tc_notify_shadow = &(entry->context.shadow);
+-	smc_queue_shadow_worker(tc_notify_shadow->target_tcb);
++	if (IS_ENABLED(CONFIG_HUAWEI_LYA_FINGERPRINT)) {
++		WRITE_ONCE(g_notify_shadow_requests, g_notify_shadow_requests + 1);
++		if (!target)
++			WRITE_ONCE(g_notify_shadow_zero_targets, g_notify_shadow_zero_targets + 1);
++	}
++	ret = smc_queue_shadow_worker(target);
++	if (IS_ENABLED(CONFIG_HUAWEI_LYA_FINGERPRINT)) {
++		if (ret) {
++			WRITE_ONCE(g_notify_shadow_queue_error, ret);
++			WRITE_ONCE(g_notify_shadow_queue_failures, g_notify_shadow_queue_failures + 1);
++		} else {
++			WRITE_ONCE(g_notify_shadow_queued, g_notify_shadow_queued + 1);
++		}
++	}
+ }
+ 
+ static void tc_notify_fiqshd_fn(const struct notify_data_entry *entry)
+@@ -373,10 +443,14 @@
+ 
+ 	if (!entry) {
+ 		/* for NOTIFY_DATA_ENTRY_FIQSHD missed */
++		if (IS_ENABLED(CONFIG_HUAWEI_LYA_FINGERPRINT))
++			WRITE_ONCE(g_notify_fiq_broadcasts, g_notify_fiq_broadcasts + 1);
+ 		fiq_shadow_work_func(0);
+ 		return;
+ 	}
+ 	tc_notify_shadow = &(entry->context.shadow);
++	if (IS_ENABLED(CONFIG_HUAWEI_LYA_FINGERPRINT))
++		WRITE_ONCE(g_notify_fiq_requests, g_notify_fiq_requests + 1);
+ 	fiq_shadow_work_func(tc_notify_shadow->target_tcb);
+ }
+ 
+@@ -385,6 +459,8 @@
+ 	const struct notify_context_wakeup *tc_notify_wakeup = NULL;
+ 
+ 	tc_notify_wakeup = &(entry->context.wakeup);
++	if (IS_ENABLED(CONFIG_HUAWEI_LYA_FINGERPRINT))
++		WRITE_ONCE(g_notify_shadow_exits, g_notify_shadow_exits + 1);
+ 	if (smc_shadow_exit(tc_notify_wakeup->ca_thread_id))
+ 		tloge("shadow ca exit failed: %d\n",
+ 			(int)tc_notify_wakeup->ca_thread_id);
+@@ -710,9 +786,26 @@
+ 	if (ret)
+ 		goto clean;
+ 
++	g_notify_wakes_matched = 0;
++	g_notify_wakes_unmatched = 0;
++	g_notify_shadow_requests = 0;
++	g_notify_shadow_zero_targets = 0;
++	g_notify_shadow_queued = 0;
++	g_notify_shadow_queue_failures = 0;
++	g_notify_shadow_queue_error = 0;
++	g_notify_fiq_requests = 0;
++	g_notify_fiq_broadcasts = 0;
++	g_notify_shadow_exits = 0;
+ 	enable_irq(g_notify_irq);
+ 	/* Process records posted by firmware while the IRQ was masked. */
+ 	queue_work_on(0, g_tz_spi_wq, &tc_notify_work);
++	if (IS_ENABLED(CONFIG_HUAWEI_LYA_FINGERPRINT)) {
++		ret = device_create_file(class_dev, &dev_attr_notify_state);
++		if (ret)
++			tloge("failed to publish TrustedCore notification counters: %d\n", ret);
++		else
++			g_notify_state_dev = class_dev;
++	}
+ 	return 0;
+ 
+ clean:
+@@ -722,6 +815,10 @@
+ 
+ void tz_spi_exit(void)
+ {
++	if (g_notify_state_dev) {
++		device_remove_file(g_notify_state_dev, &dev_attr_notify_state);
++		g_notify_state_dev = NULL;
++	}
+ 	if (g_notify_irq >= 0) {
+ 		free_irq(g_notify_irq, &g_notify_irq);
+ 		g_notify_irq = -1;

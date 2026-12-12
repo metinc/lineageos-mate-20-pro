@@ -1,0 +1,45 @@
+{
+  "boot_id": "fb2afb01-3521-463e-8938-4f9f32cf6e5c",
+  "kernel_build_id": "f2e6acbfc775e5374b87277789e553634d299492",
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-16T23:50:28.972650+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "f69384e9bc528d997b6e43b4fd92b348e7b8bd65c11b4fd1feb6c243e1b62335"
+    },
+    "evidence": {
+      "path": "work/ack-wifi-initial-close-v1/maintained-bringup-profile.txt",
+      "sha256": "f766d58df15ceddd0da830a108ebf6f87f883fe2c6824dcc77e15b9c059ee948"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "selinux_mode": "Permissive",
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "primary_drm_node": "/dev/dri/card0",
+    "display_node_selector_sha256": "dc619b93c0857880049c219c4426fb8168b32c524b85a0f2af863cc2c9fd78c1",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true,
+    "touch_ui_test_profile": null
+  },
+  "status": "experimental_source_reverted_initial_close_success_reconnection_required_retry",
+  "image_sha256": "8154f051e6b9caa614af58cdb95b385abaf57a5eb926c10490ed7692d73f3bbf",
+  "reference_kernel_restored_before_handoff": true,
+  "observations": [
+    "Initial calibration completed and WLAN power close reported success.",
+    "Android enabled Wi-Fi; first explicit association to 2.4 GHz failed with auth status 5201.",
+    "A later connection request without a fixed BSSID connected on 2.4 GHz; two router and two Internet IP pings succeeded."
+  ],
+  "limitations": [
+    "One short non-controlled trial; no claim of automatic reconnection or stable suspend.",
+    "Initial close was not retained on the development baseline pending a better-targeted comparison."
+  ],
+  "captures": {
+    "boot-dmesg.txt": "3db183409c74dfd21d986d5452edcb24f5e22566455505f12e3bf458b1be5835",
+    "after-enable.txt": "a4f08fa3f51c72940d8aa46aae5f69b2679cba30ac016a1bae3c1f5252f102e2",
+    "connect.txt": "6b83ff426cca98aee4c2618809e00b2281ef836858eb54f58ecb9247d610c41b",
+    "after-unpin.txt": "4d089f8303b41a5174843af6e06593e0654942b7c77e624664469d44f21288a8",
+    "retry-network.txt": "6a907d5ad9a9e804d72af59a4b377c063b3de36688c3f92b9d34fb85783168c7"
+  }
+}

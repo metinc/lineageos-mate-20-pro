@@ -1,0 +1,50 @@
+{
+  "boot_id": "6a979be0-532d-4bb2-8b20-28abca9b5c2b",
+  "kernel_build_id": "9885ba8682797514298df9f8c3a46665ee8e781d",
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-17T01:56:22.967326+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "f69384e9bc528d997b6e43b4fd92b348e7b8bd65c11b4fd1feb6c243e1b62335"
+    },
+    "evidence": {
+      "path": "work/ack-country-v1/maintained-bringup-profile.txt",
+      "sha256": "35fb823967b7d18fe0b6cafa997ee62aa0ba061dc47fb14ad42280768e093e6b"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "selinux_mode": "Permissive",
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "primary_drm_node": "/dev/dri/card0",
+    "display_node_selector_sha256": "dc619b93c0857880049c219c4426fb8168b32c524b85a0f2af863cc2c9fd78c1",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true,
+    "touch_ui_test_profile": null
+  },
+  "kernel_image_sha256": "e605783baab8c8132ee067d7345ec46f78544c0aa3bfc5ffa559631efa4dcf45",
+  "reference_kernel_restored_before_handoff": true,
+  "supplicant_binary_sha256": "2dc689c1956739b236ab55f437b970d75cd618cae63810ab2df048cb1c263fa9",
+  "supplicant_temporary_bind_mount": true,
+  "supplicant_process_executable_hash_verified": true,
+  "forced_android_country": "DE",
+  "framework_reported_country": "DE",
+  "self_managed_wiphy_country": "DE",
+  "dynamic_country_resource_temporarily_enabled": true,
+  "wifi_reconnected_to_saved_network": true,
+  "automatic_country_result": "Android reported null after forced override cleared and scan-based experimental override enabled; wiphy retained DE from the preceding test. Automatic derivation not proven.",
+  "runtime_overrides_cleared_before_return": true,
+  "captures": {
+    "country-result.txt": "ec530ee1bcaae47b71427c575604a027e0f6607e10224913d508a4292d371737",
+    "country-auto.txt": "ea0ce649db692ac8cd0a6916e758e462d75942c8abc3c5f986e099cb038f29cc"
+  },
+  "reference_return": {
+    "boot_completed": true,
+    "root_uid": 0,
+    "battery_percent": 100,
+    "temperature_c": 30,
+    "kernel_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+    "ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25"
+  }
+}

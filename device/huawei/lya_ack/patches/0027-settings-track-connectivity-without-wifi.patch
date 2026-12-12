@@ -1,0 +1,63 @@
+diff --git a/src/com/android/settings/network/InternetUpdater.java b/src/com/android/settings/network/InternetUpdater.java
+--- a/src/com/android/settings/network/InternetUpdater.java
++++ b/src/com/android/settings/network/InternetUpdater.java
+@@ -159,7 +159,7 @@ public class InternetUpdater implements AirplaneModeEnabler.OnAirplaneModeChangedListener,
+         public void onReceive(Context context, Intent intent) {
+             fetchActiveNetwork();
+             if (mListener != null) {
+-                mListener.onWifiEnabledChanged(mWifiManager.isWifiEnabled());
++                mListener.onWifiEnabledChanged(isWifiEnabled());
+             }
+         }
+     };
+@@ -255,7 +255,8 @@ public class InternetUpdater implements AirplaneModeEnabler.OnAirplaneModeChangedListener,
+                 internetType = INTERNET_CELLULAR;
+             }
+         } else if (mAirplaneModeEnabler.isAirplaneModeOn()
+-                && mWifiManager.getWifiState() != WifiManager.WIFI_STATE_ENABLED) {
++                && (mWifiManager == null
++                        || mWifiManager.getWifiState() != WifiManager.WIFI_STATE_ENABLED)) {
+             internetType = INTERNET_OFF;
+         }
+         mInternetType = internetType;
+@@ -266,7 +267,8 @@ public class InternetUpdater implements AirplaneModeEnabler.OnAirplaneModeChangedListener,
+     }
+ 
+     protected boolean isCarrierWifiActive() {
+-        final WifiInfo wifiInfo = mWifiManager.getConnectionInfo();
++        final WifiInfo wifiInfo = mWifiManager == null
++                ? null : mWifiManager.getConnectionInfo();
+         if (wifiInfo == null || !wifiInfo.isCarrierMerged()) {
+             return false;
+         }
+@@ -292,6 +294,6 @@ public class InternetUpdater implements AirplaneModeEnabler.OnAirplaneModeChangedListener,
+      * Return ture when the Wi-Fi is enabled.
+      */
+     public boolean isWifiEnabled() {
+-        return mWifiManager.isWifiEnabled();
++        return mWifiManager != null && mWifiManager.isWifiEnabled();
+     }
+ }
+diff --git a/tests/unit/src/com/android/settings/network/InternetUpdaterTest.java b/tests/unit/src/com/android/settings/network/InternetUpdaterTest.java
+--- a/tests/unit/src/com/android/settings/network/InternetUpdaterTest.java
++++ b/tests/unit/src/com/android/settings/network/InternetUpdaterTest.java
+@@ -153,6 +153,19 @@
+     }
+ 
+     @Test
++    public void updateInternetType_apmOnWithoutWifiService_getInternetOff() {
++        doReturn(null).when(mContext).getSystemService(Context.WIFI_SERVICE);
++        doReturn(true).when(mAirplaneModeEnabler).isAirplaneModeOn();
++        final InternetUpdater updater = new InternetUpdater(mContext, null, null);
++        updater.mAirplaneModeEnabler = mAirplaneModeEnabler;
++
++        updater.updateInternetType();
++
++        assertThat(updater.getInternetType()).isEqualTo(INTERNET_OFF);
++        assertThat(updater.isWifiEnabled()).isFalse();
++    }
++
++    @Test
+     public void updateInternetType_apmOnWifiOnNotConnected_getInternetNetworksAvailable() {
+         doReturn(true).when(mAirplaneModeEnabler).isAirplaneModeOn();
+         doReturn(WifiManager.WIFI_STATE_ENABLED).when(mWifiManager).getWifiState();

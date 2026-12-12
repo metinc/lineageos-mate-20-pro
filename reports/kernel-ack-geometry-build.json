@@ -1,0 +1,26 @@
+{
+  "fresh_series_replay": {
+    "patches": 12,
+    "source_files": 26
+  },
+  "linked_builder": {
+    "path": "work/kernel-ack-6.18/boot-map-host-tests/geometry39-linked-builder.txt",
+    "sha256": "8a64a19a0f4580db68605166d6be4edef88ed0aa3209930effcdca10a16eede5",
+    "no_memset_memcpy_or_dc_zva": true
+  },
+  "geometry": {
+    "kernel_va_bits": 39,
+    "identity_va_bits": 39,
+    "kernel_root_level": 1,
+    "identity_root_level": 1,
+    "kimage_vaddr": 18446743800979128320,
+    "page_offset": 18446743523953737728
+  },
+  "expected_and_emulated_tcr": "0x32b5593519",
+  "image_sha256": "81badd9b38d2f2a597d2a847e276d5fbab336db7289d3d95c68d5373af683c63",
+  "vmlinux_sha256": "afcf48c354e4171a9f58fbbcf88fde4d6c5abff838a044aa95557d1fd1e2d01e",
+  "mmu_cases": 20,
+  "host_idmap_report": "reports/kernel-ack-idmap-host-tests.json",
+  "host_kernel_map_report": "reports/kernel-ack-boot-map-host-tests.json",
+  "status": "host_verified_geometry39_candidate"
+}

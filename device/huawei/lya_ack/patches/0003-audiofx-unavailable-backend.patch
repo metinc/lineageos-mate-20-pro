@@ -1,0 +1,33 @@
+diff --git a/src/org/lineageos/audiofx/service/AudioFxService.java b/src/org/lineageos/audiofx/service/AudioFxService.java
+index 77083e4..63c6eac 100644
+--- a/src/org/lineageos/audiofx/service/AudioFxService.java
++++ b/src/org/lineageos/audiofx/service/AudioFxService.java
+@@ -118,6 +118,13 @@ public class AudioFxService extends Service
+ 
+     @Override
+     public int onStartCommand(Intent intent, int flags, int startId) {
++        // initDefaults() may have stopped the service in onCreate() when no
++        // usable audio effects backend is available. Android can still deliver
++        // the start request that created it before onDestroy runs.
++        if (mSessionManager == null) {
++            stopSelf(startId);
++            return START_NOT_STICKY;
++        }
+         if (DEBUG) {
+             Log.i(TAG, "onStartCommand() called with " + "intent = [" + intent + "], flags = ["
+                     + flags + "], startId = [" + startId + "]");
+@@ -170,12 +177,13 @@ public class AudioFxService extends Service
+ 
+     @Override
+     public IBinder onBind(Intent intent) {
+-        return new LocalBinder(this);
++        return mSessionManager == null ? null : new LocalBinder(this);
+     }
+ 
+     @Override
+     public void onTrimMemory(int level) {
+         if (DEBUG) Log.d(TAG, "onTrimMemory: level=" + level);
++        if (mSessionManager == null) return;
+         switch (level) {
+             case TRIM_MEMORY_BACKGROUND:
+             case TRIM_MEMORY_MODERATE:

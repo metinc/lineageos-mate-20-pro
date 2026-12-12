@@ -1,0 +1,68 @@
+{
+  "status": "native_gpu_recycle_passed_android_handoff_interrupted_by_user_reference_restored",
+  "before_boot_id": "bb2aec7f-0cb6-455d-8526-17728886376f",
+  "battery_capacity": 100,
+  "battery_temperature": 300,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "6645a769e1fd3ed879e9b513ca5849144bd0d4b62905990a36c8213784b10d1e",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-5effadc25a4a/kernel.img",
+  "kernel_sha256": "5effadc25a4a2f1cc3dd735da9b713020198b3879cce26960fa62eff006eb8e2",
+  "kernel_build_id": "dcc2699434e29664cbcddce6eb98ebb7ab7a1bdc",
+  "system_image": {
+    "path": "work/ack-mali-images-v1/system.img",
+    "sha256": "39c5b205a2d1c22162f5a8f975ec5200a85ed7df883962a0010dcc52cfeef658",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "d6a744d3d8dbcd031a9326bed720c52d68ccd0a61df1546f9018f44e81c69fd3",
+  "graphics_vendor_image": {
+    "path": "work/ack-mali-vendor-v4/vendor.img",
+    "sha256": "de523c6d49a1136f77c4ac1364d24088edeb2260b895871258b6f7f287d7fc70",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-14T12:07:46.853931+00:00",
+  "flash_returncode": 0,
+  "flash_output": "bb2aec7f-0cb6-455d-8526-17728886376f\n100\n300\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.172 secs (146312930 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "9488362d-8b74-452e-8186-96243e70f3e1",
+  "live_kernel_build_id_verified": true,
+  "reference_restored_and_ramdisk_unchanged": true,
+  "watchdog_gate_armed": true,
+  "renderer": "Mali-G76 MC10 (Panfrost)",
+  "recycled_frames": 6,
+  "fence_checks_passed": true,
+  "trace_token_reuses": 2,
+  "immediate_update_interval_ms": 64.597,
+  "trace": {
+    "path": "work/kernel-ack-6.18/keymint-test-v95-device/frame-observe-trace.txt",
+    "sha256": "400c9426414bf1890a1ab0c6ccedb011561af9538922156aba171087dd77a260"
+  },
+  "gpu_test": {
+    "path": "work/kernel-ack-6.18/keymint-test-v95-device/gpu-recycle-test.txt",
+    "sha256": "11eec107538edde4af6d928fedcc932454e75e585c3109b0b0293875deb3563e"
+  },
+  "kernel_log": {
+    "path": "work/kernel-ack-6.18/keymint-test-v95-device/gpu-diagnostic-dmesg.txt",
+    "sha256": "ad7d948e9faa32aee3f7b297ddfc933add799dbeb84158af4fcc2927d9dfcd8a"
+  },
+  "limits": [
+    "Short native test only; no proof of long-term buffer lifetime.",
+    "One immediate interval; not yet an Android frame-time result."
+  ],
+  "reference_android_boot_completed": true,
+  "reference_root_verified": true,
+  "reference_android_boot_id": "c5a47df8-cac8-4d29-a4ff-6e615bf73288",
+  "reference_kernel_sha256_after_return": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "reference_ramdisk_sha256_after_return": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "reference_battery_capacity_percent": 100,
+  "reference_battery_temperature_decicelsius": 310,
+  "reference_pstore": {
+    "path": "work/kernel-ack-6.18/keymint-test-v95-device/reference-pstore.txt",
+    "sha256": "61f59ad6e594a838e2fef63c704545ed221ecf16ccd6169a3b17cfbef28a2047",
+    "limitation": "Contains Huawei reference boot output, no V95 fault diagnosis."
+  },
+  "android_boot_completed": false,
+  "android_failure_cause": "User confirmed pressing power during this boot; no software failure established."
+}

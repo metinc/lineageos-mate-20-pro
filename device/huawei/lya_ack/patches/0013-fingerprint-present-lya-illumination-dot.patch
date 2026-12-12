@@ -1,0 +1,389 @@
+diff --git a/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/AidlResponseHandler.java b/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/AidlResponseHandler.java
+--- a/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/AidlResponseHandler.java
++++ b/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/AidlResponseHandler.java
+@@ -24,6 +24,8 @@
+ import android.hardware.biometrics.fingerprint.ISessionCallback;
+ import android.hardware.fingerprint.Fingerprint;
+ import android.hardware.keymaster.HardwareAuthToken;
++import android.os.Looper;
++import android.os.SystemClock;
+ import android.util.Slog;
+ 
+ import com.android.server.biometrics.HardwareAuthTokenUtils;
+@@ -83,7 +85,7 @@
+     private final AidlResponseHandlerCallback mAidlResponseHandlerCallback;
+     @NonNull
+     private final FingerprintUtils mBiometricUtils;
+-    private final LyaFingerprintOptical mLyaOptical = new LyaFingerprintOptical();
++    private final LyaFingerprintOptical mLyaOptical;
+ 
+     public AidlResponseHandler(@NonNull Context context,
+             @NonNull BiometricScheduler scheduler, int sensorId, int userId,
+@@ -94,6 +96,7 @@
+             @NonNull FingerprintUtils biometricUtils) {
+         mContext = context;
+         mScheduler = scheduler;
++        mLyaOptical = new LyaFingerprintOptical(context, scheduler.getHandler());
+         mSensorId = sensorId;
+         mUserId = userId;
+         mLockoutTracker = lockoutTracker;
+@@ -129,9 +132,10 @@
+      * Handles acquired messages sent by the HAL (specifically for HIDL HAL).
+      */
+     public void onAcquired(int acquiredInfo, int vendorCode) {
++        final long receivedAt = SystemClock.uptimeMillis();
+         handleResponse(AcquisitionClient.class, (c) -> {
+             if (!c.isAlreadyCancelled()) {
+-                mLyaOptical.onAcquired(acquiredInfo, vendorCode);
++                mLyaOptical.onAcquired(acquiredInfo, vendorCode, receivedAt);
+             }
+             c.onAcquired(acquiredInfo, vendorCode);
+         });
+@@ -139,7 +143,11 @@
+ 
+     /** Restore the panel on completion or cancellation of a HIDL operation. */
+     public void onHidlOpticalCaptureFinished() {
+-        mScheduler.getHandler().post(mLyaOptical::stop);
++        if (Looper.myLooper() == mScheduler.getHandler().getLooper()) {
++            mLyaOptical.stop();
++        } else {
++            mScheduler.getHandler().post(mLyaOptical::stop);
++        }
+     }
+ 
+     @Override
+diff --git a/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/LyaFingerprintOptical.java b/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/LyaFingerprintOptical.java
+--- a/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/LyaFingerprintOptical.java
++++ b/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/LyaFingerprintOptical.java
+@@ -18,13 +18,20 @@
+ 
+ import static android.hardware.fingerprint.FingerprintManager.FINGERPRINT_ACQUIRED_VENDOR;
+ 
++import android.content.Context;
++import android.hardware.SyncFence;
+ import android.os.FileUtils;
++import android.os.Handler;
+ import android.os.HwBinder;
+ import android.os.HwParcel;
+ import android.os.IHwBinder;
+ import android.os.RemoteException;
+ import android.os.SystemClock;
+ import android.util.Slog;
++import android.view.Surface.OutOfResourcesException;
++import android.view.SurfaceControl;
++
++import com.android.server.wm.LyaFingerprintIllumination;
+ 
+ import java.io.File;
+ import java.io.IOException;
+@@ -43,43 +50,121 @@
+     private static final int SENSOR_DOWN = 1102;
+     private static final int SENSOR_UP = 1103;
+     // The stock HAL waits 100 ms for its optical-ready condition.
+-    private static final long PANEL_READY_MS = 75;
+-
+-    private boolean mIlluminating;
++    private static final long CAPTURE_READY_MS = 85;
++    private static final long POLL_INTERVAL_MS = 4;
++    private static final long DOT_TIMEOUT_MS = 1200;
++
++    private final Context mContext;
++    private final Handler mHandler;
++    private final Runnable mPoll = this::pollReady;
++    private final Runnable mStop = this::stop;
++    private Capture mCapture;
++
++    private static final class Capture {
++        final long receivedAt;
++        final IHwBinder service;
++        SurfaceControl dot;
++        SyncFence presentFence;
++        boolean panelEnabled;
++
++        Capture(long receivedAt, IHwBinder service) {
++            this.receivedAt = receivedAt;
++            this.service = service;
++        }
++    }
++
++    LyaFingerprintOptical(Context context, Handler handler) {
++        mContext = context;
++        mHandler = handler;
++    }
+ 
+     // Called on the sensor scheduler, which also orders cancellation and completion.
+-    void onAcquired(int acquired, int vendorCode) {
++    void onAcquired(int acquired, int vendorCode, long receivedAt) {
+         if (acquired != FINGERPRINT_ACQUIRED_VENDOR) {
+             return;
+         }
+         if (vendorCode == SENSOR_UP) {
+             stop();
+         } else if (vendorCode == SENSOR_DOWN && HBM.canWrite() && HBM_READY.canRead()) {
+-            start();
+-        }
+-    }
+-
+-    private void start() {
+-        try {
+-            long deadline = SystemClock.uptimeMillis() + PANEL_READY_MS;
+-            IHwBinder service = HwBinder.getService(EXTENSION, "default");
+-            // Rearm after a previous contact, including one that reached the kernel timeout.
+-            stop();
+-            FileUtils.stringToFile(HBM, "1\n");
+-            mIlluminating = true;
+-            while (SystemClock.uptimeMillis() < deadline) {
+-                if (FileUtils.readTextFile(HBM_READY, 8, null).trim().equals("1")) {
+-                    notifyOpticalReady(service);
+-                    Slog.d(TAG, "Panel acknowledged to fingerprint HAL");
++            start(receivedAt);
++        }
++    }
++
++    private void start(long receivedAt) {
++        stop();
++        if (SystemClock.uptimeMillis() >= receivedAt + CAPTURE_READY_MS) {
++            Slog.w(TAG, "Finger-down callback reached the scheduler after the capture deadline");
++            return;
++        }
++        try {
++            final IHwBinder service = HwBinder.getService(EXTENSION, "default", false);
++            final Capture capture = new Capture(receivedAt, service);
++            mCapture = capture;
++            capture.dot = LyaFingerprintIllumination.show(mContext, mHandler, stats -> {
++                if (mCapture == capture) {
++                    capture.presentFence = stats.getPresentFence();
++                    mHandler.removeCallbacks(mPoll);
++                    pollReady();
++                }
++            });
++            if (capture.dot == null) {
++                Slog.w(TAG, "No surface available for fingerprint illumination");
++                stop();
++                return;
++            }
++            mHandler.postDelayed(mStop, DOT_TIMEOUT_MS);
++            mHandler.postAtTime(mPoll, receivedAt + CAPTURE_READY_MS);
++        } catch (RemoteException | NoSuchElementException | OutOfResourcesException
++                | IllegalArgumentException | IllegalStateException e) {
++            Slog.w(TAG, "Could not show the fingerprint illumination dot", e);
++            stop();
++        }
++    }
++
++    private void pollReady() {
++        final Capture capture = mCapture;
++        if (capture == null) {
++            return;
++        }
++        final long deadline = capture.receivedAt + CAPTURE_READY_MS;
++        if (SystemClock.uptimeMillis() >= deadline) {
++            Slog.w(TAG, capture.panelEnabled
++                    ? "Panel did not confirm fingerprint HBM before the capture deadline"
++                    : "Fingerprint illumination dot was not presented before the capture deadline");
++            stop();
++            return;
++        }
++        try {
++            if (capture.presentFence != null && !capture.panelEnabled) {
++                final long signalTime = capture.presentFence.getSignalTime();
++                if (signalTime == SyncFence.SIGNAL_TIME_INVALID) {
++                    Slog.w(TAG, "Display did not return a fingerprint presentation fence");
++                    stop();
+                     return;
+                 }
+-                SystemClock.sleep(4);
+-            }
+-            Slog.w(TAG, "Panel did not confirm illumination before the capture deadline");
+-        } catch (IOException | RemoteException | NoSuchElementException e) {
+-            Slog.w(TAG, "Could not prepare optical fingerprint capture", e);
+-        }
+-        stop();
++                if (signalTime != SyncFence.SIGNAL_TIME_PENDING) {
++                    capture.presentFence.close();
++                    capture.presentFence = null;
++                    Slog.d(TAG, "Fingerprint illumination dot presented after "
++                            + (SystemClock.uptimeMillis() - capture.receivedAt) + " ms");
++                    // Arm two fresh hardware TE interrupts after the dot is on the panel.
++                    capture.panelEnabled = true;
++                    FileUtils.stringToFile(HBM, "1\n");
++                }
++            }
++            if (capture.panelEnabled && FileUtils.readTextFile(HBM_READY, 8, null).trim().equals("1")
++                    && SystemClock.uptimeMillis() < deadline) {
++                notifyOpticalReady(capture.service);
++                Slog.d(TAG, "Illumination acknowledged to fingerprint HAL after "
++                        + (SystemClock.uptimeMillis() - capture.receivedAt) + " ms");
++                return;
++            }
++        } catch (IOException | RemoteException e) {
++            Slog.w(TAG, "Could not complete fingerprint illumination", e);
++            stop();
++            return;
++        }
++        mHandler.postAtTime(mPoll, Math.min(deadline, SystemClock.uptimeMillis() + POLL_INTERVAL_MS));
+     }
+ 
+     private static void notifyOpticalReady(IHwBinder service) throws RemoteException, IOException {
+@@ -101,14 +186,24 @@
+     }
+ 
+     void stop() {
+-        if (!mIlluminating) {
+-            return;
+-        }
+-        try {
+-            FileUtils.stringToFile(HBM, "0\n");
+-            mIlluminating = false;
++        final Capture capture = mCapture;
++        if (capture == null) {
++            return;
++        }
++        mCapture = null;
++        mHandler.removeCallbacks(mPoll);
++        mHandler.removeCallbacks(mStop);
++        if (capture.presentFence != null) {
++            capture.presentFence.close();
++        }
++        try {
++            if (capture.panelEnabled) {
++                FileUtils.stringToFile(HBM, "0\n");
++            }
+         } catch (IOException e) {
+             Slog.w(TAG, "Could not restore brightness after fingerprint capture", e);
++        } finally {
++            LyaFingerprintIllumination.remove(capture.dot);
+         }
+     }
+ }
+diff --git a/services/core/java/com/android/server/wm/LyaFingerprintIllumination.java b/services/core/java/com/android/server/wm/LyaFingerprintIllumination.java
+new file mode 100644
+--- /dev/null
++++ b/services/core/java/com/android/server/wm/LyaFingerprintIllumination.java
+@@ -0,0 +1,126 @@
++/*
++ * Copyright (C) 2026 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.server.wm;
++
++import android.annotation.Nullable;
++import android.content.Context;
++import android.graphics.Bitmap;
++import android.graphics.Canvas;
++import android.graphics.Color;
++import android.graphics.Paint;
++import android.graphics.PixelFormat;
++import android.graphics.Rect;
++import android.hardware.DataSpace;
++import android.hardware.HardwareBuffer;
++import android.os.Handler;
++import android.os.ServiceManager;
++import android.util.RotationUtils;
++import android.util.Slog;
++import android.view.Display;
++import android.view.DisplayInfo;
++import android.view.SurfaceControl;
++
++import com.android.internal.R;
++
++import java.util.function.Consumer;
++
++/** Presents a non-interactive white illumination dot over the LYA optical sensor. */
++public final class LyaFingerprintIllumination {
++    private static final String TAG = "LyaFingerprintIllumination";
++    private static final String LAYER_NAME = "LYA fingerprint illumination dot";
++    private static final int PANEL_WIDTH = 1440;
++    private static final int PANEL_HEIGHT = 3120;
++
++    private LyaFingerprintIllumination() {}
++
++    @Nullable
++    public static SurfaceControl show(Context context, Handler handler,
++            Consumer<SurfaceControl.TransactionStats> onPresented) {
++        if (!com.android.window.flags.Flags.sdkDesiredPresentTime()
++                || !(ServiceManager.getService(Context.WINDOW_SERVICE)
++                        instanceof WindowManagerService wm)) {
++            return null;
++        }
++        final int[] sensor = context.getResources().getIntArray(R.array.config_udfps_sensor_props);
++        if (sensor.length != 3 || sensor[2] <= 0) {
++            return null;
++        }
++        final int radius = sensor[2];
++        final int diameter = 2 * radius;
++        final Rect bounds = new Rect(sensor[0] - radius, sensor[1] - radius,
++                sensor[0] + radius, sensor[1] + radius);
++        final Bitmap dot = Bitmap.createBitmap(diameter, diameter, Bitmap.Config.ARGB_8888);
++        final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
++        paint.setColor(Color.WHITE);
++        new Canvas(dot).drawCircle(radius, radius, radius, paint);
++        final Bitmap hardwareDot = dot.copy(Bitmap.Config.HARDWARE, false);
++        dot.recycle();
++        if (hardwareDot == null) {
++            return null;
++        }
++        SurfaceControl layer = null;
++        boolean submitted = false;
++        try (HardwareBuffer buffer = hardwareDot.getHardwareBuffer();
++                SurfaceControl.Transaction transaction = new SurfaceControl.Transaction()) {
++            synchronized (wm.mGlobalLock) {
++                final DisplayContent display = wm.getDefaultDisplayContentLocked();
++                if (display == null || display.getDisplayInfo().state != Display.STATE_ON) {
++                    return null;
++                }
++                final DisplayInfo info = display.getDisplayInfo();
++                final int width = info.getNaturalWidth();
++                final int height = info.getNaturalHeight();
++                bounds.set(Math.round(bounds.left * (float) width / PANEL_WIDTH),
++                        Math.round(bounds.top * (float) height / PANEL_HEIGHT),
++                        Math.round(bounds.right * (float) width / PANEL_WIDTH),
++                        Math.round(bounds.bottom * (float) height / PANEL_HEIGHT));
++                RotationUtils.rotateBounds(bounds, width, height, info.rotation);
++                layer = display.makeOverlay().setName(LAYER_NAME).setBLASTLayer()
++                        .setFormat(PixelFormat.RGBA_8888).setCallsite(TAG).build();
++            }
++            transaction.setBuffer(layer, buffer)
++                    .setDataSpace(layer, DataSpace.DATASPACE_SRGB)
++                    .setLayer(layer, Integer.MAX_VALUE)
++                    .setPosition(layer, bounds.left, bounds.top)
++                    .setScale(layer, (float) bounds.width() / diameter,
++                            (float) bounds.height() / diameter)
++                    .show(layer)
++                    .addTransactionCompletedListener(handler::post, onPresented)
++                    .apply();
++            submitted = true;
++            return layer;
++        } finally {
++            hardwareDot.recycle();
++            if (!submitted) {
++                remove(layer);
++            }
++        }
++    }
++
++    public static void remove(@Nullable SurfaceControl layer) {
++        if (layer == null) {
++            return;
++        }
++        try (SurfaceControl.Transaction transaction = new SurfaceControl.Transaction()) {
++            transaction.reparent(layer, null).apply();
++        } catch (RuntimeException e) {
++            Slog.w(TAG, "Could not remove the fingerprint illumination dot", e);
++        } finally {
++            layer.release();
++        }
++    }
++}

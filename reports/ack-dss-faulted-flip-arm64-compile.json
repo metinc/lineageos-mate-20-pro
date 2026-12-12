@@ -1,0 +1,19 @@
+{
+  "status": "faulted_flip_driver_compiled_arm64_not_kernel_linked_or_device_tested",
+  "compile_exit": 0,
+  "compiler": "Pinned ACK Clang with V131 cached Kbuild flags and generated headers",
+  "inputs_outputs": {
+    "device/huawei/lya/ack/display/lya-dss-vblank.inc": "ec9e5c61e3693d5bea8d7d5e702028410647429532f519451bfddad796daa809",
+    "work/ack-dss-faulted-flip-compile/lya-boot-display.c": "b67eee205fcd504a0d825f18d832d3b9ec98b5d086635254c93525b3ce472f09",
+    "work/ack-dss-faulted-flip-compile/test.o": "5b4353bcd7a553d60d345fbfe0c02f0060b80a20b555072544c9a4c9e86110e3",
+    "work/ack-dss-faulted-flip-compile/compiler.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "work/kernel-ack-6.18/prebuilts/clang/host/linux-x86/clang-r584948c/bin/clang": "15261046b6ea9504da0ae57b9d65ebc869ab1942aecb1af2819762b9b5251957",
+    "work/kernel-ack-6.18/out/bazel/output_user_root/cdc46379e7a5074701ff348c00edb643/sandbox/sandbox_stash/KernelBuild/60/execroot/_main/out/android17-6.18/keymint-kernel/drivers/gpu/drm/sysfb/.lya-boot-display.o.cmd": "22f2c5954647f94dd61b6a1a014dc41b5eaace2a090cc2779ff5577fca4480a7",
+    "work/kernel-ack-6.18/out/bazel/output_user_root/cdc46379e7a5074701ff348c00edb643/sandbox/sandbox_stash/KernelBuild/60/execroot/_main/out/android17-6.18/keymint-kernel/include/generated/autoconf.h": "c9a879024a1fefa68db66fd6d1438cbc3b049589c4ea5972a06e3ee032a72b9e"
+  },
+  "limitations": [
+    "The checked source is a temporary V131 driver copy with only the revised vblank fragment substituted.",
+    "The cached generated configuration and headers were used; no complete kernel was linked.",
+    "Runtime error injection and physical DMA retirement remain unverified."
+  ]
+}

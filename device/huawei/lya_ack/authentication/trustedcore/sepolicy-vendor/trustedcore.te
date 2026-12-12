@@ -1,0 +1,41 @@
+type hal_libteec_default, domain;
+type hal_libteec_default_exec, exec_type, vendor_file_type, file_type;
+hal_server_domain(hal_libteec_default, hal_libteec)
+init_daemon_domain(hal_libteec_default)
+hwbinder_use(hal_libteec_default)
+hal_attribute_hwservice(hal_libteec, hal_libteec_hwservice)
+
+allow tee self:unix_stream_socket create_stream_socket_perms;
+# The stock Huawei teecd loader maps executable anonymous memory at startup.
+allow tee self:process execmem;
+hal_client_domain(hal_keymint_default, hal_keymaster)
+hwbinder_use(hal_keymint_default)
+hwbinder_use(hal_keymaster_default)
+hwbinder_use(hal_gatekeeper_default)
+
+# The stock daemon reads the original Keymaster service's caller metadata.
+allow tee hal_keymaster_default:dir { getattr search };
+allow tee hal_keymaster_default:file { getattr open read };
+allow tee hal_keymaster_default:process getattr;
+
+# getpidcon() reads /proc/<pid>/attr/current before teecd authorizes a client.
+allow tee { hal_gatekeeper_default hal_fingerprint_default }:dir search;
+allow tee { hal_gatekeeper_default hal_fingerprint_default }:file { open read };
+allow tee { hal_gatekeeper_default hal_fingerprint_default }:process getattr;
+allow tee hal_gatekeeper_default:file getattr;
+
+allow hal_libteec_default tee_data_file:dir create_dir_perms;
+allow hal_libteec_default tee_data_file:file create_file_perms;
+allow hal_fingerprint_default tee_device:chr_file rw_file_perms;
+allow {
+    hal_libteec_default
+    hal_fingerprint_default
+    hal_gatekeeper_default
+    hal_keymaster_default
+} tee:unix_stream_socket connectto;
+allow {
+    hal_libteec_default
+    hal_fingerprint_default
+    hal_gatekeeper_default
+    hal_keymaster_default
+} tee:fd use;

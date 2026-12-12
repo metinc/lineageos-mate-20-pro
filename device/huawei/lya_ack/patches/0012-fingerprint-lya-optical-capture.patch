@@ -1,0 +1,220 @@
+diff --git a/services/core/java/com/android/server/display/mode/DisplayModeDirector.java b/services/core/java/com/android/server/display/mode/DisplayModeDirector.java
+--- a/services/core/java/com/android/server/display/mode/DisplayModeDirector.java
++++ b/services/core/java/com/android/server/display/mode/DisplayModeDirector.java
+@@ -2865,6 +2865,8 @@
+     private class UdfpsObserver extends IUdfpsRefreshRateRequestCallback.Stub {
+         private static final File LYA_FINGERPRINT_HBM =
+                 new File("/sys/class/backlight/lya-panel/fingerprint_hbm");
++        private static final File LYA_FINGERPRINT_HBM_READY =
++                new File("/sys/class/backlight/lya-panel/fingerprint_hbm_ready");
+ 
+         private final SparseBooleanArray mUdfpsRefreshRateEnabled = new SparseBooleanArray();
+         private final SparseBooleanArray mAuthenticationPossible = new SparseBooleanArray();
+@@ -2903,7 +2905,8 @@
+         }
+ 
+         private void setLyaFingerprintIllumination(int displayId, boolean enabled) {
+-            if (displayId != Display.DEFAULT_DISPLAY || !LYA_FINGERPRINT_HBM.canWrite()
++            if (displayId != Display.DEFAULT_DISPLAY || LYA_FINGERPRINT_HBM_READY.exists()
++                    || !LYA_FINGERPRINT_HBM.canWrite()
+                     || mContext.checkCallingPermission(Manifest.permission.STATUS_BAR_SERVICE)
+                             != PackageManager.PERMISSION_GRANTED) {
+                 return;
+diff --git a/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/AidlResponseHandler.java b/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/AidlResponseHandler.java
+--- a/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/AidlResponseHandler.java
++++ b/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/AidlResponseHandler.java
+@@ -83,6 +83,7 @@
+     private final AidlResponseHandlerCallback mAidlResponseHandlerCallback;
+     @NonNull
+     private final FingerprintUtils mBiometricUtils;
++    private final LyaFingerprintOptical mLyaOptical = new LyaFingerprintOptical();
+ 
+     public AidlResponseHandler(@NonNull Context context,
+             @NonNull BiometricScheduler scheduler, int sensorId, int userId,
+@@ -128,7 +129,17 @@
+      * Handles acquired messages sent by the HAL (specifically for HIDL HAL).
+      */
+     public void onAcquired(int acquiredInfo, int vendorCode) {
+-        handleResponse(AcquisitionClient.class, (c) -> c.onAcquired(acquiredInfo, vendorCode));
++        handleResponse(AcquisitionClient.class, (c) -> {
++            if (!c.isAlreadyCancelled()) {
++                mLyaOptical.onAcquired(acquiredInfo, vendorCode);
++            }
++            c.onAcquired(acquiredInfo, vendorCode);
++        });
++    }
++
++    /** Restore the panel on completion or cancellation of a HIDL operation. */
++    public void onHidlOpticalCaptureFinished() {
++        mScheduler.getHandler().post(mLyaOptical::stop);
+     }
+ 
+     @Override
+diff --git a/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/LyaFingerprintOptical.java b/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/LyaFingerprintOptical.java
+new file mode 100644
+--- /dev/null
++++ b/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/LyaFingerprintOptical.java
+@@ -0,0 +1,114 @@
++/*
++ * Copyright (C) 2026 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.server.biometrics.sensors.fingerprint.aidl;
++
++import static android.hardware.fingerprint.FingerprintManager.FINGERPRINT_ACQUIRED_VENDOR;
++
++import android.os.FileUtils;
++import android.os.HwBinder;
++import android.os.HwParcel;
++import android.os.IHwBinder;
++import android.os.RemoteException;
++import android.os.SystemClock;
++import android.util.Slog;
++
++import java.io.File;
++import java.io.IOException;
++import java.util.NoSuchElementException;
++
++/** Coordinates the Mate 20 Pro stock optical HAL with the BOE panel. */
++final class LyaFingerprintOptical {
++    private static final String TAG = "LyaFingerprintOptical";
++    private static final File HBM = new File("/sys/class/backlight/lya-panel/fingerprint_hbm");
++    private static final File HBM_READY =
++            new File("/sys/class/backlight/lya-panel/fingerprint_hbm_ready");
++    private static final String EXTENSION =
++            "vendor.huawei.hardware.biometrics.fingerprint@2.1::IExtBiometricsFingerprint";
++    private static final int SEND_COMMAND = 20;
++    private static final int ILLUMINATION_READY = 52;
++    private static final int SENSOR_DOWN = 1102;
++    private static final int SENSOR_UP = 1103;
++    // The stock HAL waits 100 ms for its optical-ready condition.
++    private static final long PANEL_READY_MS = 75;
++
++    private boolean mIlluminating;
++
++    // Called on the sensor scheduler, which also orders cancellation and completion.
++    void onAcquired(int acquired, int vendorCode) {
++        if (acquired != FINGERPRINT_ACQUIRED_VENDOR) {
++            return;
++        }
++        if (vendorCode == SENSOR_UP) {
++            stop();
++        } else if (vendorCode == SENSOR_DOWN && HBM.canWrite() && HBM_READY.canRead()) {
++            start();
++        }
++    }
++
++    private void start() {
++        try {
++            long deadline = SystemClock.uptimeMillis() + PANEL_READY_MS;
++            IHwBinder service = HwBinder.getService(EXTENSION, "default");
++            // Rearm after a previous contact, including one that reached the kernel timeout.
++            stop();
++            FileUtils.stringToFile(HBM, "1\n");
++            mIlluminating = true;
++            while (SystemClock.uptimeMillis() < deadline) {
++                if (FileUtils.readTextFile(HBM_READY, 8, null).trim().equals("1")) {
++                    notifyOpticalReady(service);
++                    Slog.d(TAG, "Panel acknowledged to fingerprint HAL");
++                    return;
++                }
++                SystemClock.sleep(4);
++            }
++            Slog.w(TAG, "Panel did not confirm illumination before the capture deadline");
++        } catch (IOException | RemoteException | NoSuchElementException e) {
++            Slog.w(TAG, "Could not prepare optical fingerprint capture", e);
++        }
++        stop();
++    }
++
++    private static void notifyOpticalReady(IHwBinder service) throws RemoteException, IOException {
++        HwParcel request = new HwParcel();
++        HwParcel reply = new HwParcel();
++        try {
++            request.writeInterfaceToken(EXTENSION);
++            request.writeInt32(ILLUMINATION_READY);
++            service.transact(SEND_COMMAND, request, reply, 0);
++            reply.verifySuccess();
++            if (reply.readInt32() != 0) {
++                throw new IOException("Fingerprint HAL rejected optical readiness");
++            }
++        } finally {
++            request.releaseTemporaryStorage();
++            request.release();
++            reply.release();
++        }
++    }
++
++    void stop() {
++        if (!mIlluminating) {
++            return;
++        }
++        try {
++            FileUtils.stringToFile(HBM, "0\n");
++            mIlluminating = false;
++        } catch (IOException e) {
++            Slog.w(TAG, "Could not restore brightness after fingerprint capture", e);
++        }
++    }
++}
+diff --git a/services/core/java/com/android/server/biometrics/sensors/fingerprint/hidl/HidlToAidlCallbackConverter.java b/services/core/java/com/android/server/biometrics/sensors/fingerprint/hidl/HidlToAidlCallbackConverter.java
+--- a/services/core/java/com/android/server/biometrics/sensors/fingerprint/hidl/HidlToAidlCallbackConverter.java
++++ b/services/core/java/com/android/server/biometrics/sensors/fingerprint/hidl/HidlToAidlCallbackConverter.java
+@@ -39,6 +39,7 @@
+ 
+     @Override
+     public void onEnrollResult(long deviceId, int fingerId, int groupId, int remaining) {
++        mAidlResponseHandler.onHidlOpticalCaptureFinished();
+         mAidlResponseHandler.onEnrollmentProgress(fingerId, remaining);
+     }
+ 
+@@ -55,6 +56,7 @@
+     @Override
+     public void onAuthenticated(long deviceId, int fingerId, int groupId,
+             ArrayList<Byte> token) {
++        mAidlResponseHandler.onHidlOpticalCaptureFinished();
+         if (fingerId != 0) {
+             byte[] hardwareAuthToken = new byte[token.size()];
+             for (int i = 0; i < token.size(); i++) {
+@@ -69,6 +71,7 @@
+ 
+     @Override
+     public void onError(long deviceId, int error, int vendorCode) {
++        mAidlResponseHandler.onHidlOpticalCaptureFinished();
+         mAidlResponseHandler.onError(error, vendorCode);
+     }
+ 
+@@ -94,6 +97,10 @@
+         mAidlResponseHandler.onLockoutCleared();
+     }
+ 
++    void onCancelled() {
++        mAidlResponseHandler.onHidlOpticalCaptureFinished();
++    }
++
+     <T extends BaseClientMonitor> void unsupportedClientScheduled(Class<T> className) {
+         mAidlResponseHandler.onUnsupportedClientScheduled(className);
+     }
+diff --git a/services/core/java/com/android/server/biometrics/sensors/fingerprint/hidl/HidlToAidlSessionAdapter.java b/services/core/java/com/android/server/biometrics/sensors/fingerprint/hidl/HidlToAidlSessionAdapter.java
+--- a/services/core/java/com/android/server/biometrics/sensors/fingerprint/hidl/HidlToAidlSessionAdapter.java
++++ b/services/core/java/com/android/server/biometrics/sensors/fingerprint/hidl/HidlToAidlSessionAdapter.java
+@@ -243,6 +243,7 @@
+         Cancellation() {}
+         @Override
+         public void cancel() throws RemoteException {
++            mHidlToAidlCallbackConverter.onCancelled();
+             try {
+                 mSession.get().cancel();
+             } catch (RemoteException e) {

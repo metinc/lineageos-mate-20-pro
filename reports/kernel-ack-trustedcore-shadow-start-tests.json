@@ -1,0 +1,30 @@
+{
+  "status": "raw_shadow_start_and_preemption_frames_match_vendor_fragments_host",
+  "output": "TRUSTEDCORE_SHADOW_START_PASS original_cases=96 fault_paths=4 invalid_paths=2",
+  "original_cases": 96,
+  "fault_paths": 4,
+  "invalid_paths": 2,
+  "inputs": {
+    "scripts/verify_ack_trustedcore_shadow_start.py": "843470d30149be0b25302cf92aad7a434083db11e733b9fcd017bee7cd5524fd",
+    "work/kernel/source-restored/drivers/hisi/tzdriver/smc_smp.c": "b2cb98aa2beb90fc3ece3e912b4dc1ba56897323b658bed0967845210b101aad",
+    "work/kernel-ack-6.18/tee-port/shadow-start-tests/legacy-shadow-start.h": "f06add6c68955e613752111f25cf96056fb6591f409fcfe7684a61ba444bc29a",
+    "reports/kernel-ack-trustedcore-smc-tests.json": "be2c00e583b70b1ad19b473c069de2b592fe8deadf9f3b28ce3cdefff4f6a37b",
+    "scripts/tests/ack-trustedcore-shadow-start-test.c": "92ffabc71686603fd451190efa43cefc4b4fde0c51411015c9bd5d5ea47412d7",
+    "scripts/tests/ack-trustedcore-smc-test.c": "b7ab44db86b5092c4a0d82fff7cf37ace8218762318e6f2fe3aea763fa30ee4e",
+    "device/huawei/lya/ack/tee/lya-trustedcore-smc.c": "c1d0d963258fcadf1abf8f1bc341326536f91ecb6a8eee5b14c3562942cdad7c",
+    "device/huawei/lya/ack/tee/lya-trustedcore-smc.h": "a991b881df6bf21be7d0324ccef374c699bc99389a4e95bf30bee7f1ae6e0f64"
+  },
+  "sanitizers": [
+    "address",
+    "undefined",
+    "leak"
+  ],
+  "firmware_calls_made": false,
+  "hardware_tested": false,
+  "limits": [
+    "Oracle extracts initial register declarations and preemption assignments from shadow_thread_fn; it is not the full shadow thread.",
+    "Existing generic SMC oracle/regression remains unchanged; dedicated raw START_SHADOW supplies initial x4 target explicitly.",
+    "Peer values are synthetic. Power, idle/probe loops, agents and native asynchronous shadow lifetime remain to be connected.",
+    "No automatic firmware call, IRQ activation or full Shadow/FIQ execution proof is installed."
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "status": "early_pageflip_native_fence_test_failed_reference_returned",
+  "before_boot_id": "8a72b812-e6d9-45af-b83a-cf60470bac31",
+  "battery_capacity": 100,
+  "battery_temperature": 310,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "f0ed2ab2d70ecd30b6e9d15bb359e583016f61d5736b381e700dc4281598fc94",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-80c52c633fc4/kernel.img",
+  "kernel_sha256": "80c52c633fc4a150e5de19a748d99665b690327381d39370b8b34f81085bac59",
+  "kernel_build_id": "df7bb6e48eefc4543e71bc7e2fea167936cd432c",
+  "system_image": {
+    "path": "work/ack-mali-images-v1/system.img",
+    "sha256": "39c5b205a2d1c22162f5a8f975ec5200a85ed7df883962a0010dcc52cfeef658",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "d6a744d3d8dbcd031a9326bed720c52d68ccd0a61df1546f9018f44e81c69fd3",
+  "graphics_vendor_image": {
+    "path": "work/ack-mali-vendor-v5/vendor.img",
+    "sha256": "106c2fdcee9903095d60864d89419a47fed9f88a80a92a88568d8072c8c9c7c4",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-14T15:18:37.297599+00:00",
+  "flash_returncode": 0,
+  "flash_output": "8a72b812-e6d9-45af-b83a-cf60470bac31\n100\n310\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.186 secs (135300129 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "3b26651d-8d05-47be-8e03-27dbd95f49ec",
+  "reference_restored": true,
+  "watchdog_gate_armed": true,
+  "reference_android_boot_completed": true,
+  "reference_return_boot_id": "5de741c9-7d6b-4922-998e-8e9774acc7fb",
+  "reference_return_battery_capacity": 100,
+  "reference_return_battery_temperature_tenths_c": 310,
+  "reference_return_partitions_readback_verified": true,
+  "native_test": {
+    "renderer": "Mali-G76 MC10 (Panfrost)",
+    "recycled_frames_before_failure": 1,
+    "fence_and_render_test_passed": false,
+    "reported_error": "GPU_KMS_FENCE_STATE_FAILED frame=1",
+    "kernel_error": "direct diagnostic update failed: -5",
+    "output": {
+      "path": "work/kernel-ack-6.18/keymint-test-v104-device/native-gpu-test.txt",
+      "sha256": "6b592de20174a302d5684f49603aac37f8b8c9c8cffffe79b2b13211b7adb234"
+    },
+    "trace": {
+      "path": "work/kernel-ack-6.18/keymint-test-v104-device/native-trace.txt",
+      "sha256": "bc64425a656f6684a325b69edde88810b38d175e80f7c5c6285b6d512dde6445"
+    },
+    "dmesg": {
+      "path": "work/kernel-ack-6.18/keymint-test-v104-device/native-final-dmesg.txt",
+      "sha256": "23095cbe45cac6ef31297ace67c351d3b90bac8bc573ce918535bc995c793184"
+    },
+    "android_handoff_attempted": false
+  },
+  "conclusion": "Early completed event was followed by a direct update EIO and fence test failure. Register mismatch is a source-supported hypothesis, not directly logged. Do not enable by default."
+}

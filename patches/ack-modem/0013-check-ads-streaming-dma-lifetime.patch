@@ -1,0 +1,370 @@
+--- a/drivers/hisi/modem/tafnew/acore/ads/inc/AdsCtx.h
++++ b/drivers/hisi/modem/tafnew/acore/ads/inc/AdsCtx.h
+@@ -71,6 +71,7 @@
+ 
+ #if (VOS_OS_VER == VOS_LINUX)
+ #include <linux/dma-mapping.h>
++#include <linux/overflow.h>
+ #include <linux/platform_device.h>
+ #include <linux/of.h>
+ #include <linux/pm_wakeup.h>
+@@ -561,6 +562,7 @@
+     VOS_UINT32                          aulPriv[2];
+     dma_addr_t                          ulDmaAddr;
+ 
++    VOS_UINT32                          mapped_len;
+ } ADS_IMM_MEM_CB_STRU;
+ 
+ /*****************************************************************************
+@@ -1015,8 +1017,7 @@
+ VOS_UINT32 ADS_IPF_IsSpeMem(IMM_ZC_STRU *pstImmZc);
+ IMM_ZC_STRU* ADS_IPF_AllocMem(VOS_UINT32 ulPoolId, VOS_UINT32 ulLen, VOS_UINT32 ulReserveLen);
+ dma_addr_t ADS_IPF_GetMemDma(IMM_ZC_STRU *pstImmZc);
+-VOS_VOID ADS_IPF_SetMemDma(IMM_ZC_STRU *pstImmZc, dma_addr_t ulDmaAddr);
+-VOS_VOID ADS_IPF_MemMapRequset(IMM_ZC_STRU *pstImmZc, VOS_UINT32 ulLen, VOS_UINT8 ucIsIn);
++bool ADS_IPF_MemMapRequset(IMM_ZC_STRU *pstImmZc, VOS_UINT32 ulLen, VOS_UINT8 ucIsIn);
+ VOS_VOID ADS_IPF_MemMapByDmaRequset(IMM_ZC_STRU *pstImmZc, VOS_UINT32 ulLen, VOS_UINT8 ucIsIn);
+ VOS_VOID ADS_IPF_MemUnmapRequset(IMM_ZC_STRU *pstImmZc, VOS_UINT32 ulLen, VOS_UINT8 ucIsIn);
+ 
+--- a/drivers/hisi/modem/tafnew/acore/ads/inc/AdsDownLink.h
++++ b/drivers/hisi/modem/tafnew/acore/ads/inc/AdsDownLink.h
+@@ -118,15 +118,6 @@
+ #endif
+ 
+ /* 下行内存cache invalidate (map) */
+-/*lint -emacro({717}, ADS_IPF_DL_MEM_MAP)*/
+-#define ADS_IPF_DL_MEM_MAP(pstImmZc, ulLen)\
+-            do\
+-            {\
+-                if (VOS_FALSE == ADS_IPF_IsSpeMem(pstImmZc))\
+-                {\
+-                    ADS_IPF_MemMapRequset(pstImmZc, ulLen, 0);\
+-                }\
+-            } while(0)
+ 
+ /* 下行内存cache invalidate (unmap) */
+ /*lint -emacro({717}, ADS_IPF_DL_MEM_UNMAP)*/
+--- a/drivers/hisi/modem/tafnew/acore/ads/inc/AdsUpLink.h
++++ b/drivers/hisi/modem/tafnew/acore/ads/inc/AdsUpLink.h
+@@ -131,15 +131,6 @@
+ #define ADS_UL_GET_SLICE_FROM_IMM(pstImmZc)     ((VOS_UINT32)ADS_IMM_MEM_CB(pstImmZc)->aulPriv[1])
+ 
+ /* 上行内存cache flush (map) */
+-/*lint -emacro({717}, ADS_IPF_UL_MEM_MAP)*/
+-#define ADS_IPF_UL_MEM_MAP(pstImmZc, ulLen)\
+-            do\
+-            {\
+-                if (VOS_FALSE == ADS_IPF_IsSpeMem(pstImmZc))\
+-                {\
+-                    ADS_IPF_MemMapRequset(pstImmZc, ulLen, 1);\
+-                }\
+-            } while(0)
+ 
+ /* 上行内存cache flush (unmap) */
+ /*lint -emacro({717}, ADS_IPF_UL_MEM_UNMAP)*/
+@@ -257,7 +248,7 @@
+ #if (FEATURE_ON == FEATURE_PC5_DATA_CHANNEL)
+ VOS_INT ADS_Pc5DataIngress(IMM_ZC_STRU *pstImmZc);
+ VOS_UINT32 ADS_UL_GetPrioQueue(VOS_VOID);
+-VOS_VOID ADS_UL_PC5_FillIpfCfgParam(
++bool ADS_UL_PC5_FillIpfCfgParam(
+     IPF_CONFIG_ULPARAM_S               *pstUlCfgParam,
+     ADS_IPF_BD_BUFF_STRU               *pstUlBdBuff,
+     IMM_ZC_STRU                        *pstImmZc
+--- a/drivers/hisi/modem/tafnew/acore/ads/src/AdsCtx.c
++++ b/drivers/hisi/modem/tafnew/acore/ads/src/AdsCtx.c
+@@ -931,20 +931,24 @@
+ }
+ 
+ 
+-VOS_VOID ADS_IPF_MemMapRequset(
+-    IMM_ZC_STRU                        *pstImmZc,
+-    VOS_UINT32                          ulLen,
+-    VOS_UINT8                           ucIsIn
+-)
+-{
+-    VOS_UINT8                          *pucData = VOS_NULL_PTR;
+-    dma_addr_t                          ulDmaAddr;
+-
+-    pucData   = IMM_ZcGetDataPtr(pstImmZc);
+-    ulDmaAddr = dma_map_single(ADS_GET_IPF_DEV(), pucData, ulLen,
+-                        (ucIsIn) ? DMA_TO_DEVICE : DMA_FROM_DEVICE);
+-    ADS_IPF_SetMemDma(pstImmZc, ulDmaAddr);
+-    return;
++bool ADS_IPF_MemMapRequset(IMM_ZC_STRU *skb, VOS_UINT32 len, VOS_UINT8 uplink)
++{
++    struct device *dev = ADS_GET_IPF_DEV();
++    dma_addr_t addr;
++
++    if (!dev || !len || skb_is_nonlinear(skb))
++        return false;
++    if (uplink ? len > skb_headlen(skb) : len > skb_tailroom(skb))
++        return false;
++
++    addr = dma_map_single(dev, skb->data, len,
++                          uplink ? DMA_TO_DEVICE : DMA_FROM_DEVICE);
++    if (dma_mapping_error(dev, addr))
++        return false;
++
++    ADS_IMM_MEM_CB(skb)->ulDmaAddr = addr;
++    ADS_IMM_MEM_CB(skb)->mapped_len = len;
++    return true;
+ }
+ 
+ 
+@@ -971,12 +975,13 @@
+     VOS_UINT8                           ucIsIn
+ )
+ {
+-    dma_addr_t                          ulDmaAddr;
+-
+-    ulDmaAddr = ADS_IPF_GetMemDma(pstImmZc);
+-    dma_unmap_single(ADS_GET_IPF_DEV(), ulDmaAddr, ulLen,
+-                        (ucIsIn) ? DMA_TO_DEVICE : DMA_FROM_DEVICE);
+-    return;
++    ADS_IMM_MEM_CB_STRU *cb = ADS_IMM_MEM_CB(pstImmZc);
++
++    if (!cb->mapped_len)
++        return;
++    dma_unmap_single(ADS_GET_IPF_DEV(), cb->ulDmaAddr, cb->mapped_len,
++                     ucIsIn ? DMA_TO_DEVICE : DMA_FROM_DEVICE);
++    cb->mapped_len = 0;
+ }
+ 
+ 
+@@ -986,13 +991,6 @@
+ }
+ 
+ 
+-VOS_VOID ADS_IPF_SetMemDma(IMM_ZC_STRU *pstImmZc, dma_addr_t ulDmaAddr)
+-{
+-    ADS_IMM_MEM_CB(pstImmZc)->ulDmaAddr = ulDmaAddr;
+-    return;
+-}
+-
+-
+ dma_addr_t ADS_IPF_GetMemDma(IMM_ZC_STRU *pstImmZc)
+ {
+     return ADS_IMM_MEM_CB(pstImmZc)->ulDmaAddr;
+@@ -1004,24 +1002,25 @@
+ {
+     IMM_ZC_STRU                        *pstImmZc = VOS_NULL_PTR;
+ 
+-    pstImmZc = (IMM_ZC_STRU *)IMM_ZcStaticAlloc(ulLen);
++    unsigned int alloc_len;
++
++    if (check_add_overflow(ulLen, ulReserveLen, &alloc_len))
++        return NULL;
++    pstImmZc = IMM_ZcStaticAlloc(alloc_len);
+     if (VOS_NULL_PTR == pstImmZc)
+     {
+         ADS_DBG_DL_ADQ_ALLOC_SYS_MEM_FAIL_NUM(1);
+         return VOS_NULL_PTR;
+     }
+ 
++    IMM_ZcReserve(pstImmZc, ulReserveLen);
++    if (!ADS_IPF_MemMapRequset(pstImmZc, ulLen, 0))
++    {
++        IMM_ZcFreeAny(pstImmZc);
++        ADS_DBG_DL_ADQ_ALLOC_SYS_MEM_FAIL_NUM(1);
++        return NULL;
++    }
+     ADS_DBG_DL_ADQ_ALLOC_SYS_MEM_SUCC_NUM(1);
+-
+-#if (LINUX_VERSION_CODE < KERNEL_VERSION(4, 9, 0))
+-    /* 操作顺序: 刷CACHE, 预留头部空间 */
+-    ADS_IPF_DL_MEM_MAP(pstImmZc, ulLen);
+-    IMM_ZcReserve(pstImmZc, ulReserveLen);
+-#else
+-    /* 操作顺序: 预留头部空间，刷CACHE  */
+-    IMM_ZcReserve(pstImmZc, ulReserveLen);
+-    ADS_IPF_DL_MEM_MAP(pstImmZc, ulLen);
+-#endif
+ 
+     return pstImmZc;
+ }
+--- a/drivers/hisi/modem/tafnew/acore/ads/src/AdsDownLink.c
++++ b/drivers/hisi/modem/tafnew/acore/ads/src/AdsDownLink.c
+@@ -316,6 +316,7 @@
+ #else
+             pstImmZc  = (IMM_ZC_STRU *)phys_to_virt((unsigned long)pstAdDesc->OutPtr1); //lint !e661
+ #endif
++            ADS_IPF_MemUnmapRequset(pstImmZc, 0, 0);
+             IMM_ZcFreeAny(pstImmZc);
+             ADS_DBG_DL_ADQ_FREE_MEM_NUM(1);
+         }
+@@ -520,6 +521,7 @@
+ 
+ VOS_VOID ADS_DL_FreeIpfUsedAd0(VOS_VOID)
+ {
++    IMM_ZC_STRU *skb;
+     VOS_UINT32                          i;
+     VOS_UINT32                          ulAdNum;
+ 
+@@ -544,10 +546,12 @@
+         for (i = 0; i < PS_MIN(ulAdNum, IPF_DLAD0_DESC_SIZE); i++)
+         {
+ #ifndef CONFIG_NEW_PLATFORM
+-            IMM_ZcFreeAny((IMM_ZC_STRU *)phys_to_virt((unsigned long)pstAdDesc[i].u32OutPtr1));
++            skb = (IMM_ZC_STRU *)phys_to_virt((unsigned long)pstAdDesc[i].u32OutPtr1);
+ #else
+-            IMM_ZcFreeAny((IMM_ZC_STRU *)phys_to_virt((unsigned long)pstAdDesc[i].OutPtr1));
++            skb = (IMM_ZC_STRU *)phys_to_virt((unsigned long)pstAdDesc[i].OutPtr1);
+ #endif
++            ADS_IPF_MemUnmapRequset(skb, 0, 0);
++            IMM_ZcFreeAny(skb);
+         }
+     }
+     else
+@@ -565,6 +569,7 @@
+ 
+ VOS_VOID ADS_DL_FreeIpfUsedAd1(VOS_VOID)
+ {
++    IMM_ZC_STRU *skb;
+     VOS_UINT32                          i;
+     VOS_UINT32                          ulAdNum;
+ 
+@@ -589,10 +594,12 @@
+         for (i = 0; i < PS_MIN(ulAdNum, IPF_DLAD1_DESC_SIZE); i++)
+         {
+ #ifndef CONFIG_NEW_PLATFORM
+-            IMM_ZcFreeAny((IMM_ZC_STRU *)phys_to_virt((unsigned long)pstAdDesc[i].u32OutPtr1));
++            skb = (IMM_ZC_STRU *)phys_to_virt((unsigned long)pstAdDesc[i].u32OutPtr1);
+ #else
+-            IMM_ZcFreeAny((IMM_ZC_STRU *)phys_to_virt((unsigned long)pstAdDesc[i].OutPtr1));
++            skb = (IMM_ZC_STRU *)phys_to_virt((unsigned long)pstAdDesc[i].OutPtr1);
+ #endif
++            ADS_IPF_MemUnmapRequset(skb, 0, 0);
++            IMM_ZcFreeAny(skb);
+         }
+     }
+     else
+@@ -923,7 +930,7 @@
+ {
+     ADS_IPF_RD_RECORD_STRU             *pstRdRecord = VOS_NULL_PTR;
+     IMM_ZC_STRU                        *pstImmZc = VOS_NULL_PTR;
+-    VOS_UINT32                          ulCacheLen;
++    VOS_UINT32                          mapped_len;
+ 
+     /* 将OUT指针转换为IMM内存指针 */
+     pstImmZc = (IMM_ZC_STRU *)phys_to_virt((VOS_ULONG)ADS_DL_GET_IPF_RD_DESC_OUT_PTR(pstRdDesc));
+@@ -947,14 +954,14 @@
+     pstRdRecord->ulPos++;
+ 
+     /* 统一刷CACHE */
+-#if (LINUX_VERSION_CODE < KERNEL_VERSION(4, 9, 0))
+-    ulCacheLen = pstRdDesc->u16PktLen + IMM_MAC_HEADER_RES_LEN;
+-#else
+-    ulCacheLen = pstRdDesc->u16PktLen;
+-#endif
+-    ADS_IPF_DL_MEM_UNMAP(pstImmZc, ulCacheLen);
+-
+-    /* 设置数据真实长度 */
++    mapped_len = ADS_IMM_MEM_CB(pstImmZc)->mapped_len;
++    ADS_IPF_MemUnmapRequset(pstImmZc, 0, 0);
++    if (!pstRdDesc->u16PktLen || pstRdDesc->u16PktLen > mapped_len ||
++        pstRdDesc->u16PktLen > skb_tailroom(pstImmZc))
++    {
++        IMM_ZcFreeAny(pstImmZc);
++        return NULL;
++    }
+     IMM_ZcPut(pstImmZc, pstRdDesc->u16PktLen);
+ 
+     /* 保存描述符信息: u16Result/u16UsrField1 */
+--- a/drivers/hisi/modem/tafnew/acore/ads/src/AdsUpLink.c
++++ b/drivers/hisi/modem/tafnew/acore/ads/src/AdsUpLink.c
+@@ -200,7 +200,7 @@
+ }
+ 
+ 
+-VOS_VOID ADS_UL_PC5_FillIpfCfgParam(
++bool ADS_UL_PC5_FillIpfCfgParam(
+     IPF_CONFIG_ULPARAM_S               *pstUlCfgParam,
+     ADS_IPF_BD_BUFF_STRU               *pstUlBdBuff,
+     IMM_ZC_STRU                        *pstImmZc
+@@ -208,9 +208,11 @@
+ {
+     if (VOS_NULL_PTR == pstImmZc)
+     {
+-        return;
+-    }
+-
++        return false;
++    }
++
++    if (skb_linearize(pstImmZc) || pstImmZc->len > U16_MAX)
++        goto drop;
+     pstUlBdBuff->pstPkt = pstImmZc;
+ 
+ #if (LINUX_VERSION_CODE < KERNEL_VERSION(4, 9, 0))
+@@ -225,16 +227,23 @@
+     ADS_MNTN_RecPc5ULPktInfo(pstImmZc);
+ 
+     /* 刷CAHCE */
+-    ADS_IPF_UL_MEM_MAP(pstImmZc, pstImmZc->len);
++    if (!ADS_IPF_MemMapRequset(pstImmZc, pstImmZc->len, 1))
++        goto drop;
+ 
+ #if (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 9, 0))
+     pstUlCfgParam->Data         = (modem_phy_addr)ADS_IPF_GetMemDma(pstImmZc);
+     pstUlCfgParam->mode         = IPF_MODE_FILTERANDTRANS;
+-    pstUlCfgParam->fc_head      = IPF_LTEV_ULFC
++    pstUlCfgParam->fc_head      = IPF_LTEV_ULFC;
+     pstUlCfgParam->u16Len       = (VOS_UINT16)pstImmZc->len;
+ #endif
+ 
+     ADS_DBG_UL_PC5_BDQ_CFG_BD_SUCC_NUM(1);
++    return true;
++
++drop:
++    pstUlBdBuff->pstPkt = NULL;
++    IMM_ZcFreeAny(pstImmZc);
++    return false;
+ }
+ 
+ 
+@@ -750,7 +759,8 @@
+         if (HIGH_PRIO_QUE == ulQuePrio)
+         {
+             pstImmZc = ADS_UL_GetPc5QueueNode();
+-            ADS_UL_PC5_FillIpfCfgParam(pstUlCfgParam, pstUlBdBuff, pstImmZc);
++            if (!ADS_UL_PC5_FillIpfCfgParam(pstUlCfgParam, pstUlBdBuff, pstImmZc))
++                break;
+             continue;
+         }
+         else
+@@ -763,6 +773,12 @@
+ 
+         if (VOS_NULL_PTR == pstImmZc)
+         {
++            break;
++        }
++
++        if (skb_linearize(pstImmZc) || pstImmZc->len > U16_MAX)
++        {
++            IMM_ZcFreeAny(pstImmZc);
+             break;
+         }
+ 
+@@ -792,7 +808,12 @@
+                                );
+ 
+         /* 刷CAHCE */
+-        ADS_IPF_UL_MEM_MAP(pstImmZc, pstImmZc->len);
++        if (!ADS_IPF_MemMapRequset(pstImmZc, pstImmZc->len, 1))
++        {
++            pstUlBdBuff->pstPkt = NULL;
++            IMM_ZcFreeAny(pstImmZc);
++            break;
++        }
+ 
+ #if (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 9, 0))
+ #ifndef CONFIG_NEW_PLATFORM
+@@ -829,6 +850,7 @@
+         for (ulCnt = 0; ulCnt < ulTmp; ulCnt++)
+         {
+             pstUlBdBuff = ADS_UL_GET_BD_BUFF_PTR(ulCnt);
++            ADS_IPF_MemUnmapRequset(pstUlBdBuff->pstPkt, 0, 1);
+             IMM_ZcFreeAny(pstUlBdBuff->pstPkt);
+             ADS_DBG_UL_BDQ_CFG_BD_FAIL_NUM(1);
+         }

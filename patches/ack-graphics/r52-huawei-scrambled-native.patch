@@ -1,0 +1,158 @@
+diff --git a/mali_kbase/mali_kbase_core_linux.c b/mali_kbase/mali_kbase_core_linux.c
+--- a/mali_kbase/mali_kbase_core_linux.c
++++ b/mali_kbase/mali_kbase_core_linux.c
+@@ -139,6 +139,18 @@
+ #define KBASE_API_VERSION(major, minor) \
+ 	((((major)&0xFFFU) << 20U) | (((minor)&0xFFFU) << 8U) | ((0U & 0xFFU) << 0U))
+ 
++bool kbase_lya_r18_client(const struct kbase_context *kctx)
++{
++	const struct kbase_gpu_id_props *id = &kctx->kbdev->gpu_props.gpu_id;
++
++	bool huawei_api = kctx->api_version == KBASE_API_VERSION(11, 16) ||
++			  kctx->api_version == KBASE_API_VERSION(11, 38);
++
++	return huawei_api &&
++	       id->arch_id == GPU_ID_ARCH_MAKE(7, 2, 1) &&
++	       id->product_model == GPU_ID_PRODUCT_TNOX;
++}
++
+ /**
+  * struct mali_kbase_capability_def - kbase capabilities table
+  *
+diff --git a/mali_kbase/mali_kbase_mem.h b/mali_kbase/mali_kbase_mem.h
+--- a/mali_kbase/mali_kbase_mem.h
++++ b/mali_kbase/mali_kbase_mem.h
+@@ -71,6 +71,13 @@
+ 
+ /* Free region */
+ #define KBASE_REG_FREE (1ul << 0)
++
++/* Huawei R18 native memory with the Kirin GPU descriptor attribute. */
++#define KBASE_REG_LYA_SCRAMBLE (1ul << 31)
++#define LYA_KBASE_HUAWEI_SCRAMBLE (1ULL << 26)
++#define LYA_KBASE_ATE_SCRAMBLE (1ULL << 39)
++
++bool kbase_lya_r18_client(const struct kbase_context *kctx);
+ /* CPU write access */
+ #define KBASE_REG_CPU_WR (1ul << 1)
+ /* GPU write access */
+diff --git a/mali_kbase/mali_kbase_mem_linux.c b/mali_kbase/mali_kbase_mem_linux.c
+--- a/mali_kbase/mali_kbase_mem_linux.c
++++ b/mali_kbase/mali_kbase_mem_linux.c
+@@ -299,6 +299,7 @@
+ 	struct kbase_va_region *reg;
+ 	enum kbase_memory_zone zone;
+ 	struct device *dev;
++	bool scrambled = false;
+ 
+ 	KBASE_DEBUG_ASSERT(kctx);
+ 	KBASE_DEBUG_ASSERT(flags);
+@@ -317,6 +318,22 @@
+ #endif
+ 	else
+ 		dev_dbg(dev, "Keeping requested GPU VA of 0x%llx\n", (unsigned long long)*gpu_va);
++
++	/* R18 assigns bit 26 to scrambled backing. Keep the upstream import
++	 * meaning for every other API, and restrict this path to the fully
++	 * backed, cached, shared-VA allocation used by the Huawei renderer.
++	 */
++	if ((*flags & LYA_KBASE_HUAWEI_SCRAMBLE) && kbase_lya_r18_client(kctx)) {
++		const base_mem_alloc_flags allowed = BASE_MEM_PROT_CPU_RD | BASE_MEM_PROT_CPU_WR |
++			BASE_MEM_PROT_GPU_RD | BASE_MEM_PROT_GPU_WR | BASE_MEM_CACHED_CPU |
++			BASE_MEM_SAME_VA | LYA_KBASE_HUAWEI_SCRAMBLE;
++
++		if (*flags != allowed || va_pages != commit_pages || extension ||
++		    PAGE_SHIFT != 12 || kbase_is_large_pages_enabled())
++			goto bad_flags;
++		*flags &= ~LYA_KBASE_HUAWEI_SCRAMBLE;
++		scrambled = true;
++	}
+ 
+ 	if (!kbase_check_alloc_flags(kctx, *flags)) {
+ 		dev_warn(dev, "%s called with bad flags (%llx)", __func__, *flags);
+@@ -425,6 +442,18 @@
+ 		dev_warn(dev, "Failed to allocate %lld pages (va_pages=%lld)",
+ 			 (unsigned long long)commit_pages, (unsigned long long)va_pages);
+ 		goto no_mem;
++	}
++	if (scrambled) {
++		u64 i;
++
++		/* LYA uses the descriptor's bit 39 as an attribute. It must not
++		 * already be part of any backing page's physical address.
++		 */
++		for (i = 0; i < commit_pages; i++) {
++			if (as_phys_addr_t(reg->gpu_alloc->pages[i]) >= LYA_KBASE_ATE_SCRAMBLE)
++				goto no_mem;
++		}
++		reg->flags |= KBASE_REG_LYA_SCRAMBLE;
+ 	}
+ 	reg->initial_commit = commit_pages;
+ 
+@@ -512,6 +541,8 @@
+ 		atomic64_inc(&kctx->num_fixed_allocs);
+ #endif
+ 
++	if (scrambled)
++		*flags |= LYA_KBASE_HUAWEI_SCRAMBLE;
+ 	return reg;
+ 
+ no_mmap:
+@@ -1115,6 +1146,9 @@
+ 	 */
+ 	switch (reg->gpu_alloc->type) {
+ 	case KBASE_MEM_TYPE_NATIVE: {
++		/* Keep scrambled backing resident and its attributes immutable. */
++		if (reg->flags & KBASE_REG_LYA_SCRAMBLE)
++			break;
+ 		if ((flags & ~(BASE_MEM_FLAGS_MODIFIABLE_NATIVE)) ||
+ 		    (mask & ~(BASE_MEM_FLAGS_MODIFIABLE_NATIVE))) {
+ 			ret = -EINVAL;
+@@ -1856,6 +1890,8 @@
+ 						  * by this flag also shall
+ 						  * not be aliased.
+ 						  */
++			if (aliasing_reg->flags & KBASE_REG_LYA_SCRAMBLE)
++				goto bad_handle;
+ 			if (!(aliasing_reg->flags & KBASE_REG_GPU_CACHED))
+ 				goto bad_handle; /* GPU uncached memory */
+ 			if (!aliasing_reg->gpu_alloc)
+@@ -2182,6 +2218,12 @@
+ 
+ 	if (reg->gpu_alloc->type != KBASE_MEM_TYPE_NATIVE)
+ 		goto out_unlock;
++
++	if (reg->flags & KBASE_REG_LYA_SCRAMBLE) {
++		if (new_pages == reg->gpu_alloc->nents)
++			res = 0;
++		goto out_unlock;
++	}
+ 
+ 	if (0 == (reg->flags & KBASE_REG_GROWABLE))
+ 		goto out_unlock;
+diff --git a/mali_kbase/mmu/mali_kbase_mmu_mode_aarch64.c b/mali_kbase/mmu/mali_kbase_mmu_mode_aarch64.c
+--- a/mali_kbase/mmu/mali_kbase_mmu_mode_aarch64.c
++++ b/mali_kbase/mmu/mali_kbase_mmu_mode_aarch64.c
+@@ -139,12 +139,17 @@
+ 
+ static void entry_set_ate(u64 *entry, struct tagged_addr phy, unsigned long flags, int const level)
+ {
+-	if (level == MIDGARD_MMU_BOTTOMLEVEL)
+-		page_table_entry_set(entry, as_phys_addr_t(phy) | get_mmu_flags(flags) |
++	u64 address = as_phys_addr_t(phy);
++
++	if (level == MIDGARD_MMU_BOTTOMLEVEL) {
++		if (flags & KBASE_REG_LYA_SCRAMBLE)
++			address |= LYA_KBASE_ATE_SCRAMBLE;
++		page_table_entry_set(entry, address | get_mmu_flags(flags) |
+ 						    ENTRY_ACCESS_BIT | ENTRY_IS_ATE_L3);
+-	else
+-		page_table_entry_set(entry, as_phys_addr_t(phy) | get_mmu_flags(flags) |
++	} else {
++		page_table_entry_set(entry, address | get_mmu_flags(flags) |
+ 						    ENTRY_ACCESS_BIT | ENTRY_IS_ATE_L02);
++	}
+ }
+ 
+ static unsigned int get_num_valid_entries(u64 *pgd)

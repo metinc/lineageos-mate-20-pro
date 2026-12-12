@@ -1,0 +1,99 @@
+{
+  "observed_at": "2026-11-07T14:41:08.088701+00:00",
+  "phone_writes": 0,
+  "root_requested": false,
+  "properties": {
+    "ro.product.model": "LYA-L29",
+    "ro.product.device": "HWLYA",
+    "ro.board.platform": "kirin980",
+    "ro.build.display.id": "LYA-L29 9.1.0.358(C432E10R1P16)",
+    "ro.build.version.release": "9",
+    "ro.build.version.emui": "EmotionUI_9.1.0",
+    "ro.build.version.security_patch": "2019-11-01",
+    "ro.vndk.version": "28",
+    "ro.treble.enabled": "true",
+    "ro.boot.flash.locked": "0",
+    "ro.boot.verifiedbootstate": "orange",
+    "ro.build.system_root_image": "true",
+    "ro.product.cpu.abilist": "arm64-v8a,armeabi-v7a,armeabi",
+    "ro.build.ab_update": "",
+    "ro.boot.slot_suffix": ""
+  },
+  "files": {
+    "vendor-manifest.xml": {
+      "remote": "/vendor/etc/vintf/manifest.xml",
+      "exit_code": 0,
+      "bytes": 31688,
+      "sha256": "bf8506e40784f19cbc0fe534fade8a298cbd53524d8c201dd84a7b96b5e880cb"
+    },
+    "vendor-matrix.xml": {
+      "remote": "/vendor/etc/vintf/compatibility_matrix.xml",
+      "exit_code": 0,
+      "bytes": 2858,
+      "sha256": "d897595d72b09f7815b93e89f20e1a82e44f0b6be251bd0b18ce977f535faa3d"
+    },
+    "vendor-policy-version.txt": {
+      "remote": "/vendor/etc/selinux/plat_sepolicy_vers.txt",
+      "exit_code": 0,
+      "bytes": 5,
+      "sha256": "1251c6c76b6c0df5dc99c090ee281e2f03c3526b43314c548e789cf5ca81f577"
+    },
+    "vendor-sepolicy.cil": {
+      "remote": "/vendor/etc/selinux/vendor_sepolicy.cil",
+      "exit_code": 0,
+      "bytes": 442154,
+      "sha256": "92b2b25a4b266f3ab248290d4077da6dee5e3cca0c0959e360c62011ab0e9391"
+    },
+    "vendor-pub-versioned.cil": {
+      "remote": "/vendor/etc/selinux/plat_pub_versioned.cil",
+      "exit_code": 0,
+      "bytes": 649171,
+      "sha256": "21a551a71c85bb0cb4f58bf72685af5f555479433f24a4f33a2c45aff59cc142"
+    },
+    "vendor-file-contexts": {
+      "remote": "/vendor/etc/selinux/vendor_file_contexts",
+      "exit_code": 0,
+      "bytes": 58245,
+      "sha256": "38960e3d9ef1ff58d77593dd1a22ec31ef2505d7ca6d3f5749140234dd60854a"
+    },
+    "linker-config-28.txt": {
+      "remote": "/system/etc/ld.config.28.txt",
+      "exit_code": 0,
+      "bytes": 26684,
+      "sha256": "14be0024f9daeb53006c4f28431c2eca3b3bef90352f9fb41d2005af3bf4a241"
+    },
+    "kernel-policy-version.txt": {
+      "remote": "/sys/fs/selinux/policyvers",
+      "exit_code": 0,
+      "bytes": 2,
+      "sha256": "624b60c58c9d8bfb6ff1886c2fd605d2adeb6ea4da576068201b6c6958ce93f4"
+    },
+    "mounts.txt": {
+      "remote": "/proc/mounts",
+      "exit_code": 0,
+      "bytes": 5122,
+      "sha256": "97b8967f24ccea26492a8bd96627d7dc9337c729e680c2b60954fd118501fabe"
+    },
+    "kernel-version.txt": {
+      "remote": "/proc/version",
+      "exit_code": 0,
+      "bytes": 135,
+      "sha256": "40d7948a788cbe9b7a9c342c654fc6ba0b82febbd3facd7d333a79c05004bcab"
+    },
+    "kernel-config.gz": {
+      "remote": "/proc/config.gz",
+      "exit_code": 0,
+      "bytes": 37147,
+      "sha256": "9c315e9752ed7452a03ba1ec2cff6007b8b5962126e03e0d981cc9d70ab07fba"
+    },
+    "system-sectors.txt": {
+      "remote": "/sys/class/block/sdd63/size",
+      "exit_code": 1,
+      "error": "cat: /sys/class/block/sdd63/size: Permission denied"
+    }
+  },
+  "evidence_path": "evidence/device-20261107T144108Z/device.json",
+  "system_partition_size_bytes": 3741319168,
+  "system_partition_size_source": "archived .358 backup and preflight; unprivileged live sysfs read denied",
+  "kernel_policy_version": "30"
+}

@@ -1,0 +1,65 @@
+{
+  "status": "gpu_rendered_mctl_guard_failed_registers_read_reference_restored",
+  "before_boot_id": "a65b5658-9945-404d-904f-8a2d55cfd6a0",
+  "battery_capacity": 100,
+  "battery_temperature": 250,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "74cb12bd534d125d0decbf9284c6c05deac1a4fa6959ca57f66f182aa4dfc828",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-515d286ee0ec/kernel.img",
+  "kernel_sha256": "515d286ee0ec2e5cebab3ba0b87bff937fefe1a40b9c43d37c358c09906b6669",
+  "kernel_build_id": "c5efe7a338b5422d88f47cfd5ff0f88ebe174a97",
+  "system_image": {
+    "path": "work/ack-mali-images-v1/system.img",
+    "sha256": "39c5b205a2d1c22162f5a8f975ec5200a85ed7df883962a0010dcc52cfeef658",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "d6a744d3d8dbcd031a9326bed720c52d68ccd0a61df1546f9018f44e81c69fd3",
+  "graphics_vendor_image": {
+    "path": "work/ack-mali-images-v1/vendor.img",
+    "sha256": "b86801c729e3fe6b2cbca38ca9aa2a67fb2da91eb896f2447b99707724cde526",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-14T01:25:03.242467+00:00",
+  "flash_returncode": 0,
+  "flash_output": "a65b5658-9945-404d-904f-8a2d55cfd6a0\n100\n250\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.151 secs (166661086 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "8e146a2a-dde0-4457-bb7a-2a3c6c816b63",
+  "live_kernel_build_id_verified": true,
+  "gpu_renderer": "Mali-G76 MC10 (Panfrost)",
+  "gpu_buffers_rendered_read_back": 2,
+  "panfrost_job_irq_count": 2,
+  "display_irq_count": 3069,
+  "kernel_taint": 0,
+  "online_cpus": "0-7",
+  "cpu_governors": {
+    "policy0": "schedutil",
+    "policy4": "schedutil",
+    "policy6": "schedutil"
+  },
+  "ufs": {
+    "gear": "HS_GEAR3",
+    "lanes": 2,
+    "mode": "FAST_MODE",
+    "rate": "HS_RATE_B"
+  },
+  "direct_scanout_verified": false,
+  "guard": {
+    "result": -16,
+    "mctl_mutex": "0x00000000",
+    "channel_mutex": "0x00000001",
+    "channel_overlay_enable": "0x00000102",
+    "observed_after_failed_commit": true,
+    "helper_sha256": "98d8fd2dfb0e1e3e8493de339702c662531fa4f2601319296b0985d6b9ac8b1a"
+  },
+  "logs": {
+    "path": "work/kernel-ack-6.18/keymint-test-v80-device/gpu-kms-dmesg.txt",
+    "sha256": "356f61fc537efef49eb139d62c9d1798843a827e0f959c231866eca41442d907"
+  },
+  "reference_restored_and_ramdisk_unchanged": true,
+  "reference_android_boot_completed": true,
+  "reference_android_boot_id": "b4c750f3-f383-43fd-8afd-63344822d0cc",
+  "reference_battery_percent": 100
+}

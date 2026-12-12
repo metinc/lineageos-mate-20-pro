@@ -1,0 +1,19 @@
+{
+  "status": "passed_linked_code_order_checks",
+  "functions": [
+    "__primary_switch",
+    "__enable_mmu",
+    "secondary_startup"
+  ],
+  "target": "lya_keymint_test",
+  "image_sha256": "b7e97526b5f22a8f36e4ea8894a3138369884b2126ccdaebd8d7ab6e40d5eae0",
+  "vmlinux_sha256": "02f3913ac1c1ffafc61c24100f5c2ac69ddc6c6d78e0684e81755868166a1575",
+  "disassembly_sha256": "169621de0209f305ff848ed6915e35e8cf9c67c32646f9ba69459f1183aea28c",
+  "primary_mapped_checkpoints": 2,
+  "mmu_internal_checkpoints": 5,
+  "mmu_rejection_checkpoint": 1,
+  "secondary_extra_checkpoints": 0,
+  "limitations": [
+    "Static instruction order does not prove hardware execution."
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "status": "source_aligned_revision_host_and_device_verified",
+  "default": "LYA_BOE_LDI=1 in unified wrapper; requires native DSI host/DPHY/DSC/panel power",
+  "inputs": {
+    "device/huawei/lya/ack/display/lya-boe-ldi.h": "63fa7b2b7279f0e7f952058ef5d5912591016b4879bdcbf4ddb54b08fa5cca4c",
+    "device/huawei/lya/ack/display/lya-dss-panel.inc": "c94a83a628b1df220f23cfad93a55c04eeb1b58910060313b4e49de856da1e7c",
+    "device/huawei/lya/ack/display/lya-dss-kms-direct.inc": "2a92c5344c048dda02db81cc1776c126b808b224ff22d5296c0dce628ed392a1",
+    "scripts/test_ack_boe_ldi.py": "43e1af90c73af0f9c869fcd2f3da4cdffb5cf50cedcefc00bf82a7169ceb6fd3",
+    "scripts/test_ack_dss_kms_direct.py": "d6370ade368da7c59e16304530bc1d263e731b5718d0579b0bc6be9de89cddf0",
+    "work/root-recovery-20261111/ufs-reference/live.dtb": "b104acf970c633d53634bad116d8bde3bda5ec35835b0a86bd6bf35e863a1e9d",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_dpe_utils_dssv501.c": "e77f1472ac304cb051efbf5fa4af4113eb80328f93ef13d90547d3f92f277a79",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_fb_panel.c": "f90ebeff3db24aed2598e6d1cb796f6fcbc8231f6f1db1e2da7992f82ac1c1ca",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_fb_panel.h": "07b658ebb285f8f7e3b21121438bf53512542fc3164e9b9b73e0c2a38d8a0f93",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_dpe_utils_dssv501.c": "dcd5c4c2a1897e14a258ab58fcc8b1d803aa96edce922f03b40fe63902c5d9f2",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_fb_panel.c": "6a082883f8f1dfb787d3737206ed94fe5f087a370d0e0c242f65ec1a945b4bdc",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_fb_panel.h": "f886c87997761ebcb414d1dd35bb8abce0ddbbb6ed2a995cb134833b1c5fbb75"
+  },
+  "reference_comparison": {
+    "HarmonyOS4": "init_ldi, init_ldi_pxl_div and deinit_ldi in hisi_dpe_utils_dssv501.c",
+    "EMUI9": "same functions, plus installed DT inputs",
+    "initialization": "22 source-owned timing, TE, command-mode/frame mask and pixel division fields. Frame mask stays asserted until ordered scanout requests a frame.",
+    "shutdown": "Follow deinit_ldi: stop LDI_CTRL only. Do not invent zeroing of timing/work-mode/pixel gates during sleep."
+  },
+  "shadow_evidence": {
+    "first_trial": "Initial active readback retained0x000c000c after writing zero to the timing programming bank, causing a false readback fault. Kernel taint0; framework then restarted repeatedly.",
+    "device_probe": "With LDI stopped, selector0x6c=1 exposed the pending zero at offset0; restoring selector0 returned active reads. LDI_CTRL remained stopped in both views.",
+    "final_implementation": "Select programming reads for initialization and restore active reads on all paths. After the first completed wake frame, verify the active profile through the KMS callback before clearing the pending flag."
+  },
+  "validation": [
+    "ACK_BOE_LDI_HOST_PASS fields=22 shadow_latch_and_restore_checked: actual newer/older initialization functions match; installed DT and selected IFBC division row checked.",
+    "Arbitrary programming-bank contents are reconstructed; active validation fails until modeled latch. Dropped writes to every field, selector programming/restoration failure, and running-LDI entry are covered.",
+    "Direct KMS tests verify the active-panel callback follows completed/drained update, is skipped on update failure and propagates failure to the display fault latch.",
+    "Existing panel/ULPS orchestration and overlay staging/restoration checks pass. Two earlier revisions built, but neither passed device validation."
+  ],
+  "trials": [
+    "reports/user-android17-261117233041699184.json",
+    "reports/user-android17-261117233939734720.json"
+  ],
+  "device_state": "Corrected trial passed and returned without physical assistance: reference root/boot completion/full boot hashes/battery verified; see device report.",
+  "limitations": [
+    "Corrected revision passed device startup and two camera-verified off/on cycles; earlier failed revisions remain evidence.",
+    "Pixel-gate ownership and external clocks/resets require their own native resource sequence. LDI reconstruction is not full cold DSS initialization.",
+    "Second stall cause is unknown without post-failure kernel evidence; do not infer success from host tests or from the read-only initial adoption match."
+  ],
+  "evidence": {
+    "work/display-reliability/ldi/android-start.log": "765a416c7895621c2c0d570ecb8b096285c9c51f95e42ce0ce40de5bf6b4e5e0",
+    "work/display-reliability/ldi/first-notes.bin": "e59f88376b0ae423123457d5e33a5c3ce4bc4c95399bd22989312c24e1e26d14",
+    "work/display-reliability/ldi/first-dmesg.txt": "0272f784fdc00a82049a0befeeb65c5d46924c361a7609ebb366f73c17619efa",
+    "work/display-reliability/ldi/first-logcat.txt": "dcbb2e2c20b5d7505d1430504b6dd65dd71798b6a9572686a80e110b7b31b071",
+    "work/display-reliability/ldi/first-registers.txt": "13c438167b218404740f52f4274a6c52d214f1e0d28b147944793fc53d18c5fe",
+    "work/display-reliability/ldi/shadow-probe.txt": "3a83866fc82cba75dcdd121dae940188dcbe46ecc32dffa6f694ad7ab98e5628",
+    "work/display-reliability/ldi/shadow-controls.txt": "ff9ed3e0e08fcd4a754da07cac51353a2826de476a1ad14fea15e0cbbc96355b",
+    "work/display-reliability/ldi/first-reference-return.txt": "50478b38ba422cd70bbc01b34f7993a6fb3e6bc1dae7cf6f3ab0cd8cab13fda2",
+    "work/display-reliability/ldi/android-corrected-start.log": "29040f7681dec5123ead573a4692c42363b6015720126b30a331734d0b893db7",
+    "work/display-reliability/ldi/corrected-early.jpg": "ac72207e3c76349e8f25605da6f201636e9ae050af7e0010a458d94046121fe5",
+    "work/display-reliability/ldi/corrected-early.jpg.capture.json": "ea03ba6f2b515928d109347fcb358a8f1104e652c78151caf73c0d320b98070d",
+    "work/display-reliability/ldi/recovery-unavailable.json": "b3f7a93db3ff96724fe16416500092858bd0027810e2714ff4856acebd5e9a54"
+  },
+  "next": "Integrate shared power/CCF ownership and remaining cold DSS configuration; complete integrated PM and scrolling acceptance.",
+  "device_report": "reports/ack-boe-ldi-v1-device.json"
+}

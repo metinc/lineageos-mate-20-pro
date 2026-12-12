@@ -1,0 +1,60 @@
+--- a/arch/arm64/kernel/pi/Makefile
++++ b/arch/arm64/kernel/pi/Makefile
+@@ -13,6 +13,7 @@
+ 
+ # this code may run with the MMU off so disable unaligned accesses
+ CFLAGS_map_range.o += -mstrict-align
++CFLAGS_lya-boot-map.o += -mstrict-align
+ 
+ # remove SCS flags from all objects in this directory
+ KBUILD_CFLAGS	:= $(filter-out $(CC_FLAGS_SCS), $(KBUILD_CFLAGS))
+@@ -38,6 +39,7 @@
+ obj-y					:= idreg-override.pi.o \
+ 					   map_kernel.pi.o map_range.pi.o \
+ 					   lib-fdt.pi.o lib-fdt_ro.pi.o
++obj-$(CONFIG_HUAWEI_LYA_DIAG)		+= lya-boot-map.pi.o
+ obj-$(CONFIG_RELOCATABLE)		+= relocate.pi.o
+ obj-$(CONFIG_RANDOMIZE_BASE)		+= kaslr_early.pi.o
+ obj-$(CONFIG_UNWIND_PATCH_PAC_INTO_SCS)	+= patch-scs.pi.o
+--- a/arch/arm64/kernel/head.S
++++ b/arch/arm64/kernel/head.S
+@@ -125,7 +125,26 @@
+ 	adr_l	x2, dcache_clean_poc
+ 	blr	x2
+ 
+-1:	lya_entry_checkpoint 2, "ACK 03: IDMAP TABLE READY"
++1:
++#ifdef CONFIG_HUAWEI_LYA_DIAG
++	/* Separate provisional TTBR1: never populate reserved_pg_dir. */
++	cbnz	x19, .Llya_boot_map_failed
++	bl	__pi_lya_create_boot_kernel_map
++	cbz	x0, .Llya_boot_map_failed
++	mov	x1, x0
++	adrp	x0, __pi_lya_boot_pg_dir
++	dmb	sy
++	adr_l	x2, dcache_inval_poc
++	blr	x2
++	b	.Llya_boot_map_ready
++.Llya_boot_map_failed:
++	lya_entry_checkpoint 30, "ACK: BOOT KERNEL MAP FAILED"
++SYM_INNER_LABEL(lya_diag_boot_map_halt, SYM_L_GLOBAL)
++	wfe
++	b	lya_diag_boot_map_halt
++.Llya_boot_map_ready:
++#endif
++	lya_entry_checkpoint 2, "ACK 03: IDMAP TABLE READY"
+ 	mov	x0, x19
+ 	bl	init_kernel_el			// w0=cpu_boot_mode
+ 	mov	x20, x0
+@@ -548,7 +567,11 @@
+ 	msr	vbar_el1, x4
+ 	isb
+ #endif
++#ifdef CONFIG_HUAWEI_LYA_DIAG
++	adrp	x1, __pi_lya_boot_pg_dir
++#else
+ 	adrp	x1, reserved_pg_dir
++#endif
+ 	adrp	x2, __pi_init_idmap_pg_dir
+ 	bl	__enable_mmu
+ 	lya_entry_checkpoint 10, "ACK 11: MMU ENABLED", 1

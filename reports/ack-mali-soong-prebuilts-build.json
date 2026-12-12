@@ -1,0 +1,44 @@
+{
+  "status": "mali_prebuilt_modules_built_and_installed_host_verified",
+  "staging_report_sha256": "1fe45893b51fd5aa40e90820850b322d34b580bc99c52d484b8785d18084ae30",
+  "build_log_sha256": "56791d65829ee5bbcf3a5ff2ae5084994f17f5ad9e5c237d5b3a5ead794c345d",
+  "checker_sha256": "c608147a82ddf6d9cc9ebd621fb4a6cdb11c6a298ce0f8c9c3c9517c1b351da9",
+  "files": {
+    "lib/libgallium_dri.so": {
+      "path": "work/android/out/gapps/target/product/lya_ack/vendor/lib/libgallium_dri.so",
+      "sha256": "ec21f8b2694b106a87b0aa24e4754a3752da6422fba5cd7340d3d2e2d253e56e"
+    },
+    "lib/egl/libEGL_mesa.so": {
+      "path": "work/android/out/gapps/target/product/lya_ack/vendor/lib/egl/libEGL_mesa.so",
+      "sha256": "22c9d19e861e16f0e97845b0b054f59777193f4fe13ef2f6436d852d0e2cded8"
+    },
+    "lib/egl/libGLESv1_CM_mesa.so": {
+      "path": "work/android/out/gapps/target/product/lya_ack/vendor/lib/egl/libGLESv1_CM_mesa.so",
+      "sha256": "291d9a0a59d78bef7e31ebb56e34f689ebe07c6f31e13feb885de1974958169f"
+    },
+    "lib/egl/libGLESv2_mesa.so": {
+      "path": "work/android/out/gapps/target/product/lya_ack/vendor/lib/egl/libGLESv2_mesa.so",
+      "sha256": "a536ead8344542f700246f5e1d2a85589a3280981435aeb34f8641a31dfcb64d"
+    },
+    "lib64/libgallium_dri.so": {
+      "path": "work/android/out/gapps/target/product/lya_ack/vendor/lib64/libgallium_dri.so",
+      "sha256": "8928cc7c2641a055ce6aca6465e3ef90a949ba9a6c880a1fb7069396036a2da4"
+    },
+    "lib64/egl/libEGL_mesa.so": {
+      "path": "work/android/out/gapps/target/product/lya_ack/vendor/lib64/egl/libEGL_mesa.so",
+      "sha256": "79b1eb0a9a4bc0d11d02f062143452a6921bceddfcc90f7a8987d1889ca4044b"
+    },
+    "lib64/egl/libGLESv1_CM_mesa.so": {
+      "path": "work/android/out/gapps/target/product/lya_ack/vendor/lib64/egl/libGLESv1_CM_mesa.so",
+      "sha256": "b3dad5ac14d7e6068b745932250cef33ad64edd69c38c42d9e6b65abb64f5096"
+    },
+    "lib64/egl/libGLESv2_mesa.so": {
+      "path": "work/android/out/gapps/target/product/lya_ack/vendor/lib64/egl/libGLESv2_mesa.so",
+      "sha256": "7e8fa2db46e35d21a803da7695d750b25e1333a1952cca66c135fb16af95234c"
+    }
+  },
+  "limitations": [
+    "This checks module outputs, not a complete system/vendor image.",
+    "The ARM32 Mesa runtime has not been device-tested."
+  ]
+}

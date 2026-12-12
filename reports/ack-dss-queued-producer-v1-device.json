@@ -1,0 +1,74 @@
+{
+  "status": "queued_gpu_producer_retirement_render_present_and_clean_ui_cycle_device_verified",
+  "boot_report": "reports/user-android17-261117172603639513.json",
+  "kernel_build_id": "bf13309ded421a36bb7699afe8a1adb464caf4ab",
+  "kernel_sha256": "096f89cae0c95b4e62c5b295d975b5e7cb666179aace5f9a106c2856d424e76a",
+  "boot_id": "3e261ab9-46b3-4bfe-a0f1-dd23612000c7",
+  "build_jobs": 24,
+  "build_manifest": {
+    "path": "work/lya-wifi-private-build/user-261117172603639513-manifest.json",
+    "sha256": "680947e86ce43fadd3ef58a21566a989a73cb9c18914e0bab6abf5f4b2fbd2f2"
+  },
+  "probe_build_report": "reports/ack-gpu-scanout-queued-test-build.json",
+  "trace_report": "reports/ack-dss-queued-producer-trace-v1.json",
+  "evidence": {
+    "queued-producer-ui.txt": {
+      "path": "work/display-reliability/queued-producer-ui.txt",
+      "sha256": "eef7d2878f734fd1a29a4d31c35d251b10e3bb8c3eb2babdbece2e38f35afb91"
+    },
+    "queued-producer-ui.mkv": {
+      "path": "work/display-reliability/queued-producer-ui.mkv",
+      "sha256": "a16f984ae95d5d629f696bab46404c64a97d967e5b79aafb8253e896acfeb49e"
+    },
+    "queued-producer-ui.mkv.capture.json": {
+      "path": "work/display-reliability/queued-producer-ui.mkv.capture.json",
+      "sha256": "1910a5d75ebc8e6330c9c3deb0817396611346fb8e227b36de567154fb2a6ef2"
+    },
+    "queued-native-v6.txt": {
+      "path": "work/display-reliability/queued-native-v6.txt",
+      "sha256": "7b368a95f2ce89d58b53ff594e088a3c27c7f56033a06ec5ba591b70bb52bf03"
+    },
+    "queued-trace-v6.txt": {
+      "path": "work/display-reliability/queued-trace-v6.txt",
+      "sha256": "96ad70c344f6d7b7916d0f2a7f5557b11c09631f7ce4c86188cb738952981c2a"
+    },
+    "queued-pre-return.txt": {
+      "path": "work/display-reliability/queued-pre-return.txt",
+      "sha256": "849095b6b5f3aee1001ead6cec8b031a7f90e437a04eb452da5a90999265522d"
+    },
+    "queued-reference-return.txt": {
+      "path": "work/display-reliability/queued-reference-return.txt",
+      "sha256": "a460d5b8c50e381125b88a8d12f9aa1cae1112b3b0d728dd5540af8ef6c16894"
+    }
+  },
+  "implementation": [
+    "Ready unchanged aliases keep sharing an existing read epoch. A pending producer receives an independent future read, including when implicit snapshot detects pending work after temporary alias membership was reserved.",
+    "Only that temporary membership is dropped before publishing the new read. An intervening replacement can retire the old read and unblock its dependent GPU writer. Original producer fences remain referenced and checked before hardware programming."
+  ],
+  "observations": [
+    "Clean Android UI test ran before native graphics interruption: inspected camera frames show dark screen, wake to Settings and different rows after scrolling; SurfaceFlinger PID3057 unchanged, boot complete1 and taint0.",
+    "The native probe identified and held a pending lya-dss sync_file, imported it as a real GPU server wait, and queued a blue render with a pending drm_sched producer. An independent bounded B render kept preparation ahead of B completion.",
+    "The trace marker proves the future read was prepared while the old read remained pending. Completed replacement frame and NoC drain precede old DSS context40310 retirement, followed by Panfrost and scheduler completion.",
+    "Old read completed at909428530068ns and the GPU producer at909432720693ns: 4190625ns later. The new A scanout read stayed pending; subsequent B replacement retired A, after which GPU/CPU blue-pixel readback passed.",
+    "Trace and dma_fence event settings returned to0/0. Captured UI/native logs contain no kernel/direct-display/panel/GPU fault markers; taint remained0.",
+    "Reference return verified root, boot completion, both full partition hashes and real battery100%,34.0C."
+  ],
+  "validation_findings": [
+    "ACK6.18 dma_fence_driver_name returns detached-driver after signaling. Pending descriptor identity must be captured before completion; completed name is not an origin check. Initial probes incorrectly required a completed lya-dss name and failed that diagnostic assertion. Pending EGL output uses a drm_sched wrapper while hardware completion traces use panfrost; these names identify different fence layers.",
+    "Panfrost WAIT_BO waits DMA_RESV_USAGE_READ, including display reads. An initial readback attempt on the still-current framebuffer timed out; the corrected probe first replaces/retire it, then reads pixels. These failed diagnostic runs are preserved under work/display-reliability/queued-native*.txt and queued-probe-build-v*.json."
+  ],
+  "host_checks": [
+    "test_ack_dss_retain.py: pending implicit and dual explicit/implicit producers across A/B/A; ready alias sharing, cancellation and replacement/preparation races.",
+    "test_ack_gpu_fence_identity.py: actual pending/completed helpers across fence driver-name detachment.",
+    "Existing reservation, legacy hold, KMS orchestration and overlay checks pass."
+  ],
+  "reference_contracts": {
+    "work/kernel-ack-6.18/keymint-kernel/drivers/dma-buf/dma-fence.c": "7dc278af4f4a304262ca9a6e4c1c75b1f6832c79902aa84dbc8b23d2aec5e314",
+    "work/kernel-ack-6.18/keymint-kernel/drivers/gpu/drm/panfrost/panfrost_drv.c": "1242a87420eabc1e01a4b6e64e74702e4fe3042ea9d00208f9702616292a8db9",
+    "work/kernel-ack-6.18/keymint-kernel/include/linux/dma-resv.h": "f629666c24ad18fedc5c85c7c65169805b80fc83886b462fb58846ffbb2d27ee"
+  },
+  "limits": [
+    "The device producer is supplied through the DMA-BUF implicit WRITE reservation. Dual explicit/implicit producer merging is covered by the host model and normal Android UI, not an isolated native IN_FENCE_FD probe.",
+    "Native cold start, Android brightness policy, suspend/resume and complete visual-corruption acceptance remain open."
+  ]
+}

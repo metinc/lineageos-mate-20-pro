@@ -1,0 +1,47 @@
+{
+  "status": "rdma_debug_captured_reference_android_restored",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-5888c364c043/kernel.img",
+  "kernel_sha256": "5888c364c0439481ef65e031648ac4380890ca92da5e06c859075eafef61de59",
+  "kernel_build_id": "d277297d3de670f1a9e4dbaa3c938d3f36eb8438",
+  "system_sha256": "29b7df04fc46d9fb04665eda0dc32ed27bf55bc1992393267927e1bd3f3845f2",
+  "vendor_sha256": "c955b6e10549a322aa27a0e82a7d9cfb25bc716d5c3dc89472363f0340d06f4a",
+  "reference_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "before_boot_id": "3d823553-f27d-4a71-88f5-39121895a9e2",
+  "battery_capacity": 100,
+  "battery_temperature_tenths_c": 290,
+  "flash_and_ramdisk_readback_verified": true,
+  "boot_id": "702ec456-ab78-49d0-b4f8-bc2a386679c9",
+  "live_build_id_verified": true,
+  "reference_partitions_readback_verified": true,
+  "native_three_buffer_fence_render_passed": true,
+  "rdma_debug_trace": {
+    "path": "reports/ack-v149-rdma-debug-trace.txt",
+    "sha256": "3dbdaa88fb8990b866b724c2753d4662dc6a38a1adeae58457ef6399016b2ee8",
+    "samples": {
+      "latch": {
+        "00920030/45008888": 1,
+        "00a90033/4a048848": 1,
+        "00870033/45008888": 1,
+        "00210033/40008888": 3,
+        "00200033/40008888": 1,
+        "00b80033/4a048848": 1,
+        "00c40033/4a048848": 1
+      },
+      "before_retire": {
+        "c0000000/00000000": 9
+      }
+    },
+    "limitations": [
+      "Only filtered trace lines were saved; missing entries and event ordering cannot be excluded.",
+      "Debug bitfields and read side effects are undocumented; the correlation does not prove physical DMA retirement."
+    ]
+  },
+  "native_reboot_helper_sha256": "5e415304bdbf1e1eb1b7d9eb400bb73c2301755e8d2b20a74eb17534ac8dd8dd",
+  "reference_boot_complete_verified": true,
+  "reference_root_uid": 0,
+  "reference_battery_capacity": 100,
+  "reference_battery_temperature_tenths_c": 310,
+  "reference_kernel_readback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "reference_ramdisk_readback_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25"
+}

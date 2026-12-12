@@ -1,0 +1,30 @@
+{
+  "status": "iommu_fault_probe_not_applicable_to_current_physical_scanout",
+  "inputs": {
+    "device/huawei/lya/ack/display/lya-dss-direct.h": "5795632a9bd448daf675f784cb6eb4b3dfefdb65dc7b3fedfdaf79baa4462c47",
+    "device/huawei/lya/ack/display/lya-dss-dma.inc": "0a376fe5d9177ac8efa7a48e36daebef250eed8da2919a8ccf1517f17a518cac",
+    "device/huawei/lya/ack/display/lya-dss-lpae-map.c": "95446d6ed104b0a7951784036fb72af8d2013aa8683957f22e3fd584f689d3d7",
+    "device/huawei/lya/ack/display/lya-dss-kms-direct.inc": "74c3f32aac1dbe678728ff8c7e1c35991999ee12b9a34a974d71c01144f804a1",
+    "work/reference/huawei-emui12-142/config": "45f2ef0c7c1cbee965a540337e70a4bed0221a936efb8baec6148a16d9cc5229",
+    "work/kernel/source/arch/arm64/configs/Mate20_kirin980_defconfig": "1f53f5a6a7841ffeb01e064a8cf00b5082b4c1b932c1d35dc4ca8d50ba5aaf29",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_dss_smmu_base.c": "ea3d767e2fee8833a079ee889ec207b48eb1ffb2ee99e11639a724efcf530af1",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_fb_secure.c": "11eb36cb82583d8d4daace4f9dab677505d3c03122bd1d6574c3a894500d3097",
+    "work/kernel-4.14-review/source/drivers/hisi/drmdriver/drmdriver.c": "06978ede0d4be1601422fe4f942617b078e6b90b70db95ff66744335f0208f6e"
+  },
+  "observations": [
+    "Direct scanout checks global SMMU bypass and D2 stream 21 bypass before programming.",
+    "The CMA and import paths validate physical contiguity and 32-bit addressability; the active direct frame uses the DMA address as its physical address.",
+    "The separate LPAE builder creates unpublished tables and explicitly forbids freeing a published table until DMA and TLB invalidation are proven."
+  ],
+  "conclusion": "Unmapping a buffer in an IOMMU cannot detect stale D2 accesses in the current bypass path. A translated probe would require a separate SMMU mapping, invalidation and fault-handling implementation, and would itself need verification.",
+  "hardware_tested": false,
+  "firmware_evidence": [
+    "The extracted EMUI 12.0.0.142 kernel configuration and the archived EMUI 9 defconfig both select CONFIG_DRMDRIVER=y.",
+    "In the HarmonyOS source the non-MDC SMMU setup calls dpufb_atf_config_security(DSS_SMMU_INIT, 0, 0), which invokes the secure service only under CONFIG_DRMDRIVER.",
+    "A separate Kirin980 4.14 source implements this service through an SMC; correspondence of that source to the EMUI 12 binary is not established."
+  ],
+  "limitations": [
+    "Config selection alone does not prove the exact runtime call path or compatible secure firmware ABI.",
+    "No secure call was issued; a call must not be copied without confirming its ABI and interaction with display ownership."
+  ]
+}

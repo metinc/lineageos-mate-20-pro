@@ -1,0 +1,161 @@
+--- a/drivers/hisi/modem/drv/loadm/load_image.c
++++ b/drivers/hisi/modem/drv/loadm/load_image.c
+@@ -47,12 +47,16 @@
+  */
+ 
+ #include "product_config.h"
++#if !defined(CONFIG_TZDRIVER) || !defined(CONFIG_LOAD_SEC_IMAGE) || !defined(CONFIG_HISI_SECBOOT_IMG)
++#error "LYA modem loading requires TrustedCore and the installed secure-image ABI"
++#endif
+ #include <linux/version.h>
+ #include <linux/io.h>
+ #include <linux/jiffies.h>
+ #include <linux/slab.h>
+ #include <linux/file.h>
+ #include <linux/fs.h>
++#include <linux/pagemap.h>
+ #include <linux/zlib.h>
+ #include <linux/dma-mapping.h>
+ #include <asm/dma-mapping.h>
+@@ -112,6 +116,7 @@
+ struct image_type_name  modem_images_root[] =
+ {
+     {MODEM, DDR_MCORE_ADDR,         DDR_MCORE_SIZE,       MODEM_IMAGE_PATH,  "balong_modem.bin"},
++    {DSP,   DDR_TLPHY_IMAGE_ADDR,  DDR_TLPHY_IMAGE_SIZE, MODEM_IMAGE_PATH,  "phy.bin"},
+     {HIFI,  DDR_HIFI_ADDR,          DDR_HIFI_SIZE,        MODEM_IMAGE_PATH,  "hifi.img"},/* 预留 */
+     {TAS,   0,                      0,                    MODEM_IMAGE_PATH,  "tas.bin"},
+     {WAS,   0,                      0,                    MODEM_IMAGE_PATH,  "was.bin"},
+@@ -136,6 +141,7 @@
+ struct image_type_name modem_images_vendor[] =
+ {
+     {MODEM, DDR_MCORE_ADDR,         DDR_MCORE_SIZE,       MODEM_IMAGE_PATH_VENDOR,  "balong_modem.bin"},
++    {DSP,   DDR_TLPHY_IMAGE_ADDR,  DDR_TLPHY_IMAGE_SIZE, MODEM_IMAGE_PATH_VENDOR,  "phy.bin"},
+     {HIFI,  DDR_HIFI_ADDR,          DDR_HIFI_SIZE,        MODEM_IMAGE_PATH_VENDOR,  "hifi.img"},/* 预留 */
+     {TAS,   0,                      0,                    MODEM_IMAGE_PATH_VENDOR,  "tas.bin"},
+     {WAS,   0,                      0,                    MODEM_IMAGE_PATH_VENDOR,  "was.bin"},
+@@ -300,7 +306,7 @@
+     return retval;
+ }
+ 
+-int gzip_header_check(unsigned char* zbuf)
++static int gzip_header_check(unsigned char* zbuf)
+ {
+     if (zbuf[0] != 0x1f || zbuf[1] != 0x8b || zbuf[2] != 0x08) {
+         return 0;
+@@ -656,7 +662,7 @@
+         if (remain_bytes <=0)
+         {
+             sec_print_err("error file_size 0x%x\n", remain_bytes);
+-            return remain_bytes;
++            return remain_bytes < 0 ? remain_bytes : -EIO;
+         }
+ 
+         if(is_sec)
+@@ -692,7 +698,7 @@
+         readed_bytes = read_file(file_name, skip_offset + file_offset, (u32)read_bytes, (s8 *)SECBOOT_BUFFER);
+         if (readed_bytes < 0 || readed_bytes != read_bytes) {
+             sec_print_err("read_file %s err: readed_bytes 0x%x\n", file_name, readed_bytes);
+-            return readed_bytes;
++            return readed_bytes < 0 ? readed_bytes : -EIO;
+         }
+ 
+ #ifdef CONFIG_COLD_PATCH
+@@ -813,7 +819,7 @@
+         if(readed_bytes < 0 || readed_bytes != VRL_SIZE)
+         {
+             sec_print_err("read_file %s error, readed_bytes 0x%x!\n", file_name, readed_bytes);
+-            ret = readed_bytes;
++            ret = readed_bytes < 0 ? readed_bytes : -EIO;
+             goto error;
+         }
+ 
+@@ -856,7 +862,7 @@
+ }
+ 
+ #ifdef CONFIG_COLD_PATCH
+-void load_modem_cold_patch_image(enum SVC_SECBOOT_IMG_TYPE ecoretype)
++static void load_modem_cold_patch_image(enum SVC_SECBOOT_IMG_TYPE ecoretype)
+ {
+     s32 ret = 0;
+     char file_name[256] = {0};
+@@ -910,7 +916,7 @@
+ 
+     return;
+ }
+-void update_modem_cold_patch_status(enum modem_patch_type epatch_type)
++static void update_modem_cold_patch_status(enum modem_patch_type epatch_type)
+ {
+     int i = 0;
+     g_cold_patch_info.cold_patch_status = 0;
+@@ -942,7 +948,7 @@
+     return;
+ }
+ 
+-void record_cold_patch_splicing_ret_val(enum modem_patch_type epatch_type,int value)
++static void record_cold_patch_splicing_ret_val(enum modem_patch_type epatch_type,int value)
+ {
+     if(g_cold_patch_info.modem_patch_info[epatch_type].patch_status == PUT_PATCH)
+     {
+@@ -1177,7 +1183,7 @@
+     if (condition)
+     {
+        sec_print_err("fail to read the head of modem dtb image, readed_bytes(0x%x) != size(0x%lx).\n", readed_bytes, sizeof(struct modem_dt_table_t));
+-       ret = readed_bytes;
++       ret = readed_bytes < 0 ? readed_bytes : -EIO;
+        return ret;
+     }
+ 
+@@ -1196,7 +1202,7 @@
+     if (condition)
+     {
+        sec_print_err("fail to read the head of modem dtb entry, readed_bytes(0x%x) != size(0x%lx).\n", readed_bytes, (sizeof(struct modem_dt_entry_t)*(header->num_entries)));
+-       ret = readed_bytes;
++       ret = readed_bytes < 0 ? readed_bytes : -EIO;
+        goto err_out;
+     }
+       offset -= sizeof(struct modem_dt_table_t);
+@@ -1233,7 +1239,7 @@
+         if (condition)
+         {
+             sec_print_err("fail to read the dtb vrl\n");
+-            ret = readed_bytes;
++            ret = readed_bytes < 0 ? readed_bytes : -EIO;
+             goto err_out;
+         }
+ 
+@@ -1344,6 +1350,7 @@
+     ret = ccpu_reset(MODEM);
+     if(ret)
+     {
++        TEEK_uninit();
+         mutex_unlock(&load_proc_lock);
+         sec_print_err("ccpu_reset failed, ret %#x\n", ret);
+         return ret;
+@@ -1363,6 +1370,16 @@
+         memset_s(&g_cold_patch_info,sizeof(g_cold_patch_info),0,sizeof(g_cold_patch_info));
+     load_modem_cold_patch_image(DSP_COLD_PATCH);
+ #endif
++
++    /* Authenticate the installed PHY image before loading DTB and modem. */
++    ret = load_image(DSP, 0, 0);
++    if(ret)
++    {
++#ifdef CONFIG_COLD_PATCH
++        record_cold_patch_splicing_ret_val(DSP_PATCH, ret);
++#endif
++        goto error;
++    }
+ 
+ 
+ 
+--- a/drivers/hisi/modem/drv/loadm/load_image.h
++++ b/drivers/hisi/modem/drv/loadm/load_image.h
+@@ -69,6 +69,8 @@
+ #define LOADM_FILE_NAME_LEN     (256)
+ 
+ int modem_dir_init(void);
++int bsp_load_image_init(void);
++s32 load_image(enum SVC_SECBOOT_IMG_TYPE ecoretype, u32 run_addr, u32 ddr_size);
+ 
+ /* 加载所有modem镜像，初始化和modem单独复位时使用 */
+ int bsp_load_modem_images(void);

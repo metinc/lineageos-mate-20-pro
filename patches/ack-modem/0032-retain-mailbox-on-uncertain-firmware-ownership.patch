@@ -1,0 +1,398 @@
+--- a/drivers/hisi/tzdriver/core/mailbox_mempool.h
++++ b/drivers/hisi/tzdriver/core/mailbox_mempool.h
+@@ -30,6 +30,8 @@
+ void mailbox_free(const void *ptr);
+ int mailbox_mempool_init(void);
+ void mailbox_mempool_destroy(void);
++bool mailbox_mempool_quarantined(void);
++void mailbox_mempool_quarantine(void);
+ struct mb_cmd_pack *mailbox_alloc_cmd_pack(void);
+ void *mailbox_copy_alloc(const void *src, size_t size);
+ 
+--- a/drivers/hisi/tzdriver/core/mailbox_mempool.c
++++ b/drivers/hisi/tzdriver/core/mailbox_mempool.c
+@@ -57,7 +57,20 @@
+ };
+ 
+ static struct mb_zone_t *g_m_zone;
+-static struct mutex g_mb_lock;
++static DEFINE_MUTEX(g_mb_lock);
++static bool g_mailbox_quarantined;
++
++bool mailbox_mempool_quarantined(void)
++{
++	return READ_ONCE(g_mailbox_quarantined);
++}
++
++void mailbox_mempool_quarantine(void)
++{
++	mutex_lock(&g_mb_lock);
++	WRITE_ONCE(g_mailbox_quarantined, true);
++	mutex_unlock(&g_mb_lock);
++}
+ 
+ static void mailbox_show_status(void)
+ {
+@@ -145,20 +158,18 @@
+ 	unsigned int i;
+ 	struct mb_page_t *pos = (struct mb_page_t *)NULL;
+ 	struct list_head *head = NULL;
+-	int order = get_order(ALIGN(size, SZ_4K));
++	int order;
+ 	void *addr = NULL;
+ 
+-	if (!size || !g_m_zone) {
+-		tlogw("alloc 0 size mailbox or zone struct is NULL\n");
++	if (!size || size > MAILBOX_POOL_SIZE)
+ 		return NULL;
+-	}
+-
+-	if (order > g_max_oder || order < 0) {
+-		tloge("invalid order %d\n", order);
++	order = get_order(ALIGN(size, SZ_4K));
++
++	mutex_lock(&g_mb_lock);
++	if (!g_m_zone || g_mailbox_quarantined || order > g_max_oder || order < 0) {
++		mutex_unlock(&g_mb_lock);
+ 		return NULL;
+ 	}
+-
+-	mutex_lock(&g_mb_lock);
+ 	for (i = (unsigned int)order; i <= (unsigned int)g_max_oder; i++) {
+ 		unsigned int j;
+ 
+@@ -237,16 +248,15 @@
+ 	unsigned int self_idx;
+ 	unsigned int buddy_idx;
+ 
+-	if (!ptr || !g_m_zone) {
+-		tloge("invalid ptr\n");
++	if (!ptr)
+ 		return;
+-	}
+ 
+ 	page = virt_to_page((uint64_t)(uintptr_t)ptr);
+-	if (!is_ptr_valid(page))
++	mutex_lock(&g_mb_lock);
++	if (g_mailbox_quarantined || !is_ptr_valid(page)) {
++		mutex_unlock(&g_mb_lock);
+ 		return;
+-
+-	mutex_lock(&g_mb_lock);
++	}
+ 	self_idx = page - g_m_zone->all_pages;
+ 	self = &g_m_zone->pages[self_idx];
+ 	if (!self->count) {
+@@ -543,12 +553,14 @@
+ 	smc_cmd->operation_phys = virt_to_phys(operation);
+ 	smc_cmd->operation_h_phys = virt_to_phys(operation) >> ADDR_TRANS_NUM;
+ 
+-	if (tc_ns_submit_mailbox_command(smc_cmd, mb_pack, false)) {
++	if (tc_ns_submit_mailbox_command(smc_cmd, mb_pack, TC_NS_MAILBOX_ONCE)) {
+ 		tloge("resigter mailbox failed\n");
+ 		ret = -EIO;
+ 	}
+ 
+-	kfree(mb_pack);
++	/* Registration may still own the descriptor on transport failure. */
++	if (!mailbox_mempool_quarantined())
++		kfree(mb_pack);
+ free_smc_cmd:
+ 	kfree(smc_cmd);
+ 	smc_cmd = NULL;
+@@ -564,65 +576,69 @@
+ 
+ int mailbox_mempool_init(void)
+ {
+-	int i;
++	int i, max_order = get_order(MAILBOX_POOL_SIZE);
++	struct mb_zone_t *zone;
+ 	struct mb_page_t *mb_page = NULL;
+ 	struct mb_free_area_t *area = NULL;
+ 	struct page *all_pages = NULL;
+ 	size_t zone_len;
+ 
+-	g_max_oder = get_order(MAILBOX_POOL_SIZE);
+-	tloge("in this RE, mailbox max order is: %d\n", g_max_oder);
++	if (mailbox_mempool_quarantined() || READ_ONCE(g_m_zone))
++		return -EBUSY;
++	tloge("in this RE, mailbox max order is: %d\n", max_order);
+ 
+ 	/* zone len is fixed, will not overflow */
+-	zone_len = sizeof(*area) * (g_max_oder + 1) + sizeof(*g_m_zone);
+-	g_m_zone = kzalloc(zone_len, GFP_KERNEL);
+-	if (ZERO_OR_NULL_PTR((unsigned long)(uintptr_t)g_m_zone)) {
++	zone_len = sizeof(*area) * (max_order + 1) + sizeof(*zone);
++	zone = kzalloc(zone_len, GFP_KERNEL);
++	if (ZERO_OR_NULL_PTR((unsigned long)(uintptr_t)zone)) {
+ 		tloge("fail to alloc zone struct\n");
+ 		return -ENOMEM;
+ 	}
+ 
+-	all_pages = koadpt_alloc_pages(GFP_KERNEL, g_max_oder);
++	all_pages = koadpt_alloc_pages(GFP_KERNEL | __GFP_ZERO, max_order);
+ 	if (!all_pages) {
+ 		tloge("fail to alloc mailbox mempool\n");
+-		kfree(g_m_zone);
+-		g_m_zone = NULL;
++		kfree(zone);
+ 		return -ENOMEM;
+ 	}
+ 
+ 	if (mailbox_register(page_address(all_pages), MAILBOX_POOL_SIZE)) {
+ 		tloge("register mailbox failed\n");
+-		__free_pages(all_pages, g_max_oder);
+-		kfree(g_m_zone);
+-		g_m_zone = NULL;
++		if (!mailbox_mempool_quarantined())
++			__free_pages(all_pages, max_order);
++		kfree(zone);
+ 		return -EIO;
+ 	}
+ 
+ 	for (i = 0; i < MAILBOX_PAGE_MAX; i++) {
+-		g_m_zone->pages[i].order = -1;
+-		g_m_zone->pages[i].count = 0;
+-		g_m_zone->pages[i].page = &all_pages[i];
+-	}
+-
+-	g_m_zone->pages[0].order = g_max_oder;
+-
+-	for (i = 0; i <= g_max_oder; i++) {
+-		area = &g_m_zone->free_areas[i];
++		zone->pages[i].order = -1;
++		zone->pages[i].count = 0;
++		zone->pages[i].page = &all_pages[i];
++	}
++
++	zone->pages[0].order = max_order;
++
++	for (i = 0; i <= max_order; i++) {
++		area = &zone->free_areas[i];
+ 		INIT_LIST_HEAD(&area->page_list);
+ 		area->order = i;
+ 	}
+ 
+-	mb_page = &g_m_zone->pages[0];
++	mb_page = &zone->pages[0];
+ 	list_add_tail(&mb_page->node, &area->page_list);
+-	g_m_zone->all_pages = all_pages;
+-	mutex_init(&g_mb_lock);
++	zone->all_pages = all_pages;
++	mutex_lock(&g_mb_lock);
++	g_max_oder = max_order;
++	WRITE_ONCE(g_m_zone, zone);
++	mutex_unlock(&g_mb_lock);
+ 	mailbox_debug_init();
+ 	return 0;
+ }
+ 
+ void mailbox_mempool_destroy(void)
+ {
+-	__free_pages(g_m_zone->all_pages, g_max_oder);
+-	g_m_zone->all_pages = NULL;
+-	kfree(g_m_zone);
+-	g_m_zone = NULL;
+-}
++	/* The installed firmware has no pool deregistration command. */
++	mailbox_mempool_quarantine();
++	debugfs_remove_recursive(g_mb_dbg_dentry);
++	g_mb_dbg_dentry = NULL;
++}
+--- a/drivers/hisi/tzdriver/core/smc_smp.h
++++ b/drivers/hisi/tzdriver/core/smc_smp.h
+@@ -81,14 +81,19 @@
+ int tc_ns_smc(struct tc_ns_smc_cmd *cmd);
+ int tc_ns_smc_with_no_nr(struct tc_ns_smc_cmd *cmd);
+ struct lya_tc_command;
++enum tc_ns_mailbox_submission {
++	TC_NS_MAILBOX_ONCE,
++	TC_NS_MAILBOX_START,
++	TC_NS_MAILBOX_RESUME,
++};
+ int tc_ns_submit_mailbox_command(struct tc_ns_smc_cmd *cmd,
+-	struct mb_cmd_pack *pack, bool resume);
++	struct mb_cmd_pack *pack, enum tc_ns_mailbox_submission submission);
+ /* The installed transport owns command authentication, cache synchronization,
+  * reply validation, and the lifetime of all published payloads. On a verified
+  * response it returns zero and updates wire in place. Pending replies retain
+- * the same caller-owned pack. On a terminal reply or transport error the caller
+- * releases the pack and its associated buffers, so the transport must resolve
+- * firmware ownership or retain a separate backing before returning.
++ * the same caller-owned pack. Return -EOWNERDEAD when firmware may still
++ * own published memory. Any other transport error means firmware never
++ * obtained the backing or has definitively released it.
+  */
+ int lya_tc_exchange_mailbox_command(struct lya_tc_command *wire,
+ 	const struct mb_cmd_pack *pack, bool resume);
+--- a/drivers/hisi/tzdriver/core/installed_smc.c
++++ b/drivers/hisi/tzdriver/core/installed_smc.c
+@@ -1,6 +1,8 @@
+ // SPDX-License-Identifier: GPL-2.0-only
++#include <linux/errno.h>
+ #include <linux/string.h>
+ #include <asm/memory.h>
++#include "mailbox_mempool.h"
+ #include "smc_smp.h"
+ #include "lya-trustedcore-abi.h"
+ 
+@@ -8,14 +10,17 @@
+ static_assert(sizeof_field(struct mb_cmd_pack, uuid) == 17);
+ 
+ int tc_ns_submit_mailbox_command(struct tc_ns_smc_cmd *cmd,
+-	struct mb_cmd_pack *pack, bool resume)
++	struct mb_cmd_pack *pack, enum tc_ns_mailbox_submission submission)
+ {
+ 	struct lya_tc_command wire;
+ 	phys_addr_t uuid_phys;
++	bool resume = submission == TC_NS_MAILBOX_RESUME;
+ 	int ret;
+ 
+ 	if (!cmd || !pack)
+ 		return TEEC_ERROR_BAD_PARAMETERS;
++	if (mailbox_mempool_quarantined())
++		goto communication_error;
+ 
+ 	/* Pending commands keep the same mailbox record until terminal reply. */
+ 	if (!resume) {
+@@ -51,11 +56,11 @@
+ 		.started = cmd->started,
+ 	};
+ 	ret = lya_tc_exchange_mailbox_command(&wire, pack, resume);
+-	if (ret) {
+-		cmd->err_origin = TEEC_ORIGIN_COMMS;
+-		cmd->ret_val = TEEC_ERROR_COMMUNICATION;
+-		return cmd->ret_val;
+-	}
++	if (ret == -EOWNERDEAD ||
++	    (!ret && wire.ret_val == TEEC_PENDING && submission == TC_NS_MAILBOX_ONCE))
++		mailbox_mempool_quarantine();
++	if (ret || mailbox_mempool_quarantined())
++		goto communication_error;
+ 
+ 	cmd->context_id = wire.context_id;
+ 	cmd->err_origin = wire.err_origin;
+@@ -64,4 +69,9 @@
+ 	cmd->eventindex = wire.eventindex;
+ 	cmd->started = wire.started;
+ 	return cmd->ret_val;
++
++communication_error:
++	cmd->err_origin = TEEC_ORIGIN_COMMS;
++	cmd->ret_val = TEEC_ERROR_COMMUNICATION;
++	return cmd->ret_val;
+ }
+--- a/drivers/hisi/tzdriver/core/gp_ops.c
++++ b/drivers/hisi/tzdriver/core/gp_ops.c
+@@ -1262,7 +1262,9 @@
+ 		}
+ 
+ 		*tee_ret = tc_ns_submit_mailbox_command(op_params->smc_cmd,
+-			op_params->mb_pack, true);
++			op_params->mb_pack, TC_NS_MAILBOX_RESUME);
++		if (*tee_ret == TEEC_ERROR_COMMUNICATION)
++			return -EIO;
+ 		ret = post_process_token(call_params, op_params);
+ 		if (ret) {
+ 			tloge("no nr smc post proc token failed\n");
+@@ -1325,8 +1327,13 @@
+ 	if (ret)
+ 		goto free_src;
+ 
+-	tee_ret = tc_ns_submit_mailbox_command(op_params.smc_cmd, op_params.mb_pack, false);
++	tee_ret = tc_ns_submit_mailbox_command(op_params.smc_cmd,
++		op_params.mb_pack, TC_NS_MAILBOX_START);
+ 	reset_session_id(call_params, &op_params, tee_ret);
++	if (tee_ret == TEEC_ERROR_COMMUNICATION) {
++		ret = -EIO;
++		goto free_src;
++	}
+ 
+ 	ret = post_process_token(call_params, &op_params);
+ 	if (ret != EOK) {
+@@ -1342,6 +1349,12 @@
+ 	ret = post_proc_smc_return(call_params, &op_params, tee_ret);
+ 
+ free_src:
++	/* The caller can no longer resume this published slot. */
++	if (tee_ret == TEEC_PENDING) {
++		mailbox_mempool_quarantine();
++		tee_ret = TEEC_ERROR_COMMUNICATION;
++		op_params.smc_cmd->err_origin = TEEC_ORIGIN_COMMS;
++	}
+ 	release_tc_call_resource(call_params, &op_params, tee_ret);
+ 	return ret;
+ }
+--- a/drivers/hisi/tzdriver/core/session_manager.c
++++ b/drivers/hisi/tzdriver/core/session_manager.c
+@@ -296,7 +296,7 @@
+ 	smc_cmd.operation_h_phys =
+ 		virt_to_phys(&mb_pack->operation) >> ADDR_TRANS_NUM;
+ 
+-	smc_ret = tc_ns_submit_mailbox_command(&smc_cmd, mb_pack, false);
++	smc_ret = tc_ns_submit_mailbox_command(&smc_cmd, mb_pack, TC_NS_MAILBOX_ONCE);
+ 	if (smc_ret) {
+ 		tloge("smc call returns error ret 0x%x\n", smc_ret);
+ 		ret = -EFAULT;
+@@ -696,7 +696,7 @@
+ 		pack_load_frame_cmd(load_size, params, &smc_cmd);
+ 		params->mb_pack->operation.params[3].value.a = index;
+ 		smc_cmd.dev_file_id = params->dev_file->dev_file_id;
+-		smc_ret = tc_ns_submit_mailbox_command(&smc_cmd, params->mb_pack, false);
++		smc_ret = tc_ns_submit_mailbox_command(&smc_cmd, params->mb_pack, TC_NS_MAILBOX_ONCE);
+ 		tlogd("configid=%u, ret=%d, load_flag=%d, index=%u\n",
+ 			params->mb_pack->operation.params[1].value.a, smc_ret,
+ 			load_flag, index);
+--- a/drivers/hisi/tzdriver/core/tz_spi_notify.c
++++ b/drivers/hisi/tzdriver/core/tz_spi_notify.c
+@@ -599,7 +599,7 @@
+ 
+ 	/* A failed command may still have made the physical page visible. */
+ 	g_notify_published = true;
+-	if (tc_ns_submit_mailbox_command(&smc_cmd, mb_pack, false)) {
++	if (tc_ns_submit_mailbox_command(&smc_cmd, mb_pack, TC_NS_MAILBOX_ONCE)) {
+ 		ret = -EPERM;
+ 		tloge("register notify mem failed\n");
+ 	}
+@@ -632,7 +632,7 @@
+ 	smc_cmd.operation_h_phys =
+ 		virt_to_phys(&mb_pack->operation) >> ADDR_TRANS_NUM;
+ 
+-	if (tc_ns_submit_mailbox_command(&smc_cmd, mb_pack, false)) {
++	if (tc_ns_submit_mailbox_command(&smc_cmd, mb_pack, TC_NS_MAILBOX_ONCE)) {
+ 		ret = -EPERM;
+ 		tloge("unregister notify mem failed\n");
+ 	}
+--- a/drivers/hisi/tzdriver/core/tzdebug.c
++++ b/drivers/hisi/tzdriver/core/tzdebug.c
+@@ -85,7 +85,7 @@
+ 	smc_cmd.operation_h_phys = virt_to_phys(&mb_pack->operation) >>
+ 		ADDR_TRANS_NUM;
+ 
+-	if (tc_ns_submit_mailbox_command(&smc_cmd, mb_pack, false)) {
++	if (tc_ns_submit_mailbox_command(&smc_cmd, mb_pack, TC_NS_MAILBOX_ONCE)) {
+ 		ret = -EPERM;
+ 		tloge("send dump mem failed\n");
+ 	}
+--- a/drivers/hisi/tzdriver/core/tc_client_driver.c
++++ b/drivers/hisi/tzdriver/core/tc_client_driver.c
+@@ -132,7 +132,7 @@
+ 	smc_cmd.operation_h_phys =
+ 		virt_to_phys(&mb_pack->operation) >> ADDR_TRANS_NUM;
+ 
+-	if (tc_ns_submit_mailbox_command(&smc_cmd, mb_pack, false)) {
++	if (tc_ns_submit_mailbox_command(&smc_cmd, mb_pack, TC_NS_MAILBOX_ONCE)) {
+ 		ret = -EPERM;
+ 		tloge("smc call returns error ret 0x%x\n", smc_cmd.ret_val);
+ 	}
+--- a/drivers/hisi/tzdriver/auth/security_auth_enhance.c
++++ b/drivers/hisi/tzdriver/auth/security_auth_enhance.c
+@@ -1241,7 +1241,7 @@
+ 	mb_pack = mailbox_alloc_cmd_pack();
+ 	if (!mb_pack)
+ 		return -ENOMEM;
+-	ret = tc_ns_submit_mailbox_command(&smc_cmd, mb_pack, false);
++	ret = tc_ns_submit_mailbox_command(&smc_cmd, mb_pack, TC_NS_MAILBOX_ONCE);
+ 	mailbox_free(mb_pack);
+ 	if (ret) {
+ 		ree_secure_params->payload.ree2tee.challenge_word = 0;

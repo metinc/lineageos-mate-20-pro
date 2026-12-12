@@ -1,0 +1,8 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+
+/ {
+	modem-overcurrent {
+		compatible = "huawei,lya-modem-ocp";
+		hisilicon,pmic-irqs = <&{/pmic-powerkey}>;
+	};
+};

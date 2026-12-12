@@ -1,0 +1,37 @@
+{
+  "status": "source_and_saved_trace_compared_not_physical_dma_retirement_proof",
+  "inputs": {
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_fb_buf_sync.c": "80ff33b1e8cab195531aebc02ae53302e1f45c8ca62fb463de983a39d1c11b11",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_fb_isr.c": "7474ace0d1aef9f85a04363c2608e2be117cec6395f5427c600a8946b13cb6e9",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_overlay_online.c": "9fdbd36e228105a559de6d000d5f28d93817921ba0182af10143ca19c1fb1977",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_fb_buf_sync.c": "87382ded9457e950bcdf85595490c2a6cf30a45ff3d9e9f3b65d52d1fa077ecd",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_fb_isr.c": "eb8dd588f8e0fb63eaf0ad2aee492780fdde5b783eade1205349e12864879870",
+    "device/huawei/lya/ack/display/lya-dss-hold.inc": "cff1fb0c65b346dc712e249a1555bbbccda2de67c9641416a588d6d24d405bce",
+    "device/huawei/lya/ack/display/lya-dss-frame-observe.h": "f21f2d3d93bc08a25c5e33473cb79d4d9701ee747d0a18f1f458163e0717ecf9",
+    "device/huawei/lya/ack/display/lya-dss-irq.h": "c3a598cb2f8bf51ff4fc8888215d535dcb830be759d67386ecd66b02ef5ef0c2",
+    "work/kernel-ack-6.18/keymint-test-v127-device/four-buffer-trace.txt": "a1daaa2a0f99b9d924c0550709560315ad56981f541b2732bf6c2d246a5a7e91",
+    "scripts/analyze_ack_retirement_reference.py": "82169672139642132eea9823e9006625aa6db2d8940bd25b8accd2d1ec0d14a1"
+  },
+  "reference_observations": [
+    "Both local HarmonyOS 4 and older Huawei source retain layer-buffer references until the per-node timeline reaches two.",
+    "On command-mode panels the Huawei TE handler calls buffer sync; the flushed flag allows at most one per-node increment at that handler before the next flush.",
+    "Huawei release and retire fences use separate timelines from layer-buffer reference lifetime. The visible default thresholds are zero; this is not proof of a physical DMA idle indication.",
+    "The ACK experiment instead counts two later completed, distinct submissions; it is not an exact implementation of the Huawei TE/flush protocol."
+  ],
+  "saved_v127_trace": {
+    "matched_arm_complete_transactions": 68,
+    "overwritten_arms": 0,
+    "unmatched_completions": 0,
+    "pending_at_end": true,
+    "te_events_between_arm_and_completion": {
+      "1": 68
+    },
+    "coalesced_te_and_active_start_irqs": 68,
+    "coalesced_te_and_frame_end_irqs": 0
+  },
+  "limitations": [
+    "IRQ status can coalesce and trace entries can be lost; relative order within one status word is unknown.",
+    "RDMA address readback is a register observation, not a current bus transaction address.",
+    "Neither reference code nor this trace independently verifies physical DMA quiescence or justifies weakening retention."
+  ]
+}

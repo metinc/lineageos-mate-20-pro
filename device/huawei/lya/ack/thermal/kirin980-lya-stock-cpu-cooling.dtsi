@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: GPL-2.0-only
+&lya_cpu_vote_clk { huawei,stock-cpu-cooling; };
+
+&{/thermal-zones/cluster0/cooling-maps/all-cpu-domains} {
+	cooling-device = <&{/cpus/cpu@0} 0 1>,
+		<&{/cpus/cpu@400} 0 1>, <&{/cpus/cpu@600} 0 1>;
+};
+
+&{/thermal-zones/cluster1/cooling-maps/all-cpu-domains} {
+	cooling-device = <&{/cpus/cpu@0} 0 1>,
+		<&{/cpus/cpu@400} 0 1>, <&{/cpus/cpu@600} 0 1>;
+};
+
+&{/thermal-zones/cluster0/cooling-maps} {
+	cpu-fallback {
+		trip = <&lya_cpu0_gpu_hot>;
+		cooling-device = <&{/cpus/cpu@0} 10 10>,
+			<&{/cpus/cpu@400} 11 11>, <&{/cpus/cpu@600} 12 12>;
+	};
+};
+
+&{/thermal-zones/cluster1/cooling-maps} {
+	cpu-fallback {
+		trip = <&lya_cpu1_gpu_hot>;
+		cooling-device = <&{/cpus/cpu@0} 10 10>,
+			<&{/cpus/cpu@400} 11 11>, <&{/cpus/cpu@600} 12 12>;
+	};
+};

@@ -1,0 +1,117 @@
+{
+  "status": "shared_record_layouts_match",
+  "archive_sha256": "3101918165557079aff31d3839b32f398cca5e1a7d481cc41cca4c7d741d9286",
+  "patched_source_sha256": "28238133e9c7377106f84ef1818c019b6064a7764f9e7825ba1eac7d7e9ff100",
+  "records": [
+    {
+      "name": "TIME_ZONE_TIME_STRU",
+      "bytes": 8,
+      "alignment": 1,
+      "complete_field_layout_sha256": "c949347d37a351e6e066e171f58695bab2cf930ec38da7d4687ad200364beced"
+    },
+    {
+      "name": "NAS_MM_INFO_IND_STRU",
+      "bytes": 16,
+      "alignment": 1,
+      "complete_field_layout_sha256": "7f8bb2d781b68724c1441313c7891245e13a6d7c0863755adb32ae1b97245fc4"
+    },
+    {
+      "name": "TAF_WRITE_ACORE_NV_STRU",
+      "bytes": 28,
+      "alignment": 4,
+      "complete_field_layout_sha256": "05f42c4839035c45cf1e04e5a733c53b881409e75bb03ef216b5dea1d053e4d9"
+    },
+    {
+      "name": "AT_MNTN_FLOW_CTRL_STRU",
+      "bytes": 32,
+      "alignment": 4,
+      "complete_field_layout_sha256": "ff2ba59189ca5b47711f290d8abdbb39f2178e5b7e550b16ed92d083ec6d7900"
+    },
+    {
+      "name": "AT_MNTN_FC_POINT_STRU",
+      "bytes": 32,
+      "alignment": 4,
+      "complete_field_layout_sha256": "5a38e2caa0f156fbd77a0861ab9214dbd80fd7fadab0840d4c1d8ae633ac234d"
+    },
+    {
+      "name": "AT_RPT_PORT_STRU",
+      "bytes": 4,
+      "alignment": 2,
+      "complete_field_layout_sha256": "d00bb6ec2c1a67fb47699040bd1e5125971909cf109abf81110be65efa73b36a"
+    },
+    {
+      "name": "AT_MNTN_RPTPORT_STRU",
+      "bytes": 268,
+      "alignment": 4,
+      "complete_field_layout_sha256": "4dafd93b91f74fb88a49c1b2d75fdf08efee04527367065e0150fe2e0eedc949"
+    },
+    {
+      "name": "AT_MNTN_MODEM_STATS_STRU",
+      "bytes": 40,
+      "alignment": 4,
+      "complete_field_layout_sha256": "3a583ddb77d121f32397324c88c5226701a0404b40290e14dc3c1539b8cbbbdb"
+    },
+    {
+      "name": "AT_MNTN_HSUART_STATS_STRU",
+      "bytes": 136,
+      "alignment": 4,
+      "complete_field_layout_sha256": "88364aba93ac24b3f2478d4e9b744d893d76dd04e8944ad1d474e3c803cc8a9b"
+    },
+    {
+      "name": "AT_DEBUG_INFO_STRU",
+      "bytes": 8,
+      "alignment": 1,
+      "complete_field_layout_sha256": "7c88d41b92a41c7b3b8cdaa65af9ed9dfe61b92a6411c55d6cb0a27c0b10ea72"
+    },
+    {
+      "name": "AT_RESET_STATS_INFO_STRU",
+      "bytes": 40,
+      "alignment": 4,
+      "complete_field_layout_sha256": "8eb3e1dd0a4da4e15bd6bd55961df2d85394e37e0ab0564ffec06468cc316ec3"
+    },
+    {
+      "name": "AT_MNTN_STATS_STRU",
+      "bytes": 216,
+      "alignment": 4,
+      "complete_field_layout_sha256": "1d46bca04777ab1e26b428238d00d399e6fddc6c2deda57a972e98768f9b6acc"
+    },
+    {
+      "name": "AT_MNTN_MSG_RECORD_STRU",
+      "bytes": 16,
+      "alignment": 4,
+      "complete_field_layout_sha256": "75ae8843e293a936429ac82c0c6adf55801af4b3d3220491ac44f05a51e597ed"
+    },
+    {
+      "name": "AT_MNTN_MSG_RECORD_INFO_STRU",
+      "bytes": 1604,
+      "alignment": 4,
+      "complete_field_layout_sha256": "b6294454ffb2e3ad40c6cc5687395935b087a4890366ba0e1e9e89e50b752164"
+    },
+    {
+      "name": "AT_MNTN_PS_CALL_ENTITY_STRU",
+      "bytes": 56,
+      "alignment": 4,
+      "complete_field_layout_sha256": "0a58d6e2dfe5be1ad8a4caccb3558939685d53b1facdd4861ef50b5f311172cd"
+    },
+    {
+      "name": "AT_MNTN_MSG_DATA",
+      "bytes": 8,
+      "alignment": 4,
+      "complete_field_layout_sha256": "b5e487aef887e5041f8a5467d09d5124ac99d993c301f310a315edb09c554c43"
+    },
+    {
+      "name": "AtMntn_MSG",
+      "bytes": 28,
+      "alignment": 4,
+      "complete_field_layout_sha256": "23d4184194c75917d799ad39cdada82edcd17b9daafa5a9fa11aadf7dc002f66"
+    }
+  ],
+  "scope": "All 17 named records in the two modified shared headers containing record definitions; full field/type/offset/size/alignment dumps match.",
+  "limitations": [
+    "Compile-time layout evidence only; no firmware communication or cellular acceptance.",
+    "Appvcom's private kernel structures intentionally changed; native alignment has separate compiler assertions.",
+    "The original source alone downgrades pragma-pack errors and aliases bare string/stdarg headers to kernel headers."
+  ],
+  "source_build": "work/ack-modem-all-v4",
+  "input_commands_sha256": "4fc3eb93371324c16e5e29bf2b343612f69d4c6d93ff9b5bc86acc7deeb11ba0"
+}

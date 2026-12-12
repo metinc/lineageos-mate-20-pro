@@ -1,0 +1,23 @@
+{
+  "status": "built_packaged_and_device_tested",
+  "phone_tested": true,
+  "flash_ready": true,
+  "build_report": "reports/kernel-bpf-change-head-build.json",
+  "module_report": "reports/kernel-bpf-change-head-modules.json",
+  "preparation_report": "reports/kernel-bpf-change-head-preparation.json",
+  "runtime_report": "reports/kernel-bpf-change-head-runtime.json",
+  "device_test_report": "reports/kernel-bpf-change-head-device-test.json",
+  "kernel_sha256": "4ad25e60fa3ed4c06f4cdf825868b02be52c643a9db36b26f9d7eedc51a30e26",
+  "ramdisk_sha256": "b64d3a7d40da0bd9b3eecf14a9556a314321dc2bae363f5332f6ef39cdf2e007",
+  "android17_networking_tested": false,
+  "lineage_flash_ready": false,
+  "host_test_report": "reports/kernel-bpf-change-head-host-tests.json",
+  "scope": "TC helper43 with bounded growth, real packet/COW/GSO checks; no full Android17 loader proof",
+  "module_runtime_report": "reports/kernel-bpf-change-head-module-runtime.json",
+  "camera_observation": {
+    "recording_completed": true,
+    "v4l2_corrupt_buffer_warnings": 1,
+    "note": "Camera reported one corrupt buffer; primary validation uses device logs and program outputs."
+  },
+  "next_step_audit": "work/kernel-bpf-change-head/next-step-audit.json"
+}

@@ -1,0 +1,246 @@
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_private.h b/drivers/hisi/modem/drv/sec_nvim/nv_private.h
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_private.h
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_private.h
+@@ -5,6 +5,12 @@
+ #include <linux/types.h>
+ 
+ struct path;
++#ifdef CONFIG_COLD_PATCH
++struct cold_patch_info_s;
++int nv_private_cold_patch_read(struct cold_patch_info_s *info);
++int nv_private_cold_patch_write(const struct cold_patch_info_s *info);
++#endif
++
+ int nv_private_storage_init(const struct path *root);
+ bool nv_private_storage_ready(void);
+ int modem_nv_init(void);
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_emmc.c b/drivers/hisi/modem/drv/sec_nvim/nv_emmc.c
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_emmc.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_emmc.c
+@@ -69,6 +69,10 @@
+ #include "nv_debug.h"
+ #include "../../adrv/adrv.h"
+ #include "nv_partition_upgrade.h"
++#include "nv_private.h"
++#ifdef CONFIG_COLD_PATCH
++#include <bsp_cold_patch.h>
++#endif
+ 
+ #define THIS_MODU mod_nv
+ 
+@@ -96,6 +100,11 @@
+ };
+ 
+ static struct file *nv_files[ARRAY_SIZE(nv_backings)];
++#ifdef CONFIG_COLD_PATCH
++static_assert(sizeof(struct cold_patch_info_s) == 88);
++static struct file *nv_cold_patch_file;
++static bool nv_cold_patch_poisoned;
++#endif
+ static DEFINE_MUTEX(nv_files_lock);
+ static bool nv_files_ready;
+ 
+@@ -169,6 +178,15 @@
+ 		}
+ 		nv_files[i] = file;
+ 	}
++#ifdef CONFIG_COLD_PATCH
++	nv_cold_patch_file = nv_open_backing(root, "cold-patch.bin",
++					    sizeof(struct cold_patch_info_s));
++	if (IS_ERR(nv_cold_patch_file)) {
++		ret = PTR_ERR(nv_cold_patch_file);
++		nv_cold_patch_file = NULL;
++		goto unwind;
++	}
++#endif
+ 	smp_store_release(&nv_files_ready, true);
+ 	goto unlock;
+ 
+@@ -871,3 +889,57 @@
+ {
+ 	return (u32)nv_storage_io(label, offset, buffer, length, true);
+ }
++
++#ifdef CONFIG_COLD_PATCH
++/* Call with nv_files_lock held. */
++static int nv_cold_patch_check(void)
++{
++	if (!nv_files_ready)
++		return -ENODEV;
++	if (nv_cold_patch_poisoned ||
++	    i_size_read(file_inode(nv_cold_patch_file)) != sizeof(struct cold_patch_info_s))
++		return -EIO;
++	return 0;
++}
++
++int nv_private_cold_patch_read(struct cold_patch_info_s *info)
++{
++	struct cold_patch_info_s record;
++	loff_t offset = 0;
++	ssize_t done;
++	int ret;
++
++	mutex_lock(&nv_files_lock);
++	ret = nv_cold_patch_check();
++	if (!ret) {
++		done = kernel_read(nv_cold_patch_file, &record, sizeof(record), &offset);
++		if (done == sizeof(record))
++			*info = record;
++		else
++			ret = done < 0 ? done : -EIO;
++	}
++	mutex_unlock(&nv_files_lock);
++	return ret;
++}
++
++int nv_private_cold_patch_write(const struct cold_patch_info_s *info)
++{
++	loff_t offset = 0;
++	ssize_t done;
++	int ret;
++
++	mutex_lock(&nv_files_lock);
++	ret = nv_cold_patch_check();
++	if (!ret) {
++		done = kernel_write(nv_cold_patch_file, info, sizeof(*info), &offset);
++		if (done == sizeof(*info))
++			ret = vfs_fsync(nv_cold_patch_file, 0);
++		else
++			ret = done < 0 ? done : -EIO;
++		if (ret)
++			nv_cold_patch_poisoned = true;
++	}
++	mutex_unlock(&nv_files_lock);
++	return ret;
++}
++#endif
+diff --git a/drivers/hisi/modem/drv/common/include/bsp_cold_patch.h b/drivers/hisi/modem/drv/common/include/bsp_cold_patch.h
+--- a/drivers/hisi/modem/drv/common/include/bsp_cold_patch.h
++++ b/drivers/hisi/modem/drv/common/include/bsp_cold_patch.h
+@@ -112,6 +112,7 @@
+ 
+ int bsp_nvem_cold_patch_read(struct cold_patch_info_s *p_cold_patch_info);
+ int bsp_nvem_cold_patch_write(struct cold_patch_info_s *p_cold_patch_info);
++void bsp_nvem_cold_patch_read_debug(void);
+ bool bsp_modem_cold_patch_is_exist(void);
+ void bsp_modem_cold_patch_update_modem_fail_count(void);
+ ssize_t modem_imag_patch_status_store(struct device *dev, struct device_attribute *attr,const char *buf, size_t count);
+diff --git a/drivers/hisi/modem/drv/loadm/modem_cold_patch.c b/drivers/hisi/modem/drv/loadm/modem_cold_patch.c
+--- a/drivers/hisi/modem/drv/loadm/modem_cold_patch.c
++++ b/drivers/hisi/modem/drv/loadm/modem_cold_patch.c
+@@ -47,15 +47,16 @@
+  */
+ 
+ 
+-#include <linux/mtd/hisi_nve_interface.h>
++#include <linux/device.h>
+ #include <linux/module.h>
+ #include <linux/mutex.h>
+-#include <stddef.h>
++#include <linux/stddef.h>
+ #include <securec.h>
+ #include <bsp_cold_patch.h>
+ #include "load_image.h"
+ #include <bsp_print.h>
+ #include "bsp_dump.h"
++#include "../sec_nvim/nv_private.h"
+ #define THIS_MODU mod_loadm
+ 
+ #define COLD_PATCH_DUMP_SIZE (128)
+@@ -69,49 +70,12 @@
+ 
+ int bsp_nvem_cold_patch_read(struct cold_patch_info_s *p_cold_patch_info)
+ {
+-    int ret = 0;
+-    struct hisi_nve_info_user nve_cold_patch = {0};
+-	ssize_t size = sizeof(struct cold_patch_info_s);
+-
+-    nve_cold_patch.nv_operation = NV_READ;
+-    nve_cold_patch.nv_number = NVME_COLD_PATCH_ID;
+-    nve_cold_patch.valid_size = size;
+-
+-    ret = hisi_nve_direct_access(&nve_cold_patch);
+-    if(ret)
+-    {
+-          bsp_err("nvem_cold_patch_read:nvem read failed!\n");
+-          return ret;
+-    }
+-    ret = memcpy_s(p_cold_patch_info,size,&(nve_cold_patch.nv_data[0]),size);
+-    if (ret) {
+-        bsp_err("nvem_cold_patch_read:memcpy fail!\n");
+-    }
+-
+-    return 0;
+-}
++    return nv_private_cold_patch_read(p_cold_patch_info);
++}
++
+ int bsp_nvem_cold_patch_write(struct cold_patch_info_s *p_cold_patch_info)
+ {
+-    int ret;
+-    struct hisi_nve_info_user nve_cold_patch = {0};
+-    ssize_t size = sizeof(struct cold_patch_info_s);
+-
+-    nve_cold_patch.nv_operation = NV_WRITE;
+-    nve_cold_patch.nv_number = NVME_COLD_PATCH_ID;
+-    nve_cold_patch.valid_size = size;
+-
+-    ret = memcpy_s(&(nve_cold_patch.nv_data[0]),size,p_cold_patch_info,sizeof(struct cold_patch_info_s));
+-    if (ret) {
+-        bsp_err("nvem_cold_patch_write:memcpy fail!\n");
+-    }
+-
+-    ret = hisi_nve_direct_access(&nve_cold_patch);
+-    if(ret)
+-    {
+-          bsp_err("nvem_cold_patch_write:nvem write failed!\n");
+-          return ret;
+-    }
+-    return 0;
++    return nv_private_cold_patch_write(p_cold_patch_info);
+ }
+ 
+ void bsp_nvem_cold_patch_read_debug(void)
+diff --git a/drivers/hisi/modem/drv/loadm/load_image.c b/drivers/hisi/modem/drv/loadm/load_image.c
+--- a/drivers/hisi/modem/drv/loadm/load_image.c
++++ b/drivers/hisi/modem/drv/loadm/load_image.c
+@@ -1276,6 +1276,7 @@
+     int ret;
+ 
+ #ifdef CONFIG_COLD_PATCH
++    bool cold_patch_loaded = false;
+     u32 cold_patch_stamp[2][2] = {{0,0}};
+ #endif
+ 
+@@ -1309,8 +1310,12 @@
+ 
+ #ifdef CONFIG_COLD_PATCH
+     cold_patch_stamp[0][0] = bsp_get_slice_value();
+-    if(bsp_nvem_cold_patch_read(&g_cold_patch_info))
+-        memset_s(&g_cold_patch_info,sizeof(g_cold_patch_info),0,sizeof(g_cold_patch_info));
++    ret = bsp_nvem_cold_patch_read(&g_cold_patch_info);
++    if (ret) {
++        bsp_err("Private cold-patch record read failed: %d\n", ret);
++        goto error;
++    }
++    cold_patch_loaded = true;
+     load_modem_cold_patch_image(DSP_COLD_PATCH);
+ #endif
+ 
+@@ -1371,7 +1376,15 @@
+     TEEK_uninit();
+ #endif
+ #ifdef CONFIG_COLD_PATCH
+-    (void)bsp_nvem_cold_patch_write(&g_cold_patch_info);
++    if (cold_patch_loaded) {
++        int patch_ret = bsp_nvem_cold_patch_write(&g_cold_patch_info);
++
++        if (patch_ret) {
++            bsp_err("Private cold-patch record write failed: %d\n", patch_ret);
++            if (!ret)
++                ret = patch_ret;
++        }
++    }
+     printk(KERN_INFO "dsp_cold_patch loads start at 0x%x, splice end at 0x%x,modem_cold_patch loads start at 0x%x, splice end at 0x%x\n",
+         cold_patch_stamp[0][0],cold_patch_stamp[0][1],cold_patch_stamp[1][0],cold_patch_stamp[1][1]);
+ #endif

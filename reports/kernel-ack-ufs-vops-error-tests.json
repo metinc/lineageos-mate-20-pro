@@ -1,0 +1,24 @@
+{
+  "status": "actual_ack_hce_and_power_functions_host_tests_passed",
+  "case_count": 1207,
+  "stdout": "ACTUAL_ACK_VOPS_ERROR_TEST_PASS 1207 cases\n",
+  "inputs": {
+    "device/huawei/lya/ack/ufs/0001-pre-link-error-opt-in.patch": "8bbaf3688a1257f69157c3a88c9459150d2b1d9a9f09a88d38e41d57901eb6b4",
+    "device/huawei/lya/ack/ufs/0003-hce-power-error-opt-in.patch": "82eb579281ad1a4506282f816e353a6e0a206bddd0b4f4e4b959423f9ce73d5f",
+    "scripts/test_ack_ufs_vops_errors.py": "f30074f472d8553be16bb8c44caf96a68abe52ed0882ed55462fd36e939dae60",
+    "work/kernel-ack-6.18/ufs-port/vops-error-test/test.c": "b24d802c397b62b3876de91765dadc4d3f1f4dea6b6d723cc948ccf846adf317",
+    "work/kernel-ack-6.18/common/drivers/ufs/core/ufshcd.c": "515dc6d390c1f8941ec5fed962bad4a31ab389c2ae6512b26cc7e24fc62b7e58",
+    "work/kernel-ack-6.18/common/include/ufs/ufshcd.h": "a85c597fe849a82b92c692042b735d7b55a9c107ba55ad702c226b193ef3bba6"
+  },
+  "tested_patched_core_sha256": {
+    "drivers/ufs/core/ufshcd.c": "f65579e2c5e7112c5e844ba491fd0ec8be7d63846007898b33049ee7d01edfa6",
+    "include/ufs/ufshcd.h": "0c676400bcb45a5e27627507bc06e90e9cf94f7b22c8259a36f4e659fc21c015"
+  },
+  "prepared_core_matches_tested_patch": true,
+  "hardware_tested": false,
+  "limits": [
+    "Actual core function bodies with mocked MMIO, UIC and callbacks.",
+    "Post-notify failures can leave hardware enabled or a completed power transition; the caller must recover.",
+    "No variant selects the opt-in quirk, and the ready DT-lifetime image is unchanged."
+  ]
+}

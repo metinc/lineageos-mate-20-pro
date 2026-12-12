@@ -1,0 +1,8 @@
+<resources>
+    <!-- Use Android's software PNO when the HI1103 HAL cannot offload it. -->
+    <bool name="config_wifiSwPnoEnabled">true</bool>
+    <!-- The HI1103 vendor country command updates the active station. -->
+    <bool name="config_wifiStaDynamicCountryCodeUpdateSupported">true</bool>
+    <!-- Use Android's matching-scan country inference when no SIM provides it. -->
+    <bool name="config_wifiUpdateCountryCodeFromScanResultGeneric">true</bool>
+</resources>

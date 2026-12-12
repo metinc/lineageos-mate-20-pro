@@ -1,0 +1,44 @@
+{
+  "status": "android17_graphics_linker_fixed_swiftshader_execmem_denied_device_diagnosis",
+  "boot_id": "4585e5ef-a20d-498d-9c79-def5c14fbcdd",
+  "kernel_sha256": "99069a6796d7f77f352d5fc204da2e2106709a6f104c814244c5f0d9dd8aebb2",
+  "mapper_load_failure_absent_in_first_crash_snapshot": true,
+  "angle_opengl_initialized": true,
+  "swiftshader_drawcall_non_executable_memory_crash": true,
+  "selinux_enforcing": true,
+  "aosp_cuttlefish_swiftshader_execmem_domains": [
+    "surfaceflinger",
+    "bootanim",
+    "zygote",
+    "system_server"
+  ],
+  "policy_fix_built": true,
+  "policy_build_automatic_approval_rejected": true,
+  "explicit_user_approval_pending": false,
+  "android_ui_verified": false,
+  "inputs": {
+    "work/kernel-ack-6.18/keymint-test-v21-device/first-graphics-crash-logcat.txt": "55a9aae004456b23ac9c0698bf893b6dbc105197cfac6aa4ec1b24a3804d0564",
+    "work/android/device/google/cuttlefish/shared/swiftshader/sepolicy/surfaceflinger.te": "3e142252cf51b808f5c16e6a428aa46ced3f550eb9c895ce33e7e3db3f60903d",
+    "work/android/device/google/cuttlefish/shared/swiftshader/sepolicy/bootanim.te": "1234d4e2cfca176fa79817ac075201b8552338307c14546363a520590ecfc54e",
+    "work/android/device/google/cuttlefish/shared/swiftshader/sepolicy/zygote.te": "d6ee13fe03d7a5748e89a3a969f2ab793ac8e30332623d479e2c29d5596412a9",
+    "work/android/device/google/cuttlefish/shared/swiftshader/sepolicy/system_server.te": "1c204a3ea58c69a3586f6d096311a45c5be6c340ad54f8a9865d6f598575ce3e",
+    "work/android/external/swiftshader/src/Reactor/ExecutableMemory.cpp": "ee9c32ca56de045c1b5f7173c7a784ee7f97757b611524df2043198851d286fe",
+    "work/ack-graphics-vendor-v3/inputs-at-build/kernel-ack-graphics-vendor.json": "a772894c1738b341f18caff2b5513765b9745387ddae7fd30de5391388859e79",
+    "device/huawei/lya_ack/sepolicy/vendor/graphics.te": "0a2292e758733415fec7279810507daa853cddafc010e4a545e527b7f17e79c1",
+    "device/huawei/lya_ack/lineage_lya_ack_gapps.mk": "cee2f9db389d20e9b5e3b7bab50a139295dbbb67a1b5fc738e76bbe295de1112",
+    "work/android/system/sepolicy/private/system_server.te": "5073b2aa81f3638ad160e187e804265a948486e993788f310dd0dd6949215025",
+    "work/android/device/google/cuttlefish/shared/swiftshader/device_vendor.mk": "1710b075bc15363715d650eebf76225dc5851c0bae4966abebe6acd140e9eabc",
+    "work/ack-graphics-policy-v4-without-product-flag-failed.log": "9f4f599208ce3a82851835bb706267a069eb27324358e49638496c760e2c2ee9",
+    "work/ack-graphics-policy-v4-build.log": "92b492b675d93046a2b1735772e98c345d4fed529768f3d005ccc29c43de8a95"
+  },
+  "explicit_user_approved": true,
+  "approved_domains": [
+    "surfaceflinger",
+    "bootanim",
+    "zygote",
+    "system_server"
+  ],
+  "product_switch": "PRODUCT_REQUIRES_INSECURE_EXECMEM_FOR_SWIFTSHADER",
+  "neverallows_disabled": false,
+  "matching_system_image_required": true
+}

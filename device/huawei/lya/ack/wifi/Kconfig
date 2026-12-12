@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-2.0-only
+config LYA_HI1103_DIAGNOSTIC
+	bool "Experimental LYA HI1103 built-in diagnostics"
+	depends on ARM64 && OF && PCI && PCI_MSI && CFG80211=y && MMC
+	select PCIE_DW_HOST
+	help
+	  Compile the experimental Kirin 980 PCIe host and staged Huawei
+	  HI1103 support. This does not enable a device-tree node or start
+	  WLAN. The platform, firmware and recovery path require validation.
+
+config LYA_HI1103_PACKET_TRACE
+	bool "Trace LYA Wi-Fi packet transport and management events"
+	depends on LYA_HI1103_DIAGNOSTIC
+	help
+	  Log transmit queue publications, management packet metadata and
+	  firmware control events when diagnosing the HI1103 wire protocol.

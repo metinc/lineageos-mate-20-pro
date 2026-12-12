@@ -1,0 +1,39 @@
+--- a/drivers/hisi/modem/drv/icc/icc_core.c
++++ b/drivers/hisi/modem/drv/icc/icc_core.c
+@@ -45,12 +45,16 @@
+  * POSSIBILITY OF SUCH DAMAGE.
+  *
+  */
++#include <linux/module.h>
+ #include "icc_core.h"
+ #include "securec.h"
+ #include <bsp_s_memory.h>
+ 
+ #undef THIS_MODU
+ #define THIS_MODU mod_icc
++static bool icc_trace_unclaimed;
++module_param(icc_trace_unclaimed, bool, 0600);
++MODULE_PARM_DESC(icc_trace_unclaimed, "Trace unclaimed ICC receive frames");
+ static u32 dynamic_channel_id = ICC_STATIC_CHN_ID_MAX;
+ static u32 count = 0;
+ struct icc_control g_icc_ctrl = {0};
+@@ -452,6 +456,9 @@
+ 	if(GET_FUNC_ID(packet.channel_id) >= channel->func_size)
+ 	{
+ 		icc_print_error("skip packet!channel_id:0x%x,task_id:0x%x\n", packet.channel_id, packet.task_id);
++		if (READ_ONCE(icc_trace_unclaimed))
++			pr_info_ratelimited("Balong ICC function out of range: fifo=%u channel=%#x length=%u\n",
++					    channel->id, packet.channel_id, packet.len);
+ 		/* 无效包跳过 */
+ 		(void)fifo_skip(channel->fifo_recv, packet.len + read_len);
+ 		spin_unlock_irqrestore(&(channel->read_lock), flags); /*lint !e123 */
+@@ -478,6 +485,9 @@
+ 	} else if (channel->id == ICC_CHN_IFC && packet.len) {
+ 		pr_warn_ratelimited("Balong IFC receive blocked: function=%u length=%u\n",
+ 				    GET_FUNC_ID(packet.channel_id), packet.len);
++	} else if (packet.len && READ_ONCE(icc_trace_unclaimed)) {
++		pr_info_ratelimited("Balong ICC receive unclaimed: fifo=%u channel=%#x length=%u\n",
++				    channel->id, packet.channel_id, packet.len);
+ 	}
+ 
+ 	return;

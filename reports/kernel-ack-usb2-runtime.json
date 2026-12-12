@@ -1,0 +1,307 @@
+{
+  "status": "physical_clock_phy_dwc3_probes_success_no_adb_userspace_log",
+  "reviewed_utc": "2026-11-10T15:17:14.197816+00:00",
+  "video": "work/kernel-ack-6.18/usb2-device/boot.mkv",
+  "video_sha256": "d2fcd964375e321ecb9edd05868374014b092f7dbed0c6216cdae95193e762ac",
+  "video_bytes": 1565062300,
+  "frame_extraction": "ffmpeg -ss <seconds> -i boot.mkv -frames:v1 -vf transpose=clock; PNG, no enhancement or inferred text",
+  "frames": {
+    "34.2-upright.png": {
+      "path": "work/kernel-ack-6.18/usb2-device/review-frames/34.2-upright.png",
+      "sha256": "de4230b817adb12b0b0d98db430119e9606a4cf110d7ee8bd7de267d86ac905e"
+    },
+    "34.4-upright.png": {
+      "path": "work/kernel-ack-6.18/usb2-device/review-frames/34.4-upright.png",
+      "sha256": "07c8601232db433e949d7297e4abab54563b5ce93e3d72d0f069c5e198211b2c"
+    },
+    "34.55-upright.png": {
+      "path": "work/kernel-ack-6.18/usb2-device/review-frames/34.55-upright.png",
+      "sha256": "242d78fa758e6db41ba8557ba7f3b80af2a123a6eec12cb2d792bbadf525f53c"
+    },
+    "34.6-upright.png": {
+      "path": "work/kernel-ack-6.18/usb2-device/review-frames/34.6-upright.png",
+      "sha256": "9697f8723a89f5f36f24fdce380f000646347cb188db0a9016b47579cb4de86f"
+    },
+    "34.72-upright.png": {
+      "path": "work/kernel-ack-6.18/usb2-device/review-frames/34.72-upright.png",
+      "sha256": "0d6d75c4259191f41dfec72b197db462fa594f5bad265517782fb16c33d6dff5"
+    },
+    "35.2-upright.png": {
+      "path": "work/kernel-ack-6.18/usb2-device/review-frames/35.2-upright.png",
+      "sha256": "75b0edf0a64c41066f52145657512b8635011ee7ec2c32a945286d826812f361"
+    },
+    "35.27-upright.png": {
+      "path": "work/kernel-ack-6.18/usb2-device/review-frames/35.27-upright.png",
+      "sha256": "3af7f95dfbd8830653231569713899813d97efff363fb6852f978ec4da710712"
+    },
+    "037-upright.png": {
+      "path": "work/kernel-ack-6.18/usb2-device/review-frames/037-upright.png",
+      "sha256": "bc339793e87198df2f5e956f08f3182fa70d477bb0a5ec325a4b032eea47a87b"
+    },
+    "043-upright.png": {
+      "path": "work/kernel-ack-6.18/usb2-device/review-frames/043-upright.png",
+      "sha256": "b7d99cf637bd0006698732567cffc8fa40805d12e6661578a8b1d7756d8217a0"
+    },
+    "34.8-upright.png": {
+      "path": "work/kernel-ack-6.18/usb2-device/review-frames/34.8-upright.png",
+      "sha256": "87b308d68eb7089196ace28409d460a53df8fa4716debaf89ac7c3bf157179b5"
+    }
+  },
+  "observations": [
+    {
+      "frame": "34.2-upright.png",
+      "rows": [
+        1267,
+        1268,
+        1273,
+        1274
+      ],
+      "text": [
+        "probe of ff200000.phy returned -517 after 13 usecs",
+        "probe of usb2-dwc3 returned -517 after 3 usecs"
+      ],
+      "confidence": "high"
+    },
+    {
+      "frame": "34.55-upright.png",
+      "rows": [
+        1368,
+        1369,
+        1374,
+        1375
+      ],
+      "text": [
+        "probe of fff31000.usb-voltage returned -517 after 3 usecs",
+        "probe of usb-clocks returned 517 after 71 usecs"
+      ],
+      "confidence": "high for visible glyphs; the initial usb-clocks status appears unsigned in the image, not interpreted as a driver errno"
+    },
+    {
+      "frame": "34.6-upright.png",
+      "rows": [
+        1415,
+        1416,
+        1417,
+        1418,
+        1419,
+        1420,
+        1421,
+        1422,
+        1423
+      ],
+      "text": [
+        "hi6421v700-usb-ldo23-adopt 0-09: LDO23 adopted: ctrl=0x3 vsel=0x6; no PMIC write operations",
+        "probe of 0-09 returned 0 after 7450 usecs",
+        "kirin980-spmi-secure spmi: secure SPMI read-only",
+        "probe of spmi returned 0 after 17235 usecs"
+      ],
+      "confidence": "high"
+    },
+    {
+      "frame": "34.72-upright.png",
+      "rows": [
+        1474,
+        1475,
+        1477
+      ],
+      "text": [
+        "calling lya_hwlocks_driver_init",
+        "probe of e8a09000.syscon"
+      ],
+      "confidence": "high; completion row1478 is more fully visible in34.8-upright.png"
+    },
+    {
+      "frame": "35.27-upright.png",
+      "rows": [
+        1629,
+        1630,
+        1631,
+        1632,
+        1633
+      ],
+      "text": [
+        "USB voltage owner ready; no vote or IPC sent at probe",
+        "probe of fff31000.usb-voltage returned 0 after 7361 usecs"
+      ],
+      "confidence": "high"
+    },
+    {
+      "frame": "35.27-upright.png",
+      "rows": [
+        1634,
+        1635,
+        1636
+      ],
+      "text": [
+        "PPLL0 ctrl0=00902b05 ctrl1=063aaaaa status=00000007 derived=1659999998Hz sysbus=00002101"
+      ],
+      "confidence": "high"
+    },
+    {
+      "frame": "35.27-upright.png",
+      "rows": [
+        1637,
+        1638,
+        1639,
+        1640,
+        1641,
+        1642,
+        1643
+      ],
+      "text": [
+        "USB clock graph ready; no gate, mux, PLL or voltage changed at probe",
+        "probe of usb-clocks returned 0 after 14631 usecs",
+        "probe of ff200000.phy returned 0 after 205 usecs"
+      ],
+      "confidence": "high"
+    },
+    {
+      "frame": "35.27-upright.png",
+      "rows": [
+        1644,
+        1645,
+        1646,
+        1647,
+        1648,
+        1649,
+        1650,
+        1651,
+        1652
+      ],
+      "text": [
+        "LYA_USB2 stage=1 combo=reset experiment=cold-usb2",
+        "USB voltage level3 confirmed: saved vote=0",
+        "LYA_USB2 stage=2 combo=reset experiment=cold-usb2",
+        "LYA_USB2 stage=3 combo=reset experiment=cold-usb2"
+      ],
+      "confidence": "high"
+    },
+    {
+      "frame": "35.27-upright.png",
+      "rows": [
+        1653,
+        1654,
+        1655
+      ],
+      "text": [
+        "LYA_USB2 core id=33313130 GUCTL1=040c018a; populate peripheral"
+      ],
+      "confidence": "high; this GUCTL1 read precedes generic child probe"
+    },
+    {
+      "frame": "35.27-upright.png",
+      "rows": [
+        1656,
+        1657,
+        1658,
+        1659
+      ],
+      "text": [
+        "[3.524317] probe of ff100000.dwc3 returned 0 after 54420 usecs",
+        "[3.529321] probe of usb2-dwc3 returned 0 after 100245 usecs"
+      ],
+      "confidence": "high"
+    },
+    {
+      "frame": "037-upright.png",
+      "rows": [
+        1704,
+        1705,
+        1708,
+        1709,
+        1710,
+        1715
+      ],
+      "text": [
+        "[3.640254] Warning: unable to open an initial console.",
+        "[3.652724] Run /init as init process",
+        "with arguments:",
+        "/init",
+        "[3.669610] TERM=linux"
+      ],
+      "confidence": "high"
+    },
+    {
+      "frame": "043-upright.png",
+      "rows": [
+        1715
+      ],
+      "text": [
+        "The same last numbered row1715 remains visible; no newer PID1 message is visible in this frame."
+      ],
+      "confidence": "high; absence is limited to reviewed frames"
+    }
+  ],
+  "cold_register_observation": {
+    "frame": "34.4-upright.png",
+    "confidence": "high",
+    "registers": {
+      "CRG+008": "21fffc44",
+      "CRG+00c": "3dfffe4f",
+      "CRG+048": "0060e868",
+      "CRG+04c": "48612860",
+      "CRG+098": "6a4f55fc",
+      "CRG+0ac": "00002101",
+      "CRG+14c": "fdfce72f",
+      "CRG+404": "00000000",
+      "SC+008": "170000a0",
+      "SC+1b8": "01fbfb4f",
+      "SC+1bc": "003be34f",
+      "SC+264": "0000803f",
+      "SC+43c": "00000002",
+      "SC+600": "00000364",
+      "SC+604": "00e96bd9",
+      "SC+608": "00000000",
+      "SC+60c": "00011e10",
+      "SC+618": "00000000",
+      "PC+010": "00000000",
+      "PC+064": "30118079"
+    }
+  },
+  "derived_conclusions": [
+    "Deferred dependencies later resolved and clock, PHY, generic DWC3 child and glue probes visibly returned0.",
+    "PLL frequency interpretation now agrees with physical register readback and vendor nominal1660MHz.",
+    "The user-visible stall follows kernel userspace handoff, not an observed failure in the clock/PHY sequence."
+  ],
+  "proof_limits": [
+    "No ADB session or USB enumeration was observed by this agent.",
+    "No Android boot claim; Run /init is a kernel handoff message, not proof that PID1 emitted a message.",
+    "GUCTL1 value was read before generic DWC3 probe; no later register readback is available.",
+    "Source logs report register validation/probe results; no oscilloscope confirmation or electrical clock-frequency measurement.",
+    "No device actions or code changes were performed for this review."
+  ],
+  "review_source": {
+    "path": "work/kernel-ack-6.18/usb2-device/video-usb-review.json",
+    "sha256": "370da55a0030feda8d7d70366b1832b013d294f949482d8bd8cc6fb0b3950691"
+  },
+  "image_attribution": {
+    "kernel_partition_sha256": "a0c9ef40a7ebf6fc6d5513372c73a4d3e69cc8d8ed443229b62a9d572a833c88",
+    "raw_image_sha256": "b44948ab0e85824c78de1600f7990294f01a034ec7bf2f28355090997a1a1e30",
+    "full_preboot_readback_verified": true,
+    "fresh_ack_boot_id_or_running_config_obtained": false,
+    "scope": "Exact partition checked before reboot; the camera shows ACK-specific diagnostics. No runtime USB config/boot-id attestation was available."
+  },
+  "late_frames": {
+    "work/kernel-ack-6.18/usb2-device/boot-45s.jpg": {
+      "sha256": "538cc3789c985cd840c85a38def88fad34c81ea5f98907803cd46cb717960d19",
+      "latest_console_row": 1715,
+      "last_kernel_timestamp_seconds": 3.66961,
+      "pid1_userspace_log_visible": false
+    },
+    "work/kernel-ack-6.18/usb2-device/boot-75s.jpg": {
+      "sha256": "22a3d6979101aee5a3fda57b128f4a50f12d520a6fc21d47ba9f71e7a300e441",
+      "latest_console_row": 1715,
+      "last_kernel_timestamp_seconds": 3.66961,
+      "pid1_userspace_log_visible": false
+    },
+    "work/kernel-ack-6.18/usb2-device/boot-110s.jpg": {
+      "sha256": "6d7cf24808aac7445e6a690b41fa17a64b7a27d62d1acdd847f88a7e743d5d80",
+      "latest_console_row": 1715,
+      "last_kernel_timestamp_seconds": 3.66961,
+      "pid1_userspace_log_visible": false
+    }
+  },
+  "usb_adb_observed_by_main_agent": false,
+  "kernel_reported_init_exec_attempt_seconds": 3.652724,
+  "device_report": "reports/kernel-ack-usb2-device.json"
+}

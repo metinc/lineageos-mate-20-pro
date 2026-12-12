@@ -1,0 +1,42 @@
+{
+  "scope": "Host Android module build and mocked selection helpers only; no image or device test",
+  "modules": [
+    "android.hardware.composer.hwc3-service.drm",
+    "android.hardware.graphics.allocator-service.minigbm",
+    "mapper.minigbm"
+  ],
+  "patches": [
+    {
+      "file": "003-minigbm-select-display-driver.patch",
+      "sha256": "e7ccb1f29b815cdd343f534733fae7a518c4fd561a4447b65b739cd15cd78296",
+      "project": "external/minigbm"
+    },
+    {
+      "file": "004-composer-select-display-driver.patch",
+      "sha256": "d12d7b7ff23a369250d83122fb8531f97cdd2637895f6c529c8186a025c058eb",
+      "project": "external/drm_hwcomposer"
+    }
+  ],
+  "files": {
+    "work/android/out/gapps/target/product/lya_ack/vendor/lib/libminigbm_gralloc.so": {
+      "size": 65440,
+      "sha256": "b3c8cea2a85a7c6154f8683732094b6cde089c411235d651a7f6ab25213717ae"
+    },
+    "work/android/out/gapps/target/product/lya_ack/vendor/lib64/libminigbm_gralloc.so": {
+      "size": 98416,
+      "sha256": "7c1b435e1c158a184e71be94271d5a3159a51a0fff5f75b16b572bf1df729f54"
+    },
+    "work/android/out/gapps/target/product/lya_ack/vendor/bin/hw/android.hardware.composer.hwc3-service.drm": {
+      "size": 352536,
+      "sha256": "0a92ff64c4523e061d3bb41c35f0eb3ae50236b0e8d3bd3a37dce891b7676253"
+    },
+    "work/android/out/gapps/target/product/lya_ack/vendor/lib/hw/mapper.minigbm.so": {
+      "size": 104956,
+      "sha256": "a79751382dfacd662b6783324690243525f06d4b8883e0396155c7b8098cc6f8"
+    },
+    "work/android/out/gapps/target/product/lya_ack/vendor/lib64/hw/mapper.minigbm.so": {
+      "size": 149952,
+      "sha256": "95f6744cee70f44db4e177197af7fe20930244b7587a0cd8a74a0d7db9fbc7bd"
+    }
+  }
+}

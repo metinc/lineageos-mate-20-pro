@@ -1,0 +1,84 @@
+--- a/drivers/hisi/modem/drv/loadm/loadm_phone.c
++++ b/drivers/hisi/modem/drv/loadm/loadm_phone.c
+@@ -51,6 +51,9 @@
+   History         :
+ ******************************************************************************/
+ #include <linux/blkdev.h>
++#include <linux/completion.h>
++#include <linux/fs_struct.h>
++#include <linux/kthread.h>
+ #include <linux/kernel.h>
+ #include <linux/magic.h>
+ #include <linux/mount.h>
+@@ -168,6 +171,30 @@
+     return ret;
+ }
+ 
++struct modem_start_work {
++    struct completion done;
++    struct fs_struct *fs;
++    int status;
++};
++
++static int modem_sysboot_thread(void *data)
++{
++    struct modem_start_work *work = data;
++    const BSP_VERSION_INFO_S *version;
++
++    /* Keep the guarded Android root and cwd for the legacy path lookups. */
++    exit_fs(current);
++    task_lock(current);
++    current->fs = work->fs;
++    task_unlock(current);
++
++    version = bsp_get_version_info();
++    if (version && version->board_type == BSP_BOARD_TYPE_SFT)
++        ssleep(60);
++    work->status = modem_sysboot_start();
++    kthread_complete_and_exit(&work->done, 0);
++}
++
+ static bool modem_working_tree_ready(const char *name)
+ {
+     const unsigned int restricted = MNT_NODEV | MNT_NOSUID | MNT_NOEXEC;
+@@ -191,7 +218,8 @@
+ static ssize_t modem_sysboot_start_store(struct device *dev, struct device_attribute *attr,
+                                        const char *buf, size_t count)
+ {
+-    const BSP_VERSION_INFO_S *version;
++    struct modem_start_work work;
++    struct task_struct *thread;
+     ssize_t result;
+     int ret;
+ 
+@@ -222,13 +250,25 @@
+         goto unlock;
+     }
+ 
++    work.fs = copy_fs_struct(current->fs);
++    if (!work.fs) {
++        result = -ENOMEM;
++        goto unlock;
++    }
++    init_completion(&work.done);
++    /* Stock performs the secure loader calls from a dedicated kernel thread. */
++    thread = kthread_create(modem_sysboot_thread, &work, "modem_sysboot_start");
++    if (IS_ERR(thread)) {
++        result = PTR_ERR(thread);
++        free_fs_struct(work.fs);
++        goto unlock;
++    }
++
+     /* The legacy consumers do not all have a partial-start unwind path. */
+     modem_start_attempted = true;
+-    version = bsp_get_version_info();
+-    if (version && version->board_type == BSP_BOARD_TYPE_SFT)
+-        ssleep(60);
+-    ret = modem_sysboot_start();
+-    result = ret ? -EIO : (ssize_t)count;
++    wake_up_process(thread);
++    wait_for_completion(&work.done);
++    result = work.status ? -EIO : (ssize_t)count;
+ 
+ unlock:
+     mutex_unlock(&modem_start_lock);

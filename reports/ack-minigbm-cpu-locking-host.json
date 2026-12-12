@@ -1,0 +1,23 @@
+{
+  "status": "per_buffer_cpu_lock_host_model_and_android_modules_built_not_device_tested",
+  "files": {
+    "patches/ack-graphics/010-minigbm-per-buffer-cpu-lock.patch": "cf1f218ae73ad43cb59cc0d03b1a4d476f84e4d47574637b7b03cca9e28d71cb",
+    "patches/ack-graphics/series.json": "fd855214d17b4b708500ad30cad1e4c42657989b3232e42ac528698e496970db",
+    "scripts/test_ack_minigbm_cpu_locking.py": "ec9784721fd5e81d9d05e7c2d9047f01bd7a58425dba4770ac46202322e13e27",
+    "scripts/test_ack_minigbm_cpu_sync.py": "d06b4ff0666a7650ae228e0b507617b9fad8669b87efa53a54c6ad727a2acce6",
+    "work/android/external/minigbm/cros_gralloc/cros_gralloc_driver.cc": "c1fbfee8e54d59f1b6a2d20f29ffe76ccfbe8c56ac7f3e4f89d7b9acb0127fea",
+    "work/android/external/minigbm/cros_gralloc/cros_gralloc_buffer.cc": "19a6cbe1b8ec601d892f115e24b74d77171b484eb52aa7832c673048c12f8fb8",
+    "work/ack-mali-cpu-locking-build.log": "df686acdecaf043ee3c72a9dcdf9500625fe59025f3d9b19dbb18555fdeca14d",
+    "work/out-gapps/target/product/lya_ack/vendor/lib/libminigbm_gralloc.so": "58808371095e2af4bb4ec01d15d258c71bac8f704f84d55e2df5c4e28467bbc3",
+    "work/out-gapps/target/product/lya_ack/vendor/lib64/libminigbm_gralloc.so": "abb24db0fbe37d311300bb8b8bc3e1d816ed06cd842b4ea35ace57d3ebb50b30"
+  },
+  "checks": [
+    "Actual driver pin-and-call code tested with two concurrent buffers and final-reference removal while pinned.",
+    "Actual buffer source guards lock, unlock, invalidate and flush with a per-buffer mutex.",
+    "Existing DMA-BUF synchronization model and ARM/ARM64 Android module builds passed."
+  ],
+  "limitations": [
+    "The concurrency test models the buffer and fence; it is not an Android mapper or physical device test.",
+    "Concurrent misuse of a released handle remains invalid, and this does not prove physical display DMA retirement."
+  ]
+}

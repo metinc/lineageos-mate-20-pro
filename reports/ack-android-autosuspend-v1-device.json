@@ -1,0 +1,209 @@
+{
+  "status": "android_managed_suspend_aborted_by_wlan_teardown_before_hardware_sleep",
+  "boot_id": "c43dd3cd-3809-42c7-a948-557a757ec547",
+  "build_id": "523e97a5ddc420eda59409ca5757001b9742e338",
+  "notes_sha256": "08567d628e7bbc0e38a0e4f2cbb4f345fd6bd708277a4a934fb5a83275bcb951",
+  "kernel_image_sha256": "beeb66c18def6727f2ea7d07fb37d9f78f4326ff209c32097dc5969116765f9f",
+  "launcher_report": {
+    "path": "reports/user-android17-261118140220232880.json",
+    "sha256": "f1f3f0dd3c99fd480a5471f486a0bcaa975848b8f8024ca8af2772bb765af3c8"
+  },
+  "build_manifest": {
+    "path": "work/lya-wifi-private-build/user-261118140220232880-manifest.json",
+    "sha256": "5a5f48938dd7c52b7755cbd5f4001b23a741e2d2a59bd4cec5ee9fcf92afe16e"
+  },
+  "generator": {
+    "path": "scripts/prepare_ack_autosuspend_probe.py",
+    "sha256": "23422b8375595a3197c5140cd5d82bbc3b5d0ab136d654ce818b1b000588b8c6"
+  },
+  "baseline_runner": {
+    "path": "scripts/ack_integrated_resume_test.sh",
+    "sha256": "c4f17bbb097540b7c4e7e0ee1b97e625e11298cb42bec824bf8200828ede8628"
+  },
+  "executed_probe": {
+    "path": "work/display-reliability/android-autosuspend/automatic-test-v3.sh",
+    "sha256": "8261ee13ee5de9963058c279f3dc5af33f31501b8374a21989e89b3217978e69"
+  },
+  "probe_contract": {
+    "framework_owns_suspend_request": true,
+    "writes_suspend_node": false,
+    "manual_wakeup_count_write": false,
+    "rtc_alarm_seconds": 15,
+    "deadline_seconds": 30,
+    "wakelock_policy": "Release only the runner-owned framework wakelock; preserve all other native/kernel sources. Reacquire after observed machine end or deadline to record diagnostics, then restore freezer staging.",
+    "generated_bytes_match_execution": true,
+    "selected_mem_sleep": "s2idle",
+    "wifi_setting": "enabled",
+    "host_pm": true,
+    "station_pm": false,
+    "udc_rebind_policy_enabled_by_launcher": true
+  },
+  "first_attempt": {
+    "result": "No kernel suspend entry within bounded window; no hardware-sleep claim.",
+    "executed_probe": {
+      "path": "work/display-reliability/android-autosuspend/automatic-test-v2.sh",
+      "sha256": "e769dece2be88d9a72668a371c3469e9208c9c0b3cf385c16ed0983cb16f018a"
+    },
+    "log": {
+      "path": "work/display-reliability/android-autosuspend/automatic-run.log",
+      "sha256": "0001e72d4f935f403616d8bc5d5a88ad395db67df5119d7c7c51ffee0ea133a2"
+    },
+    "trace": {
+      "path": "work/display-reliability/android-autosuspend/automatic-evidence/trace.txt",
+      "sha256": "8e66276b7b7fcd362ce6514f1ec87e7e3ab178d598808a49bb856851fc1c46e5"
+    },
+    "power_before_recovery": {
+      "path": "work/display-reliability/android-autosuspend/automatic-evidence/power-before-recovery.txt",
+      "sha256": "65acfa635b4a2a5b71840dc2518e178a18f2ce17ef95d5735503faf861990cd3"
+    },
+    "limitation": "Full SystemSuspend deadline snapshot was not collected; later active WLAN snapshots do not uniquely establish the blocker during this first window."
+  },
+  "diagnostic_retry": {
+    "result_rc": 1,
+    "system_suspend_pid": 2590,
+    "request_tid": 5111,
+    "actor": "binder:2590_1",
+    "thread_membership_verified": true,
+    "trace_entries_retained_and_written": [
+      1710,
+      1710
+    ],
+    "hardware_sleep_intervals": 0,
+    "phy_suspend_errno": -16,
+    "pending_tx_buffers": 6,
+    "pending_wakeup_sources": [
+      "wlan_wal_lock",
+      "hcc_tx"
+    ],
+    "active_kernel_source_at_deadline": "wifi_pm_wakelock",
+    "suspend_stats_before": {
+      "success": 117,
+      "fail": 0
+    },
+    "suspend_stats_after": {
+      "success": 117,
+      "fail": 1
+    },
+    "count_scope": "Earlier success counters include freezer-only automatic attempts; they do not establish hardware sleep.",
+    "finding": "cfg80211 disconnect issues disassociation traffic during system suspend. It activates WAL/HCC software wake sources and leaves TX queued when the one-shot quiesce worker checks transport readiness. The driver returns EBUSY and the kernel aborts before USB/controller and machine sleep.",
+    "evidence": [
+      {
+        "path": "work/display-reliability/android-autosuspend/diagnostic-retry.log",
+        "sha256": "761c23a43b3e0115780f2a6f096b26e5ebbf26f7fa9df00638b4a8e4d7ed03da"
+      },
+      {
+        "path": "work/display-reliability/android-autosuspend/retry-evidence/trace.txt",
+        "sha256": "c1372362aab87292c92a8630f14325881c365de3a6e772dc69aed419d30c6745"
+      },
+      {
+        "path": "work/display-reliability/android-autosuspend/retry-evidence/dmesg.txt",
+        "sha256": "2112cea02a07f3a2e4361ed43ee0366ca0f20f5ac7728a0de69040aa41a75eae"
+      },
+      {
+        "path": "work/display-reliability/android-autosuspend/retry-evidence/logcat.txt",
+        "sha256": "2c35512dff2b3de907775b58448fe6338d1e782ba6d60125e1e3b19994cba1eb"
+      },
+      {
+        "path": "work/display-reliability/android-autosuspend/retry-evidence/power-before-recovery.txt",
+        "sha256": "b8fd9e582f9a529ddaa239c3a3c0ab6f854a869495c238d8ced094749fef4f5f"
+      },
+      {
+        "path": "work/display-reliability/android-autosuspend/retry-evidence/suspend-before.txt",
+        "sha256": "4009fca3a39e445cbf25353e579077e29abfc85c5ba910813d5f8f362bb3ad5a"
+      },
+      {
+        "path": "work/display-reliability/android-autosuspend/retry-evidence/suspend-before-recovery.txt",
+        "sha256": "96686ac9d3272bfe243f9184c4d970944cfce71f77a290af3b25a8e9d6b08de2"
+      }
+    ],
+    "service_identity": [
+      {
+        "path": "work/display-reliability/android-autosuspend/service-before.txt",
+        "sha256": "d30e8c4647a590420a053d6ea618af8a122591cb7fce5fa60601d46489467c53"
+      },
+      {
+        "path": "work/display-reliability/android-autosuspend/post-trial.txt",
+        "sha256": "e9164a091fb8a02b1d6a07a3ea8dc27d46893724a755f639bcb2d53aa59cdf4b"
+      }
+    ]
+  },
+  "source_observations": [
+    {
+      "path": "work/android/system/hardware/interfaces/suspend/aidl/default/SystemSuspend.cpp",
+      "sha256": "2bb2bfbbeb683d7b03101a88093ab1bc3ee9d3b06fc7d2eb69297a928aa92dee"
+    },
+    {
+      "path": "device/huawei/lya/ack/wifi/lya-wlan-suspend.inc",
+      "sha256": "1421939192ed4992ee70ab04b5b3aedd3fbdfe67d3ae7d629945b725c0cafcfb"
+    },
+    {
+      "path": "work/lya-hi1103-kbuild/hi1105/platform/oal/oal_hcc_host.c",
+      "sha256": "8809b007b6b30c9b1d0621accef8c5681f886b73f8db2c3d607ef2e060f0a985"
+    },
+    {
+      "path": "work/lya-hi1103-kbuild/hi1105/platform/inc/oal/oal_schedule.h",
+      "sha256": "c7e6f44f938b58f945e99705256fb6058131b7ce20b6943f47fbdcd3bb40da73"
+    },
+    {
+      "path": "work/lya-hi1103-kbuild/hi1105/wifi/wal/wal_main.h",
+      "sha256": "b10d5660c628440a3011ff433832f86386bcbc12f1c859caee84a8521a4b448a"
+    },
+    {
+      "path": "work/reference/huawei-lya-harmony4/wifi-reference/Code_Opensource/kernel/drivers/connectivity/hi11xx/hi1105/platform/inc/oal/oal_schedule.h",
+      "sha256": "46f1abe95c224f074781ca3e8159b2c3a9a08f719789e5bbfcc344caa91ff533"
+    },
+    {
+      "path": "work/kernel/source/drivers/connectivity/hi11xx/hi1103/platform/inc/oal/oal_schedule.h",
+      "sha256": "91f3b1030dfcf561b083b8387e47f46af07d7ede6e749183477cb065d3c661e7"
+    }
+  ],
+  "reference_comparison": "The maintained port retains the Huawei OAL stay-awake/timeout/relax semantics. ACK wakeup-count checking treats new software wake-source activations during teardown as pending wake events. No vendor wake lock or firmware state was forced; this report does not claim a hardware-driver fix.",
+  "visible_evidence": {
+    "first_video": {
+      "path": "work/display-reliability/android-autosuspend/automatic.mkv",
+      "sha256": "caacd3f88914eedd0e69a325e7506dce82f40522136e2d1e2d1e1cc2c0e27013"
+    },
+    "retry_video": {
+      "path": "work/display-reliability/android-autosuspend/diagnostic-retry.mkv",
+      "sha256": "2609930cbbe263822aa58d353fc8c720cf750641b793636534e8104ef8c6c327"
+    },
+    "first_contact": {
+      "path": "work/display-reliability/android-autosuspend/automatic-contact.jpg",
+      "sha256": "27fe64ee752240bf6f026f98258abe1171206dc5c8b1e4ea9815823a10faebe7"
+    },
+    "retry_contact": {
+      "path": "work/display-reliability/android-autosuspend/retry-contact.jpg",
+      "sha256": "6ec037c173745eaa8869e8ed9bb9c79e2a7ccb3081632814452f8fcdf8a558f8"
+    },
+    "observed": "Inspected recordings show lock screen returning through normal runner wake cleanup. Retry gray prefix supplies no lit-start screen-off evidence. Neither recording establishes actual sleep/wake because machine sleep was absent."
+  },
+  "post_trial": {
+    "kernel_taint": 0,
+    "android_boot_completed": true,
+    "surfaceflinger_pid": 3066,
+    "internet_ping_received": 2,
+    "evidence": {
+      "path": "work/display-reliability/android-autosuspend/post-trial.txt",
+      "sha256": "e9164a091fb8a02b1d6a07a3ea8dc27d46893724a755f639bcb2d53aa59cdf4b"
+    }
+  },
+  "next_implementation": "Complete driver-generated teardown traffic with balanced ownership, while distinguishing its local software activity from genuine wake events. Preserve external IRQ wake handling and firmware request/ACK checks; do not globally mask or force-release wake sources.",
+  "acceptance_limits": [
+    "Automatic hardware suspend/wake is not accepted.",
+    "These attempts never reached USB suspend and do not extend the prior UDC rebind hardware evidence.",
+    "Existing USB/UFS and WLAN PM guards remain.",
+    "Shared DSS cold setup/resources and final corruption/stutter acceptance remain unfinished."
+  ],
+  "reference_return": {
+    "evidence": {
+      "path": "work/display-reliability/android-autosuspend/reference-return.txt",
+      "sha256": "f6d36ea295e1092407664318a8cf1fa2e31183689308baaff8cead31b18a9f72"
+    },
+    "boot_id": "91cdac3e-f216-49d7-b664-3de8b31e938b",
+    "root_uid": 0,
+    "boot_completed": true,
+    "full_kernel_and_ramdisk_hashes_match": true,
+    "battery_capacity_percent": 100,
+    "battery_temperature_celsius": 34.0
+  }
+}

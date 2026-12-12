@@ -1,0 +1,96 @@
+From: Mate20Pro Linux port
+Subject: [PATCH] Install VNDK28 and VNDK29 compatibility symlinks without unrelated GSI product trims
+
+diff --git a/target/product/gsi/Android.bp b/target/product/gsi/Android.bp
+--- a/target/product/gsi/Android.bp
++++ b/target/product/gsi/Android.bp
+@@ -81,6 +81,55 @@
+     },
+ ]
+ 
++// Old vendor binaries and VNDK snapshots retain these legacy paths.
++install_symlink {
++    name: "gsi_lib_vndk-28_symlink",
++    installed_location: "lib/vndk-28",
++    symlink_target: "/apex/com.android.vndk.v28/lib",
++}
++
++install_symlink {
++    name: "gsi_lib_vndk-sp-28_symlink",
++    installed_location: "lib/vndk-sp-28",
++    symlink_target: "/apex/com.android.vndk.v28/lib",
++}
++
++install_symlink {
++    name: "gsi_lib64_vndk-28_symlink",
++    installed_location: "lib64/vndk-28",
++    symlink_target: "/apex/com.android.vndk.v28/lib64",
++}
++
++install_symlink {
++    name: "gsi_lib64_vndk-sp-28_symlink",
++    installed_location: "lib64/vndk-sp-28",
++    symlink_target: "/apex/com.android.vndk.v28/lib64",
++}
++
++install_symlink {
++    name: "gsi_lib_vndk-29_symlink",
++    installed_location: "lib/vndk-29",
++    symlink_target: "/apex/com.android.vndk.v29/lib",
++}
++
++install_symlink {
++    name: "gsi_lib_vndk-sp-29_symlink",
++    installed_location: "lib/vndk-sp-29",
++    symlink_target: "/apex/com.android.vndk.v29/lib",
++}
++
++install_symlink {
++    name: "gsi_lib64_vndk-29_symlink",
++    installed_location: "lib64/vndk-29",
++    symlink_target: "/apex/com.android.vndk.v29/lib64",
++}
++
++install_symlink {
++    name: "gsi_lib64_vndk-sp-29_symlink",
++    installed_location: "lib64/vndk-sp-29",
++    symlink_target: "/apex/com.android.vndk.v29/lib64",
++}
++
+ android_filesystem_defaults {
+     name: "android_gsi_defaults",
+     defaults: [
+@@ -91,6 +140,15 @@
+     symlinks: gsi_symlinks,
+     dirs: ["cache"],
+     deps: [
++        // Compatibility paths for pre-Android-11 vendor libraries.
++        "gsi_lib_vndk-28_symlink",
++        "gsi_lib_vndk-sp-28_symlink",
++        "gsi_lib64_vndk-28_symlink",
++        "gsi_lib64_vndk-sp-28_symlink",
++        "gsi_lib_vndk-29_symlink",
++        "gsi_lib_vndk-sp-29_symlink",
++        "gsi_lib64_vndk-29_symlink",
++        "gsi_lib64_vndk-sp-29_symlink",
+         ///////////////////////////////////////////
+         // gsi_system_ext
+         ///////////////////////////////////////////
+diff --git a/target/product/gsi_release.mk b/target/product/gsi_release.mk
+--- a/target/product/gsi_release.mk
++++ b/target/product/gsi_release.mk
+@@ -120,3 +120,14 @@
+ # to CC, and odrefresh will regenerate core dexopt artifacts on the first boot,
+ # so this is okay.
+ PRODUCT_ENABLE_UFFD_GC := true
++
++# Retain the paths used by pre-Android-11 vendor and VNDK libraries.
++PRODUCT_PACKAGES += \
++    gsi_lib_vndk-28_symlink \
++    gsi_lib_vndk-sp-28_symlink \
++    gsi_lib64_vndk-28_symlink \
++    gsi_lib64_vndk-sp-28_symlink \
++    gsi_lib_vndk-29_symlink \
++    gsi_lib_vndk-sp-29_symlink \
++    gsi_lib64_vndk-29_symlink \
++    gsi_lib64_vndk-sp-29_symlink

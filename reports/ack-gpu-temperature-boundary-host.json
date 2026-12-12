@@ -1,0 +1,18 @@
+{
+  "status": "gpu_temperature_conversion_and_guard_boundary_host_tests_passed",
+  "inputs": {
+    "scripts/test_ack_gpu_temperature_boundaries.py": "8c22f72b1ad8c83c6c3bc6962234d572846c54d1da9c167f14293f7494c7474b",
+    "scripts/test_ack_gpu_guard.py": "0338c590af321e7e59d9c4a1046e174798e1ad552f7f9e4c3e25e95e26947acd",
+    "device/huawei/lya/ack/cpufreq/lya-cpu-temperature-convert.h": "428826604c94276dc2eecc5366651d556e1c9dd7adc865d6c3e1494dcf5bfc69",
+    "device/huawei/lya/ack/gpu/lya-gpu-resources.c": "01b1784aea01d7407abcb4c1a816eed67a701b28bf994ae186771358003c2d76"
+  },
+  "checks": [
+    "Raw 744/745 straddles the 75 C startup guard.",
+    "Raw 765/766 straddles the 85 C shutdown guard.",
+    "Out-of-range raw values and sensor read errors propagate as failures.",
+    "Existing guard model exercises vote failures and timed shutdown calls."
+  ],
+  "limitations": [
+    "These host tests do not validate the physical sensor calibration, shutdown hardware or real-time scheduling."
+  ]
+}

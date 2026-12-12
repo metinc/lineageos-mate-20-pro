@@ -1,0 +1,42 @@
+diff --git a/base.mk b/base.mk
+--- a/base.mk
++++ b/base.mk
+@@ -52,7 +52,7 @@
+     device/phh/treble/charger.rc:system/etc/init/charger.rc
+ 
+ # LYA inherits Lineage charger artwork, which uses the same product paths.
+-ifeq ($(filter lineage_lya lineage_lya_gapps lineage_lya_ack_gapps,$(TARGET_PRODUCT)),)
++ifeq ($(filter lineage_lya lineage_lya_gapps lineage_lya_ack_gapps lineage_lya_ack_mali_gapps,$(TARGET_PRODUCT)),)
+ # Charger image
+ PRODUCT_PACKAGES += \
+     product_charger_res_images
+@@ -197,7 +197,7 @@
+     device/phh/treble/sysconfig-me.phh.treble.app.xml:system/etc/sysconfig/sysconfig-me.phh.treble.app.xml
+ 
+ # USB-only debugging for the LYA products; do not ship the TCP ADB tunnel.
+-ifeq ($(filter lineage_lya lineage_lya_gapps lineage_lya_ack_gapps,$(TARGET_PRODUCT)),)
++ifeq ($(filter lineage_lya lineage_lya_gapps lineage_lya_ack_gapps lineage_lya_ack_mali_gapps,$(TARGET_PRODUCT)),)
+ # Remote debugging
+ PRODUCT_COPY_FILES += \
+     device/phh/treble/remote/dbclient:system/bin/dbclient \
+@@ -213,7 +213,7 @@
+ # LYA has a vendor health@2.0/default HAL; Android17 removed standalone
+ # healthd and the obsolete VR compositor. Retain the current charger binary.
+ PRODUCT_PACKAGES += curl
+-ifeq ($(filter lineage_lya lineage_lya_gapps lineage_lya_ack_gapps,$(TARGET_PRODUCT)),)
++ifeq ($(filter lineage_lya lineage_lya_gapps lineage_lya_ack_gapps lineage_lya_ack_mali_gapps,$(TARGET_PRODUCT)),)
+ PRODUCT_PACKAGES += vr_hwc healthd
+ endif
+ 
+diff --git a/charger/Android.mk b/charger/Android.mk
+--- a/charger/Android.mk
++++ b/charger/Android.mk
+@@ -16,7 +16,7 @@
+ #
+ 
+ # Lineage already declares artwork at these install paths for LYA.
+-ifeq ($(filter lineage_lya lineage_lya_gapps lineage_lya_ack_gapps,$(TARGET_PRODUCT)),)
++ifeq ($(filter lineage_lya lineage_lya_gapps lineage_lya_ack_gapps lineage_lya_ack_mali_gapps,$(TARGET_PRODUCT)),)
+ LOCAL_PATH := $(call my-dir)
+ 
+ ### pixel_charger_res_images ###

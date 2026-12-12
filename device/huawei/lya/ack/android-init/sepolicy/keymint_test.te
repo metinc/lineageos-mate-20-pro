@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Apache-2.0
+# The executable/manifest are absent from normal products. No permissive domain.
+type lya_ack_keymint_test, domain, coredomain;
+type lya_ack_keymint_test_exec, exec_type, system_file_type, file_type;
+userdebug_or_eng(`
+    init_daemon_domain(lya_ack_keymint_test)
+    hal_server_domain(lya_ack_keymint_test, hal_keymint)
+    allow lya_ack_keymint_test { hal_secureclock_service hal_sharedsecret_service }:service_manager add;
+    # The EMUI9 vendor policy predates these AIDL service classes. Keep the
+    # test consumer lookup rights explicit; binder access already follows
+    # its existing hal_keymint client/server attributes.
+    allow keystore { hal_secureclock_service hal_sharedsecret_service }:service_manager find;
+    get_prop(lya_ack_keymint_test, vendor_security_patch_level_prop)
+')

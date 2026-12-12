@@ -1,0 +1,416 @@
+{
+  "status": "physical_touch_and_live_battery_ui_milestone_accepted_additional_tests_waived",
+  "before_boot_id": "8ad661a7-9d5f-4414-91b1-a6859ec4f71b",
+  "battery_capacity": 100,
+  "battery_temperature": 250,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "cafa4b656b1e4f84e6ae359522b636d5e8804690a6749d8e88ea18ef7ac1b0ac",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-91819abed66c/kernel.img",
+  "kernel_sha256": "91819abed66cf43f94ffe490f82362100b7c9ae76edac3418b39d66f6d464fc3",
+  "kernel_build_id": "c0178db2face0b20808e77481a7c662edf7e90d7",
+  "system_image": {
+    "path": "artifacts/android17-ack-graphics-system-8f57c7619366/system.img",
+    "sha256": "8f57c76193667dc932bac9cda3e487d6dcc98f7537018e09674f11c69ce5de72",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "e2ae683acf3edca557e7df94e42a7c1d3c3034c2d686b0c592a69f7a4bd83207",
+  "battery_nv_preflight": {
+    "boot_id": "8ad661a7-9d5f-4414-91b1-a6859ec4f71b",
+    "cycle_hundredths": 53,
+    "learned_full_uah": 4029786,
+    "helper_sha256": "f8cb4b6d6a6db2e475308d92bd3552194312e021ca7b9408677fcd2520488387",
+    "raw_sha256": "2afbdafaa177228bc7ff2814addaae32c15455cff5156f7b6b5cb8d53b51a9d8",
+    "path": "work/kernel-ack-6.18/keymint-test-v41-device/preflight-battery-nv.bin"
+  },
+  "graphics_vendor_image": {
+    "path": "artifacts/android17-ack-graphics-vendor-4e4ac2d25de5/vendor.img",
+    "sha256": "4e4ac2d25de58fe6cd6655f994eaa3acdd925e89fa4cbd20665123f72225c08b",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-13T17:28:21.711588+00:00",
+  "flash_returncode": 0,
+  "flash_output": "8ad661a7-9d5f-4414-91b1-a6859ec4f71b\n100\n250\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.210 secs (119837257 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "fe4fb425-de7d-4d5e-b3a9-2e7945779a22",
+  "live_build_id_verified": true,
+  "live_dtb_verified": true,
+  "kernel_tainted": 0,
+  "root_usb_verified": true,
+  "native_battery_power": {
+    "status": "three_live_worker_updates_match_power_supply_units_and_states",
+    "samples": [
+      {
+        "frame": {
+          "valid": 1,
+          "sequence": 1,
+          "capacity": 100,
+          "voltage_uv": 4333499,
+          "current_out_ua": 539,
+          "average_out_ua": 539,
+          "temperature_decic": 260,
+          "nominal_fcc_uah": 4073000,
+          "remaining_uah": 4068846,
+          "unusable_uah": 40730,
+          "full_uah": 4029786,
+          "status": 4,
+          "health": 1,
+          "online": 1,
+          "phase": 0
+        },
+        "battery": {
+          "POWER_SUPPLY_NAME": "lya-battery",
+          "POWER_SUPPLY_TYPE": "Battery",
+          "POWER_SUPPLY_STATUS": "Full",
+          "POWER_SUPPLY_HEALTH": "Good",
+          "POWER_SUPPLY_PRESENT": "1",
+          "POWER_SUPPLY_TECHNOLOGY": "Li-poly",
+          "POWER_SUPPLY_CYCLE_COUNT": "0",
+          "POWER_SUPPLY_VOLTAGE_NOW": "4333499",
+          "POWER_SUPPLY_CURRENT_NOW": "-539",
+          "POWER_SUPPLY_CURRENT_AVG": "-539",
+          "POWER_SUPPLY_CHARGE_FULL_DESIGN": "4200000",
+          "POWER_SUPPLY_CHARGE_FULL": "4029786",
+          "POWER_SUPPLY_CHARGE_COUNTER": "4029786",
+          "POWER_SUPPLY_CAPACITY": "100",
+          "POWER_SUPPLY_TEMP": "260",
+          "DEVTYPE": "power_supply",
+          "OF_NAME": "battery-power",
+          "OF_FULLNAME": "/battery-power",
+          "OF_COMPATIBLE_0": "huawei,lya-battery-power",
+          "OF_COMPATIBLE_N": "1"
+        },
+        "usb": {
+          "POWER_SUPPLY_NAME": "lya-usb",
+          "POWER_SUPPLY_TYPE": "USB",
+          "POWER_SUPPLY_ONLINE": "1"
+        },
+        "path": "work/kernel-ack-6.18/keymint-test-v41-device/battery-power-sample-0.txt",
+        "sha256": "436b28c767a759335f7717c6952f5332f0f8dc63ca58663522a0304fe17c14d2"
+      },
+      {
+        "frame": {
+          "valid": 1,
+          "sequence": 2,
+          "capacity": 100,
+          "voltage_uv": 4333518,
+          "current_out_ua": 956,
+          "average_out_ua": 342,
+          "temperature_decic": 261,
+          "nominal_fcc_uah": 4073000,
+          "remaining_uah": 4068844,
+          "unusable_uah": 40730,
+          "full_uah": 4029786,
+          "status": 4,
+          "health": 1,
+          "online": 1,
+          "phase": 0
+        },
+        "battery": {
+          "POWER_SUPPLY_NAME": "lya-battery",
+          "POWER_SUPPLY_TYPE": "Battery",
+          "POWER_SUPPLY_STATUS": "Full",
+          "POWER_SUPPLY_HEALTH": "Good",
+          "POWER_SUPPLY_PRESENT": "1",
+          "POWER_SUPPLY_TECHNOLOGY": "Li-poly",
+          "POWER_SUPPLY_CYCLE_COUNT": "0",
+          "POWER_SUPPLY_VOLTAGE_NOW": "4333518",
+          "POWER_SUPPLY_CURRENT_NOW": "-956",
+          "POWER_SUPPLY_CURRENT_AVG": "-342",
+          "POWER_SUPPLY_CHARGE_FULL_DESIGN": "4200000",
+          "POWER_SUPPLY_CHARGE_FULL": "4029786",
+          "POWER_SUPPLY_CHARGE_COUNTER": "4029786",
+          "POWER_SUPPLY_CAPACITY": "100",
+          "POWER_SUPPLY_TEMP": "261",
+          "DEVTYPE": "power_supply",
+          "OF_NAME": "battery-power",
+          "OF_FULLNAME": "/battery-power",
+          "OF_COMPATIBLE_0": "huawei,lya-battery-power",
+          "OF_COMPATIBLE_N": "1"
+        },
+        "usb": {
+          "POWER_SUPPLY_NAME": "lya-usb",
+          "POWER_SUPPLY_TYPE": "USB",
+          "POWER_SUPPLY_ONLINE": "1"
+        },
+        "path": "work/kernel-ack-6.18/keymint-test-v41-device/battery-power-sample-1.txt",
+        "sha256": "f7c84c834d564739c9c7bccbbd18c75a98260da1bf64d73b248fd875603aafb8"
+      },
+      {
+        "frame": {
+          "valid": 1,
+          "sequence": 3,
+          "capacity": 100,
+          "voltage_uv": 4333512,
+          "current_out_ua": 22,
+          "average_out_ua": 180,
+          "temperature_decic": 262,
+          "nominal_fcc_uah": 4073000,
+          "remaining_uah": 4068843,
+          "unusable_uah": 40730,
+          "full_uah": 4029786,
+          "status": 4,
+          "health": 1,
+          "online": 1,
+          "phase": 0
+        },
+        "battery": {
+          "POWER_SUPPLY_NAME": "lya-battery",
+          "POWER_SUPPLY_TYPE": "Battery",
+          "POWER_SUPPLY_STATUS": "Full",
+          "POWER_SUPPLY_HEALTH": "Good",
+          "POWER_SUPPLY_PRESENT": "1",
+          "POWER_SUPPLY_TECHNOLOGY": "Li-poly",
+          "POWER_SUPPLY_CYCLE_COUNT": "0",
+          "POWER_SUPPLY_VOLTAGE_NOW": "4333512",
+          "POWER_SUPPLY_CURRENT_NOW": "-22",
+          "POWER_SUPPLY_CURRENT_AVG": "-180",
+          "POWER_SUPPLY_CHARGE_FULL_DESIGN": "4200000",
+          "POWER_SUPPLY_CHARGE_FULL": "4029786",
+          "POWER_SUPPLY_CHARGE_COUNTER": "4029786",
+          "POWER_SUPPLY_CAPACITY": "100",
+          "POWER_SUPPLY_TEMP": "262",
+          "DEVTYPE": "power_supply",
+          "OF_NAME": "battery-power",
+          "OF_FULLNAME": "/battery-power",
+          "OF_COMPATIBLE_0": "huawei,lya-battery-power",
+          "OF_COMPATIBLE_N": "1"
+        },
+        "usb": {
+          "POWER_SUPPLY_NAME": "lya-usb",
+          "POWER_SUPPLY_TYPE": "USB",
+          "POWER_SUPPLY_ONLINE": "1"
+        },
+        "path": "work/kernel-ack-6.18/keymint-test-v41-device/battery-power-sample-2.txt",
+        "sha256": "45ddb5c90ddc9400704dad20a7c8d6470c55da536d59d13f8d6c7384c5d8ccfc"
+      }
+    ],
+    "android_health_verified": true,
+    "cable_transition_verified": false,
+    "verifier_sha256": "aff76a77345b6ed9c011fb850ec2bf175423ef7eb5ecd3569eb07b3fc8dd677d",
+    "android_health_evidence": {
+      "path": "work/kernel-ack-6.18/keymint-test-v41-device/android-health-first.txt",
+      "sha256": "7af846d98413a6148b91ed6aba67cd104b68934101cb973bf19d1343cc1eafea"
+    }
+  },
+  "reference_kernel_restored_before_handoff": true,
+  "reference_kernel_full_readback_verified": true,
+  "ramdisk_full_readback_verified": true,
+  "graphics_mounts_verified": true,
+  "android_handoff_requested_utc": "2026-11-13T17:35:48.632574+00:00",
+  "android_watchdog_seconds": 2400,
+  "vendor_staging_correction_verified": true,
+  "vendor_staging_report": "reports/kernel-ack-vendor-v11-staging.json",
+  "runtime_limits": [
+    "User-visible Android UI remains very slow; precise end-to-end touch latency was not measured.",
+    "USB unplug/replug and capacity tracking away from full were explicitly waived, not passed.",
+    "Volatile RAM userdata and the established automatic reference-return watchdog remain in place.",
+    "Power-supply wakeup-statistic reads by system_suspend have SELinux denials; broader power management remains incomplete.",
+    "AOSP audio effect HAL abort and background-app ANRs remain outside this touch/battery milestone."
+  ],
+  "android_health": {
+    "status": "actual_health_hal_values_match_live_kernel_units_signs_and_states",
+    "hardware_values_verified": true,
+    "evidence": {
+      "path": "work/kernel-ack-6.18/keymint-test-v41-device/android-health-first.txt",
+      "sha256": "7af846d98413a6148b91ed6aba67cd104b68934101cb973bf19d1343cc1eafea"
+    },
+    "battery_service_verified": true,
+    "ui_verified": true,
+    "discharge_transition_verified": false,
+    "selinux_domain": "hal_health_default",
+    "enforcing": true,
+    "context_evidence": {
+      "path": "work/kernel-ack-6.18/keymint-test-v41-device/android-health-context.txt",
+      "sha256": "10bedef61e812dc1e8b01b2d413a7cacd76cc7f35c78ad5f9d5c8699d4b4db98"
+    },
+    "battery_service_evidence": {
+      "path": "work/kernel-ack-6.18/keymint-test-v41-device/android-battery-framework-first.txt",
+      "sha256": "125ec19c5e8b413c6aa778e3bf60bab82d9a662959f5988339571944a9bad245"
+    },
+    "ui_observation": {
+      "full_battery_icon_green": true,
+      "user_confirmed": true,
+      "percentage_digits_visually_verified": false,
+      "kernel_health_battery_service_level": 100,
+      "camera_evidence": {
+        "path": "work/kernel-ack-6.18/keymint-test-v41-device/after-user-skip-camera.jpg",
+        "sha256": "58f73a669e9c6b354621d993e3c945d23126b4ab1f8a4fbb8bd10a47d140857a"
+      }
+    }
+  },
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-13T17:51:43.216960+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "19037220bbbe363573a4e8b3669222286b40d82b6f7a526b81eb5bf981e720ad"
+    },
+    "evidence": {
+      "path": "work/kernel-ack-6.18/keymint-test-v41-device/maintained-bringup-profile.txt",
+      "sha256": "3b46aab8ffa9711a957641b414c572871e8bf3cc4cfdcfc092f58c664819282a"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true,
+    "touch_ui_test_profile": {
+      "requested": true,
+      "settings_provider_ready": true,
+      "all_actions_succeeded": false,
+      "legacy_app_attach_requested": true,
+      "actions": [
+        {
+          "action": "legacy_app_attach",
+          "returncode": 1,
+          "stdout": "",
+          "stderr": ""
+        }
+      ],
+      "applied_utc": "2026-11-13T17:51:43.216762+00:00",
+      "evidence": {
+        "path": "work/kernel-ack-6.18/keymint-test-v41-device/touch-ui-test-profile.json",
+        "sha256": "3ab80840cba882445ff8f219334615f3d82312e0dcdae6349890d033cdd0a137"
+      },
+      "helper": {
+        "path": "scripts/ack_touch_ui_profile.py",
+        "sha256": "8d0da4580496b6a5845de88a622cb7c1158c074351b356c9d8863f2924b69f0f"
+      },
+      "google_play_services_left_available": true,
+      "does_not_prove_responsive_ui": true
+    }
+  },
+  "touch_ui_test_profile_retries": [
+    {
+      "requested": true,
+      "settings_provider_ready": true,
+      "all_actions_succeeded": true,
+      "legacy_app_attach_requested": true,
+      "actions": [
+        {
+          "action": "legacy_app_attach",
+          "returncode": 0,
+          "stdout": "  ENABLE_WAIT_FOR_FINISH_ATTACH_APPLICATION=false\n",
+          "stderr": ""
+        },
+        {
+          "action": "screen_timeout",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "stay_awake_on_power",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "disable_unported_bluetooth",
+          "returncode": 0,
+          "stdout": "Package com.android.bluetooth new state: disabled-user\npackage:com.android.bluetooth\n",
+          "stderr": ""
+        },
+        {
+          "action": "stop_play_store",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "disable_animations",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "wake_display",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ],
+      "applied_utc": "2026-11-13T17:54:48.322327+00:00",
+      "evidence": {
+        "path": "work/kernel-ack-6.18/keymint-test-v41-device/ui-profile-retry-01/touch-ui-test-profile.json",
+        "sha256": "8b3d9945a49b5d13f16c7b74a7596dbb250ae2d61fab0225788ef1fec76d210c"
+      },
+      "helper": {
+        "path": "scripts/ack_touch_ui_profile.py",
+        "sha256": "91161bc7efd70b54539aea4ccc3f71a44e135dc58db94fe98108f1e48732ffc1"
+      },
+      "google_play_services_left_available": true,
+      "does_not_prove_responsive_ui": true,
+      "runner": {
+        "path": "scripts/apply_ack_android_bringup_profile.py",
+        "sha256": "19037220bbbe363573a4e8b3669222286b40d82b6f7a526b81eb5bf981e720ad"
+      }
+    }
+  ],
+  "physical_touch_retested": true,
+  "android_handoff_performed": true,
+  "physical_touch": {
+    "user_confirmed_skip_tap": true,
+    "ui_transition_before": "Connect to mobile network",
+    "ui_transition_after": "Hi there",
+    "contact": {
+      "start": 2410.933293,
+      "tracking_id": 4,
+      "x": [
+        818,
+        819,
+        820
+      ],
+      "y": [
+        3027
+      ],
+      "pressure": [
+        32,
+        38,
+        42,
+        44,
+        46,
+        49,
+        51,
+        52,
+        54,
+        55,
+        57,
+        58,
+        59,
+        58,
+        57,
+        55,
+        52,
+        46,
+        28
+      ],
+      "end": 2411.214892,
+      "path": "work/kernel-ack-6.18/keymint-test-v41-device/physical-skip-touch-contact.txt",
+      "sha256": "c429010a7ede02ea37a8f2ec3a2888bba9b7aa0f117a7cfe2e7524eac8e4bc4e",
+      "duration_seconds": 0.28159899999991467
+    },
+    "before_camera": {
+      "path": "work/kernel-ack-6.18/keymint-test-v41-device/settings-main-camera.jpg",
+      "sha256": "926efbf029bb2a2477a992d7e91ac560788d3d6957ff8b464c53768ec0f0ad18"
+    },
+    "after_camera": {
+      "path": "work/kernel-ack-6.18/keymint-test-v41-device/after-user-skip-camera.jpg",
+      "sha256": "58f73a669e9c6b354621d993e3c945d23126b4ab1f8a4fbb8bd10a47d140857a"
+    },
+    "end_to_end_latency_measured": false,
+    "user_reports_ui_still_very_slow": true,
+    "window_note": "The user tapped before the host baseline offset was saved; full original events and the last complete physical contact are preserved."
+  },
+  "additional_tests_waived_by_user": {
+    "usb_unplug_replug_test": true,
+    "capacity_tracking_away_from_full": true,
+    "user_instruction": "We should spend less time testing and verifying. Let us consider this step complete.",
+    "cable_test_performed": false,
+    "recorders_stopped": true
+  }
+}

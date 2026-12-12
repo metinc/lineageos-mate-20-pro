@@ -1,0 +1,6 @@
+genfscon sysfs /devices/platform/e82c0000.gpu/uevent u:object_r:sysfs_lya_drm_uevent:s0
+genfscon sysfs /devices/platform/e8650000.boot-display/uevent u:object_r:sysfs_lya_drm_uevent:s0
+# ACK virtual thermal zones and cooling devices, independent of instance numbers.
+genfscon sysfs /devices/virtual/thermal u:object_r:sysfs_thermal:s0
+# Class-directory discovery; symlinks resolve into the virtual thermal subtree.
+genfscon sysfs /class/thermal u:object_r:sysfs_thermal:s0

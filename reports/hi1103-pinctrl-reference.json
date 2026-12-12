@@ -1,0 +1,60 @@
+{
+  "reference_kernel": "4.9.148-lya-diag-20261108+",
+  "boot_id": "7f5fc371-5e1e-4032-b01c-d4c17829ed10",
+  "source": "/sys/kernel/debug/pinctrl/fff11000.pinmux/pins and pinmux-pins",
+  "wlan_reference": "wlan0 UP LOWER_UP",
+  "function_mask": 7,
+  "observations": [
+    {
+      "pin": 20,
+      "address": "0xfff11050",
+      "value": 0,
+      "gpio_owner": "gpio25:0"
+    },
+    {
+      "pin": 22,
+      "address": "0xfff11058",
+      "value": 0,
+      "gpio_owner": "gpio25:2"
+    },
+    {
+      "pin": 26,
+      "address": "0xfff11068",
+      "value": 0,
+      "gpio_owner": "gpio25:6"
+    },
+    {
+      "pin": 53,
+      "address": "0xfff110d4",
+      "value": 0,
+      "gpio_owner": "gpio31:4"
+    },
+    {
+      "pin": 59,
+      "address": "0xfff110ec",
+      "value": 0,
+      "gpio_owner": "gpio32:2"
+    },
+    {
+      "pin": 64,
+      "address": "0xfff11100",
+      "value": 0,
+      "gpio_owner": "gpio32:7"
+    },
+    {
+      "pin": 66,
+      "address": "0xfff11108",
+      "value": 0,
+      "gpio_owner": null
+    },
+    {
+      "pin": 67,
+      "address": "0xfff1110c",
+      "value": 0,
+      "gpio_owner": null
+    }
+  ],
+  "limitations": [
+    "Observed on reference kernel only; pad settings, ACK ownership, pinctrl behavior and future boot states unverified."
+  ]
+}

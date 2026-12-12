@@ -1,0 +1,61 @@
+// Generated into a private vendor namespace only after artifact verification.
+soong_namespace {}
+
+cc_prebuilt_library_shared {
+    name: "libgallium_dri_lya",
+    stem: "libgallium_dri",
+    vendor: true,
+    compile_multilib: "both",
+    strip: { none: true },
+    stl: "none",
+    shared_libs: ["libcutils", "liblog", "libsync", "libdrm", "libz", "libc++"],
+    multilib: {
+        lib32: { srcs: ["lib/libgallium_dri.so"] },
+        lib64: { srcs: ["lib64/libgallium_dri.so"] },
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "libEGL_mesa_lya",
+    stem: "libEGL_mesa",
+    vendor: true,
+    relative_install_path: "egl",
+    compile_multilib: "both",
+    strip: { none: true },
+    stl: "none",
+    shared_libs: ["libgallium_dri_lya", "libcutils", "libhardware", "liblog", "libnativewindow", "libsync", "libdrm"],
+    multilib: {
+        lib32: { srcs: ["lib/egl/libEGL_mesa.so"] },
+        lib64: { srcs: ["lib64/egl/libEGL_mesa.so"] },
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "libGLESv1_CM_mesa_lya",
+    stem: "libGLESv1_CM_mesa",
+    vendor: true,
+    relative_install_path: "egl",
+    compile_multilib: "both",
+    strip: { none: true },
+    stl: "none",
+    shared_libs: ["libgallium_dri_lya"],
+    multilib: {
+        lib32: { srcs: ["lib/egl/libGLESv1_CM_mesa.so"] },
+        lib64: { srcs: ["lib64/egl/libGLESv1_CM_mesa.so"] },
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "libGLESv2_mesa_lya",
+    stem: "libGLESv2_mesa",
+    vendor: true,
+    relative_install_path: "egl",
+    compile_multilib: "both",
+    strip: { none: true },
+    stl: "none",
+    shared_libs: ["libgallium_dri_lya"],
+    multilib: {
+        lib32: { srcs: ["lib/egl/libGLESv2_mesa.so"] },
+        lib64: { srcs: ["lib64/egl/libGLESv2_mesa.so"] },
+    },
+}

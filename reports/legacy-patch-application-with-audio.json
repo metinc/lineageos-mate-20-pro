@@ -1,0 +1,167 @@
+{
+  "timestamp_utc": "2026-11-07T15:08:15.070472+00:00",
+  "mode": "apply",
+  "status": "applied",
+  "projects": {
+    "build/make": {
+      "upstream_head": "90d006387398ae6899145e6531a304500cfa0f70",
+      "unrelated_dirty_paths_preserved": []
+    },
+    "system/sepolicy": {
+      "upstream_head": "d61fd80832f558d52de026097d30d695634e8b0f",
+      "unrelated_dirty_paths_preserved": []
+    },
+    "packages/modules/vndk": {
+      "upstream_head": "bcab18ef7ad195c3452e78b2eaf9bf7e4998c171",
+      "unrelated_dirty_paths_preserved": []
+    },
+    "system/core": {
+      "upstream_head": "65d661b1a536701e8b118be4e9728d7b5ca727c9",
+      "unrelated_dirty_paths_preserved": []
+    },
+    "device/phh/treble": {
+      "upstream_head": "ad694645eb591f00b3acced10b546397812435ec",
+      "unrelated_dirty_paths_preserved": []
+    },
+    "build/release": {
+      "upstream_head": "c85f4aebe46714235599a9bd6430a0fe30c6e8d5",
+      "unrelated_dirty_paths_preserved": []
+    },
+    "hardware/interfaces": {
+      "upstream_head": "a0221f11248a924532444fc7de85d41998b9fe1e",
+      "unrelated_dirty_paths_preserved": []
+    },
+    "frameworks/av": {
+      "upstream_head": "1c5914737a1a89d0c5b3e52e8289019eab3f8cbf",
+      "unrelated_dirty_paths_preserved": []
+    },
+    "frameworks/base": {
+      "upstream_head": "1df617a1093e41562fd1f43f27de0cfb4af817e5",
+      "unrelated_dirty_paths_preserved": []
+    }
+  },
+  "results": [
+    {
+      "project": "build/make",
+      "file": "001-build-enable-selinux-28-30.patch",
+      "sha256": "32d416d03dc3d4f86de5d310bd4ee0d4c20f9fe7f847e74e837d76af1fbcbc35",
+      "upstream_head": "90d006387398ae6899145e6531a304500cfa0f70",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "build/make",
+      "file": "005-build-legacy-vndk-paths.patch",
+      "sha256": "dcc0dc71ee8a4e9c01892a546f22bc85aa22d6005cd68ef40d892813351c7c81",
+      "upstream_head": "90d006387398ae6899145e6531a304500cfa0f70",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "system/sepolicy",
+      "file": "002-sepolicy-restore-28-30-mappings.patch",
+      "sha256": "25c0f4d79fc50cd732a9f61138848c8ac186402dce1a9fd04bea0d9b1ce13eed",
+      "upstream_head": "d61fd80832f558d52de026097d30d695634e8b0f",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "packages/modules/vndk",
+      "file": "003-vndk-restore-v29-apex.patch",
+      "sha256": "37a60a91a1ea5d00f5f1792cf7954e8887728abdad869fe31cfd736c5aa1a56d",
+      "upstream_head": "bcab18ef7ad195c3452e78b2eaf9bf7e4998c171",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "packages/modules/vndk",
+      "file": "004-vndk-restore-v28-apex.patch",
+      "sha256": "be2a221dcf779d9e924f2e580adc82153925d1af656d8af5bad94a31acf91c4b",
+      "upstream_head": "bcab18ef7ad195c3452e78b2eaf9bf7e4998c171",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "system/core",
+      "file": "006-init-read-legacy-ueventd-paths.patch",
+      "sha256": "76430a4d4a3b2bd036df35a2c98eb68b4b938936275c84470663be3843d6201b",
+      "upstream_head": "65d661b1a536701e8b118be4e9728d7b5ca727c9",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "device/phh/treble",
+      "file": "007-treble-detect-vndk-and-kirin980.patch",
+      "sha256": "e95b466995e748243adf3284cccd74a58be0e48311e673fdad20116c4a6a850c",
+      "upstream_head": "ad694645eb591f00b3acced10b546397812435ec",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "device/phh/treble",
+      "file": "008-treble-require-adb-authentication.patch",
+      "sha256": "a20319c9e142b459b4e4af15accebd9d74ade68ce0e291d1cef8e67952be1220",
+      "upstream_head": "ad694645eb591f00b3acced10b546397812435ec",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "device/phh/treble",
+      "file": "009-treble-guard-lya-storage-and-services.patch",
+      "sha256": "b651266f7ab9aed031a2bfaf10627fbe97c226c1f2b923ce98c776e36aad04b7",
+      "upstream_head": "ad694645eb591f00b3acced10b546397812435ec",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "device/phh/treble",
+      "file": "010-treble-use-current-devpts-policy-type.patch",
+      "sha256": "2563ec8d714a9c98db746d321566e66127248088dc86e9b5fe9069b446940175",
+      "upstream_head": "ad694645eb591f00b3acced10b546397812435ec",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "device/phh/treble",
+      "file": "013-treble-bind-lya-libraries-after-apex-activation.patch",
+      "sha256": "2bdcbcdb87286de40b536951b8009d3b67a88ff5b46f3b70244b49b513ddb2e3",
+      "upstream_head": "ad694645eb591f00b3acced10b546397812435ec",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "build/release",
+      "file": "011-release-retain-legacy-gralloc-negotiation.patch",
+      "sha256": "bead49eeda3f12583fec40836d7d218b9dba2e83585b0f96d6f8ad3b5f2228e9",
+      "upstream_head": "c85f4aebe46714235599a9bd6430a0fe30c6e8d5",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "hardware/interfaces",
+      "file": "012-interfaces-restore-light-and-vibrator-hidl.patch",
+      "sha256": "2b6535116ad218a9f96c1d7d19bd1a20d3379582f4019dfb3129fb892d982844",
+      "upstream_head": "a0221f11248a924532444fc7de85d41998b9fe1e",
+      "action": "apply",
+      "applied": true
+    },
+    {
+      "project": "frameworks/av",
+      "file": "014-av-restore-audio-hidl4-client.patch",
+      "sha256": "1db067da7e1f6b553a83d51427d30121a2bf1846ebd4f277fb5f70d2eaf169b9",
+      "upstream_head": "1c5914737a1a89d0c5b3e52e8289019eab3f8cbf",
+      "action": "apply",
+      "applied": true
+    },
+    {
+      "project": "frameworks/base",
+      "file": "015-base-report-audio-hidl4-version.patch",
+      "sha256": "43b9ecdf029acaaca7861cd9ac03cb531f0eaa2d031e06e80a9e941862828c63",
+      "upstream_head": "1df617a1093e41562fd1f43f27de0cfb4af817e5",
+      "action": "apply",
+      "applied": true
+    }
+  ],
+  "compilation": "not-run",
+  "boot_test": "not-run"
+}

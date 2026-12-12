@@ -1,0 +1,32 @@
+{
+  "result": "pass",
+  "cases": 653,
+  "assertions": 151034,
+  "core_cases": 60,
+  "core_assertions": 150973,
+  "provider_adapter_health": {
+    "result": "pass",
+    "cases": 9,
+    "assertions": 61
+  },
+  "ufs_clock": {
+    "result": "pass",
+    "cases": 584
+  },
+  "files_sha256": {
+    "lya-ufs-clock-core.h": "d64fb58081300a7b9d8b8de8b6180d70a0a684aaf9e00b2b0d0bdbc4e1ba7300",
+    "lya-ufs-clock-test.c": "4642cb2479af2fd575ac042fc7c9a1e69272193c2eb11a4323ee887b19c7d4d8",
+    "lya-usb-gates-contract.txt": "06d2626ab9eb633159fe4646b7437eb5af2806f15c99e4d5de1fa262173ea381",
+    "lya-usb-gates-core.h": "6a2504e3514a2f3e84975ebccfe2c892f7f1236779ed5b16ae09efa7a8d58c12",
+    "lya-usb-gates-health-test.c": "4a9ae8005eabf7ea4028db15743e0cfb79823923f2f461b1175030930342d4c4",
+    "lya-usb-gates-test.c": "8b76bf49c6ef00f9d8e22a65dc61cccab95cad61604fed2b59d132ffc03751f9",
+    "lya-usb-gates-test.py": "7cb6f0c21dcd705273fc97b3a36a668ecc713d57f2d52f6b3a988ced5645142d",
+    "lya-usb-gates.c": "d65da66aaa643935ccb51e70a0f455277916dc2114a00a418c2827a30da7dd85",
+    "lya-usb-gates.h": "c20c9cae830e9dde2a457b099d1315ad4913dffd40821fe08e43e96b61bd1587"
+  },
+  "sanitizers": [
+    "address",
+    "undefined"
+  ],
+  "scope": "Actual production gate and dependency transactions and PLL arithmetic; mocked MMIO/CCF calls, no kernel or hardware execution."
+}

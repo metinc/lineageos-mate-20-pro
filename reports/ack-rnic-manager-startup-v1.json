@@ -1,0 +1,40 @@
+{
+  "status": "rnic_manager_startup_checks_passed",
+  "source_build": "work/ack-modem-all-v20",
+  "commands_sha256": "2d731d479ed001d631ee9508203acaa8a8a62a60150627ac7cf59c9d094e5a5e",
+  "script_sha256": "341d5c5b01842535e63cd05a3f5039e39a494ac887d4891c5452dbce77773573",
+  "source_sha256": "ffac66b287d71110858b082da12e269dbc9eb64fc06246edc545b8aebd522a58",
+  "extracted_sha256": "83f6dac08658a4e4d21c688a41f2b4240c25a8a2eac55885853cf1d225e5fe8b",
+  "test_sha256": "fb7dea98817a915c06054bf3c094c2a21855a96869e563d31ca647a4c9214b47",
+  "compiler_sha256": "15261046b6ea9504da0ae57b9d65ebc869ab1942aecb1af2819762b9b5251957",
+  "binaries": {
+    "0": "c05fda63cc84b098b7c9b7c09854b52010435c7f9e681ad12e1279fdb8cc28da",
+    "1": "ea089b4e0424d1ded749a30926183a44e80b4ee7f07758543f4c4d775458fa3b"
+  },
+  "results": [
+    "mode 0 fault 0: passed",
+    "mode 0 fault 1: passed",
+    "mode 0 fault 2: passed",
+    "mode 0 fault 3: passed",
+    "mode 0 fault 4: passed",
+    "mode 0 fault 5: passed",
+    "mode 1 fault 0: passed",
+    "mode 1 fault 1: passed",
+    "mode 1 fault 2: passed",
+    "mode 1 fault 3: passed",
+    "mode 1 fault 4: passed",
+    "mode 1 fault 5: passed"
+  ],
+  "coverage": [
+    "Both delay-init branches; wakeup allocation and semaphore failures.",
+    "Netdev, proc and reset-registration failures propagate.",
+    "Context initialized before synchronous callback publication.",
+    "Retry rejected without changing context or repeating publication.",
+    "Repeated dial resets retain wakeup owner; semaphore failure releases it."
+  ],
+  "limitations": [
+    "Host provider stand-ins with ASan/UBSan; no kernel concurrency or modem firmware.",
+    "Successful ownership is boot lifetime. Partial netdev/proc/callback teardown is unqualified.",
+    "Compiled product uses delayed init; alternate branch is host-tested only."
+  ]
+}

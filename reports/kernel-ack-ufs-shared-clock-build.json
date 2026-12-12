@@ -1,0 +1,62 @@
+{
+  "status": "shared_clock_resource_kernel_linked_not_device_tested",
+  "target": "//devices/huawei/lya/ufs:lya_ufs_resources",
+  "source_manifest": {
+    "path": "work/kernel-ack-6.18/ufs-port/kernel-inputs.json",
+    "sha256": "5be084bb6424cd340dec520abe9ed861addda7fef3fcc04bd8788f6f0c3511c0"
+  },
+  "host_tests": {
+    "path": "reports/kernel-ack-ufs-shared-clock-tests.json",
+    "sha256": "4084c03bb1ef2d95a895be1676f97632c30ca3e242c983585e95986e7b2cffcc"
+  },
+  "baseline_dtb": {
+    "path": "artifacts/kernel-ack-ufs-resources-63ba4fdc1777/embedded.dtb",
+    "sha256": "98d8c26ac9f5e5c57a92802587ffeb924e8ffd090574bac4f1ba579b19dc6e9e"
+  },
+  "dt_only_change": "/usb-clocks:compatible",
+  "build_log": {
+    "path": "work/kernel-ack-6.18/ufs-port/shared-clocks-build.log",
+    "sha256": "004a4ba1f10717b8e5fa9d3a473dfafa463478b90a48f318803cd119b9aa227f"
+  },
+  "build_warnings": [
+    "WARNING: modpost: vmlinux: section mismatch in reference: lya_ack_pre_begin+0x5c0 (section: .text) -> __primary_switched (section: .init.text)",
+    "WARNING: modpost: vmlinux: section mismatch in reference: lya_ack_pre_begin+0x5c4 (section: .text) -> __primary_switched (section: .init.text)"
+  ],
+  "artifacts": {
+    "Image": {
+      "path": "work/kernel-ack-6.18/bazel-bin/devices/huawei/lya/ufs/lya_ufs_resources/Image",
+      "sha256": "89b805aed895facbef44c066a5e4303c8c248b3e1fb5367c2229304d3f644530"
+    },
+    "Image.gz": {
+      "path": "work/kernel-ack-6.18/bazel-bin/devices/huawei/lya/ufs/lya_ufs_resources/Image.gz",
+      "sha256": "7a95a65a5a6e77303b3d6a6e37c9ae93d6c1cb53a5ad4363855a1e6a2a2a98b6"
+    },
+    "vmlinux": {
+      "path": "work/kernel-ack-6.18/bazel-bin/devices/huawei/lya/ufs/lya_ufs_resources/vmlinux",
+      "sha256": "5be364476eaa5cf29964759a80061b6ed04a12a1710a23f04dd3fe7c9901fab0"
+    },
+    "System.map": {
+      "path": "work/kernel-ack-6.18/bazel-bin/devices/huawei/lya/ufs/lya_ufs_resources/System.map",
+      "sha256": "9b6dec75af4dd65ae1cfdffbd5417b7fb30409cc883bd9f3a06a8df7a91aecb9"
+    }
+  },
+  "hardware_tested": false,
+  "flash_package_created": false,
+  "ufs_gate_divider_transactions_host_tested": true,
+  "ufs_clock_api_linked": true,
+  "adapter_compile": {
+    "path": "reports/kernel-ack-ufs-adapter-compile.json",
+    "sha256": "8e551f0c3c29e913fafd157bf263259203e6dedadc7a049c7545a6a86cf1b206"
+  },
+  "soc_reset_tests": {
+    "path": "reports/kernel-ack-ufs-reset-tests.json",
+    "sha256": "51f64b9cdee28ce5ddb9118a7f0848caaff9457a1b76b0773aae6770a6d0cd91"
+  },
+  "limits": [
+    "No sole-controller ownership or HCI/link/DMA quiescence proven on hardware.",
+    "No UFS controller node or storage I/O.",
+    "Unreferenced SoC helpers may be eliminated by LTO; separate objects compile.",
+    "Host stubs do not emulate CCF reference counting.",
+    "No early-boot emulation for this new image; not prepared for flashing."
+  ]
+}

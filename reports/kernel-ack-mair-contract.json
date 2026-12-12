@@ -1,0 +1,58 @@
+{
+  "status": "static_attribute_contract_audit_no_legacy_attribute_probe_built",
+  "ack": {
+    "mair_observed": "0x40044ffff",
+    "attribute_bytes_low_to_high": [
+      "0xff",
+      "0xff",
+      "0x44",
+      "0x0",
+      "0x4",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "normal_index": 0,
+    "normal_tagged_index": 1,
+    "normal_nc_index": 2,
+    "device_ngnrne_index": 3,
+    "device_ngnre_index": 4
+  },
+  "legacy": {
+    "mair_requested_from_linked_code": "0xbbff440c0400",
+    "attribute_bytes_low_to_high": [
+      "0x0",
+      "0x4",
+      "0xc",
+      "0x44",
+      "0xff",
+      "0xbb",
+      "0x0",
+      "0x0"
+    ],
+    "normal_index": 4,
+    "normal_nc_index": 3,
+    "device_ngnrne_index": 0,
+    "device_ngnre_index": 1
+  },
+  "constraints": [
+    "An MAIR-only write with current descriptors would make normal RAM/code use legacy device index 0 and would make current device index 3 non-cacheable normal memory.",
+    "ACK memory.h documents the normal-index-zero invariant used by vm_get_page_prot when OR-ing the tagged type; do not globally renumber types without auditing all users.",
+    "A bounded early compatibility probe can remap only initial identity and provisional high-table AttrIndx fields, use the matching legacy MAIR, and halt immediately after reporting the MMU result.",
+    "Such a terminal probe must not enter regular PI mapping or C initialization with incompatible indices; a real boot solution would need a separately validated transition or coherent kernel-wide mapping policy.",
+    "Retain the MMU readback guard, the read-only firmware query on the rejected path, and verified rollback."
+  ],
+  "limitations": [
+    "No firmware requirement for MAIR index ordering has been established.",
+    "A terminal successful MMU probe would not demonstrate an ACK kernel or Android boot."
+  ],
+  "sources": {
+    "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/memory.h": "e39e06164beb5296da07018eae18c35954ed95f86fe738eeefa473899f3c5f1a",
+    "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/pgtable-prot.h": "b72a236a901133b14b075158fadb7af26d83a89522a96ce710eae2c698538cbb",
+    "work/kernel-ack-6.18/lya-kernel/arch/arm64/mm/mmap.c": "5cf3bd3a7433fd1e03b524e2c67c40db5628c3e8ee1a78aa8801c7a227fd83c2",
+    "work/kernel-ack-6.18/lya-kernel/arch/arm64/mm/proc.S": "3409a3c511242ca14bc7827d7a9deef676a0fee7c5517a4b21144146cc30b72c",
+    "work/kernel-screen-log/kernel/source/arch/arm64/include/asm/memory.h": "a916767305582b8f6aac776e168e43898cc156fbdd04aaab1c3542595fccd66d",
+    "work/kernel-screen-log/kernel/source/arch/arm64/mm/proc.S": "e2757ef5783e2444dfd4063e2d382d234cf7c167b3bd3753b7095d7711c09581"
+  },
+  "priority": "Deferred until the paired runtime reference capture has been implemented and compared; avoid more isolated manual rollback cycles."
+}

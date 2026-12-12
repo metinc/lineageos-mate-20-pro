@@ -1,0 +1,24 @@
+{
+  "status": "lya_cpu_dmabuf_sync_host_checked_android_modules_built_not_device_tested",
+  "files": {
+    "patches/ack-graphics/009-minigbm-lya-cpu-dmabuf-sync.patch": "a46f8098a0e3fe32c6f3c4995dc6c68b34dc851e945153d8a0f3eb7334473ed4",
+    "patches/ack-graphics/series.json": "ae7c9b454ebb6c14a23f3363fb1f4b54ce2dcdbf03f3d2be20f2eb5ddd83df7b",
+    "scripts/test_ack_minigbm_cpu_sync.py": "d06b4ff0666a7650ae228e0b507617b9fad8669b87efa53a54c6ad727a2acce6",
+    "work/android/external/minigbm/dumb_driver.c": "f952aca998cb9c61be22265ce12b1b41c988f3ae9d7968ec84d05cad33d92fdd",
+    "work/android/external/minigbm/drv.c": "b9442508da7a21a6ec52de2cd08782518e237e7c8095024f2e4f2499776460c3",
+    "work/android/external/minigbm/cros_gralloc/cros_gralloc_buffer.cc": "85701b4e8e6e4851ec2a3f5237d9d28b11192641c7561b34d3bb68b17dff39b9",
+    "work/ack-mali-cpu-sync-final-build.log": "03eb31ee50eeda8788876547d16a265dd246a4553b97a97c098002ff73729f4e",
+    "work/out-gapps/target/product/lya_ack/vendor/lib/libminigbm_gralloc.so": "1790f4546bb8f88974fb96fb750b59e05b1a5a316e5d4536cb53e1958cb019de",
+    "work/out-gapps/target/product/lya_ack/vendor/lib64/libminigbm_gralloc.so": "cf9735d6a11ffc85e3aadeeeed9544f48d6487f8fbb14287c474f5ee9db7466a"
+  },
+  "checks": [
+    "Real sync callback host model: read/write flags, EINTR retry, export/ioctl errors and fd cleanup.",
+    "Invalidation/flush failures propagated; mapping mutex released before potentially blocking synchronization.",
+    "Android allocator and mapper module build succeeded with 24 jobs, including ARM and ARM64 libminigbm_gralloc."
+  ],
+  "limitations": [
+    "Built modules are not incorporated in a frozen vendor image or tested on the phone.",
+    "DMA-BUF CPU synchronization waits for implicit fences and cache synchronization; it cannot establish the physical scanout retirement point.",
+    "The host model does not exercise real kernel DMA transactions or prove absence of all cross-process synchronization races."
+  ]
+}

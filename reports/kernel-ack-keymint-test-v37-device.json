@@ -1,0 +1,213 @@
+{
+  "status": "returned_to_reference_after_live_charge_anchor_and_battery_adc_verified",
+  "before_boot_id": "277c0f14-d480-47ba-89fe-d9e12ee98b97",
+  "battery_capacity": 100,
+  "battery_temperature": 250,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "7ca1570fe6e0f9ddcadc921a27253ec1cc792ea32caf0850cde9b9a6a61204e8",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-a049fc0b30ec/kernel.img",
+  "kernel_sha256": "a049fc0b30ec7974010f050e74e8f7941a852907a8bd1c43ae3fddeced80bb9a",
+  "kernel_build_id": "a9b107716fc024c4fd2161e0645734a3297c0a29",
+  "system_image": {
+    "path": "artifacts/android17-ack-graphics-system-8f57c7619366/system.img",
+    "sha256": "8f57c76193667dc932bac9cda3e487d6dcc98f7537018e09674f11c69ce5de72",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "e2ae683acf3edca557e7df94e42a7c1d3c3034c2d686b0c592a69f7a4bd83207",
+  "graphics_vendor_image": {
+    "path": "artifacts/android17-ack-graphics-vendor-d16b629745b7/vendor.img",
+    "sha256": "d16b629745b7644b685a658894eb10c0a46eaff52cbe094d64f3c815522a016a",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-13T15:01:06.353333+00:00",
+  "flash_returncode": 0,
+  "flash_output": "277c0f14-d480-47ba-89fe-d9e12ee98b97\n100\n250\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.145 secs (173557406 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "ad13c50a-5d95-42b0-8584-7fa9ffc0781f",
+  "live_build_id_verified": true,
+  "live_dtb_verified": true,
+  "kernel_tainted": 0,
+  "root_usb_verified": true,
+  "fallback_restored_before_battery_reads": true,
+  "full_reference_kernel_and_ramdisk_readback_verified": true,
+  "charge_anchor_hardware_tested": true,
+  "battery_temperature_hardware_tested": true,
+  "charge_anchor_samples": [
+    {
+      "saved_ocv_raw": 21888,
+      "saved_ocv_uv": 4331984,
+      "saved_ocv_temp_decic": 260,
+      "gauge_flags_raw": 43,
+      "ocv_level_raw": 0,
+      "cc_in_raw": 33750,
+      "cc_out_raw": 220103,
+      "charge_seconds": 191,
+      "load_seconds": 472,
+      "net_out_uah": 98,
+      "voltage_uv": 4332186,
+      "current_out_ua": 333,
+      "voltage_raw": 5603588,
+      "current_raw": 44,
+      "saved_soc_raw": 228,
+      "adc_raw": 1419,
+      "ntc_millic": 26277,
+      "index": 1,
+      "uptime_seconds": 159.01
+    },
+    {
+      "saved_ocv_raw": 21888,
+      "saved_ocv_uv": 4331984,
+      "saved_ocv_temp_decic": 260,
+      "gauge_flags_raw": 43,
+      "ocv_level_raw": 0,
+      "cc_in_raw": 33964,
+      "cc_out_raw": 221211,
+      "charge_seconds": 193,
+      "load_seconds": 475,
+      "net_out_uah": 99,
+      "voltage_uv": 4332164,
+      "current_out_ua": -174,
+      "voltage_raw": 5603559,
+      "current_raw": 16777193,
+      "saved_soc_raw": 228,
+      "adc_raw": 1418,
+      "ntc_millic": 26306,
+      "index": 2,
+      "uptime_seconds": 164.07
+    },
+    {
+      "saved_ocv_raw": 21888,
+      "saved_ocv_uv": 4331984,
+      "saved_ocv_temp_decic": 260,
+      "gauge_flags_raw": 43,
+      "ocv_level_raw": 0,
+      "cc_in_raw": 34198,
+      "cc_out_raw": 221796,
+      "charge_seconds": 195,
+      "load_seconds": 478,
+      "net_out_uah": 99,
+      "voltage_uv": 4332195,
+      "current_out_ua": -751,
+      "voltage_raw": 5603600,
+      "current_raw": 16777117,
+      "saved_soc_raw": 228,
+      "adc_raw": 1418,
+      "ntc_millic": 26306,
+      "index": 3,
+      "uptime_seconds": 169.13
+    },
+    {
+      "saved_ocv_raw": 21888,
+      "saved_ocv_uv": 4331984,
+      "saved_ocv_temp_decic": 260,
+      "gauge_flags_raw": 43,
+      "ocv_level_raw": 0,
+      "cc_in_raw": 34679,
+      "cc_out_raw": 222363,
+      "charge_seconds": 198,
+      "load_seconds": 480,
+      "net_out_uah": 99,
+      "voltage_uv": 4332153,
+      "current_out_ua": -67,
+      "voltage_raw": 5603545,
+      "current_raw": 16777207,
+      "saved_soc_raw": 228,
+      "adc_raw": 1417,
+      "ntc_millic": 26335,
+      "index": 4,
+      "uptime_seconds": 174.19
+    },
+    {
+      "saved_ocv_raw": 21888,
+      "saved_ocv_uv": 4331984,
+      "saved_ocv_temp_decic": 260,
+      "gauge_flags_raw": 43,
+      "ocv_level_raw": 0,
+      "cc_in_raw": 35002,
+      "cc_out_raw": 223009,
+      "charge_seconds": 200,
+      "load_seconds": 484,
+      "net_out_uah": 100,
+      "voltage_uv": 4332168,
+      "current_out_ua": -22,
+      "voltage_raw": 5603565,
+      "current_raw": 16777213,
+      "saved_soc_raw": 228,
+      "adc_raw": 1416,
+      "ntc_millic": 26364,
+      "index": 5,
+      "uptime_seconds": 179.25
+    }
+  ],
+  "charge_anchor_conversions_rechecked_offline": true,
+  "saved_anchor_stable_across_samples": true,
+  "counters_and_timers_advance": true,
+  "live_soc_supported": false,
+  "charging_status_supported": false,
+  "android_health_battery_integration_verified": false,
+  "limitations": [
+    "Charge counters and timers are individually stable sequential reads, not a hardware-latched group.",
+    "Live percentage still requires the selected battery profile, OCV interpolation, usable charge and full-capacity treatment.",
+    "No charger-status port or Android power_supply/Health integration yet.",
+    "Saved backup SOC is not reported as live capacity.",
+    "NTC current-dependent compensation remains unimplemented."
+  ],
+  "evidence": {
+    "work/kernel-ack-6.18/keymint-test-v37-device/snapshot-index.json": {
+      "sha256": "af620551a561464a77ad9e763d1c3af8e7f1f0cc4268eed9be1b8af7c803b1dc",
+      "bytes": 69231
+    },
+    "work/kernel-ack-6.18/keymint-test-v37-device/identity.txt": {
+      "sha256": "5c7945ddd8b9842adf00862216271c0ab6d315bd855b331eb4c584cbe905cb55",
+      "bytes": 83
+    },
+    "work/kernel-ack-6.18/keymint-test-v37-device/live.dtb": {
+      "sha256": "00ef07bf2465fbede515cf7bad5af62bae72f5bf1cbaf3c431e8062801e5f2b1",
+      "bytes": 11447
+    },
+    "work/kernel-ack-6.18/keymint-test-v37-device/notes.bin": {
+      "sha256": "cf3650f27cb0bf604c32d8492672ece36e4d541df831a9da7c72546feb3f5d88",
+      "bytes": 84
+    },
+    "work/kernel-ack-6.18/keymint-test-v37-device/restore-before-handoff.log": {
+      "sha256": "58008c3cbb2113f754b29794f6d394f94e15d0bd2d43bc6f7676e1b9341b0711",
+      "bytes": 445
+    },
+    "work/kernel-ack-6.18/keymint-test-v37-device/read-charge.sh": {
+      "sha256": "ffa52850439cb1817917add4d0cf8789398b74f499db7cd5211e51a1a0f88626",
+      "bytes": 628
+    },
+    "work/kernel-ack-6.18/keymint-test-v37-device/charge-anchor-samples.txt": {
+      "sha256": "50f483f0111961f7f6feeb12c0e8dd89763014bbf9f0e670cc82fa87e5365955",
+      "bytes": 1885
+    },
+    "work/kernel-ack-6.18/keymint-test-v37-device/reference-battery-before-charge.txt": {
+      "sha256": "6b43ec64cd6434b5ff2a781d4e71ab626eee5b30777c95cefad5299504a27498",
+      "bytes": 591
+    },
+    "work/kernel-ack-6.18/keymint-test-v37-device/return-reference.log": {
+      "sha256": "49017cb7f5cbb386239a00722de2bb8a908694dda199b813cce9b8e94ac692c2",
+      "bytes": 64
+    },
+    "work/kernel-ack-6.18/keymint-test-v37-device/reference-return-verified.txt": {
+      "sha256": "c54f971f2ad3056bcd8e2b01cdd6163bb59e76ae88b6be64d2688237b882d53d",
+      "bytes": 326
+    },
+    "work/kernel-ack-6.18/keymint-test-v37-device/verify-reference-return.py": {
+      "sha256": "6bcdba7e9e79bcfcbd74ae4795d6fa6074a4070677e5d2e1d8d34e41edcc68e8",
+      "bytes": 932
+    },
+    "work/kernel-ack-6.18/keymint-test-v37-device/return-reference.sh": {
+      "sha256": "e99337b7730a057f0482b32892f565ee3589611bc25937d379e86f6a2f2667b6",
+      "bytes": 798
+    }
+  },
+  "reference_return_verified": true,
+  "reference_return_boot_id": "f05508bb-235c-4d92-810f-0536366ce066",
+  "reference_return_capacity": 100,
+  "reference_return_temperature_decic": 260,
+  "reference_return_status": "Full"
+}

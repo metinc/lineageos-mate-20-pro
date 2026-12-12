@@ -1,0 +1,54 @@
+{
+  "status": "image_and_enforcing_logging_policy_built_not_device_tested",
+  "image": {
+    "path": "artifacts/android17-system-bf7e8a2a4a4d/system.img",
+    "sha256": "bf7e8a2a4a4d5b71e919c85a0a60f48466cfafb8587c91a93cfe8ded2131a58d",
+    "bytes": 3741319168
+  },
+  "build": {
+    "targets": [
+      "systemimage",
+      "checkvintf",
+      "sepolicy_tests"
+    ],
+    "returncode": 0,
+    "log": "work/core-v4-bootlog-build.log"
+  },
+  "inputs": {
+    "device/huawei/lya/BoardConfig.mk": "44b8f4a835a7f0691daa9fd49fa61632a5d39d3778c9f8a55027f3895c78c2a9",
+    "device/huawei/lya/common.mk": "50affbbd05efb51d988329e764a8304f00875cb361ba854f4b04ad1772bd50b4",
+    "device/huawei/lya/ack/android-init/Android.bp": "3492609976fcae79a1ae440454aa1bcfedf1e12e32e0716cb215d54102203d4d",
+    "device/huawei/lya/ack/android-init/init.lya-ack-bootlog.rc": "62df1285e3f51ae61d80c46e3864217dc3bfb9d3cef312352cce4704b77bb7bf",
+    "device/huawei/lya/ack/android-init/sepolicy/bootlog.te": "0b32226c728e060335e1722e74a5c7a09c55cfa0f6fde8ae529324892ea783ee",
+    "work/core-v4-bootlog-build.log": "38e891c67a63f6d21c43fee4ae5e550e2d4d6eee9b7989deeb205c6b9a17868c",
+    "reports/image-core-v4-bootlog-gapps.json": "7fd12756632b9cf024970b0755c1306ff58504aebf0d3acd9d4689474c796e92"
+  },
+  "extracted_files": {
+    "system/etc/init/init.lya-ack-bootlog.rc": {
+      "sha256": "62df1285e3f51ae61d80c46e3864217dc3bfb9d3cef312352cce4704b77bb7bf",
+      "bytes": 647
+    },
+    "system/system_ext/etc/selinux/system_ext_sepolicy.cil": {
+      "sha256": "24008d3e6a64304242b5328a2da9bfc05c831fef86ed8a8e228fba8cc0b64649",
+      "bytes": 179734
+    }
+  },
+  "host_init_verifier": {
+    "returncode": 0,
+    "sha256": "71322c09ffdae590ce48c10104335d774a62194063adf5408866d94fc3238c54"
+  },
+  "checks": {
+    "rc_matches_maintained_source": true,
+    "diagnostic_allow_rule_present_in_image": true,
+    "logpersist_not_declared_permissive_in_system_ext_policy": true,
+    "gapps_static_check_passed": true
+  },
+  "hardware_tested": false,
+  "staged_on_phone": false,
+  "limits": [
+    "This build adds diagnostics, not a TEE implementation or Android USB setup.",
+    "Actual logcat read access and debug FD writes still need a device test.",
+    "Current ACK handoff file pins still select the previous V3 image; regenerate and reverify the ACK image before a V4 trial.",
+    "Reference Android and its original system partition remain the active charging environment."
+  ]
+}

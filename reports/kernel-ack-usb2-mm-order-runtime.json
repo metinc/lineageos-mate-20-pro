@@ -1,0 +1,460 @@
+{
+  "status": "independently_observed_extra_two_isbs_alone_insufficient",
+  "reviewed_at_utc": "2026-11-10T18:02:28.536811+00:00",
+  "reviewer": "boot_contract_review",
+  "no_device_actions_or_source_edits": true,
+  "candidate": {
+    "kernel_sha256": "1fc37157c1450bb57ad16d506e330bc4b1851821e4bc117e63b4b27c9787354f",
+    "raw_Image_sha256": "54cd071b293f35767c27a891767f1536aada0776bc0c661cf788ff1b859e6bd4",
+    "preparation_report": {
+      "path": "reports/kernel-ack-usb2-mm-order-test-preparation.json",
+      "sha256": "62875ad942ed0741170556698b5e6a922876f58afd1840cdf79ccb841e27c251"
+    },
+    "only_change": "Two guarded ISBs; same CnP logic, exact configuration, DT and startup CPIO as preceding MM trace trial."
+  },
+  "video": {
+    "path": "work/kernel-ack-6.18/usb2-mm-order-device/boot.mkv",
+    "sha256_from_parent_if_completed": "eb5f406758cb97b49026289a6e95165609abaf18cc1083f1073ad89fdd656fdd",
+    "hash_independently_recomputed": false
+  },
+  "extraction": {
+    "command": "ffmpeg -ss25.9 -i boot.mkv -t2.2 -vf fps=10,transpose=clock review/fine-%02d.png",
+    "requested_interval_seconds": [
+      25.9,
+      28.1
+    ],
+    "frame_timing_limit": "10fps sampling selects neighboring recorded frames; filenames identify frame order, not exact original PTS. No claim of millisecond-accurate display update timing.",
+    "direct_visual_transcription": true,
+    "no_unreadable_value_inferred": true
+  },
+  "frames": [
+    {
+      "path": "work/kernel-ack-6.18/usb2-mm-order-device/review/fine-05.png",
+      "sha256": "8dee7892dfcbc259112c0fa78d2e7fbce4cb6e5555077603a646a4b4af60c4de"
+    },
+    {
+      "path": "work/kernel-ack-6.18/usb2-mm-order-device/review/fine-09.png",
+      "sha256": "535e4ba1e3f8ba58106e58da4bc62d5e60f038ba874ed2bc5c4f072c9bca7140"
+    },
+    {
+      "path": "work/kernel-ack-6.18/usb2-mm-order-device/review/fine-13.png",
+      "sha256": "d728a12a970a8b4e2269ea685bbf3a9f59561b74bf72985402535aeaf3e40741"
+    },
+    {
+      "path": "work/kernel-ack-6.18/usb2-mm-order-device/review/fine-19.png",
+      "sha256": "b12df7f548a7eb5813e55f2d13e9dd51dc2a20e0cd1bed8e5a05e7854f351af8"
+    },
+    {
+      "path": "work/kernel-ack-6.18/usb2-mm-order-device/review/fine-20.png",
+      "sha256": "b43e25c3cd752a9d79361e66815e67fb11557318de168d74299a5daddd8bbe7b"
+    },
+    {
+      "path": "work/kernel-ack-6.18/usb2-mm-order-device/frame-270.jpg",
+      "sha256": "488ea964f79d0194b09148889c782bcbf21382e0bf3b6f5b7639c55e8e2fc368"
+    },
+    {
+      "path": "work/kernel-ack-6.18/usb2-mm-order-device/frame-275.jpg",
+      "sha256": "1c1eeba161f8205540a4d646ca89a2983bb353f27705911edd078b1431fdcf7d"
+    },
+    {
+      "path": "work/kernel-ack-6.18/usb2-mm-order-device/frame-280.jpg",
+      "sha256": "1ddf6f8875a99b00be4769c5d44e71ed92ebc5ec5b229fd4c69a1b4190f6f32f"
+    }
+  ],
+  "trace": {
+    "begin_sp": "0000007fd3046f10",
+    "dropped": 0,
+    "internal_clone_flags": "0000000000000000",
+    "record_count": 13,
+    "records": [
+      {
+        "slot": 0,
+        "sequence": 1,
+        "stage": 1,
+        "pid_metadata": 1,
+        "role": 0,
+        "va": "0000007fd3046f10",
+        "values": [
+          "0000000000000000",
+          "0000000000201760",
+          "0000007fd3046f20",
+          "000000000020171c",
+          "0000000000000011",
+          "00000000000000dc",
+          "0000000000000000",
+          "0000000000000000"
+        ],
+        "frame": "fine-05.png",
+        "display_rows": [
+          1729,
+          1740
+        ],
+        "confidence": "high",
+        "mm_pointer": null
+      },
+      {
+        "slot": 1,
+        "sequence": 2,
+        "stage": 3,
+        "pid_metadata": 1,
+        "role": 0,
+        "va": "0000007fd3046000",
+        "values": [
+          "00e80001016aef43",
+          "0000000000000000",
+          "0000000101c11000",
+          "0000000101c1e000",
+          "0000000000010002",
+          "0000000000000000",
+          "0000000000000000",
+          "fffffffffffffffe"
+        ],
+        "frame": "fine-05.png",
+        "display_rows": [
+          1741,
+          1752
+        ],
+        "confidence": "high",
+        "mm_pointer": null
+      },
+      {
+        "slot": 2,
+        "sequence": 3,
+        "stage": 4,
+        "pid_metadata": 1,
+        "role": 0,
+        "va": "0000007fd3046000",
+        "values": [
+          "00e00001016aefc3",
+          "00e00001016aebc3",
+          "0000000101c11000",
+          "0000000101c1e000",
+          "0000000000010002",
+          "0000000000000000",
+          "0000000000000000",
+          "0000000000000000"
+        ],
+        "frame": "fine-09.png",
+        "display_rows": [
+          1753,
+          1764
+        ],
+        "confidence": "high",
+        "mm_pointer": null
+      },
+      {
+        "slot": 3,
+        "sequence": 4,
+        "stage": 5,
+        "pid_metadata": 1,
+        "role": 0,
+        "va": "0000007fd3046000",
+        "values": [
+          "00e00001016aefc3",
+          "00e00001016aebc3",
+          "0000000101c11000",
+          "0000000101c1e000",
+          "0000000000010002",
+          "0000000000000000",
+          "0000000000000000",
+          "0000000000000000"
+        ],
+        "frame": "fine-13.png",
+        "display_rows": [
+          1765,
+          1776
+        ],
+        "confidence": "high",
+        "mm_pointer": null,
+        "corroborating_frames": [
+          "fine-09.png",
+          "../frame-270.jpg"
+        ]
+      },
+      {
+        "slot": 4,
+        "sequence": 12,
+        "stage": 6,
+        "pid_metadata": 31,
+        "role": 0,
+        "va": "0000007fd3046000",
+        "values": [
+          "0000000101c11000",
+          "0000000000010002",
+          "0000000101c11001",
+          "000200000068c001",
+          "000000000068b000",
+          "000000000068c001"
+        ],
+        "frame": "fine-13.png",
+        "display_rows": [
+          1777,
+          1786
+        ],
+        "confidence": "high",
+        "mm_pointer": null
+      },
+      {
+        "slot": 5,
+        "sequence": 13,
+        "stage": 7,
+        "pid_metadata": 31,
+        "role": 0,
+        "va": "0000007fd3046000",
+        "values": [
+          "0000000101c11000",
+          "0000000000010002",
+          "0000000101c11001",
+          "000200000068c001",
+          "0000000101c11000",
+          "000000000068c001"
+        ],
+        "frame": "fine-13.png",
+        "display_rows": [
+          1787,
+          1796
+        ],
+        "confidence": "high",
+        "mm_pointer": null
+      },
+      {
+        "slot": 6,
+        "sequence": 5,
+        "stage": 6,
+        "pid_metadata": 13,
+        "role": 1,
+        "va": "0000007fd3046000",
+        "values": [
+          "0000000101c1e000",
+          "0000000000010004",
+          "0000000101c1e001",
+          "000400000068c001",
+          "000000000068b000",
+          "000000000068c001"
+        ],
+        "frame": "fine-13.png",
+        "display_rows": [
+          1797,
+          1806
+        ],
+        "confidence": "high",
+        "mm_pointer": null
+      },
+      {
+        "slot": 7,
+        "sequence": 6,
+        "stage": 7,
+        "pid_metadata": 13,
+        "role": 1,
+        "va": "0000007fd3046000",
+        "values": [
+          "0000000101c1e000",
+          "0000000000010004",
+          "0000000101c1e001",
+          "000400000068c001",
+          "0000000101c1e000",
+          "000000000068c001"
+        ],
+        "frame": "fine-13.png",
+        "display_rows": [
+          1807,
+          1816
+        ],
+        "confidence": "high",
+        "mm_pointer": null
+      },
+      {
+        "slot": 8,
+        "sequence": 7,
+        "stage": 8,
+        "pid_metadata": 31,
+        "role": 1,
+        "va": "0000007fd3046000",
+        "values": [
+          "00e00001016aebc3",
+          "00e00001016aebc3",
+          "0000000000001a55",
+          "0000000000000000"
+        ],
+        "frame": "fine-13.png",
+        "display_rows": [
+          1817,
+          1824
+        ],
+        "confidence": "high",
+        "mm_pointer": null,
+        "corroborating_frames": [
+          "../frame-275.jpg"
+        ]
+      },
+      {
+        "slot": 9,
+        "sequence": 8,
+        "stage": 11,
+        "pid_metadata": 31,
+        "role": 1,
+        "va": "0000007fd3046000",
+        "values": [
+          "00e00001016aebc3",
+          "0000000000000000",
+          "0000000000001a55",
+          "0000000000000000"
+        ],
+        "frame": "fine-19.png",
+        "display_rows": [
+          1825,
+          1832
+        ],
+        "confidence": "high",
+        "mm_pointer": null
+      },
+      {
+        "slot": 10,
+        "sequence": 9,
+        "stage": 12,
+        "pid_metadata": 31,
+        "role": 1,
+        "va": "0000007fd3046000",
+        "values": [
+          "00e00001016aebc3",
+          "00e80001016b0f43",
+          "0000000000001a55",
+          "0000000000000000"
+        ],
+        "frame": "fine-19.png",
+        "display_rows": [
+          1833,
+          1840
+        ],
+        "confidence": "high",
+        "mm_pointer": null
+      },
+      {
+        "slot": 11,
+        "sequence": 10,
+        "stage": 13,
+        "pid_metadata": 31,
+        "role": 1,
+        "va": "0000007fd3046000",
+        "values": [
+          "00e00001016aebc3",
+          "0000000000000000",
+          "00000000001016b0",
+          "0000000000000000"
+        ],
+        "frame": "fine-19.png",
+        "display_rows": [
+          1841,
+          1848
+        ],
+        "confidence": "high",
+        "mm_pointer": null
+      },
+      {
+        "slot": 12,
+        "sequence": 11,
+        "stage": 14,
+        "pid_metadata": 31,
+        "role": 1,
+        "va": "0000007fd3046000",
+        "values": [
+          "00e00001016aebc3",
+          "00e80001016b0f43",
+          "00000000001016b0",
+          "0000000000000000"
+        ],
+        "frame": "fine-19.png",
+        "display_rows": [
+          1849,
+          1856
+        ],
+        "confidence": "high",
+        "mm_pointer": null
+      }
+    ],
+    "record_scope": "All13 observed slot/sequence/stage/PID/role/VA and value payloads transcribed. Kernel mm pointer strings deliberately omitted because exact repeated leading digits were not confidently counted. Role and PGD fields are clear.",
+    "switch_pid_note": "Supplied mm role is destination; PID metadata can identify the outgoing scheduler task.",
+    "no_parent_write_protect_event_observed": true,
+    "end_marker_seen": true
+  },
+  "live_snapshots": {
+    "parent": {
+      "status": 0,
+      "word_status": 0,
+      "pte": "00e00001016aefc3",
+      "pgd_pa": "0000000101c11000",
+      "context_id": "0000000000010002",
+      "stack_minus_32": "0000007fd3046f20",
+      "stack_minus_24": "0000000000201788",
+      "pfn": "1016ae",
+      "frame": "fine-19.png",
+      "display_rows": [
+        1857,
+        1865
+      ]
+    },
+    "child": {
+      "status": 0,
+      "word_status": 0,
+      "pte": "00e80001016b0f43",
+      "pgd_pa": "0000000101c1e000",
+      "context_id": "0000000000010004",
+      "stack_minus_32": "0000000000000000",
+      "stack_minus_24": "0000000000204000",
+      "pfn": "1016b0",
+      "frames": [
+        "fine-19.png",
+        "fine-20.png"
+      ],
+      "display_rows": [
+        1866,
+        1874
+      ]
+    }
+  },
+  "terminal_fault": {
+    "far": "0000000000204000",
+    "pc": "0000000000204000",
+    "lr": "0000000000204000",
+    "sp": "0000007fd3046f10",
+    "esr": "000000008200000f",
+    "sctlr": "000000003475591d",
+    "tcr": "00000032b5593519",
+    "ttbr0": "0000000101c11000",
+    "signal": 11,
+    "panic_exitcode": "0000000b",
+    "frame": "fine-20.png",
+    "panic_frame": "../frame-280.jpg",
+    "display_rows": [
+      1876,
+      1885
+    ]
+  },
+  "comparison": {
+    "prior_review": {
+      "path": "work/kernel-ack-6.18/usb2-mm-trace-device/review/physical-mm-review.json",
+      "sha256": "d0eae030f89d987a597ba251a1f21a5c6dda7ef93a88483b3af3f69f3aa8ba0b"
+    },
+    "parent_expected_ttbr1": "000200000068c001",
+    "child_expected_ttbr1": "000400000068c001",
+    "both_observed_ttbr1": "000000000068c001",
+    "parent_expected_and_observed_ttbr0": [
+      "0000000101c11001",
+      "0000000101c11000"
+    ],
+    "child_expected_and_observed_ttbr0": [
+      "0000000101c1e001",
+      "0000000101c1e000"
+    ],
+    "readback_signature_unchanged": true,
+    "software_private_stack_backing_signature_unchanged": true,
+    "parent_physical_lr_retained_but_fatal_lr_matches_child": true
+  },
+  "conclusion": "Adding the two historical ISBs alone, with CnP and other inputs unchanged, did not restore expected ASID readback, TTBR0 CnP readback or PID1 process isolation in this physical trial.",
+  "limits": [
+    "This is a negative result for the two-ISB-only variant, not proof that ordering can never matter in combination with other conditions.",
+    "Software PTE/physical-alias snapshots and register readbacks do not directly expose effective TLB entries.",
+    "No specific firmware/HHEE trap, filtering mechanism or ultimate cause is established.",
+    "Runtime layout/timing/SP differ between boots despite the controlled candidate change; conclusions concern the repeated visible failure signature."
+  ]
+}

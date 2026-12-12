@@ -1,0 +1,51 @@
+{
+  "boot_id": "e68ab4a8-3663-4c63-b04c-8f2bd1deff09",
+  "kernel_build_id": "69276f80d4f8a51e55e91496cab25d66992109bf",
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-17T01:16:20.575121+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "f69384e9bc528d997b6e43b4fd92b348e7b8bd65c11b4fd1feb6c243e1b62335"
+    },
+    "evidence": {
+      "path": "work/ack-legacy-user-v1/maintained-bringup-profile.txt",
+      "sha256": "dca2a4debf444703c5461113a0fd4f810d38d7e9faf8f97ef62bdc14e16da606"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "selinux_mode": "Permissive",
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "primary_drm_node": "/dev/dri/card0",
+    "display_node_selector_sha256": "dc619b93c0857880049c219c4426fb8168b32c524b85a0f2af863cc2c9fd78c1",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true,
+    "touch_ui_test_profile": null
+  },
+  "status": "legacy_user_payload_device_booted_5ghz_unverified",
+  "image_sha256": "3548f0d635a34ab4a113f478666e060fc889660eba85bb020cefbfbbf928e174",
+  "evidence": {
+    "wifi-initial": {
+      "path": "work/ack-legacy-user-v1/wifi-initial.txt",
+      "sha256": "423d8724934847a78779accf7d4e0fc31fe55b98af4e21cbba12bda038c9566a"
+    },
+    "wifi-ready": {
+      "path": "work/ack-legacy-user-v1/wifi-ready.txt",
+      "sha256": "5e96ab985032ba1a05d8484d089e691f50315886607125daa66c2d98708bdcbb"
+    },
+    "wifi-5ghz": {
+      "path": "work/ack-legacy-user-v1/wifi-5ghz.txt",
+      "sha256": "291b3bd30110866bd1849549d28adbfff0212adbeb9e1f3dfb7e7241d7245c7d"
+    },
+    "network-final": {
+      "path": "work/ack-legacy-user-v1/network-final.txt",
+      "sha256": "e269cf2c454b93240c19d8628aa2f038babe0a459f29ea68a88742cfd9610bf7"
+    }
+  },
+  "limitations": [
+    "The exact closed firmware ABI and whether the translated VHT fields were consumed remain unverified.",
+    "Requested 5-GHz selection did not switch the active 2.4-GHz association.",
+    "Five prior 5251 auth failures remain; one short successful connection does not establish a fix."
+  ]
+}

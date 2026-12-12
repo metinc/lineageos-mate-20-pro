@@ -1,0 +1,180 @@
+{
+  "status": "implemented_guarded_cold_usb2_experiment_host_tests_passed_hardware_unproven",
+  "scope": "Four real CCF clocks, adopted enabled 3.2V LDO23, USB2 PHY/reset owner and fixed-peripheral glue to the unchanged ACK DWC3 core. No claim of enumeration before device test.",
+  "sources": {
+    "vendor_phy_sequence": {
+      "path": "work/kernel-screen-log/kernel/source/drivers/usb/dwc3/hisi/dwc3-mar.c",
+      "sha256": "1f815924424ecc68b30684ade06f871df0394e1a21f01d4d34f97815a98a5bda"
+    },
+    "vendor_misc_owner": {
+      "path": "work/kernel-screen-log/kernel/source/drivers/usb/dwc3/hisi/hisi_usb3_misctrl.c",
+      "sha256": "415de968dc2ac8bd54ae04d8a1c530d0243cb63ecdb08541ff142922f871054e"
+    },
+    "vendor_core_pipe": {
+      "path": "work/kernel-screen-log/kernel/source/drivers/usb/dwc3/dwc3-usb-interface.c",
+      "sha256": "fc18db8b18602c9af68cf9fef6f490047c57b9f59fc8263c7b355f4dc1b30531"
+    },
+    "vendor_sctrl_bits": {
+      "path": "work/kernel-screen-log/kernel/source/drivers/hisi/ap/platform/kirin980/soc_sctrl_interface.h",
+      "sha256": "afc6e2042a8558536262b5364807a02245bb633cf7c53950faaadbf8cc039cd9"
+    },
+    "ack_core": {
+      "path": "work/kernel-ack-6.18/common/drivers/usb/dwc3/core.c",
+      "sha256": "86029d684206144d1e0ce8dae6b5727dfef887b510da2bc3d44f548bf9a9286f"
+    },
+    "ack_core_registers": {
+      "path": "work/kernel-ack-6.18/common/drivers/usb/dwc3/core.h",
+      "sha256": "e12013640fafc6939bea37bf09afa03714fe4e4190de2b5cb236ac7d2a7519e2"
+    },
+    "ack_phy_lifetime": {
+      "path": "work/kernel-ack-6.18/common/drivers/phy/phy-core.c",
+      "sha256": "5604648783018600a15d32d1d2f7526df0823d91f8b30875c58c117babbc3588"
+    },
+    "live_dt": {
+      "path": "work/kernel-ack-6.18/usb-bringup/reference-20261110/live.dtb",
+      "sha256": "98c48e73e01ee4c5eadee94e223210da982eb2fab4a879a0330b255c445ceca6"
+    },
+    "cold_hardware": {
+      "path": "reports/kernel-ack-usb-observe-runtime.json",
+      "sha256": "b5b9d98ea415434270ceb6ee407c40114a81fb38452522c7baaeb77e8099fb13"
+    }
+  },
+  "integration": {
+    "phy_config": "CONFIG_HUAWEI_LYA_USB2_PHY (bool, OF && HAS_IOMEM && COMMON_CLK && REGULATOR && GENERIC_PHY && HUAWEI_LYA_USB_GATES)",
+    "glue_config": "CONFIG_HUAWEI_LYA_USB2_GLUE (bool, USB_DWC3 && HUAWEI_LYA_USB2_PHY)",
+    "phy_files": [
+      "lya-usb2-phy.c",
+      "lya-usb2-phy-core.h"
+    ],
+    "glue_file": "lya-usb2-glue.c",
+    "phy_dt": {
+      "compatible": "hisilicon,kirin980-usb2-phy",
+      "reg": "0xff200000/0x1000",
+      "#phy-cells": 0,
+      "hisilicon,pericrg-syscon": "phandle to exact0xfff35000/0x1000",
+      "hisilicon,sctrl-syscon": "phandle to exact0xfff0a000/0x1000",
+      "usb-phy-supply": "existing adopted LDO23 regulator, enabled/always-on/read-only at3200000uV",
+      "clock-names": [
+        "hclk_usb3otg",
+        "aclk_usb3otg",
+        "clk_usb3phy_ref",
+        "clk_usb2phy_ref"
+      ],
+      "gates_provider_output_ids": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "hisilicon,eye-diagram-param": "0x00fdfee4",
+      "hisilicon,experimental-cold-usb2": true
+    },
+    "glue_dt": {
+      "compatible": "hisilicon,kirin980-usb2-dwc3",
+      "phys": "one phandle to PHY above",
+      "phy-names": [
+        "usb2-phy"
+      ],
+      "hisilicon,experimental-cold-usb2": true,
+      "child": "exactly one enabled snps,dwc3;ff100000/100000;dr_mode peripheral;maximum-speed high-speed;phy_type utmi_wide;snps,hsphy_interface utmi;same one PHY;no extcon or usb-role-switch"
+    },
+    "lifetime": "Glue initializes and powers the PHY before creating DWC3 because core ID/hwparams are read before generic PHY init. Glue retains one reference; generic child uses ordinary PHY refcounts. On teardown child is removed before releasing glue reference. System sleep is refused with EBUSY; runtime PHY references cannot remove the parent lease.",
+    "mapping_ownership": "Exclusive USB_MISC resource. Raw shared CRG/SCTRL maps use fixed address/size and write allowlists distinct from CCF clock provider. Glue temporarily maps only GUCTL1+GSNPSID before child creation then unmaps; no concurrent private core writes.",
+    "public_header": "Install lya-usb-gates.h as include/linux/soc/hisilicon/lya-usb-gates.h; PHY calls lya_usb_clocks_health() against its HCLK handle.",
+    "secure_spmi": "Keep secure SPMI read-only. No allow-writes property is necessary: optional ABB input/node is absent and adopted LDO23 has only read operations plus logical always-on references."
+  },
+  "cold_lease": [
+    "Before any clock/regulator references or hardware writes: CRG008/00c HCLK25=0, CRG048/04c ACLK/ref1:0=0, CRG098 reset7:6=1.",
+    "SCTRL618 USB2por_n0=0,ASPowner5=0,drive-VBUS selector7:6=0;SCTRL1b8/1bc USB2ref18=0.",
+    "Explicit board opt-in attests no enabled ACK DP/ASP/other shared-PHY consumers and retained firmware handoff is quiescent. This is not an interprocessor ownership lock.",
+    "Parent requires immediately preceding normal-data-cable stock preflight showing UFP/device/sink, physical VBUS present and working host attachment. No TCPC/PD role writes. Cable stays attached for this bounded diagnostic."
+  ],
+  "sequence": [
+    "Save only five owned SCTRL fields. Require enabled supply reports3200000uV, acquire logical regulator reference, recheck voltage, clear SCTRL60c VREGBYPASS12.",
+    "Prepare HCLK then ACLK (CCF provider acquires voltage3 before shared autodiv votes) then REF then USB2REF. Verify both references19.2MHz; never change rates. TCXO/ABB/combo reference/isolation untouched.",
+    "Delay100us; assert CRG reset6/7 using W1S90, poll status98 bounded100us, delay100us, deassert viaW1C94 and poll. Every USB_MISC read/write additionally checks HCLK25,ACLK/ref1:0 andreset6/7clear.",
+    "Require MISC0xa0 controller8 andcombo1 reset releases bothzero. Recheck ASP/USB2 ownership. SelectUSB2refclksel2 (SCTRL60c bits4:3), clearSIDDQ (SCTRL608bit0), configureUTMI16bit/30MHz (SCTRL600 bits8/9), set measureddeviceeyeSCTRL604=00fdfee4.",
+    "Delay100us; release USB2por_n SCTRL618bit0. Set MISC004 SS-port-disable1 and clearMISC07c PIPEfield7:4. Delay100us.",
+    "Release only controller MISC0xa0bit8; combo1 remainszero. Delay100us. Set logical input-validity overrides MISC000bits6/7 andSCTRL600bits5/6. Delay10ms.",
+    "Glue verifies DWC3/DWC31 coreID, sets GUCTL1bit26 (vendor disable_pipe_clock, ACK DEV_FORCE_20_CLK_FOR_30_CLK), verifies readback and then creates generic DWC3 child."
+  ],
+  "register_write_contract": {
+    "CRGfff35000": {
+      "090": "W1S exactly000000c0",
+      "094": "W1C exactly000000c0"
+    },
+    "SCTRLfff0a000": {
+      "600": "mask00000360",
+      "604": "measured device eye full32bit value",
+      "608": "mask00000001",
+      "60c": "mask00001018",
+      "618": "mask00000001;owner5 anddriveVBUS7:6 never written"
+    },
+    "USB_MISCff200000": {
+      "000": "mask000000c0",
+      "004": "mask00000002",
+      "07c": "mask000000f0",
+      "0a0": "mask00000102;settingcomboreset-release1 forbidden"
+    },
+    "DWC3ff100000": {
+      "c11c": "only ORbit26 before core probe"
+    },
+    "no_writes": [
+      "TCA200..240",
+      "combo powerstable/testpowerdown/SSC/firmware",
+      "PCTRLTCXO/mux",
+      "CRGisolation",
+      "physicalVBUS/TCPC/PD",
+      "PMIC voltage/enable",
+      "sharedclockrates"
+    ]
+  },
+  "error_handling": [
+    "Initial gate/owner refusal is write-free. Reset polling bounded100iterations.",
+    "On later errors stop controller, assertUSB2PHYreset andsharedmisc/32kreset before dropping clocks. Restore only originally owned SCTRL fields using masked fresh reads.",
+    "Failed reset/restore retains resources and marks state faulted; future initialization fails EIO. Successful cleanup reverses clock and logical regulator acquisitions.",
+    "CCF unprepare has no error return. The exact adapter separately verifies both physical latch/status bits after each successful prepare or void-unprepare and queries monotonic provider-wide health (including retained voltage). Core counts the consumed unprepare reference separately from hardware health. An uncertain failed prepare receives no clk_disable_unprepare call. Containment resets are attempted; the remaining complete PHY lease, clocks and analog reference are retained until reset. No false clean-off report is allowed.",
+    "CCF unprepare has no error return; clock provider owns and reports its retention/fault behavior. Hardware bus-access faults cannot be made into software poll timeouts by this driver."
+  ],
+  "evidence_and_unknowns": [
+    "dwc3-mar.c selectednormal path verifies each USB2 field and ordering; mar_shared_phy_init1058 independently showsUSB2 PHY operation without combo clock/release, but that path targetsASP, not DWC3.",
+    "dwc3_set_highspeed_only_step1/2 reuse knownSSdisable and PIPE clock-forcing bits. In vendor code this path is selected by DP4 mux state; this implementation neither sets nor claims DP4.",
+    "Experimental inference: DWC3 USB2 device may operate with combo PHY heldreset when SS disabled andUSB2 clock-forcing set. This precise combination is not proven by source or mocked tests. First coreID/UDC/enumeration hardware observations decide it.",
+    "No TCA mux programming, powerstable/testpowerdown changes, DP AUX firmware or combo reset release is attempted. USB2 D+/D- are independent of superspeed lane orientation, but cable role/physical VBUS are externally preflighted assumptions until TCPM implemented.",
+    "The20-register cold snapshot satisfies the observed clock/reset/ASP preconditions. Runtime driver checks again, rather than treating the old snapshot as authorization to overwrite current owners.",
+    "No result here establishes Android/LineageOS boot, USB ADB connectivity, hotplug, suspend, host mode or full TypeC policy."
+  ],
+  "tests": {
+    "command": "python3 device/huawei/lya/ack/usb/lya-usb2-phy-test.py --report work/kernel-ack-6.18/usb-active/usb2-host-tests.json",
+    "transaction_cases": 255,
+    "actual_adapter_cases": 25925,
+    "checkpatch": "0errors0warnings for production files",
+    "limits": "Mocked register/resource failures plus exact adapter guards; full ACK compilation/integration and hardware testing remain independent parent gates.",
+    "actual_ccf_adapter_composition_cases": 10,
+    "actual_ccf_adapter_composition_scope": "Exact production lya_usb2_clock/health functions composed with production transaction core and CCF/register mocks. All four failed prepares retain existing references without unpreparing failed clock; all four uncertain void-unprepare failures consume only that reference then pin lower clocks/supply."
+  },
+  "clock_integration_review": {
+    "status": "no_additional_blocker_after_sticky_health_fix",
+    "source_hashes": {
+      "lya-usb-gates.c": "4a3b94c8658f1b52fd99614e6c089b5eeb996f4586231d0fe509bbf556ed895a",
+      "lya-usb-gates-core.h": "6a2504e3514a2f3e84975ebccfe2c892f7f1236779ed5b16ae09efa7a8d58c12",
+      "lya-usb-gates.h": "1704e2f82be14d58add63b39134e63770d217f6a1bd44f7ab25d6b0cce5e1ee4"
+    },
+    "checks": [
+      "Underlying clk_hw identity compared, not consumer struct clk pointer.",
+      "Provider pointer published only after successful registration.",
+      "Real REF and USB2REF rates independent of ABB/TCXO.",
+      "Gate descriptor latch/status/W1S/W1C and hiword addresses match verified vendor source.",
+      "No CCF provider reset writes and no overlap with PHY-owned SCTRL USB2 fields.",
+      "Voltage3 obtained before first SYS automatic-reduction bypass and before ACLK.",
+      "Explicit parent pins survive automatic CCF parent unprepare on failed transition.",
+      "Sticky health covers parent-only and voltage-only failure even when physical leaf is already off.",
+      "PHY health failure pins entire remaining lease after reset containment and never consumes a failed-prepare reference."
+    ],
+    "limits": [
+      "Read-only lifecycle audit; did not rerun clock-agent tests.",
+      "PLL formula is explicitly an interpreted read-only check, not new on-device proof.",
+      "CCF and hardware timing still require complete kernel integration/device validation."
+    ]
+  }
+}

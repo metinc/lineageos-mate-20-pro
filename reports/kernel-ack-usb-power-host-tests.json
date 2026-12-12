@@ -1,0 +1,25 @@
+{
+  "status": "passed",
+  "assertions": 23721,
+  "transaction_cases": 32,
+  "lock_ids": 64,
+  "lock_owner_values": 16,
+  "files_sha256": {
+    "lya-usb-voltage-contract.txt": "0f581a746404962517305d750e2c0eec76f28955ddb0851232ea4d235c8801d7",
+    "lya-usb-voltage-core.h": "8a8282e7ebdbacf4ce001f9a870783f023e1339653fd6f5aaec22d80345fbe94",
+    "lya-usb-voltage-hwspin.c": "65ce29d98ab8bb56aeb3fda0f8b1c5bd10eddb5950b22daa87639edfcb20c8c3",
+    "lya-usb-voltage-test.c": "4b103ae5a965d46f77ac71f2c9742530a4e42f20a51bd717a06c6a23ab2d5299",
+    "lya-usb-voltage-test.py": "4b35f6b3d422b29bb60e4b7357213682b9b9dd48fc176b67b8caf09145c5473b",
+    "lya-usb-voltage.c": "b1f9fb899d012cb200ecde13e80cfaeef1567c443f5e53bb8fa6fb79fc79475c",
+    "lya-usb-voltage.h": "f1e5ecddac89bfdd2a777604c3aba5f97708d77839ec1b074355cba68406d090"
+  },
+  "sanitizers": [
+    "address",
+    "undefined"
+  ],
+  "scope": "Production inline voltage/IPC transaction code and lock geometry; mocked IO, no kernel or hardware execution.",
+  "original_review": {
+    "path": "work/kernel-ack-6.18/usb-power/host-tests.json",
+    "sha256": "36836b4e791360bde58956a3ca47d0c3c4713b08f6edf922ef14981d9d385ded"
+  }
+}

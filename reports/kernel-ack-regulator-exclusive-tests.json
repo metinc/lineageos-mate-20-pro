@@ -1,0 +1,16 @@
+{
+  "status": "actual_exclusive_regulator_acquisition_tests_passed",
+  "stdout": "ACTUAL_EXCLUSIVE_REGULATOR_TEST_PASS 138 cases\n",
+  "inputs": {
+    "work/kernel-ack-6.18/common/drivers/regulator/core.c": "b5c39004dea80083b232ed3bef1079bd1d9df0e8f4e15ee34d87a6a81d6a06c5",
+    "device/huawei/lya/ack/ufs/0004-regulator-exclusive-status-error.patch": "c6af1e40867db5256668fc1470db7d4afd67226f0a7bbd47ca8382423b012aba",
+    "scripts/test_ack_regulator_exclusive.py": "50935e80e4f5df3f1a34b7601bc02f46332ac9672c39a67b3d73bab654bf704f",
+    "work/kernel-ack-6.18/ufs-port/exclusive-tests/test.c": "b5d7bca88217cc79ef341f614faec1dc28b84bcd122331816cb252dd7e5cbe0c"
+  },
+  "patched_core_sha256": "78d015a2eef8ca91f8830ae997e2d6fda3fe211f2ce250b41ac8e404b443578b",
+  "hardware_tested": false,
+  "limits": [
+    "Actual acquisition function, but lookup, references, locks and allocations are mocked.",
+    "Does not test physical PMIC, regulator disable or concurrent driver binding."
+  ]
+}

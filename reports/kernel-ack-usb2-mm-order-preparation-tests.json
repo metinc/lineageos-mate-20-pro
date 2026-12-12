@@ -1,0 +1,187 @@
+{
+  "status": "passed_mm_order_preparation_scope_and_negative_tests",
+  "case_count": 44,
+  "cases": [
+    {
+      "name": "actual_series20_only_context_changed",
+      "result": "accepted"
+    },
+    {
+      "name": "historical_artifact_identity",
+      "result": "accepted"
+    },
+    {
+      "name": "extra_patch",
+      "result": "rejected"
+    },
+    {
+      "name": "changed_earlier_patch",
+      "result": "rejected"
+    },
+    {
+      "name": "changed_copy",
+      "result": "rejected"
+    },
+    {
+      "name": "changed_generated",
+      "result": "rejected"
+    },
+    {
+      "name": "extra_source",
+      "result": "rejected"
+    },
+    {
+      "name": "missing_source",
+      "result": "rejected"
+    },
+    {
+      "name": "changed_core",
+      "result": "rejected"
+    },
+    {
+      "name": "changed_CPU_state",
+      "result": "rejected"
+    },
+    {
+      "name": "changed_context_hash",
+      "result": "rejected"
+    },
+    {
+      "name": "wrong_patch20",
+      "result": "rejected"
+    },
+    {
+      "name": "runtime_changed",
+      "result": "rejected"
+    },
+    {
+      "name": "historical_host_relabelled",
+      "result": "rejected"
+    },
+    {
+      "name": "historical_system_relabelled",
+      "result": "rejected"
+    },
+    {
+      "name": "historical_fatal_relabelled",
+      "result": "rejected"
+    },
+    {
+      "name": "baseline_changed",
+      "result": "rejected"
+    },
+    {
+      "name": "literal_two_block_stripback",
+      "result": "accepted"
+    },
+    {
+      "name": "one_barrier_missing",
+      "result": "rejected"
+    },
+    {
+      "name": "third_barrier_added",
+      "result": "rejected"
+    },
+    {
+      "name": "unconditional_guard",
+      "result": "rejected"
+    },
+    {
+      "name": "wrong_second_location",
+      "result": "rejected"
+    },
+    {
+      "name": "cnp_changed",
+      "result": "rejected"
+    },
+    {
+      "name": "other_context_statement_changed",
+      "result": "rejected"
+    },
+    {
+      "name": "historical89_and26_retain_historical_hashes",
+      "result": "accepted"
+    },
+    {
+      "name": "historical26_not_accepted_as_new_context",
+      "result": "rejected"
+    },
+    {
+      "name": "historical89_not_accepted_as_new_context",
+      "result": "rejected"
+    },
+    {
+      "name": "unchanged_MM_trace_config_accepted",
+      "result": "accepted"
+    },
+    {
+      "name": "cnp_config_change_rejected",
+      "result": "rejected"
+    },
+    {
+      "name": "actual_new_context_proof",
+      "result": "accepted"
+    },
+    {
+      "name": "actual_new26_system_proof",
+      "result": "accepted"
+    },
+    {
+      "name": "complete_inherited_and_new_proofs",
+      "result": "accepted"
+    },
+    {
+      "name": "wrong_context_proof_status",
+      "result": "rejected"
+    },
+    {
+      "name": "context_proof_claims_device",
+      "result": "rejected"
+    },
+    {
+      "name": "context_proof_old_source",
+      "result": "rejected"
+    },
+    {
+      "name": "context_proof_other_hook_changed",
+      "result": "rejected"
+    },
+    {
+      "name": "context_proof_guard_disabled_changed",
+      "result": "rejected"
+    },
+    {
+      "name": "context_proof_cnp_missing",
+      "result": "rejected"
+    },
+    {
+      "name": "context_proof_coverage_low",
+      "result": "rejected"
+    },
+    {
+      "name": "context_proof_compiled_order_wrong",
+      "result": "rejected"
+    },
+    {
+      "name": "context_proof_source_unbound",
+      "result": "rejected"
+    },
+    {
+      "name": "context_proof_wrong_Image",
+      "result": "rejected"
+    },
+    {
+      "name": "context_proof_wrong_disassembly",
+      "result": "rejected"
+    },
+    {
+      "name": "context_proof_different_candidate",
+      "result": "rejected"
+    }
+  ],
+  "preparer_sha256": "7117028c3df04be90208bb389e3f96e193c3e802c56e0d2c63e68c99048b21df",
+  "test_script_sha256": "e6147d0ee6f003ec4aaf20c3a95b19bc1546964a6b5652a76e8af1398f6d2b00",
+  "no_device_actions": true,
+  "no_artifacts_packaged": true,
+  "new_context_and_system_proofs_tested": true
+}

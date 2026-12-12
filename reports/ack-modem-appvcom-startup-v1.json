@@ -1,0 +1,33 @@
+{
+  "status": "appvcom_startup_fault_injection_passed",
+  "patched_source_sha256": "28238133e9c7377106f84ef1818c019b6064a7764f9e7825ba1eac7d7e9ff100",
+  "test_sha256": "74aa99063bfe1b20909474ed661089ffe4fea8a558d8ee871be93173a20c3e40",
+  "extracted_functions_sha256": "2416f90f854b0ea904c328d78f00a7fe67f3b73fedac6efec4abd22b107d8427",
+  "compiler_sha256": "15261046b6ea9504da0ae57b9d65ebc869ab1942aecb1af2819762b9b5251957",
+  "results": [
+    {
+      "debug_ports": 0,
+      "exit_code": 0,
+      "output": "faults=899 early_open_checks=73533 debug_ports=0",
+      "binary_sha256": "a578c54b892cdf2c26a3d3f9985aa2d13ab6aa9c9ad5857a26e3d04564d69fd9"
+    },
+    {
+      "debug_ports": 1,
+      "exit_code": 0,
+      "output": "faults=1046 early_open_checks=99678 debug_ports=1",
+      "binary_sha256": "c31bc00915a95cc0d6ef50754081f2547eeb6af471e3825e90d28e10d0e01a9a"
+    }
+  ],
+  "coverage": [
+    "Every fail-able allocation/registration at every enabled port, with fixed and fallback majors.",
+    "Semaphores, mutex, queues and wakeup source initialized before cdev publication.",
+    "Opens rejected before readiness and after failure, including delayed cdev lookup refs.",
+    "Failure cleanup releases all resources; failed startup cannot be retried; success is idempotent.",
+    "ASan/UBSan and default leak detection on the host."
+  ],
+  "limitations": [
+    "Kernel API and VFS stand-ins; no live kernel concurrency, appvcom traffic or modem boot.",
+    "Successful registration intentionally has boot lifetime; test-only teardown does not provide hot unload.",
+    "Native structure alignment is checked separately by the ACK compiler."
+  ]
+}

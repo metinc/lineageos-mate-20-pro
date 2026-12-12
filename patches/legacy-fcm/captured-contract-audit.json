@@ -1,0 +1,204 @@
+{
+  "scope": "offline captured declarations and Kconfig; not complete VINTF or runtime validation",
+  "candidate_status": "not-integrated",
+  "source_hashes_verified": 6,
+  "inputs": {
+    "vendor-manifest.xml": "bf8506e40784f19cbc0fe534fade8a298cbd53524d8c201dd84a7b96b5e880cb",
+    "kernel-config.gz": "9c315e9752ed7452a03ba1ec2cff6007b8b5962126e03e0d981cc9d70ab07fba",
+    "kernel-version.txt": "40d7948a788cbe9b7a9c342c654fc6ba0b82febbd3facd7d333a79c05004bcab"
+  },
+  "vendor_target_level": "3",
+  "historically_mandatory_hal_coverage": [
+    {
+      "package": "android.hardware.audio",
+      "versions": [
+        "4.0"
+      ],
+      "requirements": [
+        {
+          "interface": "IDevicesFactory",
+          "instance": "default",
+          "matches": [
+            "@4.0::IDevicesFactory/default"
+          ],
+          "covered": true
+        }
+      ],
+      "covered": true
+    },
+    {
+      "package": "android.hardware.audio.effect",
+      "versions": [
+        "4.0"
+      ],
+      "requirements": [
+        {
+          "interface": "IEffectsFactory",
+          "instance": "default",
+          "matches": [
+            "@4.0::IEffectsFactory/default"
+          ],
+          "covered": true
+        }
+      ],
+      "covered": true
+    },
+    {
+      "package": "android.hardware.drm",
+      "versions": [
+        "1.1"
+      ],
+      "requirements": [
+        {
+          "interface": "ICryptoFactory",
+          "instance": ".*",
+          "matches": [
+            "@1.1::ICryptoFactory/clearkey",
+            "@1.1::ICryptoFactory/widevine"
+          ],
+          "covered": true
+        },
+        {
+          "interface": "IDrmFactory",
+          "instance": ".*",
+          "matches": [
+            "@1.1::IDrmFactory/clearkey",
+            "@1.1::IDrmFactory/widevine"
+          ],
+          "covered": true
+        }
+      ],
+      "covered": true
+    },
+    {
+      "package": "android.hardware.gatekeeper",
+      "versions": [
+        "1.0"
+      ],
+      "requirements": [
+        {
+          "interface": "IGatekeeper",
+          "instance": "default",
+          "matches": [
+            "@1.0::IGatekeeper/default"
+          ],
+          "covered": true
+        }
+      ],
+      "covered": true
+    },
+    {
+      "package": "android.hardware.graphics.composer",
+      "versions": [
+        "2.1-2"
+      ],
+      "requirements": [
+        {
+          "interface": "IComposer",
+          "instance": "default",
+          "matches": [
+            "@2.2::IComposer/default"
+          ],
+          "covered": true
+        }
+      ],
+      "covered": true
+    },
+    {
+      "package": "android.hardware.graphics.mapper",
+      "versions": [
+        "2.0-1"
+      ],
+      "requirements": [
+        {
+          "interface": "IMapper",
+          "instance": "default",
+          "matches": [
+            "@2.0::IMapper/default"
+          ],
+          "covered": true
+        }
+      ],
+      "covered": true
+    },
+    {
+      "package": "android.hardware.media.omx",
+      "versions": [
+        "1.0"
+      ],
+      "requirements": [
+        {
+          "interface": "IOmx",
+          "instance": "default",
+          "matches": [
+            "@1.0::IOmx/default"
+          ],
+          "covered": true
+        },
+        {
+          "interface": "IOmxStore",
+          "instance": "default",
+          "matches": [
+            "@1.0::IOmxStore/default"
+          ],
+          "covered": true
+        }
+      ],
+      "covered": true
+    }
+  ],
+  "kernel": {
+    "common_and_arch": [
+      {
+        "file": "android-base.config",
+        "active": true,
+        "requirements": 185,
+        "mismatches": []
+      },
+      {
+        "file": "android-base-arm.config",
+        "active": false,
+        "requirements": 1,
+        "mismatches": []
+      },
+      {
+        "file": "android-base-arm64.config",
+        "active": true,
+        "requirements": 4,
+        "mismatches": []
+      }
+    ],
+    "conditional": [
+      {
+        "conditions": {
+          "CONFIG_NETFILTER_XT_MATCH_QTAGUID": "n"
+        },
+        "active": false,
+        "requirements": {
+          "CONFIG_NETFILTER_XT_MATCH_OWNER": "y",
+          "CONFIG_NET_CLS_BPF": "y"
+        },
+        "mismatches": []
+      },
+      {
+        "conditions": {
+          "CONFIG_NETFILTER_XT_MATCH_OWNER": "n"
+        },
+        "active": true,
+        "requirements": {
+          "CONFIG_NETFILTER_XT_MATCH_QTAGUID": "y"
+        },
+        "mismatches": []
+      }
+    ],
+    "minimum_kernel": "4.9.84",
+    "config_covered": true,
+    "observed_kernel": "4.9.148",
+    "version_covered": true
+  },
+  "captured_contract_covered": true,
+  "modern_matrix_merging": "not-run",
+  "framework_clients": "not-validated",
+  "full_checkvintf": "not-run",
+  "boot_test": "not-run"
+}

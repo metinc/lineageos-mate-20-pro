@@ -1,0 +1,22 @@
+cc_binary {
+    name: "android.hardware.sensors-service.lya",
+    vendor: true,
+    compile_multilib: "64",
+    relative_install_path: "hw",
+    srcs: ["MotionService.cpp"],
+    shared_libs: [
+        "android.hardware.common-V2-ndk",
+        "android.hardware.common.fmq-V1-ndk",
+        "android.hardware.sensors-V3-ndk",
+        "libbase",
+        "libbinder_ndk",
+        "libcutils",
+        "libfmq",
+        "libhardware_legacy",
+        "liblog",
+        "libutils",
+    ],
+    cflags: ["-Wall", "-Wextra", "-Werror"],
+    init_rc: ["motion-lya-user.rc"],
+    vintf_fragments: ["motion-lya.xml"],
+}

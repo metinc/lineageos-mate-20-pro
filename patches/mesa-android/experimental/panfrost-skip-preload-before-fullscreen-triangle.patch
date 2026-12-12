@@ -1,0 +1,332 @@
+diff --git a/src/gallium/drivers/panfrost/pan_context.h b/src/gallium/drivers/panfrost/pan_context.h
+--- a/src/gallium/drivers/panfrost/pan_context.h
++++ b/src/gallium/drivers/panfrost/pan_context.h
+@@ -216,6 +216,8 @@
+ 
+    struct blitter_context *blitter;
+    bool has_blit_loop;
++   bool skip_fullscreen_preload;
++   bool log_fullscreen_preload;
+    bool skip_full_blit_preload;
+    bool blit_replaces_color;
+ 
+@@ -475,6 +477,8 @@
+ 
+    /* If gl_FragColor was lowered, we need to optimize the stores later */
+    bool fragcolor_lowered;
++   bool fullscreen_triangle;
++   unsigned full_color_outputs;
+ };
+ 
+ /* The binary artefacts of compiling a shader. This differs from
+diff --git a/src/gallium/drivers/panfrost/pan_context.c b/src/gallium/drivers/panfrost/pan_context.c
+--- a/src/gallium/drivers/panfrost/pan_context.c
++++ b/src/gallium/drivers/panfrost/pan_context.c
+@@ -1110,6 +1110,10 @@
+    }
+ 
+    gallium->screen = screen;
++   ctx->skip_fullscreen_preload = dev->arch == 7 &&
++      debug_get_bool_option("PAN_SKIP_FULLSCREEN_PRELOAD", false);
++   ctx->log_fullscreen_preload = ctx->skip_fullscreen_preload &&
++      debug_get_bool_option("PAN_LOG_FULLSCREEN_PRELOAD", false);
+ 
+    gallium->destroy = panfrost_destroy;
+ 
+diff --git a/src/gallium/drivers/panfrost/pan_shader.c b/src/gallium/drivers/panfrost/pan_shader.c
+--- a/src/gallium/drivers/panfrost/pan_shader.c
++++ b/src/gallium/drivers/panfrost/pan_shader.c
+@@ -514,6 +514,161 @@
+    return key;
+ }
+ 
++static bool
++panfrost_set_test_vertex_id(nir_builder *b, nir_intrinsic_instr *intr, void *data)
++{
++   int value = *(int *)data;
++   switch (intr->intrinsic) {
++   case nir_intrinsic_load_raw_vertex_offset:
++      /* Only consumed by a direct, non-indexed draw starting at zero. */
++      value = 0;
++      break;
++   case nir_intrinsic_load_raw_vertex_id:
++   case nir_intrinsic_load_vertex_id:
++   case nir_intrinsic_load_vertex_id_zero_base:
++      break;
++   default:
++      return false;
++   }
++
++   b->cursor = nir_before_instr(&intr->instr);
++   nir_def_replace(&intr->def, nir_imm_int(b, value));
++   return true;
++}
++
++static bool
++panfrost_constant_vertex_position(const nir_shader *nir, int id, float xy[2])
++{
++   nir_shader *probe = nir_shader_clone(NULL, nir);
++   nir_shader_intrinsics_pass(probe, panfrost_set_test_vertex_id,
++                             nir_metadata_control_flow, &id);
++   bool progress;
++   do {
++      progress = nir_opt_copy_prop(probe);
++      progress |= nir_opt_constant_folding(probe);
++   } while (progress);
++
++   nir_function_impl *impl = nir_shader_get_entrypoint(probe);
++   unsigned writes = 0;
++   bool position_ok = false;
++   nir_foreach_instr(instr, nir_start_block(impl)) {
++      if (instr->type != nir_instr_type_intrinsic)
++         continue;
++      nir_intrinsic_instr *intr = nir_instr_as_intrinsic(instr);
++      if (intr->intrinsic != nir_intrinsic_store_output ||
++          nir_intrinsic_io_semantics(intr).location != VARYING_SLOT_POS)
++         continue;
++      writes++;
++      nir_src offset = *nir_get_io_offset_src(intr);
++      if (!nir_src_is_const(offset) || nir_src_as_uint(offset) ||
++          nir_intrinsic_component(intr) || nir_intrinsic_write_mask(intr) != 0xf ||
++          intr->src[0].ssa->bit_size != 32 || !nir_src_is_const(intr->src[0]))
++         continue;
++
++      xy[0] = nir_src_comp_as_float(intr->src[0], 0);
++      xy[1] = nir_src_comp_as_float(intr->src[0], 1);
++      float z = nir_src_comp_as_float(intr->src[0], 2);
++      position_ok = z >= 0.0f && z <= 1.0f &&
++                    nir_src_comp_as_float(intr->src[0], 3) == 1.0f;
++   }
++   ralloc_free(probe);
++   return writes == 1 && position_ok;
++}
++
++static bool
++panfrost_fullscreen_triangle(nir_shader *nir)
++{
++   uint64_t unsupported = VARYING_BIT_CLIP_VERTEX | VARYING_BIT_CLIP_DIST0 |
++      VARYING_BIT_CLIP_DIST1 | VARYING_BIT_CULL_DIST0 | VARYING_BIT_CULL_DIST1 |
++      VARYING_BIT_VIEWPORT | VARYING_BIT_VIEWPORT_MASK | VARYING_BIT_LAYER |
++      VARYING_BIT_CULL_PRIMITIVE;
++   if (nir->info.outputs_written & unsupported ||
++       !(BITSET_TEST(nir->info.system_values_read, SYSTEM_VALUE_VERTEX_ID) ||
++         BITSET_TEST(nir->info.system_values_read, SYSTEM_VALUE_VERTEX_ID_ZERO_BASE)))
++      return false;
++
++   nir_function_impl *impl = nir_shader_get_entrypoint(nir);
++   nir_block *entry = nir_start_block(impl);
++   if (entry->successors[0] != impl->end_block || entry->successors[1])
++      return false;
++
++   nir_foreach_instr(instr, entry) {
++      if (instr->type != nir_instr_type_intrinsic)
++         continue;
++      nir_intrinsic_instr *intr = nir_instr_as_intrinsic(instr);
++      if (intr->intrinsic == nir_intrinsic_store_output) {
++         nir_io_semantics io = nir_intrinsic_io_semantics(intr);
++         if (io.location < VARYING_SLOT_VAR0 && io.location != VARYING_SLOT_POS)
++            return false;
++      }
++   }
++
++   float corner[2], a[2], b[2];
++   if (!panfrost_constant_vertex_position(nir, 0, corner) ||
++       !panfrost_constant_vertex_position(nir, 1, a) ||
++       !panfrost_constant_vertex_position(nir, 2, b))
++      return false;
++
++   float x = corner[0], y = corner[1];
++   return fabsf(x) == 1.0f && fabsf(y) == 1.0f &&
++      ((a[0] == -3.0f * x && a[1] == y && b[0] == x && b[1] == -3.0f * y) ||
++       (b[0] == -3.0f * x && b[1] == y && a[0] == x && a[1] == -3.0f * y));
++}
++
++static unsigned
++panfrost_unconditional_fragment_outputs(nir_shader *nir)
++{
++   const shader_info *info = &nir->info;
++   if (info->fs.uses_discard || info->fs.uses_fbfetch_output ||
++       info->fs.color_is_dual_source || info->fs.accesses_pixel_local_storage ||
++       (info->outputs_written & BITFIELD64_BIT(FRAG_RESULT_SAMPLE_MASK)))
++      return 0;
++
++   nir_function_impl *impl = nir_shader_get_entrypoint(nir);
++   nir_metadata_require(impl, nir_metadata_dominance);
++   unsigned components[PIPE_MAX_COLOR_BUFS] = {0};
++   nir_foreach_block(block, impl) {
++      /* The synthetic end does not carry usable dominance indices. */
++      bool dominates_exits = true;
++      bool has_exit = false;
++      nir_foreach_pred(exit, impl->end_block) {
++         if (nir_block_is_unreachable(exit))
++            continue;
++         has_exit = true;
++         if (!nir_block_dominates(block, exit)) {
++            dominates_exits = false;
++            break;
++         }
++      }
++      if (!has_exit || !dominates_exits)
++         continue;
++      nir_foreach_instr(instr, block) {
++         if (instr->type != nir_instr_type_intrinsic)
++            continue;
++         nir_intrinsic_instr *intr = nir_instr_as_intrinsic(instr);
++         if (intr->intrinsic != nir_intrinsic_store_output)
++            continue;
++         nir_io_semantics io = nir_intrinsic_io_semantics(intr);
++         nir_src offset = *nir_get_io_offset_src(intr);
++         if (!nir_src_is_const(offset) || nir_src_as_uint(offset) || io.dual_source_blend_index)
++            continue;
++         if (io.location == FRAG_RESULT_COLOR)
++            io.location = FRAG_RESULT_DATA0;
++         if (io.location >= FRAG_RESULT_DATA0 &&
++             io.location < FRAG_RESULT_DATA0 + PIPE_MAX_COLOR_BUFS)
++            components[io.location - FRAG_RESULT_DATA0] |=
++               nir_intrinsic_write_mask(intr) << nir_intrinsic_component(intr);
++      }
++   }
++
++   unsigned result = 0;
++   for (unsigned i = 0; i < PIPE_MAX_COLOR_BUFS; i++) {
++      if ((components[i] & PIPE_MASK_RGBA) == PIPE_MASK_RGBA)
++         result |= PIPE_CLEAR_COLOR0 << i;
++   }
++   return result;
++}
++
+ static void *
+ panfrost_create_shader_state(struct pipe_context *pctx,
+                              const struct pipe_shader_state *cso)
+@@ -630,6 +785,13 @@
+     * feedback program. This is a special shader variant.
+     */
+ 
++   if (ctx->skip_fullscreen_preload) {
++      if (nir->info.stage == MESA_SHADER_VERTEX)
++         so->fullscreen_triangle = panfrost_fullscreen_triangle(nir);
++      if (nir->info.stage == MESA_SHADER_FRAGMENT)
++         so->full_color_outputs = panfrost_unconditional_fragment_outputs(nir);
++   }
++
+    if (so->nir->xfb_info) {
+       so->xfb = calloc(1, sizeof(struct panfrost_compiled_shader));
+       so->xfb->key.vs.is_xfb = true;
+diff --git a/src/gallium/drivers/panfrost/pan_cmdstream.c b/src/gallium/drivers/panfrost/pan_cmdstream.c
+--- a/src/gallium/drivers/panfrost/pan_cmdstream.c
++++ b/src/gallium/drivers/panfrost/pan_cmdstream.c
+@@ -3586,6 +3586,64 @@
+    return vertex_count;
+ }
+ 
++/* Only omit old color from attachments fully defined by the first draw. */
++static unsigned
++panfrost_fullscreen_color_outputs(const struct panfrost_batch *batch,
++                                 const struct pipe_draw_info *info,
++                                 const struct pipe_draw_start_count_bias *draw)
++{
++   const struct panfrost_context *ctx = batch->ctx;
++   const struct pipe_rasterizer_state *rast = &ctx->rasterizer->base;
++   const struct pipe_viewport_state *vp = &ctx->pipe_viewport;
++   const struct pipe_scissor_state *scissor = &ctx->scissor;
++   const struct pipe_blend_state *blend = &ctx->blend->base;
++   const struct panfrost_uncompiled_shader *vs = ctx->uncompiled[MESA_SHADER_VERTEX];
++   const struct panfrost_uncompiled_shader *fs = ctx->uncompiled[MESA_SHADER_FRAGMENT];
++   const struct panfrost_compiled_shader *compiled_fs = ctx->prog[MESA_SHADER_FRAGMENT];
++   const struct pipe_framebuffer_state *fb = &batch->key;
++
++   if (!vs || !vs->fullscreen_triangle || !fs || !fs->full_color_outputs ||
++       !compiled_fs || compiled_fs->info.fs.can_discard ||
++       compiled_fs->info.fs.writes_coverage ||
++       info->mode != MESA_PRIM_TRIANGLES || info->index_size ||
++       info->instance_count != 1 || draw->start || draw->count != 3 ||
++       fb->pls_enabled || fb->downscale_cbufs || fb->zsbuf.texture ||
++       !ctx->depth_stencil->zs_always_passes || ctx->depth_stencil->base.alpha_enabled ||
++       ctx->streamout.num_targets)
++      return 0;
++
++   if (rast->cull_face != PIPE_FACE_NONE || rast->rasterizer_discard ||
++       rast->fill_front != PIPE_POLYGON_MODE_FILL ||
++       rast->fill_back != PIPE_POLYGON_MODE_FILL ||
++       rast->clip_plane_enable || rast->poly_stipple_enable || rast->poly_smooth ||
++       rast->conservative_raster_mode || !rast->half_pixel_center ||
++       blend->alpha_to_coverage || blend->logicop_enable || !(ctx->sample_mask & 1))
++      return 0;
++
++   float half_width = 0.5f * fb->width, half_height = 0.5f * fb->height;
++   if (vp->translate[0] != half_width || fabsf(vp->scale[0]) != half_width ||
++       vp->translate[1] != half_height || fabsf(vp->scale[1]) != half_height ||
++       (rast->scissor && (scissor->minx || scissor->miny ||
++                         scissor->maxx < fb->width || scissor->maxy < fb->height)))
++      return 0;
++
++   unsigned outputs = 0;
++   for (unsigned i = 0; i < fb->nr_cbufs; i++) {
++      unsigned bit = PIPE_CLEAR_COLOR0 << i;
++      const struct pipe_surface *surf = &fb->cbufs[i];
++      const struct pipe_resource *res = surf->texture;
++      const struct pipe_rt_blend_state *rt = &blend->rt[blend->independent_blend_enable ? i : 0];
++      if (!(fs->full_color_outputs & batch->draws & bit) || (batch->read & bit) ||
++          !res || res->target != PIPE_TEXTURE_2D || res->nr_samples > 1 ||
++          surf->nr_samples > 1 || surf->first_layer != surf->last_layer ||
++          surf->format != res->format || rt->blend_enable || rt->colormask != PIPE_MASK_RGBA ||
++          pan_resource(surf->texture)->has_imported_dma_buf)
++         continue;
++      outputs |= bit;
++   }
++   return outputs;
++}
++
+ static void
+ panfrost_single_draw_direct(struct panfrost_batch *batch,
+                             const struct pipe_draw_info *info,
+@@ -3654,6 +3712,10 @@
+           (batch->draws & PIPE_CLEAR_COLOR0) &&
+           !(batch->read & PIPE_CLEAR_COLOR0))
+          batch->starts_with_full_color_blit = true;
++      if (ctx->skip_fullscreen_preload && !batch->draw_count &&
++          !batch->compute_count && !batch->clear)
++         batch->first_draw_color_overwrite =
++            panfrost_fullscreen_color_outputs(batch, info, draw);
+       JOBX(launch_draw)(batch, info, drawid_offset, draw, vertex_count);
+    }
+    batch->draw_count++;
+diff --git a/src/gallium/drivers/panfrost/pan_job.h b/src/gallium/drivers/panfrost/pan_job.h
+--- a/src/gallium/drivers/panfrost/pan_job.h
++++ b/src/gallium/drivers/panfrost/pan_job.h
+@@ -65,6 +65,9 @@
+    /* Buffers needing resolve to memory */
+    unsigned resolve;
+ 
++   /* Attachments fully defined by the first draw. */
++   unsigned first_draw_color_overwrite;
++
+    /* The first draw fully defines color attachment zero. */
+    bool starts_with_full_color_blit;
+ 
+diff --git a/src/gallium/drivers/panfrost/pan_job.c b/src/gallium/drivers/panfrost/pan_job.c
+--- a/src/gallium/drivers/panfrost/pan_job.c
++++ b/src/gallium/drivers/panfrost/pan_job.c
+@@ -587,7 +587,8 @@
+       /* Use the actual extent after damage clipping. A blit cannot
+        * replace destination pixels outside this submitted extent.
+        */
+-      bool overwritten = i == 0 && batch->starts_with_full_color_blit &&
++      bool overwritten = ((i == 0 && batch->starts_with_full_color_blit) ||
++                          (batch->first_draw_color_overwrite & mask)) &&
+          !prsrc->damage.tile_map.enable && !fb->draw_extent.minx &&
+          !fb->draw_extent.miny && fb->draw_extent.maxx + 1 == fb->width &&
+          fb->draw_extent.maxy + 1 == fb->height;
+@@ -598,6 +599,12 @@
+            ((batch->draws & mask) &&
+             BITSET_TEST(prsrc->valid.data, fb->rts[i].view->first_level))))
+          fb->rts[i].preload = true;
++      if (batch->ctx->log_fullscreen_preload && overwritten &&
++          (batch->first_draw_color_overwrite & mask) && !(batch->clear & mask) &&
++          ((batch->read & mask) ||
++           ((batch->draws & mask) && BITSET_TEST(prsrc->valid.data, rts[i].first_level))))
++         mesa_logi("LYA_FULLSCREEN_PRELOAD rt=%u size=%ux%u format=%s", i,
++                   fb->width, fb->height, util_format_short_name(rts[i].format));
+    }
+ 
+    const struct pan_image_view *s_view = NULL, *z_view = NULL;

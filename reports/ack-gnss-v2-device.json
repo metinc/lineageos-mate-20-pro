@@ -1,0 +1,72 @@
+{
+  "boot_id": "8da725d0-51b8-4334-a90b-8e5193b8bb1d",
+  "kernel_build_id": "0d391f1736018cf148f3e3d99904f8fd77e2ebc9",
+  "kernel_sha256": "82592d5c1c8b4f9ef3023dd4bcaa06fad0c386a42a1f6b6196a7d58e909168e1",
+  "status": "handoff_and_diagnostic_profile_verified",
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-20T16:18:04.478377+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "c214d073c1e5c375f8320899116342aa28fae1d363495abfcd447d6b401bb8a5"
+    },
+    "evidence": {
+      "path": "work/user-android17-261120161543252734/maintained-bringup-profile.txt",
+      "sha256": "f33c676ef7e475d64a9f5dea16356e647176bea952d4c2d7745e16002aca10ac"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "usb_rebind_after_suspend": true,
+    "automatic_system_suspend": {
+      "enabled": true,
+      "helper_sha256": "89de013390580110543b0d6c7f44ce500839dfba7db3f80b3ea3cbcaa4492b17",
+      "evidence": {
+        "path": "work/user-android17-261120161543252734/automatic-system-pm.txt",
+        "sha256": "69797a25a271cc1ed38843d75fc72b6cd3be7d8406328d453a033f731687a712"
+      }
+    },
+    "selinux_mode": "Permissive",
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "primary_drm_node": "/dev/dri/card0",
+    "display_node_selector_sha256": "dc619b93c0857880049c219c4426fb8168b32c524b85a0f2af863cc2c9fd78c1",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true,
+    "touch_ui_test_profile": null
+  },
+  "mtp_system_profile": {
+    "system_name": "system-mtp-v1.img",
+    "system_sha256": "6b3db8a11b2066160275b46237df997b847fec94440b52271804bb4bcfef9447",
+    "vendor_name": "vendor-gnss-v2.img",
+    "vendor_sha256": "fd9cec824a83cbb51937f3cd17e4912a53c5d8006f19e3a4ab5f7fc86eeeeeb1",
+    "handoff_sha256": "0009c5e9fbf77dfa2e6c9b02ad819981a47799c1ef6ae6aba17e3d91c4adf605",
+    "mounts_sha256": "033e92ba3e22f1fed392bc1260e7454565faa6071ba7f640a85c7fbd38c88a81",
+    "configfs_rc_sha256": "897422203d640f18400d0c15a190e8556b6f93a8a9ee7503dac034c3e2c25a22"
+  },
+  "thermal_hal_image_profile": {
+    "vendor_name": "vendor-thermal-v4.img",
+    "vendor_sha256": "466cee1b0dde4457e6ed2ae76a90705416fe61c0403fe55cbc92bfe4d6f1509e",
+    "handoff_sha256": "2957748490397eda65cc7610b1885e11a24f22c322bae31b9c493f15630949c1",
+    "mounts_sha256": "0a88132d2dc0ed50cf45b8c74057dd67236992dc1133ee9059f3ca6dea0e734c"
+  },
+  "gnss": {
+    "boot_completed": true,
+    "vendor_mount_read_only": true,
+    "receiver": "HiSilicon HI1103",
+    "hal_service": "android.hardware.gnss.IGnss/default",
+    "hal_binary_sha256": "cbc37d19ee9346d9ee0d826409580cc6b60bbadc4e94d024ae5814995759c9b1",
+    "uart_device": "/dev/ttyAMA4",
+    "uart_clock_hz": 110666666,
+    "observed_bfgx_gnss_rx_and_tx": true,
+    "test": {
+      "provider": "gps",
+      "mode": "standalone",
+      "wifi_adb_usb_unplugged": true,
+      "first_fix_local": "2026-11-20T17:20:21.874+01:00",
+      "non_mock_fixes": 4,
+      "satellites_used_in_fix": 8,
+      "last_fix_offset_from_supplied_position_m": 11.9,
+      "last_fix_reported_accuracy_m": 4.0
+    }
+  }
+}

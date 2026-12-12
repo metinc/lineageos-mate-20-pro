@@ -1,0 +1,30 @@
+{
+  "status": "strategy_review_checkpoint_device_matrix_incomplete",
+  "created_utc": "2026-11-09T11:14:08.576881+00:00",
+  "kernel_sha256": "bada79b05371660434529fad61ca825bc063bf6f71b449371d40d6b03bd32e5c",
+  "ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "current_boot_id": "53f6bd29-96e6-4fb1-a827-b4733d4d62bd",
+  "current_uptime_seconds": 32523.73,
+  "previous_test_boot_id": "853239ab-4029-4e6c-b693-f3083940256c",
+  "boot_changed_since_test": true,
+  "boot_change_cause": "Not investigated; current observation must not be merged into the earlier uninterrupted-boot claim.",
+  "sysctls_restored": true,
+  "owned_test_cgroups_absent": true,
+  "selinux": "Enforcing",
+  "current_live_log_fatal_markers": [],
+  "root_query": [
+    "ROOT type=0 count=1 flags=0 id=1",
+    "ROOT type=1 count=1 flags=0 id=2"
+  ],
+  "host_tests": "reports/kernel-bpf-query-host-tests.json",
+  "device_report": "reports/kernel-bpf-query-device-test.json",
+  "runtime_report": "reports/kernel-bpf-query-runtime.json",
+  "device_matrix_passed": false,
+  "limits": [
+    "Full fixture stopped on inherited non-overridable EMUI root programs (IDs 1 and 2, flags 0). No root attachment was changed.",
+    "First fixture also had an incorrect architecture-specific directory-open constant; corrected using the target UAPI.",
+    "Positive attach/replace lifetime matrix has no successful device result. CLAT/XADD/alignment regression suites were not rerun on this kernel.",
+    "No Android17 boot or Google login proof."
+  ],
+  "next_focus": "Reassess the concrete Kirin980 4.14 vendor-interface port before continuing isolated 4.9 BPF backports."
+}

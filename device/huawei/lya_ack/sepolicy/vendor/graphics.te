@@ -1,0 +1,18 @@
+# CPU rendering and real DRM/KMS buffer sharing through card0.
+gpu_sphal_use(hal_graphics_allocator_default)
+gpu_sphal_use(hal_graphics_composer_default)
+hal_client_domain(hal_graphics_composer_default, hal_graphics_allocator)
+
+# The DRM composer listens for kernel device hotplug events.
+allow hal_graphics_composer_default self:netlink_kobject_uevent_socket { create bind read getattr setopt getopt };
+
+get_prop(hal_graphics_composer_default, vendor_lya_graphics_config_prop)
+get_prop(hal_graphics_allocator, vendor_lya_graphics_config_prop)
+
+# SwiftShader compiles shaders in each rendering process. Match AOSP's
+# device/google/cuttlefish/shared/swiftshader/sepolicy permissions.
+allow { surfaceflinger bootanim zygote system_server } self:process execmem;
+
+# The mapper runs inside SurfaceFlinger and reads vendor.minigbm.debug.
+get_prop(surfaceflinger, vendor_lya_graphics_config_prop)
+get_prop(bootanim, vendor_lya_graphics_config_prop)

@@ -1,0 +1,1008 @@
+--- a/drivers/hisi/modem/drv/udi/udi_balong.c
++++ b/drivers/hisi/modem/drv/udi/udi_balong.c
+@@ -46,516 +46,291 @@
+  *
+  */
+ 
+-/*
+-#include <vxWorks.h>
+-#include <logLib.h>
+-#include <usrLib.h>
+-#include <string.h>
+-#include <stdio.h>
+-#include "BSP_UDI.h"
+-#include "BSP_UDI_DRV.h"
+-*/
+-#include <linux/string.h>
+-#include <linux/kernel.h>
++#include <linux/completion.h>
++#include <linux/init.h>
+ #include <linux/module.h>
+-#include <linux/semaphore.h>
+-#include <securec.h>
++#include <linux/mutex.h>
++#include <linux/spinlock.h>
+ 
+ #include "udi_balong.h"
+-#include "bsp_print.h"
+-
+-
+-#define THIS_MODU mod_udi
+-#define UDI_MAX_MAIN_DEV_NUM UDI_DEV_MAX
+-#define UDI_MAX_DEV_TYPE_NUM 32
+-#define UDI_MAX_OPEN_NODE_NUM 64
+-//#define UDI_MAX_INIT_FUNC_NUM UDI_TYPE_MAX
+-#define UDI_OPEN_NODE_HEADER  0x5A0000
+-
+-/**************************************************************************
+-  类型定义
+-**************************************************************************/
+-/* 设备打开节点 */
+-typedef struct tagUDI_OPEN_NODE
+-{
+-	int bOpen;
+-	void* pPrivate;
+-	UDI_DRV_INTEFACE_TABLE *pstDrvTable;
+-}UDI_OPEN_NODE;
+-
+-/* 设备实例属性 */
+-typedef struct tagUDI_DEV_INSTANCE
+-{
+-	//unsigned int u32MagicNum;				/* 检查用 */
+-	//unsigned int u32DevId;					/* 设备ID */
+-	unsigned int u32Capability;					/* 设备特性 */
+-	//BSP_U8* strDevName;					/* 设备名,用于适配系统标准设备 */
+-	UDI_DRV_INTEFACE_TABLE *pDrvInterface;  /* 接口回调列表 */
+-	void* pPrivate;					/* 每个驱动私有全局 */
+-}UDI_DEV_INSTANCE;
+-
+-
+-/**************************************************************************
+-  全局变量
+-**************************************************************************/
+-UDI_OPEN_NODE			g_openNodeTable[UDI_MAX_OPEN_NODE_NUM];
+-unsigned int					g_openNodeCurPos = 0;
+-UDI_DEV_INSTANCE			g_deviceTable[UDI_MAX_MAIN_DEV_NUM][UDI_MAX_DEV_TYPE_NUM];
+-extern UDI_ADP_INIT_CB_T	g_udiInitFuncTable[UDI_DEV_MAX+1];
+-/*UDI_MUTEX_T g_udiMtxOpen;*/
+-struct semaphore			g_udiMtxOpen;
+-
+-/**************************************************************************
+-  宏实现
+-**************************************************************************/
+-#define UDI_IDX_TO_HANDLE(idx) ((UDI_HANDLE)(UDI_OPEN_NODE_HEADER | (idx)))
+-#define UDI_HANDLE_TO_IDX(hdl) ((unsigned int)((hdl) & 0xFFFF))
+-
+-#define UDI_IS_INVALID_TABLE(pstDrvTable) \
+-    (0 == (uintptr_t)(pstDrvTable) || (uintptr_t)(-1) == (uintptr_t)(pstDrvTable))
+-
+-#define UDI_PARSE_DEV_ID(devId, mainId, devType) \
+-do{\
+-	mainId = UDI_GET_MAIN_DEV_ID(devId);\
+-	devType = UDI_GET_DEV_TYPE(devId);\
+-	\
+-	bsp_assert(mainId < UDI_MAX_MAIN_DEV_NUM);\
+-	bsp_assert(devType < UDI_MAX_DEV_TYPE_NUM);\
+-}while(0)
+-/**************************************************************************
+-  内部函数
+-**************************************************************************/
+-static int udi_check_and_get_index(UDI_HANDLE handle)
+-{
+-	int index;
+-
+-	index = (unsigned int)handle & 0xFFFF;
+-	if ((((unsigned int)handle & 0xFF0000)!= UDI_OPEN_NODE_HEADER) || 
+-		index >= UDI_MAX_OPEN_NODE_NUM) {
++
++#define UDI_MAX_DEV_TYPES 32
++#define UDI_MAX_HANDLES 64
++#define UDI_HANDLE_MAGIC 0x5a0000U
++#define UDI_HANDLE_INDEX_MASK (UDI_MAX_HANDLES - 1)
++#define UDI_GENERATION_MASK 0x1ffffU
++
++enum udi_node_state {
++	UDI_FREE,
++	UDI_OPENING,
++	UDI_OPEN,
++	UDI_CLOSING,
++};
++
++struct udi_device {
++	unsigned int capability;
++	const UDI_DRV_INTEFACE_TABLE *ops;
++};
++
++struct udi_node {
++	enum udi_node_state state;
++	UDI_HANDLE handle;
++	unsigned int generation;
++	unsigned int users;
++	struct completion idle;
++	const UDI_DRV_INTEFACE_TABLE *ops;
++	void *private;
++};
++
++static struct udi_device udi_devices[UDI_DEV_MAX][UDI_MAX_DEV_TYPES];
++static struct udi_node udi_nodes[UDI_MAX_HANDLES];
++static unsigned int udi_next_slot;
++static DEFINE_SPINLOCK(udi_lock);
++static DEFINE_MUTEX(udi_init_lock);
++static bool udi_ready;
++
++static struct udi_device *udi_lookup_device(UDI_DEVICE_ID_E id)
++{
++	unsigned int main = UDI_GET_MAIN_DEV_ID(id);
++	unsigned int type = UDI_GET_DEV_TYPE(id);
++
++	if ((unsigned int)id > U16_MAX || main >= UDI_DEV_MAX ||
++	    type >= UDI_MAX_DEV_TYPES)
++		return NULL;
++	return &udi_devices[main][type];
++}
++
++static struct udi_node *udi_lookup_node(UDI_HANDLE handle, enum udi_node_state state)
++{
++	struct udi_node *node = &udi_nodes[handle & UDI_HANDLE_INDEX_MASK];
++
++	return node->state == state && node->handle == handle ? node : NULL;
++}
++
++static UDI_HANDLE udi_new_handle(unsigned int index, unsigned int generation)
++{
++	/* Preserve the UDI tag and keep every successful handle nonnegative. */
++	return UDI_HANDLE_MAGIC | index | ((generation & 0x3ffU) << 6) |
++	       ((generation >> 10) << 24);
++}
++
++int BSP_UDI_SetCapability(UDI_DEVICE_ID_E id, unsigned int capability)
++{
++	struct udi_device *dev = udi_lookup_device(id);
++	unsigned long flags;
++
++	if (!dev)
++		return -EINVAL;
++	spin_lock_irqsave(&udi_lock, flags);
++	dev->capability = capability;
++	spin_unlock_irqrestore(&udi_lock, flags);
++	return 0;
++}
++
++int BSP_UDI_SetInterfaceTable(UDI_DEVICE_ID_E id, const UDI_DRV_INTEFACE_TABLE *ops)
++{
++	struct udi_device *dev = udi_lookup_device(id);
++	unsigned long flags;
++
++	if (!dev || !ops || !ops->udi_open_cb || !ops->udi_close_cb)
++		return -EINVAL;
++	spin_lock_irqsave(&udi_lock, flags);
++	dev->ops = ops;
++	spin_unlock_irqrestore(&udi_lock, flags);
++	return 0;
++}
++
++int bsp_udi_init(void)
++{
++	unsigned int i;
++	int ret = 0;
++
++	mutex_lock(&udi_init_lock);
++	if (udi_ready)
++		goto out;
++
++	for (i = 0; i < UDI_DEV_MAX; i++) {
++		if (!g_udiInitFuncTable[i])
++			continue;
++		ret = g_udiInitFuncTable[i]();
++		if (ret) {
++			memset(udi_devices, 0, sizeof(udi_devices));
++			goto out;
++		}
++	}
++	smp_store_release(&udi_ready, true);
++out:
++	mutex_unlock(&udi_init_lock);
++	return ret;
++}
++
++int udi_get_capability(UDI_DEVICE_ID_E id)
++{
++	const struct udi_device *dev = udi_lookup_device(id);
++
++	if (!dev || !smp_load_acquire(&udi_ready))
+ 		return -1;
+-	}
+-
+-	if (UDI_IS_INVALID_TABLE(g_openNodeTable[index].pstDrvTable)) {
+-		return (-1);
+-	}
+-
+-	return index;
+-}
+-
+-static UDI_HANDLE udiGetOutOpenNode(void)
+-{
+-	unsigned int u32Cnt;
++	return READ_ONCE(dev->capability);
++}
++
++int bsp_udi_set_open_private(UDI_HANDLE handle, void *private)
++{
++	struct udi_node *node;
++	unsigned long flags;
++
++	spin_lock_irqsave(&udi_lock, flags);
++	node = udi_lookup_node(handle, UDI_OPENING);
++	if (node)
++		node->private = private;
++	spin_unlock_irqrestore(&udi_lock, flags);
++	return node ? 0 : -EBADF;
++}
++
++UDI_HANDLE mdrv_udi_open(UDI_OPEN_PARAM_S *param)
++{
++	const UDI_DRV_INTEFACE_TABLE *ops;
++	const struct udi_device *dev;
++	struct udi_node *node;
+ 	UDI_HANDLE handle = UDI_INVALID_HANDLE;
+-
+-	down(&g_udiMtxOpen);
+-	/* 优先从当前位置找 */
+-	for (u32Cnt = g_openNodeCurPos; u32Cnt < UDI_MAX_OPEN_NODE_NUM; u32Cnt++)
+-	{
+-		if (0 == g_openNodeTable[u32Cnt].bOpen)
+-		{
+-			handle = UDI_IDX_TO_HANDLE(u32Cnt);
+-			break;
+-		}
+-	}
+-
+-	/* 否则, 再从头找 */
+-	if(UDI_INVALID_HANDLE == handle)
+-	{
+-		for (u32Cnt = 0; u32Cnt < g_openNodeCurPos; u32Cnt++)
+-		{
+-			if (0 == g_openNodeTable[u32Cnt].bOpen)
+-			{
+-				handle = UDI_IDX_TO_HANDLE(u32Cnt);
+-				break;
+-			}
+-		}
+-	}
+-
+-	/* 找到一个可用的handle */
+-	if (UDI_INVALID_HANDLE != handle)
+-	{
+-		g_openNodeCurPos = (u32Cnt+1) % UDI_MAX_OPEN_NODE_NUM;
+-		g_openNodeTable[u32Cnt].bOpen = 1;
+-	}
+-	up(&g_udiMtxOpen);
+-
++	unsigned long flags;
++	unsigned int i, slot;
++	int ret;
++
++	if (!param || !smp_load_acquire(&udi_ready))
++		return UDI_INVALID_HANDLE;
++	dev = udi_lookup_device(param->devid);
++	if (!dev)
++		return UDI_INVALID_HANDLE;
++
++	spin_lock_irqsave(&udi_lock, flags);
++	ops = dev->ops;
++	if (!ops)
++		goto unlock;
++
++	for (i = 0; i < UDI_MAX_HANDLES; i++) {
++		slot = (udi_next_slot + i) & UDI_HANDLE_INDEX_MASK;
++		node = &udi_nodes[slot];
++		if (node->state != UDI_FREE)
++			continue;
++
++		node->generation = (node->generation + 1) & UDI_GENERATION_MASK;
++		handle = udi_new_handle(slot, node->generation);
++		node->handle = handle;
++		node->ops = ops;
++		node->private = NULL;
++		node->state = UDI_OPENING;
++		init_completion(&node->idle);
++		udi_next_slot = (slot + 1) & UDI_HANDLE_INDEX_MASK;
++		spin_unlock_irqrestore(&udi_lock, flags);
++
++		ret = ops->udi_open_cb(param, handle);
++		spin_lock_irqsave(&udi_lock, flags);
++		node->state = ret ? UDI_FREE : UDI_OPEN;
++		if (ret)
++			handle = UDI_INVALID_HANDLE;
++		break;
++	}
++unlock:
++	spin_unlock_irqrestore(&udi_lock, flags);
+ 	return handle;
+ }
+-
+-static int udiReturnOpenNode(unsigned int u32Idx)
+-{
+-	bsp_assert(u32Idx < UDI_MAX_OPEN_NODE_NUM);
+-    /*lint 661*/
+-	if( u32Idx >=UDI_MAX_OPEN_NODE_NUM )
+-	{
+-		bsp_err("BSP_UDI_SetCapability para error: u32Idx=%u\n", u32Idx);
+-		return (-1);
+-	}
+-	down(&g_udiMtxOpen);
+-	g_openNodeTable[u32Idx].bOpen = 0;
+-	g_openNodeTable[u32Idx].pstDrvTable = (UDI_DRV_INTEFACE_TABLE*)(-1);
+-	up(&g_udiMtxOpen);
+-
+-	return 0;
+-}
+-
+-/**************************************************************************
+-  接口实现
+-**************************************************************************/
+-
+-/*****************************************************************************
+-* 函 数 名  : BSP_UDI_SetPrivate
+-*
+-* 功能描述  : 设置驱动内部私有数据
+-*
+-* 输入参数  : devId: 设备ID
+-*             pPrivate: 私有数据
+-* 输出参数  : 无
+-* 返 回 值  : 成功/失败
+-*****************************************************************************/
+-int BSP_UDI_SetPrivate(UDI_DEVICE_ID_E devId, void* pPrivate)
+-{
+-	unsigned int u32MainId;
+-	unsigned int u32DevType;
+-    /*lint  e661 e662*/
+-	UDI_PARSE_DEV_ID((unsigned int)devId, u32MainId, u32DevType);
+-	if((u32MainId >= UDI_MAX_MAIN_DEV_NUM)||(u32DevType >= UDI_MAX_DEV_TYPE_NUM))
+-	{
+-            bsp_err("BSP_UDI_SetCapability para error: u32MainId=%u u32DevType=%u\n", u32MainId, u32DevType);
+-            return (-1);
+-	}
+-	g_deviceTable[u32MainId][u32DevType].pPrivate = pPrivate;
+-
+-	return 0;
+-}
+-
+-/*****************************************************************************
+-* 函 数 名  : BSP_UDI_SetCapability
+-*
+-* 功能描述  : 设置设备特性值
+-*
+-* 输入参数  : devId: 设备ID
+-*             u32Capability: 设备特性值
+-* 输出参数  : 无
+-* 返 回 值  : 成功/失败
+-*****************************************************************************/
+-int BSP_UDI_SetCapability(UDI_DEVICE_ID_E devId, unsigned int u32Capability)
+-{
+-	unsigned int u32MainId;
+-	unsigned int u32DevType;
+-
+-    /*lint e662 e661*/
+-	UDI_PARSE_DEV_ID((unsigned int)devId, u32MainId, u32DevType);
+-	if((u32MainId >= UDI_MAX_MAIN_DEV_NUM)||(u32DevType >= UDI_MAX_DEV_TYPE_NUM))
+-	{
+-            bsp_err("BSP_UDI_SetCapability para error: u32MainId=%u u32DevType=%u\n", u32MainId, u32DevType);
+-            return (-1);
+-	}
+-	g_deviceTable[u32MainId][u32DevType].u32Capability = u32Capability;
+-	//printk("BSP_UDI_SetCapability **********************  u32MainId=%u u32DevType=%u\n", u32MainId, u32DevType);
+-
+-
+-	return 0;
+-}
+-
+-/*****************************************************************************
+-* 函 数 名  : BSP_UDI_SetInterfaceTable
+-*
+-* 功能描述  : 设置设备回调函数列表(由适配层调用)
+-*
+-* 输入参数  : devId: 设备ID
+-*             pDrvInterface: 驱动层的回调函数列表
+-* 输出参数  : 无
+-* 返 回 值  : 成功/失败
+-*****************************************************************************/
+-int BSP_UDI_SetInterfaceTable(UDI_DEVICE_ID_E devId, UDI_DRV_INTEFACE_TABLE *pDrvInterface)
+-{
+-	unsigned int u32MainId;
+-	unsigned int u32DevType;
+-    /*lint e661 e662*/
+-	UDI_PARSE_DEV_ID((unsigned int)devId, u32MainId, u32DevType);
+-	if((u32MainId >= UDI_MAX_MAIN_DEV_NUM)||(u32DevType >= UDI_MAX_DEV_TYPE_NUM))
+-	{
+-            bsp_err("BSP_UDI_SetInterfaceTable para error: u32MainId=%u u32DevType=%u\n", u32MainId, u32DevType);
+-            return (-1);
+-	}
+-	g_deviceTable[u32MainId][u32DevType].pDrvInterface = pDrvInterface;
+-	//printk("BSP_UDI_SetInterfaceTable  **********************  u32MainId=%u u32DevType=%u\n", u32MainId, u32DevType);
+-
+-	return 0;
+-}
+-
+-/*****************************************************************************
+-* 函 数 名  : bsp_udi_init
+-*
+-* 功能描述  : UDI 模块初始化
+-*
+-* 输入参数  : 无
+-* 输出参数  : 无
+-* 返 回 值  : 成功/失败
+-*****************************************************************************/
+-int __init bsp_udi_init(void)
+-{
+-	UDI_ADP_INIT_CB_T initCB;
+-	unsigned int u32Cnt;
+-
+-	memset_s(g_deviceTable, sizeof(g_deviceTable),
+-		0, UDI_MAX_MAIN_DEV_NUM * UDI_MAX_DEV_TYPE_NUM * sizeof(UDI_DEV_INSTANCE));
+-	memset_s(g_openNodeTable, sizeof(g_openNodeTable),
+-		0, UDI_MAX_OPEN_NODE_NUM * sizeof(UDI_OPEN_NODE));
+-
+-	sema_init(&g_udiMtxOpen, 1);
+-
+-	/* 调用初始化函数 */
+-	for (u32Cnt = 0; u32Cnt < (unsigned int)UDI_DEV_MAX; u32Cnt++)
+-	{
+-		initCB = g_udiInitFuncTable[u32Cnt];
+-		if (initCB)
+-		{
+-			if (initCB() != 0)
+-			{
+-				bsp_err("BSP_MODU_UDI usr initCB fail, line:%d\n", __LINE__);
+-				return (-1);
+-			}
+-		}
+-	}
+-	return 0;
+-}
+-
+-/*****************************************************************************
+-* 函 数 名  : udi_get_capability
+-*
+-* 功能描述  : 根据设备ID获取当前设备支持的特性
+-*
+-* 输入参数  : devId: 设备ID
+-* 输出参数  : 无
+-* 返 回 值  : 支持的特性值
+-*****************************************************************************/
+-int udi_get_capability(UDI_DEVICE_ID_E devId)
+-{
+-	unsigned int u32MainId;
+-	unsigned int u32DevType;
+-
+-	UDI_PARSE_DEV_ID((unsigned int)devId, u32MainId, u32DevType);
+-	/* lint e661 e662*/
+-	if((u32MainId >= UDI_MAX_MAIN_DEV_NUM)||(u32DevType >= UDI_MAX_DEV_TYPE_NUM))
+-	{
+-            bsp_err("udi_get_capability para error: u32MainId=%u u32DevType=%u\n", u32MainId, u32DevType);
+-            return (-1);
+-	}
+-	return (int)g_deviceTable[u32MainId][u32DevType].u32Capability;
+-}
+-
+-/*****************************************************************************
+-* 函 数 名  : mdrv_udi_open
+-*
+-* 功能描述  : 打开设备(数据通道)
+-*
+-* 输入参数  : pParam: 设备的打开配置参数
+-* 输出参数  : 无
+-* 返 回 值  : -1:失败 / 其他:成功
+-*****************************************************************************/
+-UDI_HANDLE mdrv_udi_open(UDI_OPEN_PARAM_S *pParam)
+-{
+-	unsigned int u32MainId = 0;
+-	unsigned int u32DevType = 0;
+-	unsigned int u32Idx = 0;
+-	UDI_HANDLE handle;
+-	UDI_DRV_INTEFACE_TABLE *pstDrvTable;
+-
+-	if (NULL == pParam)
+-	{
+-		goto UDI_OPEN_ERR;
+-	}
+-	/*lint e662 e661*/
+-	UDI_PARSE_DEV_ID((unsigned int)pParam->devid, u32MainId, u32DevType);
+-   if((u32MainId >= UDI_MAX_MAIN_DEV_NUM)||(u32DevType >= UDI_MAX_DEV_TYPE_NUM))
+-	{
+-      /*printk("mdrv_udi_open para error: u32MainId=%u u32DevType=%u\n", u32MainId, u32DevType);*/
+-	  goto UDI_OPEN_ERR;
+-	}
+-	/* 查找一个可用的节点 */
+-	handle = udiGetOutOpenNode();
+-	if (UDI_INVALID_HANDLE == handle)
+-	{
+-		/*printk(KERN_ERR "BSP_MODU_UDI can't find open node, line:%d\n", __LINE__);*/
+-		goto UDI_OPEN_ERR;
+-	}
+-	u32Idx = UDI_HANDLE_TO_IDX(handle);
+-
+-	/* 调用用户回调函数 */
+-	pstDrvTable = g_deviceTable[u32MainId][u32DevType].pDrvInterface;
+-	if (NULL == pstDrvTable || NULL == pstDrvTable->udi_open_cb)
+-	{
+-		/*printk(KERN_ERR "BSP_MODU_UDI usr open cb is NULL, line:%d\n", __LINE__);*/
+-		goto UDI_OPEN_ERR_RET_NODE;
+-	}
+-	if (pstDrvTable->udi_open_cb(pParam, handle))
+-	{
+-		/*printk(KERN_ERR "BSP_MODU_UDI usr open fail, line:%d\n", __LINE__);*/
+-		goto UDI_OPEN_ERR_RET_NODE;
+-	}
+-
+-	/* 保存驱动私有数据 */
+-	g_openNodeTable[u32Idx].pstDrvTable =
+-	g_deviceTable[u32MainId][u32DevType].pDrvInterface;
+-	g_openNodeTable[u32Idx].pPrivate =
+-	g_deviceTable[u32MainId][u32DevType].pPrivate;
+-
+-	return handle;
+-
+-UDI_OPEN_ERR_RET_NODE:
+-	(void)udiReturnOpenNode(u32Idx);
+-UDI_OPEN_ERR:
+-	return UDI_INVALID_HANDLE;
+-}
+ EXPORT_SYMBOL(mdrv_udi_open);
+ 
+-/*****************************************************************************
+-* 函 数 名  : mdrv_udi_close
+-*
+-* 功能描述  : 关闭设备(数据通道)
+-*
+-* 输入参数  : handle: 设备的handle
+-* 输出参数  : 无
+-* 返 回 值  : 无
+-*****************************************************************************/
++static struct udi_node *udi_get(UDI_HANDLE handle)
++{
++	struct udi_node *node;
++	unsigned long flags;
++
++	spin_lock_irqsave(&udi_lock, flags);
++	node = udi_lookup_node(handle, UDI_OPEN);
++	if (node)
++		node->users++;
++	spin_unlock_irqrestore(&udi_lock, flags);
++	return node;
++}
++
++static void udi_put(struct udi_node *node)
++{
++	unsigned long flags;
++
++	spin_lock_irqsave(&udi_lock, flags);
++	if (--node->users == 0 && node->state == UDI_CLOSING)
++		complete(&node->idle);
++	spin_unlock_irqrestore(&udi_lock, flags);
++}
++
+ int mdrv_udi_close(UDI_HANDLE handle)
+ {
+-	int index;
++	struct udi_node *node;
++	unsigned long flags;
++	bool drain;
++	int ret;
++
++	spin_lock_irqsave(&udi_lock, flags);
++	node = udi_lookup_node(handle, UDI_OPEN);
++	if (!node) {
++		spin_unlock_irqrestore(&udi_lock, flags);
++		return -1;
++	}
++	node->state = UDI_CLOSING;
++	drain = node->users != 0;
++	spin_unlock_irqrestore(&udi_lock, flags);
++
++	if (drain)
++		wait_for_completion(&node->idle);
++	ret = node->ops->udi_close_cb(node->private);
++
++	spin_lock_irqsave(&udi_lock, flags);
++	node->private = NULL;
++	node->ops = NULL;
++	node->state = UDI_FREE;
++	spin_unlock_irqrestore(&udi_lock, flags);
++	return ret;
++}
++EXPORT_SYMBOL(mdrv_udi_close);
++
++int mdrv_udi_write(UDI_HANDLE handle, void *buffer, unsigned int size)
++{
++	struct udi_node *node = udi_get(handle);
+ 	int ret = -1;
+-	UDI_DRV_INTEFACE_TABLE *drv_table;
+-	void *priv;
+-	
+-	index = udi_check_and_get_index(handle);
+-	if (index < 0) {
+-		return index;
+-	}
+-
+-	drv_table = g_openNodeTable[index].pstDrvTable;
+-	if (!(drv_table->udi_close_cb)) {
+-		return ret;
+-	}
+-	
+-	priv = g_openNodeTable[index].pPrivate; 
+-	ret = drv_table->udi_close_cb(priv);
+-	(void)udiReturnOpenNode((unsigned int)index);
+-
+-	return ret;
+-}
+-EXPORT_SYMBOL(mdrv_udi_close);
+-
+-/*****************************************************************************
+-* 函 数 名  : mdrv_udi_write
+-*
+-* 功能描述  : 数据写
+-*
+-* 输入参数  : handle:  设备的handle
+-*             pMemObj: buffer内存 或 内存链表对象
+-*             u32Size: 数据写尺寸 或 内存链表对象可不设置
+-* 输出参数  :
+-*
+-* 返 回 值  : 完成字节数 或 成功/失败
+-*****************************************************************************/
+-int mdrv_udi_write(UDI_HANDLE handle, void* pMemObj, unsigned int u32Size)
+-{
+-	int index;
++
++	if (node) {
++		if (node->ops->udi_write_cb)
++			ret = node->ops->udi_write_cb(node->private, buffer, size);
++		udi_put(node);
++	}
++	return ret;
++}
++EXPORT_SYMBOL(mdrv_udi_write);
++
++int mdrv_udi_read(UDI_HANDLE handle, void *buffer, unsigned int size)
++{
++	struct udi_node *node = udi_get(handle);
+ 	int ret = -1;
+-	UDI_DRV_INTEFACE_TABLE *drv_table;
+-	void *priv;
+-	
+-	index = udi_check_and_get_index(handle);
+-	if (index < 0) {
+-		return index;
+-	}
+-
+-	drv_table = g_openNodeTable[index].pstDrvTable;
+-	if (!(drv_table->udi_write_cb)) {
+-		return ret;
+-	}
+-	
+-	priv = g_openNodeTable[index].pPrivate;	
+-	ret = drv_table->udi_write_cb(priv, pMemObj, u32Size);
+-
+-	return ret;
+-}
+-EXPORT_SYMBOL(mdrv_udi_write);
+-
+-/*****************************************************************************
+-* 函 数 名  : mdrv_udi_read
+-*
+-* 功能描述  : 数据读
+-*
+-* 输入参数  : handle:  设备的handle
+-*             pMemObj: buffer内存 或 内存链表对象
+-*             u32Size: 数据读尺寸 或 内存链表对象可不设置
+-* 输出参数  :
+-*
+-* 返 回 值  : 完成字节数 或 成功/失败
+-*****************************************************************************/
+-int mdrv_udi_read(UDI_HANDLE handle, void* pMemObj, unsigned int u32Size)
+-{
+-	int index;
++
++	if (node) {
++		if (node->ops->udi_read_cb)
++			ret = node->ops->udi_read_cb(node->private, buffer, size);
++		udi_put(node);
++	}
++	return ret;
++}
++EXPORT_SYMBOL(mdrv_udi_read);
++
++int mdrv_udi_ioctl(UDI_HANDLE handle, unsigned int cmd, void *param)
++{
++	struct udi_node *node = udi_get(handle);
+ 	int ret = -1;
+-	UDI_DRV_INTEFACE_TABLE *drv_table;
+-	void *priv;
+-	
+-	index = udi_check_and_get_index(handle);
+-	if (index < 0) {
+-		return index;
+-	}
+-
+-	drv_table = g_openNodeTable[index].pstDrvTable;
+-	if (!(drv_table->udi_read_cb)) {
+-		return ret;
+-	}
+-	
+-	priv = g_openNodeTable[index].pPrivate; 
+-	ret = drv_table->udi_read_cb(priv, pMemObj, u32Size);
+-
+-	return ret;
+-}
+-EXPORT_SYMBOL(mdrv_udi_read);
+-
+-/*****************************************************************************
+-* 函 数 名  : mdrv_udi_ioctl
+-*
+-* 功能描述  : 数据通道属性配置
+-*
+-* 输入参数  : handle: 设备的handle
+-*             u32Cmd: IOCTL命令码
+-*             pParam: 操作参数
+-* 输出参数  :
+-*
+-* 返 回 值  : 成功/失败
+-*****************************************************************************/
+-int mdrv_udi_ioctl(UDI_HANDLE handle, unsigned int u32Cmd, void* pParam)
+-{
+-	int index;
+-	int ret = -1;
+-	UDI_DRV_INTEFACE_TABLE *drv_table;
+-	void *priv;
+-	
+-	index = udi_check_and_get_index(handle);
+-	if (index < 0) {
+-		return index;
+-	}
+-
+-	drv_table = g_openNodeTable[index].pstDrvTable;
+-	if (!(drv_table->udi_ioctl_cb)) {
+-		return ret;
+-	}
+-	
+-	priv = g_openNodeTable[index].pPrivate; 
+-	ret = drv_table->udi_ioctl_cb(priv, u32Cmd, pParam);
+-
+-	return ret;
+-}
+-
++
++	if (node) {
++		if (node->ops->udi_ioctl_cb)
++			ret = node->ops->udi_ioctl_cb(node->private, cmd, param);
++		udi_put(node);
++	}
++	return ret;
++}
+ EXPORT_SYMBOL(mdrv_udi_ioctl);
++
+ #ifndef CONFIG_HISI_BALONG_MODEM_MODULE
+ arch_initcall(bsp_udi_init);
+ #endif
+-
+-
+-
+--- a/drivers/hisi/modem/drv/udi/adp_udi.c
++++ b/drivers/hisi/modem/drv/udi/adp_udi.c
+@@ -47,142 +47,59 @@
+  */
+ 
+ /*lint --e{750} */
+-#include <linux/slab.h>
+ #include <linux/err.h>
+-#include "../../adrv/adrv.h"
+-#include "mdrv.h"
+-#include <bsp_icc.h>
+ #include "udi_balong.h"
+ 
++#ifdef CONFIG_USB_SUPPORT
++#include "../../adrv/adrv.h"
+ 
++#define UDI_USB_ACM_CAPA (UDI_CAPA_BLOCK_READ | UDI_CAPA_BLOCK_WRITE | \
++			 UDI_CAPA_READ_CB | UDI_CAPA_WRITE_CB)
+ 
+-#include <securec.h>
+-#include "bsp_print.h"
++static int udi_acm_open(UDI_OPEN_PARAM_S *param, UDI_HANDLE handle)
++{
++	void *file;
++	int ret;
+ 
+-#define THIS_MODU mod_udi
++	file = bsp_acm_open(UDI_GET_DEV_TYPE(param->devid));
++	if (IS_ERR_OR_NULL(file))
++		return file ? PTR_ERR(file) : -ENODEV;
+ 
+-
+-static int udiAdpAcmInit(void);
+-
+-/* 各模块特性值定义 */
+-#define UDI_USB_ACM_CAPA        (UDI_CAPA_BLOCK_READ | UDI_CAPA_BLOCK_WRITE | UDI_CAPA_READ_CB | UDI_CAPA_WRITE_CB)
+-#define UDI_USB_NCM_NDIS_CAPA   (UDI_CAPA_READ_CB | UDI_CAPA_BUFFER_LIST)
+-#define UDI_USB_NCM_CTRL_CAPA   (UDI_CAPA_READ_CB | UDI_CAPA_CTRL_OPT)
+-#define UDI_UART_CAPA           (UDI_CAPA_BLOCK_READ | UDI_CAPA_BLOCK_WRITE)
+-#ifndef CONFIG_USB_SUPPORT
+-void* bsp_acm_open(u32 dev_id)
+-{
+-        return NULL;
++	ret = bsp_udi_set_open_private(handle, file);
++	if (ret)
++		bsp_acm_close(file);
++	return ret;
+ }
+ 
+-s32 bsp_acm_close(void* handle)
++static const UDI_DRV_INTEFACE_TABLE udi_acm_ops = {
++	.udi_open_cb = udi_acm_open,
++	.udi_close_cb = bsp_acm_close,
++	.udi_write_cb = bsp_acm_write,
++	.udi_read_cb = bsp_acm_read,
++	.udi_ioctl_cb = bsp_acm_ioctl,
++};
++
++static int udi_acm_init(void)
+ {
+-        return 0;
+-}
++	UDI_DEVICE_ID_E id;
++	unsigned int type;
++	int ret;
+ 
+-s32 bsp_acm_write(void* handle, void *buf, u32 size)
+-{
+-        return 0;
+-}
+-
+-s32 bsp_acm_read(void* handle, void *buf, u32 size)
+-{
+-        return 0;
+-}
+-
+-s32 bsp_acm_ioctl(void* handle, u32 cmd, void *para)
+-{
+-        return 0;
+-}
+-
+-void acm_adp_dump(void)
+-{
++	for (type = UDI_USB_ACM_CTRL; type < UDI_USB_ACM_MAX; type++) {
++		id = UDI_BUILD_DEV_ID(UDI_DEV_USB_ACM, type);
++		ret = BSP_UDI_SetCapability(id, UDI_USB_ACM_CAPA);
++		if (ret)
++			return ret;
++		ret = BSP_UDI_SetInterfaceTable(id, &udi_acm_ops);
++		if (ret)
++			return ret;
++	}
++	return 0;
+ }
+ #endif
+ 
+-/* 各模块初始化函数定义 */
+-void* g_udiInitFuncTable[(unsigned int)UDI_DEV_MAX+1] =
+-{
+-
+-    /* ACM Init */
+-    udiAdpAcmInit,
+-    
+-    NULL,
+-
+-    /* ICC Init */
+-    NULL,
+-
+-    /* UART Init */
+-    NULL,
+-
+-    /* HSUART Init */
+-    NULL,
+-
+-    NULL,
+-
+-    /* Must Be END */
+-    NULL
++const UDI_ADP_INIT_CB_T g_udiInitFuncTable[UDI_DEV_MAX] = {
++#ifdef CONFIG_USB_SUPPORT
++	[UDI_DEV_USB_ACM] = udi_acm_init,
++#endif
+ };
+-
+-
+-/*** eric **/
+-static int udiAcmAdpOpen(UDI_OPEN_PARAM_S *param, UDI_HANDLE handle)
+-{
+-	//BSP_U8* pstrName;
+-	unsigned int u32Type;
+-	void* filep;
+-
+-	UDI_UNUSED_PARAM(handle);
+-
+-	u32Type = UDI_GET_DEV_TYPE((unsigned int)param->devid);
+-    filep = bsp_acm_open(u32Type);
+-	if (!filep)
+-	{
+-		return (-1);
+-	}
+-
+-	(void)BSP_UDI_SetPrivate(param->devid, filep);
+-	return 0;
+-}
+-
+-
+-/*lint -e429 -esym(429,*)*/
+-static int udiAdpAcmInit(void)
+-{
+-	UDI_DRV_INTEFACE_TABLE* pDrvInterface;
+-	unsigned int u32Cnt;
+-
+-	/* 构造回调函数指针列表 */
+-	pDrvInterface = kmalloc(sizeof(UDI_DRV_INTEFACE_TABLE), GFP_KERNEL);
+-	if (NULL == pDrvInterface)
+-	{
+-		bsp_err("BSP_MODU_UDI NO Mem, line:%d\n",  __LINE__);
+-		return (-1);
+-	}
+-	memset_s((void*)pDrvInterface, sizeof(*pDrvInterface), 0, sizeof(UDI_DRV_INTEFACE_TABLE));
+-
+-	/* 只设置需要实现的几个接口 */
+-	pDrvInterface->udi_open_cb = udiAcmAdpOpen;
+-    pDrvInterface->udi_close_cb = (UDI_CLOSE_CB_T)bsp_acm_close;
+-	pDrvInterface->udi_write_cb = (UDI_WRITE_CB_T)bsp_acm_write;
+-	pDrvInterface->udi_read_cb = (UDI_READ_CB_T)bsp_acm_read;
+-	pDrvInterface->udi_ioctl_cb = (UDI_IOCTL_CB_T)bsp_acm_ioctl;
+-
+-	/*  ACM 都使用同一套驱动函数指针 */
+-	for (u32Cnt = UDI_USB_ACM_CTRL; u32Cnt < UDI_USB_ACM_MAX; u32Cnt++)
+-	{
+-		(void)BSP_UDI_SetCapability((UDI_DEVICE_ID_E)UDI_BUILD_DEV_ID(UDI_DEV_USB_ACM, u32Cnt), UDI_USB_ACM_CAPA);
+-		(void)BSP_UDI_SetInterfaceTable((UDI_DEVICE_ID_E)UDI_BUILD_DEV_ID(UDI_DEV_USB_ACM, u32Cnt), pDrvInterface);
+-	}
+-
+-	return 0;
+-}
+-/*lint -e429 +esym(429,*)*/
+-
+-
+-
+-
+-
+-
+-
+-
+--- a/drivers/hisi/modem/drv/udi/udi_balong.h
++++ b/drivers/hisi/modem/drv/udi/udi_balong.h
+@@ -58,22 +58,15 @@
+ {
+ #endif /* __cplusplus */
+ 
+-#define bsp_assert(expr)                                            \
+-	if (!(expr)) {                                          \
+-		bsp_err("Assertion failed! %s,line=%d\n",  \
+-		#expr, __LINE__);    \
+-	}
++#define UDI_GET_MAIN_DEV_ID(id) (((id) & 0xff00) >> 8)
++#define UDI_GET_DEV_TYPE(id) ((id) & 0x00ff)
+ 
+-#define UDI_GET_MAIN_DEV_ID(id)	(((id) & 0xff00) >> 8 )
+-#define UDI_GET_DEV_TYPE(id)		(((id) & 0x00ff))
+-#define UDI_UNUSED_PARAM(param) (param=param)
+-
+-UDI_HANDLE BSP_UDI_NCM_DataChnToHandle(unsigned int u32Chn);
+-
+-int BSP_UDI_SetPrivate(UDI_DEVICE_ID_E devId, void* pPrivate);
+-int BSP_UDI_GetPrivate(UDI_HANDLE handle);
+-int BSP_UDI_SetCapability(UDI_DEVICE_ID_E devId, unsigned int u32Capability);
+-int BSP_UDI_SetInterfaceTable(UDI_DEVICE_ID_E devId, UDI_DRV_INTEFACE_TABLE *pDrvInterface);
++extern const UDI_ADP_INIT_CB_T g_udiInitFuncTable[UDI_DEV_MAX];
++int bsp_udi_init(void);
++int udi_get_capability(UDI_DEVICE_ID_E id);
++int bsp_udi_set_open_private(UDI_HANDLE handle, void *private);
++int BSP_UDI_SetCapability(UDI_DEVICE_ID_E id, unsigned int capability);
++int BSP_UDI_SetInterfaceTable(UDI_DEVICE_ID_E id, const UDI_DRV_INTEFACE_TABLE *ops);
+ 
+ #ifdef __cplusplus
+ }

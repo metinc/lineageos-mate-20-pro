@@ -1,0 +1,208 @@
+{
+  "status": "native_battery_power_supply_verified_returned_to_hash_verified_reference",
+  "before_boot_id": "c9b0d2ab-ef4e-43a6-bb1d-4897af8803f1",
+  "battery_capacity": 100,
+  "battery_temperature": 240,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "008c759c3a153ad057cb9bef52b5669eda10743215d58cf0bd82876c50a8815a",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-134a54ad4ba9/kernel.img",
+  "kernel_sha256": "134a54ad4ba907c7378a77fa65b0fcb3fc6db63ab5da0552b26fde83377fdbc6",
+  "kernel_build_id": "4f5b14a5bd4112d140cd2912f2a6e44bedf336aa",
+  "system_image": {
+    "path": "artifacts/android17-ack-graphics-system-8f57c7619366/system.img",
+    "sha256": "8f57c76193667dc932bac9cda3e487d6dcc98f7537018e09674f11c69ce5de72",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "e2ae683acf3edca557e7df94e42a7c1d3c3034c2d686b0c592a69f7a4bd83207",
+  "graphics_vendor_image": {
+    "path": "artifacts/android17-ack-graphics-vendor-d16b629745b7/vendor.img",
+    "sha256": "d16b629745b7644b685a658894eb10c0a46eaff52cbe094d64f3c815522a016a",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-13T16:51:48.681740+00:00",
+  "flash_returncode": 0,
+  "flash_output": "c9b0d2ab-ef4e-43a6-bb1d-4897af8803f1\n100\n240\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.244 secs (103138622 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "e1f9c8ef-4a4a-43ea-aa25-9fef6cdea331",
+  "live_build_id_verified": true,
+  "live_dtb_verified": true,
+  "kernel_tainted": 0,
+  "root_usb_verified": true,
+  "native_battery_power": {
+    "status": "three_live_worker_updates_match_power_supply_units_and_states",
+    "samples": [
+      {
+        "frame": {
+          "valid": 1,
+          "sequence": 2,
+          "capacity": 100,
+          "voltage_uv": 4332163,
+          "current_out_ua": -782,
+          "average_out_ua": 360,
+          "temperature_decic": 248,
+          "nominal_fcc_uah": 4074000,
+          "remaining_uah": 3931358,
+          "unusable_uah": 40740,
+          "full_uah": 3893431,
+          "status": 4,
+          "health": 1,
+          "online": 1,
+          "phase": 0
+        },
+        "battery": {
+          "POWER_SUPPLY_NAME": "lya-battery",
+          "POWER_SUPPLY_TYPE": "Battery",
+          "POWER_SUPPLY_STATUS": "Full",
+          "POWER_SUPPLY_HEALTH": "Good",
+          "POWER_SUPPLY_PRESENT": "1",
+          "POWER_SUPPLY_TECHNOLOGY": "Li-poly",
+          "POWER_SUPPLY_CYCLE_COUNT": "0",
+          "POWER_SUPPLY_VOLTAGE_NOW": "4332163",
+          "POWER_SUPPLY_CURRENT_NOW": "782",
+          "POWER_SUPPLY_CURRENT_AVG": "-360",
+          "POWER_SUPPLY_CHARGE_FULL_DESIGN": "4200000",
+          "POWER_SUPPLY_CHARGE_FULL": "3893431",
+          "POWER_SUPPLY_CHARGE_COUNTER": "3893431",
+          "POWER_SUPPLY_CAPACITY": "100",
+          "POWER_SUPPLY_TEMP": "248",
+          "DEVTYPE": "power_supply",
+          "OF_NAME": "battery-power",
+          "OF_FULLNAME": "/battery-power",
+          "OF_COMPATIBLE_0": "huawei,lya-battery-power",
+          "OF_COMPATIBLE_N": "1"
+        },
+        "usb": {
+          "POWER_SUPPLY_NAME": "lya-usb",
+          "POWER_SUPPLY_TYPE": "USB",
+          "POWER_SUPPLY_ONLINE": "1"
+        },
+        "path": "work/kernel-ack-6.18/keymint-test-v39-device/battery-power-sample-0.txt",
+        "sha256": "190718706bc21851859c7fb073b5b750df164bd033300ebfb610c1e03e5441f3"
+      },
+      {
+        "frame": {
+          "valid": 1,
+          "sequence": 3,
+          "capacity": 100,
+          "voltage_uv": 4332156,
+          "current_out_ua": 181,
+          "average_out_ua": 171,
+          "temperature_decic": 249,
+          "nominal_fcc_uah": 4074000,
+          "remaining_uah": 3931357,
+          "unusable_uah": 40740,
+          "full_uah": 3893431,
+          "status": 4,
+          "health": 1,
+          "online": 1,
+          "phase": 0
+        },
+        "battery": {
+          "POWER_SUPPLY_NAME": "lya-battery",
+          "POWER_SUPPLY_TYPE": "Battery",
+          "POWER_SUPPLY_STATUS": "Full",
+          "POWER_SUPPLY_HEALTH": "Good",
+          "POWER_SUPPLY_PRESENT": "1",
+          "POWER_SUPPLY_TECHNOLOGY": "Li-poly",
+          "POWER_SUPPLY_CYCLE_COUNT": "0",
+          "POWER_SUPPLY_VOLTAGE_NOW": "4332156",
+          "POWER_SUPPLY_CURRENT_NOW": "-181",
+          "POWER_SUPPLY_CURRENT_AVG": "-171",
+          "POWER_SUPPLY_CHARGE_FULL_DESIGN": "4200000",
+          "POWER_SUPPLY_CHARGE_FULL": "3893431",
+          "POWER_SUPPLY_CHARGE_COUNTER": "3893431",
+          "POWER_SUPPLY_CAPACITY": "100",
+          "POWER_SUPPLY_TEMP": "249",
+          "DEVTYPE": "power_supply",
+          "OF_NAME": "battery-power",
+          "OF_FULLNAME": "/battery-power",
+          "OF_COMPATIBLE_0": "huawei,lya-battery-power",
+          "OF_COMPATIBLE_N": "1"
+        },
+        "usb": {
+          "POWER_SUPPLY_NAME": "lya-usb",
+          "POWER_SUPPLY_TYPE": "USB",
+          "POWER_SUPPLY_ONLINE": "1"
+        },
+        "path": "work/kernel-ack-6.18/keymint-test-v39-device/battery-power-sample-1.txt",
+        "sha256": "e4ff9e6f1c5f126c15c4cfe52dd4827e513a51e3ca2c1983cf1529cbf758a2f2"
+      },
+      {
+        "frame": {
+          "valid": 1,
+          "sequence": 4,
+          "capacity": 100,
+          "voltage_uv": 4332195,
+          "current_out_ua": 219,
+          "average_out_ua": 360,
+          "temperature_decic": 250,
+          "nominal_fcc_uah": 4073000,
+          "remaining_uah": 3930390,
+          "unusable_uah": 40730,
+          "full_uah": 3893431,
+          "status": 4,
+          "health": 1,
+          "online": 1,
+          "phase": 0
+        },
+        "battery": {
+          "POWER_SUPPLY_NAME": "lya-battery",
+          "POWER_SUPPLY_TYPE": "Battery",
+          "POWER_SUPPLY_STATUS": "Full",
+          "POWER_SUPPLY_HEALTH": "Good",
+          "POWER_SUPPLY_PRESENT": "1",
+          "POWER_SUPPLY_TECHNOLOGY": "Li-poly",
+          "POWER_SUPPLY_CYCLE_COUNT": "0",
+          "POWER_SUPPLY_VOLTAGE_NOW": "4332195",
+          "POWER_SUPPLY_CURRENT_NOW": "-219",
+          "POWER_SUPPLY_CURRENT_AVG": "-360",
+          "POWER_SUPPLY_CHARGE_FULL_DESIGN": "4200000",
+          "POWER_SUPPLY_CHARGE_FULL": "3893431",
+          "POWER_SUPPLY_CHARGE_COUNTER": "3893431",
+          "POWER_SUPPLY_CAPACITY": "100",
+          "POWER_SUPPLY_TEMP": "250",
+          "DEVTYPE": "power_supply",
+          "OF_NAME": "battery-power",
+          "OF_FULLNAME": "/battery-power",
+          "OF_COMPATIBLE_0": "huawei,lya-battery-power",
+          "OF_COMPATIBLE_N": "1"
+        },
+        "usb": {
+          "POWER_SUPPLY_NAME": "lya-usb",
+          "POWER_SUPPLY_TYPE": "USB",
+          "POWER_SUPPLY_ONLINE": "1"
+        },
+        "path": "work/kernel-ack-6.18/keymint-test-v39-device/battery-power-sample-2.txt",
+        "sha256": "77b88c1284faa57f31a45a0d3a4f8024c6f5ac6ef529bc2d555afc675df208d9"
+      }
+    ],
+    "android_health_verified": false,
+    "cable_transition_verified": false,
+    "verifier_sha256": "b5eaf78a40de77a42109b1cc1d3940c6e4710f8bafa78cdf82491c4c4f612b0f",
+    "verifier_at_test": "work/kernel-ack-6.18/keymint-test-v39-device/verify-battery-at-test.py",
+    "health_states_exercised": [
+      "Good"
+    ],
+    "unused_health_enum_mapping_corrected_for_following_tests": true
+  },
+  "reference_kernel_restored_before_handoff": true,
+  "reference_kernel_full_readback_verified": true,
+  "ramdisk_full_readback_verified": true,
+  "reference_return_verified": true,
+  "reference_return_boot_id": "e8acd826-ee2d-4c9b-8447-195cdb75780d",
+  "android_handoff_performed": false,
+  "physical_touch_retested": false,
+  "reference_return_evidence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v39-device/reference-return-verified.txt",
+    "sha256": "8393a08de87f63b1d5d69b05d9d7c6be4534fe31c0133e8f6ebe328bb3b84c54"
+  },
+  "limits": [
+    "Native power_supply publication verified; Android Health/BatteryService/UI integration remains unverified.",
+    "Three live updates at full charge do not verify capacity tracking over a discharge or USB unplug transition.",
+    "Default impedance-learning ratio100/deltaRC0; learned full capacity is a read-only reference NV snapshot.",
+    "V39 has not repeated the physical touch/UI test."
+  ]
+}

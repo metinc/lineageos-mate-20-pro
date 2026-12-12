@@ -1,0 +1,45 @@
+{
+  "boot_id": "4123b815-b19c-43ce-a242-86db6135e027",
+  "kernel_build_id": "1b89b73944fb8072ffdaec813e2d06f151172106",
+  "launcher_report": "reports/user-android17-261117120120841518.json",
+  "build": "24 jobs; fresh matching battery captures; clean 573-file staging audit",
+  "wifi": "2.4-GHz automatic reconnect and 2/2 router and Internet IP pings each; direct channel-36 authentication still fails five times with 5251; unpinned network restored",
+  "boundary_example": {
+    "auth_serialize_uptime": 189.192051,
+    "dma_map_uptime": 189.192102,
+    "ring_publish_uptime": 189.192108,
+    "reclaim_uptime": 189.192199,
+    "frame_control": "b000",
+    "vap": 3,
+    "skb_length_before_hcc": 61,
+    "pcie_skb_length": 70,
+    "hcc_payload_length": 6,
+    "hcc_pad": 1,
+    "sequence": 0
+  },
+  "radio": {
+    "ap_beacons": 869,
+    "other_filtered_management_frames": 0,
+    "kernel_capture_drops": 0
+  },
+  "limitations": [
+    "Buffer reclamation can also occur in cleanup paths; the trace label alone is not a device TX completion.",
+    "Zero HCC sequence requires correlation by VAP, time and length.",
+    "DMA/ring publication and buffer reclamation do not prove radio transmission or the correctness of firmware channel/rate setup.",
+    "Partial wake lock used; suspend remains unverified.",
+    "Coordinator readiness shell invocation was corrected before the successful trial; same kernel boot was retained."
+  ],
+  "next": "Compare legacy/new channel and management-TX firmware setup, trace the origin and wire payload of firmware TX/authentication status.",
+  "captures": {
+    "work/wifi-pcie-trace-trial-20261117/automatic-reconnect.txt": "26fbd6d7b74d297ac8816ce751370d3c3a01fd26783739220cc645e8d99e8315",
+    "work/wifi-pcie-trace-trial-20261117/radio-capture.log": "2f58f6acc8b39beb46bbfe0dfbbe49006ecf5e2fcf588510b6098df1485de1da",
+    "work/wifi-pcie-trace-trial-20261117/initial.txt": "3b7e0547f0300e38d7d3455774d5824ac0a7f0501aadab9966a1d4e7fb8cd145",
+    "work/wifi-pcie-trace-trial-20261117/radio.pcap.adapter.txt": "e96025abecf37e2d4adeb4c791ee59a059d4aec1336b8cebe1bc0897ce402cc5",
+    "work/wifi-pcie-trace-trial-20261117/trial.log": "9cbf9de1ed612023637aa62124ad29b4f8d762a03c0cb26f759ebc0504d069b7",
+    "work/wifi-pcie-trace-trial-20261117/trial.py": "88cde7dad08117c59b0e800064d8cb587662aabee3d97fcbb00d46f7eb07e072",
+    "work/wifi-pcie-trace-trial-20261117/wifi-dump.txt": "42f91d626d64acc47709026d4e0d128b5866173c722ea7db5d23579d9bca4c70",
+    "work/wifi-pcie-trace-trial-20261117/direct-5ghz.txt": "250a0b14af9799bb7c583ed9d2d89c8e6e0a72345c741b224aa25feb98e879ce",
+    "work/wifi-pcie-trace-trial-20261117/unpinned-final.txt": "2c68db519917c80ba9d56973928227aad7ed9051abefe4c4ee242a4acdefeaf6",
+    "work/wifi-pcie-trace-trial-20261117/radio.pcap": "4b445aa70c9a3b17b47a974cffea476f7aec784da8468f5f273a0dfabad9e68a"
+  }
+}

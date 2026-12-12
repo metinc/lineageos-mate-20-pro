@@ -1,0 +1,277 @@
+--- a/drivers/hisi/modem/drv/hwadp/hwadp_balong.c
++++ b/drivers/hisi/modem/drv/hwadp/hwadp_balong.c
+@@ -63,54 +63,44 @@
+ 
+ #define hwadp_printf(fmt, ...) bsp_err(fmt , ##__VA_ARGS__)
+ 
+-extern void hwadp_register_gu_base(void * phy_base, void * virt_base, unsigned int size);
+-
+ static void hwadp_dts_register_base_addr(void)
+ {
+-    struct device_node *node = NULL, *np = NULL;
+-	int retval = 0;
++	struct device_node *node __free(device_node) =
++		of_find_compatible_node(NULL, NULL, "hisilicon,hardware_adapt");
+ 
+-    node = of_find_compatible_node(NULL, NULL, "hisilicon,hardware_adapt");
+-    if (!node) {
+-        hwadp_printf("dts node not found!\n");
+-        return;
+-    }
++	if (!node || !of_device_is_available(node))
++		return;
+ 
+-    for_each_available_child_of_node(node, np)
+-	{
+-		unsigned int ip_type = ~0U, int_type = ~0U, irq_num = ~0U;
+-		int na = 0, ns = 0, len = 0;
+-		unsigned long base_addr = 0;
+-		const __be32 *prop = NULL;
++	for_each_available_child_of_node_scoped(node, child) {
++		u32 type;
++		int ret;
+ 
+-		if(!np->name || !strlen(np->name))
+-			continue;
++		if (of_property_present(child, "reg")) {
++			const __be32 *address = of_get_address(child, 0, NULL, NULL);
++			u64 physical;
+ 
+-		/* try to obtain ip base address */
+-		na = of_n_addr_cells(np);
+-		ns = of_n_size_cells(np);
+-		prop = of_get_property(np, "reg", &len);
+-		retval = of_property_read_u32(np, "ip_type", &ip_type);
+-		if(prop && (len == (na + ns) * (int)sizeof(*prop)))
+-		{
+-			base_addr = (unsigned long)of_read_number(prop, na);
+-			(void)of_iomap(np, 0);
+-			if(retval)
+-				ip_type = ~0U;
+-			retval = bsp_hwadp_register_base_addr((BSP_IP_TYPE_E)ip_type, (const char *)np->name, (void *)base_addr);
+-			if(retval)
+-				hwadp_printf("hwadp:failed to register base addr!ip_type=%d name=%s\n",(int)ip_type, np->name);
+-			continue;
++			if (!address || of_property_read_u32(child, "ip_type", &type))
++				continue;
++			physical = of_translate_address(child, address);
++			if (physical == OF_BAD_ADDR)
++				continue;
++			ret = bsp_hwadp_register_base_addr(type, child->name,
++							 (void *)(uintptr_t)physical);
++		} else {
++			int irq;
++
++			if (of_property_read_u32(child, "int_type", &type))
++				continue;
++			irq = of_irq_get(child, 0);
++			if (irq <= 0) {
++				hwadp_printf("cannot resolve IRQ %pOF: %d\n", child, irq);
++				continue;
++			}
++			ret = bsp_hwadp_register_irq_num(type, child->name, irq);
+ 		}
+-
+-		irq_num = irq_of_parse_and_map(np, 0);
+-		retval = of_property_read_u32(np, "int_type", &int_type);
+-		if(retval)
+-			int_type = ~0U;
+-
+-		if(bsp_hwadp_register_irq_num((BSP_INT_TYPE_E)int_type, (const char *)np->name, irq_num))
+-			hwadp_printf("hwadp:failed to register irq number!int_type=%d irq_num=%d name=%s\n", (int)int_type, irq_num, np->name);
+-    }
++		if (ret)
++			hwadp_printf("cannot register %pOF: %d\n", child, ret);
++	}
+ }
+ 
+ int hwadp_init(void)
+--- a/drivers/hisi/modem/drv/hwadp/hwadp_core.c
++++ b/drivers/hisi/modem/drv/hwadp/hwadp_core.c
+@@ -49,6 +49,8 @@
+ #include <linux/types.h>
+ #include <linux/slab.h>
+ #include <linux/list.h>
++#include <linux/irq.h>
++#include <linux/mutex.h>
+ #include <product_config.h>
+ #include <osl_irq.h>
+ #include <soc_interrupts_comm.h>
+@@ -57,17 +59,13 @@
+ #include <mdrv_int_comm.h>
+ #include <mdrv_memory.h>
+ #include <bsp_shared_ddr.h>
+-#include <bsp_vic.h>
++#include <bsp_hwadp.h>
+ #include <securec.h>
+ 
+ #define HWADP_MAX_IP_BASE_NUM 256U
+ #define HWADP_MAX_IRQ_NUM 256U
+ #define HWADP_MAX_NAME_LEN 127U
+ #define HWADP_ERR_IRQ_NUM -1
+-
+-#ifndef INT_LVL_MAX
+-#define INT_LVL_MAX 224
+-#endif
+ 
+ struct ul_base_addr_info
+ {
+@@ -158,63 +156,86 @@
+ }
+ EXPORT_SYMBOL(mdrv_int_get_num_byname);
+ 
+-int mdrv_int_enable(int ulLev)
+-{
+-	int retval = MDRV_OK;
+-
+-	if(ulLev >= 0 && ulLev < INT_LVL_MAX)
+-		;/* linux request_irq includes "enable" */
+-	else if(ulLev >= INT_LVL_MAX && ulLev < INT_LVL_MAX + 32 * 4)
+-		retval = bsp_vic_enable(ulLev - INT_LVL_MAX);
+-	else
+-		retval = MDRV_ERROR;
+-
+-	return retval;
++struct hwadp_irq_action {
++	struct list_head node;
++	unsigned int irq;
++	VOIDFUNCPTR routine;
++	unsigned int parameter;
++};
++
++static LIST_HEAD(hwadp_irq_actions);
++static DEFINE_MUTEX(hwadp_irq_lock);
++
++int mdrv_int_enable(int level)
++{
++	/* Linux IRQs are enabled during registration. */
++	return level > 0 && irq_get_irq_data(level) ? MDRV_OK : MDRV_ERROR;
+ }
+ EXPORT_SYMBOL(mdrv_int_enable);
+ 
+-int mdrv_int_disable(int ulLev)
+-{
+-	int retval = MDRV_OK;
+-
+-	if(ulLev >= 0 && ulLev < INT_LVL_MAX)
+-		;
+-	else if(ulLev >= INT_LVL_MAX && ulLev < INT_LVL_MAX + 32 * 4)
+-		retval = bsp_vic_disable(ulLev - INT_LVL_MAX);
+-	else
+-		retval = MDRV_ERROR;
+-
+-	return retval;
++int mdrv_int_disable(int level)
++{
++	/* Registration and removal control the AP interrupt lifetime. */
++	return level > 0 && irq_get_irq_data(level) ? MDRV_OK : MDRV_ERROR;
+ }
+ EXPORT_SYMBOL(mdrv_int_disable);
+ 
++static irqreturn_t hwadp_irq_handler(int irq, void *data)
++{
++	struct hwadp_irq_action *action = data;
++
++	action->routine(irq);
++	return IRQ_HANDLED;
++}
++
+ int mdrv_int_connect(int level, VOIDFUNCPTR routine, unsigned int parameter)
+ {
+-	int retval = MDRV_OK;
+-
+-	if(level < INT_LVL_MAX && level >= 0)
+-		return request_irq((unsigned int)level,(irq_handler_t) routine, 0, "other", (void*)(unsigned long)parameter);
+-	else if(level >= INT_LVL_MAX && level < INT_LVL_MAX + 32 * 4)
+-		retval = bsp_vic_connect(level - INT_LVL_MAX, (vicfuncptr)routine, (int)parameter);
+-	else
+-		retval = MDRV_ERROR;
+-
+-	return retval;
++	struct hwadp_irq_action *action, *entry;
++	int ret;
++
++	if (level <= 0 || !routine)
++		return -EINVAL;
++	if (!irq_get_irq_data(level))
++		return -ENXIO;
++
++	guard(mutex)(&hwadp_irq_lock);
++	list_for_each_entry(entry, &hwadp_irq_actions, node)
++		if (entry->irq == level)
++			return -EBUSY;
++
++	action = kzalloc(sizeof(*action), GFP_KERNEL);
++	if (!action)
++		return -ENOMEM;
++	action->irq = level;
++	action->routine = routine;
++	action->parameter = parameter;
++	ret = request_irq(level, hwadp_irq_handler, 0, "balong-hwadp", action);
++	if (ret) {
++		kfree(action);
++		return ret;
++	}
++	list_add(&action->node, &hwadp_irq_actions);
++	return 0;
+ }
+ EXPORT_SYMBOL(mdrv_int_connect);
+ 
+ int mdrv_int_disconnect(int level, unsigned int parameter)
+ {
+-	int retval = MDRV_OK;
+-
+-	if(level < INT_LVL_MAX && level >= 0)
+-		free_irq((unsigned int)level, (void*)(unsigned long)parameter);
+-	else if(level >= INT_LVL_MAX && level < INT_LVL_MAX + 32 * 4)
+-		retval = bsp_vic_disconnect(level - INT_LVL_MAX);
+-	else
+-		retval = MDRV_ERROR;
+-
+-	return retval;
++	struct hwadp_irq_action *action;
++
++	if (level <= 0)
++		return -EINVAL;
++
++	guard(mutex)(&hwadp_irq_lock);
++	list_for_each_entry(action, &hwadp_irq_actions, node) {
++		if (action->irq != level || action->parameter != parameter)
++			continue;
++		free_irq(action->irq, action);
++		list_del(&action->node);
++		kfree(action);
++		return 0;
++	}
++	return -ENOENT;
+ }
+ EXPORT_SYMBOL(mdrv_int_disconnect);
+ 
+--- a/drivers/hisi/modem/drv/hwadp/hwadp_debug.c
++++ b/drivers/hisi/modem/drv/hwadp/hwadp_debug.c
+@@ -57,6 +57,7 @@
+ #include <bsp_shared_ddr.h>
+ #include <bsp_sram.h>
+ #include <bsp_print.h>
++#include <bsp_hwadp.h>
+ 
+ #undef THIS_MODU
+ #define THIS_MODU mod_hwadp
+--- a/drivers/hisi/modem/drv/common/include/bsp_hwadp.h
++++ b/drivers/hisi/modem/drv/common/include/bsp_hwadp.h
+@@ -66,6 +66,15 @@
+ };
+ 
+ #if defined(CONFIG_HWADP)||defined(CONFIG_HW_IP_BASE_ADDR)
++
++int bsp_show_ip_addr(void);
++int bsp_show_irq_num(void);
++int BSP_DDR_ShowSectInfo(void);
++int show_global_ddr_status(void);
++int show_sram_status(void);
++int show_shared_ddr_status(void);
++int show_hpm_temp(void);
++
+ extern int hwadp_init(void);
+ extern int bsp_hwadp_register_base_addr(BSP_IP_TYPE_E type, const char * name, void *base_addr);
+ extern int bsp_hwadp_register_irq_num(BSP_INT_TYPE_E type, const char * name,  unsigned int irq_num);

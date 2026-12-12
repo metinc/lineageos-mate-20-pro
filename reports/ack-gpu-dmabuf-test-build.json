@@ -1,0 +1,31 @@
+{
+  "status": "android_arm64_gles_dmabuf_diagnostic_built_not_device_tested",
+  "inputs": {
+    "device/huawei/lya/ack/display/lya-gpu-dmabuf-test.c": "624b1fb191f03591acfe63ded196dff9bd3efd78e89eaf227f4533a2efe1496d",
+    "work/android/prebuilts/clang/host/linux-x86/clang-r584948b/bin/clang": "15261046b6ea9504da0ae57b9d65ebc869ab1942aecb1af2819762b9b5251957",
+    "work/ack-mesa-host/candidate/lib64/egl/libEGL_mesa.so": "79b1eb0a9a4bc0d11d02f062143452a6921bceddfcc90f7a8987d1889ca4044b",
+    "work/ack-mesa-host/candidate/lib64/egl/libGLESv2_mesa.so": "7e8fa2db46e35d21a803da7695d750b25e1333a1952cca66c135fb16af95234c",
+    "work/ack-mesa-host/candidate/lib64/libgallium_dri.so": "fbbc0da0afb63f16b8594c6ba032ae2b5c415c9ebb361fee4810d012ceeb5f73",
+    "work/out-vanilla/soong/ndk/sysroot/usr/include/drm/drm.h": "ede011dae002c42f7d1ecef781a2c65a82fcd9045968b7f2d18806079a1b72dc",
+    "work/out-vanilla/soong/ndk/sysroot/usr/include/drm/drm_mode.h": "35d282e3eb903406a6493c713ddc87fb24ae619779139c447d253aee42a53dfc",
+    "work/out-vanilla/soong/ndk/sysroot/usr/include/drm/drm_fourcc.h": "aaf8f036a4d5e1df302cfaa3d624373657b12d4d64c2a20d42a4488b05e1993b",
+    "work/out-vanilla/soong/ndk/sysroot/usr/include/linux/dma-buf.h": "eef4ab7debc71fc18edcecaf8ab46e0aac61a7bb558fd0ae31eb51af26934b4f"
+  },
+  "binary": {
+    "path": "work/ack-mesa-host/lya-gpu-dmabuf-test",
+    "sha256": "5a04ca1d6077c7811845859b46a4146daf2ada311ea5b45a843208e29e64388f"
+  },
+  "needed": [
+    "libEGL_mesa.so",
+    "libGLESv2_mesa.so",
+    "libdl.so",
+    "libc.so"
+  ],
+  "qemu": "android_bootstrap_linker_usage_exit_64",
+  "ack_uapi_layout_sha256": "06170487025521edaf01c883927e3282300e5911bacfd3339eb4db2fb55b56e5",
+  "limits": [
+    "The diagnostic has not executed a GPU job on the phone.",
+    "It renders and reads a shared buffer but does not perform direct scanout.",
+    "Bionic/Mesa execution and permissions before Android init are not yet established."
+  ]
+}

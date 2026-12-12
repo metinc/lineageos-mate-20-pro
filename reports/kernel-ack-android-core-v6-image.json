@@ -1,0 +1,112 @@
+{
+  "status": "image_early_adbd_and_standard_public_key_verified_not_device_tested",
+  "image": {
+    "path": "artifacts/android17-system-2f69ba346cb1/system.img",
+    "sha256": "2f69ba346cb1b41833f2f7b705cbc45d5e7c41b4c6b7c5becada6e157e7b7f2c",
+    "bytes": 3741319168
+  },
+  "inputs": {
+    "device/huawei/lya/BoardConfig.mk": "44b8f4a835a7f0691daa9fd49fa61632a5d39d3778c9f8a55027f3895c78c2a9",
+    "device/huawei/lya/common.mk": "dccaaa21075e428837561c1bfeab9f374876a890d88ad334891df80fa8da922e",
+    "device/huawei/lya/ack/android-init/Android.bp": "71965a07958c3b05088c4c6698d42e1aa2163ac7e326908c4859bcad771ec74d",
+    "device/huawei/lya/ack/android-init/init.lya-ack-usb.rc": "beadc5aaaf0e6eabd6f068f0f11a479d36745ee73e9ab82495c52f4d2b0dbc7f",
+    "device/huawei/lya/ack/android-init/init.lya-ack-bootlog.rc": "c5149edf838f1f52e7603c2fc41e8b30a351e7e29452cc7fb4808bf2833d3440",
+    "device/huawei/lya/ack/android-init/init.lya-ack.rc": "6070ba8772d49aa1b37b1aabbfd4fe15895c6fd25e15684646465dae7b03dba6",
+    "device/huawei/lya/ack/android-init/init.lya-ack-platform.rc": "68f9d3ecf6d983b9ef8efe07f91ef6669dc73e78c8dd8c4dbd3a4e0511cd001d",
+    "device/huawei/lya/ack/android-init/sepolicy/bootlog.te": "0b32226c728e060335e1722e74a5c7a09c55cfa0f6fde8ae529324892ea783ee",
+    "scripts/stage_device.sh": "1b33f32b2ed90d89f88bda18b294f483358f352a63b51219b362777be1c9acbf",
+    "scripts/prepare_ack_android_adb_key.py": "5b26eade9aeb18ad8ddc49f1add2a62e367dba1a1a4f1bed06e59a072097d02b",
+    "reports/kernel-ack-android-adb-key.json": "ef81d107674e219e0a2f07c2aae3aa4ae57d3a313d00064db115d2f08b16abb4",
+    "work/android/device/huawei/lya/ack/android-init/adb_keys.local.pub": "68e76bf7c60fdfa3afd822becf9d76bf2461ee5011df9d47e67b137a319038a6",
+    "work/core-v6-early-adb-final-build/build.log": "786d0b844b8a7656f3b5eef5eccc4e6c5419f252644aec94dd84cbc34475f53b",
+    "work/core-v6-early-adb-final-build/inspect-image.py": "906ef788ece3798f275918540a1700b3c890e56b504263e89f60e83298586eff",
+    "work/early-adbd-apex-build/expected-public.pem": "50f7d6d4c9d47a5d356dbed1759b8837378248d2b84237cad18697eef9f836ce",
+    "reports/image-core-v6-early-adb-gapps.json": "4f02fea14fceccdfc42fd5ad336315532474b1449a7fef5ac9203777e507bf82"
+  },
+  "critical_files": {
+    "system/bin/init": {
+      "sha256": "16ab89e856152bd3a47214e746d3abc400daf6b1cb6732444821229fc8c7e5a6",
+      "bytes": 2629464
+    },
+    "system/bin/bootstrap/linker64": {
+      "sha256": "3d7ed14c64641a309872a7ac6999d48205c45564bfecfe5cbc0b119905f96bc7",
+      "bytes": 2413856
+    },
+    "system/build.prop": {
+      "sha256": "a7c4321167ff9fa34fcbc85ca04e1a7038d38ac9d372f2cbf27093ad2e692157",
+      "bytes": 8039
+    },
+    "system/etc/task_profiles/cgroups_28.json": {
+      "sha256": "161b4354ba862af4f24808d5ced6716bd20ee7af5ef76efe9efafc92879fce65",
+      "bytes": 187
+    },
+    "system/etc/init/hw/init.lya-ack.rc": {
+      "sha256": "6070ba8772d49aa1b37b1aabbfd4fe15895c6fd25e15684646465dae7b03dba6",
+      "bytes": 601
+    },
+    "system/etc/init/hw/init.lya-ack-platform.rc": {
+      "sha256": "68f9d3ecf6d983b9ef8efe07f91ef6669dc73e78c8dd8c4dbd3a4e0511cd001d",
+      "bytes": 703
+    },
+    "system/etc/fstab.lya": {
+      "sha256": "5d14077a217e76e44c6f82821c1131673fb2febdf3c3ae1930914158c4a555be",
+      "bytes": 622
+    },
+    "system/bin/rw-system.sh": {
+      "sha256": "466946e33ee14fbbec0c4b07f696c5c49ab646400e13d268caccf74d1d188a5a",
+      "bytes": 54704
+    },
+    "system/etc/init/init.lya-ack-bootlog.rc": {
+      "sha256": "c5149edf838f1f52e7603c2fc41e8b30a351e7e29452cc7fb4808bf2833d3440",
+      "bytes": 654
+    },
+    "system/system_ext/etc/selinux/system_ext_sepolicy.cil": {
+      "sha256": "24008d3e6a64304242b5328a2da9bfc05c831fef86ed8a8e228fba8cc0b64649",
+      "bytes": 179734
+    },
+    "system/etc/init/init.lya-ack-usb.rc": {
+      "sha256": "beadc5aaaf0e6eabd6f068f0f11a479d36745ee73e9ab82495c52f4d2b0dbc7f",
+      "bytes": 2362
+    },
+    "system/product/etc/security/adb_keys": {
+      "sha256": "68e76bf7c60fdfa3afd822becf9d76bf2461ee5011df9d47e67b137a319038a6",
+      "bytes": 720
+    },
+    "system/apex/com.android.adbd.lya_early.apex": {
+      "sha256": "472dfbc2c33ad5538bc14b2d605a3b6d191dcf59715cd1d735ecb767866c6feb",
+      "bytes": 12296192
+    }
+  },
+  "build": {
+    "pid": 2249723,
+    "start_ticks": "5301936",
+    "status": "completed",
+    "started_utc": "2026-11-11T21:14:24.763471+00:00",
+    "returncode": 0,
+    "ended_utc": "2026-11-11T21:16:50.221075+00:00"
+  },
+  "checks": {
+    "rc_files_match_sources": true,
+    "adb_public_key_matches_existing_trusted_key": true,
+    "root_adb_keys_resolves_to_trusted_key": true,
+    "adb_apex_uncompressed": true,
+    "obsolete_compressed_adb_apex_absent": true,
+    "adb_apex_manifest_and_expected_key": true,
+    "adb_apex_payload_avb_verified": true,
+    "normal_daemon_bytes_unchanged": true,
+    "adb_authentication_enabled": true,
+    "userdebug_enabled": true,
+    "static_gapps_check_passed": true
+  },
+  "hardware_tested": false,
+  "limits": [
+    "A matching hash-pinned ACK build and a device test are still required.",
+    "This image enables diagnostics; it does not provide the missing Huawei TEE/Keymaster driver."
+  ],
+  "static_inspection_limits": [
+    {
+      "path": "/system/apex/com.android.virt.apex",
+      "error": "Expected raw EXT4 or Android sparse EXT4 image"
+    }
+  ]
+}

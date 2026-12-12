@@ -1,0 +1,227 @@
+{
+  "status": "native_d2_channel_reset_and_rebuild_device_verified",
+  "mode": "Accepted image explicitly selected LYA_CHANNEL_RESET=1; unified default changed afterward to follow native AIF/MIF/RDMA/DFC enablement. Setting 0 retains the earlier path; no runtime C change after this device trial.",
+  "implementation": [
+    "Validate pinned immutable XRGB park, physical nonsecure linear D2, CSC bypass, SMMU bypass, LDI stop and commit/IRQ/resource/drain gates before reset.",
+    "Pulse CH_REG_DEFAULT 1 then 0 under the MCTL mutex. Flush the first request without assuming its assertion is readable. Check programming-bank address and module enables were cleared before rebuilding.",
+    "Reconstruct source-derived RDMA and DFC profiles and preserve DMA_BUF_CTRL as both vendor writers do. Restore active view and mutex; faults are sticky and retain buffers.",
+    "After a completed frame and fresh drain, use existing dynamic-frame RDMA/DFC checks plus buffer-policy/CSC/nonsecure checks."
+  ],
+  "source_trace": {
+    "path": "work/display-reliability/channel/source-traces.json",
+    "sha256": "3bd0a4dc98a803766b06dbec375000037a6799f27018fe95de921bec40073790"
+  },
+  "host_tests": {
+    "path": "work/display-reliability/channel/host-tests.txt",
+    "sha256": "94faf3b6d511ef952174ab821a114c7319a9aba67d24d336edc0c24406a450ff"
+  },
+  "overlay_tests": {
+    "path": "work/display-reliability/channel/overlay-tests.txt",
+    "sha256": "3641094ed65ebed5be12e6e88d5c16b63fbd9321745e40885d08dd6f20523868"
+  },
+  "inputs": [
+    {
+      "path": "device/huawei/lya/ack/display/lya-boe-channel.h",
+      "sha256": "3e649ceb746efd9d0f248b16c5e82bead97e480b900dc09b37b9fe8d78ed6c03"
+    },
+    {
+      "path": "device/huawei/lya/ack/display/lya-dss-panel.inc",
+      "sha256": "5407bb61af21127781548cbb5976932e0ea75d3d2e06211f659efc05918434b3"
+    },
+    {
+      "path": "scripts/test_ack_boe_channel.py",
+      "sha256": "db9720e585f826a2b61b3da7e8b3daec250e883c52f05366c262e87c60f7645d"
+    },
+    {
+      "path": "scripts/ack_unified_display_overlay.py",
+      "sha256": "25f0032e80c57bff586c976e116076614827fe559f98b92ccf963d5ae5022660"
+    },
+    {
+      "path": "scripts/build_ack_unified_kernel.sh",
+      "sha256": "3bfdb4130c095b688cf53b545dc1be46a81d254815cc1c431ad9dd038798c8d4"
+    },
+    {
+      "path": "scripts/build_ack_wifi_kbuild_check.sh",
+      "sha256": "4b5ef09b404fd7358c358ee9c47af53e90a9f8d27f33ded327862081888cd544"
+    },
+    {
+      "path": "scripts/test_ack_unified_display_overlay.py",
+      "sha256": "a9806df2935326a7470f87be2c9c909e93dbad619d08b8e8ef0aa04c092de748"
+    }
+  ],
+  "csc_references": [
+    {
+      "path": "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_overlay_utils_dssv501.c",
+      "sha256": "8342e14eaf717841019d074b8e237210b09aa4690850f11ae46e47be3bb3d2ac"
+    },
+    {
+      "path": "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_overlay_utils_dssv501.c",
+      "sha256": "6d267af5a124d3306af2e3aa0dfdece4a310695f9c28f9c46ae4629f743b9683"
+    }
+  ],
+  "csc_reference_finding": "Both V501 constructors skip channel CSC for RGB on non-V0 D2; require bypass before and after reset.",
+  "limitations": [
+    "Buffer policy is preserved, not reconstructed independently.",
+    "No complete DSS cold reset or releasable shared power/clock ownership claim.",
+    "No full-system sleep or broad scrolling/corruption acceptance from this trial."
+  ],
+  "identity": {
+    "boot_id": "1370dcac-0ec0-4eaf-92c7-d80c39bbedb9",
+    "build_id": "65ceb6215bf380a0dd2ca76c6c2b14846dc55bef",
+    "notes_sha256": "77db5390193f71e7275f616639f62db5266ae933e5eb81e0fd487b8e9e8245c5"
+  },
+  "image_sha256": "eaaa0fdabb0163afe32c701b0648f2d4f24ccb35171cf5ac110dde6293d0b393",
+  "launcher": {
+    "path": "reports/user-android17-261118151815824783.json",
+    "sha256": "55b8a80fc94a6dd36189753428ee30a468f4bedc8aaf378da13c47ba0997fe57"
+  },
+  "manifest": {
+    "path": "work/lya-wifi-private-build/user-261118151815824783-manifest.json",
+    "sha256": "d0796636d8c20406de75f8601debd5d1730d187301d9f1c542c3d4ddc6ffeae9"
+  },
+  "packaged_channel_source_hashes_match": true,
+  "validation": {
+    "explicit_display_off_on_cycles": 2,
+    "reset_effect_check_passed": true,
+    "observed_reset_ch_ctl": "0xf000",
+    "observed_reset_buffer_ctrl": "0xc",
+    "preserved_buffer_ctrl": "0xc",
+    "programming_and_completed_frame_drain_checks_passed": true,
+    "brightness_before_sleep_wake": [
+      1003,
+      0,
+      1003
+    ],
+    "surfaceflinger_pid_before_after": 3073,
+    "taint_after": 0,
+    "internet_ping_received": 1,
+    "kernel_fault_signatures": [],
+    "camera_observation": "Inspected contact sheet shows dark frames, Settings return and changed rows after swipes. Capture is not synchronized evidence for every log transition; initial dark interval and one later dark interval are clearly visible. No broad corruption/stutter claim.",
+    "actual_system_sleep_tested": false,
+    "no_recovery_during_display_cycles": true,
+    "additional_reset_checks_before_explicit_cycles": 2,
+    "additional_checks_scope": "Boot/profile wake and trial preparation; the two explicit recorded cycles are counted separately."
+  },
+  "register_snapshots": {
+    "initial": {
+      "ch_ctl": "0xf001",
+      "csc_module": "0x0",
+      "dma_buf_ctrl": "0xc",
+      "ch_reg_default": "0x0",
+      "rdma_address": "0x7ae00000",
+      "dfc_size": "0x59f0c2f",
+      "dfc_module": "0x1",
+      "ch_clk_sel": "0x0",
+      "ch_security": "0x0",
+      "ch_read_shadow": "0x0"
+    },
+    "post": {
+      "ch_ctl": "0xf001",
+      "csc_module": "0x0",
+      "dma_buf_ctrl": "0xc",
+      "ch_reg_default": "0x0",
+      "rdma_address": "0x7ae00000",
+      "dfc_size": "0x59f0c2f",
+      "dfc_module": "0x1",
+      "ch_clk_sel": "0x0",
+      "ch_security": "0x0",
+      "ch_read_shadow": "0x0"
+    }
+  },
+  "evidence": [
+    {
+      "path": "work/display-reliability/channel/identity.json",
+      "sha256": "bf1224ce903d512fe7d9da975b8077c01627dbb0e9cc4c6c280ecde6a5650d38"
+    },
+    {
+      "path": "work/display-reliability/channel/android-start.log",
+      "sha256": "4127a5935fdd3a3819f2f6745b214aa78458419913f57732ac559115b1f4efb5"
+    },
+    {
+      "path": "work/display-reliability/channel/initial-dmesg.txt",
+      "sha256": "ae7d449f287881b03d56656d846419edb503b5248fe8ba30f34f1d810a1c4b3c"
+    },
+    {
+      "path": "work/display-reliability/channel/read-channel.S",
+      "sha256": "3afc97b56782e555ed6d2937ba1c79bb34eec9a9e4d1dc28601207bc7040d1fc"
+    },
+    {
+      "path": "work/display-reliability/channel/read-channel",
+      "sha256": "ec7f5923334bd412f3365959dd2a71e6ded618b0eca82bf969901d64f64a070e"
+    },
+    {
+      "path": "work/display-reliability/channel/initial-channel.bin",
+      "sha256": "c58db3c727af67b1cf862dea7c5683fbd018ebf7208f56a1951d4ea43d4a23e3"
+    },
+    {
+      "path": "work/display-reliability/channel/prepare.sh",
+      "sha256": "d4658089bf17822467ad9b9610d62089fc20b9558872849eb03371fb011167b1"
+    },
+    {
+      "path": "work/display-reliability/channel/prepare.txt",
+      "sha256": "4411299aaa08502de24b1d04875348ab0031cd77c938ecf240f23c0b53b20f5c"
+    },
+    {
+      "path": "work/display-reliability/channel/cycles.sh",
+      "sha256": "fd5827245f920b5fc53d290da1c717d6f382b5a3a43b3f73727db43479bfda70"
+    },
+    {
+      "path": "work/display-reliability/channel/cycles.txt",
+      "sha256": "200093f1ed6a01c85bba67c7cac2069fdc95f8ffa67fed6c3478b838a7b25b4b"
+    },
+    {
+      "path": "work/display-reliability/channel/post.sh",
+      "sha256": "975612867df0c032c08f95e8a0372ac8613436e2a63da201750a9691aadfc562"
+    },
+    {
+      "path": "work/display-reliability/channel/post.txt",
+      "sha256": "352008ac2be6eb9f829493eab0d905646f6b0588d41774c4ef6c8aa0202ea288"
+    },
+    {
+      "path": "work/display-reliability/channel/post-dmesg.txt",
+      "sha256": "adccd292ef2c13c96933445ddaddcf1d0ee7c9d7872b172473285966d97fe380"
+    },
+    {
+      "path": "work/display-reliability/channel/post-channel.bin",
+      "sha256": "c58db3c727af67b1cf862dea7c5683fbd018ebf7208f56a1951d4ea43d4a23e3"
+    },
+    {
+      "path": "work/display-reliability/channel/cycles.mkv",
+      "sha256": "a0af5771fd5532bd9401cde80d2bafbd4f7344239584420207cf735fde4dfb2c"
+    },
+    {
+      "path": "work/display-reliability/channel/cycles.mkv.capture.json",
+      "sha256": "770a20b59f38e47f268b1a532b322d6b88439f02a38c55d107a7d671672c8620"
+    },
+    {
+      "path": "work/display-reliability/channel/contact.jpg",
+      "sha256": "4e85652c52b1570d0e752293cd736c318ab4e5a42d0eb7e0a4a2ef6f9884e8de"
+    },
+    {
+      "path": "work/display-reliability/channel/return.txt",
+      "sha256": "8bc6b3bbd462ce9e13c8bcb1e7bdd7190a4116393b50fbce7cf39b93139a81aa"
+    }
+  ],
+  "reference_return": {
+    "root_uid": 0,
+    "boot_completed": 1,
+    "boot_uuid": "9ac6d5ff-a3ff-45d3-8570-3ae223c69c16",
+    "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+    "full_kernel_ramdisk_hashes_match": true,
+    "notes_match": true,
+    "battery_capacity_percent": 100,
+    "battery_temperature_deci_celsius": 320,
+    "evidence": {
+      "path": "work/display-reliability/channel/reference-return.txt",
+      "sha256": "50c95197b2b6fe0b9c4b8b4052e4e34f814438e68bc1f82d2fa7314425043170"
+    }
+  },
+  "default_dependency_validation": {
+    "path": "work/display-reliability/channel/default-checks.txt",
+    "sha256": "101304c63899ed40d123e718f07494bc4e9eb1be1c8a2c18783e8f9a112a7e76"
+  },
+  "camera_archive": {
+    "path": "work/display-reliability/channel/archive-verification.json",
+    "sha256": "05143cd24eddca62aeea17f1847ce90051bd6b1b757b22772f80bec2a78ac1d5"
+  }
+}

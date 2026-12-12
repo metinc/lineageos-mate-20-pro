@@ -1,0 +1,39 @@
+{
+  "status": "host_lru_checks_passed",
+  "output": "Observed pinned upstream capacity-one BPF_EXIST eviction limitation\nPASS 1 CPUs: validation, four allocation failures, ref-bit isolation, eviction, iteration, 72000 mixed operations, 12000 parallel writes/deletes, pool and lock invariants\nObserved pinned upstream capacity-one BPF_EXIST eviction limitation\nPASS 8 CPUs: validation, four allocation failures, ref-bit isolation, eviction, iteration, 72000 mixed operations, 96000 parallel writes/deletes, pool and lock invariants\n1762915 assertions passed\n",
+  "source_sha256": {
+    "kernel/bpf/bpf_lru_list.c": "8de4c45881bd8bdca258575e4ebe315d33097bde2cc3f76054230f304d160839",
+    "kernel/bpf/bpf_lru_list.h": "d30b1fb6fd1dab4427db1d796f9eabf6aee3b5e902cc77cd95e359be617c93d3",
+    "kernel/bpf/hashtab_lru.c": "c287b1540140c9585d174a2ba6bdf35a99ab65b4b0a9c5b9906992269411b25d",
+    "include/linux/list.h": "67fa1d6d046109d0886c08571b9454e32c208db2f2ada955828e2feaf2a99d69",
+    "include/linux/list_nulls.h": "6156d63ab837304b2e688907d9fb72e91aa7233ed1d2011b7e75db028d078c6f",
+    "include/linux/rculist_nulls.h": "32a2466a7eaafcc664d54210408279d0f4acdac0ee56d679fcdb3c490385e055"
+  },
+  "test_sha256": {
+    "lru_host.c": "4be2ec98eec0ba8356cd146ebf35fe3dfb033716620012e0a9ff72e8f5cfe765",
+    "lru_host_shim.h": "a627d617b7265bb5c66469e0b282ea41304ea575e1c75b700ff89e463e19939f",
+    "verify_bpf_lru.py": "d2bb0d31c89906919e7a81f95c37baf0037fbc0a50abaebd38fb7f61884bb7f7"
+  },
+  "compiler_flags": [
+    "-std=gnu11",
+    "-O1",
+    "-g",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-Wno-unused-function",
+    "-Wno-unused-parameter",
+    "-Wno-sign-compare",
+    "-fno-strict-aliasing",
+    "-fsanitize=address,undefined",
+    "-pthread",
+    "-fno-omit-frame-pointer"
+  ],
+  "asan_options": "detect_leaks=0",
+  "limitations": [
+    "Allocator, CPU, hash and RCU operations are host stubs.",
+    "pthread bucket/list lock stress does not prove Linux RCU memory-order correctness.",
+    "LRU eviction is approximate and inherits pinned stable Linux semantics.",
+    "No phone or Android loader operations."
+  ]
+}

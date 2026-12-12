@@ -1,0 +1,4 @@
+/dev/tc_ns_client u:object_r:tee_device:s0
+/vendor/bin/teecd u:object_r:tee_exec:s0
+/vendor/bin/lya-libteec/vendor\.huawei\.hardware\.libteec@2\.0-service u:object_r:hal_libteec_default_exec:s0
+/data/vendor/sec_storage_data(_users)?(/.*)? u:object_r:tee_data_file:s0

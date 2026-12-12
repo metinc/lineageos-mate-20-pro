@@ -1,0 +1,14 @@
+{
+  "status": "bc_session_hint_does_not_match_pmic_vbus_on_lya",
+  "boot_id": "7e6e1372-2a61-4e49-85d2-b03a89e3a131",
+  "kernel_build_id": "c49ab64e6c5deff336f61237a1bd457abf7a7dc5",
+  "kernel_sha256": "5ca4290e99b7dc4d732c5ac78957e2537c7daf6708a512ed63cfb05903a7e2b1",
+  "observation": "Boot-only detector returned ENOLINK before enabling bias because BC_STS0 SESSION was low; PMIC VBUS online, Android USB configured and conservative charger control fault-free. This is not a successful classification. Use independent PMIC presence for detection too.",
+  "initial_bc12_result": -67,
+  "bias_not_enabled": true,
+  "taint": 0,
+  "evidence": {
+    "path": "work/ack-usb-bc12-v1/session-bit-first-device.txt",
+    "sha256": "480fca53c177dad376d520606761987ce242a0ef60f99c801b448ad0aee492e7"
+  }
+}

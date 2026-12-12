@@ -1,0 +1,61 @@
+{
+  "status": "core_init_image_built_static_checked_not_device_tested",
+  "hardware_tested": false,
+  "image": {
+    "path": "artifacts/android17-system-0a5e2165d425/system.img",
+    "sha256": "0a5e2165d425c051e8e05c6ccee3473f649ba350177efbe6bf27c57245bb1255",
+    "bytes": 3741319168
+  },
+  "critical_files": {
+    "system/bin/init": {
+      "sha256": "16ab89e856152bd3a47214e746d3abc400daf6b1cb6732444821229fc8c7e5a6",
+      "bytes": 2629464
+    },
+    "system/bin/bootstrap/linker64": {
+      "sha256": "3d7ed14c64641a309872a7ac6999d48205c45564bfecfe5cbc0b119905f96bc7",
+      "bytes": 2413856
+    },
+    "system/build.prop": {
+      "sha256": "481d333204e42f33bdd7cd8b2f68bd26cbc4c38462b7b5088454d704878ae8c5",
+      "bytes": 8039
+    },
+    "system/etc/task_profiles/cgroups_28.json": {
+      "sha256": "161b4354ba862af4f24808d5ced6716bd20ee7af5ef76efe9efafc92879fce65",
+      "bytes": 187
+    },
+    "system/etc/init/hw/init.lya-ack.rc": {
+      "sha256": "03c3ea5c25cf6995db52accb65772bb8da456bd3507ba48bdd6cc7e8010269ad",
+      "bytes": 429
+    },
+    "system/etc/init/hw/init.lya-ack-platform.rc": {
+      "sha256": "10e48ab00816835e01bb23795556571aa4c7a370e7733d7b974992353e245b79",
+      "bytes": 777
+    },
+    "system/etc/fstab.lya": {
+      "sha256": "5d14077a217e76e44c6f82821c1131673fb2febdf3c3ae1930914158c4a555be",
+      "bytes": 622
+    }
+  },
+  "inputs": {
+    "device/huawei/lya/common.mk": "695a6270c396c2c477f726e922238f6c6b5fddac90d0ca4a017ba1ef0c87a16c",
+    "device/huawei/lya/ack/android-init/Android.bp": "a7558deecfc3659a868748783cc338a4f5c81aa04af2373905199b804033dd12",
+    "device/huawei/lya/ack/android-init/init.lya-ack.rc": "03c3ea5c25cf6995db52accb65772bb8da456bd3507ba48bdd6cc7e8010269ad",
+    "device/huawei/lya/ack/android-init/init.lya-ack-platform.rc": "10e48ab00816835e01bb23795556571aa4c7a370e7733d7b974992353e245b79",
+    "device/huawei/lya/ack/android-init/fstab.lya": "5d14077a217e76e44c6f82821c1131673fb2febdf3c3ae1930914158c4a555be",
+    "work/android/system/core/init/init.cpp": "4070fb5640a42fcd24d1d4b6cb88981b4648be5c9135e984e88800e345bf4f3b",
+    "work/android/system/core/init/import_parser.cpp": "a5abcc4638f548fa1a489edbe4dba19a28065cac8a26ad6d370bf9f6b0bc2bf8",
+    "work/android/system/security/prng_seeder/src/main.rs": "950f7f34105218a0f43dc81669b5d163e1eeb3fc5dc640aa99e569903973a098",
+    "work/android/system/sepolicy/private/domain.te": "192bf132866d2db46c8686d982f9cb8e358b27fa633cd1186c23363268499c3f",
+    "work/kernel-ack-6.18/core-init-device/system-build.log": "512d1e4e1c17e72d9047760f95b0206d51ccae088c860e64d6d060f32c64bb9e",
+    "reports/image-core-gapps.json": "6b2d444462220faa424c84123b9ee6f52549f4d5f6d2995205051cac4e43a965",
+    "work/kernel-ack-6.18/core-init-device/new-image-file-hashes.json": "17e8d3cb16de442b41b687a7865a116bc693b2280ba6be773d867c85711684bd"
+  },
+  "init_verifier_returncode": 0,
+  "init_selection": "androidboot.init_rc=/system/etc/init/hw/init.lya-ack.rc",
+  "data_mode": "tmpfs 1GiB /data and 64MiB /metadata, temporary trial only",
+  "random_source": "/dev/random, blocks until kernel CRNG initialization; no independent HWRNG claim",
+  "limits": [
+    "No runtime core-init, RAM-Data or prng daemon success proved by this host report.",
+    "Persistent Android data, Android USB and graphics remain required work."
+  ]
+}

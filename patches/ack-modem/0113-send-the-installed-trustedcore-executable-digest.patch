@@ -1,0 +1,43 @@
+Subject: [PATCH] Send the installed TrustedCore executable digest
+
+Use the live task hash and the encrypted EMUI record measured by the
+installed firmware. Keep the existing caller identity and session keys.
+
+diff --git a/drivers/hisi/tzdriver/core/gp_ops.c b/drivers/hisi/tzdriver/core/gp_ops.c
+--- a/drivers/hisi/tzdriver/core/gp_ops.c
++++ b/drivers/hisi/tzdriver/core/gp_ops.c
+@@ -1129,26 +1129,28 @@
+ 	struct mb_cmd_pack *mb_pack = op_params->mb_pack;
+ 
+ 	if (need_check_login(call_params, op_params) && sess) {
++		/* Installed EMUI authenticates the current task executable. */
++		const u32 offset = MAX_SHA_256_SZ * NUM_OF_SO;
++		const u32 bytes = sizeof(sess->auth_hash_buf) - offset;
++		u8 *executable_hash = sess->auth_hash_buf + offset;
+ #ifdef CONFIG_AUTH_ENHANCE
+-		int ret = do_encryption(sess->auth_hash_buf,
+-			sizeof(sess->auth_hash_buf),
+-			MAX_SHA_256_SZ * (NUM_OF_SO + 1),
++		int ret = do_encryption(executable_hash, bytes, MAX_SHA_256_SZ,
+ 			sess->secure_info.crypto_info.key);
++
+ 		if (ret) {
+ 			tloge("hash encryption failed ret=%d\n", ret);
+ 			return ret;
+ 		}
+ #endif
+ 		if (memcpy_s(mb_pack->login_data, sizeof(mb_pack->login_data),
+-			sess->auth_hash_buf,
+-			sizeof(sess->auth_hash_buf))) {
++			executable_hash, bytes)) {
+ 			tloge("copy login data failed\n");
+ 			return -EFAULT;
+ 		}
+ 		smc_cmd->login_data_phy = virt_to_phys(mb_pack->login_data);
+ 		smc_cmd->login_data_h_addr =
+ 			virt_to_phys(mb_pack->login_data) >> ADDR_TRANS_NUM;
+-		smc_cmd->login_data_len = MAX_SHA_256_SZ * (NUM_OF_SO + 1);
++		smc_cmd->login_data_len = MAX_SHA_256_SZ;
+ 	} else {
+ 		smc_cmd->login_data_phy = 0;
+ 		smc_cmd->login_data_h_addr = 0;

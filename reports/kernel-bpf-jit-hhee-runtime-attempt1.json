@@ -1,0 +1,210 @@
+{
+  "status": "device_probe_failed",
+  "created_utc": "2026-11-08T21:36:36.783725+00:00",
+  "boot_id": "738e0462-918d-4f26-9bf5-1e44f7ca139e",
+  "kernel_sha256": "0447ca3f6ca4ab0c6fb883865a6af6811bcfef88d028dd9a1a910d6ed3083ad0",
+  "initial_sysctls": {
+    "bpf_jit_enable": 0,
+    "bpf_jit_harden": 0,
+    "bpf_jit_kallsyms": 0,
+    "bpf_jit_limit": 33554432
+  },
+  "tests": {
+    "interpreter/interpreter": {
+      "started_utc": "2026-11-08T21:36:40.847176+00:00",
+      "binary_sha256": "8a425d41c002254343d85306c660e6874ef62db0ec5f84ee64d760a2f13b4f39",
+      "mode": "interpreter",
+      "executed_on_device": true,
+      "stdout_path": "work/kernel-bpf-jit-hhee/runtime-output/interpreter-interpreter.stdout",
+      "stderr_path": "work/kernel-bpf-jit-hhee/runtime-output/interpreter-interpreter.stderr",
+      "returncode": 0,
+      "stdout": "JIT_SETTINGS_APPLIED\nBPF JIT execution probe EXPECT_JIT=0\nJIT_PHASE LOAD_BEGIN name=simple_return64\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=simple_return64 id=5 jit=0 xlat=16 tag=6797324cf0fc664d\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nPASS two-instruction execution without helpers\nJIT_PHASE LOAD_BEGIN name=arithmetic\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=arithmetic id=6 jit=0 xlat=544 tag=ea1a16f1c76275c3\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nPASS 32/64-bit arithmetic, zero extension, signed/unsigned branches and endian conversion\nJIT_PHASE LOAD_BEGIN name=packet_helpers\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=packet_helpers id=7 jit=0 xlat=248 tag=acb80765730cfb4b\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nPASS packet ABS/IND loads, stack spill, u32 random, 64-bit boottime and CPU helpers\nJIT_PHASE LOAD_BEGIN name=tail_callee\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_callee id=8 jit=0 xlat=104 tag=7170be8717bf4222\nJIT_PHASE LOAD_BEGIN name=tail_0\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_0 id=9 jit=0 xlat=152 tag=f513bb52a0b27dce\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nJIT_PHASE LOAD_BEGIN name=tail_max_minus_1\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_max_minus_1 id=10 jit=0 xlat=152 tag=afdc634720d77261\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nJIT_PHASE LOAD_BEGIN name=tail_empty\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_empty id=11 jit=0 xlat=152 tag=03aaa5360a740b53\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nJIT_PHASE LOAD_BEGIN name=tail_max\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_max id=12 jit=0 xlat=152 tag=59ba49123bf69ece\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nJIT_PHASE LOAD_BEGIN name=tail_sign_bit\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_sign_bit id=13 jit=0 xlat=152 tag=4157bf1c6f965c53\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nJIT_PHASE LOAD_BEGIN name=tail_u32_max\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_u32_max id=14 jit=0 xlat=152 tag=ffd8bfb8c4b79317\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nJIT_PHASE LOAD_BEGIN name=tail_high32_low0\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_high32_low0 id=15 jit=0 xlat=152 tag=78dbb62d9259564a\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nJIT_PHASE LOAD_BEGIN name=tail_high32_low2\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_high32_low2 id=16 jit=0 xlat=152 tag=4262f890073da09c\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nJIT_PHASE LOAD_BEGIN name=tail_high32_low3\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_high32_low3 id=17 jit=0 xlat=152 tag=e56bccfe914a47a3\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nJIT_PHASE LOAD_BEGIN name=tail_high32_max_low0\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_high32_max_low0 id=18 jit=0 xlat=152 tag=584a19c3ed056022\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nJIT_PHASE LOAD_BEGIN name=tail_depth\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_depth id=19 jit=0 xlat=152 tag=1833c3126cbafbd7\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nPASS tail-call indices including high32 values, empty slots and legacy depth34\nJIT_PHASE LOAD_BEGIN name=large_1200_adds\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=large_1200_adds id=20 jit=0 xlat=9704 tag=5216e83a9b0cfe8a\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nPASS 32 large-program load/execute/close cycles; JIT byte range=0..0\nBPF_JIT_PROBE_PASSED\n",
+      "stderr": "",
+      "finished_utc": "2026-11-08T21:36:42.168516+00:00",
+      "passed": true
+    },
+    "interpreter/object": {
+      "started_utc": "2026-11-08T21:36:42.555026+00:00",
+      "binary_sha256": "bdf9b5b89a8966a52b75de96524079a763f7a82ea4ca1bbb9f636033ada41338",
+      "mode": "interpreter",
+      "executed_on_device": true,
+      "stdout_path": "work/kernel-bpf-jit-hhee/runtime-output/interpreter-object.stdout",
+      "stderr_path": "work/kernel-bpf-jit-hhee/runtime-output/interpreter-object.stderr",
+      "returncode": 0,
+      "stdout": "JIT_SETTINGS_APPLIED\nBPF object probe: temporary maps and programs; no attachment or pinning\nPASS metadata prefix sizes, zero extension, user faults and command boundaries\nPASS ARRAY/LRU/LPM metadata, ID enumeration, descriptor ownership and access modes\nPASS program IDs, truthful interpreter lengths, stable SHA1 tag and unsupported dumps\nPASS FD-independent map tags, program-held map lifetime and final RCU release\nPASS child UID65534/capability isolation, ID access checks and held-FD metadata; unprivileged_bpf_disabled=0\nPASS 2400 map lifecycles and 5000 concurrent enumeration attempts; opened=4487 disappeared-before-open=118\nBPF_OBJECT_PROBE_PASSED\n",
+      "stderr": "",
+      "finished_utc": "2026-11-08T21:36:42.717407+00:00",
+      "passed": true
+    },
+    "interpreter/lru": {
+      "started_utc": "2026-11-08T21:36:42.953695+00:00",
+      "binary_sha256": "7ac40ff967811e4244ab9edcbcb31d6537b37679259169bc37ebd74a7ef63407",
+      "mode": "interpreter",
+      "executed_on_device": true,
+      "stdout_path": "work/kernel-bpf-jit-hhee/runtime-output/interpreter-lru.stdout",
+      "stderr_path": "work/kernel-bpf-jit-hhee/runtime-output/interpreter-lru.stderr",
+      "returncode": 0,
+      "stdout": "JIT_SETTINGS_APPLIED\nPASS LRU attributes and unimplemented type/flags rejected\nPASS LRU packet reference, syscall non-touch, eviction, values and iteration\nObserved pinned stable Linux capacity-one BPF_EXIST eviction limitation\nPASS 3000 replacements with Android cache layout 4/4\nPASS 3000 replacements with Android cache layout 12/8\nPASS 20000 operations by 4 separate CPU-pinned processes\nPASS LPM map syscalls, capacity, prefix matching and iteration\nLRU_PROBE_PASSED\n",
+      "stderr": "",
+      "finished_utc": "2026-11-08T21:36:44.234825+00:00",
+      "passed": true
+    },
+    "interpreter/boottime": {
+      "started_utc": "2026-11-08T21:36:44.637095+00:00",
+      "binary_sha256": "cef446c5cc2e2594271f710fb3cbe83a6043ed4673f0f63b700fbb6a752f8d0b",
+      "mode": "interpreter",
+      "executed_on_device": true,
+      "stdout_path": "work/kernel-bpf-jit-hhee/runtime-output/interpreter-boottime.stdout",
+      "stderr_path": "work/kernel-bpf-jit-hhee/runtime-output/interpreter-boottime.stderr",
+      "returncode": 0,
+      "stdout": "JIT_SETTINGS_APPLIED\nBPF boottime probe: temporary maps and process-local socket filter\nPASS LPM map syscalls, capacity, prefix matching and iteration\nChecking verifier program type 8\nChecking verifier program type 3\nChecking verifier program type 1\nChecking verifier program type 6\nChecking boottime program type 1\nChecking boottime program type 3\nChecking boottime program type 6\nChecking boottime program type 8\nPASS boottime helper in four enabled program types; reserved IDs rejected\nKprobe program type unavailable as expected (CONFIG_KPROBES=n)\nCLOCK before=121309568210 helper=121309573940 after=121309579148\nCLOCK before=121309769252 helper=121309772898 after=121309780190\nCLOCK before=121309979148 helper=121309983315 after=121309988523\nPASS actual helper execution on three private datagrams\nSuspend/resume and concurrent execution are not tested.\n",
+      "stderr": "",
+      "finished_utc": "2026-11-08T21:36:44.717635+00:00",
+      "passed": true
+    },
+    "jit/jit": {
+      "started_utc": "2026-11-08T21:36:44.963154+00:00",
+      "binary_sha256": "7e1532fe309b8ac53d444a2e8a16f98628352304a6f750cd7fc802d62e1087fb",
+      "mode": "jit",
+      "executed_on_device": true,
+      "stdout_path": "work/kernel-bpf-jit-hhee/runtime-output/jit-jit.stdout",
+      "stderr_path": "work/kernel-bpf-jit-hhee/runtime-output/jit-jit.stderr",
+      "returncode": 0,
+      "stdout": "JIT_SETTINGS_APPLIED\nBPF JIT execution probe EXPECT_JIT=1\nJIT_PHASE LOAD_BEGIN name=simple_return64\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=simple_return64 id=65 jit=64 xlat=16 tag=6797324cf0fc664d\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nPASS two-instruction execution without helpers\nJIT_PHASE LOAD_BEGIN name=arithmetic\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=arithmetic id=66 jit=524 xlat=544 tag=ea1a16f1c76275c3\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nPASS 32/64-bit arithmetic, zero extension, signed/unsigned branches and endian conversion\nJIT_PHASE LOAD_BEGIN name=packet_helpers\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=packet_helpers id=67 jit=540 xlat=248 tag=acb80765730cfb4b\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nPASS packet ABS/IND loads, stack spill, u32 random, 64-bit boottime and CPU helpers\nJIT_PHASE LOAD_BEGIN name=tail_callee\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_callee id=68 jit=160 xlat=104 tag=7170be8717bf4222\nJIT_PHASE LOAD_BEGIN name=tail_0\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_0 id=69 jit=256 xlat=152 tag=f513bb52a0b27dce\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nJIT_PHASE LOAD_BEGIN name=tail_max_minus_1\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_max_minus_1 id=70 jit=256 xlat=152 tag=afdc634720d77261\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nJIT_PHASE LOAD_BEGIN name=tail_empty\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_empty id=71 jit=256 xlat=152 tag=03aaa5360a740b53\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nJIT_PHASE LOAD_BEGIN name=tail_max\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_max id=72 jit=256 xlat=152 tag=59ba49123bf69ece\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nJIT_PHASE LOAD_BEGIN name=tail_sign_bit\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_sign_bit id=73 jit=260 xlat=152 tag=4157bf1c6f965c53\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nJIT_PHASE LOAD_BEGIN name=tail_u32_max\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_u32_max id=74 jit=260 xlat=152 tag=ffd8bfb8c4b79317\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nJIT_PHASE LOAD_BEGIN name=tail_high32_low0\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_high32_low0 id=75 jit=260 xlat=152 tag=78dbb62d9259564a\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nJIT_PHASE LOAD_BEGIN name=tail_high32_low2\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_high32_low2 id=76 jit=260 xlat=152 tag=4262f890073da09c\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nJIT_PHASE LOAD_BEGIN name=tail_high32_low3\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_high32_low3 id=77 jit=260 xlat=152 tag=e56bccfe914a47a3\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nJIT_PHASE LOAD_BEGIN name=tail_high32_max_low0\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_high32_max_low0 id=78 jit=264 xlat=152 tag=584a19c3ed056022\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nJIT_PHASE LOAD_BEGIN name=tail_depth\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_depth id=79 jit=268 xlat=152 tag=1833c3126cbafbd7\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nPASS tail-call indices including high32 values, empty slots and legacy depth34\nJIT_PHASE LOAD_BEGIN name=large_1200_adds\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=large_1200_adds id=80 jit=9760 xlat=9704 tag=5216e83a9b0cfe8a\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nPASS 32 large-program load/execute/close cycles; JIT byte range=9760..9760\nBPF_JIT_PROBE_PASSED\n",
+      "stderr": "",
+      "finished_utc": "2026-11-08T21:36:45.048868+00:00",
+      "passed": true
+    },
+    "jit/object-jit": {
+      "started_utc": "2026-11-08T21:36:45.331513+00:00",
+      "binary_sha256": "4f19b61ef880ae22f403bf94bab0663c793b9068734564b5cd76a9faba50d9bc",
+      "mode": "jit",
+      "executed_on_device": true,
+      "stdout_path": "work/kernel-bpf-jit-hhee/runtime-output/jit-object-jit.stdout",
+      "stderr_path": "work/kernel-bpf-jit-hhee/runtime-output/jit-object-jit.stderr",
+      "returncode": 0,
+      "stdout": "JIT_SETTINGS_APPLIED\nBPF object probe: temporary maps and programs; no attachment or pinning\nPASS metadata prefix sizes, zero extension, user faults and command boundaries\nPASS ARRAY/LRU/LPM metadata, ID enumeration, descriptor ownership and access modes\nPASS program IDs, truthful interpreter lengths, stable SHA1 tag and unsupported dumps\nPASS FD-independent map tags, program-held map lifetime and final RCU release\nPASS child UID65534/capability isolation, ID access checks and held-FD metadata; unprivileged_bpf_disabled=0\nPASS 2400 map lifecycles and 5000 concurrent enumeration attempts; opened=4493 disappeared-before-open=94\nBPF_OBJECT_PROBE_PASSED\n",
+      "stderr": "",
+      "finished_utc": "2026-11-08T21:36:45.496238+00:00",
+      "passed": true
+    },
+    "jit/lru": {
+      "started_utc": "2026-11-08T21:36:45.707920+00:00",
+      "binary_sha256": "7ac40ff967811e4244ab9edcbcb31d6537b37679259169bc37ebd74a7ef63407",
+      "mode": "jit",
+      "executed_on_device": true,
+      "stdout_path": "work/kernel-bpf-jit-hhee/runtime-output/jit-lru.stdout",
+      "stderr_path": "work/kernel-bpf-jit-hhee/runtime-output/jit-lru.stderr",
+      "returncode": 0,
+      "stdout": "JIT_SETTINGS_APPLIED\nPASS LRU attributes and unimplemented type/flags rejected\nPASS LRU packet reference, syscall non-touch, eviction, values and iteration\nObserved pinned stable Linux capacity-one BPF_EXIST eviction limitation\nPASS 3000 replacements with Android cache layout 4/4\nPASS 3000 replacements with Android cache layout 12/8\nPASS 20000 operations by 4 separate CPU-pinned processes\nPASS LPM map syscalls, capacity, prefix matching and iteration\nLRU_PROBE_PASSED\n",
+      "stderr": "",
+      "finished_utc": "2026-11-08T21:36:45.799326+00:00",
+      "passed": true
+    },
+    "jit/boottime": {
+      "started_utc": "2026-11-08T21:36:46.063289+00:00",
+      "binary_sha256": "cef446c5cc2e2594271f710fb3cbe83a6043ed4673f0f63b700fbb6a752f8d0b",
+      "mode": "jit",
+      "executed_on_device": true,
+      "stdout_path": "work/kernel-bpf-jit-hhee/runtime-output/jit-boottime.stdout",
+      "stderr_path": "work/kernel-bpf-jit-hhee/runtime-output/jit-boottime.stderr",
+      "returncode": 0,
+      "stdout": "JIT_SETTINGS_APPLIED\nBPF boottime probe: temporary maps and process-local socket filter\nPASS LPM map syscalls, capacity, prefix matching and iteration\nChecking verifier program type 8\nChecking verifier program type 3\nChecking verifier program type 1\nChecking verifier program type 6\nChecking boottime program type 1\nChecking boottime program type 3\nChecking boottime program type 6\nChecking boottime program type 8\nPASS boottime helper in four enabled program types; reserved IDs rejected\nKprobe program type unavailable as expected (CONFIG_KPROBES=n)\nCLOCK before=122742678627 helper=122742682273 after=122742684877\nCLOCK before=122742761960 helper=122742763523 after=122742765606\nCLOCK before=122742830189 helper=122742831752 after=122742833314\nPASS actual helper execution on three private datagrams\nSuspend/resume and concurrent execution are not tested.\n",
+      "stderr": "",
+      "finished_utc": "2026-11-08T21:36:46.149368+00:00",
+      "passed": true
+    },
+    "hardened_jit/jit": {
+      "started_utc": "2026-11-08T21:36:46.403334+00:00",
+      "binary_sha256": "7e1532fe309b8ac53d444a2e8a16f98628352304a6f750cd7fc802d62e1087fb",
+      "mode": "hardened_jit",
+      "executed_on_device": true,
+      "stdout_path": "work/kernel-bpf-jit-hhee/runtime-output/hardened_jit-jit.stdout",
+      "stderr_path": "work/kernel-bpf-jit-hhee/runtime-output/hardened_jit-jit.stderr",
+      "returncode": 1,
+      "stdout": "JIT_SETTINGS_APPLIED\nBPF JIT execution probe EXPECT_JIT=1\nJIT_PHASE LOAD_BEGIN name=simple_return64\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=simple_return64 id=125 jit=84 xlat=32 tag=6797324cf0fc664d\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nPASS two-instruction execution without helpers\nJIT_PHASE LOAD_BEGIN name=arithmetic\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=arithmetic id=126 jit=1184 xlat=1168 tag=ea1a16f1c76275c3\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nPASS 32/64-bit arithmetic, zero extension, signed/unsigned branches and endian conversion\nJIT_PHASE LOAD_BEGIN name=packet_helpers\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=packet_helpers id=127 jit=796 xlat=480 tag=acb80765730cfb4b\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nPASS packet ABS/IND loads, stack spill, u32 random, 64-bit boottime and CPU helpers\nJIT_PHASE LOAD_BEGIN name=tail_callee\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_callee id=128 jit=284 xlat=224 tag=7170be8717bf4222\nJIT_PHASE LOAD_BEGIN name=tail_0\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_0 id=129 jit=464 xlat=352 tag=f513bb52a0b27dce\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nJIT_PHASE LOAD_BEGIN name=tail_max_minus_1\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_max_minus_1 id=130 jit=464 xlat=352 tag=afdc634720d77261\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nJIT_PHASE LOAD_BEGIN name=tail_empty\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_empty id=131 jit=464 xlat=352 tag=03aaa5360a740b53\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nJIT_PHASE LOAD_BEGIN name=tail_max\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_max id=132 jit=464 xlat=352 tag=59ba49123bf69ece\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nJIT_PHASE LOAD_BEGIN name=tail_sign_bit\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_sign_bit id=133 jit=464 xlat=352 tag=4157bf1c6f965c53\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nJIT_PHASE LOAD_BEGIN name=tail_u32_max\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_u32_max id=134 jit=464 xlat=352 tag=ffd8bfb8c4b79317\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nJIT_PHASE LOAD_BEGIN name=tail_high32_low0\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_high32_low0 id=135 jit=464 xlat=352 tag=78dbb62d9259564a\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nJIT_PHASE LOAD_BEGIN name=tail_high32_low2\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_high32_low2 id=136 jit=464 xlat=352 tag=4262f890073da09c\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nJIT_PHASE LOAD_BEGIN name=tail_high32_low3\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_high32_low3 id=137 jit=464 xlat=352 tag=e56bccfe914a47a3\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nJIT_PHASE LOAD_BEGIN name=tail_high32_max_low0\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_high32_max_low0 id=138 jit=464 xlat=352 tag=584a19c3ed056022\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nJIT_PHASE LOAD_BEGIN name=tail_depth\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=tail_depth id=139 jit=424 xlat=312 tag=1833c3126cbafbd7\nJIT_PHASE ATTACH_BEGIN\nJIT_PHASE ATTACH_RETURNED\nJIT_PHASE SEND_BEGIN\nJIT_PHASE SEND_RETURNED\nJIT_PHASE RECEIVE_RETURNED\nPASS tail-call indices including high32 values, empty slots and legacy depth34\nJIT_PHASE LOAD_BEGIN name=large_1200_adds\nJIT_PHASE LOAD_RETURNED\nJIT_PROGRAM name=large_1200_adds id=140 jit=29064 xlat=29008 tag=5216e83a9b0cfe8a\nJIT_PHASE ATTACH_BEGIN\nFAIL attach owned socket filter result=-12 expected=0\n",
+      "stderr": "",
+      "finished_utc": "2026-11-08T21:36:46.506637+00:00",
+      "passed": false
+    }
+  },
+  "sysctl_range_checks": [
+    {
+      "key": "bpf_jit_enable",
+      "value": -1,
+      "write_returncode": 1,
+      "stderr": "",
+      "value_unchanged": true
+    },
+    {
+      "key": "bpf_jit_enable",
+      "value": 3,
+      "write_returncode": 1,
+      "stderr": "",
+      "value_unchanged": true
+    },
+    {
+      "key": "bpf_jit_harden",
+      "value": -1,
+      "write_returncode": 1,
+      "stderr": "",
+      "value_unchanged": true
+    },
+    {
+      "key": "bpf_jit_harden",
+      "value": 3,
+      "write_returncode": 1,
+      "stderr": "",
+      "value_unchanged": true
+    },
+    {
+      "key": "bpf_jit_kallsyms",
+      "value": -1,
+      "write_returncode": 1,
+      "stderr": "",
+      "value_unchanged": true
+    },
+    {
+      "key": "bpf_jit_kallsyms",
+      "value": 2,
+      "write_returncode": 1,
+      "stderr": "",
+      "value_unchanged": true
+    },
+    {
+      "key": "bpf_jit_limit",
+      "value": 0,
+      "write_returncode": 0,
+      "stderr": "",
+      "value_unchanged": true
+    },
+    {
+      "key": "bpf_jit_limit",
+      "value": -1,
+      "write_returncode": 0,
+      "stderr": "",
+      "value_unchanged": true
+    },
+    {
+      "key": "bpf_jit_limit",
+      "value": 9223372036854775807,
+      "write_returncode": 0,
+      "stderr": "",
+      "value_unchanged": true
+    }
+  ],
+  "limitations": [
+    "Temporary socket filters and maps; no Android 17 loader, production network interface or cgroup attachment.",
+    "The dropped-privilege metadata child retains its parent SELinux domain.",
+    "Bounded allocation churn and host stubs do not prove race freedom or complete verifier/JIT correctness."
+  ],
+  "sysctl_restore_returncode": 0,
+  "final_sysctls": {
+    "bpf_jit_enable": 0,
+    "bpf_jit_harden": 0,
+    "bpf_jit_kallsyms": 0,
+    "bpf_jit_limit": 33554432
+  },
+  "sysctl_restoration_verified": true,
+  "finished_utc": "2026-11-08T21:36:46.793727+00:00"
+}

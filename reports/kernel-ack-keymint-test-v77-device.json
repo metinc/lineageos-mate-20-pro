@@ -1,0 +1,63 @@
+{
+  "status": "gpu_rendered_two_buffers_direct_scanout_guard_failed_reference_restored",
+  "before_boot_id": "d8ca1a1c-caea-4cf2-8fbe-a8d3b86c8ed0",
+  "battery_capacity": 100,
+  "battery_temperature": 240,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "a675013bcc6020371d58aa6564cdae67f737941c231b45a56bc6668b1d536bc1",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-1b2bb72e3006/kernel.img",
+  "kernel_sha256": "1b2bb72e300663927bcc225e35854332bb13da0cde2d1df97f020030e9124cdc",
+  "kernel_build_id": "a16749c369a0e749920506072853e6c4c562d10c",
+  "system_image": {
+    "path": "work/ack-mali-images-v1/system.img",
+    "sha256": "39c5b205a2d1c22162f5a8f975ec5200a85ed7df883962a0010dcc52cfeef658",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "d6a744d3d8dbcd031a9326bed720c52d68ccd0a61df1546f9018f44e81c69fd3",
+  "battery_nv_preflight": {
+    "boot_id": "d8ca1a1c-caea-4cf2-8fbe-a8d3b86c8ed0",
+    "cycle_hundredths": 53,
+    "learned_full_uah": 3866458,
+    "helper_sha256": "f8cb4b6d6a6db2e475308d92bd3552194312e021ca7b9408677fcd2520488387",
+    "raw_sha256": "ce3ddcbbabc9cff8966f968e695127d6380286c0513f28bcaa888f09f5e2a0eb",
+    "path": "work/kernel-ack-6.18/keymint-test-v77-device/preflight-battery-nv.bin"
+  },
+  "graphics_vendor_image": {
+    "path": "work/ack-mali-images-v1/vendor.img",
+    "sha256": "b86801c729e3fe6b2cbca38ca9aa2a67fb2da91eb896f2447b99707724cde526",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-14T01:00:10.080145+00:00",
+  "flash_returncode": 0,
+  "flash_output": "d8ca1a1c-caea-4cf2-8fbe-a8d3b86c8ed0\n100\n240\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.195 secs (129055507 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "1f71df4e-046c-4bd8-98ce-6bd2aaf68248",
+  "live_kernel_build_id_verified": true,
+  "online_cpus": "0-7",
+  "gpu": {
+    "renderer": "Mali-G76 MC10 (Panfrost)",
+    "gpu_buffers_rendered_and_read_back": 2,
+    "panfrost_job_irq_count": 2,
+    "gpu_frequency_vote_khz": 128000,
+    "video_output_verified": false
+  },
+  "display": {
+    "dss_irq_count": 4513,
+    "first_direct_update": "failed -ENODEV; geometry/address or SMMU guard",
+    "second_flip": "failed",
+    "kernel_warning": true,
+    "post_test_taint": 512
+  },
+  "logs": {
+    "path": "work/kernel-ack-6.18/keymint-test-v77-device/gpu-kms-dmesg.txt",
+    "sha256": "caf71d38a1c8dcbc2c754c83ea5ec914cce0a4045f2c70571308013b96f1da74"
+  },
+  "reference_restored_and_ramdisk_unchanged": true,
+  "reference_android_boot_completed": true,
+  "reference_android_boot_id": "789b9cbb-7a25-4634-8f14-a88212a3b84c",
+  "battery_percent": 100,
+  "limitation": "GPU test is native pre-Android; no SurfaceFlinger acceleration or working direct scanout proven."
+}

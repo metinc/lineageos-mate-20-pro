@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+on post-fs-data
+    start vendor.lya-motion-hal
+
+service vendor.lya-motion-hal /vendor/bin/hw/android.hardware.sensors-service.lya --start-hub
+    class hal
+    interface aidl android.hardware.sensors.ISensors/default
+    user system
+    group system

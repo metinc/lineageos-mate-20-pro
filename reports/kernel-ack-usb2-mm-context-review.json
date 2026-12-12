@@ -1,0 +1,288 @@
+{
+  "schema_version": 1,
+  "status": "completed_read_only_source_and_exact_elf_audit",
+  "created_utc": "2026-11-10T16:39:07.037971+00:00",
+  "scope": "Huawei4.9 working reference versus exact failed ACK6.18 context-switch/ASID/PAN/TLBI/HHEE contracts. No device action, build, source edit, or compatibility fix.",
+  "inputs": [
+    {
+      "path": "work/kernel-screen-log/kernel/source/arch/arm64/mm/proc.S",
+      "sha256": "e2757ef5783e2444dfd4063e2d382d234cf7c167b3bd3753b7095d7711c09581"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/arch/arm64/mm/context.c",
+      "sha256": "fde9a41ddbc5a792106772229890e911705af64f55977e1f76e8cd4aa5419743"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/arch/arm64/mm/fault.c",
+      "sha256": "aec152c781a24b370c09f31abb65378eb0bc6bedc6a1db86bc37396107fb07f1"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/arch/arm64/mm/mmu.c",
+      "sha256": "a31ea69b2c90388254de8e3e3a922a686b973f1663f3bf53eedf167e3ee9e9ba"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/arch/arm64/include/asm/mmu_context.h",
+      "sha256": "d1cef8dc9a9341ffa00d0f8640d2f8845637918c3ac9741f446cc8aaaccf58af"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/arch/arm64/include/asm/tlbflush.h",
+      "sha256": "eefb4077a582bc8336ddf481919506196119b17b5c47e221837838fc03f5e914"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/arch/arm64/include/asm/uaccess.h",
+      "sha256": "8c396b4c27ab2371a716ae1fe4c57bd04cb26c8e674bc3d2fe09a9a64ff72142"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/arch/arm64/include/asm/mmu.h",
+      "sha256": "868df55afdd7120896522dd19049fbd2fbd53f477e728f928d56c02aaf90854a"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/arch/arm64/include/asm/pgtable-hwdef.h",
+      "sha256": "9e4bcca1fb47378b16b76896dd6bcda5706d65896450a3a8cdf75e47e1847ecf"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/arch/arm64/kernel/entry.S",
+      "sha256": "52c8864c85772f2dd203743972150130a0b7e0cfec8aa1492997b9aee7b87206"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/arch/arm64/kernel/process.c",
+      "sha256": "d7b1348a42d15955cf710dedd1a2789db8329d0287c9ab84bff434c5dfc5e380"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/include/linux/hisi/hisi_hhee.h",
+      "sha256": "f52e8e736505a5b73a84270ceb99d0fb23e228b37c8c6966db75036be69c5589"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/drivers/hisi/hhee/hkip/critdata.c",
+      "sha256": "9bff03dc9474e7472dc5ee2d613348e1361cabae13c0f72b833e269ec34f7638"
+    },
+    {
+      "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/mm/context.c",
+      "sha256": "e9a19455022663241d5373ac00e08fc5c11b62394fd7d95df428b811745a81d5"
+    },
+    {
+      "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/mmu_context.h",
+      "sha256": "f636996df82d060f597c41981a2e27903588aa977f9835ad660d83c548d8e0ff"
+    },
+    {
+      "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/tlbflush.h",
+      "sha256": "ca570334df4d143b2a02e1212bdd27af35cdc6df1046e65de9f80d052063e866"
+    },
+    {
+      "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/uaccess.h",
+      "sha256": "979847d2e0aca3728a1c51122fe9b78fde931cd8bf0b01a3071b17354b9bb7f1"
+    },
+    {
+      "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/mmu.h",
+      "sha256": "f7276e9c46f7c02b291c979517aa91ff3ce918b71a8e9e09966bf949957f063f"
+    },
+    {
+      "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/pgtable-hwdef.h",
+      "sha256": "be65029b264f29bda183e491b73620eeb5b4a4272f86c40c0e121d69346fd388"
+    },
+    {
+      "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/pgtable.h",
+      "sha256": "b13bebf61e8be968ebfee6fbd7f376d12d61b02801d5fd03a6246eaf30bf9fb8"
+    },
+    {
+      "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/kernel/cpufeature.c",
+      "sha256": "6554aa4188aab76eb85dc9fdfee47472056bb85bd9410c6322a75930e36b613f"
+    },
+    {
+      "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/kernel/cpu_errata.c",
+      "sha256": "b665927a9c93713ee139311a354400cc9b9418e2c5651d81afe6c4868634adc4"
+    },
+    {
+      "path": "work/kernel-ack-6.18/usb-runtime/reference.config",
+      "sha256": "aee9f910330a5d15ada2c06642b7849b6391730dbecea05922c03ac1e4d4787d"
+    },
+    {
+      "path": "artifacts/kernel-ack-usb-fault-test-65473d3c7521/kernel.config",
+      "sha256": "0c137fe3426c20765156f7020308baa28757c43952facc734e8a7a0fa8d90042"
+    },
+    {
+      "path": "work/kernel-ack-6.18/legacy-cpu/rollback/early/dmesg.txt",
+      "sha256": "acf42f3c7c3cd7b6c199d974a8f0a33d08fd1c67800921d1ecc2d1d2f9e664e9"
+    },
+    {
+      "path": "work/kernel-ack-6.18/usb2-fault-device/independent-raw-fault-review.json",
+      "sha256": "5aedc2327c79fc2f865f046817e5639e6c7d08ad39d74dd3ca1e7d03e06d7e6e"
+    },
+    {
+      "path": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/vmlinux",
+      "sha256": "947837a7232f7243d380145396ff012136085b9787dcdf9f19422d0e4313ed16"
+    },
+    {
+      "path": "artifacts/kernel-ack-usb-fault-test-65473d3c7521/vmlinux",
+      "sha256": "99d218d8c8ad08d78b1fccfae17ef52a0878483d4ed6d57948ee4a82cdaaa9d5"
+    }
+  ],
+  "physical_evidence": {
+    "source": "work/kernel-ack-6.18/usb2-fault-device/independent-raw-fault-review.json",
+    "raw": {
+      "far": "0x204000",
+      "pc": "0x204000",
+      "lr": "0x204000",
+      "sp": "0x7fc4600450",
+      "esr": "0x8200000f",
+      "sctlr_el1": "0x3475591d",
+      "tcr_el1": "0x32b5593519",
+      "ttbr0_el1": "0x101c11000",
+      "ttbr1_el1": null,
+      "far_pte": "0x00c00001016aefc3"
+    },
+    "interpretation": "Lower-EL instruction permission fault on RW non-executable data; no permission relaxation justified. Parent saved FP/LR overwrite exactly matches child watchdog prologue pair at the same stack virtual addresses. Strong cross-process stack visibility evidence, not yet identification of COW, TLB, ASID, cache, or firmware cause.",
+    "important_limit": "Captured PTE belongs to FAR/data0x204000, not the corrupted stack page. No parent/child stack PFN pair, live TTBR1, or COW transition has yet been captured."
+  },
+  "register_decode": {
+    "tcr": {
+      "T0SZ": 25,
+      "T1SZ": 25,
+      "A1": 1,
+      "AS": 1,
+      "IPS": 2,
+      "TG0": 0,
+      "TG1": 2,
+      "IRGN0": 1,
+      "ORGN0": 1,
+      "SH0": 3,
+      "IRGN1": 1,
+      "ORGN1": 1,
+      "SH1": 3,
+      "EPD0": 0,
+      "EPD1": 0,
+      "TBI0": 1,
+      "HA": 0,
+      "HD": 0
+    },
+    "sctlr": {
+      "M": 1,
+      "C": 1,
+      "I": 1,
+      "WXN": 0,
+      "SPAN": 0,
+      "E0E": 0,
+      "EE": 0
+    }
+  },
+  "findings": [
+    {
+      "priority": 1,
+      "id": "ttbr1_asid_missing_measurement",
+      "finding": "Both kernels use TCR.A1 and place ASID in TTBR1[63:48]. Exact configs both disable SW_TTBR0_PAN, so neither needs an ASID copy in TTBR0. Observed TTBR0 high ASID bits zero are expected and do not establish missing ASID.",
+      "evidence": [
+        "work/kernel-screen-log/kernel/source/arch/arm64/mm/proc.S:140-151",
+        "work/kernel-screen-log/kernel/source/arch/arm64/include/asm/mmu.h:21-37",
+        "work/kernel-ack-6.18/lya-kernel/arch/arm64/mm/context.c:349-371",
+        "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/mmu.h:13-64",
+        "work/kernel-screen-log/kernel/source/arch/arm64/include/asm/pgtable-hwdef.h:280-281",
+        "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/pgtable-hwdef.h:308-309"
+      ],
+      "next_check": "Capture parent and child mm context.id/ASID, pgd physical address, and post-switch TTBR0/TTBR1/TCR together. Compare ASID selected by actual TCR.A1 with intended next mm."
+    },
+    {
+      "priority": 2,
+      "id": "ordered_ttbr_write_sequence_delta",
+      "finding": "Working4.9 uses reserved TTBR0+ISB, TTBR1 ASID+ISB, target TTBR0+ISB. ACK emits reserved TTBR0, TTBR1, target TTBR0 then one ISB. Exact ELF disassembly confirms this difference; no finding that upstream grouped sequence is architecturally invalid or that firmware needs old ISBs.",
+      "evidence": [
+        "work/kernel-screen-log/kernel/source/arch/arm64/include/asm/mmu_context.h:46-58",
+        "work/kernel-screen-log/kernel/source/arch/arm64/mm/proc.S:140-151",
+        "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/mmu_context.h:43-61",
+        "work/kernel-ack-6.18/lya-kernel/arch/arm64/mm/context.c:349-371"
+      ],
+      "elf_details": {
+        "reference": "TTBR1=x2, TTBR0=x0; reserved root written by caller",
+        "ack": "ffffffc08003b834 TTBR0=x10; b838 TTBR1=x8; b83c TTBR0=x9; b840 ISB"
+      },
+      "next_check": "Use the paired register/PTE capture before testing an old-order compatibility variant. If a later variant is needed, change only the barriers and repeat the same clone isolation oracle."
+    },
+    {
+      "priority": 3,
+      "id": "tlbi_fork_contract_present",
+      "finding": "Both fork paths write-protect parent mappings and flush_tlb_mm(oldmm) before releasing parent mmap lock. Both full-mm flushes use DSB ISHST, ASIDE1IS with ASID shifted48, DSB ISH. ACK adds capability-guarded completion workarounds and secondary-TLB notifier; local_flush_tlb_all sequence is unchanged. No omitted basic parent fork TLBI found.",
+      "evidence": [
+        "work/kernel-screen-log/kernel/source/kernel/fork.c:725",
+        "work/kernel-ack-6.18/lya-kernel/mm/mmap.c:1893",
+        "work/kernel-screen-log/kernel/source/arch/arm64/include/asm/tlbflush.h:90-124",
+        "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/tlbflush.h:209-238",
+        "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/tlbflush.h:324-375"
+      ],
+      "caution": "ACK CONFIG_ARM64_ERRATUM_2441007=n omits A55 repeat-TLBI option; source documents a cross-CPU BBM scenario, while this trial maxcpus=1 and straightforward fork provide no positive evidence for that erratum. Do not label this omission as cause.",
+      "next_check": "Record actual parent ASID operand and stack PTE before/after write protection and full-mm flush, then first parent/child write fault and resulting PTE/PFN. A table descriptor alone cannot show stale cached translations."
+    },
+    {
+      "priority": 4,
+      "id": "runtime_feature_gates_not_config_only",
+      "finding": "ACK compiles CNP and KPTI; old reference disables KPTI. Runtime activity is not established by config. Old measured boot MIDR411fd050 is Cortex-A55; ACK safe-lists A55 for KPTI, KASLR is disabled, and there is no kpti forcing argument. This source therefore predicts KPTI off for the single-CPU trial, pending a direct capability capture. Observed real user TTBR0 low bit0 is inconsistent with CNP being applied to that root unless effective ASID were reserved0.",
+      "evidence": [
+        "work/kernel-ack-6.18/legacy-cpu/rollback/early/dmesg.txt:3",
+        "work/kernel-ack-6.18/lya-kernel/arch/arm64/kernel/cpufeature.c:1794-1867",
+        "work/kernel-ack-6.18/lya-kernel/arch/arm64/kernel/cpufeature.c:2730-2738",
+        "work/kernel-ack-6.18/lya-kernel/arch/arm64/mm/context.c:355-361"
+      ],
+      "next_check": "Log MIDR, ID_AA64MMFR0/MMFR2/ISAR0 and runtime KPTI/CNP/LSE capability booleans once. Do not disable unrelated features blindly."
+    },
+    {
+      "priority": 5,
+      "id": "pan_not_hidden_root_here",
+      "finding": "Both exact configs have hardware PAN enabled and software TTBR0 PAN disabled. Both PAN initializers clear SCTLR.SPAN and enable PSTATE.PAN. The captured late SCTLR.SPAN0 is expected. SW-PAN root replacement code in uaccess is excluded here; the generic warning that any EL1 TTBR0 snapshot must be a reserved root does not apply to this selected build. Its TTBR0 matches the independently printed user pgdp.",
+      "evidence": [
+        "work/kernel-screen-log/kernel/source/arch/arm64/mm/fault.c:740-752",
+        "work/kernel-ack-6.18/lya-kernel/arch/arm64/kernel/cpufeature.c:2170-2180",
+        "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/uaccess.h:58-144",
+        "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/mmu_context.h:209-229"
+      ],
+      "next_check": "Preserve PAN/NX. Capture actual page tables and ASID rather than relaxing access protection."
+    },
+    {
+      "priority": 6,
+      "id": "hhee_calls_are_not_user_mm_switch_abi",
+      "finding": "The audited working cpu_do_switch_mm, context/TLBI and user page-table helpers use direct MSR/TLBI/stores; no per-mm HHEE call found. Existing HHEE entry.S hook restores task addr_limit bookkeeping only on EL1 exception return. hkip_init_task copies uid/gid root and addr_limit bits, not pgd/ASID/PTEs. HHEE_RET_TO_USER/HCR/VTTBR/stage2-info identifiers exist in a header, but no callsites to these identifiers were found in the source search. Their presence is not documentation of a required MM switching protocol or proof they are safe/implemented.",
+      "evidence": [
+        "work/kernel-screen-log/kernel/source/arch/arm64/kernel/entry.S:179-192",
+        "work/kernel-screen-log/kernel/source/arch/arm64/kernel/entry.S:252-285",
+        "work/kernel-screen-log/kernel/source/drivers/hisi/hhee/hkip/critdata.c:116-144",
+        "work/kernel-screen-log/kernel/source/include/linux/hisi/hisi_hhee.h:33-55",
+        "work/kernel-screen-log/kernel/source/arch/arm64/mm/mmu.c:400-424"
+      ],
+      "next_check": "First verify ordinary register and page-table state. Do not add guessed HVC calls or assert a firmware trap cause from opaque archived firmware."
+    },
+    {
+      "priority": 7,
+      "id": "secondary_concrete_deltas",
+      "finding": "Working PID_IN_CONTEXTIDR=y writes task PID+ISB; ACK=n omits it. ASID selection is architecturally distinct. Old reference reports65536ASIDs, so old generation step1<<asid_bits and new1<<16 agree for that observed16-bit size. ACK cmpxchg/LSE paths and page-table store primitives differ; runtime LSE use remains unmeasured. ACK PA_BITS48 phys_to_ttbr is identity; captured PGD/PTE addresses above4GiB fit observed TCR.IPS2 (40bit). No truncation was found in this context path.",
+      "evidence": [
+        "work/kernel-screen-log/kernel/source/arch/arm64/include/asm/mmu_context.h:34-40",
+        "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/mmu_context.h:31-38",
+        "work/kernel-screen-log/kernel/source/arch/arm64/mm/context.c:40-70",
+        "work/kernel-ack-6.18/lya-kernel/arch/arm64/mm/context.c:34-58",
+        "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/pgtable.h:1613-1618",
+        "work/kernel-ack-6.18/legacy-cpu/rollback/early/dmesg.txt:446"
+      ],
+      "next_check": "Include CONTEXTIDR in snapshot for comparison; keep PID/ASID claims separate. A future QEMU isolation test with RAM above4GiB would cover a missing hardware-address range, but cannot emulate vendor EL2 semantics."
+    }
+  ],
+  "minimal_next_capture": [
+    "Use one bounded diagnostic run that labels parent/child mm and clone return; preserve same raw clone SIGCHLD-only semantics and give the child an independent stack to avoid losing PID1 diagnostics while testing private sentinels.",
+    "Before parent fork flush: record parent/child pgd, their stack VA/PTE/PFN, parent context.id and exact TLBI ASID operand; distinguish not-yet-allocated child ASID0 from actual first switch.",
+    "At first child switch and parent switch-back: record intended next pgd/ASID, readback TTBR0/TTBR1/TCR/CONTEXTIDR and runtime feature flags. Store bounded records and print after locks/critical transitions.",
+    "At first write-fault/COW for relevant stack or private sentinel page: record task PID/mm, VA, incoming PTE and resulting PTE/PFN. After child store, compare physical-page contents and both PTEs under correct lifetime/locking. Same initial shared read-only PFN is normal; after private writes isolation must hold.",
+    "Keep observed instruction fault protection intact. If paired records show correct software PTEs but incorrect register readbacks or private-memory visibility, select one targeted compatibility experiment based on that evidence."
+  ],
+  "proof_boundaries": [
+    "Source comparison does not identify root cause or prove firmware interception.",
+    "No actual parent/child MMU state was newly measured.",
+    "On-disk instruction bytes are verified; runtime alternative patching or external interception was not measured.",
+    "KPTI prediction depends on same observed boot CPU and effective arguments; direct ACK runtime flags are still needed."
+  ],
+  "disassembly_evidence": [
+    {
+      "path": "work/kernel-ack-6.18/usb2-fault-device/mm-context-audit/ack-cpu_do_switch_mm.txt",
+      "sha256": "15602b994085c3c193b9251cbd171890ac6f759f5297346e9c3d76ecc05f004b"
+    },
+    {
+      "path": "work/kernel-ack-6.18/usb2-fault-device/mm-context-audit/reference-cpu_do_switch_mm.txt",
+      "sha256": "88ebb56b86d285c69f7e5cf0ab120ccec488b2853e8e5338d95ee252617ed60d"
+    }
+  ]
+}

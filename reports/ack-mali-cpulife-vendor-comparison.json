@@ -1,0 +1,65 @@
+{
+  "status": "selected_files_compared_not_device_tested",
+  "old_vendor_sha256": "f2d2bb9da7efa9bff88c6d47dd77551e874b507939f0e193fa6834ef3af13e46",
+  "new_vendor_sha256": "055274e990fcf6f1f7b0c0cf8163c75e3f908c570a4b3724c335eaee2fe223a1",
+  "files": {
+    "/etc/selinux/vendor_sepolicy.cil": {
+      "old": "27ec2d02dd87f6757931b90f3322b62c6ea488a548c1c1dc80716ac1f5a19d5c",
+      "new": "27ec2d02dd87f6757931b90f3322b62c6ea488a548c1c1dc80716ac1f5a19d5c",
+      "equal": true
+    },
+    "/etc/selinux/vendor_file_contexts": {
+      "old": "7a5ce40b186a7d5e55e6d585e826fbd36cef3f1b341154e5904c36e17b396697",
+      "new": "7a5ce40b186a7d5e55e6d585e826fbd36cef3f1b341154e5904c36e17b396697",
+      "equal": true
+    },
+    "/etc/vintf/manifest.xml": {
+      "old": "d72d65bfaaff9a00bebe2a5867ca891b00afbdb2fd6bb9881d4094adeb7d4844",
+      "new": "d72d65bfaaff9a00bebe2a5867ca891b00afbdb2fd6bb9881d4094adeb7d4844",
+      "equal": true
+    },
+    "/etc/ueventd.rc": {
+      "old": "5be0c0be3f8cdcc7ab5eca285dee5f486d0c8bd1442335fe79bae9fbb575bc63",
+      "new": "5be0c0be3f8cdcc7ab5eca285dee5f486d0c8bd1442335fe79bae9fbb575bc63",
+      "equal": true
+    },
+    "/etc/init/init.lya-ack-graphics.rc": {
+      "old": "0cd29879ef29b9923ec7f68b0e3c266e5c19f28a5396c42c6737051dc9738ee6",
+      "new": "0cd29879ef29b9923ec7f68b0e3c266e5c19f28a5396c42c6737051dc9738ee6",
+      "equal": true
+    },
+    "/bin/hw/android.hardware.composer.hwc3-service.drm": {
+      "old": "269d23ba321904db9e781c396e539c8024aa12ad8b12df5a30f6beb33c16c545",
+      "new": "269d23ba321904db9e781c396e539c8024aa12ad8b12df5a30f6beb33c16c545",
+      "equal": true
+    },
+    "/bin/hw/android.hardware.graphics.allocator-service.minigbm": {
+      "old": "5eb406e1948bc5afb2962ae6a547f34714ff19483fecc9971ab1321ee5a8dc1d",
+      "new": "5eb406e1948bc5afb2962ae6a547f34714ff19483fecc9971ab1321ee5a8dc1d",
+      "equal": true
+    },
+    "/lib/libminigbm_gralloc.so": {
+      "old": "58808371095e2af4bb4ec01d15d258c71bac8f704f84d55e2df5c4e28467bbc3",
+      "new": "2a3bf3a93dde7f6d44b36f25d556d0b5c01a01cf779efec36cc181f6a9452545",
+      "equal": false
+    },
+    "/lib64/libminigbm_gralloc.so": {
+      "old": "abb24db0fbe37d311300bb8b8bc3e1d816ed06cd842b4ea35ace57d3ebb50b30",
+      "new": "b97af8362787efd58be711c0ffbc22949339dc06e5fa937fae9d7d4ff4a63836",
+      "equal": false
+    },
+    "/lib/hw/mapper.minigbm.so": {
+      "old": "a79751382dfacd662b6783324690243525f06d4b8883e0396155c7b8098cc6f8",
+      "new": "a79751382dfacd662b6783324690243525f06d4b8883e0396155c7b8098cc6f8",
+      "equal": true
+    },
+    "/lib64/hw/mapper.minigbm.so": {
+      "old": "95f6744cee70f44db4e177197af7fe20930244b7587a0cd8a74a0d7db9fbc7bd",
+      "new": "2f86d45b2259a141b3280e5b695442eb576c631dc6177eef3af15553c07ced72",
+      "equal": false
+    }
+  },
+  "limitations": [
+    "Selected files only; no combined init or device test."
+  ]
+}

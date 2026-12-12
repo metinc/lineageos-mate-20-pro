@@ -1,0 +1,39 @@
+Subject: [PATCH] Look up the installed EMUI Gatekeeper app
+
+Decode the exact legacy Gatekeeper UUID and ask TrustedCore whether the
+application is resident. The reference ships no external app file.
+
+diff --git a/drivers/hisi/tzdriver/core/session_manager.c b/drivers/hisi/tzdriver/core/session_manager.c
+--- a/drivers/hisi/tzdriver/core/session_manager.c
++++ b/drivers/hisi/tzdriver/core/session_manager.c
+@@ -329,10 +329,14 @@
+ int tc_ns_load_secfile(struct tc_ns_dev_file *dev_file,
+ 	const void __user *argp)
+ {
+-	/* UUIDs in the EMUI client layout for the installed fingerprint TAs. */
++	/* UUIDs in the EMUI client layout for the installed biometric TAs. */
+ 	static const u8 lya_fp_baikal_uuid[UUID_LEN] = {
+ 		0x3d, 0xe4, 0x23, 0xa4, 0xfd, 0xab, 0x1f, 0x44,
+ 		0xb8, 0x9d, 0x39, 0xe3, 0x9f, 0x3d, 0x7f, 0x65,
++	};
++	static const u8 lya_gatekeeper_uuid[UUID_LEN] = {
++		0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b,
++		0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b,
+ 	};
+ 	static const u8 lya_fp_sensor_info_uuid[UUID_LEN] = {
+ 		0xb2, 0xbf, 0x1b, 0xfd, 0x62, 0x9a, 0x27, 0x4b,
+@@ -366,7 +370,13 @@
+ 	}
+ 
+ 	mutex_lock(&g_load_app_lock);
+-	if (ioctl_arg.secfile_type == LOAD_TA) {
++	if (!memcmp(request.emui_request.uuid, lya_gatekeeper_uuid, UUID_LEN)) {
++		/* The stock Gatekeeper client looks up the resident application. */
++		ret = tc_ns_need_load_image(dev_file->dev_file_id,
++			lya_gatekeeper_uuid, UUID_LEN);
++		if (ret == 1)
++			ret = -ENOENT;
++	} else if (ioctl_arg.secfile_type == LOAD_TA) {
+ 		ret = tc_ns_need_load_image(dev_file->dev_file_id,
+ 			ioctl_arg.uuid, (unsigned int)UUID_LEN);
+ 		if (ret == 1) /* 1 means we need to load image */

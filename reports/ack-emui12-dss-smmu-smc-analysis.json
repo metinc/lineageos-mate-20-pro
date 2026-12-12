@@ -1,0 +1,27 @@
+{
+  "status": "pinned_binary_instruction_sequence_matches_smmu_init_smc_not_executed",
+  "inputs": {
+    "work/reference/huawei-emui12-142/kernel.raw": "5882bf506cddf951a45e38bff513dcd71bc23971923948525c4995e028b3de2c",
+    "work/reference/huawei-emui12-142/kernel.kallsyms": "93dd2c9fa3b3360a818b46e9d9c2f20461f7e067b42bababfd221217251ba484",
+    "reports/huawei-emui12-142-kernel-reference.json": "b8cb43d59468a42af8774ac42645b70dc77c05baae8b958fb2e8fdf3056eedff",
+    "work/kernel-4.14-review/source/include/linux/hisi/hisi_drmdriver.h": "98dd69795b692840cee871ee1217a164ccfc0d38f84690a9bac7c06a7aee71f4",
+    "scripts/analyze_ack_emui12_dss_smc.py": "e4ee2067bae4a2e59f3aa2863a28178337f3677cd4dc4a107eab18c381b5bab2"
+  },
+  "symbol_base": "0xffffff8008080000",
+  "init_symbol": "hisi_dss_smmu_on.cfi",
+  "call_site": "0xffffff80089b78a0",
+  "target_symbol": "atfd_hisi_service_access_register_smc.cfi",
+  "target": "0xffffff80093dfef0",
+  "arguments": [
+    "0xc500aa01",
+    "0x00abcde0",
+    "0x2",
+    "0x55bbcce7"
+  ],
+  "limitations": [
+    "Kallsyms extraction warned about address encoding; instruction and branch alignment were independently checked, but runtime execution is not established.",
+    "The SMC return, firmware behavior, and safe use under ACK remain unknown.",
+    "The analysis does not establish a DMA completion signal."
+  ],
+  "hardware_tested": false
+}

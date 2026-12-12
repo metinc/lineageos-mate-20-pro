@@ -1,0 +1,37 @@
+{
+  "status": "passed",
+  "runs": [
+    {
+      "mode": "generic",
+      "exit_code": 0,
+      "output": "28171 assertions; 18000 model operations; 2049-node depth; faults and deferred frees passed"
+    },
+    {
+      "mode": "efficient_unaligned_64bit",
+      "exit_code": 0,
+      "output": "28171 assertions; 18000 model operations; 2049-node depth; faults and deferred frees passed"
+    }
+  ],
+  "compiler_flags": [
+    "-std=gnu11",
+    "-O1",
+    "-g",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-Wno-unused-function",
+    "-fno-strict-aliasing",
+    "-fsanitize=address,undefined",
+    "-fno-omit-frame-pointer"
+  ],
+  "asan_options": "detect_leaks=0",
+  "implementation_sha256": "aa3caf08fd00f1f9de486eb3d5b83f48a3aa9f5e604cd653e57eb6d76d88ac2d",
+  "harness_sha256": {
+    "verify_bpf_lpm.py": "d52ec5834f08933b438a3ea336f93cf1ab10714e1f892240f747cea8afe19cc0",
+    "lpm_host.c": "2c5e1dd181f2c6483c88f085c2f111633da736f00cbf4b40feb33c4f84ee266f",
+    "lpm_host_shim.h": "af38edfdf44db4b929f0a62c2d53cfa2a75a1b5320c0cfcd427623c5ca9d6930"
+  },
+  "scope": "Actual map implementation and registration; host stubs for allocation, memlock, locks, queued RCU callbacks. Sequential model comparison, not a kernel concurrency or syscall test.",
+  "target_runtime_tested": false,
+  "flash_ready": false
+}

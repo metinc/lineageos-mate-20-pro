@@ -1,0 +1,59 @@
+{
+  "status": "metadata_access_corrected_image_built_static_checked_not_device_tested",
+  "hardware_tested": false,
+  "image": {
+    "path": "artifacts/android17-system-8fe8dbe8fa2c/system.img",
+    "sha256": "8fe8dbe8fa2cca505c80917a31da51a1e71766ed7dcd933160ddd993275b1837",
+    "bytes": 3741319168
+  },
+  "critical_files": {
+    "system/bin/init": {
+      "sha256": "16ab89e856152bd3a47214e746d3abc400daf6b1cb6732444821229fc8c7e5a6",
+      "bytes": 2629464
+    },
+    "system/bin/bootstrap/linker64": {
+      "sha256": "3d7ed14c64641a309872a7ac6999d48205c45564bfecfe5cbc0b119905f96bc7",
+      "bytes": 2413856
+    },
+    "system/build.prop": {
+      "sha256": "a086ac3c975a94d2d689d9778f14d8f7157dba5548b1c55bf01438e2a6102e4d",
+      "bytes": 8039
+    },
+    "system/etc/task_profiles/cgroups_28.json": {
+      "sha256": "161b4354ba862af4f24808d5ced6716bd20ee7af5ef76efe9efafc92879fce65",
+      "bytes": 187
+    },
+    "system/etc/init/hw/init.lya-ack.rc": {
+      "sha256": "6070ba8772d49aa1b37b1aabbfd4fe15895c6fd25e15684646465dae7b03dba6",
+      "bytes": 601
+    },
+    "system/etc/init/hw/init.lya-ack-platform.rc": {
+      "sha256": "68f9d3ecf6d983b9ef8efe07f91ef6669dc73e78c8dd8c4dbd3a4e0511cd001d",
+      "bytes": 703
+    },
+    "system/etc/fstab.lya": {
+      "sha256": "5d14077a217e76e44c6f82821c1131673fb2febdf3c3ae1930914158c4a555be",
+      "bytes": 622
+    },
+    "system/bin/rw-system.sh": {
+      "sha256": "466946e33ee14fbbec0c4b07f696c5c49ab646400e13d268caccf74d1d188a5a",
+      "bytes": 54704
+    }
+  },
+  "inputs": {
+    "device/huawei/lya/ack/android-init/init.lya-ack.rc": "6070ba8772d49aa1b37b1aabbfd4fe15895c6fd25e15684646465dae7b03dba6",
+    "device/huawei/lya/ack/android-init/init.lya-ack-platform.rc": "68f9d3ecf6d983b9ef8efe07f91ef6669dc73e78c8dd8c4dbd3a4e0511cd001d",
+    "patches/legacy/028-treble-skip-legacy-fixups-for-ack-core.patch": "49833421fa00fe42ad7e5c7267b63ad17cb8cd6d77fb63dd0ef7a5dbe59e02a9",
+    "work/android/system/core/init/import_parser.cpp": "a5abcc4638f548fa1a489edbe4dba19a28065cac8a26ad6d370bf9f6b0bc2bf8",
+    "work/out-gapps/target/product/lya/system/etc/init/aconfigd.rc": "78d6bb311aa7126384da4b59780d4a87d9b321c4fd211d04e1339fbd8975447b",
+    "reports/image-core-v3-gapps.json": "56d5486effb9260b99ab7fe3d5397ae261b906c65579d4f3bc182ef5ef48bd47",
+    "work/kernel-ack-6.18/core-init-v3/system-build.log": "71c9e058105fe2b6143a6c3638dbe090bed82e883d8a263a0998a8f4dd4fec1e",
+    "work/kernel-ack-6.18/core-v3-device/new-image-file-hashes.json": "87d7e1cc2b66dea061cbf2a50140804d02e6c99b94a6fab46de5cf156817f282"
+  },
+  "changes": [
+    "Early metadata root uses0755 so system Aconfig processes can traverse it; child permissions remain controlled."
+  ],
+  "limits": [
+    "Device boot, PRNG service transaction, RAM-Data, Android USB and graphical Android are still unproven."
+  ]
+}

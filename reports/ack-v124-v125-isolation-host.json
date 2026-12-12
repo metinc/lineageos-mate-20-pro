@@ -1,0 +1,43 @@
+{
+  "status": "host_only_v124_v125_comparison",
+  "images": {
+    "v124": {
+      "kernel": "artifacts/kernel-ack-keymint-test-3a351cf0471f/kernel.img",
+      "kernel_sha256": "3a351cf0471fd804993c3174f3ca5183982dc73e1b90b07d81f87f6a3ea2dcda",
+      "config_sha256": "89dfdbcf5ddf5da6901b973d715cc6f81bc34974328c15474c56d05501dfea2d",
+      "dtb_sha256": "4600852995888a7a44f1dc67b02eec5f15e451a720673ec0490884e05943f5db",
+      "cpio_sha256": "a55806a00b04e87f74506e3d2c36f5b5f4ff51ad62f90ee8b46de08ddfc42fcd",
+      "init_binary_sha256": "75afb4da8e47f03062f409ff8a28a0ad6b65cb5f863fc5b3cd155f43b9010dbf"
+    },
+    "v125": {
+      "kernel": "artifacts/kernel-ack-keymint-test-d181680e3ac7/kernel.img",
+      "kernel_sha256": "d181680e3ac76049cb06c3e4978bf1c0a6a068e5913f14f78797cacc7fa84b1e",
+      "config_sha256": "0dffd5d83dc6b447002010c2d49ac88ffb2b0105f7888edd3fb4ae86ebac2e79",
+      "dtb_sha256": "4600852995888a7a44f1dc67b02eec5f15e451a720673ec0490884e05943f5db",
+      "cpio_sha256": "b9c4a9de4df02049599750aea1cc1223ecc2f56dcf1488efaf43466073677ec8",
+      "init_binary_sha256": "21bc1eebb018ff599a55f898734a7888adedef59d60b42979c136538848306ba"
+    }
+  },
+  "config_removed_in_v125": [
+    "CONFIG_HUAWEI_LYA_DSS_OVL_FLUSH=y"
+  ],
+  "config_added_in_v125": [],
+  "cpio_entries_different": [
+    "sbin/lya-usb-init"
+  ],
+  "selected_supervisor_sources_identical": [
+    "init.cpp",
+    "android-handoff.h",
+    "android-handoff-ids.h",
+    "gpu-diagnostic-arm.h",
+    "rebind.h",
+    "android-rebind.h",
+    "socket_filter.h",
+    "properties.cpp"
+  ],
+  "limitations": [
+    "Configuration and selected source comparison do not prove binary equivalence outside the tested option.",
+    "The rebuilt supervisor executable differs and must be considered when interpreting a device comparison.",
+    "Neither image comparison nor source equality proves runtime behavior."
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "status": "kernel_vintf_compatible",
+  "returncode": 0,
+  "last_stdout": [
+    "COMPATIBLE"
+  ],
+  "kernel_config_sha256": "b7ee05967a7d5425c02c1382e203dbe1dc457d37c2d506966c330cc7a6c84b14",
+  "system_sha256": "9f1a3cb282fe89c7bd723e61e843ff89a8651edc675ff6710e58cf42b51cd150",
+  "vendor_sha256": "dcb6398ef33d5349526c28cf9a3002a8173de86783d06a86e894cb14487ee397",
+  "limitations": [
+    "The matching 202604 kernel matrix declares the 6.18 minimum but contains no kernel configuration keys; this result primarily verifies the kernel-version constraint.",
+    "Uses a diagnostic system and an empty ODM; it does not establish runtime HAL behavior or physical DMA retirement."
+  ],
+  "negative_control": {
+    "kernel_release": "3.10.0",
+    "returncode": 65,
+    "result": "INCOMPATIBLE"
+  },
+  "evidence": {
+    "check-kernel.stdout": {
+      "path": "work/ack-mali-built-vendor-vintf/check-kernel.stdout",
+      "sha256": "e8d7a1e0d40ed7eb3bef7a59aa9f1fb31cb283dbf37913a1dbeccaf8fff18a82"
+    },
+    "check-kernel.stderr": {
+      "path": "work/ack-mali-built-vendor-vintf/check-kernel.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "kernel-negative.stdout": {
+      "path": "work/ack-mali-built-vendor-vintf/kernel-negative.stdout",
+      "sha256": "0bbcf479c92357549dcfd363c311b1800034e83a859e5a731457b336d67bca37"
+    },
+    "kernel-negative.stderr": {
+      "path": "work/ack-mali-built-vendor-vintf/kernel-negative.stderr",
+      "sha256": "d676b6181a347edb4963aa284323d26b18e633adb0289b5f2776fe56bf112eef"
+    }
+  }
+}

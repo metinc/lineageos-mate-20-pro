@@ -1,0 +1,18 @@
+--- a/arch/arm64/mm/context.c
++++ b/arch/arm64/mm/context.c
+@@ -372,7 +372,15 @@
+ 				  read_sysreg(ttbr1_el1), LYA_ISO_SWITCH_BEFORE);
+ 
+ 	cpu_set_reserved_ttbr0_nosync();
++	/* LYA_MM_ORDER_BARRIER_BEGIN: match the measured working switch order. */
++	if (IS_ENABLED(CONFIG_HUAWEI_LYA_LEGACY_CPU_STATE))
++		isb();
++	/* LYA_MM_ORDER_BARRIER_END */
+ 	write_sysreg(ttbr1, ttbr1_el1);
++	/* LYA_MM_ORDER_BARRIER_BEGIN: match the measured working switch order. */
++	if (IS_ENABLED(CONFIG_HUAWEI_LYA_LEGACY_CPU_STATE))
++		isb();
++	/* LYA_MM_ORDER_BARRIER_END */
+ 	write_sysreg(ttbr0, ttbr0_el1);
+ 	isb();
+ 	post_ttbr_update_workaround();

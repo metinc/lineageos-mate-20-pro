@@ -1,0 +1,150 @@
+--- a/drivers/hisi/tzdriver/teek_ns_client.h
++++ b/drivers/hisi/tzdriver/teek_ns_client.h
+@@ -193,6 +193,7 @@
+  */
+ struct encryption_head {
+ 	int8_t magic[MAGIC_SIZE];
++	uint32_t crc;
+ 	uint32_t payload_len;
+ };
+ 
+--- a/drivers/hisi/tzdriver/auth/security_auth_enhance.c
++++ b/drivers/hisi/tzdriver/auth/security_auth_enhance.c
+@@ -73,8 +73,6 @@
+ }
+ 
+ 
+-#define align_up(x, align) (((x) + ((align) - 1)) & ~((align) - 1))
+-
+ enum SCRAMBLING_ID {
+ 	SCRAMBLING_TOKEN = 0,
+ 	SCRAMBLING_OPERATION = 1,
+@@ -477,20 +475,18 @@
+ 	return ret;
+ }
+ 
+-static int set_encryption_head(struct encryption_head *head,
+-	uint32_t len)
+-{
+-	if (!head || !len) {
+-		tloge("In parameters check failed\n");
+-		return -EINVAL;
+-	}
+-	if (strncpy_s(head->magic, sizeof(head->magic),
+-		MAGIC_STRING, strlen(MAGIC_STRING) + 1)) {
+-		tloge("Copy magic string failed\n");
+-		return -EFAULT;
+-	}
++static void set_encryption_head(struct encryption_head *head,
++	const uint8_t *data, uint32_t len)
++{
++	static_assert(sizeof(*head) == sizeof(struct lya_tc_encryption_head));
++	static_assert(offsetof(struct encryption_head, crc) ==
++		offsetof(struct lya_tc_encryption_head, crc));
++	static_assert(offsetof(struct encryption_head, payload_len) ==
++		offsetof(struct lya_tc_encryption_head, payload_len));
++	memset(head, 0, sizeof(*head));
++	memcpy(head->magic, MAGIC_STRING, sizeof(MAGIC_STRING));
++	head->crc = crc32_le(0, data, len);
+ 	head->payload_len = len;
+-	return 0;
+ }
+ 
+ static int crypto_aescbc_cms_padding(uint8_t *plaintext, uint32_t plaintext_len,
+@@ -658,58 +654,22 @@
+ 	const struct session_secure_info *secure_info,
+ 	uint8_t *enc_secure_params, size_t enc_params_size)
+ {
++	struct lya_tc_session checked = { .phase = LYA_TC_SESSION_KEYS_READY };
++	struct lya_tc_crypto_io crypto;
+ 	int ret;
+-	struct session_secure_params *ree_secure_params = NULL;
+-	uint32_t secure_aligned_size =
+-		align_up(sizeof(*ree_secure_params), CIPHER_BLOCK_BYTESIZE);
+-	uint32_t params_size = secure_aligned_size + IV_BYTESIZE;
+-
+-	if (!secure_info || !enc_secure_params ||
+-		enc_params_size < params_size) {
+-		tloge("invalid enc params\n");
+-		return -EINVAL;
+-	}
+-	ree_secure_params = kzalloc(secure_aligned_size, GFP_KERNEL);
+-	if (ZERO_OR_NULL_PTR((unsigned long)(uintptr_t)ree_secure_params)) {
+-		tloge("Malloc REE session secure parameters buffer failed\n");
+-		return -ENOMEM;
+-	}
+-	/* Transfer chanllenge word to secure world */
+-	ree_secure_params->payload.ree2tee.challenge_word = secure_info->challenge_word;
+-	/* Setting encryption head */
+-	ret = set_encryption_head(&ree_secure_params->head,
+-		sizeof(ree_secure_params->payload));
+-	if (ret) {
+-		tloge("Set encryption head failed, ret = %d\n", ret);
+-		ree_secure_params->payload.ree2tee.challenge_word = 0;
+-		kfree(ree_secure_params);
+-		return -EINVAL;
+-	}
+-	/* Setting padding data */
+-	ret = crypto_aescbc_cms_padding((uint8_t *)ree_secure_params,
+-		secure_aligned_size,
+-		sizeof(struct session_secure_params));
+-	if (ret) {
+-		tloge("Set encryption padding data failed, ret = %d\n", ret);
+-		ree_secure_params->payload.ree2tee.challenge_word = 0;
+-		kfree(ree_secure_params);
+-		return -EINVAL;
+-	}
+-	/* Encrypt buffer with current session key */
+-	ret = crypto_session_aescbc_key256((uint8_t *)ree_secure_params,
+-		secure_aligned_size,
+-		enc_secure_params, params_size, secure_info->crypto_info.key,
+-		NULL, ENCRYPT);
+-	if (ret) {
+-		tloge("Encrypted session secure parameters failed, ret = %d\n",
+-		      ret);
+-		ree_secure_params->payload.ree2tee.challenge_word = 0;
+-		kfree(ree_secure_params);
+-		return -EINVAL;
+-	}
+-	ree_secure_params->payload.ree2tee.challenge_word = 0;
+-	kfree(ree_secure_params);
+-	return 0;
++
++	if (!secure_info || !secure_info->challenge_word || !enc_secure_params ||
++	    enc_params_size < LYA_TC_SESSION_WIRE_BYTES)
++		return -EINVAL;
++	static_assert(sizeof(secure_info->crypto_info.key) == sizeof(checked.info.crypto_info.key));
++	checked.info.challenge_word = secure_info->challenge_word;
++	memcpy(checked.info.crypto_info.key, secure_info->crypto_info.key,
++		sizeof(checked.info.crypto_info.key));
++	lya_tc_crypto_native_init(&crypto);
++	ret = lya_tc_session_open_params(&checked, &crypto, enc_secure_params,
++		LYA_TC_SESSION_WIRE_BYTES);
++	lya_tc_session_clear(&checked);
++	return ret;
+ }
+ 
+ struct get_plaintext_size {
+@@ -728,6 +688,8 @@
+ 	struct encryption_head head;
+ 	int ret;
+ 
++	if (!payload_size)
++		return -EINVAL;
+ 	if (check_param_for_encryption(buffer, buffer_size,
+ 		&plaintext, &ptb_size, key))
+ 		return -EINVAL;
+@@ -742,12 +704,7 @@
+ 		ret = -ENOMEM;
+ 		goto end;
+ 	}
+-	/* Setting encryption head */
+-	ret = set_encryption_head(&head, payload_size);
+-	if (ret) {
+-		tloge("Set encryption head failed, ret = %d\n", ret);
+-		goto end;
+-	}
++	set_encryption_head(&head, plaintext, payload_size);
+ 	ret = memcpy_s((void *)(plaintext + payload_size),
+ 		ptb_size - payload_size, &head, sizeof(head));
+ 	if (ret) {

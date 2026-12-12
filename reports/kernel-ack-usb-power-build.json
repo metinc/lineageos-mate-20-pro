@@ -1,0 +1,54 @@
+{
+  "status": "usb_power_dependencies_host_built_not_flash_ready",
+  "target": "lya_usb_power",
+  "artifacts": {
+    "Image": {
+      "path": "artifacts/kernel-ack-usb-power-2274f4738a71/Image",
+      "sha256": "2274f4738a7193d8416f90dd7b621c4c4c94e1dc32cfad4b7af78184e16e83d7"
+    },
+    "Image.gz": {
+      "path": "artifacts/kernel-ack-usb-power-2274f4738a71/Image.gz",
+      "sha256": "48da1c9bc35b30916812ce3e4ce970862436549b2e6d28e06cdd23bf686cd817"
+    },
+    "vmlinux": {
+      "path": "artifacts/kernel-ack-usb-power-2274f4738a71/vmlinux",
+      "sha256": "81a1dd49a223fc239372e2e513f70d7bbe41baf2012467950c2f1b0efa25d3fb"
+    },
+    "System.map": {
+      "path": "artifacts/kernel-ack-usb-power-2274f4738a71/System.map",
+      "sha256": "5ecb8a92a1d0829a1aad187345b5fd1f1640e9c461481475b5dad87204e8cef5"
+    }
+  },
+  "series_sha256": "6694ea6e56b5d0b08c44b919e589ec338df54298f171f2e16f5d36c76c92a21e",
+  "build_log_sha256": "63aebdda69ddf38ef035da6cf0abfa8a62fced22d3785b704eed9df81cd98c1c",
+  "dt_sha256": "38986b2f09a1de36c872bf577f9d204ac6fde828d7363c8317367103175622f2",
+  "config_sha256": "26752ed4dc26d56ac4d750e8464fbf0fcbfd6a452ac8abda8bc99840fc40b2c5",
+  "source_hashes": {
+    "device/huawei/lya/ack/BUILD.bazel": "c293ba5eb07a5b1713146600f488bdbdc10af4477ffe235d0a66dd5e0e3e5d25",
+    "device/huawei/lya/ack/lya_screen.fragment": "b498c61cc7e0f121eb6859353d0fa6c9cc93fdeb45858b82d800e33b29438cac",
+    "device/huawei/lya/ack/lya_usb_power.fragment": "9c34e626c9e223e701f61aea18b9215adfdcd9bdf485fc37261fdeb707806f3b",
+    "device/huawei/lya/ack/kirin980-lya-usb-power.dts": "30f27f6c2dc3d71621879a727ba413fba2f5eda8c129371af0104cd970d519d8",
+    "device/huawei/lya/ack/usb/hi6421v700-usb-regulator.c": "cc4e344f6979bdae61cad71481d16971146bda379940589085de8152098cbf4e",
+    "device/huawei/lya/ack/usb/hisi-spmi-secure-abi.h": "cb59d7a775e6bc6868bcd02d2a0a267cc3a9f7637c4e70e52baa70d8c78b5544",
+    "device/huawei/lya/ack/usb/hisi-spmi-secure.c": "bfcbc2aee1121667cb6b03afc119724bc8e750cdcb952a68095d71d9ce1f81d7",
+    "device/huawei/lya/ack/usb/lya-usb-active-abb.c": "31580b191d91e319abb30a248dc0a305aa41ed192faad5686647bab8cd10d43e",
+    "device/huawei/lya/ack/usb/lya-usb-active-abb.h": "1ff48d3fc617d3876b0bba7b647474c6bbd3da5a8c6658b551bf98b88eaf7c0e",
+    "device/huawei/lya/ack/usb/lya-usb-clocks.c": "7b09f631e8af22634de3d5900240549e80e3094244a4e954f3f1db1448969b57",
+    "device/huawei/lya/ack/usb/lya-usb-voltage-core.h": "8a8282e7ebdbacf4ce001f9a870783f023e1339653fd6f5aaec22d80345fbe94",
+    "device/huawei/lya/ack/usb/lya-usb-voltage-hwspin.c": "65ce29d98ab8bb56aeb3fda0f8b1c5bd10eddb5950b22daa87639edfcb20c8c3",
+    "device/huawei/lya/ack/usb/lya-usb-voltage.c": "b1f9fb899d012cb200ecde13e80cfaeef1567c443f5e53bb8fa6fb79fc79475c",
+    "device/huawei/lya/ack/usb/lya-usb-voltage.h": "f1e5ecddac89bfdd2a777604c3aba5f97708d77839ec1b074355cba68406d090",
+    "scripts/verify_ack_usb_power.py": "46c1dcd15f724c2c3e4f1f9cbcd427b41a360b1ff904667a5eaeb6ad9d7d49ac"
+  },
+  "spmi_writes_allowed": false,
+  "abb_node_enabled": false,
+  "voltage_consumers": 0,
+  "dwc3_instantiated": false,
+  "hardware_tested": false,
+  "early_boot_layout_tested": false,
+  "limits": [
+    "This new layout has not passed the MMU suite or run on hardware.",
+    "Host transaction tests do not prove firmware completion on the phone.",
+    "No USB PHY, reset manager, gadget enumeration or ADB runtime is connected."
+  ]
+}

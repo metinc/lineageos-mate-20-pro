@@ -1,0 +1,27 @@
+{
+  "status": "real_nested_dispatch_key_and_vbus_epoch_wake_models_passed",
+  "hardware_irq_delivery_tested": false,
+  "hardware_attach_wake_tested": false,
+  "key_only_mask": "0x3f",
+  "key_and_vbus_mask": "0x39",
+  "other_banks_mask": "0xff",
+  "both_latched_edges_delivered": true,
+  "vbus_does_not_report_key_events": true,
+  "epoch_advanced_before_notification": true,
+  "mask_readback_failures_rejected": true,
+  "sim_hpd_hardware_irqs": [
+    11,
+    13
+  ],
+  "sim_hpd_registration_and_readback_failure_verified": true,
+  "modem_ocp_hardware_irq": 8,
+  "modem_ocp_snapshot_and_protective_shutdown_verified": true,
+  "modem_rf_supply_read_sequence_and_error_propagation_verified": true,
+  "inputs": {
+    "scripts/test_ack_pmic_powerkey.py": "57d5129ca9e4a1d9822827327d8747d2fddc69e881a414679c353bf8bcf0c4e9",
+    "device/huawei/lya/ack/input/lya-pmic-powerkey.c": "20914cd9fe34ca3b81448db0291b59692c816877815eb823ace6cf26fd032d4b",
+    "device/huawei/lya/ack/input/lya-pmic-vbus.h": "5202d25371f2a046a6fdcc5ef4c97fefb6cc9907ff433a9b22a9c3e493406c0a",
+    "work/kernel-ack-6.18/keymint-kernel/drivers/base/regmap/regmap-irq.c": "d3787bc9ea355073069752a2e25690253aa387887f1071cbf06bf8c9f30cdf44",
+    "reports/huawei-vbus-irq-reference.json": "e9b62982ee1adcdbdcb6cdbbdc50470f3a3ed200a8cb8153c87908995965b045"
+  }
+}

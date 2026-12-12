@@ -1,0 +1,77 @@
+{
+  "status": "native_usb_stable_over5hours_host_interruption_no_android_handoff_reference_returned",
+  "before_boot_id": "7f513f7f-76c7-4972-b313-87af295c95a8",
+  "battery_capacity": 100,
+  "battery_temperature": 270,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "f763bb4164f24853c42abf3630625e660e4e41ffe0c7927e4bb25f822f869a4e",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-baf02958ce5f/kernel.img",
+  "kernel_sha256": "baf02958ce5fceabd9f3796ffad9441cad8e5a43b2a3cac16d005b217c784724",
+  "kernel_build_id": "9d3574f0103177f97a76b39e9f9ba6389f8dfc7d",
+  "system_image": {
+    "path": "artifacts/android17-ack-graphics-system-8f57c7619366/system.img",
+    "sha256": "8f57c76193667dc932bac9cda3e487d6dcc98f7537018e09674f11c69ce5de72",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "e2ae683acf3edca557e7df94e42a7c1d3c3034c2d686b0c592a69f7a4bd83207",
+  "graphics_vendor_image": {
+    "path": "artifacts/android17-ack-graphics-vendor-61161aa6fcfe/vendor.img",
+    "sha256": "61161aa6fcfea9c2fc1f58d2ba1ac5a4dc9a783ad92dcd4916ed62f4bcc836dd",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-13T01:14:46.146892+00:00",
+  "flash_returncode": 0,
+  "flash_output": "7f513f7f-76c7-4972-b313-87af295c95a8\n100\n270\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.198 secs (127100121 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "reused_kernel_inputs": {
+    "path": "reports/kernel-ack-keymint-test-v26-kernel-inputs.json",
+    "sha256": "85c25c4f2d8e8812a177b905fe094cf2ae0dc500424a508b37447b988db2cd75"
+  },
+  "runtime_profile_intent": "Authenticated guarded test boot: pm.dexopt.first-boot=skip and dalvik.vm.systemuicompilerfilter=skip before SystemServer first-boot sweep",
+  "boot_id": "99882480-60e7-4be4-8be3-42149a1c9d5b",
+  "live_build_id_verified": true,
+  "live_dtb_verified": true,
+  "kernel_tainted": 0,
+  "root_usb_verified": true,
+  "reference_kernel_restored_before_handoff": true,
+  "host_interruption_observed": {
+    "restore_log_hash_mismatch": true,
+    "native_boot_uptime_seconds": 19332.88,
+    "boot_id_unchanged": true,
+    "android_handoff_not_requested": true
+  },
+  "reference_readback_after_interruption": {
+    "path": "work/kernel-ack-6.18/keymint-test-v27-device/reference-readback-after-interruption.txt",
+    "sha256": "b6ca947d22f383cd86a585f1dcd640267a1dcb37a8fa2f5678e0e7c1bc105731"
+  },
+  "interrupted_reference_restore_log": {
+    "path": "work/kernel-ack-6.18/keymint-test-v27-device/restore-before-handoff.log",
+    "sha256": "bffc744c8e9662ab7c1e53abbf035acc08c8660b9cfff1ede77297d147541ef3"
+  },
+  "android_handoff_requested": false,
+  "bringup_dexopt_skip_applied": false,
+  "android_ui_verified": false,
+  "reference_return_verified": true,
+  "reference_boot_completed": true,
+  "reference_boot_id": "a71cc0e8-6064-4fc2-bfb6-64bc2774fc5d",
+  "reference_battery_capacity": 100,
+  "reference_battery_temperature": 240,
+  "reference_return_trigger": "Fresh raw partition readback, then root-only no-argument AArch64 fixed recovery reboot helper; native toybox has no reboot applet",
+  "runtime_evidence": {
+    "work/kernel-ack-6.18/keymint-test-v27-device/restore-before-handoff.interrupted.log": "bfd576b386938aefb52a991d4a6a0c01bf0f9a7bbf135613b8865eac9fd1e08d",
+    "work/kernel-ack-6.18/keymint-test-v27-device/reference-readback-after-interruption.txt": "b6ca947d22f383cd86a585f1dcd640267a1dcb37a8fa2f5678e0e7c1bc105731",
+    "work/kernel-ack-6.18/keymint-test-v27-device/native-reference-reboot-request.txt": "b680650660303fd39b66e736623cd345efc12c8dc5b2287a56e946f090da6fdc",
+    "work/kernel-ack-6.18/keymint-test-v27-device/native-reference-reboot-helper.txt": "259cc0fd76b937f13922b4c1b85e40a7418df0a7aaa331242cdc7099cfd7d156",
+    "work/kernel-ack-6.18/keymint-test-v27-device/reference-after-interruption.txt": "f1830b13f5896da43446dd9b63b31e6c2fa12cd64ae5f512782f8fd406b8e1d2",
+    "work/kernel-ack-6.18/keymint-test-v27-device/reference-boot-completed-after-interruption.txt": "60f8d735ffc1ddbaaea0a98e699e325ce4ca0b612d9a70c1f7b973e59e334a9e",
+    "work/kernel-ack-6.18/keymint-test-v27-device/identity.txt": "4735c53906bcfdef53ee9ab56a02aee98360f07815961dc4e1715b2044909dfb",
+    "work/kernel-ack-6.18/keymint-test-v27-device/notes.bin": "2099190b13de85ddc10a3d67ead0d8e412a9e2ff535a61e4f8eba66bd7116499",
+    "work/kernel-ack-6.18/keymint-test-v27-device/live.dtb": "97d1d0cd2f094fde07059c9652b9b5def6f151b7c885be6a170a49d2efce2a98",
+    "work/kernel-ack-6.18/keymint-test-v27-device/snapshot-index.json": "1ce8e4a3df5259caf3badb5284eaf69bc1d77157cbbe6e4ca1363d40d2a7101a",
+    "work/ack-reference-reboot/reboot.S": "a8771cdf900a9f0f474dd711f56f334397148433e8d5be371d7daa3337b78132",
+    "work/ack-reference-reboot/reboot-reference": "5e415304bdbf1e1eb1b7d9eb400bb73c2301755e8d2b20a74eb17534ac8dd8dd"
+  }
+}

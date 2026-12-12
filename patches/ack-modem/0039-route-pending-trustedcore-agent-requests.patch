@@ -1,0 +1,540 @@
+--- a/drivers/hisi/tzdriver/core/agent.c
++++ b/drivers/hisi/tzdriver/core/agent.c
+@@ -46,6 +46,7 @@
+ #include "agent_rpmb.h"
+ #include "tui.h"
+ #include "ko_adapt.h"
++#include "lya-trustedcore-exchange.h"
+ 
+ #define HASH_FILE_MAX_SIZE         (16 * 1024)
+ #define AGENT_BUFF_SIZE            (4 * 1024)
+@@ -61,6 +62,8 @@
+ };
+ 
+ static struct agent_control g_agent_control;
++static DEFINE_MUTEX(g_agent_registration_lock);
++static bool g_agent_registry_ready;
+ 
+ struct ca_info {
+ 	char path[MAX_PATH_SIZE];
+@@ -375,6 +378,8 @@
+ 	struct smc_event_data *tmp_data = NULL;
+ 	unsigned long flags;
+ 
++	if (!smp_load_acquire(&g_agent_registry_ready))
++		return NULL;
+ 	spin_lock_irqsave(&g_agent_control.lock, flags);
+ 	list_for_each_entry(event_data, &g_agent_control.agent_list, head) {
+ 		if (event_data->agent_id == agent_id) {
+@@ -435,30 +440,6 @@
+ 		return;
+ 
+ 	put_agent_event(event_data);
+-}
+-
+-static int init_agent_context(unsigned int agent_id,
+-	const struct tc_ns_smc_cmd *smc_cmd,
+-	struct smc_event_data **event_data)
+-{
+-	*event_data = find_event_control(agent_id);
+-	if (!(*event_data)) {
+-		tloge("agent %u not exist\n", agent_id);
+-		return -EINVAL;
+-	}
+-	tlogd("agent-0x%x: returning client command", agent_id);
+-
+-#ifdef CONFIG_TEE_TUI
+-	/* store tui working device for terminate tui when device is closed. */
+-	if (agent_id == TEE_TUI_AGENT_ID) {
+-		tloge("TEE_TUI_AGENT_ID: pid-%d", current->pid);
+-		set_tui_caller_info(smc_cmd->dev_file_id, current->pid);
+-	}
+-#endif
+-	isb();
+-	wmb();
+-
+-	return 0;
+ }
+ 
+ static int wait_agent_response(struct smc_event_data *event_data)
+@@ -515,7 +496,6 @@
+ 			} else {
+ 				tloge("CA is killed, no need to \
+ wait agent response\n");
+-				event_data->ret_flag = 0;
+ 				ret = -EFAULT;
+ 			}
+ 		}
+@@ -524,42 +504,90 @@
+ 	return ret;
+ }
+ 
+-int agent_process_work(const struct tc_ns_smc_cmd *smc_cmd,
+-	unsigned int agent_id)
+-{
+-	struct smc_event_data *event_data = NULL;
+-	int ret;
+-
+-	if (!smc_cmd) {
+-		tloge("smc_cmd is null\n");
++static void agent_clear_request(struct smc_event_data *event)
++{
++	unsigned long flags;
++
++	spin_lock_irqsave(&event->request_lock, flags);
++	WRITE_ONCE(event->ret_flag, 0);
++	atomic_set(&event->ca_run, 0);
++	spin_unlock_irqrestore(&event->request_lock, flags);
++}
++
++int agent_process_work(const struct tc_ns_smc_cmd *smc_cmd, unsigned int agent_id)
++{
++	struct smc_event_data *event_data;
++	int ret = -ESHUTDOWN;
++
++	if (!smc_cmd || !agent_id)
+ 		return -EINVAL;
+-	}
+-
+-	if (init_agent_context(agent_id, smc_cmd, &event_data))
+-		return -EINVAL;
+-
+-	if (atomic_read(&event_data->agent_ready) == AGENT_CRASHED) {
+-		tloge("agent 0x%x is killed and restarting\n", agent_id);
+-		put_agent_event(event_data);
+-		return -EFAULT;
+-	}
+-	event_data->ret_flag = 1;
+-	/* Wake up the agent that will process the command */
+-	tlogd("agent process work: wakeup the agent");
++	event_data = find_event_control(agent_id);
++	if (!event_data)
++		return -ENOENT;
++
++	mutex_lock(&event_data->work_lock);
++	if (!event_data->registered || !event_data->agent_buff_kernel ||
++	    !event_data->agent_buff_size || event_data->agent_buff_size > MAILBOX_POOL_SIZE ||
++	    mailbox_mempool_quarantined() ||
++	    atomic_read(&event_data->agent_ready) == AGENT_CRASHED)
++		goto unlock;
++
++#ifdef CONFIG_TEE_TUI
++	if (agent_id == TEE_TUI_AGENT_ID)
++		set_tui_caller_info(smc_cmd->dev_file_id, current->pid);
++#endif
++	dma_rmb();
++	WRITE_ONCE(event_data->ret_flag, 1);
+ 	wake_up(&event_data->wait_event_wq);
+-	tlogd("agent 0x%x request, goto sleep, pe->run=%d\n",
+-	      agent_id, atomic_read(&event_data->ca_run));
+-
+-	ret = wait_agent_response(event_data);
+-	atomic_set(&event_data->ca_run, 0);
++
++	if (atomic_read(&event_data->agent_ready) == AGENT_CRASHED)
++		ret = -EPIPE;
++	else
++		ret = wait_agent_response(event_data);
++	agent_clear_request(event_data);
++	if (!ret && atomic_read(&event_data->agent_ready) == AGENT_CRASHED)
++		ret = -EPIPE;
++	if (!ret)
++		dma_wmb();
++	cmd_monitor_reset_context();
++unlock:
++	mutex_unlock(&event_data->work_lock);
+ 	put_agent_event(event_data);
+-	/*
+-	 * when agent work is done, reset cmd monitor time
+-	 * add agent call count, cause it's a new smc cmd.
+-	 */
+-	cmd_monitor_reset_context();
+-	return ret;
+-}
++	return ret;
++}
++
++static int installed_agent_verify(void *context, const struct lya_tc_command *request,
++	const struct lya_tc_command *reply)
++{
++	if (reply->ret_val != LYA_TC_PENDING2 || !reply->agent_id ||
++	    (reply->cmd_id & LYA_TC_SHADOW_AGENT_FLAG) ||
++	    reply->ca_pid != request->ca_pid ||
++	    reply->dev_file_id != request->dev_file_id)
++		return -EPROTO;
++	return 0;
++}
++
++static int installed_shadow_agent_verify(void *context, const struct lya_tc_command *reply)
++{
++	if (reply->ret_val != LYA_TC_PENDING2 || !reply->agent_id ||
++	    !(reply->cmd_id & LYA_TC_SHADOW_AGENT_FLAG))
++		return -EPROTO;
++	return 0;
++}
++
++static int installed_agent_handle(void *context, const struct lya_tc_command *reply)
++{
++	/* The agent's registered buffer comes from the kernel registry. */
++	struct tc_ns_smc_cmd request = { .dev_file_id = reply->dev_file_id };
++
++	return agent_process_work(&request, reply->agent_id);
++}
++
++const struct lya_tc_exchange_agent_io tc_ns_installed_agent_io = {
++	.verify = installed_agent_verify,
++	.verify_shadow = installed_shadow_agent_verify,
++	.handle = installed_agent_handle,
++};
+ 
+ int is_agent_alive(unsigned int agent_id)
+ {
+@@ -587,10 +615,14 @@
+ 
+ 	event_data = find_event_control(agent_id);
+ 	if (event_data) {
+-		/* only when agent wait event, it's in ready state to work */
+-		atomic_set(&(event_data->agent_ready), AGENT_READY);
++		atomic_cmpxchg(&event_data->agent_ready, AGENT_REGISTERED, AGENT_READY);
+ 		ret = wait_event_interruptible(event_data->wait_event_wq,
+-			event_data->ret_flag);
++			READ_ONCE(event_data->ret_flag) || !READ_ONCE(event_data->registered) ||
++			atomic_read(&event_data->agent_ready) == AGENT_CRASHED);
++		if (!ret && !READ_ONCE(event_data->registered))
++			ret = -ESHUTDOWN;
++		else if (!ret && atomic_read(&event_data->agent_ready) == AGENT_CRASHED)
++			ret = -EPIPE;
+ 		put_agent_event(event_data);
+ 	}
+ 
+@@ -661,15 +693,18 @@
+ 
+ static void process_send_event_response(struct smc_event_data *event_data)
+ {
+-	if (!event_data->ret_flag)
+-		return;
+-
+-	event_data->ret_flag = 0;
+-	/* Send the command back to the TA session waiting for it */
+-	tlogd("agent wakeup ca\n");
+-	atomic_set(&event_data->ca_run, 1);
+-	/* make sure reset working_ca before wakeup CA */
+-	wake_up(&event_data->ca_pending_wq);
++	unsigned long flags;
++	bool pending;
++
++	spin_lock_irqsave(&event_data->request_lock, flags);
++	pending = READ_ONCE(event_data->ret_flag);
++	if (pending) {
++		WRITE_ONCE(event_data->ret_flag, 0);
++		atomic_set(&event_data->ca_run, 1);
++	}
++	spin_unlock_irqrestore(&event_data->request_lock, flags);
++	if (pending)
++		wake_up(&event_data->ca_pending_wq);
+ }
+ 
+ int tc_ns_send_event_response(unsigned int agent_id)
+@@ -700,6 +735,7 @@
+ 
+ 	tloge("agent 0x%x sends answer back\n", agent_id);
+ 	atomic_set(&event_data->agent_ready, AGENT_CRASHED);
++	wake_up_all(&event_data->wait_event_wq);
+ 	process_send_event_response(event_data);
+ 	put_agent_event(event_data);
+ }
+@@ -708,13 +744,9 @@
+ 	struct smc_event_data *event_data)
+ {
+ 	tloge("agent: 0x%x restarting\n", event_data->agent_id);
+-	event_data->ret_flag = 0;
+-	event_data->owner = dev_file;
++	agent_clear_request(event_data);
++	WRITE_ONCE(event_data->owner, dev_file);
+ 	atomic_set(&event_data->agent_ready, AGENT_REGISTERED);
+-	init_waitqueue_head(&(event_data->wait_event_wq));
+-	init_waitqueue_head(&(event_data->send_response_wq));
+-	init_waitqueue_head(&(event_data->ca_pending_wq));
+-	atomic_set(&(event_data->ca_run), 0);
+ }
+ 
+ static int create_new_agent_node(struct tc_ns_dev_file *dev_file,
+@@ -735,6 +767,8 @@
+ 		return -ENOMEM;
+ 	}
+ 	atomic_set(&(*event_data)->usage, 1);
++	mutex_init(&(*event_data)->work_lock);
++	spin_lock_init(&(*event_data)->request_lock);
+ 	(*event_data)->agent_id = agent_id;
+ 	(*event_data)->ret_flag = 0;
+ 	(*event_data)->agent_buff_kernel = *agent_buff;
+@@ -820,42 +854,34 @@
+ }
+ 
+ static int reuse_agent_node(unsigned int agent_id,
+-	struct smc_event_data **event_data, struct tc_ns_dev_file *dev_file, bool *find_flag)
++	struct smc_event_data **event_data, bool *find_flag)
++{
++	struct smc_event_data *agent_node = find_event_control(agent_id);
++	int ret = 0;
++
++	if (!agent_node)
++		return 0;
++	mutex_lock(&agent_node->work_lock);
++	/* The registry and this lookup must be the only remaining owners. */
++	if (!agent_node->registered || atomic_read(&agent_node->agent_ready) != AGENT_CRASHED ||
++	    atomic_read(&agent_node->usage) != 2)
++		ret = -EBUSY;
++	mutex_unlock(&agent_node->work_lock);
++	if (ret)
++		put_agent_event(agent_node);
++	else {
++		*event_data = agent_node;
++		*find_flag = true;
++	}
++	return ret;
++}
++
++static void add_event_node_to_list(struct smc_event_data *event_data)
+ {
+ 	unsigned long flags;
+-	bool flag = false;
+-	struct smc_event_data *agent_node = NULL;
+ 
+ 	spin_lock_irqsave(&g_agent_control.lock, flags);
+-	list_for_each_entry(agent_node, &g_agent_control.agent_list, head) {
+-		if (agent_node->agent_id == agent_id) {
+-			if (atomic_read(&agent_node->agent_ready) != AGENT_CRASHED) {
+-				tloge("no allow agent proc to reg twice\n");
+-				spin_unlock_irqrestore(&g_agent_control.lock, flags);
+-				return -EINVAL;
+-			}
+-			flag = true;
+-			get_agent_event(agent_node);
+-			/*
+-			 * We find the agent event_data aready in agent_list, it indicate agent
+-			 * didn't unregister normally, so the event_data will be reused.
+-			*/
+-			init_restart_agent_node(dev_file, agent_node);
+-			break;
+-		}
+-	}
+-	spin_unlock_irqrestore(&g_agent_control.lock, flags);
+-	*find_flag = flag;
+-	if (flag)
+-		*event_data = agent_node;
+-	return 0;
+-}
+-
+-static void add_event_node_to_list(struct smc_event_data *event_data)
+-{
+-	unsigned long flags;
+-
+-	spin_lock_irqsave(&g_agent_control.lock, flags);
++	WRITE_ONCE(event_data->registered, true);
+ 	list_add_tail(&event_data->head, &g_agent_control.agent_list);
+ 	spin_unlock_irqrestore(&g_agent_control.lock, flags);
+ }
+@@ -915,7 +941,7 @@
+ 	return 0;
+ }
+ 
+-int tc_ns_register_agent(struct tc_ns_dev_file *dev_file,
++static int register_agent(struct tc_ns_dev_file *dev_file,
+ 	unsigned int agent_id, unsigned int buffer_size,
+ 	void **buffer, bool user_agent)
+ {
+@@ -934,7 +960,8 @@
+ 
+ 	size_align = ALIGN(buffer_size, SZ_4K);
+ 
+-	if (reuse_agent_node(agent_id, &event_data, dev_file, &find_flag))
++	ret = reuse_agent_node(agent_id, &event_data, &find_flag);
++	if (ret)
+ 		return ret;
+ 	if (!find_flag) {
+ 		ret = create_new_agent_node(dev_file, &event_data,
+@@ -960,14 +987,29 @@
+ 		}
+ 		add_event_node_to_list(event_data);
+ 	}
+-	if (find_flag)
+-		put_agent_event(event_data); /* match get action */
++	if (find_flag) {
++		mutex_lock(&event_data->work_lock);
++		init_restart_agent_node(dev_file, event_data);
++		mutex_unlock(&event_data->work_lock);
++		put_agent_event(event_data);
++	}
+ 	return 0;
+ 
+ release_rsrc:
+-	if (find_flag)
+-		atomic_set(&event_data->agent_ready, AGENT_CRASHED);
+ 	put_agent_event(event_data);
++	return ret;
++}
++
++int tc_ns_register_agent(struct tc_ns_dev_file *dev_file, unsigned int agent_id,
++	unsigned int buffer_size, void **buffer, bool user_agent)
++{
++	int ret;
++
++	if (!smp_load_acquire(&g_agent_registry_ready))
++		return -ENODEV;
++	mutex_lock(&g_agent_registration_lock);
++	ret = register_agent(dev_file, agent_id, buffer_size, buffer, user_agent);
++	mutex_unlock(&g_agent_registration_lock);
+ 	return ret;
+ }
+ 
+@@ -1012,7 +1054,7 @@
+ 	return false;
+ }
+ 
+-int tc_ns_unregister_agent(unsigned int agent_id)
++static int unregister_agent(unsigned int agent_id)
+ {
+ 	struct smc_event_data *event_data = NULL;
+ 	int ret = 0;
+@@ -1033,6 +1075,7 @@
+ 	event_data = find_event_control(agent_id);
+ 	if (!event_data || !event_data->agent_buff_kernel) {
+ 		tloge("agent is not found or kaddr is not allocated\n");
++		put_agent_event(event_data);
+ 		return -EINVAL;
+ 	}
+ 
+@@ -1042,6 +1085,12 @@
+ 		put_agent_event(event_data);
+ 		return -ENOMEM;
+ 	}
++	if (!mutex_trylock(&event_data->work_lock)) {
++		ret = -EBUSY;
++		goto out;
++	}
++	WRITE_ONCE(event_data->registered, false);
++	mutex_unlock(&event_data->work_lock);
+ 	mb_pack->operation.paramtypes = TEE_PARAM_TYPE_VALUE_INPUT |
+ 		(TEE_PARAM_TYPE_VALUE_INPUT << TEE_PARAM_NUM);
+ 	mb_pack->operation.params[0].value.a =
+@@ -1058,13 +1107,33 @@
+ 	tlogd("unregistering agent 0x%x\n", agent_id);
+ 
+ 	if (!tc_ns_submit_mailbox_command(&smc_cmd, mb_pack, TC_NS_MAILBOX_ONCE)) {
++		wake_up_all(&event_data->wait_event_wq);
+ 		free_event_control(agent_id);
+ 	} else {
++		mutex_lock(&event_data->work_lock);
++		if (!mailbox_mempool_quarantined())
++			WRITE_ONCE(event_data->registered, true);
++		else
++			wake_up_all(&event_data->wait_event_wq);
++		mutex_unlock(&event_data->work_lock);
+ 		ret = -EPERM;
+ 		tloge("unregister agent failed\n");
+ 	}
++out:
+ 	put_agent_event(event_data);
+ 	mailbox_free(mb_pack);
++	return ret;
++}
++
++int tc_ns_unregister_agent(unsigned int agent_id)
++{
++	int ret;
++
++	if (!smp_load_acquire(&g_agent_registry_ready))
++		return -ENODEV;
++	mutex_lock(&g_agent_registration_lock);
++	ret = unregister_agent(agent_id);
++	mutex_unlock(&g_agent_registration_lock);
+ 	return ret;
+ }
+ 
+@@ -1339,6 +1408,7 @@
+ 	spin_lock_init(&g_agent_control.lock);
+ 	INIT_LIST_HEAD(&g_agent_control.agent_list);
+ 	INIT_LIST_HEAD(&g_tee_agent_list);
++	smp_store_release(&g_agent_registry_ready, true);
+ 
+ 	rpmb_agent_register();
+ 	if (tee_agent_kernel_init())
+--- a/drivers/hisi/tzdriver/core/agent.h
++++ b/drivers/hisi/tzdriver/core/agent.h
+@@ -49,6 +49,9 @@
+ struct smc_event_data {
+ 	unsigned int agent_id;
+ 	atomic_t agent_ready;
++	struct mutex work_lock;
++	spinlock_t request_lock;
++	bool registered;
+ 	wait_queue_head_t wait_event_wq;
+ 	int ret_flag; /* indicate whether agent is returned from TEE */
+ 	wait_queue_head_t send_response_wq;
+@@ -91,6 +94,8 @@
+ 
+ void put_agent_event(struct smc_event_data *event_data);
+ 
++struct lya_tc_exchange_agent_io;
++extern const struct lya_tc_exchange_agent_io tc_ns_installed_agent_io;
+ void agent_init(void);
+ void agent_exit(void);
+ struct smc_event_data *find_event_control(unsigned int agent_id);
+--- a/drivers/hisi/tzdriver/agent.h
++++ b/drivers/hisi/tzdriver/agent.h
+@@ -49,6 +49,9 @@
+ struct smc_event_data {
+ 	unsigned int agent_id;
+ 	atomic_t agent_ready;
++	struct mutex work_lock;
++	spinlock_t request_lock;
++	bool registered;
+ 	wait_queue_head_t wait_event_wq;
+ 	int ret_flag; /* indicate whether agent is returned from TEE */
+ 	wait_queue_head_t send_response_wq;
+@@ -91,6 +94,8 @@
+ 
+ void put_agent_event(struct smc_event_data *event_data);
+ 
++struct lya_tc_exchange_agent_io;
++extern const struct lya_tc_exchange_agent_io tc_ns_installed_agent_io;
+ void agent_init(void);
+ void agent_exit(void);
+ struct smc_event_data *find_event_control(unsigned int agent_id);
+--- a/drivers/hisi/tzdriver/core/installed_smc.c
++++ b/drivers/hisi/tzdriver/core/installed_smc.c
+@@ -2,6 +2,7 @@
+ #include <linux/errno.h>
+ #include <linux/string.h>
+ #include <asm/memory.h>
++#include "agent.h"
+ #include "mailbox_mempool.h"
+ #include "smc_smp.h"
+ #include "lya-trustedcore-exchange.h"
+@@ -136,3 +137,11 @@
+ {
+ 	return submit_mailbox_command(cmd, pack, submission, NULL, NULL);
+ }
++
++int tc_ns_bind_installed_exchange(struct lya_tc_exchange_native *native,
++	const struct lya_tc_bootstrap *boot, unsigned int lock_budget, unsigned int budget,
++	unsigned int smc_budget, unsigned int timeout_ms)
++{
++	return lya_tc_exchange_native_bind(native, boot, &tc_ns_installed_agent_io,
++		lock_budget, budget, smc_budget, timeout_ms);
++}
+--- a/drivers/hisi/tzdriver/core/smc_smp.h
++++ b/drivers/hisi/tzdriver/core/smc_smp.h
+@@ -94,6 +94,11 @@
+ 	const struct tc_ns_session *session);
+ int tc_ns_submit_session_params_command(struct tc_ns_smc_cmd *cmd,
+ 	struct mb_cmd_pack *pack, const void *params);
++struct lya_tc_exchange_native;
++struct lya_tc_bootstrap;
++int tc_ns_bind_installed_exchange(struct lya_tc_exchange_native *native,
++	const struct lya_tc_bootstrap *boot, unsigned int lock_budget, unsigned int budget,
++	unsigned int smc_budget, unsigned int timeout_ms);
+ int teeos_log_exception_archive(unsigned int eventid, const char *exceptioninfo);
+ void set_cmd_send_state(void);
+ int init_smc_svc_thread(void);

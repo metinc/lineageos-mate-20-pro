@@ -1,0 +1,60 @@
+--- a/drivers/hisi/modem/drv/sim_hotplug/hisi_sim_hotplug_spmi.c
++++ b/drivers/hisi/modem/drv/sim_hotplug/hisi_sim_hotplug_spmi.c
+@@ -108,6 +108,7 @@
+     u8                      hpd_saved[3];
+     bool                    sci_registered;
+     bool                    slot2_disabled;
++    bool                    sim_only;
+     bool                    simhp_created;
+     bool                    sysfs_created;
+     struct work_struct      sim_hotplug_det_work;
+@@ -357,7 +358,11 @@
+ 
+     mutex_lock(&sim_hpd_config_lock);
+     for (i = 0; i < ARRAY_SIZE(sim_hpd_regs); i++) {
+-        if (i == 1 && !info->mux_sdsim)
++        /*
++         * A SIM-only Slot 2 shares the stock 0x244/0x246 configuration
++         * owned by Slot 1. It owns only its additional HPD rail control.
++         */
++        if (info->sim_only ? i != 1 : (i == 1 && !info->mux_sdsim))
+             continue;
+         ret = spmi_ext_register_readl(info->pmic, sim_hpd_regs[i], &info->hpd_saved[i], 1);
+         if (ret)
+@@ -1274,6 +1279,16 @@
+         return status;
+     }
+ 
++    if (info->sim_only)
++    {
++        int level = gpio_get_value_cansleep(info->det_gpio);
++
++        /* Report the selected interface. The modem probes the card itself. */
++        if (level < 0 || (level == 0) == (info->det_normal_direction == NORMAL_CLOSE))
++            return STATUS_NO_CARD;
++        return STATUS_SIM;
++    }
++
+     if (0 == info->mux_sdsim)
+     {
+         LOGI("sim1 mux_sdsim is 0, as STATUS_SIM return.\n");
+@@ -1533,7 +1548,7 @@
+     bool mux = info->sim_id == SIM1 && info->mux_sdsim;
+     int ret;
+ 
+-    if (!mux && !info->slot2_disabled)
++    if (!mux && !info->slot2_disabled && !info->sim_only)
+         return 0;
+ 
+ #ifdef CONFIG_MMC_DW_MUX_SDSIM
+@@ -1602,7 +1617,10 @@
+     if (info->sim_id != (of_device_is_compatible(dev->of_node, HISILICON_SIM_HOTPLUG1) ? SIM1 : SIM0))
+         return -EINVAL;
+     info->slot2_disabled = of_property_read_bool(dev->of_node, "hisilicon,slot2-disabled");
++    info->sim_only = of_property_read_bool(dev->of_node, "hisilicon,sim-only");
+     if (info->slot2_disabled && info->sim_id != SIM0)
++        return -EINVAL;
++    if (info->sim_only && (info->sim_id != SIM1 || info->mux_sdsim))
+         return -EINVAL;
+     if (info->mux_sdsim && !IS_ENABLED(CONFIG_MMC_DW_MUX_SDSIM))
+         return -EOPNOTSUPP;

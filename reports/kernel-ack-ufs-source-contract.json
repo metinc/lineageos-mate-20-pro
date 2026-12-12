@@ -1,0 +1,152 @@
+{
+  "status": "saved_reference_source_contract_inspected_not_hardware_tested",
+  "device_actions": 0,
+  "kernel_changes": 0,
+  "captured_fdt_node": "/ufs@FF3c0000",
+  "captured_properties": {
+    "compatible": [
+      "hisilicon,kirin-ufs"
+    ],
+    "reg": [
+      0,
+      4282122240,
+      0,
+      131072,
+      0,
+      4282253312,
+      0,
+      4096
+    ],
+    "interrupt-parent": [
+      1
+    ],
+    "interrupts": [
+      0,
+      278,
+      4,
+      0,
+      137,
+      4
+    ],
+    "clock-names": [
+      "clk_ufsio_ref"
+    ],
+    "clocks": [
+      622
+    ],
+    "vcc-supply": [
+      623
+    ],
+    "ufs-kirin-ssu-by-self": true,
+    "broken-hce": true,
+    "reset_retry_max": [
+      3
+    ],
+    "timer-interrupt-index": [
+      1
+    ],
+    "status": [
+      "ok"
+    ],
+    "ufs-kirin-use-rate-B": true,
+    "ufs-kirin-broken-fastauto": true,
+    "ufs-kirin-use-HS-GEAR3": true,
+    "ufs-kirin-unipro-termination": true,
+    "ufs-kirin-use-auto-H8": true,
+    "ufs-kirin-pwm-daemon-intr": true,
+    "ufs-kirin-dev-tmt-intr": true,
+    "ufs-kirin-broken-clk-gate-bypass": true
+  },
+  "captured_first_provider_dependencies": {
+    "clocks": {
+      "first_provider": "/clocks@0/sctrl@0xfff0a000/clk_ufsio_ref",
+      "compatible": [
+        "fixed-factor-clock"
+      ]
+    },
+    "vcc-supply": {
+      "first_provider": "/spmi@FFF24000/pmic@0/ldo15@24",
+      "compatible": [
+        "hisilicon-hisi-ldo"
+      ]
+    },
+    "interrupt-parent": {
+      "first_provider": "/interrupt-controller@ea000000",
+      "compatible": [
+        "arm,gic-v3"
+      ]
+    }
+  },
+  "reference_build_enabled_ufs_symbols": [
+    "CONFIG_SCSI_UFS_CANCER=y",
+    "CONFIG_SCSI_UFS_CUST_MAX_SECTORS=y",
+    "CONFIG_SCSI_UFS_ENHANCED_INLINE_CRYPTO=y",
+    "CONFIG_SCSI_UFS_ENHANCED_INLINE_CRYPTO_V2=y",
+    "CONFIG_SCSI_UFS_HI1861_VCMD=y",
+    "CONFIG_SCSI_UFS_HISI_UFS_MQ_DEFAULT=y",
+    "CONFIG_SCSI_UFS_INLINE_CRYPTO=y",
+    "CONFIG_SCSI_UFS_KIRIN=y"
+  ],
+  "selected_reference_soc_source": "drivers/scsi/ufs/ufs-cancer.c",
+  "selection_basis": "Saved reference build config plus its source Makefile; not a new live config read.",
+  "ack_existing_compatibles": [
+    "hisilicon,hi3660-ufs",
+    "hisilicon,hi3670-ufs"
+  ],
+  "port_requirements": [
+    "Implement a Kirin980 variant against the ACK UFS core; do not relabel as Hi3670.",
+    "Resolve the captured clock, regulator, interrupt and reset dependencies.",
+    "Translate the selected cancer SoC sequence, including PHY SRAM and power-gating differences.",
+    "Resolve safe PMIC clock control through the existing firmware/SPMI access contract.",
+    "Review Huawei M-PHY setup and firmware requirements separately from standard UFS HCI.",
+    "Keep first block-access trial read-only and verify known partition hashes before Android mounts."
+  ],
+  "limitations": [
+    "Saved reference FDT and build config are historical evidence, not a fresh state capture.",
+    "The cancer source has a no-op regulator initializer; the effective vcc path must be traced in the UFS core.",
+    "Source comments disagree about PMIC reference frequency; the correct value needs register definitions and runtime evidence.",
+    "No UFS probe, link startup, DMA transfer, storage access or encryption support is demonstrated in ACK."
+  ],
+  "inputs": [
+    {
+      "path": "work/kernel-ack-6.18/device-reference/live.dtb",
+      "sha256": "04e0b247b1bc3ece9845afb0f2d3e420a9571d414868a89c473bee03bdb3a779"
+    },
+    {
+      "path": "work/kernel-screen-log/out/.config",
+      "sha256": "aee9f910330a5d15ada2c06642b7849b6391730dbecea05922c03ac1e4d4787d"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/drivers/scsi/ufs/Makefile",
+      "sha256": "d2d4f9424725d9ef8382a02157066d8434ccc6277611ffedfebda41004c654de"
+    },
+    {
+      "path": "work/kernel-ack-6.18/common/drivers/ufs/host/ufs-hisi.c",
+      "sha256": "ee3ca7456504187979de66e8b67cbd24b90a9775a298accb849791e5274ec6f9"
+    },
+    {
+      "path": "work/kernel-ack-6.18/common/drivers/ufs/host/ufs-hisi.h",
+      "sha256": "6cb7bf5e883bc4f1f127a22b6ac9b54857c37db5b0a2c7eca556fe58471b0df6"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/drivers/scsi/ufs/ufs-cancer.c",
+      "sha256": "59aa251f6824edbdc4066095a5ed8c187d2b271b4767319119d0d2936025ec3f"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/drivers/scsi/ufs/ufs-kirin.c",
+      "sha256": "a30416a779739127f534cf99eb38d2ca6161f95e4947817b13eb7b6764c8b7dc"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/drivers/scsi/ufs/ufs-kirin.h",
+      "sha256": "7b2e40102b98f110c2094fb99d67516b29b54c70752240b5c28ca0850c4b9f25"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/drivers/scsi/ufs/ufs-kirin-hisi-mphy.c",
+      "sha256": "85c6acd9ec157e77a57e5799dd5e251ed787ff7769e6c71c9f3137ba67ae71fb"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/arch/arm64/boot/dts/auto-generate/config/kirin980/kirin980_ufs.dtsi",
+      "sha256": "9c9b506dccf87d9ab921a404ec39daa4a105b587aee7a70fdd97479a7e3195ac"
+    }
+  ]
+}

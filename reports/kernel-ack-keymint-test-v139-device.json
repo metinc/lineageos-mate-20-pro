@@ -1,0 +1,113 @@
+{
+  "status": "android_gpu_and_ahb_busy_retry_passed_reference_restored",
+  "before_boot_id": "b38e6c38-f3ef-46bb-ba28-dbbf827dcc2c",
+  "battery_capacity": 100,
+  "battery_temperature": 260,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "abcd6a0dbd1c10c1ea7f0b0c42f20fa7d6f4ee29a50fa38cff0a54fb64752587",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-ba16e248aa84/kernel.img",
+  "kernel_sha256": "ba16e248aa8485992f52546ea99cdb5ef181a06dc7bb887cc55ce9116635ebba",
+  "kernel_build_id": "bbc59da652deec8779f98951dac900da1a015794",
+  "system_image": {
+    "path": "artifacts/android17-ack-mali-diag-2d8c1a6b5f58/system.img",
+    "sha256": "2d8c1a6b5f585c4826ec46f1fa1065467508fe0a1aaba0233cb1625a59d4e60c",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "ee9c329cc0e3d7b9ab3371be69de0173ab4152fee175783a71635c5e64a8dc0f",
+  "graphics_vendor_image": {
+    "path": "artifacts/android17-ack-mali-mapperbusy-vendor-5975347be1b7/vendor.img",
+    "sha256": "5975347be1b77576ad041d1111e050a3fdfbb4c1fe12d072ab4572740cbb28f1",
+    "bytes": 1115684864
+  },
+  "flash_started_utc": "2026-11-15T20:21:12.131026+00:00",
+  "flash_returncode": 0,
+  "flash_output": "b38e6c38-f3ef-46bb-ba28-dbbf827dcc2c\n100\n260\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.234 secs (107546256 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "65887502-ac6a-4245-bf45-f34146c498ed",
+  "reference_partitions_readback_verified": true,
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-15T20:24:29.869548+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "0c3fbceeb85e18cfeee274836fa81e99de2ff0e9ca386683f41e6b221a23b913"
+    },
+    "evidence": {
+      "path": "work/kernel-ack-6.18/keymint-test-v139-device/maintained-bringup-profile.txt",
+      "sha256": "e61c8118cb57e37b979f9ab377a836b2c8cc6a4fc7401bb6589d1349a7cbfba2"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "primary_drm_node": "/dev/dri/card0",
+    "display_node_selector_sha256": "dc619b93c0857880049c219c4426fb8168b32c524b85a0f2af863cc2c9fd78c1",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true,
+    "touch_ui_test_profile": {
+      "requested": true,
+      "settings_provider_ready": true,
+      "all_actions_succeeded": true,
+      "legacy_app_attach_requested": false,
+      "actions": [
+        {
+          "action": "screen_timeout",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "stay_awake_on_power",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "stop_play_store",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "disable_animations",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "wake_display",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ],
+      "applied_utc": "2026-11-15T20:24:29.869372+00:00",
+      "evidence": {
+        "path": "work/kernel-ack-6.18/keymint-test-v139-device/touch-ui-test-profile.json",
+        "sha256": "609f3ccf8ba262ba08f35ed7e797e5ec0edec4d90490e8b9a57d3aed72428f53"
+      },
+      "helper": {
+        "path": "scripts/ack_touch_ui_profile.py",
+        "sha256": "96d17fc893eb2ec3d2ab588d726cb2f1505ba598d25903d2323943a916519ee3"
+      },
+      "google_play_services_left_available": true,
+      "does_not_prove_responsive_ui": true
+    }
+  },
+  "renderer": "Mesa Mali-G76 MC10 (Panfrost)",
+  "ahb_overlapping_lock_status": -38,
+  "ahb_busy_retry_passed": true,
+  "limitations": [
+    "The framework maps positive Mapper 5 errors incorrectly to INVALID_OPERATION; a framework source fix was built but not yet device-tested.",
+    "No physical display DMA retirement proof."
+  ],
+  "reference_android_boot_completed": true,
+  "reference_root_verified": true,
+  "reference_boot_id": "78a7dd12-e446-4f90-9cad-7364f6daaf95",
+  "reference_battery_capacity_percent": 100,
+  "reference_battery_temperature_deci_c": 300,
+  "reference_partition_hashes_verified": true
+}

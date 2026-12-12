@@ -1,0 +1,25 @@
+{
+  "status": "source_audit_not_a_firmware_or_runtime_proof",
+  "source_sha256": {
+    "work/wifi-device-firmware/etc/cfg_laya_lx9_vb.ini": "92959deb1e021bfcf5af2784a1eae03aa4dde4e40d420b87e3b12f3898da2de1",
+    "device/huawei/lya/ack/wifi/kirin980-lya-hi1103-identity.dtsi": "8895f93d4627dcb6ad30e89091e2666ce9f20a63b6b63faf0314f92995e6255d",
+    "work/lya-hi1103-kbuild/hi1105/wifi/customize/hisi_customize_wifi.c": "60197b1dbe28902018cc47fdf00eb79712798f2d087d0e6f4ea5e19786d9bb72",
+    "work/lya-hi1103-kbuild/hi1105/wifi/wal/wal_linux_cfgvendor.c": "d14736a769e395375828b0565fba06ca00cf791379838cca1e194ecd7a92e132",
+    "work/lya-hi1103-kbuild/hi1105/wifi/wal/wal_linux_ioctl.c": "8ee7ddf960a1a6ce00acb5d2a4083be5c157bcfc18cc7470e70e755c8a4b3503",
+    "work/lya-hi1103-kbuild/hi1105/wifi/wal/wal_regdb.c": "0e4538c93ce83b40f969a7379073dfb3a4ee091128589cf6478393f89c9cf26d",
+    "work/lya-hi1103-kbuild/hi1105/wifi/hmac/mac_regdomain.h": "b2bde0a3c27dfe979e6b64097fbe707517849643c42c16e73380ba5328b794e0",
+    "work/android/packages/modules/Wifi/service/java/com/android/server/wifi/WifiCountryCode.java": "dedc0da88fbbf6c4002cf2bd69c41f364fc5a69fff5644458a9de25e7901cf30",
+    "work/kernel-ack-6.18/keymint-kernel/net/wireless/reg.c": "71c2cbe537b2c3cea9b83874be1a49a1e0f3ecb96c0b67667d8adcf9f710b2e1"
+  },
+  "findings": [
+    "Reference device INI declares CN; its configured path and reader are present.",
+    "Huawei DFS country validation rejects Android world code 00 before vendor country update.",
+    "Huawei's default 99 domain is not the ACK kernel's world 00 domain.",
+    "The host-to-firmware regulatory serializer maps DFS and indoor/outdoor flags but not NO_IR; the documented firmware behavior enum has no passive flag.",
+    "Android scan-derived inference requires multiple matching strong country advertisements and rejects disagreement."
+  ],
+  "limits": [
+    "The firmware's private behavior and the exact Android scan input are not established.",
+    "No new regulatory domain, transmit limit or country was installed by this audit."
+  ]
+}

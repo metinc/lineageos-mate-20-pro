@@ -1,0 +1,375 @@
+--- a/drivers/hisi/modem/tafnew/acore/bastet/src/BastetComm.c
++++ b/drivers/hisi/modem/tafnew/acore/bastet/src/BastetComm.c
+@@ -18,6 +18,7 @@
+ #ifdef CONFIG_HUAWEI_BASTET_COMM_NEW
+ #include <linux/init.h>
+ #include <linux/module.h>
++#include <linux/mutex.h>
+ #include <linux/sched.h>
+ #include <linux/slab.h>
+ #include <linux/cdev.h>
+@@ -58,6 +59,7 @@
+ struct class *bastet_modem_class;
+ 
+ static struct bastet_modem_driver_data bastet_modem_data;
++static DEFINE_MUTEX(bastet_read_mutex);
+ 
+ bool bastet_modem_dev_en;
+ 
+@@ -82,22 +84,16 @@
+ /*
+  * Get modem id and rab id.
+  */
+-int get_modem_rab_id_by_devname(struct bastet_modem_rab_id *info, char * local_netdev_name)
+-{
+-    struct net_device *dev;
++static int get_modem_rab_id_by_devname(struct bastet_modem_rab_id *info, char * local_netdev_name)
++{
+     BST_RNIC_MODEM_INFO_STRU stModemInfo;
+     VOS_INT rslt;
+ 
+-    if (NULL == info) {
++    if (!info || strnlen(local_netdev_name, IFNAMSIZ) == IFNAMSIZ) {
+         return -EINVAL;
+     }
+ 
+-    dev = dev_get_by_name(&init_net, local_netdev_name);
+-    if (NULL == dev) {
+-        return -ENOENT;
+-    }
+-
+-    rslt = RNIC_BST_GetModemInfo((char *)dev,&stModemInfo);
++    rslt = RNIC_BST_GetModemInfo(local_netdev_name, &stModemInfo);
+     if (VOS_OK != rslt)
+     {
+         BST_PR_LOGE("get modem rab id fail\n");
+@@ -195,57 +191,40 @@
+ #define BST_MAX_QUEUE_SIZE           (256)
+ 
+ /*lint -e429*/
+-int post_modem_packet(void *info, unsigned int len)
+-{
+-    struct bastet_modem_packet *pkt = NULL;
+-
+-    if (!bastet_modem_dev_en) {
+-        BST_PR_LOGE("bastet is not opened");
+-        return -ENOENT;
+-    }
+-
+-    pkt = kmalloc(sizeof(struct bastet_modem_packet) + len, GFP_ATOMIC);
+-    if (NULL == pkt) {
+-        BST_PR_LOGE("failed to kmalloc");
++static int post_modem_packet(const void *info, unsigned int len)
++{
++    struct bastet_modem_packet *pkt;
++    int ret = 0;
++
++    if (!info || !len || len > BST_MAX_WRITE_PAYLOAD)
++        return -EINVAL;
++
++    pkt = kmalloc(sizeof(*pkt) + len, GFP_ATOMIC);
++    if (!pkt)
+         return -ENOMEM;
+-    }
+-    if(memset_s(pkt, sizeof(struct bastet_modem_packet) + BST_MAX_WRITE_PAYLOAD, 0, sizeof(struct bastet_modem_packet) + len))
+-    {
+-        BST_PR_LOGE("memset failed");
+-    }
+-
+-
+-    BST_PR_LOGI("bastet modem post packet len %d \n", len);
+ 
+     pkt->data.cons = 0;
+     pkt->data.len = len;
+-    if (NULL != info)
+-    {
+-        if(memcpy_s(pkt->data.value, BST_MAX_WRITE_PAYLOAD, info, len))
+-        {
+-            BST_PR_LOGE("memcpy failed");
+-        }
+-    }
++    memcpy(pkt->data.value, info, len);
+ 
+     spin_lock_bh(&bastet_modem_data.read_lock);
+-    if(bastet_modem_data.queuelen >= BST_MAX_QUEUE_SIZE)
+-    {
+-        BST_PR_LOGE("queuelen is exceeding the limits");
+-        spin_unlock_bh(&bastet_modem_data.read_lock);
+-        kfree(pkt);
+-        return -ENOMEM; 
+-    }
+-    else
+-    {
++    if (!bastet_modem_dev_en)
++        ret = -ENOENT;
++    else if (bastet_modem_data.queuelen >= BST_MAX_QUEUE_SIZE)
++        ret = -ENOSPC;
++    else {
+         list_add_tail(&pkt->list, &bastet_modem_data.read_queue);
+         bastet_modem_data.queuelen++;
+     }
+     spin_unlock_bh(&bastet_modem_data.read_lock);
+ 
+-    wake_up_interruptible_sync_poll(&bastet_modem_data.read_wait,
+-        POLLIN | POLLRDNORM | POLLRDBAND);
+-
+-    return 0;
++    if (ret)
++        kfree(pkt);
++    else
++        wake_up_interruptible_sync_poll(&bastet_modem_data.read_wait,
++            POLLIN | POLLRDNORM | POLLRDBAND);
++
++    return ret;
+ }
+ /*lint +e429*/
+ 
+@@ -277,68 +256,29 @@
+ 
+ static int bastet_modem_packet_read(char __user *buf, size_t count)
+ {
+-    struct bastet_modem_packet *pkt = NULL;
+-    uint8_t *data = NULL;
+-    bool isfree = false;
+-    uint32_t len = 0;
+-    uint32_t size = 0;
+-
+-    if (NULL == buf)
+-        return -EINVAL;
+-
+-    BST_PR_LOGI("bastet_modem_packet_read ready to got data\n");
++    struct bastet_modem_packet *pkt;
++    size_t bytes;
+ 
+     spin_lock_bh(&bastet_modem_data.read_lock);
+-    if (list_empty(&bastet_modem_data.read_queue)) {
++    pkt = list_first_entry_or_null(&bastet_modem_data.read_queue,
++        struct bastet_modem_packet, list);
++    spin_unlock_bh(&bastet_modem_data.read_lock);
++    if (!pkt)
++        return -EAGAIN;
++
++    bytes = min_t(size_t, count, pkt->data.len - pkt->data.cons);
++    if (copy_to_user(buf, pkt->data.value + pkt->data.cons, bytes))
++        return -EFAULT;
++
++    pkt->data.cons += bytes;
++    if (pkt->data.cons == pkt->data.len) {
++        spin_lock_bh(&bastet_modem_data.read_lock);
++        list_del(&pkt->list);
++        bastet_modem_data.queuelen--;
+         spin_unlock_bh(&bastet_modem_data.read_lock);
+-        return -EAGAIN;
+-    }
+-
+-    pkt = list_first_entry(&bastet_modem_data.read_queue,
+-        struct bastet_modem_packet, list);
+-    len = pkt->data.len;
+-    data = (uint8_t *)(&(pkt->data.value)); /*lint !e826 */
+-
+-    if ((0 == pkt->data.cons) && (count > (size_t)len)) { /*lint !e574 */
+-        list_del(&pkt->list);
+-        size = len;
+-        isfree = true;
+-    } else if (((0 == pkt->data.cons) && (count <= (size_t)len)) /*lint !e574 */
+-        || ((pkt->data.cons != 0) && (pkt->data.cons + count <= (size_t)len))) { /*lint !e574 */
+-        size = count;
+-        isfree = false;
+-    } else {
+-        list_del(&pkt->list);
+-        size = len - pkt->data.cons;
+-        isfree = true;
+-    }
+-    spin_unlock_bh(&bastet_modem_data.read_lock);
+-
+-    BST_PR_LOGI("bastet_modem_packet_read got data done and copy to user\n");
+-    if (copy_to_user(buf, data + pkt->data.cons, size))
+-    {
+-        pkt->data.cons = 0;
+-        if (isfree)
+-        {
+-            kfree(pkt);
+-            spin_lock_bh(&bastet_modem_data.read_lock);
+-            bastet_modem_data.queuelen--;
+-            spin_unlock_bh(&bastet_modem_data.read_lock);
+-        }
+-        return -EFAULT;
+-    }
+-    pkt->data.cons += size;
+-
+-    if (isfree)
+-    {
+         kfree(pkt);
+-        spin_lock_bh(&bastet_modem_data.read_lock);
+-        if(bastet_modem_data.queuelen > 0)
+-            bastet_modem_data.queuelen--;
+-        spin_unlock_bh(&bastet_modem_data.read_lock);
+-    }
+-    BST_PR_LOGI("bastet_modem_packet_read copy to user done and return size: %d\n", size);
+-    return size;
++    }
++    return bytes;
+ }
+ 
+ /*
+@@ -350,23 +290,29 @@
+ static ssize_t bastet_modem_read(struct file *filp,
+     char __user *buf, size_t count, loff_t *ppos)
+ {
+-    int ret = 0;
+-
+-    spin_lock_bh(&bastet_modem_data.read_lock);
+-    while (list_empty(&bastet_modem_data.read_queue)) {
+-        spin_unlock_bh(&bastet_modem_data.read_lock);
+-        ret = wait_event_interruptible(bastet_modem_data.read_wait,
+-            !list_empty(&bastet_modem_data.read_queue));
+-        if (ret)
+-            return ret;
+-
+-        spin_lock_bh(&bastet_modem_data.read_lock);
+-    }
+-    spin_unlock_bh(&bastet_modem_data.read_lock);
+-
+-    BST_PR_LOGI("bastet_modem_read got a data here\n");
+-
+-    return bastet_modem_packet_read(buf, count);
++    int ret;
++
++    if (!count)
++        return 0;
++
++    do {
++        if (filp->f_flags & O_NONBLOCK) {
++            if (!mutex_trylock(&bastet_read_mutex))
++                return -EAGAIN;
++        } else {
++            ret = wait_event_interruptible(bastet_modem_data.read_wait,
++                READ_ONCE(bastet_modem_data.queuelen) > 0);
++            if (ret)
++                return ret;
++            ret = mutex_lock_interruptible(&bastet_read_mutex);
++            if (ret)
++                return ret;
++        }
++        ret = bastet_modem_packet_read(buf, count);
++        mutex_unlock(&bastet_read_mutex);
++    } while (ret == -EAGAIN && !(filp->f_flags & O_NONBLOCK));
++
++    return ret;
+ }
+ /*lint +e666*/
+ #ifdef CONFIG_HUAWEI_BASTET_COMM
+@@ -439,7 +385,7 @@
+     unsigned int mask = 0;
+ 
+     poll_wait(file, &bastet_modem_data.read_wait, wait);
+-    mask = !list_empty(&bastet_modem_data.read_queue) ? (POLLIN | POLLRDNORM) : 0;
++    mask = READ_ONCE(bastet_modem_data.queuelen) > 0 ? (POLLIN | POLLRDNORM) : 0;
+ 
+     return mask;
+ }
+@@ -494,7 +440,7 @@
+ 
+ static void bastet_comm_init(void)
+ {
+-    BASTET_CommRegRecvCallBack((RECV_MSG_PROC)bastet_comm_recv);
++    BASTET_CommRegRecvCallBack(bastet_comm_recv);
+ }
+ 
+ #if defined CONFIG_BALONG_MODEM_RESET
+@@ -507,7 +453,7 @@
+ 
+ static int bastet_modem_ccorereset_cb(DRV_RESET_CB_MOMENT_E eparam, int userdata)
+ {
+-    BST_ACOM_MSG_STRU  msg;
++    BST_ACOM_MSG_STRU msg = {0};
+     if (MDRV_RESET_CB_BEFORE == eparam) 
+     {
+         BST_PR_LOGI("MDRV_RESET_CB_BEFORE");
+@@ -550,10 +496,6 @@
+     struct device *dev = NULL;
+ 
+     bastet_data_init();
+-    bastet_modem_reset_cb_register();
+-#ifdef CONFIG_HUAWEI_BASTET_COMM
+-    bastet_comm_init();
+-#endif
+ 
+     /* register bastet major and minor number */
+     ret = alloc_chrdev_region(&bastet_modem_dev,
+@@ -572,23 +514,31 @@
+         goto fail_cdev_add;
+     }
+ 
+-    bastet_modem_class = class_create(THIS_MODULE, BASTET_MODEM_NAME);
++    bastet_modem_class = class_create(BASTET_MODEM_NAME);
+     if (IS_ERR(bastet_modem_class)) {
+         BST_PR_LOGE("class_create error");
++        ret = PTR_ERR(bastet_modem_class);
+         goto fail_class_create;
+     }
+ 
+     dev = device_create(bastet_modem_class, NULL, bastet_modem_dev, NULL, BASTET_MODEM_NAME);
+     if (IS_ERR(dev)) {
+         BST_PR_LOGE("device_create error");
++        ret = PTR_ERR(dev);
+         goto fail_device_create;
+     }
++
++    bastet_modem_reset_cb_register();
++#ifdef CONFIG_HUAWEI_BASTET_COMM
++    bastet_comm_init();
++#endif
+ 
+     return 0;
+ 
+ fail_device_create:
+     class_destroy(bastet_modem_class);
+ fail_class_create:
++    bastet_modem_class = NULL;
+     cdev_del(&bastet_modem_cdev);
+ fail_cdev_add:
+     unregister_chrdev_region(bastet_modem_dev, BST_MODEM_DEVICES_NUMBER);
+@@ -597,7 +547,7 @@
+     return ret;
+ }
+ 
+-void __exit bastet_modem_driver_exit(void)
++static void __exit bastet_modem_driver_exit(void)
+ {
+     if (NULL != bastet_modem_class) {
+         device_destroy(bastet_modem_class, bastet_modem_dev);
+--- a/drivers/hisi/modem/tafnew/acore/bastet/inc/BastetComm.h
++++ b/drivers/hisi/modem/tafnew/acore/bastet/inc/BastetComm.h
+@@ -63,7 +63,7 @@
+ #pragma warning(disable:4200) /* zero-sized array in struct/union */
+ #endif
+ 
+-#pragma pack(4)
++int bastet_modem_driver_init(void);
+ 
+ #define BASTET_MODEM_NAME						"bastet_modem"
+ 
+@@ -80,7 +80,7 @@
+ struct bastet_packet_data {
+        uint32_t cons;
+ 	uint32_t len;
+-	uint8_t value[0]; //lint !e43
++	uint8_t value[];
+ };
+ 
+ struct bastet_modem_packet {
+--- a/drivers/hisi/modem/drv/pm_om/pm_om.c
++++ b/drivers/hisi/modem/drv/pm_om/pm_om.c
+@@ -182,6 +182,11 @@
+ 	return ret;
+ }
+ 
++struct pm_om_ctrl *pm_om_ctrl_get(void)
++{
++	return &g_pmom_ctrl;
++}
++
+ int bsp_pm_log(u32 mod_id, u32 data_len , void *data)
+ {
+ 	return pm_om_log_out(mod_id, 0, data_len, data);

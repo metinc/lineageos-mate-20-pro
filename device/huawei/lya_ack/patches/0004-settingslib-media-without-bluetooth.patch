@@ -1,0 +1,18 @@
+diff --git a/packages/SettingsLib/src/com/android/settingslib/media/LocalMediaManager.java b/packages/SettingsLib/src/com/android/settingslib/media/LocalMediaManager.java
+index 6bf2a2999..6d72249ab 100644
+--- a/packages/SettingsLib/src/com/android/settingslib/media/LocalMediaManager.java
++++ b/packages/SettingsLib/src/com/android/settingslib/media/LocalMediaManager.java
+@@ -148,10 +148,9 @@ public class LocalMediaManager implements BluetoothCallback {
+                 LocalBluetoothManager.getInstance(context, /* onInitCallback= */ null);
+         mAudioManager = context.getSystemService(AudioManager.class);
+         mBluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
+-        if (mLocalBluetoothManager == null) {
+-            Log.e(TAG, "Bluetooth is not supported on this device");
+-            return;
+-        }
++        // System media routes are available even on devices without Bluetooth.
++        // InfoMediaManager accepts a null Bluetooth manager; always initialize it
++        // so callback registration and scanning have a valid routing backend.
+ 
+         mInfoMediaManager =
+                 // TODO: b/321969740 - Take the userHandle as a parameter and pass it through. The

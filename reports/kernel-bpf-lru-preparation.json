@@ -1,0 +1,89 @@
+{
+  "status": "joint_kernel_modules_and_ramdisk_host_verified_not_device_tested",
+  "created_utc": "2026-11-08T20:09:07.557776+00:00",
+  "kernel_release": "4.9.148-lya-diag-20261108+",
+  "build_report": "reports/kernel-bpf-lru-build.json",
+  "callback_test_report": "reports/kernel-ufs-abi-after-tests.json",
+  "console_test_report": "reports/kernel-screen-console-host-tests.json",
+  "lru_test_report": "reports/kernel-bpf-lru-host-tests.json",
+  "negative_test_report": "reports/kernel-bpf-lru-negative-tests.json",
+  "module_report": "reports/kernel-bpf-lru-modules.json",
+  "linked_scsi_mq_ops": "585a5a0346269af2d7c4498f227a514775815cd68c4030051dd7d154c64163ad",
+  "linked_lru_symbols": {
+    "htab_lru_map_alloc": 18446743524089674304,
+    "htab_lru_map_lookup_elem_sys": 18446743524089673528,
+    "htab_lru_map_update_elem": 18446743524089671912,
+    "bpf_lru_pop_free": 18446743524089677024
+  },
+  "raw_image_sha256": "44f3401a6679e93b3cef46603dbf48b354129bc3ffe2635a9534bc7826b56473",
+  "patches": {
+    "patches/kernel/0021-lya-early-screen-console.patch": "2368c733fbea2cceab487f2b60dbe534211d09725dab616a55b9909cd542c6c0",
+    "patches/kernel/0022-lya-screen-console-handoff.patch": "ddf349c126a2cb49e16d653ec972d7f11c245d0cf867526d37ab691b0383e29d",
+    "patches/kernel/0024-hisi-block-fixed-callback-abi.patch": "85df0d7a3b122c2bbb6cec1426328e6b7e31e7f0252540ef4b8cde36d18c4802",
+    "patches/kernel/0025-modem-restore-phy-firmware-load.patch": "c512aabdd9b376e5ffb9ca6140d3e2df4ed5a34feede9cfdae16d7907f7315f3"
+  },
+  "required_ramdisk_sha256": "7112c33d02c7eb8954ae50ea8eb5ddebb98712b767d587962173e6f999dab4db",
+  "previous_ramdisk_sha256": "a9fe5547aa601a7af26463b09f65f9ada0ac23de45842e70267814913237bd81",
+  "required_modem_driver_sha256": "40590bb074bdb28f9152bb5712854c2dba17f55106ba5a412d0e334d27848d7d",
+  "ramdisk_changed_members": {
+    "overlay.d/sbin/lya-candidate-hisi_dummy_ko.ko": "4ce50de57e93b5bc04804993e93f645fbc5ae2097bc671ae2f3db6c187ec3df4",
+    "overlay.d/sbin/lya-candidate-balong_modem.ko": "dadcc5b54956dda6a931e113fa2d3abe3d9efd12944e9eb19790d90530b74737",
+    "overlay.d/sbin/lya-candidate-sw.ko": "6abe557df9488bbd05f988ef60c7c11dc2eb048e00b3daffbd09e9c636a3cdcc"
+  },
+  "ramdisk_other_entries_preserved": 1704,
+  "module_imports_verified": 389,
+  "diagnostic_only_behavior": "Early text console; native display and late power cleanup enabled.",
+  "feature_patch": {
+    "path": "patches/kernel-features/0008-bpf-add-isolated-lru-hash.patch",
+    "sha256": "e8f6149dab241b3b4ed8ed01e7ff0f7447ac0033218dbfad363929745daf5d6d"
+  },
+  "limitations": [
+    "LRU map needs device execution; common LRU_HASH only, with inherited stable Linux full-map update/eviction semantics."
+  ],
+  "files": {
+    "module-signing.crt": {
+      "bytes": 1883,
+      "sha256": "03a665481ac4c4d58bf20e0caea702a96a48891baa72dfb8915a287e807074f4"
+    },
+    ".config": {
+      "bytes": 167678,
+      "sha256": "46a67f8841ea4c1da47f617be4928cb33f3a339d44cf9c7e9739096cdc8a1caa"
+    },
+    "Module.symvers": {
+      "bytes": 733540,
+      "sha256": "e4e884731d2e29ba2fb8341f2f445f084d538d36d20986b86787bbabe1e70db4"
+    },
+    "Image.gz": {
+      "bytes": 15190732,
+      "sha256": "4a4c1c678ade1bda4f733bcc2c87bc759b540ab1899caccba709ea697a6a36fc"
+    },
+    "kernel.img": {
+      "bytes": 25165824,
+      "sha256": "af9d6c070de3da1d7f59c4b8db961d6133c8126f97f10a3c1012dd1aa572295a"
+    },
+    "recovery_ramdisk.img": {
+      "bytes": 33554432,
+      "sha256": "7112c33d02c7eb8954ae50ea8eb5ddebb98712b767d587962173e6f999dab4db"
+    },
+    "System.map": {
+      "bytes": 7116475,
+      "sha256": "3c5096e8bf3a516164a20b9af886daf62445d5ee3853f74f76b0bbe2c5fd77fd"
+    },
+    "vmlinux": {
+      "bytes": 421764816,
+      "sha256": "06c8f5a132207cf695ca1b18ebb62944e5e718a7ab4a42cd60e5a759118b4b17"
+    },
+    "modules/hisi_dummy_ko.ko": {
+      "bytes": 3987,
+      "sha256": "4ce50de57e93b5bc04804993e93f645fbc5ae2097bc671ae2f3db6c187ec3df4"
+    },
+    "modules/sw.ko": {
+      "bytes": 87083,
+      "sha256": "6abe557df9488bbd05f988ef60c7c11dc2eb048e00b3daffbd09e9c636a3cdcc"
+    },
+    "modules/balong_modem.ko": {
+      "bytes": 5391195,
+      "sha256": "dadcc5b54956dda6a931e113fa2d3abe3d9efd12944e9eb19790d90530b74737"
+    }
+  }
+}

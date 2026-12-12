@@ -1,0 +1,26 @@
+{
+  "status": "direct_drm_diagnostic_readback_host_mock_tested_kernel_linked",
+  "image_sha256": "712db175cbea00d5f6632af0aa165555fae6924bb2641ffd21173ce8e87a7de8",
+  "inputs": {
+    "device/huawei/lya/ack/display/lya-dss-kms-direct.inc": "e3e1f9e4897bcd736aa78ac6b4abc2126d919e91f5270d30d9fe0896ce40ac4c",
+    "scripts/test_ack_dss_kms_direct.py": "5f24964190c2f837788aa39108378b880cfa24cf126315a3de676341e1051cc2",
+    "scripts/prepare_ack_keymint_test_kernel.py": "f56db4554ff40173228ebda33f168371b2e1bb3220d5ea13abce36f8f511ac70"
+  },
+  "hardware_tested": false,
+  "flashed": false,
+  "gpu_irq_cma_vblank_hold_direct_dt_enabled": false,
+  "watchdog_seconds": 2400,
+  "symbols": [
+    "lya_kms_direct_prepare",
+    "lya_kms_direct_live",
+    "lya_dss_direct_execute",
+    "lya_diag_prepare_fb"
+  ],
+  "limits": [
+    "Readback does not prove pixel fetch or visibility.",
+    "Two buffers remain retained until reboot; no Android buffer reuse.",
+    "Native diagnostic watchdog and activation path not integrated.",
+    "No GPU/DSS hardware test; timing, SMMU and coherency remain unverified.",
+    "Existing __primary_switched section mismatch build warnings."
+  ]
+}

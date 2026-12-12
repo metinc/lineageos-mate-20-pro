@@ -1,0 +1,49 @@
+diff --git a/linker/linker_config.cpp b/linker/linker_config.cpp
+--- a/linker/linker_config.cpp
++++ b/linker/linker_config.cpp
+@@ -256,7 +256,8 @@
+         resolved_path = value;
+       }
+ 
+-      if (file_is_under_dir(binary_realpath, resolved_path)) {
++      // A mapping may name one executable or a directory of executables.
++      if (binary_realpath == resolved_path || file_is_under_dir(binary_realpath, resolved_path)) {
+         section_name = name.substr(4);
+         break;
+       }
+diff --git a/linker/linker_config_test.cpp b/linker/linker_config_test.cpp
+--- a/linker/linker_config_test.cpp
++++ b/linker/linker_config_test.cpp
+@@ -308,6 +308,32 @@
+             error_msg);
+ }
+ 
++TEST(linker_config, exact_executable_path) {
++  TemporaryDir directory;
++  std::string executable = std::string(directory.path) + "/service";
++  ASSERT_TRUE(android::base::WriteStringToFile("", executable));
++  auto cleanup = android::base::make_scope_guard([&] { unlink(executable.c_str()); });
++
++  TemporaryFile config_file;
++  const std::string contents =
++      "dir.service = " + executable + "\n"
++      "dir.vendor = " + directory.path + "\n"
++      "[service]\n"
++      "namespace.default.isolated = true\n"
++      "[vendor]\n"
++      "namespace.default.isolated = false\n";
++  ASSERT_TRUE(android::base::WriteStringToFile(contents, config_file.path));
++
++  for (const auto& candidate : {executable, executable + "-sibling"}) {
++    const Config* config = nullptr;
++    std::string error;
++    ASSERT_TRUE(Config::read_config_for_binary(config_file.path, candidate.c_str(),
++                                               false, false, &config, &error)) << error;
++    ASSERT_NE(nullptr, config);
++    EXPECT_EQ(candidate == executable, config->default_namespace_config()->isolated());
++  }
++}
++
+ TEST(linker_config, dir_path_resolve) {
+   // This unit test ensures the linker resolves paths of dir.${section}
+   // properties to real path.

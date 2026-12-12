@@ -1,0 +1,332 @@
+diff --git a/drivers/hisi/modem/drv/rfile/adp_rfile.c b/drivers/hisi/modem/drv/rfile/adp_rfile.c
+--- a/drivers/hisi/modem/drv/rfile/adp_rfile.c
++++ b/drivers/hisi/modem/drv/rfile/adp_rfile.c
+@@ -124,7 +124,7 @@
+ typedef struct
+ {   
+     short           _flags;   
+-    short           _file;    
++    int             _file;    
+ } RFILE_FILE;
+ 
+ //extern struct bsp_rfile_main_stru g_stRfileMain;
+@@ -134,7 +134,7 @@
+ unsigned long g_err = RFILE_INVALID_ERROR_NO;
+ 
+ 
+-unsigned long mdrv_file_get_errno()
++unsigned long mdrv_file_get_errno(void)
+ {
+     if(RFILE_INVALID_ERROR_NO == g_err)
+     {
+@@ -147,7 +147,7 @@
+     }
+ }
+ 
+-int rfile_getmode_check(const char *mode,int ret)
++static int rfile_getmode_check(const char *mode,int ret)
+ {
+    /* check for garbage in second character */
+     if ((*mode != '+') && (*mode != 'b') && (*mode != '\0'))
+@@ -185,7 +185,7 @@
+     }
+ }
+ 
+-int rfile_getmode(const char *mode, int *flag)
++static int rfile_getmode(const char *mode, int *flag)
+ {
+     int ret,ret_temp;
+     unsigned int m;
+@@ -233,7 +233,7 @@
+ }
+ 
+ 
+-RFILE_FILE *rfile_stdioFpCreate (void)
++static RFILE_FILE *rfile_stdioFpCreate (void)
+ {
+     int ret;
+     RFILE_FILE *fp = NULL;
+@@ -252,7 +252,7 @@
+ }
+ 
+ 
+-int rfile_stdioFpDestroy(RFILE_FILE *fp)
++static int rfile_stdioFpDestroy(RFILE_FILE *fp)
+ {
+     if(NULL == fp)
+         return -1;
+@@ -334,7 +334,7 @@
+ {
+     int cnt;
+ 
+-    if((0 == ptr) || (0 == stream) || (0 == size))
++    if (!ptr || !stream || !size || size > INT_MAX || number > INT_MAX / size)
+     {
+         g_err = 1;
+         return -1;
+@@ -343,14 +343,14 @@
+ 
+     cnt = bsp_read(((RFILE_FILE*)stream)->_file, ptr, (size*number));
+ 
+-    return cnt/((int)size);
++    return cnt < 0 ? cnt : cnt / (int)size;
+ }
+ 
+ int mdrv_file_write(void *ptr, unsigned int size, unsigned int number, void *stream)
+ {
+     int cnt;
+ 
+-    if((0 == ptr) || (0 == stream) || (0 == size))
++    if (!ptr || !stream || !size || size > INT_MAX || number > INT_MAX / size)
+     {
+         g_err = 1;
+         return -1;
+@@ -359,14 +359,14 @@
+ 
+     cnt = bsp_write(((RFILE_FILE*)stream)->_file, ptr, (size*number));
+ 
+-    return cnt/((int)size);
++    return cnt < 0 ? cnt : cnt / (int)size;
+ }
+ 
+ int mdrv_file_write_sync(void *ptr, unsigned int size, unsigned int number, void *stream)
+ {
+     int cnt;
+ 
+-    if((0 == ptr) || (0 == stream) || (0 == size))
++    if (!ptr || !stream || !size || size > INT_MAX || number > INT_MAX / size)
+     {
+         g_err = 1;
+         return -1;
+@@ -375,7 +375,7 @@
+ 
+     cnt = bsp_write_sync(((RFILE_FILE*)stream)->_file, ptr, (size*number));
+ 
+-    return cnt/((int)size);
++    return cnt < 0 ? cnt : cnt / (int)size;
+ }
+ 
+ int mdrv_file_seek(void *stream, long offset, int whence)
+@@ -448,7 +448,7 @@
+ }
+ 
+ 
+-DRV_DIR_S *rfile_stdioDirCreate (void)
++static DRV_DIR_S *rfile_stdioDirCreate (void)
+ {
+     int ret;
+     DRV_DIR_S *dir = NULL;
+@@ -474,7 +474,7 @@
+ }
+ 
+ 
+-int rfile_stdioDirDestroy(DRV_DIR_S *dir)
++static int rfile_stdioDirDestroy(DRV_DIR_S *dir)
+ {
+     int ret;
+     if(NULL == dir)
+@@ -549,7 +549,7 @@
+ 
+ struct rfile_adp_ctrl g_adp_rfile;
+ 
+-void adp_rfile_init()
++void adp_rfile_init(void)
+ {
+     INIT_LIST_HEAD(&g_adp_rfile.rfile_listhead);
+ 
+@@ -562,7 +562,7 @@
+ }
+ 
+ /*lint -save -e564 -e830*/
+-struct rfile_dirent_info * adp_get_node(DRV_DIR_S *dirp)
++static struct rfile_dirent_info * adp_get_node(DRV_DIR_S *dirp)
+ {
+     int ret;
+     struct list_head *me = NULL;
+@@ -598,7 +598,7 @@
+     return pstDirent;
+ }
+ /*lint -restore*/
+-int adp_add_node(struct rfile_dirent_info *pdirent_list)
++static int adp_add_node(struct rfile_dirent_info *pdirent_list)
+ {
+     int ret;
+ 
+@@ -616,7 +616,7 @@
+ }
+ 
+ /*lint -save -e438 -e830*/
+-void adp_del_node(DRV_DIR_S *dirp)
++static void adp_del_node(DRV_DIR_S *dirp)
+ {
+     int ret;
+     struct list_head *me = NULL;
+diff --git a/drivers/hisi/modem/drv/rfile/rfile_balong.c b/drivers/hisi/modem/drv/rfile/rfile_balong.c
+--- a/drivers/hisi/modem/drv/rfile/rfile_balong.c
++++ b/drivers/hisi/modem/drv/rfile/rfile_balong.c
+@@ -1882,7 +1882,7 @@
+ s32 rfile_TaskProc(void* obj)
+ {
+     s32 ret;
+-    u32 enOptype;
++    int enOptype;
+     u32 channel_id;
+ 
+     bsp_debug("<%s> entry.\n", __FUNCTION__);
+@@ -1931,20 +1931,13 @@
+ 
+ 
+         /* 请求的第一个四字节对应的是 op type */
+-        enOptype = *(u32*)(g_stRfileMain.data);
+-
+-        if(enOptype >= EN_RFILE_OP_BUTT)
+-        {
+-            bsp_fatal("<%s> enOptype %d  is bigger than EN_RFILE_OP_BUTT.\n", __FUNCTION__, enOptype);
+-        }
+-        else
+-        {
++        enOptype = rfile_wire_opcode(g_stRfileMain.data, ret);
++        if (enOptype >= 0) {
+             ret = rfile_AcoreReqFunc_part1(enOptype, channel_id);
+-            if(BSP_OK != ret)
+-            {
+-                bsp_err("<%s> pFun failed %d.\n", __FUNCTION__, enOptype);
+-            }
+-        }
++            if (ret != BSP_OK)
++                bsp_err("rfile request %d failed: %d\n", enOptype, ret);
++        }
++
+         __pm_relax(&g_stRfileMain.wake_lock);
+ 
+         /* 处理结束后避免ICC通道中有缓存，再次启动读取 */
+diff --git a/drivers/hisi/modem/drv/rfile/rfile_balong.h b/drivers/hisi/modem/drv/rfile/rfile_balong.h
+--- a/drivers/hisi/modem/drv/rfile/rfile_balong.h
++++ b/drivers/hisi/modem/drv/rfile/rfile_balong.h
+@@ -524,6 +524,8 @@
+ /*****************************************************************************
+   10 函数声明
+ *****************************************************************************/
++int rfile_wire_opcode(const u8 *frame, size_t size);
++
+ s32 rfile_AcoreOpenReq(struct bsp_rfile_open_req  *pstRfileReq, u32 ulId);
+ s32 rfile_AcoreCloseReq(struct bsp_rfile_close_req *pstRfileReq, u32 ulId);
+ s32 rfile_AcoreWriteReq(struct bsp_rfile_write_req *pstRfileReq, u32 ulId);
+diff --git a/drivers/hisi/modem/drv/rfile/Makefile b/drivers/hisi/modem/drv/rfile/Makefile
+--- a/drivers/hisi/modem/drv/rfile/Makefile
++++ b/drivers/hisi/modem/drv/rfile/Makefile
+@@ -5,7 +5,7 @@
+ 
+ EXTRA_CFLAGS += -Idrivers/hisi/tzdriver
+ ifeq ($(strip $(CFG_CONFIG_SEC_RFILE)),YES)
+-obj-y += sec_rfile_balong.o
++obj-y += sec_rfile_balong.o rfile_wire.o
+ endif
+ obj-$(CONFIG_RFILE_SUPPORT)			+= rfile_balong.o
+ obj-$(CONFIG_ENABLE_TEST_CODE)         += rfile_api_test.o
+diff --git a/drivers/hisi/modem/drv/makefile_soc_modem.mk b/drivers/hisi/modem/drv/makefile_soc_modem.mk
+--- a/drivers/hisi/modem/drv/makefile_soc_modem.mk
++++ b/drivers/hisi/modem/drv/makefile_soc_modem.mk
+@@ -391,7 +391,7 @@
+ ifeq ($(strip $(CFG_CONFIG_SEC_RFILE)),YES)
+ drv-y += rfile/sec_rfile_balong.o
+ endif
+-drv-$(CONFIG_RFILE_SUPPORT)     += rfile/rfile_balong.o
++drv-$(CONFIG_RFILE_SUPPORT)     += rfile/rfile_balong.o rfile/rfile_wire.o
+ drv-$(CONFIG_ENABLE_TEST_CODE)  += rfile/rfile_api_test.o
+ 
+ 
+diff --git a/drivers/hisi/modem/drv/rfile/rfile_wire.c b/drivers/hisi/modem/drv/rfile/rfile_wire.c
+--- /dev/null
++++ b/drivers/hisi/modem/drv/rfile/rfile_wire.c
+@@ -0,0 +1,90 @@
++// SPDX-License-Identifier: GPL-2.0-only
++#include <linux/errno.h>
++#include <linux/unaligned.h>
++#include "rfile_balong.h"
++
++#define RFILE_PATH_BYTES 255
++
++static bool rfile_wire_path(const u8 *data, size_t length)
++{
++	return length >= 2 && length <= RFILE_PATH_BYTES &&
++	       memchr(data, '\0', length) == data + length - 1;
++}
++
++static bool rfile_wire_rename(const u8 *data, size_t length)
++{
++	const u8 *end;
++
++	if (length < 4)
++		return false;
++	end = memchr(data, '\0', length);
++	if (!end || end == data || end >= data + length - 2)
++		return false;
++	return memchr(end + 1, '\0', data + length - end - 1) == data + length - 1;
++}
++
++#define RFILE_WIRE_FIXED(name) { .size = sizeof(struct bsp_rfile_##name##_req) }
++#define RFILE_WIRE_FIELD(name, member) { \
++	.size = sizeof(struct bsp_rfile_##name##_req), \
++	.length_offset = offsetof(struct bsp_rfile_##name##_req, member), \
++}
++
++static const struct rfile_wire_request {
++	u16 size;
++	u16 length_offset;
++} rfile_wire_requests[EN_RFILE_OP_BUTT] = {
++	[EN_RFILE_OP_OPEN] = RFILE_WIRE_FIELD(open, nameLen),
++	[EN_RFILE_OP_CLOSE] = RFILE_WIRE_FIXED(close),
++	[EN_RFILE_OP_WRITE] = RFILE_WIRE_FIELD(write, ulSize),
++	[EN_RFILE_OP_WRITE_SYNC] = RFILE_WIRE_FIELD(write, ulSize),
++	[EN_RFILE_OP_READ] = RFILE_WIRE_FIELD(read, ulSize),
++	[EN_RFILE_OP_SEEK] = RFILE_WIRE_FIXED(seek),
++	[EN_RFILE_OP_TELL] = RFILE_WIRE_FIXED(tell),
++	[EN_RFILE_OP_REMOVE] = RFILE_WIRE_FIELD(remove, pathLen),
++	[EN_RFILE_OP_MKDIR] = RFILE_WIRE_FIELD(mkdir, pathLen),
++	[EN_RFILE_OP_RMDIR] = RFILE_WIRE_FIELD(rmdir, pathLen),
++	[EN_RFILE_OP_OPENDIR] = RFILE_WIRE_FIELD(opendir, nameLen),
++	[EN_RFILE_OP_READDIR] = RFILE_WIRE_FIELD(readdir, count),
++	[EN_RFILE_OP_CLOSEDIR] = RFILE_WIRE_FIXED(closedir),
++	[EN_RFILE_OP_STAT] = RFILE_WIRE_FIELD(stat, ulSize),
++	[EN_RFILE_OP_ACCESS] = RFILE_WIRE_FIELD(access, pathlen),
++	[EN_RFILE_OP_RENAME] = RFILE_WIRE_FIELD(rename, ulSize),
++};
++
++static_assert(sizeof(struct bsp_rfile_common_cnf) == 16);
++static_assert(sizeof(struct bsp_rfile_open_req) == 20);
++static_assert(sizeof(struct bsp_rfile_write_req) == 16);
++static_assert(sizeof(struct bsp_rfile_rename_req) == 12);
++
++int rfile_wire_opcode(const u8 *frame, size_t size)
++{
++	const struct rfile_wire_request *request;
++	size_t length;
++	u32 op;
++
++	if (!frame || size < sizeof(u32) || size > RFILE_LEN_MAX)
++		return -EBADMSG;
++	op = get_unaligned_le32(frame);
++	if (op >= ARRAY_SIZE(rfile_wire_requests))
++		return -EOPNOTSUPP;
++
++	request = &rfile_wire_requests[op];
++	/* MASSRD and MASSWR are unsupported by both LYA AP drivers. */
++	if (!request->size)
++		return -EOPNOTSUPP;
++	if (size < request->size)
++		return -EBADMSG;
++	if (!request->length_offset)
++		return op;
++
++	length = get_unaligned_le32(frame + request->length_offset);
++	if (op == EN_RFILE_OP_READ || op == EN_RFILE_OP_READDIR)
++		return length <= RFILE_RD_LEN_MAX ? (int)op : -EBADMSG;
++	if (length > size - request->size)
++		return -EBADMSG;
++	if (op == EN_RFILE_OP_WRITE || op == EN_RFILE_OP_WRITE_SYNC)
++		return length <= RFILE_WR_LEN_MAX ? (int)op : -EBADMSG;
++	if (op == EN_RFILE_OP_RENAME)
++		return rfile_wire_rename(frame + request->size, length) ? (int)op : -EBADMSG;
++	return rfile_wire_path(frame + request->size, length) ? (int)op : -EBADMSG;
++}

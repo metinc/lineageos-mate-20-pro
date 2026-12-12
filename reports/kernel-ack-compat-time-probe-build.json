@@ -1,0 +1,30 @@
+{
+  "status": "arm32_futex_time32_time64_probe_built_not_device_tested",
+  "binary": {
+    "path": "work/ack-compat-time-probe/compat-time-probe",
+    "sha256": "6a1842d94a7d5297f5e8396473841ba069951a8e189395273f9d8483fa65da36"
+  },
+  "expected_int32_le": [
+    -11,
+    0,
+    -11,
+    0,
+    0,
+    0
+  ],
+  "operations": [
+    "futex_time32_wait_mismatch",
+    "futex_time32_wake_no_waiters",
+    "futex_time64_wait_mismatch",
+    "futex_time64_wake_no_waiters",
+    "clock_gettime32_monotonic",
+    "clock_gettime64_monotonic"
+  ],
+  "runtime_requirement": "Android ADB after PID1 handoff; do not run under diagnostic adbd",
+  "inputs": {
+    "scripts/build_ack_compat_time_probe.py": "6a45545cd32efb813d61e4d78b7233ab8625664ac5aac376c0f9b030f477472c",
+    "work/ack-compat-time-probe/probe.S": "080ea8b7412fb350307727773c7a9861a1cbf21b644bdddafb5985314408a513",
+    "work/android/prebuilts/clang/host/linux-x86/clang-r584948b/bin/clang": "15261046b6ea9504da0ae57b9d65ebc869ab1942aecb1af2819762b9b5251957",
+    "work/kernel-ack-6.18/keymint-kernel/arch/arm64/tools/syscall_32.tbl": "2603692d9db29f8c708ddcaae1054e41b737477737f5b6b9e6343888dbd71eff"
+  }
+}

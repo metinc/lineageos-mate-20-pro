@@ -1,0 +1,130 @@
+diff --git a/src/gallium/drivers/panfrost/pan_context.h b/src/gallium/drivers/panfrost/pan_context.h
+--- a/src/gallium/drivers/panfrost/pan_context.h
++++ b/src/gallium/drivers/panfrost/pan_context.h
+@@ -216,6 +216,8 @@
+ 
+    struct blitter_context *blitter;
+    bool has_blit_loop;
++   bool skip_full_blit_preload;
++   bool blit_replaces_color;
+ 
+    struct pan_mod_convert_shaders mod_convert_shaders;
+ 
+diff --git a/src/gallium/drivers/panfrost/pan_context.c b/src/gallium/drivers/panfrost/pan_context.c
+--- a/src/gallium/drivers/panfrost/pan_context.c
++++ b/src/gallium/drivers/panfrost/pan_context.c
+@@ -1091,6 +1091,8 @@
+       debug_get_bool_option("PAN_PREFER_FULL_FRAGMENT_OCCUPANCY", false);
+    ctx->compact_fragment_schedules = ctx->prefer_full_fragment_occupancy &&
+       debug_get_bool_option("PAN_COMPACT_FRAGMENT_SCHEDULES", false);
++   ctx->skip_full_blit_preload = dev->arch == 7 &&
++      debug_get_bool_option("PAN_SKIP_FULL_BLIT_PRELOAD", false);
+    if (dev->arch == 7 && debug_get_bool_option("PAN_VERIFY_USER_UBOS", false))
+       mesa_logi("Panfrost fragment policy: UBO staging=%u restricted if-conversion=%u full occupancy=%u compact schedules=%u",
+                 ctx->push_user_ubos, ctx->restrict_fragment_if_conversion,
+diff --git a/src/gallium/drivers/panfrost/pan_job.h b/src/gallium/drivers/panfrost/pan_job.h
+--- a/src/gallium/drivers/panfrost/pan_job.h
++++ b/src/gallium/drivers/panfrost/pan_job.h
+@@ -65,6 +65,9 @@
+    /* Buffers needing resolve to memory */
+    unsigned resolve;
+ 
++   /* The first draw fully defines color attachment zero. */
++   bool starts_with_full_color_blit;
++
+    /* Packed clear values, indexed by both render target as well as word.
+     * Essentially, a single pixel is packed, with some padding to bring it
+     * up to a 32-bit interval; that pixel is then duplicated over to fill
+diff --git a/src/gallium/drivers/panfrost/pan_blitter.c b/src/gallium/drivers/panfrost/pan_blitter.c
+--- a/src/gallium/drivers/panfrost/pan_blitter.c
++++ b/src/gallium/drivers/panfrost/pan_blitter.c
+@@ -185,6 +185,35 @@
+    }
+ }
+ 
++/* A color blit can define the entire first attachment at the first draw of
++ * a render batch. Keep the usual preload for partial coverage, mixed planes,
++ * blending and shared storage.
++ */
++static bool
++panfrost_blit_replaces_color(const struct pipe_blit_info *info)
++{
++   struct pipe_resource *src = info->src.resource;
++   struct pipe_resource *dst = info->dst.resource;
++   const struct pipe_box *box = &info->dst.box;
++   const struct panfrost_resource *pan_src = pan_resource(src);
++   const struct panfrost_resource *pan_dst = pan_resource(dst);
++   unsigned required = util_format_get_mask(dst->format);
++
++   return dst->target == PIPE_TEXTURE_2D &&
++          dst->format == info->dst.format &&
++          required && !(required & ~PIPE_MASK_RGBA) &&
++          !(info->mask & ~PIPE_MASK_RGBA) &&
++          (info->mask & required) == required &&
++          !util_format_is_depth_or_stencil(info->src.format) &&
++          pan_src->bo != pan_dst->bo &&
++          !pan_src->has_imported_dma_buf && !pan_dst->has_imported_dma_buf &&
++          dst->nr_samples <= 1 && !info->dst_sample &&
++          !info->scissor_enable && !info->num_window_rectangles &&
++          !info->alpha_blend && !box->x && !box->y && box->depth == 1 &&
++          box->width == u_minify(dst->width0, info->dst.level) &&
++          box->height == u_minify(dst->height0, info->dst.level);
++}
++
+ void
+ panfrost_blitter_blit_legalized(struct pipe_context *pipe,
+                                 const struct pipe_blit_info *info)
+@@ -201,7 +230,11 @@
+ 
+    panfrost_blitter_save(ctx, states);
+    ctx->has_blit_loop = info->src.resource == info->dst.resource;
++   bool saved_replaces_color = ctx->blit_replaces_color;
++   ctx->blit_replaces_color = ctx->skip_full_blit_preload &&
++                             panfrost_blit_replaces_color(info);
+    util_blitter_blit(ctx->blitter, info, NULL);
++   ctx->blit_replaces_color = saved_replaces_color;
+    ctx->has_blit_loop = false;
+ }
+ 
+diff --git a/src/gallium/drivers/panfrost/pan_cmdstream.c b/src/gallium/drivers/panfrost/pan_cmdstream.c
+--- a/src/gallium/drivers/panfrost/pan_cmdstream.c
++++ b/src/gallium/drivers/panfrost/pan_cmdstream.c
+@@ -3646,8 +3646,16 @@
+                                &(struct panfrost_trace_cs_info){ .batch = batch });
+ #endif
+ 
+-   if (vertex_count > 0)
++   if (vertex_count > 0) {
++      if (ctx->blit_replaces_color && !batch->draw_count &&
++          !batch->compute_count && !batch->clear &&
++          batch->key.nr_cbufs == 1 && !batch->key.zsbuf.texture &&
++          !batch->key.pls_enabled &&
++          (batch->draws & PIPE_CLEAR_COLOR0) &&
++          !(batch->read & PIPE_CLEAR_COLOR0))
++         batch->starts_with_full_color_blit = true;
+       JOBX(launch_draw)(batch, info, drawid_offset, draw, vertex_count);
++   }
+    batch->draw_count++;
+ }
+ 
+diff --git a/src/gallium/drivers/panfrost/pan_job.c b/src/gallium/drivers/panfrost/pan_job.c
+--- a/src/gallium/drivers/panfrost/pan_job.c
++++ b/src/gallium/drivers/panfrost/pan_job.c
+@@ -584,8 +584,16 @@
+       fb->rts[i].crc_state = &prsrc->crc_state;
+       fb->rts[i].view = &rts[i];
+ 
++      /* Use the actual extent after damage clipping. A blit cannot
++       * replace destination pixels outside this submitted extent.
++       */
++      bool overwritten = i == 0 && batch->starts_with_full_color_blit &&
++         !prsrc->damage.tile_map.enable && !fb->draw_extent.minx &&
++         !fb->draw_extent.miny && fb->draw_extent.maxx + 1 == fb->width &&
++         fb->draw_extent.maxy + 1 == fb->height;
++
+       /* Preload if the RT is read or updated */
+-      if (!(batch->clear & mask) &&
++      if (!overwritten && !(batch->clear & mask) &&
+           ((batch->read & mask) ||
+            ((batch->draws & mask) &&
+             BITSET_TEST(prsrc->valid.data, fb->rts[i].view->first_level))))

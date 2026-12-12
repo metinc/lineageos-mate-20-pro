@@ -1,0 +1,15 @@
+--- a/arch/arm64/include/asm/kernel-pgtable.h
++++ b/arch/arm64/include/asm/kernel-pgtable.h
+@@ -30,7 +30,12 @@
+ #define SWAPPER_PGTABLE_LEVELS		(CONFIG_PGTABLE_LEVELS - SWAPPER_SKIP_LEVEL)
+ #define INIT_IDMAP_PGTABLE_LEVELS	(IDMAP_LEVELS - SWAPPER_SKIP_LEVEL)
+ 
++#if defined(CONFIG_HUAWEI_LYA_DIAG) && defined(CONFIG_ARM64_VA_BITS_39)
++/* Match both boot address spaces only for the bounded LYA diagnostic image. */
++#define IDMAP_VA_BITS		39
++#else
+ #define IDMAP_VA_BITS		48
++#endif
+ #define IDMAP_LEVELS		ARM64_HW_PGTABLE_LEVELS(IDMAP_VA_BITS)
+ #define IDMAP_ROOT_LEVEL	(4 - IDMAP_LEVELS)
+ 

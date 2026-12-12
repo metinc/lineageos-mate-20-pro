@@ -1,0 +1,93 @@
+{
+  "status": "joint_kernel_modules_and_ramdisk_host_verified_not_device_tested",
+  "created_utc": "2026-11-08T18:04:49.866238+00:00",
+  "kernel_release": "4.9.148-lya-diag-20261108+",
+  "build_report": "reports/kernel-ufs-abi-build.json",
+  "callback_test_report": "reports/kernel-ufs-abi-after-tests.json",
+  "console_test_report": "reports/kernel-screen-hold-host-tests.json",
+  "module_report": "reports/kernel-ufs-abi-fresh-modules.json",
+  "linked_scsi_mq_ops": {
+    "0": "scsi_queue_rq",
+    "8": "scsi_timeout",
+    "24": "scsi_softirq_done",
+    "48": "scsi_init_request",
+    "56": "scsi_exit_request"
+  },
+  "raw_image_sha256": "105d31c34abe0c4a94407d13327e51876a403316f7f0c5b85ac8b4cfafab6063",
+  "patches": {
+    "patches/kernel/0021-lya-early-screen-console.patch": "2368c733fbea2cceab487f2b60dbe534211d09725dab616a55b9909cd542c6c0",
+    "patches/kernel/0022-lya-screen-console-handoff.patch": "ddf349c126a2cb49e16d653ec972d7f11c245d0cf867526d37ab691b0383e29d",
+    "patches/kernel/0023-lya-screen-console-hold-display.patch": "6c26007f23a0839a28d60f0084434b559e82bb4d64bc3b6cf28ec0e104c00cb9",
+    "patches/kernel/0024-hisi-block-fixed-callback-abi.patch": "85df0d7a3b122c2bbb6cec1426328e6b7e31e7f0252540ef4b8cde36d18c4802"
+  },
+  "required_ramdisk_sha256": "f3625070cf552b2fce6f830562b6fa04dd8b90c3ff98883327fc22e979b9cb02",
+  "previous_ramdisk_sha256": "b3751029679dfcb4a09a5131eeaf269c67cc80408e25c6dd7e5c870425d29183",
+  "required_modem_driver_sha256": "40590bb074bdb28f9152bb5712854c2dba17f55106ba5a412d0e334d27848d7d",
+  "ramdisk_changed_members": {
+    "overlay.d/sbin/lya-candidate-hisi_dummy_ko.ko": "cdbadce314514acc04c6849aae57ae8ddabb886fc15f4d222f0b828c4895d213",
+    "overlay.d/sbin/lya-candidate-balong_modem.ko": "2be6d5004a597f7e3f2478f44c5c11417311c00048b009b7067a43fade3f00bc",
+    "overlay.d/sbin/lya-candidate-sw.ko": "5b742d7ced8957120e7622429959e0cb0cf9ba6ef1bbeff67ff4603ec64b55c5"
+  },
+  "ramdisk_other_entries_preserved": 1704,
+  "module_imports_verified": 389,
+  "diagnostic_only_behavior": [
+    "Latch enabled only after exact early framebuffer guard passes.",
+    "Skip native Huawei FB driver registration and LCD Kit activation for this boot.",
+    "Preserve existing regulator supply resolution, skip only late unused regulator cleanup.",
+    "Skip late unused clock shutdown.",
+    "Preserve pixel bounds, mode-change check and stop-before-free safeguards.",
+    "Other framebuffer-dependent probes defer because resource-ready flag remains unset."
+  ],
+  "limitations": [
+    "This deliberately changes display activation and idle power cleanup; it is not a production kernel.",
+    "Android UI is not expected while native framebuffer activation is skipped.",
+    "A later boot failure/success must be interpreted with these intentional changes in mind.",
+    "Fixed UFS dispatch is host-tested; physical boot remains unverified."
+  ],
+  "files": {
+    "module-signing.crt": {
+      "bytes": 1883,
+      "sha256": "03a665481ac4c4d58bf20e0caea702a96a48891baa72dfb8915a287e807074f4"
+    },
+    ".config": {
+      "bytes": 167678,
+      "sha256": "46a67f8841ea4c1da47f617be4928cb33f3a339d44cf9c7e9739096cdc8a1caa"
+    },
+    "Module.symvers": {
+      "bytes": 733540,
+      "sha256": "94155027494820c9f102b1d5c67b6b330a0620e04544be13be07f7db0fce8af0"
+    },
+    "Image.gz": {
+      "bytes": 15186210,
+      "sha256": "aee9fe9bfabc4653924452e0f02df50d2be8a8916a8589a10211e80e2eebc2fe"
+    },
+    "kernel.img": {
+      "bytes": 25165824,
+      "sha256": "9ac863735fb2d4633e9c4fbd78a118b0aa9d74ff60e83ecb773b6e98fa6d9857"
+    },
+    "recovery_ramdisk.img": {
+      "bytes": 33554432,
+      "sha256": "f3625070cf552b2fce6f830562b6fa04dd8b90c3ff98883327fc22e979b9cb02"
+    },
+    "System.map": {
+      "bytes": 7115334,
+      "sha256": "8780032060ec9f83aa12b39224096ec55f5d2b6fb4054187de255c38e77c802e"
+    },
+    "vmlinux": {
+      "bytes": 421618400,
+      "sha256": "e7e9d0524698518cb2251eac33897cc60b3e6c52f9dfa1e8dc930d126b8a0b41"
+    },
+    "modules/hisi_dummy_ko.ko": {
+      "bytes": 3987,
+      "sha256": "cdbadce314514acc04c6849aae57ae8ddabb886fc15f4d222f0b828c4895d213"
+    },
+    "modules/sw.ko": {
+      "bytes": 87083,
+      "sha256": "5b742d7ced8957120e7622429959e0cb0cf9ba6ef1bbeff67ff4603ec64b55c5"
+    },
+    "modules/balong_modem.ko": {
+      "bytes": 5390947,
+      "sha256": "2be6d5004a597f7e3f2478f44c5c11417311c00048b009b7067a43fade3f00bc"
+    }
+  }
+}

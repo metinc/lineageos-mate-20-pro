@@ -1,0 +1,330 @@
+diff --git a/keystore2/src/km_compat/Android.bp b/keystore2/src/km_compat/Android.bp
+--- a/keystore2/src/km_compat/Android.bp
++++ b/keystore2/src/km_compat/Android.bp
+@@ -132,3 +132,26 @@
+         "libutils",
+     ],
+ }
++
++// Build the in-process Keymaster translation without platform service discovery.
++cc_library_static {
++    name: "liblya_keymint_compat",
++    vendor: true,
++    srcs: ["km_compat.cpp"],
++    cflags: ["-DLYA_KEYMINT_V1"],
++    export_include_dirs: ["."],
++    header_libs: ["libhardware_headers", "liblya_keymint_v1_support_headers"],
++    shared_libs: [
++        "android.hardware.keymaster@4.0",
++        "android.hardware.keymaster@4.1",
++        "android.hardware.security.keymint-V1-ndk",
++        "android.hardware.security.secureclock-V1-ndk",
++        "libbase",
++        "libbinder_ndk",
++        "libcrypto",
++        "libhidlbase",
++        "libkeymaster4_1support",
++        "libkeystore2_crypto",
++        "libutils",
++    ],
++}
+diff --git a/keystore2/src/km_compat/km_compat.cpp b/keystore2/src/km_compat/km_compat.cpp
+--- a/keystore2/src/km_compat/km_compat.cpp
++++ b/keystore2/src/km_compat/km_compat.cpp
+@@ -17,15 +17,19 @@
+ #include "km_compat.h"
+ 
+ #include "km_compat_type_conversion.h"
++#ifndef LYA_KEYMINT_V1
+ #include <AndroidKeyMintDevice.h>
++#endif
+ #include <aidl/android/hardware/security/keymint/Algorithm.h>
+ #include <aidl/android/hardware/security/keymint/Digest.h>
+ #include <aidl/android/hardware/security/keymint/ErrorCode.h>
+ #include <aidl/android/hardware/security/keymint/KeyParameterValue.h>
+ #include <aidl/android/hardware/security/keymint/PaddingMode.h>
+ #include <android-base/logging.h>
++#ifndef LYA_KEYMINT_V1
+ #include <android/hidl/manager/1.2/IServiceManager.h>
+ #include <binder/IServiceManager.h>
++#endif
+ #include <hardware/keymaster_defs.h>
+ #include <keymasterV4_1/Keymaster.h>
+ #include <keymasterV4_1/Keymaster3.h>
+@@ -36,16 +40,22 @@
+ #include "certificate_utils.h"
+ 
+ using ::aidl::android::hardware::security::keymint::Algorithm;
++#ifndef LYA_KEYMINT_V1
+ using ::aidl::android::hardware::security::keymint::CreateKeyMintDevice;
++#endif
+ using ::aidl::android::hardware::security::keymint::Digest;
+ using ::aidl::android::hardware::security::keymint::KeyParameterValue;
+ using ::aidl::android::hardware::security::keymint::PaddingMode;
+ using ::aidl::android::hardware::security::keymint::Tag;
+ using ::android::hardware::hidl_vec;
+ using ::android::hardware::keymaster::V4_0::TagType;
++#ifndef LYA_KEYMINT_V1
+ using ::android::hidl::manager::V1_2::IServiceManager;
++#endif
+ using V4_0_HardwareAuthToken = ::android::hardware::keymaster::V4_0::HardwareAuthToken;
++#ifndef LYA_KEYMINT_V1
+ using V4_0_HmacSharingParameters = ::android::hardware::keymaster::V4_0::HmacSharingParameters;
++#endif
+ using V4_0_KeyCharacteristics = ::android::hardware::keymaster::V4_0::KeyCharacteristics;
+ using V4_0_KeyFormat = ::android::hardware::keymaster::V4_0::KeyFormat;
+ using V4_0_KeyParameter = ::android::hardware::keymaster::V4_0::KeyParameter;
+@@ -382,6 +392,7 @@
+     return legacyVt;
+ }
+ 
++#ifndef LYA_KEYMINT_V1
+ static V4_0_HmacSharingParameters
+ convertSharedSecretParameterToLegacy(const SharedSecretParameters& ssp) {
+     V4_0_HmacSharingParameters legacyHsp;
+@@ -398,6 +409,7 @@
+     return ssps;
+ }
+ 
++#endif
+ void OperationSlotManager::setNumFreeSlots(uint8_t numFreeSlots) {
+     std::lock_guard<std::mutex> lock(mNumFreeSlotsMutex);
+     mNumFreeSlots = numFreeSlots;
+@@ -472,7 +484,9 @@
+     //
+     for (const auto& keyParam : inKeyParams) {
+         if (keyParam.tag == Tag::PURPOSE &&
++            keyParam.value.getTag() == KeyParameterValue::Tag::keyPurpose &&
+             keyParam.value.get<KeyParameterValue::Tag::keyPurpose>() == KeyPurpose::AGREE_KEY) {
++            if (!softKeyMintDevice_) return convertErrorCode(KMV1::ErrorCode::UNSUPPORTED_PURPOSE);
+             auto ret =
+                 softKeyMintDevice_->generateKey(inKeyParams, in_attestationKey, out_creationResult);
+             if (ret.isOk()) {
+@@ -541,7 +555,9 @@
+     //
+     for (const auto& keyParam : inKeyParams) {
+         if (keyParam.tag == Tag::PURPOSE &&
++            keyParam.value.getTag() == KeyParameterValue::Tag::keyPurpose &&
+             keyParam.value.get<KeyParameterValue::Tag::keyPurpose>() == KeyPurpose::AGREE_KEY) {
++            if (!softKeyMintDevice_) return convertErrorCode(KMV1::ErrorCode::UNSUPPORTED_PURPOSE);
+             auto ret = softKeyMintDevice_->importKey(inKeyParams, in_inKeyFormat, in_inKeyData,
+                                                      in_attestationKey, out_creationResult);
+             if (ret.isOk()) {
+@@ -593,6 +609,7 @@
+     const std::vector<uint8_t>& wrappingKeyBlob =
+         prefixedKeyBlobRemovePrefix(in_inPrefixedWrappingKeyBlob);
+     if (prefixedKeyBlobIsSoftKeyMint(in_inPrefixedWrappingKeyBlob)) {
++        if (!softKeyMintDevice_) return convertErrorCode(KMV1::ErrorCode::INVALID_KEY_BLOB);
+         return softKeyMintDevice_->importWrappedKey(
+             in_inWrappedKeyData, wrappingKeyBlob, in_inMaskingKey, in_inUnwrappingParams,
+             in_inPasswordSid, in_inBiometricSid, out_creationResult);
+@@ -633,6 +650,7 @@
+     V4_0_ErrorCode errorCode;
+ 
+     if (prefixedKeyBlobIsSoftKeyMint(in_inKeyBlobToUpgrade)) {
++        if (!softKeyMintDevice_) return convertErrorCode(KMV1::ErrorCode::INVALID_KEY_BLOB);
+         auto status = softKeyMintDevice_->upgradeKey(
+             prefixedKeyBlobRemovePrefix(in_inKeyBlobToUpgrade), in_inUpgradeParams, _aidl_return);
+         if (!status.isOk()) {
+@@ -659,6 +677,7 @@
+ ScopedAStatus KeyMintDevice::deleteKey(const std::vector<uint8_t>& prefixedKeyBlob) {
+     const std::vector<uint8_t>& keyBlob = prefixedKeyBlobRemovePrefix(prefixedKeyBlob);
+     if (prefixedKeyBlobIsSoftKeyMint(prefixedKeyBlob)) {
++        if (!softKeyMintDevice_) return convertErrorCode(KMV1::ErrorCode::INVALID_KEY_BLOB);
+         return softKeyMintDevice_->deleteKey(keyBlob);
+     }
+ 
+@@ -702,6 +721,7 @@
+ 
+     const std::vector<uint8_t>& in_inKeyBlob = prefixedKeyBlobRemovePrefix(prefixedKeyBlob);
+     if (prefixedKeyBlobIsSoftKeyMint(prefixedKeyBlob)) {
++        if (!softKeyMintDevice_) return convertErrorCode(KMV1::ErrorCode::INVALID_KEY_BLOB);
+         return softKeyMintDevice_->begin(in_inPurpose, in_inKeyBlob, in_inParams, in_inAuthToken,
+                                          _aidl_return);
+     }
+@@ -812,6 +832,7 @@
+     const std::vector<uint8_t>& appData, std::vector<KeyCharacteristics>* keyCharacteristics) {
+     auto [strippedKeyBlob, isSoftware] = dissectPrefixedKeyBlob(prefixedKeyBlob);
+     if (isSoftware) {
++        if (!softKeyMintDevice_) return convertErrorCode(KMV1::ErrorCode::INVALID_KEY_BLOB);
+         return softKeyMintDevice_->getKeyCharacteristics(strippedKeyBlob, appId, appData,
+                                                          keyCharacteristics);
+     } else {
+@@ -838,6 +859,7 @@
+     }
+ }
+ 
++#ifndef LYA_KEYMINT_V1
+ ScopedAStatus KeyMintDevice::getRootOfTrustChallenge(std::array<uint8_t, 16>* /* challenge */) {
+     return convertErrorCode(KMV1::ErrorCode::UNIMPLEMENTED);
+ }
+@@ -856,6 +878,7 @@
+     return convertErrorCode(KMV1::ErrorCode::UNIMPLEMENTED);
+ }
+ 
++#endif
+ ScopedAStatus KeyMintOperation::updateAad(const std::vector<uint8_t>& input,
+                                           const std::optional<HardwareAuthToken>& optAuthToken,
+                                           const std::optional<TimeStampToken>& optTimeStampToken) {
+@@ -999,6 +1022,7 @@
+ 
+ // SecureClock implementation
+ 
++#ifndef LYA_KEYMINT_V1
+ ScopedAStatus SecureClock::generateTimeStamp(int64_t in_challenge, TimeStampToken* _aidl_return) {
+     KMV1::ErrorCode errorCode;
+     auto result = mDevice->verifyAuthorization(
+@@ -1053,6 +1077,7 @@
+ 
+ // Certificate implementation
+ 
++#endif
+ template <KMV1::Tag tag, KMV1::TagType type>
+ static auto getParam(const std::vector<KeyParameter>& keyParams, KMV1::TypedTag<type, tag> ttag)
+     -> decltype(authorizationValue(ttag, KeyParameter())) {
+@@ -1377,6 +1402,7 @@
+     return certificates;
+ }
+ 
++#ifndef LYA_KEYMINT_V1
+ // Code to find the Keymaster devices (copied from existing code).
+ 
+ // Copied from system/security/keystore/include/keystore/keymaster_types.h.
+@@ -1489,13 +1515,14 @@
+     return result;
+ }
+ 
++#endif
+ void KeyMintDevice::setNumFreeSlots(uint8_t numFreeSlots) {
+     mOperationSlots->setNumFreeSlots(numFreeSlots);
+ }
+ 
+ // Constructors and helpers.
+ 
+-KeyMintDevice::KeyMintDevice(sp<Keymaster> device, KeyMintSecurityLevel securityLevel)
++KeyMintDevice::KeyMintDevice(::android::sp<Keymaster> device, KeyMintSecurityLevel securityLevel)
+     : mDevice(device), mOperationSlots(std::make_shared<OperationSlotManager>()),
+       securityLevel_(securityLevel) {
+     if (securityLevel == KeyMintSecurityLevel::STRONGBOX) {
+@@ -1504,9 +1531,12 @@
+         setNumFreeSlots(15);
+     }
+ 
++#ifndef LYA_KEYMINT_V1
+     softKeyMintDevice_ = CreateKeyMintDevice(KeyMintSecurityLevel::SOFTWARE);
+-}
+-
++#endif
++}
++
++#ifndef LYA_KEYMINT_V1
+ sp<Keymaster> getDevice(KeyMintSecurityLevel securityLevel) {
+     static std::mutex mutex;
+     static sp<Keymaster> teeDevice;
+@@ -1666,3 +1696,4 @@
+             (mSecureClock != nullptr) ? "true" : "false");
+     return STATUS_OK;
+ }
++#endif
+diff --git a/keystore2/src/km_compat/km_compat.h b/keystore2/src/km_compat/km_compat.h
+--- a/keystore2/src/km_compat/km_compat.h
++++ b/keystore2/src/km_compat/km_compat.h
+@@ -19,9 +19,11 @@
+ #include <aidl/android/hardware/security/keymint/BnKeyMintDevice.h>
+ #include <aidl/android/hardware/security/keymint/BnKeyMintOperation.h>
+ #include <aidl/android/hardware/security/keymint/ErrorCode.h>
++#ifndef LYA_KEYMINT_V1
+ #include <aidl/android/hardware/security/secureclock/BnSecureClock.h>
+ #include <aidl/android/hardware/security/sharedsecret/BnSharedSecret.h>
+ #include <aidl/android/security/compat/BnKeystoreCompatService.h>
++#endif
+ #include <keymasterV4_1/Keymaster4.h>
+ #include <unordered_map>
+ #include <variant>
+@@ -42,11 +44,13 @@
+ using V4_0_ErrorCode = ::android::hardware::keymaster::V4_0::ErrorCode;
+ using ::aidl::android::hardware::security::keymint::IKeyMintDevice;
+ using KMV1_ErrorCode = ::aidl::android::hardware::security::keymint::ErrorCode;
++using ::aidl::android::hardware::security::secureclock::TimeStampToken;
++#ifndef LYA_KEYMINT_V1
+ using ::aidl::android::hardware::security::secureclock::ISecureClock;
+-using ::aidl::android::hardware::security::secureclock::TimeStampToken;
+ using ::aidl::android::hardware::security::sharedsecret::ISharedSecret;
+ using ::aidl::android::hardware::security::sharedsecret::SharedSecretParameters;
+ using ::aidl::android::security::compat::BnKeystoreCompatService;
++#endif
+ using ::android::hardware::keymaster::V4_1::support::Keymaster;
+ using ::ndk::ScopedAStatus;
+ 
+@@ -96,9 +100,11 @@
+ 
+   public:
+     explicit KeyMintDevice(::android::sp<Keymaster>, KeyMintSecurityLevel);
++#ifndef LYA_KEYMINT_V1
+     static std::shared_ptr<IKeyMintDevice> createKeyMintDevice(KeyMintSecurityLevel securityLevel);
+     static std::shared_ptr<KeyMintDevice>
+     getWrappedKeymasterDevice(KeyMintSecurityLevel securityLevel);
++#endif
+ 
+     ScopedAStatus getHardwareInfo(KeyMintHardwareInfo* _aidl_return) override;
+     ScopedAStatus addRngEntropy(const std::vector<uint8_t>& in_data) override;
+@@ -142,6 +148,7 @@
+                           const std::vector<uint8_t>& appId, const std::vector<uint8_t>& appData,
+                           std::vector<KeyCharacteristics>* keyCharacteristics) override;
+ 
++#ifndef LYA_KEYMINT_V1
+     ScopedAStatus getRootOfTrustChallenge(std::array<uint8_t, 16>* challenge);
+     ScopedAStatus getRootOfTrust(const std::array<uint8_t, 16>& challenge,
+                                  std::vector<uint8_t>* rootOfTrust);
+@@ -149,6 +156,7 @@
+ 
+     ScopedAStatus
+     setAdditionalAttestationInfo(const std::vector<KeyParameter>& additionalAttestationInfo);
++#endif
+ 
+     // These are public to allow testing code to use them directly.
+     // This class should not be used publicly anyway.
+@@ -211,6 +219,7 @@
+     std::optional<OperationSlot> mOperationSlot;
+ };
+ 
++#ifndef LYA_KEYMINT_V1
+ class SharedSecret : public aidl::android::hardware::security::sharedsecret::BnSharedSecret {
+   private:
+     ::android::sp<Keymaster> mDevice;
+@@ -251,3 +260,4 @@
+ 
+     binder_status_t dump(int fd, const char** args, uint32_t numArgs) override;
+ };
++#endif
+diff --git a/keystore2/src/km_compat/km_compat_type_conversion.h b/keystore2/src/km_compat/km_compat_type_conversion.h
+--- a/keystore2/src/km_compat/km_compat_type_conversion.h
++++ b/keystore2/src/km_compat/km_compat_type_conversion.h
+@@ -294,9 +294,11 @@
+         return V4_0::EcCurve::P_384;
+     case KMV1::EcCurve::P_521:
+         return V4_0::EcCurve::P_521;
++#ifndef LYA_KEYMINT_V1
+     case KMV1::EcCurve::CURVE_25519:
+         // KeyMaster did not support curve 25519
+         return std::nullopt;
++#endif
+     }
+     return std::nullopt;
+ }
+@@ -758,6 +760,7 @@
+     case KMV1::Tag::CERTIFICATE_NOT_AFTER:
+         // These tags do not exist in KM < KeyMint 1.
+         break;
++#ifndef LYA_KEYMINT_V1
+     case KMV1::Tag::ATTESTATION_ID_SECOND_IMEI:
+         // This tag doesn't exist in KM < KeyMint 3.
+         break;
+@@ -767,6 +770,7 @@
+     case KMV1::Tag::ML_DSA_VARIANT:
+         // This tag doesn't exist in KM < KeyMint 5.
+         break;
++#endif
+     case KMV1::Tag::MAX_BOOT_LEVEL:
+         // Does not exist in API level 30 or below.
+         break;

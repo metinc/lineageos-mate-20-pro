@@ -1,0 +1,139 @@
+{
+  "status": "passed_independent_no_lse_preflash_contract_review",
+  "scope": "exact_candidate_static_and_saved_isolated_system_proofs",
+  "no_device_actions": true,
+  "no_new_guest_execution": true,
+  "no_host_fixture_rerun": true,
+  "compiled_proof": {
+    "path": "work/kernel-ack-6.18/usb2-no-lse/compiled-tests/report.json",
+    "sha256": "0957f865b35de76ef52050f92a5c39f2444b0f3012fcc8e91a00fce535583337"
+  },
+  "system_proof": {
+    "path": "work/kernel-ack-6.18/usb2-no-lse-system/report.json",
+    "sha256": "071e4d7025db9aaa20dfb6180b4b201039b160464093fd1f0fc908759f42176a"
+  },
+  "preparer": {
+    "path": "work/kernel-ack-6.18/usb2-no-lse-preparation/prepare_ack_usb_startup_test.py",
+    "sha256": "c452a6d55254fdef111767a5c63e29d25d6ba4c6ceedca2e7dbf16d502f1d28b"
+  },
+  "preparation_tests": {
+    "path": "work/kernel-ack-6.18/usb2-no-lse-preparation/test-report.json",
+    "sha256": "c3699fb7e800a20c654144582bd6702100497202f1a547b000bb0f390b2fca69"
+  },
+  "preparation_test_source": {
+    "path": "work/kernel-ack-6.18/usb2-no-lse-preparation/test_preparation.py",
+    "sha256": "6d4c8d946dfba6aab0527ad650ad0f915fd1159b8f58d29fe2c99d96c8eb1d10"
+  },
+  "fragment_clean_build_log": {
+    "path": "work/kernel-ack-6.18/usb2-no-lse-fragment-clean-build.log",
+    "sha256": "b30d3d0a761c3b85899a1d289713a95d161acf52b8c9081c762747ab385b6ad9"
+  },
+  "fragment": {
+    "path": "device/huawei/lya/ack/lya_usb2_no_lse.fragment",
+    "sha256": "ca3f32f9938f3c3ec19c3b9518be453b244e6c74d51bbabfc9440b80a2f2541d"
+  },
+  "source_hashes": {
+    "arch/arm64/mm/Makefile": "cc1c19b46d246481dd80080dedc8aa5f4636957e5d67c2eecc95a0b7877a843f",
+    "arch/arm64/mm/context.c": "b5bc5c16d9a0c1bdf4bd1fc1e40cb8cd9b6b98c2c00c83feb4196f142d791ace",
+    "arch/arm64/mm/fault.c": "e0d1efb3ce8cfb8ff471c0e907899d4a248f91b5244ab0227b5859236536d009",
+    "arch/arm64/mm/lya-mm-isolation.c": "923d76a7d9b3d3ef63e7d4a508794c1a0f51de519421e1014aa8b49b80624b0b",
+    "include/linux/lya-mm-isolation.h": "ee4c246997af5b2b244871f9a5765c3303456c63d9c9fdbd8660b3e8f4a2ffcc",
+    "kernel/fork.c": "907c3da20cf3f7561fefac8c331cff8b46cf6dfb195094641278cad3724b08df",
+    "mm/memory.c": "6c596b65a5a3e56204f2880f04300dd32bd7c7cd825a88250d2cbecc479e0625",
+    "mm/mmap.c": "0ebf2404a5547f5bb80ddf097a61d6e86592f90385c1b0b56da0e87319c14c1e"
+  },
+  "candidate_hashes_still_exact_after_fragment_cleanup": true,
+  "system": {
+    "checks_passed": 26,
+    "committed_records": 16,
+    "dropped_records": 0,
+    "config_delta_only_two_lse_symbols": true,
+    "fixture_unchanged": true,
+    "command_unchanged_except_kernel": true,
+    "independently_reparsed_all_scalar_records_match_report": true,
+    "after_switch": [
+      {
+        "slot": 5,
+        "sequence": 13,
+        "stage": 7,
+        "pid": 29,
+        "role": 0,
+        "values": [
+          4309524480,
+          65538,
+          4309524480,
+          562951035531264,
+          4309524480,
+          562951035531264
+        ]
+      },
+      {
+        "slot": 7,
+        "sequence": 6,
+        "stage": 7,
+        "pid": 1,
+        "role": 1,
+        "values": [
+          4309581824,
+          65540,
+          4309581824,
+          1125900988952576,
+          4309581824,
+          1125900988952576
+        ]
+      }
+    ],
+    "live_snapshots": {
+      "parent": {
+        "status": 0,
+        "word_status": 0,
+        "pte": 65302202099486531,
+        "pgd_pa": 4309524480,
+        "context_id": 65538,
+        "words": [
+          1234605616436508552,
+          9833440827789222417
+        ]
+      },
+      "child": {
+        "status": 0,
+        "word_status": 0,
+        "pte": 65302202099470147,
+        "pgd_pa": 4309581824,
+        "context_id": 65540,
+        "words": [
+          11609153941046886401,
+          13906834175935971330
+        ]
+      }
+    },
+    "actual_isolated_switch_sequence": [
+      "TTBR0",
+      "ISB",
+      "TTBR1",
+      "ISB",
+      "TTBR0",
+      "ISB"
+    ],
+    "isolated_disassembly": {
+      "path": "work/kernel-ack-6.18/usb2-no-lse/compiled-tests/isolated-system-switch.txt",
+      "sha256": "e800edd671631f7ea03c4c7ab5e7c41bfa1d43270897949aa914fd6a452b9595"
+    },
+    "isolated_lse_capability_alternative_count": 0,
+    "clean_exit": true
+  },
+  "findings": [
+    "No blocker found in final preparation branch or completed proofs.",
+    "Actual board candidate PTE clear-site uses PRFM/LDXR/STXR/CBNZ with zero store and retry; all4450 prior kernel LSE capability alternative records including callbacks are absent in new ELF.",
+    "Source/config/evidence bindings preserve CnP off and three-ISB context switch; same8 diagnostic sources and exact20-patch/73-file series are maintained by the preparation gate.",
+    "Derived hidden CONFIG_ARM64_LSE_ATOMICS disappears from generated config when public ARM64_USE_LSE_ATOMICS is disabled. Exact normalization allows only those two semantic changes.",
+    "Removing a redundant hidden-symbol line from the fragment produced byte-identical Image and vmlinux; final generated config is unchanged."
+  ],
+  "limits": [
+    "The physical delayed_vfree panic has not been reproduced or shown fixed by this QEMU first-fork fixture.",
+    "QEMU uses a separate virt kernel and test-only CPIO; the physical board Image is verified statically and by separate boot-layout checks.",
+    "No firmware interception mechanism or missing ESR value is inferred.",
+    "Disabling kernel LSE use does not itself remove user HWCAP_ATOMICS.",
+    "Historical host/context/no-CnP proofs retain their original configurations and scopes."
+  ]
+}

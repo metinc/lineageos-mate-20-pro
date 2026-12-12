@@ -1,0 +1,44 @@
+{
+  "status": "prepared_with_stock_validated_mapped_checkpoint",
+  "built_utc": "2026-11-08T16:38:08.596946+00:00",
+  "parent_sha256": "18298aa919424b6ffbdb4e023f0f1fe117d43a521522c143f8a20b92308b45b4",
+  "object_sha256": "08125d2d1042710997b8ad45f3fdbed8cadd6dbae77355fb6fc2a25de33c6d48",
+  "blob_sha256": "89e6e14b11ff6eaeddbddf7d77c5020de817d4e3f616303305f9f28152e86a01",
+  "stage_offset": "0x440",
+  "entry_offset": "0x4a4",
+  "blob_size": 728,
+  "hook_offset": "0x1e13f90",
+  "external_function_offsets": {
+    "early_ioremap_init": "0x1e173b0",
+    "early_ioremap": "0x1e2c638",
+    "early_iounmap": "0x1e2c4f4"
+  },
+  "only_external_calls_relocated_from_stock_blob": {
+    "0x84": "early_ioremap_init",
+    "0x90": "early_ioremap",
+    "0xac": "early_ioremap",
+    "0x16c": "early_iounmap",
+    "0x17c": "early_iounmap",
+    "0x19c": "early_iounmap",
+    "0x1ac": "early_ioremap",
+    "0x1d8": "early_ioremap",
+    "0x2a0": "early_iounmap"
+  },
+  "previous_three_markers_unchanged": true,
+  "module_set_unchanged": true,
+  "kernel_release": "4.9.148-lya-diag-20261108+",
+  "required_ramdisk_sha256": "b3751029679dfcb4a09a5131eeaf269c67cc80408e25c6dd7e5c870425d29183",
+  "files": {
+    "kernel.img": {
+      "bytes": 25165824,
+      "sha256": "85365f2429ab83d3ecdceb6515309d704429aa7360e9205b4a292dea28f23681"
+    },
+    "Image.gz": {
+      "bytes": 15196701,
+      "sha256": "287316f4a7bc49408918d71953ca5590329394e034c67eb665e278fad27a4dba"
+    }
+  },
+  "limitations": [
+    "Diagnostic marker in early setup_arch, not a boot fix."
+  ]
+}

@@ -1,0 +1,222 @@
+{
+  "status": "returned_to_reference_after_touch_motion_verified_ui_latency_unresolved",
+  "before_boot_id": "785a28a8-d943-479c-af66-7d6fe672e67a",
+  "battery_capacity": 100,
+  "battery_temperature": 230,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "045d341d992543a82ca2846017ff2c0a47c3d20251920b62a67ea6693586b24f",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-74a4badd9058/kernel.img",
+  "kernel_sha256": "74a4badd905812c8fd6911d74ceef67feb9d79cf293f44b53424031d45d4e2c5",
+  "kernel_build_id": "0840dd52ffa44c81fa7716fd3c0c292fc3506922",
+  "system_image": {
+    "path": "artifacts/android17-ack-graphics-system-8f57c7619366/system.img",
+    "sha256": "8f57c76193667dc932bac9cda3e487d6dcc98f7537018e09674f11c69ce5de72",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "e2ae683acf3edca557e7df94e42a7c1d3c3034c2d686b0c592a69f7a4bd83207",
+  "graphics_vendor_image": {
+    "path": "artifacts/android17-ack-graphics-vendor-d16b629745b7/vendor.img",
+    "sha256": "d16b629745b7644b685a658894eb10c0a46eaff52cbe094d64f3c815522a016a",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-13T11:39:04.621598+00:00",
+  "flash_returncode": 0,
+  "flash_output": "785a28a8-d943-479c-af66-7d6fe672e67a\n100\n230\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.230 secs (109416626 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "711d76c6-3562-40dd-a8df-c575fcd38752",
+  "live_build_id_verified": true,
+  "live_dtb_verified": true,
+  "kernel_tainted": 0,
+  "root_usb_verified": true,
+  "reference_kernel_restored_before_handoff": true,
+  "reference_kernel_readback_verified": true,
+  "required_ramdisk_readback_verified": true,
+  "all_non_target_partitions_read_only": true,
+  "reference_restore_evidence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v33-device/restore-before-handoff.log",
+    "sha256": "ac2185c0a94adca9c17a7b3083c4f7fc2aff2156c0d71ed0b2101e6407f457b5"
+  },
+  "touch_controller_product": "S3718AR",
+  "touch_controller_firmware_id": 2889601,
+  "touch_kernel_input_registered": true,
+  "touch_physical_input_verified": false,
+  "touch_input_evidence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v33-device/touch-native-initial.txt",
+    "sha256": "42ece93f93641f8d7bebf84b2dcb1a464d9df1568f20bfdb9760e9b1f9257b23"
+  },
+  "updated_utc": "2026-11-13T11:43:03.973866+00:00",
+  "graphics_mounts_verified": true,
+  "android_handoff_requested_utc": "2026-11-13T11:47:27.117821+00:00",
+  "android_watchdog_seconds": 2400,
+  "touch_physical_motion_events_verified": true,
+  "touch_user_report": "Two slow finger swipes during boot animation",
+  "touch_android_ui_response_verified": false,
+  "touch_motion_capture": {
+    "path": "work/kernel-ack-6.18/keymint-test-v33-device/android-touch-events.txt",
+    "sha256": "a910ec9a07a6a920e0dd0a152b9d22fae04561f099c2855f63d4febd70f6cbe3",
+    "events": 240,
+    "first_timestamp": "1224.478456",
+    "last_timestamp": "1224.858200",
+    "x_range": [
+      243,
+      720
+    ],
+    "y_range": [
+      1744,
+      1824
+    ],
+    "truncated_at_event_limit": true,
+    "complete_release_sequence_verified": false
+  },
+  "touch_width_packing_issue_detected": true,
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-13T12:03:08.243285+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "84eb820c3a10b106615f10d2e3d7fb1640c1e9e76265ae90d6e735f8e324471f"
+    },
+    "evidence": {
+      "path": "work/kernel-ack-6.18/keymint-test-v33-device/maintained-bringup-profile.txt",
+      "sha256": "c298b64d823dd63970abcd59764fe1151604975df1b9dd6016a1d47a728e841c"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true
+  },
+  "reference_return_verified": true,
+  "reference_return_boot_id": "b228acbc-0b7d-4bb0-a2af-bf43e51fe73a",
+  "reference_return_verified_utc": "2026-11-13T12:31:11.451790+00:00",
+  "reference_return_evidence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v33-device/reference-return-verified.txt",
+    "sha256": "07768b99957bf33dfa295440cd98bb89876d3172486fdd910c0fe556898c43fd"
+  },
+  "touch_ui_trial_user_feedback": "TalkBack shortcut menu eventually visible; touch appeared ignored or extremely delayed; reliable controlled UI action unproven",
+  "talkback_enabled": false,
+  "touch_down_move_up_verified": true,
+  "touch_evdev_complete_contacts": 42,
+  "touch_evdev_sync_frames": 706,
+  "touch_complete_event_evidence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v33-device/android-touch-events-continuous.txt",
+    "sha256": "bb42d4fe0db04438e61fd68d9383cf1a1b77ef2b9b453b29b1033ef0ffbc1a00"
+  },
+  "touch_contact_samples": [
+    {
+      "slot": 0,
+      "tracking_id": 2,
+      "down": 1964.640217,
+      "start_xy": {
+        "x": 671,
+        "y": 2377
+      },
+      "up": 1964.88917,
+      "end_xy": {
+        "x": 1056,
+        "y": 1975
+      }
+    },
+    {
+      "slot": 0,
+      "tracking_id": 3,
+      "down": 1967.613655,
+      "start_xy": {
+        "x": 807,
+        "y": 2402
+      },
+      "up": 1968.027382,
+      "end_xy": {
+        "x": 894,
+        "y": 1992
+      }
+    },
+    {
+      "slot": 0,
+      "tracking_id": 4,
+      "down": 1968.110735,
+      "start_xy": {
+        "x": 829,
+        "y": 1976
+      },
+      "up": 1968.368443,
+      "end_xy": {
+        "x": 559,
+        "y": 2228
+      }
+    },
+    {
+      "slot": 0,
+      "tracking_id": 41,
+      "down": 2407.517198,
+      "start_xy": {
+        "x": 1289,
+        "y": 1813
+      },
+      "up": 2407.626412,
+      "end_xy": {
+        "x": 1289,
+        "y": 1809
+      }
+    },
+    {
+      "slot": 0,
+      "tracking_id": 42,
+      "down": 2407.787506,
+      "start_xy": {
+        "x": 1288,
+        "y": 1786
+      },
+      "up": 2407.896688,
+      "end_xy": {
+        "x": 1289,
+        "y": 1782
+      }
+    },
+    {
+      "slot": 0,
+      "tracking_id": 43,
+      "down": 2408.045467,
+      "start_xy": {
+        "x": 1277,
+        "y": 1791
+      },
+      "up": 2408.154717,
+      "end_xy": {
+        "x": 1277,
+        "y": 1791
+      }
+    }
+  ],
+  "touch_major_minor_max_observed": 51,
+  "touch_declared_major_minor_max": 15,
+  "touch_android_framework_mapper_direct_verified": true,
+  "touch_android_framework_evidence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v33-device/android-ui-before-finger-test.txt",
+    "sha256": "7d710737d9788c2ba67531e0c70ae3dc8fd9d65c952066c976c6c8daa004323c"
+  },
+  "android_boot_completed_verified": true,
+  "android_ui_screenshot_evidence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v33-device/android-ui-before-finger-test.png",
+    "sha256": "617ddc2c2b7f09be890a7f248f1e4c34577c3236f9442fb918f2519d82ace1f9"
+  },
+  "user_reported_accessibility_dialog_visible": true,
+  "talkback_state_evidence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v33-device/accessibility-and-input-after-dialog.txt",
+    "sha256": "738597c93412620f776cb549082589a5a6227320caf0075d11aa8cacc34d1d08"
+  },
+  "ui_latency_and_graphics_resume_investigation_pending": true,
+  "temporary_background_quieting_applied": false,
+  "temporary_background_quieting_attempt_evidence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v33-device/temporary-background-quieting.txt",
+    "sha256": "bd50db394633278780a92114f0f8f4b8cc86c2f974af7fa6c1d3a9cbd2f54dae"
+  },
+  "touch_motion_analysis": {
+    "path": "reports/kernel-ack-touch-motion-v33.json",
+    "sha256": "da05dac44ee2dea7f258b0dd95503705ed2c7623258c86f766a0786b924e9dbf"
+  }
+}

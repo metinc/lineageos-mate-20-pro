@@ -1,0 +1,152 @@
+{
+  "status": "android17_patched_mesa_both_abis_render_tested_reference_returned",
+  "before_boot_id": "721ecbbf-7080-41e2-8ee7-2531ec84df81",
+  "battery_capacity": 100,
+  "battery_temperature": 300,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "c13810ebfbaa1fcf3b1667c1a2c3cb5c9441812567ca416e03a2e6173fac8625",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-65545bb247bb/kernel.img",
+  "kernel_sha256": "65545bb247bbd86bfdb059d39103611c6f7b3cfb4455b7f7ea0e76a7b5f04318",
+  "kernel_build_id": "4be151489ea33bd378e20d6b3d0cd03942e5dced",
+  "system_image": {
+    "path": "work/ack-mali-images-v1/system.img",
+    "sha256": "39c5b205a2d1c22162f5a8f975ec5200a85ed7df883962a0010dcc52cfeef658",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "d6a744d3d8dbcd031a9326bed720c52d68ccd0a61df1546f9018f44e81c69fd3",
+  "graphics_vendor_image": {
+    "path": "work/ack-mali-vendor-v5/vendor.img",
+    "sha256": "106c2fdcee9903095d60864d89419a47fed9f88a80a92a88568d8072c8c9c7c4",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-14T13:39:35.510462+00:00",
+  "flash_returncode": 0,
+  "flash_output": "721ecbbf-7080-41e2-8ee7-2531ec84df81\n100\n300\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.142 secs (177224112 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "24dcad4b-7715-4268-a5d3-4118ddd7303b",
+  "reference_restored": true,
+  "watchdog_gate_armed": true,
+  "native_gpu_recycle_passed": true,
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-14T13:43:05.078205+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "19037220bbbe363573a4e8b3669222286b40d82b6f7a526b81eb5bf981e720ad"
+    },
+    "evidence": {
+      "path": "work/kernel-ack-6.18/keymint-test-v99-device/maintained-bringup-profile.txt",
+      "sha256": "7c61abdf8f5bf6bd2201a9cab25b349930ea83143e039e05e13163054dcf8ddf"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true,
+    "touch_ui_test_profile": {
+      "requested": true,
+      "settings_provider_ready": true,
+      "all_actions_succeeded": true,
+      "legacy_app_attach_requested": false,
+      "actions": [
+        {
+          "action": "screen_timeout",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "stay_awake_on_power",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "disable_unported_bluetooth",
+          "returncode": 0,
+          "stdout": "Package com.android.bluetooth new state: disabled-user\npackage:com.android.bluetooth\n",
+          "stderr": ""
+        },
+        {
+          "action": "stop_play_store",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "disable_animations",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "wake_display",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ],
+      "applied_utc": "2026-11-14T13:43:05.078028+00:00",
+      "evidence": {
+        "path": "work/kernel-ack-6.18/keymint-test-v99-device/touch-ui-test-profile.json",
+        "sha256": "fe01932370f61fd3ff1799010b068757c79b31c9a080afaf4aa4efe6a2a831f1"
+      },
+      "helper": {
+        "path": "scripts/ack_touch_ui_profile.py",
+        "sha256": "91161bc7efd70b54539aea4ccc3f71a44e135dc58db94fe98108f1e48732ffc1"
+      },
+      "google_play_services_left_available": true,
+      "does_not_prove_responsive_ui": true
+    }
+  },
+  "reference_boot_id": "7af8c763-dc9e-4d9d-b502-192cb16ac9d1",
+  "reference_boot_completed": true,
+  "reference_root_verified": true,
+  "reference_battery_capacity": 100,
+  "reference_battery_temperature_tenths_c": 320,
+  "reference_kernel_sha256_after_return": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "reference_ramdisk_sha256_after_return": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "vendor_v5_selected_sha256": "106c2fdcee9903095d60864d89419a47fed9f88a80a92a88568d8072c8c9c7c4",
+  "vendor_v4_retained_sha256": "de523c6d49a1136f77c4ac1364d24088edeb2260b895871258b6f7f287d7fc70",
+  "vendor_v4_retained_path": "/data/unencrypted/lya-ack/vendor-pre-v5-de52.img",
+  "gpu_render_reuses": {
+    "arm32": 24,
+    "arm64": 24,
+    "note": "root diagnostic processes, no external test-side pre-read sync; no scanout in these processes"
+  },
+  "surfaceflinger_mesa_64_sha256": "8928cc7c2641a055ce6aca6465e3ef90a949ba9a6c880a1fb7069396036a2da4",
+  "mesa_32_sha256": "ec21f8b2694b106a87b0aa24e4754a3752da6422fba5cd7340d3d2e2d253e56e",
+  "synthetic_scroll": {
+    "gestures": 3,
+    "frames": 41,
+    "janky_frames": 35,
+    "p50_ms": 77,
+    "p90_ms": 121
+  },
+  "limits": [
+    "screenshot only; no new camera-confirmed physical display or finger interaction",
+    "CPU write paths and persistent imported maps unverified",
+    "frame retirement and missed underflow not proven",
+    "diagnostic skip profile and temporary data"
+  ],
+  "evidence": {
+    "work/kernel-ack-6.18/keymint-test-v99-device/kernel-notes.bin": "907dfa2ca22e7dbeddab3bb4beefbe450fe1bc4b9e9bc484ba2bc942b3ca601b",
+    "work/kernel-ack-6.18/keymint-test-v99-device/native-gpu-test.txt": "4b38bce3788c319f21314d226d9fafc3bfdf6a92adbf5f338547abf3935cca9a",
+    "work/kernel-ack-6.18/keymint-test-v99-device/android-mesa-state.txt": "19f3fd30a4ed76cfe8135ac770abc0eeef70ec9a487b7777a8471f4ce1a2a383",
+    "work/kernel-ack-6.18/keymint-test-v99-device/gpu-render-32": "74aba296418811b91e8871df8a7ddb18b4eef0c0ae0b863ffc3e53171cb91b73",
+    "work/kernel-ack-6.18/keymint-test-v99-device/gpu-render-32.c": "beabe9519f8d61aa5c3c6225a4ae4f30a54ed14e37e234909d5628105b69782b",
+    "work/kernel-ack-6.18/keymint-test-v99-device/gpu-render-32-result.txt": "3dc78541985ea2d4b9c540870612a53ceedb323b309b8ae740d48b797c49c989",
+    "work/kernel-ack-6.18/keymint-test-v99-device/gpu-render-64": "9e1cd74b95b3f80438e7e8a57ff22ef4f7a17d696796e63b8fd1ae1a5a47b853",
+    "work/kernel-ack-6.18/keymint-test-v99-device/gpu-render-64.c": "beabe9519f8d61aa5c3c6225a4ae4f30a54ed14e37e234909d5628105b69782b",
+    "work/kernel-ack-6.18/keymint-test-v99-device/gpu-render-64-result.txt": "447d89e2dfb9257c11d243df5993944af9123c1ca2a02e7e69b55d1cadbaf05e",
+    "work/kernel-ack-6.18/keymint-test-v99-device/welcome.png": "af9ab8115ccb38f65c32d867d9ed10773ea5371db2ce83f7f27a278178543dcc",
+    "work/kernel-ack-6.18/keymint-test-v99-device/after-scroll.png": "828e578910fbf2dfc12e0bb6ef027c5a3146c62f8458d8f3b7d8b37c0ac677b5",
+    "work/kernel-ack-6.18/keymint-test-v99-device/synthetic-scroll-gfxinfo.txt": "6bd7b31d6d3a577440c4394628c781b104c3cbc2605fe16ba257f639bfa86995",
+    "work/kernel-ack-6.18/keymint-test-v99-device/android-dmesg.txt": "1528eef157a5c9533fdf178d169698744ad00da1e713ec9976b7ff05e054ddcf",
+    "work/kernel-ack-6.18/keymint-test-v99-device/platform-state.txt": "a654f7c4fb83a0ac7f81e0a8174527e90f2fc87910cc0dc86aadb56674352eb9"
+  }
+}

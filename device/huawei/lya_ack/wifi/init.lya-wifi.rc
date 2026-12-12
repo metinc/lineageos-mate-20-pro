@@ -1,0 +1,13 @@
+service vendor.lya-wifi-init /vendor/bin/lya-wifi-init
+    user root
+    group root
+    disabled
+    oneshot
+
+on post-fs-data
+    exec_start vendor.lya-wifi-init
+
+on zygote-start
+    mkdir /data/vendor/wifi 0771 wifi wifi
+    mkdir /data/vendor/wifi/wpa 0770 wifi wifi
+    mkdir /data/vendor/wifi/wpa/sockets 0770 wifi wifi

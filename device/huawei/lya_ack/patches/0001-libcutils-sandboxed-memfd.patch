@@ -1,0 +1,28 @@
+diff --git a/libcutils/ashmem-dev.cpp b/libcutils/ashmem-dev.cpp
+index 4d3a70a..d5695d2 100644
+--- a/libcutils/ashmem-dev.cpp
++++ b/libcutils/ashmem-dev.cpp
+@@ -198,11 +198,18 @@ static bool is_memfd_fd(int fd) {
+     std::string fd_path = android::base::StringPrintf("/proc/self/fd/%d", fd);
+     std::string result;
+     if (!android::base::Readlink(fd_path, &result)) {
+-        ALOGE("readlink(%s) failed: %m", fd_path.c_str());
+-        return false;
+-    }
+-
+-    if (!result.starts_with("/memfd:")) {
++        // Chromium's renderer seccomp can deny readlinkat even for its own
++        // memfd. Accept only a regular file with the same size seals below.
++        // A non-sealable or unsealed file must never pass this fallback.
++        if (errno != EPERM && errno != EACCES) {
++            ALOGE("readlink(%s) failed: %m", fd_path.c_str());
++            return false;
++        }
++        struct stat st;
++        if (fstat(fd, &st) == -1 || !S_ISREG(st.st_mode)) {
++            return false;
++        }
++    } else if (!result.starts_with("/memfd:")) {
+         return false;
+     }
+ 

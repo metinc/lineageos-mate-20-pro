@@ -1,0 +1,81 @@
+{
+  "vbus_irq_provider": {
+    "enabled": "1",
+    "epoch": "0",
+    "rises": "0",
+    "falls": "0"
+  },
+  "vbus_irq_delivery_tested": false,
+  "vbus_attach_wake_tested": false,
+  "status": "live_sdp_rescan_controller_halt_rebind_and_charge_recovery_verified",
+  "boot_id": "dcda8550-fdd0-4789-ae18-a3b5dd3dec54",
+  "kernel_build_id": "23d49a52b3f8c5b7c2d4b611fba63907a0ed8bbb",
+  "kernel_sha256": "bd17afe1845139cf9492919004e37c7a6b7d7dea12f4916c534690405162baf3",
+  "source_before": {
+    "managed": "1",
+    "generation": "1",
+    "kind": "1",
+    "present": "1",
+    "data": "1",
+    "fault": "0",
+    "pm": "0",
+    "stopping": "0",
+    "irq_epoch": "0",
+    "seen_epoch": "0",
+    "stopped_dctl": "00000000",
+    "stopped_dsts": "00000000",
+    "dcp_bias_valid": "0",
+    "dcp_bias_sequence": "0",
+    "bc_ctrl0": "00000000",
+    "bc_ctrl1": "00000000",
+    "bc_ctrl2": "00000000",
+    "bc_status": "00000000"
+  },
+  "source_after": {
+    "managed": "1",
+    "generation": "2",
+    "kind": "1",
+    "present": "1",
+    "data": "1",
+    "fault": "0",
+    "pm": "0",
+    "stopping": "0",
+    "irq_epoch": "0",
+    "seen_epoch": "0",
+    "stopped_dctl": "0cf00a00",
+    "stopped_dsts": "00d39921",
+    "dcp_bias_valid": "0",
+    "dcp_bias_sequence": "0",
+    "bc_ctrl0": "00000000",
+    "bc_ctrl1": "00000000",
+    "bc_ctrl2": "00000000",
+    "bc_status": "00000000"
+  },
+  "charger_after": [
+    "valid=1 sequence=33 capacity=94 voltage_uv=4221800 current_out_ua=50940 average_out_ua=191520 temperature_decic=326 nominal_fcc_uah=4070000 remaining_uah=3672038 unusable_uah=52910 full_uah=3882825 status=3 health=1 online=1 phase=2 control_enabled=1 control_faulted=0 control_current_ma=400 monitor_awake=1 eoc_armed=0 eoc_qualifying=0",
+    "revision=0x0200 input_code=2 charge_enabled=1 charge_ma=400 voltage_mv=4400 termination_enabled=0 watchdog_code=2 hiz=0"
+  ],
+  "rebind_after_suspend_preserved": true,
+  "temporary_wakelock_released": true,
+  "taint": 0,
+  "physical_cable_changed": false,
+  "dcp_hardware_tested": false,
+  "pm_hardware_tested": false,
+  "inputs": {
+    "scripts/verify_ack_usb_source_device.py": "26446f3f85236f76fabfa14024218dace9087e9f89351cc18e11476e5d316a90",
+    "scripts/ack_usb_source_rescan_test.sh": "ccae11e00cc039165d53a2a8d4e025ca69ce929e4c26291e34ee98b812081f51",
+    "reports/user-android17-261119055937733323.json": "709e8b33b319c240e65cc787de6eeb71af39048dc39d623ba94c494eaa2255b8",
+    "work/lya-wifi-private-build/user-261119055937733323-manifest.json": "5efd992576a013dc10b1fb2edc7bedc6261dba36ad7407445618f70dba8d539d"
+  },
+  "evidence": {
+    "work/ack-dcp-sleep-v1/rescan/device/after.txt": "98799637d9d295e239552f4b213d2a758f2e47fb3da0c7a63b62dd0c6c4a23bf",
+    "work/ack-dcp-sleep-v1/rescan/device/before.txt": "9e66eb15031313aee522449fbe4295411fef8d297f40a4c40d5282b88acac3a5",
+    "work/ack-dcp-sleep-v1/rescan/device/dmesg.txt": "f58b750815cf23b125cc83fff53171039a446ed9bc3a4df1460e346f652635b7",
+    "work/ack-dcp-sleep-v1/rescan/device/progress.txt": "ed3ca11d8c801e66f7257c47a6c292eee7e79cfce5bf2b359cc6f4f34a868f96",
+    "work/ack-dcp-sleep-v1/rescan/device/result.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "work/ack-dcp-sleep-v1/rescan/device/wakelock-release.txt": "d5504a7d2065ff9e32d91d2a1ffdb53a0095b351cc4b0051a13e9b5248cdca9b",
+    "work/ack-dcp-sleep-v1/rescan/final-health.txt": "518a770ace5371c789bedb210ba7f6329672e86fa70df9272f442e857745535b",
+    "work/ack-dcp-sleep-v1/rescan/interrupts-before.txt": "8c2316f4e6b83361e0a14d1c9edbb626c186cc8337afc65963fd1340ffe64de1",
+    "work/ack-dcp-sleep-v1/rescan/observer.log": "35631f5913deb789d715c8cfcd2caab1f1cd64bfff6a464130f6f99d079d6217"
+  }
+}

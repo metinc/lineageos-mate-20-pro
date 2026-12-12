@@ -1,0 +1,32 @@
+diff --git a/drivers/ufs/core/ufshcd.c b/drivers/ufs/core/ufshcd.c
+index a64263f..aaa8f80 100644
+--- a/drivers/ufs/core/ufshcd.c
++++ b/drivers/ufs/core/ufshcd.c
+@@ -5287,7 +5287,12 @@ static int ufshcd_link_startup(struct ufs_hba *hba)
+ 
+ link_startup:
+ 	do {
+-		ufshcd_vops_link_startup_notify(hba, PRE_CHANGE);
++		ret = ufshcd_vops_link_startup_notify(hba, PRE_CHANGE);
++		if (ret && (hba->quirks & UFSHCD_QUIRK_PRE_LINK_ERRORS_FATAL)) {
++			ufshcd_update_evt_hist(hba, UFS_EVT_LINK_STARTUP_FAIL,
++					       (u32)ret);
++			goto out;
++		}
+ 
+ 		ret = ufshcd_dme_link_startup(hba);
+ 
+diff --git a/include/ufs/ufshcd.h b/include/ufs/ufshcd.h
+index ee5c1c6..29dfeb7 100644
+--- a/include/ufs/ufshcd.h
++++ b/include/ufs/ufshcd.h
+@@ -826,6 +826,9 @@ enum ufshcd_quirks {
+ 	 * allowed by M-PHY spec ver 6.0.
+ 	 */
+ 	UFSHCD_QUIRK_EXTENDED_TX_EQTR_ADAPT_LENGTH_L0L1L2L3	= 1 << 28,
++
++	/* Abort link startup if this host cannot prepare its PHY. */
++	UFSHCD_QUIRK_PRE_LINK_ERRORS_FATAL		= 1 << 29,
+ };
+ 
+ enum ufshcd_android_quirks {

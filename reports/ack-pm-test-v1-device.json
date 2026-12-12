@@ -1,0 +1,38 @@
+{
+  "boot_id": "a2d7cd54-c1de-40a8-a802-cff30040ace4",
+  "kernel_build_id": "048938f02291204d4ca3b60d4f713a2ccedfc758",
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-16T23:36:14.367728+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "f69384e9bc528d997b6e43b4fd92b348e7b8bd65c11b4fd1feb6c243e1b62335"
+    },
+    "evidence": {
+      "path": "work/ack-pm-test-v1/maintained-bringup-profile.txt",
+      "sha256": "e954329dcbfa8207125064a2ec26ef048b0a6e4a61f39bbaec393d01694473a9"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "selinux_mode": "Permissive",
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "primary_drm_node": "/dev/dri/card0",
+    "display_node_selector_sha256": "dc619b93c0857880049c219c4426fb8168b32c524b85a0f2af863cc2c9fd78c1",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true,
+    "touch_ui_test_profile": null
+  },
+  "status": "freezer_passed_devices_aborted_with_wifi_on_connection_lost_wifi_off",
+  "image_sha256": "1f4678be767938fa263981f0b6eff31342ec5c250c985e347318ac9b7ddd33ec",
+  "reference_kernel_restored_and_verified_before_handoff": true,
+  "freezer_test": "freeze returned rc 0 after 1 second and boot UUID unchanged",
+  "devices_wifi_on": "pci_pm_suspend returned -1 because driver wake lock active; intentional guard",
+  "devices_wifi_off": "ADB command returned transport 255; device reappeared in reference Android, exact cause unproven",
+  "partial_wakelock_held": true,
+  "captures": {
+    "pm-tests-dmesg.txt": "909db0bc77a3bf1950f76c09285e73a4d67e02a4cd58d6b6c68dc3259691bfe0",
+    "devices-wifi-off.jpg": "94c38351c5826df8234b90222c120cd7c698bfe3a20a9141a1f5448fc3430616",
+    "reference-pstore.bin": "2f91b046aa91f1f8b086aa0f295edb693343c382a2c548c39dd5fc676629bef0"
+  }
+}

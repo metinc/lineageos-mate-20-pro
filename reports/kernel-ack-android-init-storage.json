@@ -1,0 +1,74 @@
+{
+  "status": "staged_android17_image_readonly_f2fs_and_loop_mount_hardware_verified",
+  "started_utc": "2026-11-11T14:44:02.625309+00:00",
+  "source": "work/out-gapps/target/product/lya/system.img",
+  "sha256": "48b331dd868e0819e694e2f0ace7e22932689c703ed0c8ee301cd3d332be1e2e",
+  "bytes": 3741319168,
+  "remote": "/data/unencrypted/lya-ack/system.img",
+  "phone_system_partition_changed": false,
+  "elapsed_seconds": 138.51827085699915,
+  "returncode": 0,
+  "full_file_hash_verified": true,
+  "readback_log": "work/kernel-ack-6.18/android-init/staged-image-stock-readback.txt",
+  "ack_hardware_report": "reports/kernel-ack-android-init-device.json",
+  "f2fs_readonly_staging_verified": true,
+  "ext4_loop_image_readonly_mount_verified": true,
+  "android17_userspace_started": false,
+  "reference_policy_probe": {
+    "returncode": 0,
+    "binary_sha256": "f4b1d976c427592c6b498099582a13bc5fd207f744e83c29d6a1c6015d6de953",
+    "source_sha256": "8392c1dd3710b7872a9cc38eb0409550f56f9ffa58bb674daa41838b269f605b",
+    "stdout": "/data -61\n/data/local/tmp 0\n/data/unencrypted -61\n",
+    "unencrypted_staging_verified": true
+  },
+  "f2fs_superblock_analysis": {
+    "source_header_sha256": "5dede1f11395343012833620209ba1426ba2afd6c0e6dfd457fb1e560b69342b",
+    "struct_bytes": 3072,
+    "feature_offset": 2180,
+    "superblocks": [
+      {
+        "offset": 1024,
+        "magic": "0xf2f52010",
+        "major": 1,
+        "minor": 10,
+        "feature": "0x481",
+        "encryption_level": 0
+      },
+      {
+        "offset": 5120,
+        "magic": "0xf2f52010",
+        "major": 1,
+        "minor": 10,
+        "feature": "0x481",
+        "encryption_level": 0
+      }
+    ]
+  },
+  "staging_probe": {
+    "host_file": "work/kernel-ack-6.18/android-init/staging-probe.bin",
+    "sha256": "a041b39dd9803e5ceb988eb09973441f20693c39a50b7599e4d4684d878d18d5",
+    "bytes": 65536,
+    "remote_path": "/data/unencrypted/lya-ack/staging-probe.bin",
+    "remote_readback_hash_verified": true
+  },
+  "host_evidence": {
+    "work/kernel-ack-6.18/android-init/staging-probe.json": "70e1a96417cec7c2df40a6b728078ed1d4c7471b9df8537d9da94f00b6a44183",
+    "work/kernel-ack-6.18/android-init/staging-probe-reference.txt": "a732bef8f58bdcbd78385b8917fc89057785171d634444179692dcaa982c05ba",
+    "work/kernel-ack-6.18/android-init/superblock-layout.c": "5ae36f49cddc48b43d14876359a9ca846813411fe638bfbb10251bb0910265f8",
+    "work/kernel-ack-6.18/android-init/policy-probe-result.txt": "1781c22b91e3b1a5adfe5436b98ca15bfbddb73d7efc8d821633a9ee72851d23",
+    "work/kernel-ack-6.18/android-init/staging-probe.bin": "a041b39dd9803e5ceb988eb09973441f20693c39a50b7599e4d4684d878d18d5",
+    "work/kernel-ack-6.18/android-init/policy-probe.c": "8392c1dd3710b7872a9cc38eb0409550f56f9ffa58bb674daa41838b269f605b",
+    "work/kernel-ack-6.18/android-init/f2fs-layout.json": "a81bfe91c3927cea5a5382bf730c0b32285d722d171f857cd349fd49d3a9b71b",
+    "work/kernel-ack-6.18/android-init/policy-probe-staging-result.txt": "896a84d4fd401c9926ac13cc67e096cca55edd7d69b92b239c3b2d344696cd1f",
+    "work/kernel-ack-6.18/android-init/android17-image-file-hashes.json": "274595ffcfa83eb82060974afa96a9b26981e0fac68bd74af9c69b9074389c42",
+    "work/kernel-ack-6.18/android-init/reference-f2fs-superblocks.bin": "bd57fcc9f6411f39346b887d9e82e091c278e61c0357b3b2a1c941ab96874804",
+    "work/kernel-ack-6.18/android-init/superblock-layout": "c1f0ee429e73bfea4671f5bada9d1d48da7b056e318018bb350a3bc60938215e",
+    "work/kernel-ack-6.18/android-init/first-stage-build.log": "4aef2a8e0b184a1ec671ec606120cd27be164e96c85473542f356c077f41ff6a",
+    "work/kernel-ack-6.18/android-init/first-stage-lunch.log": "c3ff99e87e3c13ef0cf69996fa354ae0fdcce756f917da36abf2916365600928",
+    "work/kernel-ack-6.18/android-init/policy-probe-staging-result.json": "b7e928aeee44a846715988383835c742588664dbbe67c4e3640e12081e16326f",
+    "work/kernel-ack-6.18/android-init/policy-probe": "f4b1d976c427592c6b498099582a13bc5fd207f744e83c29d6a1c6015d6de953",
+    "work/kernel-ack-6.18/android-init/staged-image-stock-readback.txt": "28f51b86254fa392819dff73562d9add3857dee2d99499406d031b80d2ec464f",
+    "work/kernel-ack-6.18/android-init/policy-probe-result.json": "197be331187040c80c65a5ee3009be8fabc7e514dd3cb27d798958d593a501b6",
+    "work/kernel-ack-6.18/android-init/reference-data-preflight.txt": "1664b9c51762cfe9634a30cf03c5b5d88e0968269d56e6977c538503ec599459"
+  }
+}

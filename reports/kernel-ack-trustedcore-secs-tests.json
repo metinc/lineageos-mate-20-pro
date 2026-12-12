@@ -1,0 +1,67 @@
+{
+  "status": "secs_firmware_profile_and_serialized_power_owner_verified_host",
+  "output": "TRUSTEDCORE_SECS_PASS original_sequences=32 failures=4 topology=3 concurrent_cycles=1024",
+  "original_reference_sequences": 32,
+  "original_failure_prefixes": 4,
+  "topology_cases": 3,
+  "concurrent_cycles": 1024,
+  "concurrent_callers": 8,
+  "matched_original_helpers": [
+    "hisi_secs_timer_init",
+    "hisi_secs_adjust_freq",
+    "hisi_secs_power_on",
+    "hisi_secs_power_down"
+  ],
+  "selected_reference_variant": {
+    "firmware_power": true,
+    "frequency_adaptation": false,
+    "regulator_path": false,
+    "spi0": "disabled_without_smc_flag_and_without_master",
+    "spi1": "disabled_without_smc_flag_and_without_master"
+  },
+  "spi_helper_noop_inference": "SPI flags initialize to zero; both corresponding controllers are disabled, lack smc-flag and have no registered master.",
+  "sanitizers": [
+    "address",
+    "undefined",
+    "leak"
+  ],
+  "inputs": {
+    "scripts/verify_ack_trustedcore_secs.py": "f2f70d3664bc5997d63b0c3325717e2c56e43cfc94164f00614232db3259aadd",
+    "work/kernel/source-restored/drivers/hisi/secs_power_ctrl/secs_power_ctrl.c": "ffbee9dc9b04a990453c8b53713dcd782245a0dc10832ee987f77a1b5d90c9d2",
+    "work/kernel/source-restored/include/linux/hisi/hisi_drmdriver.h": "98dd69795b692840cee871ee1217a164ccfc0d38f84690a9bac7c06a7aee71f4",
+    "work/kernel/source-restored/drivers/spi/hisi-spi-pl022.c": "49905842e0e2bfc2027d738a68e89ce7c612c34b70d96ea82400e242e866de7b",
+    "work/kernel/source-restored/drivers/spi/spi-pl022.c": "dc291a8d835dbaee1aa07496771e76c0b9149ef95c29ba58ab7da866769d4322",
+    "work/kernel/source-restored/drivers/hisi/secs_power_ctrl/Makefile": "c9b37c9f8b7eb7431999c813fb4a296eb1c3665a38f13704ee827b3875f6955c",
+    "work/kernel-ack-6.18/tee-port/reference.config": "aee9f910330a5d15ada2c06642b7849b6391730dbecea05922c03ac1e4d4787d",
+    "work/kernel-ack-6.18/tee-port/secs-tests/reference-live.dtb": "55bdece833f0b10d51364b39469f6bf862c19dde8a467d89175cc7bacd201be6",
+    "work/kernel-ack-6.18/tee-port/secs-tests/reference-spi.txt": "8807a8d161506d9f45ecc075944c20c679de16820d1b671db320b22430d0bbf1",
+    "device/huawei/lya/ack/tee/lya-trustedcore-secs.c": "64b747ed3eedd5eb82b3296615e18587a1ce1749bb6390f32cd2c1ba0e2a8d7a",
+    "device/huawei/lya/ack/tee/lya-trustedcore-secs.h": "e1dc5ea3d6d627f5a128e386fe88cae322f3e0d339ebde119b02313772e13605",
+    "scripts/tests/ack-trustedcore-secs-test.c": "75f820338edeb7300a6ec828f4dc9a855f7bbe0e76d6c200ab90cb44c5b4c0ce",
+    "work/kernel-ack-6.18/tee-port/secs-tests/legacy-secs.h": "eb821788018e9bc8567efba7ae40217f8eb3190f89c44900e281f2a50c25922d",
+    "work/kernel-ack-6.18/tee-port/secs-tests/include/linux/types.h": "e6a5e64c844aead64bda94b0bd79bc181fa2dce868d48b3c297a5edb6463c77a",
+    "work/kernel-ack-6.18/tee-port/secs-tests/include/linux/errno.h": "4ee384515a4325315992e61dd957f0fa91f3858fe7c079de59f56edded51de86",
+    "work/kernel-ack-6.18/tee-port/secs-tests/include/linux/limits.h": "d103e54fea2dcd6be9157554a791f876d8f41ca9ac1cb22245e33e2d18145ca3",
+    "work/kernel-ack-6.18/tee-port/secs-tests/include/linux/mutex.h": "3fbbb0e8f7bb671a631c1247b7fcd6e603b38c9510763b5f438c7d4dc6f6b698",
+    "work/kernel-ack-6.18/tee-port/secs-tests/include/linux/arm-smccc.h": "97fdf9fd69ac5a0b7e2723b05590dc2f6eaf90ca32c3a43af37991077dd21e34",
+    "scripts/tests/trustedcore-include/linux/cpu.h": "7326d07004a0d0123f2aad0e6f14590a3ecbd3872dfb8aea5da872bc2d6fe235",
+    "scripts/tests/trustedcore-include/linux/jiffies.h": "5fd266b363881113ac073036b17f347e22ead1cd0b48a23534d8eebbf5769e9f",
+    "scripts/tests/trustedcore-include/linux/printk.h": "edc954e88284b1b8f15b62b1facbb975af7f9b19695b376a6d39921b6d8d6ec1",
+    "scripts/tests/trustedcore-include/linux/workqueue.h": "3466d2720df0ef5abaa65e386625343912b2ed96414cfbfd00d4338b572b82e0",
+    "device/huawei/lya/ack/tee/lya-trustedcore-cpu0.h": "f4d97a0dbef0d3c85230f0b6ff6eb87a9dda1deb771dcc6c5b9ce0ce00eb481e"
+  },
+  "firmware_commands_executed_on_phone": false,
+  "hardware_tested": false,
+  "port_differences": [
+    "Failed/uncertain calls poison the owner instead of leaving a count that silently bypasses the failed power-up.",
+    "Reference underflow and overflow are rejected.",
+    "CPU0 issues power transitions. Delayed work renews the secure clock once per second on an online secondary CPU for the active lease.",
+    "Held flags track confirmed steps only; poisoned state does not prove physical power-off."
+  ],
+  "limits": [
+    "Stored current reference DT and read-only runtime SPI status are checked; global SPI flags are inferred from source, not read from kernel memory.",
+    "Host mutex/CPU/firmware peer model does not validate physical rails, timing or real firmware acknowledgements.",
+    "No device node, automatic initcall, power transition, frequency change, suspend/resume or live TEE activation.",
+    "The future dispatcher still needs cache ownership, actual CFC client/rules binding and session/IRQ/agent protocols."
+  ]
+}

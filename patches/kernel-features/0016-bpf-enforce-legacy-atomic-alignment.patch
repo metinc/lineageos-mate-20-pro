@@ -1,0 +1,55 @@
+--- a/kernel/bpf/verifier.c
++++ b/kernel/bpf/verifier.c
+@@ -877,6 +877,41 @@
+ 	return err;
+ }
+ 
++/* Atomic instructions require natural alignment even on architectures that
++ * permit ordinary unaligned loads/stores. This verifier tracks intervals,
++ * not tnums, so an adjusted map pointer must have one known offset.
++ */
++static int check_xadd_alignment(struct bpf_verifier_env *env,
++				struct bpf_insn *insn)
++{
++	const struct bpf_reg_state *reg = &env->cur_state.regs[insn->dst_reg];
++	int size = bpf_size_to_bytes(BPF_SIZE(insn->code));
++
++	/* Match the newer verifier's prohibition on packet atomics. */
++	if (reg->type == PTR_TO_PACKET || reg->type == PTR_TO_PACKET_END) {
++		verbose("BPF_XADD packet access is not allowed\n");
++		return -EACCES;
++	}
++
++	/* Plain map and stack alignment is already checked by check_mem_access. */
++	if (reg->type != PTR_TO_MAP_VALUE_ADJ)
++		return 0;
++
++	if (reg->min_value < 0 ||
++	    reg->max_value >= BPF_REGISTER_MAX_RANGE ||
++	    (u64)reg->min_value != reg->max_value) {
++		verbose("BPF_XADD adjusted map alignment is not known\n");
++		return -EACCES;
++	}
++
++	/* Unsigned addition avoids signed overflow; size is a power of two. */
++	if (((u64)reg->min_value + (s64)insn->off) & (size - 1)) {
++		verbose("BPF_XADD misaligned adjusted map access size %d\n", size);
++		return -EACCES;
++	}
++	return 0;
++}
++
+ static int check_xadd(struct bpf_verifier_env *env, struct bpf_insn *insn)
+ {
+ 	struct bpf_reg_state *regs = env->cur_state.regs;
+@@ -909,6 +944,10 @@
+ 		return -EACCES;
+ 	}
+ 
++	err = check_xadd_alignment(env, insn);
++	if (err)
++		return err;
++
+ 	/* check whether atomic_add can read the memory */
+ 	err = check_mem_access(env, insn->dst_reg, insn->off,
+ 			       BPF_SIZE(insn->code), BPF_READ, -1);

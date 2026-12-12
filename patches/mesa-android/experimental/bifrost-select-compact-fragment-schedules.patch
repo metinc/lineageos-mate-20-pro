@@ -1,0 +1,241 @@
+diff --git a/src/gallium/drivers/panfrost/pan_context.h b/src/gallium/drivers/panfrost/pan_context.h
+--- a/src/gallium/drivers/panfrost/pan_context.h
++++ b/src/gallium/drivers/panfrost/pan_context.h
+@@ -129,6 +129,7 @@
+    bool push_user_ubos;
+    bool restrict_fragment_if_conversion;
+    bool prefer_full_fragment_occupancy;
++   bool compact_fragment_schedules;
+ 
+    /* Dirty global state */
+    enum pan_dirty_3d dirty;
+@@ -389,6 +390,7 @@
+    bool push_user_ubos;
+    bool restrict_if_conversion;
+    bool prefer_full_occupancy;
++   bool compact_fragment_schedules;
+ 
+    /* The VS varying layout determines how the FS is compiled (LD_VAR vs
+     * LD_VAR_BUF and byte offsets). Include the full layout in the key so
+diff --git a/src/panfrost/compiler/pan_compiler.h b/src/panfrost/compiler/pan_compiler.h
+--- a/src/panfrost/compiler/pan_compiler.h
++++ b/src/panfrost/compiler/pan_compiler.h
+@@ -39,6 +39,7 @@
+    bool no_idvs;
+    bool restrict_if_conversion;
+    bool prefer_full_occupancy;
++   bool compact_fragment_schedules;
+    uint32_t view_mask;
+ 
+    /* Number of colour buffers gl_FragColor broadcasts to.  Only useful for
+diff --git a/src/gallium/drivers/panfrost/pan_context.c b/src/gallium/drivers/panfrost/pan_context.c
+--- a/src/gallium/drivers/panfrost/pan_context.c
++++ b/src/gallium/drivers/panfrost/pan_context.c
+@@ -1089,10 +1089,12 @@
+       debug_get_bool_option("PAN_RESTRICT_FRAGMENT_IF_CONVERSION", false);
+    ctx->prefer_full_fragment_occupancy = ctx->restrict_fragment_if_conversion &&
+       debug_get_bool_option("PAN_PREFER_FULL_FRAGMENT_OCCUPANCY", false);
++   ctx->compact_fragment_schedules = ctx->prefer_full_fragment_occupancy &&
++      debug_get_bool_option("PAN_COMPACT_FRAGMENT_SCHEDULES", false);
+    if (dev->arch == 7 && debug_get_bool_option("PAN_VERIFY_USER_UBOS", false))
+-      mesa_logi("Panfrost fragment policy: UBO staging=%u restricted if-conversion=%u full occupancy=%u",
++      mesa_logi("Panfrost fragment policy: UBO staging=%u restricted if-conversion=%u full occupancy=%u compact schedules=%u",
+                 ctx->push_user_ubos, ctx->restrict_fragment_if_conversion,
+-                ctx->prefer_full_fragment_occupancy);
++                ctx->prefer_full_fragment_occupancy, ctx->compact_fragment_schedules);
+ 
+    int ret;
+ 
+diff --git a/src/gallium/drivers/panfrost/pan_shader.c b/src/gallium/drivers/panfrost/pan_shader.c
+--- a/src/gallium/drivers/panfrost/pan_shader.c
++++ b/src/gallium/drivers/panfrost/pan_shader.c
+@@ -142,6 +142,7 @@
+       inputs.fragcolor_nr_cbufs = key->fs.nr_cbufs_for_fragcolor;
+       inputs.restrict_if_conversion = key->fs.restrict_if_conversion;
+       inputs.prefer_full_occupancy = key->fs.prefer_full_occupancy;
++      inputs.compact_fragment_schedules = key->fs.compact_fragment_schedules;
+ 
+       if (key->fs.sprite_coord_enable) {
+          NIR_PASS(_, s, nir_lower_texcoord_replace_late,
+@@ -375,6 +376,7 @@
+       key->fs.push_user_ubos = ctx->push_user_ubos;
+       key->fs.restrict_if_conversion = ctx->restrict_fragment_if_conversion;
+       key->fs.prefer_full_occupancy = ctx->prefer_full_fragment_occupancy;
++      key->fs.compact_fragment_schedules = ctx->compact_fragment_schedules;
+       break;
+    default:
+       break;
+@@ -506,6 +508,7 @@
+       key.fs.push_user_ubos = ctx->push_user_ubos;
+       key.fs.restrict_if_conversion = ctx->restrict_fragment_if_conversion;
+       key.fs.prefer_full_occupancy = ctx->prefer_full_fragment_occupancy;
++      key.fs.compact_fragment_schedules = ctx->compact_fragment_schedules;
+    }
+ 
+    return key;
+diff --git a/src/panfrost/compiler/bifrost/bifrost/bi_schedule.c b/src/panfrost/compiler/bifrost/bifrost/bi_schedule.c
+--- a/src/panfrost/compiler/bifrost/bifrost/bi_schedule.c
++++ b/src/panfrost/compiler/bifrost/bifrost/bi_schedule.c
+@@ -12,6 +12,8 @@
+ struct bi_worklist {
+    /* # of instructions in the block */
+    unsigned count;
++   unsigned tie_seed;
++   void *allocation;
+ 
+    /* Instructions in the block */
+    bi_instr **instructions;
+@@ -1238,12 +1240,27 @@
+ }
+ 
+ static unsigned
++bi_tie_rank(unsigned index, unsigned seed)
++{
++   if (!seed)
++      return index;
++
++   uint32_t hash = index ^ seed;
++   hash ^= hash >> 16;
++   hash *= 0x7feb352d;
++   hash ^= hash >> 15;
++   hash *= 0x846ca68b;
++   return hash ^ (hash >> 16);
++}
++
++static unsigned
+ bi_choose_index(bi_context *ctx, struct bi_worklist st,
+                 struct bi_clause_state *clause, struct bi_tuple_state *tuple,
+                 uint64_t live_after_temp, bool fma)
+ {
+    unsigned i, best_idx = ~0;
+    signed best_cost = INT_MAX;
++   unsigned best_rank = 0;
+ 
+    BITSET_FOREACH_SET(i, st.worklist, st.count) {
+       bi_instr *instr = st.instructions[i];
+@@ -1258,9 +1275,11 @@
+        * on the register file). This is a side effect of a prepass
+        * scheduling for pressure. */
+ 
+-      if (cost <= best_cost) {
++      unsigned rank = bi_tie_rank(i, st.tie_seed);
++      if (cost < best_cost || (cost == best_cost && rank >= best_rank)) {
+          best_idx = i;
+          best_cost = cost;
++         best_rank = rank;
+       }
+    }
+ 
+@@ -1754,7 +1773,7 @@
+                    uint64_t *live)
+ {
+    struct bi_clause_state clause_state = {0};
+-   bi_clause *clause = rzalloc(ctx, bi_clause);
++   bi_clause *clause = rzalloc(st.allocation, bi_clause);
+    bi_tuple *tuple = NULL;
+ 
+    const unsigned max_tuples = ARRAY_SIZE(clause->tuples);
+@@ -1909,8 +1928,10 @@
+    } while (clause->tuple_count < 8);
+ 
+    /* Don't schedule an empty clause */
+-   if (!clause->tuple_count)
++   if (!clause->tuple_count) {
++      ralloc_free(clause);
+       return NULL;
++   }
+ 
+    /* Before merging, rewrite away any tuples that read only zero */
+    for (unsigned i = max_tuples - clause->tuple_count; i < max_tuples; ++i) {
+@@ -1990,7 +2011,8 @@
+ }
+ 
+ static void
+-bi_schedule_block(bi_context *ctx, bi_block *block)
++bi_schedule_block_order(bi_context *ctx, bi_block *block,
++                        void *allocation, unsigned tie_seed)
+ {
+    list_inithead(&block->clauses);
+ 
+@@ -1998,6 +2020,9 @@
+    struct bi_worklist st = bi_initialize_worklist(
+       block, bifrost_debug & BIFROST_DBG_INORDER, ctx->inputs->is_blend);
+ 
++   st.tie_seed = tie_seed;
++   st.allocation = allocation;
++
+    if (!st.count) {
+       bi_free_worklist(st);
+       return;
+@@ -2055,6 +2080,71 @@
+    bi_free_worklist(st);
+ }
+ 
++/* Try a small number of legal schedules for substantial blocks. Keep a
++ * different order only when the tuple and clause cost improves.
++ */
++static void
++bi_schedule_block(bi_context *ctx, bi_block *block)
++{
++   unsigned size = list_length(&block->instructions);
++   if (ctx->arch != 7 || ctx->stage != MESA_SHADER_FRAGMENT ||
++       ctx->inputs->is_blend || !ctx->inputs->compact_fragment_schedules ||
++       size < 12 || size > 256) {
++      bi_schedule_block_order(ctx, block, ctx, 0);
++      return;
++   }
++
++   const unsigned seeds[] = {0, 1, 3, 5, 7, 11, 19, 24, 37, 42, 59, 64};
++   bi_block *best = NULL;
++   unsigned best_cost = UINT_MAX;
++   for (unsigned i = 0; i < ARRAY_SIZE(seeds); ++i) {
++      unsigned seed = seeds[i] ? (seeds[i] * 0x9e3779b9u) ^
++                                (block->index * 0x85ebca6bu) : 0;
++      bi_block *trial = ralloc(ctx, bi_block);
++      *trial = *block;
++      list_inithead(&trial->instructions);
++      bi_foreach_instr_in_block(block, I) {
++         size_t bytes = sizeof(*I) + sizeof(bi_index) * (I->nr_dests + I->nr_srcs);
++         bi_instr *copy = ralloc_size(trial, bytes);
++         *copy = *I;
++         copy->dest = (bi_index *)(copy + 1);
++         copy->src = copy->dest + I->nr_dests;
++         if (I->nr_dests)
++            memcpy(copy->dest, I->dest, sizeof(bi_index) * I->nr_dests);
++         if (I->nr_srcs)
++            memcpy(copy->src, I->src, sizeof(bi_index) * I->nr_srcs);
++         list_addtail(&copy->link, &trial->instructions);
++      }
++
++      bi_schedule_block_order(ctx, trial, trial, seed);
++      /* The scheduler's synthetic moves are allocated by the builder. */
++      bi_foreach_instr_in_block(trial, I) {
++         if (ralloc_parent(I) != trial)
++            ralloc_steal(trial, I);
++      }
++
++      unsigned cost = 0;
++      bi_foreach_clause_in_block(trial, clause)
++         cost += 4 * clause->tuple_count + 1;
++
++      if (cost < best_cost) {
++         ralloc_free(best);
++         best = trial;
++         best_cost = cost;
++      } else {
++         ralloc_free(trial);
++      }
++   }
++
++   bi_foreach_instr_in_block_safe(block, I)
++      list_del(&I->link);
++   list_replace(&best->instructions, &block->instructions);
++   list_replace(&best->clauses, &block->clauses);
++   bi_foreach_clause_in_block(block, clause)
++      clause->block = block;
++   block->scheduled = true;
++}
++
+ static bool
+ bi_check_fau_src(bi_instr *ins, unsigned s, uint32_t *constants,
+                  unsigned *cwords, bi_index *fau)

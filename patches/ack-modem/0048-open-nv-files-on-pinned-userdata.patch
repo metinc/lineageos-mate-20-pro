@@ -1,0 +1,439 @@
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_private.h b/drivers/hisi/modem/drv/sec_nvim/nv_private.h
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_private.h
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_private.h
+@@ -11,7 +11,10 @@
+ int nv_private_cold_patch_write(const struct cold_patch_info_s *info);
+ #endif
+ 
+-int nv_private_storage_init(const struct path *root);
++struct file;
++int nv_private_storage_init(const struct path *raw, const struct path *tree);
++struct file *nv_private_file_open(const char *name, int flags);
++int nv_private_file_access(const char *name, int mode);
+ bool nv_private_storage_ready(void);
+ int modem_nv_init(void);
+ int nv_init_dev(void);
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_emmc.c b/drivers/hisi/modem/drv/sec_nvim/nv_emmc.c
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_emmc.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_emmc.c
+@@ -100,6 +100,7 @@
+ };
+ 
+ static struct file *nv_files[ARRAY_SIZE(nv_backings)];
++static struct path nv_working_tree;
+ #ifdef CONFIG_COLD_PATCH
+ static_assert(sizeof(struct cold_patch_info_s) == 88);
+ static struct file *nv_cold_patch_file;
+@@ -150,17 +151,21 @@
+ 	return file;
+ }
+ 
+-/* The handoff must supply the verified, pinned private userdata directory.
+- * Keep the opened files across mount detachment and kernel worker calls.
+- */
+-int nv_private_storage_init(const struct path *root)
+-{
+-	const struct inode *dir = d_inode(root->dentry);
++static bool nv_private_dir(const struct path *path)
++{
++	const struct inode *inode = d_inode(path->dentry);
++
++	return S_ISDIR(inode->i_mode) && uid_eq(inode->i_uid, GLOBAL_ROOT_UID) &&
++	       !(inode->i_mode & 0077) && !IS_ENCRYPTED(inode);
++}
++
++/* Keep the private files and directory across mount detachment. */
++int nv_private_storage_init(const struct path *raw, const struct path *tree)
++{
+ 	unsigned int i = 0;
+ 	int ret = 0;
+ 
+-	if (!S_ISDIR(dir->i_mode) || !uid_eq(dir->i_uid, GLOBAL_ROOT_UID) ||
+-	    (dir->i_mode & 0077) || IS_ENCRYPTED(dir))
++	if (raw->mnt != tree->mnt || !nv_private_dir(raw) || !nv_private_dir(tree))
+ 		return -EINVAL;
+ 
+ 	mutex_lock(&nv_files_lock);
+@@ -169,7 +174,7 @@
+ 		goto unlock;
+ 	}
+ 	for (; i < ARRAY_SIZE(nv_files); i++) {
+-		struct file *file = nv_open_backing(root, nv_backings[i].filename,
++		struct file *file = nv_open_backing(raw, nv_backings[i].filename,
+ 						    nv_backings[i].size);
+ 
+ 		if (IS_ERR(file)) {
+@@ -179,7 +184,7 @@
+ 		nv_files[i] = file;
+ 	}
+ #ifdef CONFIG_COLD_PATCH
+-	nv_cold_patch_file = nv_open_backing(root, "cold-patch.bin",
++	nv_cold_patch_file = nv_open_backing(raw, "cold-patch.bin",
+ 					    sizeof(struct cold_patch_info_s));
+ 	if (IS_ERR(nv_cold_patch_file)) {
+ 		ret = PTR_ERR(nv_cold_patch_file);
+@@ -187,6 +192,8 @@
+ 		goto unwind;
+ 	}
+ #endif
++	nv_working_tree = *tree;
++	path_get(&nv_working_tree);
+ 	smp_store_release(&nv_files_ready, true);
+ 	goto unlock;
+ 
+@@ -204,7 +211,7 @@
+ {
+ 	const unsigned int flags = LOOKUP_DIRECTORY | LOOKUP_NO_SYMLINKS;
+ 	const unsigned int restricted = MNT_NODEV | MNT_NOSUID | MNT_NOEXEC;
+-	struct path stage, raw;
++	struct path stage, raw, tree;
+ 	struct super_block *sb;
+ 	int ret;
+ 
+@@ -232,10 +239,16 @@
+ 	ret = vfs_path_lookup(stage.dentry, stage.mnt,
+ 			      "unencrypted/lya-ack/modem-nv-v1/raw",
+ 			      flags | LOOKUP_NO_XDEV, &raw);
++	if (ret)
++		goto put_stage;
++	ret = vfs_path_lookup(stage.dentry, stage.mnt,
++			      "unencrypted/lya-ack/modem-nv-v1/nv-tree",
++			      flags | LOOKUP_NO_XDEV, &tree);
+ 	if (!ret) {
+-		ret = nv_private_storage_init(&raw);
+-		path_put(&raw);
+-	}
++		ret = nv_private_storage_init(&raw, &tree);
++		path_put(&tree);
++	}
++	path_put(&raw);
+ put_stage:
+ 	path_put(&stage);
+ 	return ret;
+@@ -880,6 +893,112 @@
+ 	return ret;
+ }
+ 
++/* The LYA NV data files are accessed only relative to the handoff tree. */
++static int nv_working_parent(const char *path, struct path *parent, const char **leaf)
++{
++	static const char * const files[] = {
++		"/modem_nv/nv.bin", "/modem_nv/nv_head.bin", "/modem_nv/nv_resum.bin",
++		"/modem_nv/nv_rdonly.bin", "/modem_nv/nv_rdwr.bin", "/modem_nv/nv_rdwr.bk",
++		"/modem_nv/nv_flag.txt", "/mbn_nv/carrier.bin", "/mbn_nv/comm.bin",
++	};
++	const unsigned int lookup = LOOKUP_NO_SYMLINKS | LOOKUP_NO_XDEV;
++	unsigned int i;
++	int ret;
++
++	if (!path || strncmp(path, NV_DATA_ROOT_PATH, sizeof(NV_DATA_ROOT_PATH) - 1))
++		return -EACCES;
++	path += sizeof(NV_DATA_ROOT_PATH) - 1;
++	for (i = 0; i < ARRAY_SIZE(files); i++)
++		if (!strcmp(path, files[i]))
++			break;
++	if (i == ARRAY_SIZE(files))
++		return -EACCES;
++	if (!nv_private_storage_ready())
++		return -ENODEV;
++
++	*leaf = strrchr(path, '/') + 1;
++	ret = vfs_path_lookup(nv_working_tree.dentry, nv_working_tree.mnt,
++			      strncmp(path, "/modem_nv/", sizeof("/modem_nv/") - 1) ?
++			      "mbn_nv" : "modem_nv", lookup | LOOKUP_DIRECTORY, parent);
++	if (ret)
++		return ret;
++	if (!nv_private_dir(parent) || parent->mnt != nv_working_tree.mnt) {
++		path_put(parent);
++		return -EINVAL;
++	}
++	return 0;
++}
++
++static int nv_working_lookup(const struct path *parent, const char *leaf, struct path *path)
++{
++	const struct inode *inode;
++	int ret;
++
++	ret = vfs_path_lookup(parent->dentry, parent->mnt, leaf,
++			      LOOKUP_NO_SYMLINKS | LOOKUP_NO_XDEV, path);
++	if (ret)
++		return ret;
++	inode = d_inode(path->dentry);
++	if (!S_ISREG(inode->i_mode) || !uid_eq(inode->i_uid, GLOBAL_ROOT_UID) ||
++	    (inode->i_mode & 0077) || inode->i_nlink != 1 || IS_ENCRYPTED(inode) ||
++	    path->mnt != parent->mnt) {
++		path_put(path);
++		return -EINVAL;
++	}
++	return 0;
++}
++
++struct file *nv_private_file_open(const char *name, int flags)
++{
++	struct path parent, path;
++	struct file *file;
++	const char *leaf;
++	int ret;
++
++	ret = nv_working_parent(name, &parent, &leaf);
++	if (ret)
++		return ERR_PTR(ret);
++
++	ret = nv_working_lookup(&parent, leaf, &path);
++	if (!ret) {
++		file = dentry_open(&path, (flags & ~(O_CREAT | O_TRUNC)) | O_LARGEFILE,
++				   current_cred());
++		if (!IS_ERR(file) && (flags & O_TRUNC)) {
++			ret = vfs_truncate(&file->f_path, 0);
++			if (ret) {
++				fput(file);
++				file = ERR_PTR(ret);
++			}
++		}
++		path_put(&path);
++	} else if (ret == -ENOENT && (flags & O_CREAT)) {
++		file = file_open_root(&parent, leaf, flags | O_EXCL | O_NOFOLLOW | O_LARGEFILE,
++				      0600);
++	} else {
++		file = ERR_PTR(ret);
++	}
++	path_put(&parent);
++	return file;
++}
++
++int nv_private_file_access(const char *name, int mode)
++{
++	struct path parent, path;
++	const char *leaf;
++	int ret;
++
++	if (mode)
++		return -EINVAL;
++	ret = nv_working_parent(name, &parent, &leaf);
++	if (ret)
++		return ret;
++	ret = nv_working_lookup(&parent, leaf, &path);
++	if (!ret)
++		path_put(&path);
++	path_put(&parent);
++	return ret;
++}
++
+ u32 nv_storage_read(const char *label, loff_t offset, void *buffer, size_t length)
+ {
+ 	return (u32)nv_storage_io(label, offset, buffer, length, false);
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_ctrl.c b/drivers/hisi/modem/drv/sec_nvim/nv_ctrl.c
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_ctrl.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_ctrl.c
+@@ -46,6 +46,9 @@
+  *
+  */
+ 
++#include <linux/file.h>
++#include <linux/fs.h>
++#include <linux/overflow.h>
+ #include <product_config.h>
+ #include <ptable_com.h>
+ #include "mdrv_rfile_common.h"
+@@ -55,6 +58,7 @@
+ #include "nv_comm.h"
+ #include "nv_debug.h"
+ #include "nv_ctrl.h"
++#include "nv_private.h"
+ 
+ #define THIS_MODU mod_nv
+ 
+@@ -101,20 +105,20 @@
+     {
+     case 'r':               /* open for reading */
+         ret = 0x0004;
+-        m = RFILE_RDONLY;
++        m = O_RDONLY;
+         o = 0;
+         break;
+ 
+     case 'w':               /* open for writing */
+         ret = 0x0008;
+-        m = RFILE_WRONLY;
+-        o = RFILE_CREAT | RFILE_TRUNC;
++        m = O_WRONLY;
++        o = O_CREAT | O_TRUNC;
+         break;
+ 
+     case 'a':               /* open for appending */
+         ret = 0x0008;
+-        m = RFILE_WRONLY;
+-        o = RFILE_CREAT | RFILE_APPEND;
++        m = O_WRONLY;
++        o = O_CREAT | O_APPEND;
+         break;
+ 
+     default:                /* illegal mode */
+@@ -127,7 +131,7 @@
+     if ((*mode == '+') || (*mode == 'b' && mode[1] == '+'))
+     {
+         ret = 0x0010;
+-        m = RFILE_RDWR;
++        m = O_RDWR;
+     }
+ 
+     *flag = (int)(m | o);
+@@ -180,7 +184,7 @@
+ FILE* nv_file_open(const s8* path,const s8* mode)
+ {
+     struct nv_file_p* fp;
+-    s32 ret = 0;
++    struct file *file;
+     int oflags = 0;
+     int flag = 0;
+ 
+@@ -199,17 +203,13 @@
+             nv_free(fp);
+             return NULL;
+         }
+-        ret = bsp_open(path,oflags, 0660);
+-        if(ret < 0)
+-        {
+-            nv_printf("nv file open fail!ret=%d\n",ret);
++        file = nv_private_file_open(path, oflags);
++        if (IS_ERR(file)) {
++            nv_printf("nv file open failed: %ld\n", PTR_ERR(file));
+             nv_free(fp);
+             return NULL;
+         }
+-        else
+-        {
+-            fp->fd = (void*)(unsigned long)(long)ret;
+-        }
++        fp->fd = file;
+         fp->stor_type = NV_FILE_STOR_FS;
+     }
+     else
+@@ -228,7 +228,12 @@
+ 
+     if(fd->stor_type == NV_FILE_STOR_FS)
+     {
+-        return (u32)bsp_read((u32)(unsigned long)(fd->fd), (s8*)ptr, (size*count));
++        struct file *file = fd->fd;
++        u32 length;
++
++        if (check_mul_overflow(size, count, &length) || length > MAX_RW_COUNT)
++            return (u32)-EOVERFLOW;
++        return (u32)kernel_read(file, ptr, length, &file->f_pos);
+     }
+     else if(fd->stor_type == NV_FILE_STOR_NON_FS)
+     {
+@@ -249,8 +254,21 @@
+ 
+     if(fd->stor_type == NV_FILE_STOR_FS)
+     {
++        struct file *file = fd->fd;
++        ssize_t written;
++        u32 length;
++        int sync_ret;
++
++        if (check_mul_overflow(size, count, &length) || length > MAX_RW_COUNT)
++            return (u32)-EOVERFLOW;
+         start = bsp_get_slice_value();
+-        ret = (u32)bsp_write_sync((u32)(unsigned long)(fd->fd), (s8*)ptr, (size*count));
++        written = kernel_write(file, ptr, length, &file->f_pos);
++        if (written > 0) {
++            sync_ret = vfs_fsync(file, 0);
++            if (sync_ret)
++                written = sync_ret;
++        }
++        ret = (u32)written;
+         end = bsp_get_slice_value();
+         nv_debug_record_delta_time(NV_DEBUG_DELTA_WRITE_FILE, start, end);
+         return ret;
+@@ -269,11 +287,11 @@
+ u32 nv_file_seek(FILE* fp,u32 offset,s32 whence)
+ {
+     struct nv_file_p* fd = (struct nv_file_p*)fp;
+-    s32 ret = 0;
++    loff_t ret;
+ 
+     if(fd->stor_type == NV_FILE_STOR_FS)
+     {
+-        ret = bsp_lseek((u32)(unsigned long)(fd->fd), (long)offset, whence);
++        ret = vfs_llseek(fd->fd, offset, whence);
+         if(ret < 0)
+         {
+             return NV_ERROR;
+@@ -298,7 +316,7 @@
+ 
+     if(fd->stor_type == NV_FILE_STOR_FS)
+     {
+-        ret = (u32)bsp_close((u32)(unsigned long)(fd->fd));
++        ret = (u32)filp_close(fd->fd, NULL);
+     }
+     else if(fd->stor_type == NV_FILE_STOR_NON_FS)
+     {
+@@ -330,7 +348,9 @@
+     struct nv_file_p* fd = (struct nv_file_p*)fp;
+     if(fd->stor_type == NV_FILE_STOR_FS)
+     {
+-        return (u32)bsp_tell((u32)(unsigned long)(fd->fd));
++        struct file *file = fd->fd;
++
++        return (u32)file->f_pos;
+     }
+     else if(fd->stor_type == NV_FILE_STOR_NON_FS)
+     {
+@@ -347,7 +367,7 @@
+ {
+     if(0 != strncasecmp((const s8*)NON_FS_DIR, path, (sizeof(NON_FS_DIR) -1) ))
+     {
+-        return (u32)bsp_access((s8*)path, mode);
++        return (u32)nv_private_file_access(path, mode);
+     }
+     else
+     {
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_partition_img.c b/drivers/hisi/modem/drv/sec_nvim/nv_partition_img.c
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_partition_img.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_partition_img.c
+@@ -330,7 +330,7 @@
+     u32 flag;
+     FILE* fp = NULL;
+ 
+-    ret = (u32)bsp_access(g_nv_path.file_path[NV_IMG_FLAG], 0);
++    ret = nv_file_access(g_nv_path.file_path[NV_IMG_FLAG], 0);
+     if(ret)
+     {
+         nv_printf("%s not exist, not a error\n", g_nv_path.file_path[NV_IMG_FLAG]);
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_base.c b/drivers/hisi/modem/drv/sec_nvim/nv_base.c
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_base.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_base.c
+@@ -799,24 +799,13 @@
+     };
+     s32 i = 0;
+ 
+-    if(!bsp_access((s8*)NV_DATA_ROOT_PATH,0))
+-    {
+-        g_nv_path.root_dir = NV_DATA_ROOT_PATH;
+-    }
+-    else if (!bsp_access((s8*)NV_ROOT_PATH,0))
+-    {
+-        g_nv_path.root_dir = NV_ROOT_PATH;
+-    }
+-    else
+-    {
+-        nv_record("can not find nv dir!\n");
+-        return NV_ERROR;
+-    }
+-
+-    for (;i < NV_MAX; i++)
+-    {
+-        strncat_s(g_nv_path.file_path[i], DRV_NAME_MAX, g_nv_path.root_dir, strlen(g_nv_path.root_dir));
+-        strncat_s(g_nv_path.file_path[i], DRV_NAME_MAX, nv_img_list[i], strlen(nv_img_list[i]));
++    g_nv_path.root_dir = NV_DATA_ROOT_PATH;
++    for (; i < NV_MAX; i++) {
++        int len = snprintf(g_nv_path.file_path[i], DRV_NAME_MAX, "%s%s",
++                           g_nv_path.root_dir, nv_img_list[i]);
++
++        if (len < 0 || len >= DRV_NAME_MAX)
++            return NV_ERROR;
+     }
+     nv_printf("nv root dir is %s \n", g_nv_path.root_dir);
+     return NV_OK;

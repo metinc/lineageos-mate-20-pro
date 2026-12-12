@@ -1,0 +1,74 @@
+{
+  "status": "two_buffers_reused_six_times_with_irq_and_fence_checks",
+  "test_window_s": {
+    "BEGIN": 96.614998,
+    "END status=0": 103.923575
+  },
+  "irq_events_in_window": 679,
+  "frames": [
+    {
+      "address": "0x90a00000",
+      "active_start_s": 96.751256,
+      "frame_end_s": 96.768713,
+      "frame_end_bits": "0x00000102"
+    },
+    {
+      "address": "0x91c00000",
+      "active_start_s": 97.332817,
+      "frame_end_s": 97.350273,
+      "frame_end_bits": "0x00000102"
+    },
+    {
+      "address": "0x90a00000",
+      "active_start_s": 97.429734,
+      "frame_end_s": 97.447191,
+      "frame_end_bits": "0x00000102"
+    },
+    {
+      "address": "0x91c00000",
+      "active_start_s": 97.688207,
+      "frame_end_s": 97.705663,
+      "frame_end_bits": "0x00000102"
+    },
+    {
+      "address": "0x90a00000",
+      "active_start_s": 97.946669,
+      "frame_end_s": 97.964125,
+      "frame_end_bits": "0x00000102"
+    },
+    {
+      "address": "0x91c00000",
+      "active_start_s": 98.205099,
+      "frame_end_s": 98.222555,
+      "frame_end_bits": "0x00000102"
+    },
+    {
+      "address": "0x90a00000",
+      "active_start_s": 98.463572,
+      "frame_end_s": 98.481029,
+      "frame_end_bits": "0x00000102"
+    },
+    {
+      "address": "0x91c00000",
+      "active_start_s": 98.722028,
+      "frame_end_s": 98.739483,
+      "frame_end_bits": "0x00000102"
+    }
+  ],
+  "trace": {
+    "path": "work/kernel-ack-6.18/keymint-test-v84-device/display-irq-trace.txt",
+    "sha256": "4d4f87c0906d38f08a4b1f99e4abe5539143d1b781ed9c1b31f9a8f367d4038b"
+  },
+  "test_output": {
+    "path": "work/kernel-ack-6.18/keymint-test-v84-device/gpu-recycle-test.txt",
+    "sha256": "9a64bf4b824c450520f06046598e3c49b167004aa0d40c33fb15c665a8341c11"
+  },
+  "kernel_log": {
+    "path": "work/kernel-ack-6.18/keymint-test-v84-device/gpu-recycle-dmesg.txt",
+    "sha256": "99cff2023c4bc6250721df0285c941fe14625fd5ee9ff11e9654f3c78ae99bf2"
+  },
+  "limits": [
+    "Six reuses do not prove safety or performance under all workloads.",
+    "Android SurfaceFlinger has not yet exercised this path."
+  ]
+}

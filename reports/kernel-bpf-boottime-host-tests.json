@@ -1,0 +1,21 @@
+{
+  "status": "host_helper_and_dispatch_checks_passed",
+  "source_sha256": {
+    "include/uapi/linux/bpf.h": "2f04ca903b2b96a6c50210c39365a8aef5d0d3ed4a7df4437009f5e29be1792f",
+    "kernel/bpf/helpers.c": "399544b64b366848329dd38cb29adceb4a7a4ddca40769ba1fb7e6d4837678a6",
+    "net/core/filter.c": "deeff13e9722007a482629edfafa751eb56e8709aaae2e9b898bf2cc71c90d58",
+    "kernel/trace/bpf_trace.c": "585a5a0346269af2d7c4498f227a514775815cd68c4030051dd7d154c64163ad"
+  },
+  "helper_body_and_prototype_match_reference": true,
+  "old_monotonic_helper_unchanged": true,
+  "dispatchers_tested": 5,
+  "clock_values_tested": 4,
+  "sanitizers": [
+    "address",
+    "undefined"
+  ],
+  "limitations": [
+    "Clock and unrelated helper prototypes are stubs; real packet execution and suspend still need device tests."
+  ],
+  "patch_roundtrip_verified": true
+}

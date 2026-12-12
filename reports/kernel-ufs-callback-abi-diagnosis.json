@@ -1,0 +1,57 @@
+{
+  "status": "ufs_dispatch_fix_verified_on_device",
+  "created_utc": "2026-11-08T17:56:06.181185+00:00",
+  "device_report": "reports/kernel-screen-hold-device-test.json",
+  "vmlinux": "artifacts/kernel-screen-hold-20261108/vmlinux",
+  "vmlinux_sha256": "78ec3e9ef5b3345907495e343fa55c258f7a345bfd14c85938255cb0f01db8f6",
+  "evidence": {
+    "assembly_source": "work/kernel-screen-log/kernel/source/block/hisi-blk-iosched-ufs-mq.S",
+    "callsite": "ufs_mq_queue_rq+0x9c: blr x2; x2 loaded from [q->mq_ops + 0]",
+    "scsi_mq_ops_address": "0xffffff800a63c558",
+    "linked_relocations": {
+      "0": "scsi_softirq_done",
+      "16": "scsi_init_request",
+      "32": "scsi_queue_rq",
+      "56": "scsi_timeout",
+      "72": "scsi_exit_request"
+    },
+    "expected_queue_rq_offset_in_assembly": 0,
+    "actual_queue_rq_offset_in_linked_image": 32,
+    "faulting_instruction": "scsi_softirq_done+0x1c: ldr w21, [x19, #164]; x19 is cmd from misinterpreted rq->special",
+    "compiler": "Actual Huawei RANDSTRUCT plugin with include_operations_struct enabled",
+    "dwarf_limitation": "DWARF reported pre-transformation blk_mq_ops offsets (queue_rq=0, complete=24); linked ELF relocations prove actual offsets differ. Do not use DWARF alone to validate randomized layouts."
+  },
+  "scope": "Concrete panic cause in this diagnostic boot. Additional C/assembler interfaces must be audited before hardware retry.",
+  "fix_patch": "patches/kernel/0024-hisi-block-fixed-callback-abi.patch",
+  "before_test": "reports/kernel-ufs-abi-before-tests.json",
+  "after_test": "reports/kernel-ufs-abi-after-tests.json",
+  "fixed_linked_scsi_mq_ops": {
+    "0": "scsi_queue_rq",
+    "8": "scsi_timeout",
+    "24": "scsi_softirq_done",
+    "48": "scsi_init_request",
+    "56": "scsi_exit_request"
+  },
+  "assembly_indirect_call_audit": {
+    "inventory": "work/kernel-screen-hold/asm-indirect-calls.txt",
+    "calls": 42,
+    "files": 10,
+    "fixed_operations_types": [
+      "blk_mq_ops",
+      "bkops_ops"
+    ],
+    "mixed_structures_unchanged": [
+      "blk_queue_ops",
+      "blk_tagset_ops",
+      "ufs_async_sched",
+      "request_queue",
+      "request",
+      "blk_mq_tag_set",
+      "blk_mq_hw_ctx"
+    ],
+    "assembly_only_operations_type": "freq_req_ops",
+    "note": "Only pure callback structs shared with compiled C require fixed layout here. Mixed structs are not automatically randomized by include_operations_struct."
+  },
+  "fixed_device_report": "reports/kernel-ufs-abi-device-test.json",
+  "hardware_result": "UFS descriptors, disk capacity and sdd partition table read; Android init and /data mount reached. Later reboot cause remains separate and unconfirmed."
+}

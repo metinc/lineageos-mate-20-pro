@@ -1,0 +1,53 @@
+{
+  "status": "repeat_gpu_two_frame_passed_dynamic_irq_kprobe_recorded_no_events_reference_restored",
+  "before_boot_id": "79811f0b-835b-4d52-ad90-c55498cb38a3",
+  "battery_capacity": 100,
+  "battery_temperature": 250,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "d96d22ef450c008981726b448f3210f42d36f7c5f7e4d445c9dbf5f5694d8223",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-e40d5c16074b/kernel.img",
+  "kernel_sha256": "e40d5c16074bf8e6c99d7c2e8e13b334cd46a51272d8360cf491559c1e27e4bf",
+  "kernel_build_id": "050592bcec7a9f4d811f7c553e02ba79b8952172",
+  "system_image": {
+    "path": "work/ack-mali-images-v1/system.img",
+    "sha256": "39c5b205a2d1c22162f5a8f975ec5200a85ed7df883962a0010dcc52cfeef658",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "d6a744d3d8dbcd031a9326bed720c52d68ccd0a61df1546f9018f44e81c69fd3",
+  "graphics_vendor_image": {
+    "path": "work/ack-mali-images-v1/vendor.img",
+    "sha256": "b86801c729e3fe6b2cbca38ca9aa2a67fb2da91eb896f2447b99707724cde526",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-14T08:47:38.110879+00:00",
+  "flash_returncode": 0,
+  "flash_output": "79811f0b-835b-4d52-ad90-c55498cb38a3\n100\n250\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.216 secs (116508444 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "5c5f752d-73f9-4845-bfb0-fe8b4877f32f",
+  "live_kernel_build_id_verified": true,
+  "reference_restored_and_ramdisk_unchanged": true,
+  "reference_android_boot_completed": true,
+  "renderer": "Mali-G76 MC10 (Panfrost)",
+  "two_buffer_test_exit_code": 0,
+  "kprobe_events": 0,
+  "irq_count_increased_while_kprobes_reported_zero": true,
+  "reason_not_established": true,
+  "trace": {
+    "path": "work/kernel-ack-6.18/keymint-test-v82-irq-device/display-irq-trace.txt",
+    "sha256": "f1992d13d63c430311927c4813d7f2369144f1b5b487e44d05de34dc728e3433"
+  },
+  "logs": {
+    "path": "work/kernel-ack-6.18/keymint-test-v82-irq-device/gpu-kms-dmesg.txt",
+    "sha256": "81e3cb04142b7126bf87f303ec481df0a7270febbcdf16be83f04269665ade12"
+  },
+  "test_output": {
+    "path": "work/kernel-ack-6.18/keymint-test-v82-irq-device/gpu-kms-test.txt",
+    "sha256": "5aa03a28160a1b5ba5912ff8105feacc0feb591affbae00d1895da9906e0c046"
+  },
+  "limitation": "No individual IRQ event ordering was observed; this trace does not prove a buffer-release point.",
+  "reference_android_boot_id": "c5c347f8-8f47-46e8-8c16-f5af0c5aaca5",
+  "reference_battery_percent": 100
+}

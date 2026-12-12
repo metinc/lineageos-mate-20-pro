@@ -1,0 +1,46 @@
+diff --git a/src/com/android/settings/sound/MediaOutputPreferenceController.java b/src/com/android/settings/sound/MediaOutputPreferenceController.java
+index 2490eae..e1948ff 100644
+--- a/src/com/android/settings/sound/MediaOutputPreferenceController.java
++++ b/src/com/android/settings/sound/MediaOutputPreferenceController.java
+@@ -121,6 +121,9 @@ public class MediaOutputPreferenceController extends AudioSwitchPreferenceContro
+ 
+     @Override
+     public void onStart() {
++        if (!isAvailable() || mProfileManager == null) {
++            return;
++        }
+         super.onStart();
+         if (mLocalBluetoothLeBroadcast != null) {
+             mLocalBluetoothLeBroadcast.registerServiceCallBack(
+@@ -133,6 +136,9 @@ public class MediaOutputPreferenceController extends AudioSwitchPreferenceContro
+ 
+     @Override
+     public void onStop() {
++        if (!isAvailable() || mProfileManager == null) {
++            return;
++        }
+         super.onStop();
+         if (mLocalBluetoothLeBroadcast != null) {
+             mLocalBluetoothLeBroadcast.unregisterServiceCallBack(mBroadcastCallback);
+@@ -145,6 +151,9 @@ public class MediaOutputPreferenceController extends AudioSwitchPreferenceContro
+     @Override
+     public void displayPreference(PreferenceScreen screen) {
+         super.displayPreference(screen);
++        if (!isAvailable() || mProfileManager == null) {
++            return;
++        }
+ 
+         // Always use media switcher to control routing in desktop.
+         if (PhoneMediaDevice.inputRoutingEnabledAndIsDesktop(mContext)) {
+@@ -172,6 +181,11 @@ public class MediaOutputPreferenceController extends AudioSwitchPreferenceContro
+             return;
+         }
+ 
++        // Unavailable controllers still receive lifecycle and queued UI callbacks.
++        if (!isAvailable() || mProfileManager == null) {
++            preference.setVisible(false);
++            return;
++        }
+         mMediaController = MediaOutputUtils.getActiveLocalMediaController(mMediaSessionManager);
+ 
+         mPreference.setEnabled(true);

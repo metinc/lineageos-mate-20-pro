@@ -1,0 +1,33 @@
+{
+  "status": "cold_phy_host_and_serialized_device_verified",
+  "source": "device/huawei/lya/ack/display/lya-boe-dphy.h",
+  "source_sha256": "71bffa9a4d7465b6ef23b3bb72882b2a94591e9d233aa190984bc72a53f100a9",
+  "test": "scripts/test_ack_boe_dphy.py",
+  "test_sha256": "c7505e2e44495064f44154ab366cdaa69929cc9659be21d0b2b0ea8e6717f128",
+  "profile_evidence": "reports/ack-boe-dphy-profile-host.json",
+  "references": {
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_mipi_dsi_v501.c": "0ecd8864c3a05c97a0e0b761a0dac62de6eae1c65f5b3779d8059649b50250e3",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_mipi_dsi_v501.c": "85dc7837fc1a9a3869f6da554cf90b959767cfc8ff8fa458667593c53623ce18",
+    "work/reference/huawei-lya-harmony4/dfc-selected/Code_Opensource/kernel/drivers/hisi/ap/platform/kirin980/soc_dss_interface.h": "51eedcfdc744d98ffe71649a8f8555e7f38d7e39bd8ed5b37d09adb7c0c3a09e"
+  },
+  "validation": [
+    "ACK_BOE_DPHY_HOST_PASS: all276 test-interface writes equal actual HarmonyOS4 and working EMUI9 programming at480/500MHz.",
+    "Cold-start checks host-off, HS requests disabled, known core version and held PHY reset before writes.",
+    "Readback failures in lane/escape config, test controls, reset and transition timers abort with host off and PHY reset.",
+    "Delayed readiness succeeds; missing PLL/lane readiness times out after500ms and resets the PHY.",
+    "Unsupported profile, invalid callback table and unsafe entry states fail before writes.",
+    "Exact inherited source timings and paired +8 byte-clock LP-to-HS firmware variant adopt read-only; mismatched waits reject without writes.",
+    "Serialized sleep/reset/resume and failed readiness/FIFO/control writes preserve the fault boundary."
+  ],
+  "implementation": [
+    "Program PLL and all lane test codes with control-register readbacks; skip clock-lane slot in data-lane timing loop.",
+    "Release PHY reset only after programming; require PLL lock and all lanes stopped before setting host-side PHY timers.",
+    "Packet engine stays off and HS clock requests stay disabled on success. Clock, voltage and stopped/drained LDI ownership are caller obligations."
+  ],
+  "limitations": [
+    "Test-interface readback verifies controls, not independent analog-register contents; device PLL/stop readiness passed.",
+    "Digital DSI host configuration, shared clocks/resources and cold DSS setup remain inherited."
+  ],
+  "next": "Implement native digital DSI host initialization and resource ownership; retain USB/UFS PM guards.",
+  "device_evidence": "reports/ack-boe-dphy-v1-device.json"
+}

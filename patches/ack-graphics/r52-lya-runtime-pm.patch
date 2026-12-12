@@ -1,0 +1,456 @@
+--- a/mali_kbase/backend/gpu/mali_kbase_pm_backend.c
++++ b/mali_kbase/backend/gpu/mali_kbase_pm_backend.c
+@@ -107,19 +107,24 @@
+ 		kbdev->pm.callback_power_runtime_term(kbdev);
+ }
+ 
+-void kbase_pm_register_access_enable(struct kbase_device *kbdev)
++int kbase_pm_register_access_enable(struct kbase_device *kbdev)
+ {
+ 	struct kbase_pm_callback_conf *callbacks;
++	int ret;
+ 
+ 	callbacks = (struct kbase_pm_callback_conf *)POWER_MANAGEMENT_CALLBACKS;
+ 
+-	if (callbacks)
+-		callbacks->power_on_callback(kbdev);
++	if (callbacks) {
++		ret = callbacks->power_on_callback(kbdev);
++		if (ret < 0)
++			return ret;
++	}
+ 
+ 	if (WARN_ON(kbase_io_is_gpu_lost(kbdev)))
+ 		dev_err(kbdev->dev, "Attempting to power on while GPU lost\n");
+ 
+ 	kbase_io_clear_status(kbdev->io, KBASE_IO_STATUS_GPU_OFF);
++	return 0;
+ }
+ 
+ void kbase_pm_register_access_disable(struct kbase_device *kbdev)
+@@ -259,6 +264,8 @@
+ 	 * kbase_pm_clock_off()
+ 	 */
+ 	kbase_pm_clock_on(kbdev, is_resume);
++	if (!kbase_io_is_gpu_powered(kbdev))
++		return;
+ 
+ 	if (!is_resume) {
+ 		unsigned long flags;
+--- a/mali_kbase/backend/gpu/mali_kbase_pm_driver.c
++++ b/mali_kbase/backend/gpu/mali_kbase_pm_driver.c
+@@ -3723,6 +3723,8 @@
+ 		return;
+ 	} else if (backend->callback_power_on) {
+ 		ret = backend->callback_power_on(kbdev);
++		if (ret < 0)
++			return;
+ 	}
+ 
+ 	spin_lock_irqsave(&kbdev->hwaccess_lock, flags);
+@@ -4451,8 +4453,12 @@
+ 
+ 	/* Ensure the clock is on before attempting to access the hardware */
+ 	if (!kbase_io_is_gpu_powered(kbdev)) {
+-		if (kbdev->pm.backend.callback_power_on)
+-			kbdev->pm.backend.callback_power_on(kbdev);
++		if (kbdev->pm.backend.callback_power_on) {
++			err = kbdev->pm.backend.callback_power_on(kbdev);
++			if (err < 0)
++				return err;
++			err = 0;
++		}
+ 
+ 		kbase_io_clear_status(kbdev->io, KBASE_IO_STATUS_GPU_OFF);
+ 	}
+--- a/mali_kbase/backend/gpu/mali_kbase_pm_internal.h
++++ b/mali_kbase/backend/gpu/mali_kbase_pm_internal.h
+@@ -541,9 +541,11 @@
+  * kbase_pm_callback_conf.
+  *
+  * This should only be used before power management is powered up with
+- * kbase_pm_powerup()
+- */
+-void kbase_pm_register_access_enable(struct kbase_device *kbdev);
++ * kbase_pm_powerup().
++ *
++ * Return: 0 on success or a negative error if the GPU could not power on.
++ */
++int kbase_pm_register_access_enable(struct kbase_device *kbdev);
+ 
+ /**
+  * kbase_pm_register_access_disable - Disable early register access
+--- a/mali_kbase/backend/gpu/mali_kbase_time.c
++++ b/mali_kbase/backend/gpu/mali_kbase_time.c
+@@ -401,7 +401,9 @@
+ 	u64 freq;
+ 	u64 common_factor;
+ 
+-	kbase_pm_register_access_enable(kbdev);
++	err = kbase_pm_register_access_enable(kbdev);
++	if (err)
++		return err;
+ 	freq = kbase_arch_timer_get_cntfrq(kbdev);
+ 
+ 	if (!freq) {
+--- a/mali_kbase/device/mali_kbase_device.c
++++ b/mali_kbase/device/mali_kbase_device.c
+@@ -523,7 +523,9 @@
+ 	spin_lock_init(&kbdev->hwaccess_lock);
+ 
+ 	/* Ensure we can access the GPU registers */
+-	kbase_pm_register_access_enable(kbdev);
++	err = kbase_pm_register_access_enable(kbdev);
++	if (err)
++		goto pm_runtime_term;
+ 
+ 	/*
+ 	 * If -EPERM is returned, it means the device backend is not supported, but
+--- /dev/null
++++ b/mali_kbase/kbase-lya-runtime-pm.h
+@@ -0,0 +1,51 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++#ifndef KBASE_LYA_RUNTIME_PM_H
++#define KBASE_LYA_RUNTIME_PM_H
++
++#include <linux/clk.h>
++#include <linux/regulator/consumer.h>
++
++/*
++ * The LYA supplier checks temperature and the firmware vote before power-on.
++ * Prepare the clock before enabling the supply and release it last.
++ */
++static inline int kbase_lya_resources_on(struct kbase_device *kbdev)
++{
++	struct clk *clock = kbdev->clocks[0];
++	int ret;
++
++	if (kbdev->lya_resources_on)
++		return 0;
++
++	ret = clk_prepare_enable(clock);
++	if (ret)
++		return ret;
++
++	ret = regulator_enable(kbdev->lya_supply);
++	if (ret) {
++		clk_disable_unprepare(clock);
++		return ret;
++	}
++
++	kbdev->lya_resources_on = true;
++	return 0;
++}
++
++static inline int kbase_lya_resources_off(struct kbase_device *kbdev)
++{
++	int ret;
++
++	if (!kbdev->lya_resources_on)
++		return 0;
++
++	ret = regulator_disable(kbdev->lya_supply);
++	if (ret)
++		return ret;
++
++	clk_disable_unprepare(kbdev->clocks[0]);
++	kbdev->lya_resources_on = false;
++	kbdev->lya_reset_required = true;
++	return 0;
++}
++
++#endif
+--- a/mali_kbase/mali_kbase_core_linux.c
++++ b/mali_kbase/mali_kbase_core_linux.c
+@@ -93,6 +93,8 @@
+ #include <linux/of_platform.h>
+ #include <linux/miscdevice.h>
+ #include <linux/lya-gpu-diag-gate.h>
++#include <linux/soc/hisilicon/lya-gpu-pctrl.h>
++#include "kbase-lya-runtime-pm.h"
+ #include <linux/list.h>
+ #include <linux/semaphore.h>
+ #include <linux/fs.h>
+@@ -4713,16 +4715,12 @@
+ 	struct clk *clock;
+ 	int ret;
+ 
+-	/* The LYA firmware owner sets the guarded clock and supply. Hold both
+-	 * references for this native probe, with no second OPP/voltage owner.
+-	 */
+-	clock = devm_clk_get_enabled(dev, NULL);
++	clock = devm_clk_get(dev, NULL);
+ 	if (IS_ERR(clock))
+ 		return dev_err_probe(dev, PTR_ERR(clock), "guarded GPU clock unavailable\n");
+-	kbdev->gpu_props.gpu_freq_khz_max = clk_get_rate(clock) / 1000;
+-	ret = devm_regulator_get_enable(dev, "mali");
+-	if (ret || !IS_ENABLED(CONFIG_MALI_DEVFREQ))
+-		return ret;
++	kbdev->lya_supply = devm_regulator_get(dev, "mali");
++	if (IS_ERR(kbdev->lya_supply))
++		return dev_err_probe(dev, PTR_ERR(kbdev->lya_supply), "guarded GPU supply unavailable\n");
+ 
+ 	/* Register frequency choices only. Firmware owns the voltage vote. */
+ 	ret = devm_pm_opp_of_add_table(dev);
+@@ -4730,12 +4728,13 @@
+ 		return dev_err_probe(dev, ret, "guarded GPU OPPs unavailable\n");
+ 	kbdev->clocks[0] = clock;
+ 	kbdev->nr_clocks = 1;
+-	return 0;
++	kbdev->gpu_props.gpu_freq_khz_max = clk_get_rate(clock) / 1000;
++	return kbase_lya_resources_on(kbdev);
+ }
+ 
+ void power_control_term(struct kbase_device *kbdev)
+ {
+-	/* The device-managed supply is released before the clock. */
++	kbase_lya_resources_off(kbdev);
+ }
+ 
+ #if IS_ENABLED(CONFIG_DEBUG_FS)
+@@ -6082,7 +6081,7 @@
+ static int kbase_device_runtime_suspend(struct device *dev)
+ {
+ 	struct kbase_device *kbdev = to_kbase_device(dev);
+-	int ret = 0;
++	int ret;
+ 
+ 	if (!kbdev)
+ 		return -ENODEV;
+@@ -6090,11 +6089,16 @@
+ 	dev_dbg(dev, "Callback %s\n", __func__);
+ 	KBASE_KTRACE_ADD(kbdev, PM_RUNTIME_SUSPEND_CALLBACK, NULL, 0);
+ 
+-#if MALI_USE_CSF
+-	ret = kbase_pm_handle_runtime_suspend(kbdev);
++	if (delayed_work_pending(&kbdev->lya_suspend_retry))
++		return -EBUSY;
++	if (!lya_gpu_runtime_idle_ready(kbdev->lya_supply)) {
++		schedule_delayed_work(&kbdev->lya_suspend_retry, msecs_to_jiffies(100));
++		return -EBUSY;
++	}
++
++	ret = kbase_lya_resources_off(kbdev);
+ 	if (ret)
+ 		return ret;
+-#endif
+ 
+ #ifdef CONFIG_MALI_MIDGARD_DVFS
+ 	kbase_pm_metrics_stop(kbdev);
+@@ -6105,11 +6109,7 @@
+ 		kbase_devfreq_enqueue_work(kbdev, DEVFREQ_WORK_SUSPEND);
+ #endif
+ 
+-	if (kbdev->pm.backend.callback_power_runtime_off) {
+-		kbdev->pm.backend.callback_power_runtime_off(kbdev);
+-		dev_dbg(dev, "runtime suspend\n");
+-	}
+-	return ret;
++	return 0;
+ }
+ #endif /* KBASE_PM_RUNTIME */
+ 
+@@ -6136,7 +6136,8 @@
+ 	KBASE_KTRACE_ADD(kbdev, PM_RUNTIME_RESUME_CALLBACK, NULL, 0);
+ 	if (kbdev->pm.backend.callback_power_runtime_on) {
+ 		ret = kbdev->pm.backend.callback_power_runtime_on(kbdev);
+-		dev_dbg(dev, "runtime resume\n");
++		if (ret)
++			return ret;
+ 	}
+ 
+ #ifdef CONFIG_MALI_MIDGARD_DVFS
+--- a/mali_kbase/mali_kbase_defs.h
++++ b/mali_kbase/mali_kbase_defs.h
+@@ -808,6 +808,10 @@
+  * @clocks:                Pointer to the input clock resources referenced by
+  *                         the GPU device node.
+  * @nr_clocks:             Number of clocks set in the clocks array.
++ * @lya_supply:            Guarded firmware supply, kept separate from devfreq.
++ * @lya_resources_on:      Whether runtime PM holds the supply and clock.
++ * @lya_reset_required:    A physical power-off lost the GPU state.
++ * @lya_suspend_retry:     Rechecks warm idle before releasing the supply.
+  * @regulators:            Pointer to the structs corresponding to the
+  *                         regulators referenced by the GPU device node.
+  * @nr_regulators:         Number of regulators set in the regulators array.
+@@ -1152,6 +1156,10 @@
+ 
+ 	struct clk *clocks[BASE_MAX_NR_CLOCKS_REGULATORS];
+ 	unsigned int nr_clocks;
++	struct regulator *lya_supply;
++	bool lya_resources_on;
++	bool lya_reset_required;
++	struct delayed_work lya_suspend_retry;
+ #if IS_ENABLED(CONFIG_REGULATOR)
+ 	struct regulator *regulators[BASE_MAX_NR_CLOCKS_REGULATORS];
+ 	unsigned int nr_regulators;
+--- a/mali_kbase/platform/devicetree/mali_kbase_runtime_pm.c
++++ b/mali_kbase/platform/devicetree/mali_kbase_runtime_pm.c
+@@ -30,49 +30,31 @@
+ 
+ #include "mali_kbase_config_platform.h"
+ 
+-/* Probe holds the guarded supply and clock for its lifetime. */
+-static void enable_gpu_power_control(struct kbase_device *kbdev) { }
+-static void disable_gpu_power_control(struct kbase_device *kbdev) { }
++#include "kbase-lya-runtime-pm.h"
++
++#if MALI_USE_CSF || !defined(KBASE_PM_RUNTIME)
++#error "LYA GPU runtime power management requires Job Manager and runtime PM"
++#endif
+ 
+ static int pm_callback_power_on(struct kbase_device *kbdev)
+ {
+-	int ret = 1; /* Assume GPU has been powered off */
+-	int error;
++	int ret;
+ 	unsigned long flags;
+ 
+ 	dev_dbg(kbdev->dev, "%s %pK\n", __func__, (void *)kbdev->dev->pm_domain);
+ 
+ 	spin_lock_irqsave(&kbdev->hwaccess_lock, flags);
+ 	WARN_ON(kbase_io_is_gpu_powered(kbdev));
+-#if MALI_USE_CSF
+-	if (likely(kbdev->csf.firmware_inited)) {
+-		WARN_ON(!kbdev->pm.active_count);
+-		WARN_ON(kbdev->pm.runtime_active);
+-	}
+ 	spin_unlock_irqrestore(&kbdev->hwaccess_lock, flags);
+ 
+-	enable_gpu_power_control(kbdev);
+-	CSTD_UNUSED(error);
+-#else
+-	spin_unlock_irqrestore(&kbdev->hwaccess_lock, flags);
++	ret = pm_runtime_get_sync(kbdev->dev);
++	if (ret < 0) {
++		pm_runtime_put_noidle(kbdev->dev);
++		return dev_err_probe(kbdev->dev, ret, "GPU power resume failed\n");
++	}
+ 
+-#ifdef KBASE_PM_RUNTIME
+-	error = pm_runtime_get_sync(kbdev->dev);
+-	if (error == 1) {
+-		/*
+-		 * Let core know that the chip has not been
+-		 * powered off, so we can save on re-initialization.
+-		 */
+-		ret = 0;
+-	}
+-	dev_dbg(kbdev->dev, "pm_runtime_get_sync returned %d\n", error);
+-#else
+-	enable_gpu_power_control(kbdev);
+-#endif /* KBASE_PM_RUNTIME */
+-
+-#endif /* MALI_USE_CSF */
+-
+-	return ret;
++	/* A physical power cycle requires KBase to reset the GPU. */
++	return xchg(&kbdev->lya_reset_required, false) || ret == 0;
+ }
+ 
+ static void pm_callback_power_off(struct kbase_device *kbdev)
+@@ -83,28 +65,10 @@
+ 
+ 	spin_lock_irqsave(&kbdev->hwaccess_lock, flags);
+ 	WARN_ON(kbase_io_is_gpu_powered(kbdev));
+-#if MALI_USE_CSF
+-	if (likely(kbdev->csf.firmware_inited)) {
+-#ifdef CONFIG_MALI_DEBUG
+-		WARN_ON(kbase_csf_scheduler_get_nr_active_csgs(kbdev));
+-#endif
+-		WARN_ON(kbdev->pm.backend.mcu_state != KBASE_MCU_OFF);
+-	}
+ 	spin_unlock_irqrestore(&kbdev->hwaccess_lock, flags);
+ 
+-	/* Power down the GPU immediately */
+-	disable_gpu_power_control(kbdev);
+-#else /* MALI_USE_CSF */
+-	spin_unlock_irqrestore(&kbdev->hwaccess_lock, flags);
+-
+-#ifdef KBASE_PM_RUNTIME
+ 	pm_runtime_mark_last_busy(kbdev->dev);
+ 	pm_runtime_put_autosuspend(kbdev->dev);
+-#else
+-	/* Power down the GPU immediately as runtime PM is disabled */
+-	disable_gpu_power_control(kbdev);
+-#endif
+-#endif /* MALI_USE_CSF */
+ }
+ 
+ #if MALI_USE_CSF && defined(KBASE_PM_RUNTIME)
+@@ -160,12 +124,21 @@
+ #endif
+ 
+ #ifdef KBASE_PM_RUNTIME
++static void kbase_lya_retry_suspend(struct work_struct *work)
++{
++	struct kbase_device *kbdev = container_of(to_delayed_work(work),
++						 struct kbase_device, lya_suspend_retry);
++
++	pm_request_autosuspend(kbdev->dev);
++}
++
+ static int kbase_device_runtime_init(struct kbase_device *kbdev)
+ {
+ 	int ret = 0;
+ 
+ 	dev_dbg(kbdev->dev, "%s\n", __func__);
+ 
++	INIT_DELAYED_WORK(&kbdev->lya_suspend_retry, kbase_lya_retry_suspend);
+ 	pm_runtime_set_autosuspend_delay(kbdev->dev, AUTO_SUSPEND_DELAY);
+ 	pm_runtime_use_autosuspend(kbdev->dev);
+ 
+@@ -193,51 +166,18 @@
+ 			 __func__, atomic_read(&kbdev->dev->power.usage_count));
+ 
+ 	pm_runtime_disable(kbdev->dev);
++	cancel_delayed_work_sync(&kbdev->lya_suspend_retry);
+ }
+ #endif /* KBASE_PM_RUNTIME */
+-
+-static int pm_callback_runtime_on(struct kbase_device *kbdev)
+-{
+-	dev_dbg(kbdev->dev, "%s\n", __func__);
+-
+-#if !MALI_USE_CSF
+-	enable_gpu_power_control(kbdev);
+-#endif
+-	return 0;
+-}
+-
+-static void pm_callback_runtime_off(struct kbase_device *kbdev)
+-{
+-	dev_dbg(kbdev->dev, "%s\n", __func__);
+-
+-#if !MALI_USE_CSF
+-	disable_gpu_power_control(kbdev);
+-#endif
+-}
+-
+-static void pm_callback_resume(struct kbase_device *kbdev)
+-{
+-	int ret = pm_callback_runtime_on(kbdev);
+-
+-	WARN_ON(ret);
+-}
+-
+-static void pm_callback_suspend(struct kbase_device *kbdev)
+-{
+-	pm_callback_runtime_off(kbdev);
+-}
+ 
+ 
+ struct kbase_pm_callback_conf pm_callbacks = {
+ 	.power_on_callback = pm_callback_power_on,
+ 	.power_off_callback = pm_callback_power_off,
+-	.power_suspend_callback = pm_callback_suspend,
+-	.power_resume_callback = pm_callback_resume,
+ #ifdef KBASE_PM_RUNTIME
+ 	.power_runtime_init_callback = kbase_device_runtime_init,
+ 	.power_runtime_term_callback = kbase_device_runtime_disable,
+-	.power_runtime_on_callback = pm_callback_runtime_on,
+-	.power_runtime_off_callback = pm_callback_runtime_off,
++	.power_runtime_on_callback = kbase_lya_resources_on,
+ #else /* KBASE_PM_RUNTIME */
+ 	.power_runtime_init_callback = NULL,
+ 	.power_runtime_term_callback = NULL,

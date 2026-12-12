@@ -1,0 +1,15 @@
+diff --git a/init/mount_namespace.cpp b/init/mount_namespace.cpp
+index 36c0fd7..94dd46a 100644
+--- a/init/mount_namespace.cpp
++++ b/init/mount_namespace.cpp
+@@ -217,8 +217,8 @@ bool SetupMountNamespaces() {
+ // Switch the mount namespace of the current process from bootstrap to default OR from default to
+ // bootstrap. If the current mount namespace is neither bootstrap nor default, keep it that way.
+ Result<void> SwitchToMountNamespaceIfNeeded(MountNamespace target_mount_namespace) {
+-    if (IsRecoveryMode()) {
+-        // we don't have multiple namespaces in recovery mode or if apex is not updatable
++    if (!NeedsTwoMountNamespaces()) {
++        // The bootstrap and default namespaces refer to the same mount namespace.
+         return {};
+     }
+ 

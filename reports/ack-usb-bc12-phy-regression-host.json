@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "cases": 255,
+  "enable_operations": 63,
+  "enable_disable_operations": 94,
+  "actual_adapter_mmio_functions": {
+    "status": "passed",
+    "cases": 26021
+  },
+  "actual_adapter_ccf_retention": {
+    "status": "passed",
+    "cases": 10,
+    "exact_adapter_callbacks_composed_with_production_core": true
+  },
+  "source_sha256": {
+    "lya-usb2-bc12.h": "e66649967f12416ef36335112a0057d5dbad9dec79f1df0b5c69ca0140557e64",
+    "lya-usb2-glue.c": "d7a93a667d0d7bcc60538518f4a41c9dd2d51f0a8fe5b7a7eec9cfc83ae41143",
+    "lya-usb2-phy-core.h": "626412ec1b61344300268875d0a70c6552fff6969d0af5dcb6da4523418a0460",
+    "lya-usb2-phy-design.json": "ec0005351213b6b3d61e6788b07546f95fe7f9a70a8386eea3eefe23f363e266",
+    "lya-usb2-phy-test.py": "ff9ed9dca1050e3e291bcf366a06281066dd9666c587b78d3f9fe9597046e83d",
+    "lya-usb2-phy.c": "1b803d50153674da9b9ceae60604d4fc368988be301e1f1c1c0a220bb2a04770",
+    "lya-usb2-phy.h": "261f6e754a7b2be2f095d7e39de00a1bc0bf86b13243fc59dc8f4f855e92cea9",
+    "lya-usb2-source.inc": "720c20203573298bb312ef17fe574afcde520acdcea150329156cdf51299cfca"
+  },
+  "scope": "Actual production transaction and exact adapter MMIO functions compiled against mocks; complete kernel adapter/glue build and hardware remain separate gates."
+}

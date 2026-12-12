@@ -1,0 +1,138 @@
+--- a/fs/erofs/internal.h
++++ b/fs/erofs/internal.h
+@@ -57,6 +57,8 @@
+ };
+ 
+ struct erofs_mount_opts {
++	/* Immutable full-index format interpretation; explicitly requested. */
++	bool huawei_vle;
+ 	/* current strategy of how to use managed cache */
+ 	unsigned char cache_strategy;
+ 	/* strategy of sync decompression (0 - auto, 1 - force on, 2 - force off) */
+--- a/fs/erofs/super.c
++++ b/fs/erofs/super.c
+@@ -12,6 +12,7 @@
+ #include <linux/exportfs.h>
+ #include <linux/backing-dev.h>
+ #include "xattr.h"
++#include "huawei-vle.h"
+ 
+ #define CREATE_TRACE_POINTS
+ #include <trace/events/erofs.h>
+@@ -393,6 +394,7 @@
+ enum {
+ 	Opt_user_xattr, Opt_acl, Opt_cache_strategy, Opt_dax, Opt_dax_enum,
+ 	Opt_device, Opt_fsid, Opt_domain_id, Opt_directio, Opt_fsoffset,
++	Opt_huawei_vle,
+ };
+ 
+ static const struct constant_table erofs_param_cache_strategy[] = {
+@@ -420,6 +422,7 @@
+ 	fsparam_string("domain_id",	Opt_domain_id),
+ 	fsparam_flag_no("directio",	Opt_directio),
+ 	fsparam_u64("fsoffset",		Opt_fsoffset),
++	fsparam_flag("huawei_vle",	Opt_huawei_vle),
+ 	{}
+ };
+ 
+@@ -460,6 +463,11 @@
+ 		return opt;
+ 
+ 	switch (opt) {
++	case Opt_huawei_vle:
++		if (!IS_ENABLED(CONFIG_EROFS_FS_ZIP))
++			return -EOPNOTSUPP;
++		sbi->opt.huawei_vle = true;
++		break;
+ 	case Opt_user_xattr:
+ #ifdef CONFIG_EROFS_FS_XATTR
+ 		if (result.boolean)
+@@ -694,6 +702,11 @@
+ 	if (err)
+ 		return err;
+ 
++	if (sbi->opt.huawei_vle &&
++	    !erofs_huawei_vle_super_valid(sbi->blkszbits,
++					  sbi->feature_compat, sbi->feature_incompat))
++		return invalfc(fc, "huawei_vle requires legacy 4KiB featureless EROFS");
++
+ 	if (sb->s_blocksize_bits != sbi->blkszbits) {
+ 		if (erofs_is_fscache_mode(sb)) {
+ 			errorfc(fc, "unsupported blksize for fscache mode");
+@@ -781,6 +794,7 @@
+ {
+ 	struct erofs_sb_info *sbi = fc->s_fs_info;
+ 	int ret;
++	bool huawei_vle = sbi->opt.huawei_vle;
+ 
+ 	if (IS_ENABLED(CONFIG_EROFS_FS_ONDEMAND) && sbi->fsid)
+ 		return get_tree_nodev(fc, erofs_fc_fill_super);
+@@ -804,6 +818,14 @@
+ 			return get_tree_nodev(fc, erofs_fc_fill_super);
+ 	}
+ #endif
++	if (!ret && EROFS_SB(fc->root->d_sb)->opt.huawei_vle != huawei_vle) {
++		struct super_block *sb = fc->root->d_sb;
++
++		dput(fc->root);
++		fc->root = NULL;
++		deactivate_locked_super(sb);
++		return invalfc(fc, "conflicting huawei_vle mode on an existing mount");
++	}
+ 	return ret;
+ }
+ 
+@@ -823,6 +845,10 @@
+ 	else
+ 		fc->sb_flags &= ~SB_POSIXACL;
+ 
++	/* Never change index interpretation after inodes have been cached. */
++	if (new_sbi->opt.huawei_vle && !sbi->opt.huawei_vle)
++		return invalfc(fc, "cannot enable huawei_vle on remount");
++	new_sbi->opt.huawei_vle = sbi->opt.huawei_vle;
+ 	sbi->opt = new_sbi->opt;
+ 
+ 	fc->sb_flags |= SB_RDONLY;
+@@ -1053,6 +1079,8 @@
+ #endif
+ 	if (sbi->dif0.fsoff)
+ 		seq_printf(seq, ",fsoffset=%llu", sbi->dif0.fsoff);
++	if (opt->huawei_vle)
++		seq_puts(seq, ",huawei_vle");
+ 	return 0;
+ }
+ 
+--- a/fs/erofs/zmap.c
++++ b/fs/erofs/zmap.c
+@@ -4,6 +4,7 @@
+  *             https://www.huawei.com/
+  */
+ #include "internal.h"
++#include "huawei-vle.h"
+ #include <linux/unaligned.h>
+ #include <trace/events/erofs.h>
+ 
+@@ -39,6 +40,23 @@
+ 
+ 	advise = le16_to_cpu(di->di_advise);
+ 	m->type = advise & Z_EROFS_LI_LCLUSTER_TYPE_MASK;
++	if (EROFS_I_SB(inode)->opt.huawei_vle &&
++	    m->type == Z_EROFS_LCLUSTER_TYPE_HEAD2) {
++		struct erofs_huawei_vle_index index;
++
++		if (erofs_huawei_vle_decode(advise, le16_to_cpu(di->di_clusterofs),
++					   lcn, vi->z_lclusterbits, &index))
++			return -EFSCORRUPTED;
++		m->type = index.head_distance ? Z_EROFS_LCLUSTER_TYPE_NONHEAD :
++					       Z_EROFS_LCLUSTER_TYPE_HEAD1;
++		m->clusterofs = index.head_distance ? 1U << vi->z_lclusterbits :
++						    index.clusterofs;
++		m->delta[0] = index.head_distance;
++		m->delta[1] = index.tail_distance;
++		m->pblk = le32_to_cpu(di->di_u.blkaddr);
++		m->partialref = false;
++		return 0;
++	}
+ 	if (m->type == Z_EROFS_LCLUSTER_TYPE_NONHEAD) {
+ 		m->clusterofs = 1 << vi->z_lclusterbits;
+ 		m->delta[0] = le16_to_cpu(di->di_u.delta[0]);

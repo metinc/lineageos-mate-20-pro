@@ -1,0 +1,640 @@
+--- a/drivers/hisi/modem/oam/gu/acore/osa/linux_sem.c
++++ b/drivers/hisi/modem/oam/gu/acore/osa/linux_sem.c
+@@ -127,7 +127,7 @@
+  Return     : address
+  Other      :
+  *****************************************************************************/
+-SEM_CONTROL_BLOCK *VOS_SemCtrlBlkGet(VOS_VOID)
++static SEM_CONTROL_BLOCK *VOS_SemCtrlBlkGet(VOS_VOID)
+ {
+     VOS_UINT32      i;
+     VOS_ULONG       ulLockLevel;
+@@ -172,7 +172,7 @@
+  Return     : VOS_OK on success or errno on failure.
+  Other      :
+  *****************************************************************************/
+-VOS_UINT32 VOS_SemCtrlBlkFree( SEM_CONTROL_BLOCK *Sem_Address )
++static VOS_UINT32 VOS_SemCtrlBlkFree( SEM_CONTROL_BLOCK *Sem_Address )
+ {
+     VOS_ULONG       ulLockLevel;
+ 
+--- a/drivers/hisi/modem/oam/gu/acore/osa/linux_task.c
++++ b/drivers/hisi/modem/oam/gu/acore/osa/linux_task.c
+@@ -178,7 +178,7 @@
+  Return     : VOS_OK on success or errno on failure.
+  Other      :
+  *****************************************************************************/
+-VOS_UINT32 VOS_TaskCtrlBlkGet(VOS_VOID)
++static VOS_UINT32 VOS_TaskCtrlBlkGet(VOS_VOID)
+ {
+     VOS_UINT32              i;
+     VOS_ULONG               ulLockLevel;
+@@ -216,7 +216,7 @@
+  Return     : VOS_OK on success or errno on failure.
+  Other      :
+  *****************************************************************************/
+-VOS_UINT32 VOS_TaskCtrlBlkFree(VOS_UINT32 Tid)
++static VOS_UINT32 VOS_TaskCtrlBlkFree(VOS_UINT32 Tid)
+ {
+     VOS_ULONG               ulLockLevel;
+ 
+--- a/drivers/hisi/modem/oam/gu/comm/osa/v_blkmem.c
++++ b/drivers/hisi/modem/oam/gu/comm/osa/v_blkmem.c
+@@ -70,6 +70,8 @@
+ #if (VOS_OS_VER == VOS_LINUX)
+ #include <asm/dma-mapping.h>
+ #include <linux/version.h>
++#include <linux/platform_device.h>
++#include <linux/of.h>
+ #ifdef CONFIG_ARM64
+ #include <linux/of_device.h>
+ #endif
+@@ -225,9 +227,8 @@
+     return VOS_OK;
+ }
+ 
+-static int osa_driver_remove(struct platform_device *pdev)
+-{
+-    return VOS_OK;
++static void osa_driver_remove(struct platform_device *pdev)
++{
+ }
+ 
+ static const struct of_device_id osa_dev_of_match[] = {
+@@ -263,7 +264,7 @@
+  Return     : void
+  Other      :
+  *****************************************************************************/
+-VOS_VOID VOS_MemCtrlBlkInit( VOS_MEM_CTRL_BLOCK *VOS_MemCtrlBlock,
++static VOS_VOID VOS_MemCtrlBlkInit( VOS_MEM_CTRL_BLOCK *VOS_MemCtrlBlock,
+                       VOS_INT ulBlockLength, VOS_INT ulTotalBlockNumber,
+                       VOS_UINT_PTR *ulCtrlAddress, VOS_UINT_PTR *ulSpaceAddress )
+ {
+@@ -485,7 +486,7 @@
+  Return     : need dump or not need dump
+  Other      :
+  *****************************************************************************/
+-VOS_UINT32 VOS_MemDumpCheck(VOS_VOID)
++static VOS_UINT32 VOS_MemDumpCheck(VOS_VOID)
+ {
+     VOS_ULONG                           ulLockLevel = 0;
+     VOS_UINT32                          ulDumpFlag;
+@@ -513,7 +514,7 @@
+  Return     :
+  Other      :
+  *****************************************************************************/
+-VOS_VOID VOS_DumpVosMem(VOS_MEM_HEAD_BLOCK *pstHeadBlock, VOS_UINT_PTR ulUsrAddr, VOS_UINT32 ulErrNo, VOS_UINT32 ulFileID, VOS_INT32 usLineNo)
++static VOS_VOID VOS_DumpVosMem(VOS_MEM_HEAD_BLOCK *pstHeadBlock, VOS_UINT_PTR ulUsrAddr, VOS_UINT32 ulErrNo, VOS_UINT32 ulFileID, VOS_INT32 usLineNo)
+ {
+     VOS_ProtectionReboot(OSA_CHECK_MEM_ERROR, (VOS_INT)ulFileID, (VOS_INT)usLineNo, 0, 0);
+     return;
+@@ -528,7 +529,7 @@
+  Return     : the address of the block
+  Other      :
+  *****************************************************************************/
+-VOS_VOID* VOS_MemCtrlBlkMalloc( VOS_MEM_CTRL_BLOCK *VOS_MemCtrlBlock,
++static VOS_VOID* VOS_MemCtrlBlkMalloc( VOS_MEM_CTRL_BLOCK *VOS_MemCtrlBlock,
+                                 VOS_INT ulLength, VOS_UINT32 ulFileID, VOS_INT32 usLineNo )
+ {
+     VOS_ULONG             ulLockLevel;
+@@ -970,7 +971,7 @@
+  Return     : VOS_OK on success or errno on failure.
+  Other      :
+  *****************************************************************************/
+-VOS_UINT32 VOS_CalcMem(VOS_MEM_CTRL_BLOCK *pstMemCtrl, VOS_UINT32 *pulRealSize,
++static VOS_UINT32 VOS_CalcMem(VOS_MEM_CTRL_BLOCK *pstMemCtrl, VOS_UINT32 *pulRealSize,
+                         VOS_LOCATION_MEM_INFO_STRU stInfo)
+ {
+     VOS_UINT_PTR ulMemAddress;
+@@ -1293,7 +1294,7 @@
+  Return     : no
+  Other      :
+  *****************************************************************************/
+-VOS_VOID VOS_RefreshMemInfo( VOS_MEM_RECORD_ST *pstPara,
++static VOS_VOID VOS_RefreshMemInfo( VOS_MEM_RECORD_ST *pstPara,
+                                 VOS_MEM_CTRL_BLOCK *pstMemCtrl, VOS_INT lCycle)
+ {
+ #if VOS_YES == VOS_MEMORY_COUNT
+@@ -1670,7 +1671,7 @@
+  Return     : VOS_OK or VOS_ERR
+  Other      : only for designer
+  *****************************************************************************/
+-VOS_VOID VOS_FindLeakMem(VOS_MEM_CTRL_BLOCK *pstMemCtrl, VOS_INT lCycle, VOS_UINT32 ulType)
++static VOS_VOID VOS_FindLeakMem(VOS_MEM_CTRL_BLOCK *pstMemCtrl, VOS_INT lCycle, VOS_UINT32 ulType)
+ {
+     int                 i;
+     VOS_MEM_HEAD_BLOCK  *pstTemp;
+@@ -2543,7 +2544,7 @@
+ }
+ 
+ 
+-VOS_VOID VOS_InvalidCpuCache( VOS_VOID *pAddress, VOS_INT lSize )
++static VOS_VOID VOS_InvalidCpuCache( VOS_VOID *pAddress, VOS_INT lSize )
+ {
+ #if(VOS_RTOSCK == VOS_OS_VER)
+     /*SRE_DCacheFlush pAddress  lSize  VOS_TRUE  */
+--- a/drivers/hisi/modem/oam/gu/comm/osa/rtc_timer.c
++++ b/drivers/hisi/modem/oam/gu/comm/osa/rtc_timer.c
+@@ -340,7 +340,7 @@
+ 
+ VOS_UINT32 g_ulTimerlpm = VOS_FALSE;
+ 
+-VOS_INT VOS_TimerLpmCb(VOS_INT x)
++static VOS_INT VOS_TimerLpmCb(VOS_INT x)
+ {
+     g_ulTimerlpm = VOS_TRUE;
+ 
+@@ -589,7 +589,7 @@
+  Return     :
+  Other      :
+  *****************************************************************************/
+-VOS_VOID RTC_DualTimerIsrEntry(VOS_UINT32 ulElapsedCycles)
++static VOS_VOID RTC_DualTimerIsrEntry(VOS_UINT32 ulElapsedCycles)
+ {
+     RTC_TIMER_CONTROL_BLOCK     *head_Ptr;
+     /* the timer control which expire */
+--- a/drivers/hisi/modem/oam/gu/comm/osa/v_queue.c
++++ b/drivers/hisi/modem/oam/gu/comm/osa/v_queue.c
+@@ -194,7 +194,7 @@
+  Return     : VOS_OK on success or errno on failure.
+  Other      :
+  *****************************************************************************/
+-VOS_UINT32 VOS_QueueCtrlBlkGet(VOS_VOID)
++static VOS_UINT32 VOS_QueueCtrlBlkGet(VOS_VOID)
+ {
+     VOS_UINT32      i;
+     VOS_ULONG       ulLockLevel;
+@@ -244,7 +244,7 @@
+  Return     : void
+  Other      :
+  *****************************************************************************/
+-VOS_UINT32 VOS_QueueCtrlBlkFree(VOS_UINT32 Qid)
++static VOS_UINT32 VOS_QueueCtrlBlkFree(VOS_UINT32 Qid)
+ {
+     VOS_ULONG              ulLockLevel;
+ 
+@@ -405,7 +405,7 @@
+  Other      : If the buffer size to write is larger than max message length,
+               the writing would be failed.
+  *****************************************************************************/
+-VOS_UINT32 VOS_AddQueue(VOS_UINT32 ulQueueID, int suffix,
++static VOS_UINT32 VOS_AddQueue(VOS_UINT32 ulQueueID, int suffix,
+                         VOS_UINT_PTR AddressValue, VOS_UINT32 Pri)
+ {
+     VOS_ULONG           ulLockLevel;
+--- a/drivers/hisi/modem/oam/gu/comm/osa/v_timer.c
++++ b/drivers/hisi/modem/oam/gu/comm/osa/v_timer.c
+@@ -53,7 +53,9 @@
+ #include "v_iddef.h"
+ #include "v_IO.h"
+ #include "v_id.h"
++#if (VOS_LINUX != VOS_OS_VER)
+ #include "time.h"
++#endif
+ #include "v_sem.h"
+ #include "mdrv.h"
+ #include "VosTaskPrioDef.h"
+@@ -213,7 +215,7 @@
+  Return     :
+  Other      :
+  *****************************************************************************/
+-VOS_VOID VOS_26MDualTimerIsrEntry(VOS_UINT32 ulElapsedCycles)
++static VOS_VOID VOS_26MDualTimerIsrEntry(VOS_UINT32 ulElapsedCycles)
+ {
+     VOS_TIMER_CONTROL_BLOCK     *head_Ptr;
+     /* the timer control which expire */
+@@ -300,7 +302,7 @@
+  Return     :
+  Other      :
+  *****************************************************************************/
+-VOS_INT32 VOS_26MDualTimerIsr(VOS_INT lPara)
++static VOS_INT32 VOS_26MDualTimerIsr(VOS_INT lPara)
+ {
+     VOS_UINT32                   ulElapsedCycles;
+     VOS_ULONG                    ulLockLevel;
+@@ -330,7 +332,7 @@
+  Return     :
+  Other      :
+  *****************************************************************************/
+-VOS_VOID VOS_Stop26MHardTimer(VOS_VOID)
++static VOS_VOID VOS_Stop26MHardTimer(VOS_VOID)
+ {
+     g_st26MSocTimerInfo.ulStopCount++;
+ 
+@@ -468,7 +470,7 @@
+  Return     : address
+  Other      :
+  *****************************************************************************/
+-VOS_TIMER_CONTROL_BLOCK *VOS_TimerCtrlBlkGet(VOS_UINT32 ulFileID,
++static VOS_TIMER_CONTROL_BLOCK *VOS_TimerCtrlBlkGet(VOS_UINT32 ulFileID,
+                                              VOS_INT32 usLineNo )
+ {
+     VOS_TIMER_CONTROL_BLOCK  *temp_Timer_Ctrl_Ptr;
+@@ -514,7 +516,7 @@
+  Return     : void
+  Other      :
+  *****************************************************************************/
+-VOS_UINT32 VOS_TimerCtrlBlkFree(VOS_TIMER_CONTROL_BLOCK *Ptr, VOS_UINT8 ucTag )
++static VOS_UINT32 VOS_TimerCtrlBlkFree(VOS_TIMER_CONTROL_BLOCK *Ptr, VOS_UINT8 ucTag )
+ {
+     if ( (VOS_UINT_PTR)Ptr < (VOS_UINT_PTR)vos_TimerCtrlBlkBegin
+         || (VOS_UINT_PTR)Ptr > (VOS_UINT_PTR)vos_TimerCtrlBlkEnd )
+@@ -546,7 +548,7 @@
+  Return     : void
+  Other      :
+  *****************************************************************************/
+-VOS_VOID VOS_TimerTaskFunc( VOS_UINT32 Para0, VOS_UINT32 Para1,
++static VOS_VOID VOS_TimerTaskFunc( VOS_UINT32 Para0, VOS_UINT32 Para1,
+                             VOS_UINT32 Para2, VOS_UINT32 Para3 )
+ {
+     VOS_TIMER_CONTROL_BLOCK     *head_Ptr;
+@@ -741,7 +743,7 @@
+  Return     : void
+  Other      :
+  *****************************************************************************/
+-VOS_VOID Add_Timer_To_List( VOS_TIMER_CONTROL_BLOCK  *Timer)
++static VOS_VOID Add_Timer_To_List( VOS_TIMER_CONTROL_BLOCK  *Timer)
+ {
+     VOS_TIMER_CONTROL_BLOCK  *temp_Ptr;
+     VOS_TIMER_CONTROL_BLOCK  *pre_temp_Ptr;
+@@ -1069,7 +1071,7 @@
+  Return     : void
+  Other      :
+  *****************************************************************************/
+-VOS_VOID Del_Timer_From_List( VOS_TIMER_CONTROL_BLOCK  *Timer)
++static VOS_VOID Del_Timer_From_List( VOS_TIMER_CONTROL_BLOCK  *Timer)
+ {
+      VOS_BOOL                  bIsHead = VOS_FALSE;
+ 
+@@ -1494,7 +1496,7 @@
+               usMonth -- Month
+  Return     : The max date
+  *****************************************************************************/
+-VOS_UINT8 VOS_MaxDate( VOS_UINT16 uwYear, VOS_UINT8 usMonth )
++static VOS_UINT8 VOS_MaxDate( VOS_UINT16 uwYear, VOS_UINT8 usMonth )
+ {
+     VOS_UINT8  usMaxDate;
+ 
+@@ -1543,7 +1545,7 @@
+  Return     : VOS_TRUE  -- Valid
+               VOS_FALSE -- Not Valid
+  *****************************************************************************/
+-VOS_BOOL VOS_IsSysTimeValid( SYS_T *pSysTime )
++static VOS_BOOL VOS_IsSysTimeValid( SYS_T *pSysTime )
+ {
+     if( VOS_NULL_PTR == pSysTime )
+     {
+@@ -1581,7 +1583,7 @@
+  Return     : VOS_TRUE  -- Valid
+               VOS_FALSE -- Not Valid
+  *****************************************************************************/
+-VOS_BOOL VOS_IsDateValid( DATE_T *pDate )
++static VOS_BOOL VOS_IsDateValid( DATE_T *pDate )
+ {
+     if( VOS_NULL_PTR == pDate )
+     {
+@@ -1611,7 +1613,7 @@
+               pSecondTm -- The date 2 to be compared
+  Return     : Compare result, see to Comp_Time_Result
+  *****************************************************************************/
+-enum Comp_Time_Result NEAR VOS_CompareSysDate( SYS_T *pFirstTm, SYS_T * pSecondTm )
++static enum Comp_Time_Result NEAR VOS_CompareSysDate( SYS_T *pFirstTm, SYS_T * pSecondTm )
+ {
+     VOS_UINT32  ulFirstDay = 0;
+     VOS_UINT32  ulSecondDay = 0;
+@@ -1679,7 +1681,7 @@
+               than date 2, or the input date is invalid, or the input pointer
+               has not been initialized.
+  *****************************************************************************/
+-VOS_UINT32 VOS_CalRelativeDay( SYS_T * pFirstTm, SYS_T * pSecondTm )
++static VOS_UINT32 VOS_CalRelativeDay( SYS_T * pFirstTm, SYS_T * pSecondTm )
+ {
+     VOS_UINT16  ulTempYear;
+     VOS_UINT16  ulTempMonth;
+--- a/drivers/hisi/modem/oam/gu/comm/osa/v_msg.c
++++ b/drivers/hisi/modem/oam/gu/comm/osa/v_msg.c
+@@ -186,7 +186,7 @@
+ #if (OSA_CPU_ACPU == VOS_OSA_CPU)
+ VOS_UINT32 g_msglpm = VOS_FALSE;
+ 
+-VOS_INT VOS_MsgLpmCb(VOS_INT x)
++static VOS_INT VOS_MsgLpmCb(VOS_INT x)
+ {
+     g_msglpm = VOS_TRUE;
+ 
+@@ -241,7 +241,7 @@
+  Return     : need dump or not need dump
+  Other      :
+  *****************************************************************************/
+-VOS_UINT32 VOS_MsgDumpCheck(VOS_VOID)
++static VOS_UINT32 VOS_MsgDumpCheck(VOS_VOID)
+ {
+     VOS_ULONG                           ulLockLevel = 0;
+     VOS_UINT32                          ulDumpFlag;
+@@ -446,7 +446,7 @@
+  Return     : VOS_OK on success and error code on failure
+  Other      : After sending message, the status would be changed to ready.
+  *****************************************************************************/
+-VOS_UINT32 VOS_SendMsgByDrvMB(VOS_PID                 Pid,
++static VOS_UINT32 VOS_SendMsgByDrvMB(VOS_PID                 Pid,
+                               VOS_VOID                **ppMsg,
+                               VOS_DRVMB_MSG_PARA_STRU *pstMsgPara)
+ {
+@@ -890,7 +890,7 @@
+ }
+ 
+ 
+-VOS_BOOL VOS_CheckMsgCPUId( VOS_UINT32 ulCPUId )
++static VOS_BOOL VOS_CheckMsgCPUId( VOS_UINT32 ulCPUId )
+ {
+ #if (OSA_CPU_CCPU == VOS_OSA_CPU)
+     /* CCPU的id为0，如果消息接收的cpuid不为ccpu id，则为跨核消息 */
+@@ -1027,7 +1027,7 @@
+  Return     : VOS_OK on success and error code on failure
+  Other      :
+  *****************************************************************************/
+-VOS_UINT32 V_CheckMsgPara(VOS_PID Pid, VOS_VOID **ppMsg,
++static VOS_UINT32 V_CheckMsgPara(VOS_PID Pid, VOS_VOID **ppMsg,
+                             VOS_UINT32 ulFileID, VOS_INT32 lLineNo )
+ {
+     VOS_UINT32          ulPid;
+@@ -1809,7 +1809,7 @@
+ }
+ 
+ 
+-VOS_UINT32 VOS_ICC_Init(VOS_VOID)
++static VOS_UINT32 VOS_ICC_Init(VOS_VOID)
+ {
+     VOS_ICC_UDI_CTRL_STRU               stICCCtrlTable = {0};
+ 
+--- a/drivers/hisi/modem/oam/gu/comm/osa/vos_Id.c
++++ b/drivers/hisi/modem/oam/gu/comm/osa/vos_Id.c
+@@ -231,7 +231,7 @@
+  Return     : VOS_OK on success or errno on failure.
+  Other      :
+  *****************************************************************************/
+-VOS_UINT32 PidInitFuncDefault ( enum VOS_INIT_PHASE_DEFINE InitPhrase )
++static VOS_UINT32 PidInitFuncDefault ( enum VOS_INIT_PHASE_DEFINE InitPhrase )
+ {
+     return( VOS_OK );
+ }
+@@ -243,7 +243,7 @@
+  Return     : void
+  Other      :
+  *****************************************************************************/
+-VOS_VOID MsgProcFuncDefault( MsgBlock * pMsg )
++static VOS_VOID MsgProcFuncDefault( MsgBlock * pMsg )
+ {
+     return;
+ }
+@@ -311,7 +311,7 @@
+  Return     : VOS_OK on success or errno on failure.
+  Other      :
+  *****************************************************************************/
+-VOS_UINT32 VOS_PidsInitOnePhase( enum VOS_INIT_PHASE_DEFINE InitPhrase)
++static VOS_UINT32 VOS_PidsInitOnePhase( enum VOS_INIT_PHASE_DEFINE InitPhrase)
+ {
+     int             i;
+     VOS_UINT32      ulReturnValue, ulErrorCounter;
+@@ -386,7 +386,7 @@
+  Return     : VOS_OK on success or errno on failure.
+  Other      :
+  *****************************************************************************/
+-VOS_UINT32 FidInitFuncDefault ( enum VOS_INIT_PHASE_DEFINE InitPhrase )
++static VOS_UINT32 FidInitFuncDefault ( enum VOS_INIT_PHASE_DEFINE InitPhrase )
+ {
+     return( VOS_OK );
+ }
+@@ -477,7 +477,7 @@
+  Return     : VOS_OK on success or errno on failure.
+  Other      :
+  *****************************************************************************/
+-VOS_UINT32 VOS_FidsInitOnePhase(enum VOS_INIT_PHASE_DEFINE InitPhrase)
++static VOS_UINT32 VOS_FidsInitOnePhase(enum VOS_INIT_PHASE_DEFINE InitPhrase)
+ {
+     VOS_UINT32      i;
+     VOS_UINT32      ulReturnValue, ulErrorCounter;
+@@ -724,7 +724,7 @@
+  Input      : ulCoreMask -- Core to bind
+  Return     : VOS_OK on success or errno on failure
+  *****************************************************************************/
+-VOS_UINT32 VOS_IsCoreMaskValid(VOS_UINT32 ulCoreMask)
++static VOS_UINT32 VOS_IsCoreMaskValid(VOS_UINT32 ulCoreMask)
+ {
+     if (VOS_CORE_MASK_NULL == ulCoreMask)
+     {
+@@ -1193,7 +1193,7 @@
+               pfnMsgTask -- message handling task's entry
+  Return     : VOS_OK on success or errno on failure
+  *****************************************************************************/
+-MODULE_EXPORTED VOS_UINT32 VOS_RegisterMsgTaskEntry( VOS_FID ulFID, VOS_VOIDFUNCPTR pfnMsgTask )
++MODULE_EXPORTED VOS_UINT32 VOS_RegisterMsgTaskEntry( VOS_FID ulFID, VOS_TASK_ENTRY_TYPE pfnMsgTask )
+ {
+     if( ulFID >= VOS_FID_BUTT )
+     {
+@@ -1207,7 +1207,7 @@
+         return VOS_ERR;
+     }
+ 
+-    vos_FidCtrlBlk[ulFID].TaskFunction = (VOS_TASK_ENTRY_TYPE)pfnMsgTask;
++    vos_FidCtrlBlk[ulFID].TaskFunction = pfnMsgTask;
+ 
+     return VOS_OK;
+ }
+--- a/drivers/hisi/modem/oam/gu/comm/osa/vos_main.c
++++ b/drivers/hisi/modem/oam/gu/comm/osa/vos_main.c
+@@ -103,7 +103,7 @@
+ 
+ VOS_UINT32 *g_pulOsaLogTmp    = VOS_NULL_PTR;
+ 
+-VOS_VOID V_LogInit(VOS_VOID)
++static VOS_VOID V_LogInit(VOS_VOID)
+ {
+ #if (VOS_RTOSCK == VOS_OS_VER)
+     VOS_UINT32                          ulRecordAddr;
+@@ -204,7 +204,7 @@
+  Return     : None
+  Other      :
+  *****************************************************************************/
+-VOS_VOID VOS_ProtectInit(VOS_UINT32 ulParam1, VOS_UINT32 ulParam2)
++static VOS_VOID VOS_ProtectInit(VOS_UINT32 ulParam1, VOS_UINT32 ulParam2)
+ {
+     VOS_START_ERR_STEP_STRU stStep;
+ 
+--- a/drivers/hisi/modem/include/oam/gu/comm/osa/v_sem.h
++++ b/drivers/hisi/modem/include/oam/gu/comm/osa/v_sem.h
+@@ -155,6 +155,9 @@
+ 
+ VOS_UINT32 VOS_Sm_AsyP( VOS_SEM Sm_ID );
+ 
++/* Shared VOS entry points and boot-time diagnostics. */
++VOS_VOID VOS_show_sem_info( VOS_VOID );
++
+ #ifdef __cplusplus
+ #if __cplusplus
+ }
+--- a/drivers/hisi/modem/include/oam/gu/comm/osa/v_task.h
++++ b/drivers/hisi/modem/include/oam/gu/comm/osa/v_task.h
+@@ -201,6 +201,10 @@
+ VOS_FID VOS_GetCurrentFID( VOS_VOID );
+ #endif
+ 
++/* Shared VOS entry points and boot-time diagnostics. */
++VOS_VOID VOS_TaskPrintCtrlBlkInfo(VOS_VOID);
++VOS_UINT32 VOS_DeleteTask( VOS_UINT32 ulTaskID );
++
+ #ifdef __cplusplus
+ #if __cplusplus
+ }
+--- a/drivers/hisi/modem/include/oam/gu/comm/osa/v_blkMem.h
++++ b/drivers/hisi/modem/include/oam/gu/comm/osa/v_blkMem.h
+@@ -296,6 +296,13 @@
+ 
+ #endif
+ 
++/* Shared VOS entry points and boot-time diagnostics. */
++VOS_VOID VOS_show_memory_info(VOS_VOID);
++VOS_VOID VOS_show_used_msg_info(VOS_UINT32 Para0, VOS_UINT32 Para1, VOS_UINT32 Para2, VOS_UINT32 Para3 );
++VOS_VOID VOS_show_used_timer_msg_info(VOS_UINT32 Para0, VOS_UINT32 Para1, VOS_UINT32 Para2, VOS_UINT32 Para3 );
++VOS_VOID VOS_show_used_memory_info(VOS_UINT32 Para0, VOS_UINT32 Para1, VOS_UINT32 Para2, VOS_UINT32 Para3);
++VOS_VOID VOS_FatalError(VOS_VOID);
++
+ #ifdef __cplusplus
+ #if __cplusplus
+ }
+--- a/drivers/hisi/modem/include/oam/gu/comm/osa/v_timer.h
++++ b/drivers/hisi/modem/include/oam/gu/comm/osa/v_timer.h
+@@ -591,6 +591,11 @@
+                                    VOS_INT32 lLineNo );
+ #endif
+ 
++/* Shared VOS entry points and boot-time diagnostics. */
++VOS_VOID RTC_DebugSocInfo(VOS_UINT32 ulAction, VOS_UINT32 ulSlice);
++VOS_VOID VOS_show_Timer_info( VOS_VOID );
++VOS_VOID Show26MTimerLog( VOS_VOID );
++
+ #ifdef __cplusplus
+ #if __cplusplus
+ }
+--- a/drivers/hisi/modem/include/oam/gu/comm/osa/v_queue.h
++++ b/drivers/hisi/modem/include/oam/gu/comm/osa/v_queue.h
+@@ -127,6 +127,9 @@
+ #endif
+ 
+ 
++/* Shared VOS entry points and boot-time diagnostics. */
++VOS_VOID VOS_show_queue_info(VOS_VOID);
++
+ #ifdef __cplusplus
+ #if __cplusplus
+ }
+--- a/drivers/hisi/modem/include/oam/gu/comm/osa/v_msg.h
++++ b/drivers/hisi/modem/include/oam/gu/comm/osa/v_msg.h
+@@ -307,6 +307,11 @@
+ VOS_VOID VOS_IccDebugInfoInit(VOS_VOID);
+ 
+ 
++/* Shared VOS entry points and boot-time diagnostics. */
++VOS_UINT V_ICC_OSAMsg_CB(VOS_UINT ulChannelID,VOS_INT lLen);
++VOS_UINT32 VOS_MsgInit(VOS_VOID);
++VOS_UINT32 VOS_GetMsgName(VOS_UINT_PTR ulAddrress);
++
+ #ifdef __cplusplus
+ #if __cplusplus
+ }
+--- a/drivers/hisi/modem/include/oam/gu/comm/osa/v_lib.h
++++ b/drivers/hisi/modem/include/oam/gu/comm/osa/v_lib.h
+@@ -197,6 +197,15 @@
+ VOS_CHAR *VOS_StrTok_s(VOS_CHAR *Str1, const VOS_CHAR *Str2, VOS_CHAR** pPosition);
+ 
+ 
++/* Shared VOS entry points and boot-time diagnostics. */
++int errnoSet(int errorValue);
++VOS_CHAR *V_StrCpy( VOS_CHAR *Dest, VOS_CHAR *Src );
++VOS_CHAR *V_StrNCpy( VOS_CHAR *Dest, VOS_CHAR *Src, VOS_SIZE_T Count );
++VOS_VOID * V_MemSet( VOS_VOID * ToSet, VOS_CHAR Char, VOS_SIZE_T Count, VOS_UINT32 ulFileID, VOS_INT32 usLineNo );
++VOS_VOID * V_MemCpy( VOS_VOID * Dest, const VOS_VOID * Src, VOS_SIZE_T Count, VOS_UINT32 ulFileID, VOS_INT32 usLineNo );
++VOS_VOID * V_MemMove( VOS_VOID * Dest, const VOS_VOID * Src, VOS_SIZE_T Count, VOS_UINT32 ulFileID, VOS_INT32 usLineNo );
++VOS_UINT32 VOS_64Div64( VOS_UINT32 ulDividendHigh, VOS_UINT32 ulDividendLow, VOS_UINT32 ulDivisorHigh, VOS_UINT32 ulDivisorLow, VOS_UINT32 *pulQuotientHigh, VOS_UINT32 *pulQuotientLow, VOS_UINT32 *pulRemainderHigh, VOS_UINT32 *pulRemainderLow );
++
+ #ifdef __cplusplus
+ #if __cplusplus
+ }
+--- a/drivers/hisi/modem/include/oam/gu/comm/osa/v_private.h
++++ b/drivers/hisi/modem/include/oam/gu/comm/osa/v_private.h
+@@ -220,6 +220,11 @@
+ #define VOS_EXCH_MEM_MALLOC\
+     mdrv_om_get_field_addr(DUMP_SAVE_MOD_OSA_MEM)
+ 
++/* Shared VOS entry points and boot-time diagnostics. */
++VOS_VOID V_LogRecord(VOS_UINT32 ulIndex, VOS_UINT32 ulValue);
++VOS_VOID root( VOS_VOID);
++VOS_INT VOS_ModuleInit(VOS_VOID);
++
+ #ifdef __cplusplus
+ #if __cplusplus
+ }
+--- a/drivers/hisi/modem/config/osa/v_iddef.h
++++ b/drivers/hisi/modem/config/osa/v_iddef.h
+@@ -186,7 +186,7 @@
+ 
+ 
+ #define BEGIN_DECLARE_PID_BELONG_TO_FID()\
+-VOS_VOID REG_FID_PID_RSP(VOS_VOID)\
++static VOS_VOID REG_FID_PID_RSP(VOS_VOID)\
+ {\
+         MOD_RegFidPidRSP( DOPRA_PID_SYS, DOPRA_FID_SYS, VOS_PRIORITY_BASE, MODEM_ID_BUTT );\
+         MOD_RegFidPidRSP( DOPRA_PID_TIMER, DOPRA_FID_SYS, VOS_PRIORITY_BASE, MODEM_ID_BUTT );\
+--- a/drivers/hisi/modem/include/oam/gu/comm/osa/vos_Id.h
++++ b/drivers/hisi/modem/include/oam/gu/comm/osa/vos_Id.h
+@@ -249,7 +249,7 @@
+ 
+ VOS_MSG_HOOK_FUNC VOS_RegisterMsgGetHook( VOS_MSG_HOOK_FUNC pfnMsgHook );
+ 
+-VOS_UINT32 VOS_RegisterMsgTaskEntry(VOS_FID ulFID, VOS_VOIDFUNCPTR pfnMsgTask);
++VOS_UINT32 VOS_RegisterMsgTaskEntry(VOS_FID ulFID, VOS_TASK_ENTRY_TYPE pfnMsgTask);
+ 
+ VOS_UINT32 VOS_GetQueueIDFromFid(VOS_UINT32 ulFid);
+ 
+--- a/drivers/hisi/modem/ps/comm/comm/acore/NFEXT/NetfilterExCtrl.c
++++ b/drivers/hisi/modem/ps/comm/comm/acore/NFEXT/NetfilterExCtrl.c
+@@ -1112,7 +1112,7 @@
+                 return VOS_ERR;
+             }
+ 
+-            ulRslt = VOS_RegisterMsgTaskEntry(ACPU_FID_NFEXT, (VOS_VOIDFUNCPTR)NFExt_FidTask);
++            ulRslt = VOS_RegisterMsgTaskEntry(ACPU_FID_NFEXT, NFExt_FidTask);
+             if (VOS_OK != ulRslt)
+             {
+                 pr_err("[nfext]:NFExt_FidInit VOS_RegisterMsgTaskEntry fail!\n");
+--- a/drivers/hisi/modem/ps/comm/comm/acore/PPP/Src/ppp_init.c
++++ b/drivers/hisi/modem/ps/comm/comm/acore/PPP/Src/ppp_init.c
+@@ -440,7 +440,7 @@
+                 return VOS_ERR;
+             }
+ 
+-            ulRslt = VOS_RegisterMsgTaskEntry(ACPU_FID_PPP, (VOS_VOIDFUNCPTR)APP_PPP_FidTask);
++            ulRslt = VOS_RegisterMsgTaskEntry(ACPU_FID_PPP, APP_PPP_FidTask);
+             if (VOS_OK != ulRslt)
+             {
+                 pr_err("[pppa]:<APP_PPP_FidInit>, VOS_RegisterMsgTaskEntry fail!\n");
+--- a/drivers/hisi/modem/tafnew/acore/ads/src/AdsInit.c
++++ b/drivers/hisi/modem/tafnew/acore/ads/src/AdsInit.c
+@@ -250,7 +250,7 @@
+                 return VOS_ERR;
+             }
+ 
+-            ulRslt = VOS_RegisterMsgTaskEntry(ACPU_FID_ADS_UL, (VOS_VOIDFUNCPTR)ADS_UL_FidTask);
++            ulRslt = VOS_RegisterMsgTaskEntry(ACPU_FID_ADS_UL, ADS_UL_FidTask);
+ 
+             if (VOS_OK != ulRslt)
+             {
+@@ -405,7 +405,7 @@
+             }
+ 
+ 
+-            ulRslt = VOS_RegisterMsgTaskEntry(ACPU_FID_ADS_DL, (VOS_VOIDFUNCPTR)ADS_DL_FidTask);
++            ulRslt = VOS_RegisterMsgTaskEntry(ACPU_FID_ADS_DL, ADS_DL_FidTask);
+ 
+             if (VOS_OK != ulRslt)
+             {

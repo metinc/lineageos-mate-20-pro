@@ -1,0 +1,11 @@
+cc_binary {
+    name: "android.hardware.nfc-service.lya",
+    vendor: true,
+    compile_multilib: "64",
+    relative_install_path: "hw",
+    srcs: ["Nfc.cpp"],
+    shared_libs: ["android.hardware.nfc-V2-ndk", "libbinder_ndk", "liblog"],
+    cflags: ["-Wall", "-Wextra", "-Werror"],
+    init_rc: ["nfc-lya.rc"],
+    vintf_fragments: ["nfc-lya.xml"],
+}

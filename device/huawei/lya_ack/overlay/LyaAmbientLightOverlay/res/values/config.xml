@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <bool name="config_automatic_brightness_available">true</bool>
+    <integer name="config_autoBrightnessLightSensorRate">350</integer>
+    <integer name="config_autoBrightnessBrighteningLightDebounce">1000</integer>
+    <integer name="config_autoBrightnessDarkeningLightDebounce">1000</integer>
+
+    <!-- DefaultBrightnessPoints from the stock BOE R66451 VN2 LABC profile.
+         Android adds the zero-lux point; levels are normalized from 0 to 255. -->
+    <integer-array name="config_autoBrightnessLevels">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>6</item>
+        <item>10</item>
+        <item>15</item>
+        <item>25</item>
+        <item>1000</item>
+        <item>3000</item>
+        <item>4000</item>
+        <item>10000</item>
+        <item>40000</item>
+    </integer-array>
+    <integer-array name="config_autoBrightnessLcdBacklightValues">
+        <item>5</item>
+        <item>9</item>
+        <item>10</item>
+        <item>11</item>
+        <item>15</item>
+        <item>20</item>
+        <item>26</item>
+        <item>45</item>
+        <item>117</item>
+        <item>180</item>
+        <item>211</item>
+        <item>247</item>
+        <item>255</item>
+    </integer-array>
+</resources>

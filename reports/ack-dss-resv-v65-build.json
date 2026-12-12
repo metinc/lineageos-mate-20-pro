@@ -1,0 +1,24 @@
+{
+  "status": "reservation_preparation_host_tested_and_kernel_linked_no_consumer",
+  "image_sha256": "deed3394dd9906fc86a9fa32fe1dc9f5efcb19c84bc193f9ef99a73b366068ac",
+  "inputs": {
+    "device/huawei/lya/ack/display/lya-dss-resv.c": "a065210d23834846254f2288d61c3b2797956c7a96a23186ae344f9b8ef3c712",
+    "device/huawei/lya/ack/display/lya-dss-resv.h": "53a402955bbe04711a374d7b61ce49e0b442579ef01824444c22cc777296f325",
+    "scripts/test_ack_dss_resv.py": "61f73ae3986d690cc871c3ed25d225ba03a8175102cdca8905f550844a245523"
+  },
+  "hardware_tested": false,
+  "flashed": false,
+  "gpu_enabled": false,
+  "irq_enabled": false,
+  "watchdog_seconds": 2400,
+  "linked_symbols": [
+    "lya_dss_resv_prepare",
+    "lya_dss_submit_frame",
+    "lya_dss_fence_submit_begin"
+  ],
+  "limitations": [
+    "No KMS integration; no DMA-address proof or explicit release fences.",
+    "Current one-shot frame-end fence is not a proven buffer release; Huawei layer-buffer references persist over multiple flush/TE cycles.",
+    "Existing __primary_switched section mismatch build warnings."
+  ]
+}

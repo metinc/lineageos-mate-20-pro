@@ -1,0 +1,37 @@
+{
+  "status": "optional_strongbox_lookup_host_cases_and_arm64_library_build_passed",
+  "cases": 7,
+  "results": [
+    "OPTIONAL_PROVIDER_CASE_PASS 0",
+    "OPTIONAL_PROVIDER_CASE_PASS 1",
+    "OPTIONAL_PROVIDER_CASE_PASS 2",
+    "OPTIONAL_PROVIDER_CASE_PASS 3",
+    "OPTIONAL_PROVIDER_CASE_PASS 4",
+    "OPTIONAL_PROVIDER_CASE_PASS 5",
+    "OPTIONAL_PROVIDER_CASE_PASS 6"
+  ],
+  "sanitizers": [
+    "address",
+    "undefined",
+    "leak"
+  ],
+  "binary": {
+    "path": "work/out-gapps/target/product/lya/system/lib64/libkm_compat.so",
+    "sha256": "f28ce9b7a5670940a800f7e10cd43bb8a3c473f985c4848521edffc995624df3"
+  },
+  "inputs": {
+    "scripts/verify_ack_keymint_optional_provider.py": "76d54cffc13ca49869ceb9c5031f88b079347c01117506e73b74be638a29201e",
+    "work/android/system/security/keystore2/src/km_compat/km_compat.cpp": "4b0690150887e8ae488f66c97e2e8c318ec824ab907284ccb968b6b4098045e9",
+    "work/keymint-software-test/optional-provider/optional-get-device.h": "3d8d5b3809b35fbbee4fe372d7071ae8eb5e633aa64404680de4ed9e7241396b",
+    "scripts/tests/ack-keymint-optional-provider-test.cpp": "674c7df7364f1e461b76c2dccebdb67013c50cdc8c56c457c1e822874c849ead",
+    "work/keymint-software-test/optional-provider/build.log": "adeb1e14da9bb1b29bbc0cdb5dafdf642642a980c1effc828357fcf9f6d9c872",
+    "patches/ack-keymint-test/001-optional-strongbox-independent-lookup.patch": "b2bc25d28a5a393a87e6baf9611f70a0765af780543e95294f74d610f5931c79",
+    "patches/ack-keymint-test/series.json": "9b404093c101d4c5ccdefc401e7b4a4737d2011248efbbefc55fe8457fc439c3"
+  },
+  "hardware_tested": false,
+  "limits": [
+    "Actual getDevice body runs with synthetic manifest/HIDL peers; other TEE paths remain unchanged.",
+    "A provider reporting another security level is rejected; no emulated StrongBox is installed.",
+    "The next image and physical boot must still prove Maintenance/Vold progress."
+  ]
+}

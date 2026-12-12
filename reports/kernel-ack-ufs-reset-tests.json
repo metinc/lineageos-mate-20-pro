@@ -1,0 +1,90 @@
+{
+  "status": "reset_policy_and_actual_adapter_host_tests_passed",
+  "tests": [
+    {
+      "test": {
+        "path": "device/huawei/lya/ack/ufs/lya-ufs-reset-test.c",
+        "sha256": "f7faa09d53a63e945bc20a9b3fb7d446967b633c570c424874a0308f0f531c46"
+      },
+      "stdout": "UFS reset/VCC: 128 register values, 24 policy cases, six VCC failures and reset failures passed\n"
+    },
+    {
+      "test": {
+        "path": "device/huawei/lya/ack/ufs/tests/soc-adapter-test.c",
+        "sha256": "ba0da0d0955b4633df1ad945a354be5bedc5ebd2599b920a88bc8ef7db3015ae"
+      },
+      "stdout": "ACTUAL_SOC_ADAPTER_TEST_PASS lifecycle guard, CCF ownership, fault latch, register bounds\n"
+    },
+    {
+      "test": {
+        "path": "device/huawei/lya/ack/ufs/tests/pmic-map-test.c",
+        "sha256": "f1ccaccc38817e059435ca0981e137625ec94d5591f8a27ccbf0cdc3c58487a6"
+      },
+      "stdout": "ACTUAL_PMIC_MAP_TEST_PASS SID, board, deferred supplier, same shared map\n"
+    },
+    {
+      "test": {
+        "path": "device/huawei/lya/ack/ufs/lya-ufs-sequence-test.c",
+        "sha256": "2b1adb83562b7ce43e4e0bba7a233c8de084c72c65cf3dbe46d38fc2e6f89fa2"
+      },
+      "stdout": "UFS sequence: callback failures stop immediately; PMIC order and conditional delay verified\n"
+    }
+  ],
+  "kernel_api_shim": {
+    "path": "work/kernel-ack-6.18/ufs-port/reset-tests/include/shim.h",
+    "sha256": "31b68f9e63a79f12e97f52e7741ee314289239228fda027c75d64f1aadfc3577"
+  },
+  "vendor_argument_order_mismatch_confirmed": true,
+  "inputs": [
+    {
+      "path": "work/kernel-screen-log/kernel/source/drivers/scsi/ufs/ufs-kirin.c",
+      "sha256": "a30416a779739127f534cf99eb38d2ca6161f95e4947817b13eb7b6764c8b7dc"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/include/linux/mfd/hisi_pmic.h",
+      "sha256": "730cfd7300d932a42492a43cf13b6f8a10c37650ef66dc00e6a7de9abdba823f"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/drivers/mfd/hisi_pmic_spmi.c",
+      "sha256": "34649217d2c67b55f14097956bc687565a5c8049c7c62155ac86af01ae7bb78e"
+    },
+    {
+      "path": "device/huawei/lya/ack/ufs/lya-ufs-reset.c",
+      "sha256": "513429b4a65caeb4d744ffeb10f20a3831abc889c20b586a8a0b386aa17d7025"
+    },
+    {
+      "path": "device/huawei/lya/ack/ufs/lya-ufs-soc-ack.c",
+      "sha256": "90fa3096fd87fc69a12d86f57cdc132332e4e8ef8f0f861a8cbc2bfe5166f2d0"
+    },
+    {
+      "path": "device/huawei/lya/ack/ufs/lya-ufs-soc-ack.h",
+      "sha256": "c99e6f62cffdba1dfbe6be8a39fbb83405633de2d2e3dbb18ad7e31891013fef"
+    },
+    {
+      "path": "device/huawei/lya/ack/ufs/lya-ufs-sequence.c",
+      "sha256": "de1ff2dfacb080288b5a0b290e5919937aa8bddc6e39e91ef1093961de97e72b"
+    },
+    {
+      "path": "device/huawei/lya/ack/ufs/lya-ufs-sequence.h",
+      "sha256": "1e1ba58198dad38a5ba46bfd164bbe8310c6a2e345566fc871ca29ced0200429"
+    },
+    {
+      "path": "device/huawei/lya/ack/ufs/lya-ufs-vcc-ack.c",
+      "sha256": "dba972a80ad2b8747b4c3a792254265093b51a44c24447190cf883102d8a83d1"
+    },
+    {
+      "path": "device/huawei/lya/ack/ufs/lya-ufs-vcc-ack.h",
+      "sha256": "71d5de2ddf75d7f477f659b9cc9b6ed18429396d06c63437c45656ff1450b5f0"
+    },
+    {
+      "path": "scripts/test_ack_ufs_reset.py",
+      "sha256": "5f455b56bbf09fe56ce311633530c3b12a418a1c47dc51a4784d4487c00c8b1f"
+    }
+  ],
+  "hardware_tested": false,
+  "limits": [
+    "Mocked register semantics; no real PMIC, SPMI, clock or reset electrical behaviour.",
+    "A successful device reset intentionally retains an earlier SoC fault latch.",
+    "Register/rail ownership and full SoC recovery remain variant obligations."
+  ]
+}

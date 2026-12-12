@@ -1,0 +1,73 @@
+{
+  "status": "reference_source_and_emui9_live_dtb_inspected_no_208_device_test",
+  "emui9_live_dtb": {
+    "path": "work/kernel-ack-6.18/device-reference/live.dtb",
+    "sha256": "04e0b247b1bc3ece9845afb0f2d3e420a9571d414868a89c473bee03bdb3a779",
+    "gpu_opps_khz_microvolts": [
+      [
+        139000,
+        550000
+      ],
+      [
+        208000,
+        550000
+      ],
+      [
+        277000,
+        650000
+      ],
+      [
+        332000,
+        650000
+      ],
+      [
+        415000,
+        650000
+      ],
+      [
+        490000,
+        650000
+      ],
+      [
+        538000,
+        650000
+      ],
+      [
+        586000,
+        750000
+      ],
+      [
+        644000,
+        750000
+      ],
+      [
+        682000,
+        800000
+      ],
+      [
+        720000,
+        800000
+      ]
+    ]
+  },
+  "emui12_config": {
+    "path": "work/reference/huawei-emui12-142/config",
+    "sha256": "45f2ef0c7c1cbee965a540337e70a4bed0221a936efb8baec6148a16d9cc5229",
+    "hw_vote_gpu_freq_enabled": true
+  },
+  "harmony4_mali_source": {
+    "path": "work/reference/huawei-lya-harmony4/gpu-display-selected/Code_Opensource/kernel/drivers/gpu/arm/bifrost-r18p0-01rel0/platform/hisilicon/mali_kbase_config_hisilicon.c",
+    "sha256": "656f9dfd7f9db39dbeacf0ce0bd3a0d827997d4b2d33db219fa1bf260a530345",
+    "observation": "devfreq target chooses recommended OPP then uses hv_set_freq when hardware voting is enabled"
+  },
+  "harmony4_vote_source": {
+    "path": "work/reference/huawei-lya-harmony4/selected/Code_Opensource/kernel/drivers/hisi/hw_vote/hw_vote.c",
+    "sha256": "c2954de6ac6d6bc526f78bbce7bf6b6724aa3191da33c3a9be086e69743addb7",
+    "observation": "vote conversion divides requested kHz by UNIT and channel ratio"
+  },
+  "limits": [
+    "EMUI 9 live DT is not an EMUI 12 OPP table.",
+    "Same nominal OPP voltage does not independently prove actual power or thermal behavior.",
+    "Reference source does not prove firmware behavior under ACK."
+  ]
+}

@@ -1,0 +1,148 @@
+--- a/drivers/hisi/modem/drv/sim_hotplug/hisi_sim_hotplug_spmi.c
++++ b/drivers/hisi/modem/drv/sim_hotplug/hisi_sim_hotplug_spmi.c
+@@ -107,6 +107,7 @@
+     unsigned int            hpd_configured;
+     u8                      hpd_saved[3];
+     bool                    sci_registered;
++    bool                    slot2_disabled;
+     bool                    simhp_created;
+     bool                    sysfs_created;
+     struct work_struct      sim_hotplug_det_work;
+@@ -1322,36 +1323,16 @@
+ 
+ static void sim_sci_msg_proc(struct work_struct *work)
+ {
+-    s32 ret         = 0;
+-    u8   status      = 0;
+-    u32 channel_id = 0;
+     struct hisi_sim_hotplug_info *info =
+-            container_of(work, struct hisi_sim_hotplug_info, sim_sci_msg_work);
+-
+-    if (SIM0 == info->sim_id)
+-    {
+-        channel_id = SIM0_CHANNEL_ID;
+-    }
+-    else if (SIM1 == info->sim_id)
+-    {
+-        channel_id = SIM1_CHANNEL_ID;
+-    }
++        container_of(work, struct hisi_sim_hotplug_info, sim_sci_msg_work);
++    u8 status = info->slot2_disabled ? STATUS_NO_CARD : get_card1_status(info);
++    s32 ret;
++
++    ret = bsp_icc_send(ICC_CPU_MODEM, SIM1_CHANNEL_ID, &status, sizeof(status));
++    if (ret != sizeof(status))
++        LOGE("in REQUEST_CARD_STATUS, bsp_icc_send failed: %d.\n", ret);
+     else
+-    {
+-        LOGE("sim%d invalid.\n", info->sim_id);
+-        return;
+-    }
+-
+-    //status = sim1_type;
+-    status = get_card1_status(info);
+-
+-    LOGI("bsp_icc_send status to cp, status: %d(%s), simid %d, mux_sdsim %d\n", status, card_status_to_string(status), info->sim_id, info->mux_sdsim);
+-    ret = bsp_icc_send(ICC_CPU_MODEM, channel_id, &status, sizeof(status));
+-    if (ret != sizeof(status))
+-    {
+-        LOGE("in REQUEST_CARD_STATUS, bsp_icc_send failed.\n");
+-    }
+-
++        LOGI("SCI Slot 2 status reply: %s.\n", card_status_to_string(status));
+ }
+ 
+ 
+@@ -1549,35 +1530,25 @@
+ 
+ static int sim_hotplug_sdmux_init(struct hisi_sim_hotplug_info *info)
+ {
+-    int     ret = 0;
++    bool mux = info->sim_id == SIM1 && info->mux_sdsim;
++    int ret;
++
++    if (!mux && !info->slot2_disabled)
++        return 0;
+ 
+ #ifdef CONFIG_MMC_DW_MUX_SDSIM
+-    if((SIM1 == info->sim_id) && (1 == info->mux_sdsim))
+-    {
+-        if (STATUS_SD2JTAG == get_card1_type())
+-        {
+-            sd2jtag_enable = 1;
+-        }
+-
+-        /* create sci msg workqueue */
+-        info->sim_sci_msg_wq = create_singlethread_workqueue("sim_sci_msg");
+-        if (NULL == info->sim_sci_msg_wq)
+-        {
+-            LOGE("sim_sci_msg_wq failed to create work queue.\n");
+-            ret = -EINVAL;
+-        }
+-        else
+-        {
+-            /*lint -e611 -esym(611,*)*/
+-            INIT_WORK(&info->sim_sci_msg_work, sim_sci_msg_proc);
+-            /*lint -e611 +esym(611,*)*/
+-    
+-            ret = create_simhp_node(info->sim_id);
+-            info->simhp_created = ret == 0;
+-        }
+-    }
++    if (mux && STATUS_SD2JTAG == get_card1_type())
++        sd2jtag_enable = 1;
+ #endif
+-
++    info->sim_sci_msg_wq = create_singlethread_workqueue("sim_sci_msg");
++    if (!info->sim_sci_msg_wq)
++        return -ENOMEM;
++    INIT_WORK(&info->sim_sci_msg_work, sim_sci_msg_proc);
++
++    if (!mux)
++        return 0;
++    ret = create_simhp_node(info->sim_id);
++    info->simhp_created = ret == 0;
+     return ret;
+ }
+ 
+@@ -1629,6 +1600,9 @@
+     if (ret)
+         return ret;
+     if (info->sim_id != (of_device_is_compatible(dev->of_node, HISILICON_SIM_HOTPLUG1) ? SIM1 : SIM0))
++        return -EINVAL;
++    info->slot2_disabled = of_property_read_bool(dev->of_node, "hisilicon,slot2-disabled");
++    if (info->slot2_disabled && info->sim_id != SIM0)
+         return -EINVAL;
+     if (info->mux_sdsim && !IS_ENABLED(CONFIG_MMC_DW_MUX_SDSIM))
+         return -EOPNOTSUPP;
+@@ -1675,19 +1649,22 @@
+         if (ret)
+             return ret;
+         info->sysfs_created = true;
+-    } else if (info->sim_sci_msg_wq) {
+-        ret = bsp_icc_event_register(SIM1_CHANNEL_ID, handle_msg_from_sci, NULL, NULL, NULL);
+-        if (ret)
+-            return -EIO;
+-        info->sci_registered = true;
+-        spin_lock_irqsave(&sim_sci_lock, flags);
+-        sim_sci_info = info;
+-        spin_unlock_irqrestore(&sim_sci_lock, flags);
+     }
+ 
+     ret = sim_pmu_hpd_init(info);
+     if (ret)
+         return ret;
++    if (info->sim_sci_msg_wq) {
++        spin_lock_irqsave(&sim_sci_lock, flags);
++        ret = bsp_icc_event_register(SIM1_CHANNEL_ID, handle_msg_from_sci, NULL, NULL, NULL);
++        if (!ret) {
++            sim_sci_info = info;
++            info->sci_registered = true;
++        }
++        spin_unlock_irqrestore(&sim_sci_lock, flags);
++        if (ret)
++            return -EIO;
++    }
+     queue_work(info->sim_hotplug_det_wq, &info->sim_hotplug_det_work);
+ 
+     return 0;

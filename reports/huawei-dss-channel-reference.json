@@ -1,0 +1,29 @@
+{
+  "status": "physical_vs_logical_d2_reference_mismatch_not_device_verified",
+  "archive_sha256": "3101918165557079aff31d3839b32f398cca5e1a7d481cc41cca4c7d741d9286",
+  "inputs": {
+    "work/reference/huawei-lya-harmony4/channel-selected/hisi_dss_enum.h": "4b077ad16012a2910c47b03d04760e90738cbe7409e0a4df86e2d5d83ed90697",
+    "work/reference/huawei-lya-harmony4/channel-selected/hisi_overlay_utils_dssv501.h": "f02e79b54690e1ff908516e39299ed5d7744e09fe07b35ce17c2dafa32ba09e4",
+    "work/kernel-screen-log/kernel/source/drivers/video/fbdev/hisi/dss/hisi_overlay_utils_dssv501.c": "6d267af5a124d3306af2e3aa0dfdece4a310695f9c28f9c46ae4629f743b9683",
+    "work/kernel-screen-log/kernel/source/drivers/video/fbdev/hisi/dss/hisi_dss.h": "d90a5d14bb46bfdb309d4fe71d37e1a0b15f67e7e684c91595e8e37db92830d4",
+    "scripts/test_ack_dss_observe.py": "b51ba6c6c201f955c75cba098d2c6e28e58009e8a5cb8a9b89aaab8359229e6b",
+    "device/huawei/lya/ack/display/lya-dss-observe.inc": "8e9f3197481c0a8df6da234bb75dca6676abe582dbbfcbc72280e21c1c54e879"
+  },
+  "evidence": {
+    "logical_d2_enum_index": 0,
+    "logical_index_0_streams": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "physical_d2_module_table_index": 6,
+    "physical_index_6_streams": [
+      21
+    ]
+  },
+  "limits": [
+    "Both sources have the same naming mismatch; the retained bootloader stream configuration is not measured.",
+    "V58 and V60 observation code reads only streams 0 through 3 and has not been flashed."
+  ]
+}

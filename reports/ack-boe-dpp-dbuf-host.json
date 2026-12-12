@@ -1,0 +1,47 @@
+{
+  "status": "dpp_dbuf_source_and_host_verified_device_integrated",
+  "inputs": {
+    "device/huawei/lya/ack/display/lya-boe-dpp-dbuf.h": "94f497aedc7643a137b7a3bd0ff43161a20e7bc592a41f2367a2c6be6087274d",
+    "scripts/test_ack_boe_dpp_dbuf.py": "948689840877b35b3596c013887c64cfb2b8604450f29c489155cb249ac3e4d2",
+    "work/root-recovery-20261111/ufs-reference/live.dtb": "b104acf970c633d53634bad116d8bde3bda5ec35835b0a86bd6bf35e863a1e9d",
+    "work/reference/huawei-lya-harmony4/dfc-selected/Code_Opensource/kernel/drivers/hisi/ap/platform/kirin980/soc_dss_interface.h": "51eedcfdc744d98ffe71649a8f8555e7f38d7e39bd8ed5b37d09adb7c0c3a09e",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_dpe_utils_dssv501.c": "e77f1472ac304cb051efbf5fa4af4113eb80328f93ef13d90547d3f92f277a79",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_dpe_utils_dssv501.c": "dcd5c4c2a1897e14a258ab58fcc8b1d803aa96edce922f03b40fe63902c5d9f2"
+  },
+  "references": {
+    "HarmonyOS4": "init_dpp/init_dbuf/deinit_dbuf, primary non-FPGA Kirin980 path",
+    "EMUI9": "same init/deinit paths; all16 final values agree for installed DT inputs"
+  },
+  "profile": {
+    "dimensions": [
+      1440,
+      3120
+    ],
+    "pixel_clock_hz": 320000000,
+    "pixel_clock_divisor": 3,
+    "DPP_DSS_offset": "0x70000",
+    "DBUF0_DSS_offset": "0x6d000",
+    "fields": 16,
+    "SRAM_valid_num": 1,
+    "DFS_RAM_manage": "0xf00",
+    "DFS_OK_mask_active": "0xe",
+    "DFS_OK_mask_Huawei_deinit": "0xf"
+  },
+  "implementation": [
+    "Initialize DPP image sizes and DBUF frame dimensions/SRAM/QoS/clock-gating thresholds/flux/DFS policy directly from the applicable Huawei profile.",
+    "Require caller callback confirming held resources and drained DMA before MMIO, plus stopped LDI and active read selectors.",
+    "Read back programming-bank writes, restore active reads on errors, and keep staged/faulted state so uncertain work cannot be reused as success.",
+    "Require separate active-profile validation after an ordered completed frame and DMA drain. No clocks/resets, sleep-time zeroing, buffers or fence release are controlled here."
+  ],
+  "validation": [
+    "ACK_BOE_DPP_DBUF_HOST_PASS fields=16 readiness_shadow_latch_faults_checked.",
+    "Compare actual newer/older init functions and installed DT inputs, plus deinit behavior changing only DFS_OK_MASK.",
+    "Random preexisting programming values reconstruct correctly; active-bank validation fails before modeled latch.",
+    "Dropped writes to every field and each selector, selector-restoration faults, missing resource/DMA readiness, running LDI and unexpected read view are detected."
+  ],
+  "limitations": [
+    "Host fixtures model write/selector failures; device validation is recorded separately in reports/ack-boe-dpp-dbuf-v1-device.json.",
+    "Remaining module-clock/memory policy, routing/post-processing, full DSS reset and integrated PM/stutter acceptance are incomplete."
+  ],
+  "next": "Complete remaining cold DSS policy/routing, then integrated PM and stutter acceptance."
+}

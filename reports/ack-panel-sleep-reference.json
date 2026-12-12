@@ -1,0 +1,22 @@
+{
+  "status": "retained_host_command_contract_device_tested",
+  "inputs": {
+    "work/kernel-boot-test/early-diag/stock-live.dts": "f344728cfe7bc2ad3904bfb3ce5f803f5ff6b21fb4c3492a034ad5b9d3376922",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_mipi_dsi_host.c": "3647e8a27a485ea52d52c82fbb45931ff697d097691ac6690501c13c11d98f3c",
+    "work/kernel/source/drivers/devkit/lcdkit/lcdkit3.0/kernel/common/src/lcd_kit_parse.c": "44fae82c8cf76b1bc23ec974908fad2535f6c2a1578fd254c0cb096b4b38b5d3",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_mipi_dsi_host.c": "16d3149cf521a9ccad0b68046c772423641f25107bf8dcecc38b5f69404c3b0b",
+    "work/reference/huawei-lya-harmony4/panel-selected/Code_Opensource/kernel/drivers/devkit/lcdkit/lcdkit3.0/kernel/hisi/adapt/lcd_kit_adapt.c": "f309cf73797df4c0307efc0de91bdfc4eda8392d44b5e0898250c429464cfbb7",
+    "work/reference/huawei-lya-harmony4/panel-selected/Code_Opensource/kernel/drivers/devkit/lcdkit/lcdkit3.0/kernel/common/src/lcd_kit_common.c": "823f8eda563f3b9841a27201109eb989d6d0e5c173b8fda46f81f5cf5bcc26f6"
+  },
+  "selected_panel": "/huawei,lcd_config/lcd_kit_laya_tugl_boe_r66451_6p39_1440plus_cmd",
+  "contract": [
+    "Both Huawei host generations use GEN_HDR0x6c and little-endian payload0x70, command status0x74; no-param DCS0x05, one-param0x15, DCS long0x39.",
+    "Installed on/off streams contain21/2 commands. Off0x28 waits10ms then0x10 waits120ms. On includes0x11 wait120ms and0x29 wait10us.",
+    "Installed command-state properties are absent; EMUI9 lcd_kit_parse_dcs_cmds defaults to HS. Live retained host VERSION0x01201210, PWR_UP1, MODE_CFG1, CMD_MODE_CFG0, PHY_STATUS0x1fbd.",
+    "Newer official panel code separates power, command and brightness stages; ACK sleep experiment keeps rails/reset/host retained rather than claiming cold start."
+  ],
+  "limits": [
+    "No EMUI12 instruction-level corroboration performed for these commands.",
+    "Gamma/OTP, native rails/reset and full DSI/DSC host initialization remain pending."
+  ]
+}

@@ -1,0 +1,141 @@
+diff --git a/drivers/hisi/modem/drv/common/include/bsp_s_memory.h b/drivers/hisi/modem/drv/common/include/bsp_s_memory.h
+--- a/drivers/hisi/modem/drv/common/include/bsp_s_memory.h
++++ b/drivers/hisi/modem/drv/common/include/bsp_s_memory.h
+@@ -67,6 +67,7 @@
+ #ifdef __KERNEL__
+ int bsp_shared_mem_init(void);
+ void bsp_shared_mem_exit(void);
++bool bsp_shared_mem_ready(void);
+ #endif
+  
+ struct reserve_mem_node {
+diff --git a/drivers/hisi/modem/drv/s_memory/s_memory.c b/drivers/hisi/modem/drv/s_memory/s_memory.c
+--- a/drivers/hisi/modem/drv/s_memory/s_memory.c
++++ b/drivers/hisi/modem/drv/s_memory/s_memory.c
+@@ -75,6 +75,11 @@
+ 	return matches;
+ }
+ 
++bool bsp_shared_mem_ready(void)
++{
++	return smp_load_acquire(&g_mem_ctrl.sddr_virt_addr) != NULL;
++}
++
+ int bsp_shared_mem_init(void)
+ {
+ 	const phys_addr_t base = HI_SHARED_DDR_BASE_ADDR;
+@@ -84,7 +89,7 @@
+ 	void __iomem *mapping;
+ 	bool valid;
+ 
+-	if (g_mem_ctrl.sddr_virt_addr)
++	if (bsp_shared_mem_ready())
+ 		return 0;
+ 
+ 	parent = of_find_node_by_path("/reserved-memory");
+@@ -107,15 +112,16 @@
+ 
+ 	g_mem_ctrl.sddr_phy_addr = (void *)(unsigned long)base;
+ 	g_mem_ctrl.sddr_mem_size = size;
+-	g_mem_ctrl.sddr_virt_addr = (__force void *)mapping;
++	smp_store_release(&g_mem_ctrl.sddr_virt_addr, (__force void *)mapping);
+ 	return 0;
+ }
+ 
+ void bsp_shared_mem_exit(void)
+ {
+ 	/* Init failure only, before any dependent driver starts. */
+-	iounmap((__force void __iomem *)g_mem_ctrl.sddr_virt_addr);
+-	g_mem_ctrl.sddr_virt_addr = NULL;
++	void *mapping = xchg(&g_mem_ctrl.sddr_virt_addr, NULL);
++
++	iounmap((__force void __iomem *)mapping);
+ 	g_mem_ctrl.sddr_phy_addr = NULL;
+ 	g_mem_ctrl.sddr_mem_size = 0;
+ }
+diff --git a/drivers/hisi/modem/drv/common/include/bsp_icc.h b/drivers/hisi/modem/drv/common/include/bsp_icc.h
+--- a/drivers/hisi/modem/drv/common/include/bsp_icc.h
++++ b/drivers/hisi/modem/drv/common/include/bsp_icc.h
+@@ -589,6 +589,9 @@
+ static inline s32 bsp_icc_init(void){return 0;}
+ #else
+ s32 bsp_icc_init(void);
++#ifdef __KERNEL__
++bool bsp_icc_ready(void);
++#endif
+ #endif
+ void bsp_icc_release(void);
+ s32 bsp_icc_suspend(void);
+diff --git a/drivers/hisi/modem/drv/icc/icc_core.c b/drivers/hisi/modem/drv/icc/icc_core.c
+--- a/drivers/hisi/modem/drv/icc/icc_core.c
++++ b/drivers/hisi/modem/drv/icc/icc_core.c
+@@ -47,6 +47,7 @@
+  */
+ #include "icc_core.h"
+ #include "securec.h"
++#include <bsp_s_memory.h>
+ 
+ #undef THIS_MODU
+ #define THIS_MODU mod_icc
+@@ -917,12 +918,19 @@
+ 	return ICC_OK;
+ }
+ 
++bool bsp_icc_ready(void)
++{
++	return smp_load_acquire(&g_icc_ctrl.state) == ICC_INITIALIZED;
++}
++
+ s32 bsp_icc_init(void)
+ {
+ 
+ 	s32 ret = ICC_OK;
+ 	u32 i = 0;
+ 
++	if (!bsp_shared_mem_ready())
++		return -EAGAIN;
+ 	if (atomic_xchg(&g_icc_init_started, 1))
+ 		return -EALREADY;
+ 
+@@ -979,7 +987,7 @@
+ 	}
+ 	icc_print_error("ok\n");
+ 
+-	g_icc_ctrl.state = ICC_INITIALIZED;
++	smp_store_release(&g_icc_ctrl.state, ICC_INITIALIZED);
+ 
+ 	return ICC_OK;
+ 
+diff --git a/drivers/hisi/modem/drv/loadm/loadm_phone.c b/drivers/hisi/modem/drv/loadm/loadm_phone.c
+--- a/drivers/hisi/modem/drv/loadm/loadm_phone.c
++++ b/drivers/hisi/modem/drv/loadm/loadm_phone.c
+@@ -69,6 +69,7 @@
+ 
+ #include <bsp_shared_ddr.h>
+ #include <bsp_hardtimer.h>
++#include <bsp_icc.h>
+ #include <bsp_nvim.h>
+ #include <securec.h>
+ #include "load_image.h"
+@@ -167,7 +168,8 @@
+         result = -EPERM;
+         goto unlock;
+     }
+-    if (!nv_private_storage_ready() ||
++    if (!bsp_shared_mem_ready() || !bsp_icc_ready() ||
++        !nv_private_storage_ready() ||
+         !modem_working_tree_ready(NV_DATA_ROOT_PATH) ||
+         !modem_working_tree_ready("/mnt/modem/modem_secure")) {
+         result = -EAGAIN;
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_base.c b/drivers/hisi/modem/drv/sec_nvim/nv_base.c
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_base.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_base.c
+@@ -825,7 +825,7 @@
+     u32 ret;
+     nv_global_info_s *ddr_info;
+ 
+-    if (!nv_private_storage_ready())
++    if (!nv_private_storage_ready() || !bsp_shared_mem_ready() || !bsp_icc_ready())
+         return -ENODEV;
+     mutex_lock(&nv_init_lock);
+     if (g_nv_ctrl.task_id) {

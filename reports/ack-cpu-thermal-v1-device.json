@@ -1,0 +1,335 @@
+{
+  "status": "cpu_caps_vote_readback_and_hysteresis_verified_with_emulated_temperatures",
+  "boot_id": "fe12cb24-a061-460c-b2bf-5abcc294c027",
+  "kernel_build_id": "d51bbd42ecc1ece73617ce42a4db779134b39eb0",
+  "root_verified": true,
+  "taint": 0,
+  "real_overtemperature_tested": false,
+  "charger_temperature_policy_tested": false,
+  "gpu_frequency_cooling_tested": false,
+  "clock_readback_is_firmware_vote_not_physical_frequency": true,
+  "emulation_and_settings_restored": true,
+  "events": [
+    {
+      "label": "baseline_under_bounded_cpu_load",
+      "policies": {
+        "policy0": {
+          "scaling_max_freq": 1805000,
+          "cpuinfo_cur_freq": 1792000
+        },
+        "policy4": {
+          "scaling_max_freq": 1920000,
+          "cpuinfo_cur_freq": 1920000
+        },
+        "policy6": {
+          "scaling_max_freq": 2600000,
+          "cpuinfo_cur_freq": 2592000
+        }
+      },
+      "cooling": {
+        "cpufreq-cpu0": {
+          "cur_state": 0,
+          "max_state": 10
+        },
+        "cpufreq-cpu4": {
+          "cur_state": 0,
+          "max_state": 11
+        },
+        "cpufreq-cpu6": {
+          "cur_state": 0,
+          "max_state": 12
+        }
+      },
+      "real_battery": "valid=1 sequence=40 capacity=93 voltage_uv=4083112 current_out_ua=480265 average_out_ua=505440 temperature_decic=348 nominal_fcc_uah=4069000 remaining_uah=3598040 unusable_uah=52897 full_uah=3882825 status=3 health=1 online=1 phase=2 control_enabled=1 control_faulted=0 control_current_ma=100"
+    },
+    {
+      "label": "cluster0_emulated_hot_under_bounded_cpu_load",
+      "policies": {
+        "policy0": {
+          "scaling_max_freq": 1613000,
+          "cpuinfo_cur_freq": 1600000
+        },
+        "policy4": {
+          "scaling_max_freq": 1671000,
+          "cpuinfo_cur_freq": 1664000
+        },
+        "policy6": {
+          "scaling_max_freq": 2420000,
+          "cpuinfo_cur_freq": 2416000
+        }
+      },
+      "cooling": {
+        "cpufreq-cpu0": {
+          "cur_state": 2,
+          "max_state": 10
+        },
+        "cpufreq-cpu4": {
+          "cur_state": 2,
+          "max_state": 11
+        },
+        "cpufreq-cpu6": {
+          "cur_state": 2,
+          "max_state": 12
+        }
+      },
+      "real_battery": "valid=1 sequence=42 capacity=92 voltage_uv=3985290 current_out_ua=1022743 average_out_ua=1145520 temperature_decic=351 nominal_fcc_uah=4068000 remaining_uah=3594376 unusable_uah=56952 full_uah=3882825 status=3 health=1 online=1 phase=2 control_enabled=1 control_faulted=0 control_current_ma=100"
+    },
+    {
+      "label": "cluster0_inside_hysteresis",
+      "policies": {
+        "policy0": {
+          "scaling_max_freq": 1613000,
+          "cpuinfo_cur_freq": 1600000
+        },
+        "policy4": {
+          "scaling_max_freq": 1671000,
+          "cpuinfo_cur_freq": 1664000
+        },
+        "policy6": {
+          "scaling_max_freq": 2420000,
+          "cpuinfo_cur_freq": 2416000
+        }
+      },
+      "cooling": {
+        "cpufreq-cpu0": {
+          "cur_state": 2,
+          "max_state": 10
+        },
+        "cpufreq-cpu4": {
+          "cur_state": 2,
+          "max_state": 11
+        },
+        "cpufreq-cpu6": {
+          "cur_state": 2,
+          "max_state": 12
+        }
+      },
+      "real_battery": "valid=1 sequence=44 capacity=92 voltage_uv=3985296 current_out_ua=989658 average_out_ua=1044000 temperature_decic=354 nominal_fcc_uah=4068000 remaining_uah=3591935 unusable_uah=61020 full_uah=3882825 status=3 health=1 online=1 phase=2 control_enabled=1 control_faulted=0 control_current_ma=100"
+    },
+    {
+      "label": "cluster0_below_release",
+      "policies": {
+        "policy0": {
+          "scaling_max_freq": 1805000,
+          "cpuinfo_cur_freq": 1792000
+        },
+        "policy4": {
+          "scaling_max_freq": 1920000,
+          "cpuinfo_cur_freq": 1920000
+        },
+        "policy6": {
+          "scaling_max_freq": 2600000,
+          "cpuinfo_cur_freq": 2592000
+        }
+      },
+      "cooling": {
+        "cpufreq-cpu0": {
+          "cur_state": 0,
+          "max_state": 10
+        },
+        "cpufreq-cpu4": {
+          "cur_state": 0,
+          "max_state": 11
+        },
+        "cpufreq-cpu6": {
+          "cur_state": 0,
+          "max_state": 12
+        }
+      },
+      "real_battery": "valid=1 sequence=45 capacity=92 voltage_uv=4057579 current_out_ua=554083 average_out_ua=687600 temperature_decic=354 nominal_fcc_uah=4068000 remaining_uah=3590980 unusable_uah=61020 full_uah=3882825 status=3 health=1 online=1 phase=2 control_enabled=1 control_faulted=0 control_current_ma=100"
+    },
+    {
+      "label": "cluster1_emulated_hot_under_bounded_cpu_load",
+      "policies": {
+        "policy0": {
+          "scaling_max_freq": 1709000,
+          "cpuinfo_cur_freq": 1696000
+        },
+        "policy4": {
+          "scaling_max_freq": 1805000,
+          "cpuinfo_cur_freq": 1792000
+        },
+        "policy6": {
+          "scaling_max_freq": 2496000,
+          "cpuinfo_cur_freq": 2496000
+        }
+      },
+      "cooling": {
+        "cpufreq-cpu0": {
+          "cur_state": 1,
+          "max_state": 10
+        },
+        "cpufreq-cpu4": {
+          "cur_state": 1,
+          "max_state": 11
+        },
+        "cpufreq-cpu6": {
+          "cur_state": 1,
+          "max_state": 12
+        }
+      },
+      "real_battery": "valid=1 sequence=46 capacity=92 voltage_uv=4003625 current_out_ua=948872 average_out_ua=588960 temperature_decic=355 nominal_fcc_uah=4068000 remaining_uah=3590162 unusable_uah=61020 full_uah=3882825 status=3 health=1 online=1 phase=2 control_enabled=1 control_faulted=0 control_current_ma=100"
+    },
+    {
+      "label": "cluster1_inside_hysteresis",
+      "policies": {
+        "policy0": {
+          "scaling_max_freq": 1709000,
+          "cpuinfo_cur_freq": 1696000
+        },
+        "policy4": {
+          "scaling_max_freq": 1805000,
+          "cpuinfo_cur_freq": 1792000
+        },
+        "policy6": {
+          "scaling_max_freq": 2496000,
+          "cpuinfo_cur_freq": 2496000
+        }
+      },
+      "cooling": {
+        "cpufreq-cpu0": {
+          "cur_state": 1,
+          "max_state": 10
+        },
+        "cpufreq-cpu4": {
+          "cur_state": 1,
+          "max_state": 11
+        },
+        "cpufreq-cpu6": {
+          "cur_state": 1,
+          "max_state": 12
+        }
+      },
+      "real_battery": "valid=1 sequence=47 capacity=92 voltage_uv=3987697 current_out_ua=966698 average_out_ua=985680 temperature_decic=357 nominal_fcc_uah=4068000 remaining_uah=3588793 unusable_uah=61020 full_uah=3882825 status=3 health=1 online=1 phase=2 control_enabled=1 control_faulted=0 control_current_ma=100"
+    },
+    {
+      "label": "cluster1_below_release",
+      "policies": {
+        "policy0": {
+          "scaling_max_freq": 1805000,
+          "cpuinfo_cur_freq": 1792000
+        },
+        "policy4": {
+          "scaling_max_freq": 1920000,
+          "cpuinfo_cur_freq": 1920000
+        },
+        "policy6": {
+          "scaling_max_freq": 2600000,
+          "cpuinfo_cur_freq": 2592000
+        }
+      },
+      "cooling": {
+        "cpufreq-cpu0": {
+          "cur_state": 0,
+          "max_state": 10
+        },
+        "cpufreq-cpu4": {
+          "cur_state": 0,
+          "max_state": 11
+        },
+        "cpufreq-cpu6": {
+          "cur_state": 0,
+          "max_state": 12
+        }
+      },
+      "real_battery": "valid=1 sequence=48 capacity=92 voltage_uv=4055296 current_out_ua=570185 average_out_ua=640800 temperature_decic=356 nominal_fcc_uah=4068000 remaining_uah=3587725 unusable_uah=61020 full_uah=3882825 status=3 health=1 online=1 phase=2 control_enabled=1 control_faulted=0 control_current_ma=100"
+    },
+    {
+      "label": "battery_emulated_hot_under_bounded_cpu_load",
+      "policies": {
+        "policy0": {
+          "scaling_max_freq": 1709000,
+          "cpuinfo_cur_freq": 1696000
+        },
+        "policy4": {
+          "scaling_max_freq": 1805000,
+          "cpuinfo_cur_freq": 1792000
+        },
+        "policy6": {
+          "scaling_max_freq": 2496000,
+          "cpuinfo_cur_freq": 2496000
+        }
+      },
+      "cooling": {
+        "cpufreq-cpu0": {
+          "cur_state": 1,
+          "max_state": 10
+        },
+        "cpufreq-cpu4": {
+          "cur_state": 1,
+          "max_state": 11
+        },
+        "cpufreq-cpu6": {
+          "cur_state": 1,
+          "max_state": 12
+        }
+      },
+      "real_battery": "valid=1 sequence=49 capacity=92 voltage_uv=4080863 current_out_ua=433745 average_out_ua=483840 temperature_decic=356 nominal_fcc_uah=4068000 remaining_uah=3587053 unusable_uah=65088 full_uah=3882825 status=3 health=1 online=1 phase=2 control_enabled=1 control_faulted=0 control_current_ma=100"
+    },
+    {
+      "label": "battery_inside_hysteresis",
+      "policies": {
+        "policy0": {
+          "scaling_max_freq": 1709000,
+          "cpuinfo_cur_freq": 1696000
+        },
+        "policy4": {
+          "scaling_max_freq": 1805000,
+          "cpuinfo_cur_freq": 1792000
+        },
+        "policy6": {
+          "scaling_max_freq": 2496000,
+          "cpuinfo_cur_freq": 2496000
+        }
+      },
+      "cooling": {
+        "cpufreq-cpu0": {
+          "cur_state": 1,
+          "max_state": 10
+        },
+        "cpufreq-cpu4": {
+          "cur_state": 1,
+          "max_state": 11
+        },
+        "cpufreq-cpu6": {
+          "cur_state": 1,
+          "max_state": 12
+        }
+      },
+      "real_battery": "valid=1 sequence=51 capacity=92 voltage_uv=4070458 current_out_ua=452732 average_out_ua=812880 temperature_decic=358 nominal_fcc_uah=4068000 remaining_uah=3584658 unusable_uah=65088 full_uah=3882825 status=3 health=1 online=1 phase=2 control_enabled=1 control_faulted=0 control_current_ma=100"
+    },
+    {
+      "label": "battery_below_release",
+      "policies": {
+        "policy0": {
+          "scaling_max_freq": 1805000,
+          "cpuinfo_cur_freq": 1792000
+        },
+        "policy4": {
+          "scaling_max_freq": 1920000,
+          "cpuinfo_cur_freq": 1920000
+        },
+        "policy6": {
+          "scaling_max_freq": 2600000,
+          "cpuinfo_cur_freq": 2592000
+        }
+      },
+      "cooling": {
+        "cpufreq-cpu0": {
+          "cur_state": 0,
+          "max_state": 10
+        },
+        "cpufreq-cpu4": {
+          "cur_state": 0,
+          "max_state": 11
+        },
+        "cpufreq-cpu6": {
+          "cur_state": 0,
+          "max_state": 12
+        }
+      },
+      "real_battery": "valid=1 sequence=51 capacity=92 voltage_uv=4070458 current_out_ua=452732 average_out_ua=812880 temperature_decic=358 nominal_fcc_uah=4068000 remaining_uah=3584658 unusable_uah=65088 full_uah=3882825 status=3 health=1 online=1 phase=2 control_enabled=1 control_faulted=0 control_current_ma=100"
+    }
+  ],
+  "script_sha256": "2d72c1ba0c6f769f28ef3d0fa07003136e6ffcb86a570ade8faaec723542321a"
+}

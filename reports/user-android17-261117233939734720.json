@@ -1,0 +1,11 @@
+{
+  "boot_id": "9ac8ffed-bd87-48d0-8b40-0279205442df",
+  "kernel_build_id": "f3c57707f645a49e6692e2a4530b68eb29d5b36c",
+  "kernel_sha256": "4585d47be930e017ea5a30f69d45ba44e7d42e872e52339a33611489c1e7f85f",
+  "status": "failed_trial_adb_io_timeout_dark_display",
+  "failure_evidence": {
+    "launcher": "work/display-reliability/ldi/android-corrected-start.log",
+    "camera": "work/display-reliability/ldi/corrected-early.jpg"
+  },
+  "finding": "Programming-bank selection added after the first trial. During bring-up preload the Android shell timed out; later exec-out also timed out. Camera was dark, and host xHCI reset did not restore enumeration. No post-failure kernel log is available, so the exact stall cause is unproven. The unsupported sleep-time LDI field/pixel-gate clearing was removed from the final opt-in implementation."
+}

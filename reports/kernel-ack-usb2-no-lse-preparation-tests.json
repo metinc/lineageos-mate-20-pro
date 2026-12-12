@@ -1,0 +1,223 @@
+{
+  "status": "passed_no_lse_preparation_scope_and_negative_tests",
+  "case_count": 53,
+  "cases": [
+    {
+      "name": "unchanged_series20_all73_sources",
+      "result": "accepted"
+    },
+    {
+      "name": "new_patch",
+      "result": "rejected"
+    },
+    {
+      "name": "changed_patch20",
+      "result": "rejected"
+    },
+    {
+      "name": "changed_context",
+      "result": "rejected"
+    },
+    {
+      "name": "changed_CPU_state",
+      "result": "rejected"
+    },
+    {
+      "name": "changed_core",
+      "result": "rejected"
+    },
+    {
+      "name": "changed_DT",
+      "result": "rejected"
+    },
+    {
+      "name": "changed_copy",
+      "result": "rejected"
+    },
+    {
+      "name": "changed_generated",
+      "result": "rejected"
+    },
+    {
+      "name": "baseline_identity_changed",
+      "result": "rejected"
+    },
+    {
+      "name": "baseline_artifact_changed",
+      "result": "rejected"
+    },
+    {
+      "name": "runtime_changed",
+      "result": "rejected"
+    },
+    {
+      "name": "historical_no_cnp_relabelled",
+      "result": "rejected"
+    },
+    {
+      "name": "historical_context_relabelled",
+      "result": "rejected"
+    },
+    {
+      "name": "historical_system_relabelled",
+      "result": "rejected"
+    },
+    {
+      "name": "historical_host_relabelled",
+      "result": "rejected"
+    },
+    {
+      "name": "only_both_LSE_disable_accepted",
+      "result": "accepted"
+    },
+    {
+      "name": "LSE_still_enabled",
+      "result": "rejected"
+    },
+    {
+      "name": "public_LSE_still_enabled",
+      "result": "rejected"
+    },
+    {
+      "name": "derived_LSE_still_enabled",
+      "result": "rejected"
+    },
+    {
+      "name": "duplicate_public_LSE_off",
+      "result": "rejected"
+    },
+    {
+      "name": "derived_LSE_off_comment_invented",
+      "result": "rejected"
+    },
+    {
+      "name": "LSE_plus_CnP_change",
+      "result": "rejected"
+    },
+    {
+      "name": "LSE_plus_CPU_change",
+      "result": "rejected"
+    },
+    {
+      "name": "LSE_plus_AFDBM_change",
+      "result": "rejected"
+    },
+    {
+      "name": "LSE_plus_cmdline_change",
+      "result": "rejected"
+    },
+    {
+      "name": "LSE_plus_CPIO_change",
+      "result": "rejected"
+    },
+    {
+      "name": "historical_no_CnP_proofs_preserved",
+      "result": "accepted"
+    },
+    {
+      "name": "historical_LSE_on_system_not_new_LSE_off_proof",
+      "result": "rejected"
+    },
+    {
+      "name": "actual_new_compiled_proof",
+      "result": "accepted"
+    },
+    {
+      "name": "actual_fresh_LSE_off_26_system_proof",
+      "result": "accepted"
+    },
+    {
+      "name": "complete_historical_and_new_proofs",
+      "result": "accepted"
+    },
+    {
+      "name": "compiled_status_wrong",
+      "result": "rejected"
+    },
+    {
+      "name": "compiled_source_wrong",
+      "result": "rejected"
+    },
+    {
+      "name": "compiled_old_host_relabelled",
+      "result": "rejected"
+    },
+    {
+      "name": "compiled_LSE_still_enabled",
+      "result": "rejected"
+    },
+    {
+      "name": "compiled_public_LSE_still_enabled",
+      "result": "rejected"
+    },
+    {
+      "name": "compiled_LSE_delta_extra",
+      "result": "rejected"
+    },
+    {
+      "name": "compiled_LL_SC_not_verified",
+      "result": "rejected"
+    },
+    {
+      "name": "compiled_LSE_alternative_present",
+      "result": "rejected"
+    },
+    {
+      "name": "compiled_global_LSE_alternative_present",
+      "result": "rejected"
+    },
+    {
+      "name": "compiled_PTE_evidence_changed",
+      "result": "rejected"
+    },
+    {
+      "name": "compiled_alt_evidence_changed",
+      "result": "rejected"
+    },
+    {
+      "name": "compiled_no_CnP_inheritance_changed",
+      "result": "rejected"
+    },
+    {
+      "name": "compiled_CNP_still_enabled",
+      "result": "rejected"
+    },
+    {
+      "name": "compiled_CNP_insertion_unknown",
+      "result": "rejected"
+    },
+    {
+      "name": "compiled_observers_changed",
+      "result": "rejected"
+    },
+    {
+      "name": "compiled_ASID_not_preserved",
+      "result": "rejected"
+    },
+    {
+      "name": "compiled_ISB_order_wrong",
+      "result": "rejected"
+    },
+    {
+      "name": "compiled_source_unbound",
+      "result": "rejected"
+    },
+    {
+      "name": "compiled_Image_hash_wrong",
+      "result": "rejected"
+    },
+    {
+      "name": "compiled_disassembly_changed",
+      "result": "rejected"
+    },
+    {
+      "name": "compiled_different_candidate",
+      "result": "rejected"
+    }
+  ],
+  "preparer_sha256": "c452a6d55254fdef111767a5c63e29d25d6ba4c6ceedca2e7dbf16d502f1d28b",
+  "test_script_sha256": "11efc97a92ed9788627ec2662151cac502e5812793cc5e3e5acb3a520c047aad",
+  "no_device_actions": true,
+  "no_artifacts_packaged": true,
+  "new_compiled_and_system_proofs_tested": true
+}

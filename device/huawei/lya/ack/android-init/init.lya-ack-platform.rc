@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0
+# Boot-trial platform configuration; persistent Android /data is still pending.
+# The staged image and all reference partitions remain read-only in ACK.
+on fs
+    mount tmpfs tmpfs /data nodev nosuid mode=0771,uid=1000,gid=1000,size=1024m
+    restorecon /data
+    setprop ro.crypto.state unencrypted
+
+# No independent HWRNG is registered on this board. Use the kernel CSPRNG,
+# blocking until it is initialized; do not claim hardware entropy or inject a seed.
+service prng_seeder /system/bin/prng_seeder --source /dev/random
+    override
+    user prng_seeder
+    group prng_seeder
+    stdio_to_kmsg
+    socket prng_seeder stream+listen 0666 prng_seeder prng_seeder

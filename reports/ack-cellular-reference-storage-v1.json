@@ -1,0 +1,31 @@
+{
+  "status": "reference_modem_storage_metadata_measured",
+  "boot_id": "9d6497e3-6f22-49b7-b46f-7dea1fc45f49",
+  "kernel_release": "4.9.148-lya-diag-20261108+",
+  "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+  "boot_completed": true,
+  "root_uid": 0,
+  "sim_states_by_slot": ["LOADED", "ABSENT"],
+  "radio_types_by_slot": ["LTE", "Unknown"],
+  "partitions": {
+    "modemnvm_img": {"node": "sdd10", "bytes": 35651584, "ext4_mount": "/mnt/modem/mnvm2:0", "mount_mode": "rw"},
+    "modemnvm_backup": {"node": "sdd9", "bytes": 16777216},
+    "modemnvm_update": {"node": "sdd55", "bytes": 16777216},
+    "modemnvm_cust": {"node": "sdd56", "bytes": 16777216},
+    "modemnvm_factory": {"node": "sdd8", "bytes": 16777216},
+    "modem_patch_nv": {"node": "sdd49", "bytes": 4194304},
+    "modem_secure": {"node": "sdd3", "bytes": 8912896, "ext4_mount": "/mnt/modem/modem_secure", "mount_mode": "rw"},
+    "modem_fw": {"node": "sdd47", "bytes": 58720256, "ext4_mount": "/vendor/modem/modem_fw", "mount_mode": "ro"},
+    "modem_driver": {"node": "sdd50", "bytes": 20971520, "ext4_mount": "/vendor/modem/modem_driver", "mount_mode": "ro"}
+  },
+  "observed_regular_files_under_mnvm2": {
+    "modem_nv/nv_rdwr.bin": 296236,
+    "modem_nv/nv_rdwr.bk": 296236,
+    "modem_nv/nv_flag.txt": 4,
+    "mbn_nv/comm.bin": 53552,
+    "mbn_nv/carrier.bin": 16044
+  },
+  "nv_contents_read": false,
+  "device_settings_changed": false,
+  "ack_modem_tested": false
+}

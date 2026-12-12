@@ -1,0 +1,57 @@
+{
+  "status": "controlled_s2idle_charger_stop_before_i2c_sleep_and_resume_verified",
+  "boot_id": "e4ff67d7-c29f-4665-a2e0-9c5cb9afd913",
+  "kernel_build_id": "6c6f01d2a5aeafa633b5cc1cdf9f2a5f3ecef877",
+  "root_verified": true,
+  "taint": 0,
+  "suspend_entry": "explicit /sys/power/state=freeze while Android runs",
+  "android_systemsuspend_entry_tested": false,
+  "sleep_seconds": 7.097146,
+  "charger_stop_time": 295.884117,
+  "watchdog_off_time": 295.886696,
+  "input_isolation_time": 295.887745,
+  "i2c_late_suspend_time": 295.939624,
+  "machine_suspend_begin": 295.940688,
+  "machine_suspend_end": 303.037834,
+  "i2c_early_resume_time": 303.039223,
+  "charger_reenable_time": 303.656878,
+  "no_charger_i2c_transactions_while_controller_asleep": true,
+  "charge_disable_mask_verified": {
+    "register": 144,
+    "value": 21,
+    "mask": 32
+  },
+  "watchdog_off_mask_verified": {
+    "register": 233,
+    "value": 0,
+    "mask": 3
+  },
+  "input_isolation_mask_verified": {
+    "register": 163,
+    "value": 5,
+    "mask": 1
+  },
+  "gpu_vote_after_resume_khz": 208000,
+  "wifi_retained_and_traffic_passed": true,
+  "ufs_direct_read_crc32": "15d59234",
+  "usb_reattached_without_host_recovery": true,
+  "probe_settings_restored": true,
+  "charging_during_sleep_implemented": false,
+  "evidence": {
+    "work/ack-thermal-control/power-suspend/after-settings.txt": "b32bb9f4a13e2eceec7d9803a34dd2a47566abf675ab9473fef8665115d9c9d3",
+    "work/ack-thermal-control/power-suspend/evidence/battery-after.txt": "29ef72927cb60487650716d6766667f7de4297cfacd5993f88285a025f49440a",
+    "work/ack-thermal-control/power-suspend/evidence/battery-before.txt": "a326502251edae38cad94ef2ecf011a09d80fb07dfa4a71986b5e05fe0bd932f",
+    "work/ack-thermal-control/power-suspend/evidence/dmesg.txt": "7d6411430bb3dc892dee2ebd6774faeba62b49b4d43a91d88230604fbffffb39",
+    "work/ack-thermal-control/power-suspend/evidence/gpu-after.txt": "de9a6114dcbfe4f51f30c86ffd4f5bd7000efe7259f08961762fe2bf65f79a69",
+    "work/ack-thermal-control/power-suspend/evidence/gpu-before.txt": "de9a6114dcbfe4f51f30c86ffd4f5bd7000efe7259f08961762fe2bf65f79a69",
+    "work/ack-thermal-control/power-suspend/evidence/ip.txt": "76a577224d711a8cdca842a42078b0b9f1b1525bb10b5c34a831022524b17141",
+    "work/ack-thermal-control/power-suspend/evidence/logcat.txt": "ac383ca25b13ef1121f3e4d346b686654a04e3b8cbba4aabcaf531f77a585faf",
+    "work/ack-thermal-control/power-suspend/evidence/result-rc": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "work/ack-thermal-control/power-suspend/evidence/trace.txt": "007266faa7bb1d95cfbafb4f97a3b9982898832f691d17eb25083aa22c6d9152",
+    "work/ack-thermal-control/power-suspend/evidence/wifi-dump.txt": "3caa6cd1a3285b9f33fde60ab5210a1885b99a401af0859c4e563152d9860268",
+    "work/ack-thermal-control/power-suspend/evidence/wifi-status.txt": "e9dbb15a7399bdb8b1d7f8ce1785661e1cff894f282e31496f9437dde671e9f3",
+    "work/ack-thermal-control/power-suspend/probe.sh": "b96883097dcb764594805e7a7f81dbbdcfb8ac48d24029306560b5904b483020",
+    "work/ack-thermal-control/power-suspend/run.log": "f5def874114d16b8cac07499fbd7af3585994bd776193ba01fc7a7fb0972bbaf",
+    "work/ack-thermal-control/power-suspend/settings.json": "ac4bc13bb6b9fe6b3de2c9729572482a348998df961c0566168c2d45794bfb71"
+  }
+}

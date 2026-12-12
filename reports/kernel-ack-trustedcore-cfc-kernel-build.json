@@ -1,0 +1,114 @@
+{
+  "status": "cfc_driver_linked_in_ack_hardened_compile_profile_not_device_activated",
+  "target": "//devices/huawei/lya/tee:lya_tc_cfc_compile",
+  "ack_commit": "ecdaacc9a0ee87eaf9544e1836d86bd9d590312e",
+  "compiled_configuration_verified": true,
+  "callback_cfi_traps_present": true,
+  "cfc_voltage_api_linked": true,
+  "cfc_power_host_regressions_verified": true,
+  "shadow_call_stack_prologue_and_epilogue_present": true,
+  "device_tree_matches_prior_android_candidate": true,
+  "cfc_device_tree_node_present": false,
+  "prior_board_preserved_except_explicit_cfc_additions": true,
+  "cfc_linker_regions": {
+    "__cfc_area_start": "0xffffffc080780000",
+    "__cfc_audit_start": "0xffffffc080780000",
+    "__cfc_audit_stop": "0xffffffc080780000",
+    "__cfc_code_end": "0xffffffc080781494",
+    "__cfc_area_stop": "0xffffffc080800000",
+    "__cfc_rules_start": "0xffffffc080a58000",
+    "__cfc_rules_stop": "0xffffffc080a58000"
+  },
+  "protected_functions": [
+    "cfc_read32",
+    "cfc_relax",
+    "cfc_sync_data",
+    "cfc_sync_instruction",
+    "cfc_write32",
+    "cfc_write64",
+    "lya_tc_cfc_begin",
+    "lya_tc_cfc_end",
+    "lya_tc_cfc_etf_stop",
+    "lya_tc_cfc_etm_stop",
+    "lya_tc_cfc_probe",
+    "lya_tc_cfc_start"
+  ],
+  "protected_code_bytes": 524288,
+  "actual_function_span_bytes": 5268,
+  "elf_cfc_text_executable_not_writable": true,
+  "markers_and_rules_linked": false,
+  "physical_firmware_registration_verified": false,
+  "artifacts": {
+    "Image": {
+      "path": "artifacts/kernel-ack-cfc-compile-316d0f671d7e-4c9e30700bbd/Image",
+      "sha256": "316d0f671d7e82f6721f0df46ff0d9cc1f97d89e491cf91db0b0f7430d0b61a9"
+    },
+    "Image.gz": {
+      "path": "artifacts/kernel-ack-cfc-compile-316d0f671d7e-4c9e30700bbd/Image.gz",
+      "sha256": "570a15a20c6c76d478b2bc1352724ef5bd0ef0e6cc37ee91e32e8b39c3dcc069"
+    },
+    "vmlinux": {
+      "path": "artifacts/kernel-ack-cfc-compile-316d0f671d7e-4c9e30700bbd/vmlinux",
+      "sha256": "62ddd29fad1264593bd9c4efb2c086c7a5d840e22bd6a73647a0b9d7535a0870"
+    },
+    "System.map": {
+      "path": "artifacts/kernel-ack-cfc-compile-316d0f671d7e-4c9e30700bbd/System.map",
+      "sha256": "cf7ade046937f84f68ad8ecfec2630b33c249c154ddc4b980a0fa717904146a3"
+    },
+    "kernel.config": {
+      "path": "artifacts/kernel-ack-cfc-compile-316d0f671d7e-4c9e30700bbd/kernel.config",
+      "sha256": "0c09e0cd33fe0c268f9a30d35982585ec3a60527663db449fdc0ad89bc6b1152"
+    },
+    "kernel-inputs.json": {
+      "path": "artifacts/kernel-ack-cfc-compile-316d0f671d7e-4c9e30700bbd/kernel-inputs.json",
+      "sha256": "3bff40c9589ea00904050944e23b3012382d0e47c73b1177e80b5a4abbe94383"
+    },
+    "build.log": {
+      "path": "artifacts/kernel-ack-cfc-compile-316d0f671d7e-4c9e30700bbd/build.log",
+      "sha256": "315f3ddc81e4616b3d3cbae616fe8010cd690b16d7dc95938b4e1de186a90015"
+    },
+    "cfc-tests.json": {
+      "path": "artifacts/kernel-ack-cfc-compile-316d0f671d7e-4c9e30700bbd/cfc-tests.json",
+      "sha256": "a23114793e95fa58fe2188c2e36b9da5b8a1befa6d8b9aca3d6ba31c6e3c937b"
+    },
+    "cfc-power-tests.json": {
+      "path": "artifacts/kernel-ack-cfc-compile-316d0f671d7e-4c9e30700bbd/cfc-power-tests.json",
+      "sha256": "fecd5225ca2cc55ed534ad14b77ed0f92ff71877de227c18dc28183b789678a6"
+    },
+    "cfc-begin.asm": {
+      "path": "artifacts/kernel-ack-cfc-compile-316d0f671d7e-4c9e30700bbd/cfc-begin.asm",
+      "sha256": "da7d28b1f62acd790c439bcc6855e53747daca2e09950d587a473d895eb15b9a"
+    },
+    "cfc-code.asm": {
+      "path": "artifacts/kernel-ack-cfc-compile-316d0f671d7e-4c9e30700bbd/cfc-code.asm",
+      "sha256": "c0e4ba6704006ab086935cd3cdcda5f78f937ac1f263b10c5d95eebd1209f617"
+    }
+  },
+  "inputs": {
+    "scripts/verify_ack_trustedcore_kernel.py": "6e3c15a3a11b38c3aeb76d90ee69791bc7cd1bfebb2b712163f348ffc7346610",
+    "work/kernel-ack-6.18/tee-port/kernel-inputs.json": "3bff40c9589ea00904050944e23b3012382d0e47c73b1177e80b5a4abbe94383",
+    "work/kernel-ack-6.18/tee-port/cfc-kernel-build.log": "315f3ddc81e4616b3d3cbae616fe8010cd690b16d7dc95938b4e1de186a90015",
+    "reports/kernel-ack-trustedcore-cfc-tests.json": "a23114793e95fa58fe2188c2e36b9da5b8a1befa6d8b9aca3d6ba31c6e3c937b",
+    "reports/kernel-ack-trustedcore-power-tests.json": "fecd5225ca2cc55ed534ad14b77ed0f92ff71877de227c18dc28183b789678a6",
+    "work/kernel-ack-6.18/bazel-bin/devices/huawei/lya/tee/lya_tc_cfc_compile_config/out_dir/.config": "0c09e0cd33fe0c268f9a30d35982585ec3a60527663db449fdc0ad89bc6b1152",
+    "artifacts/kernel-ack-android-init-61642fa6a4c4/embedded.dtb": "97d1d0cd2f094fde07059c9652b9b5def6f151b7c885be6a170a49d2efce2a98",
+    "scripts/prepare_ack_ufs_native_test.py": "a4f6a2cf6dd5160843e9309a1c98e18c94797264cf4533ccf660c4beaa44c2fa",
+    "scripts/ack_geometry.py": "5cadbf5ed183bde5e2fdc7032a4284e05eec48d3ced32501a1a701254444b586",
+    "work/kernel-ack-6.18/tee-port/cfc-code.asm": "c0e4ba6704006ab086935cd3cdcda5f78f937ac1f263b10c5d95eebd1209f617",
+    "work/kernel-ack-6.18/tee-port/cfc-begin.asm": "da7d28b1f62acd790c439bcc6855e53747daca2e09950d587a473d895eb15b9a"
+  },
+  "existing_diagnostic_section_warnings": [
+    "WARNING: modpost: vmlinux: section mismatch in reference: lya_ack_pre_begin+0x5c0 (section: .text) -> __primary_switched (section: .init.text)",
+    "WARNING: modpost: vmlinux: section mismatch in reference: lya_ack_pre_begin+0x5c4 (section: .text) -> __primary_switched (section: .init.text)"
+  ],
+  "hardware_tested": false,
+  "flash_image_produced": false,
+  "limits": [
+    "The provider is linked but cannot probe because this profile deliberately adds no CFC board node.",
+    "Clock provider/voltage votes and hardware timeout budgets are not verified on ACK.",
+    "Provider uses boot-lifetime clock holds; hot removal, multicore and runtime PM are unimplemented.",
+    "Protected linker regions exist, but the marker/rules intervals are empty and the provider rejects empty or caller-selected audit intervals.",
+    "Graph/actual-client markers/seqlock, physical firmware registration and full TrustedCore sessions remain missing.",
+    "No new phone boot, TEE interoperability, Keymaster, Android UI or goal-completion proof."
+  ]
+}

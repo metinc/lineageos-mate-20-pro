@@ -1,0 +1,120 @@
+{
+  "status": "hardware_erofs_ext4_reads_usb_and_graphics_verified",
+  "utc": "2026-11-11T14:13:02.688090+00:00",
+  "target": "lya_ufs_native",
+  "hardware_tested": true,
+  "phone_remains_on_reference_android": true,
+  "previous_verified_native_kernel_sha256": "20480342d2e462c98987ce1738837086d37d71b0789dbb15acf8d7fbbf8165c1",
+  "build_log": {
+    "path": "work/kernel-ack-6.18/ufs-port/native-device-build.log",
+    "sha256": "964542d515a22d0d3f1d12a4fb98b86478b6566308d3944db8e053a2fa668960",
+    "bytes": 1787
+  },
+  "outputs": {
+    "Image": {
+      "path": "work/kernel-ack-6.18/bazel-bin/devices/huawei/lya/ufs/lya_ufs_native/Image",
+      "sha256": "64b204773afebe18582013865e44ff2fcdad682c37e71d610631f2f39783fb36",
+      "bytes": 24444936
+    },
+    "Image.gz": {
+      "path": "work/kernel-ack-6.18/bazel-bin/devices/huawei/lya/ufs/lya_ufs_native/Image.gz",
+      "sha256": "b3586d5f8315d4fc3c20822b568220b1ee4d5b17cbd5696f3c5962344b8619fd",
+      "bytes": 8969774
+    },
+    "vmlinux": {
+      "path": "work/kernel-ack-6.18/bazel-bin/devices/huawei/lya/ufs/lya_ufs_native/vmlinux",
+      "sha256": "66a71b27ee1d5b5c8f518cbb1189450b2c8de85e0e3e018154bcb1986cb316b7",
+      "bytes": 125680600
+    },
+    "System.map": {
+      "path": "work/kernel-ack-6.18/bazel-bin/devices/huawei/lya/ufs/lya_ufs_native/System.map",
+      "sha256": "1884fafe265b06ace1c0b22ff169e1017dc2c2cb3ff8b937d45ca30e88702345",
+      "bytes": 1469229
+    }
+  },
+  "fragment": {
+    "path": "device/huawei/lya/ack/ufs/lya_ufs_native.fragment",
+    "sha256": "ecaf776b4982f996e90d232faa7fe2925e7a44bb623b0d431da91ad743012dd4",
+    "bytes": 2878
+  },
+  "mount_test": {
+    "path": "device/huawei/lya/ack/ufs/check-readonly-filesystems.sh",
+    "sha256": "35061b1854b72eac365b8fc22a7e9f9af6b0abde1b574fb539367cc95568d2ac",
+    "bytes": 2462
+  },
+  "reference_files": {
+    "path": "work/kernel-ack-6.18/native-device/rollback/filesystem-reference.txt",
+    "sha256": "166d7c8aa2341726d34bf299cdd0dc3a1d9bd93abe4414186ef47a924989fbef",
+    "bytes": 540
+  },
+  "reference_boot_id": "329fe42f-6126-4e0e-b5d9-a822474d231b",
+  "added_active_config": [
+    "CONFIG_BLK_CGROUP=y",
+    "CONFIG_BUFFER_HEAD=y",
+    "CONFIG_CGROUPS=y",
+    "CONFIG_CRC16=y",
+    "CONFIG_EROFS_FS=y",
+    "CONFIG_EROFS_FS_BACKED_BY_FILE=y",
+    "CONFIG_EROFS_FS_POSIX_ACL=y",
+    "CONFIG_EROFS_FS_SECURITY=y",
+    "CONFIG_EROFS_FS_XATTR=y",
+    "CONFIG_EROFS_FS_ZIP=y",
+    "CONFIG_EXT4_FS=y",
+    "CONFIG_EXT4_FS_POSIX_ACL=y",
+    "CONFIG_EXT4_FS_SECURITY=y",
+    "CONFIG_EXT4_USE_FOR_EXT2=y",
+    "CONFIG_F2FS_FS=y",
+    "CONFIG_F2FS_FS_POSIX_ACL=y",
+    "CONFIG_F2FS_FS_SECURITY=y",
+    "CONFIG_F2FS_FS_XATTR=y",
+    "CONFIG_F2FS_IOSTAT=y",
+    "CONFIG_F2FS_STAT_FS=y",
+    "CONFIG_F2FS_UNFAIR_RWSEM=y",
+    "CONFIG_FS_MBCACHE=y",
+    "CONFIG_FS_POSIX_ACL=y",
+    "CONFIG_JBD2=y",
+    "CONFIG_SCHED_MM_CID=y",
+    "CONFIG_TMPFS_POSIX_ACL=y",
+    "CONFIG_TMPFS_XATTR=y"
+  ],
+  "removed_active_config": [],
+  "limits": [
+    "F2FS filesystem and Huawei userdata encryption compatibility untested.",
+    "No Android 17 userspace boot proven."
+  ],
+  "preparation_report": {
+    "path": "reports/kernel-ack-ufs-native-preparation.json",
+    "sha256": "f15ada0074eff640638b36ec4cc4315a1fbc90304c28b9e261ca50a0dd119c2b"
+  },
+  "candidate_kernel_image": {
+    "path": "artifacts/kernel-ack-ufs-native-a42ed81bda7e/kernel.img",
+    "sha256": "a42ed81bda7e3056e3e68efbb16e4fb920b279419679ca46560342cfe664d18c",
+    "bytes": 25165824
+  },
+  "build_id": "9280bf709fc4f32f04954e39efa06bb317017685",
+  "host_checks": {
+    "idmap-host-tests": {
+      "status": "passed_sanitized_page_table_model",
+      "path": "reports/kernel-ack-ufs-native-idmap-host-tests.json",
+      "sha256": "6a4bce1b351595939d1753fd9054498a59938be11d8274681fd99df2003ad51a"
+    },
+    "boot-map-host-tests": {
+      "status": "passed_sanitized_provisional_table_model",
+      "path": "reports/kernel-ack-ufs-native-boot-map-host-tests.json",
+      "sha256": "a2f4b305fc921247a73efba50a08d73dd09474b25cc40ce3c603adcced9f1664"
+    },
+    "checkpoint-placement": {
+      "status": "passed_linked_code_order_checks",
+      "path": "reports/kernel-ack-ufs-native-checkpoint-placement.json",
+      "sha256": "b90e9974055fb2427532d03aa5e05057d10b37a02afc219f155d0c842f3cacaa"
+    },
+    "mmu-system-tests": {
+      "status": "passed_privileged_mmu_and_fault_emulation",
+      "path": "reports/kernel-ack-ufs-native-mmu-system-tests.json",
+      "sha256": "d4f59d669fb9402c6f450c5ed37dc012514fb63e23eaaeb2a6b28287c6c3ba48"
+    }
+  },
+  "hardware_result_report": "reports/kernel-ack-ufs-filesystem-device.json",
+  "f2fs_hardware_tested": false,
+  "android17_userspace_boot_verified": false
+}

@@ -1,0 +1,209 @@
+{
+  "status": "physical_screen_off_on_and_s2idle_wake_verified_pm_integration_incomplete",
+  "boot_report": "reports/user-android17-261117215034563461.json",
+  "boot_uuid": "9fd4d061-b3af-46d9-a071-609981654d01",
+  "kernel_build_id": "f58ff9489d17fad9dd234f5b89063f57b022aaa3",
+  "image_sha256": "7c14a5810bb6dce57e8e52d91640aeb43be2d845a5002c04640fbccbbd0c7fba",
+  "source_sha256": "86b3ca5aece08f294a0b14d72d9da8d82f9dc05acb769e276dba78806ce30af2",
+  "references": {
+    "work/reference/huawei-lya-harmony4/wake-selected/Code_Opensource/kernel/drivers/mfd/hisi_pmic_spmi.c": "ebd6480815b247a67bce36720fb30aa714a6d5170777d219f04d1633b2ccb2ef",
+    "work/reference/huawei-lya-harmony4/wake-selected/Code_Opensource/kernel/drivers/input/misc/powerkey_spmi.c": "e3617707289213431fdb7c788606377bb15a7ee88613bd7330210efa9165f2e5",
+    "work/kernel/source/drivers/mfd/hisi_pmic_spmi.c": "34649217d2c67b55f14097956bc687565a5c8049c7c62155ac86af01ae7bb78e",
+    "work/kernel/source/arch/arm64/boot/dts/auto-generate/config/kirin980/hisi_6421v700_pmic_spmi.dtsi": "8bf367dc961ac161809fce358939892d8093ae7f1656dbf842b205783d63685f",
+    "work/kernel-ack-6.18/keymint-kernel/kernel/irq/pm.c": "4c488dd06f59e125a4a37df9e5bf3121d7af634160ac49f50ba43a5a85099519"
+  },
+  "installed_reference_dt": {
+    "gpios": [
+      57,
+      1,
+      0
+    ],
+    "hisilicon,hisi-pmic-irq-num": [
+      16
+    ],
+    "hisilicon,hisi-pmic-irq-array": [
+      2
+    ],
+    "hisilicon,hisi-pmic-irq-mask-addr": [
+      674,
+      2
+    ],
+    "hisilicon,hisi-pmic-irq-addr": [
+      691,
+      2
+    ],
+    "hisilicon,hisi-pmic-irq-num1": [
+      16
+    ],
+    "hisilicon,hisi-pmic-irq-array1": [
+      2
+    ],
+    "hisilicon,hisi-pmic-irq-mask-addr1": [
+      685,
+      2
+    ],
+    "hisilicon,hisi-pmic-irq-addr1": [
+      702,
+      2
+    ],
+    "ponkey@b1/interrupts": [
+      7,
+      0,
+      6,
+      0,
+      5,
+      0,
+      4,
+      0
+    ]
+  },
+  "implementation": [
+    "Secure SPMI SID9, existing PMIC supply provider; separate regmap restricted to four IRQ mask/status banks.",
+    "Huawei-style adoption masks unclaimed interrupts and clears their stale pending status; hardware reset/rail/thermal thresholds remain unchanged.",
+    "ACK regmap-IRQ internal domain puts physical bit7 press before bit6 release; pending pair cannot leave KEY_POWER pressed.",
+    "GPIO22 pin1 low-level parent, managed wake IRQ, internal input device using Generic.kl.",
+    "Mask readbacks must equal 3f/ff/ff/ff after registering key interrupts.",
+    "ACK marks regmap child IRQs nested; suspend_device_irqs skips nested descriptors, preserving the physical key masks while the GPIO parent is armed for wake. Legacy IRQF_NO_SUSPEND is not copied to the parent."
+  ],
+  "host_validation": [
+    "ACK_PMIC_POWERKEY_HOST_PASS: compiled actual callbacks/layout/mask-check and ACK nested dispatch loop; individual and coalesced edges, complete unique IRQ coverage, mask mismatch and read error.",
+    "ACK_UNIFIED_DISPLAY_OVERLAY_HOST_PASS: native input/Kconfig and DT stage/restore."
+  ],
+  "build_selection": "Unified default LYA_POWER_KEY=1; set 0 to disable. Checked INPUT_MISC and native driver Kconfig select REGMAP_IRQ.",
+  "rejected_first_trial": {
+    "boot_report": "reports/user-android17-261117214654741324.json",
+    "reason": "INPUT_MISC disabled and hidden REGMAP_IRQ setting discarded; driver absent. Returned to verified reference before corrected build."
+  },
+  "limitations": [
+    "Actual physical s2idle wake is verified; USB re-enumeration delays and a later WLAN IPv4 timeout keep full system-PM acceptance open.",
+    "Normal USB/UFS sleep guards retained on this trial.",
+    "Unclaimed PMIC interrupts are masked; further PMIC consumers need integration with the common IRQ owner."
+  ],
+  "artifacts": {
+    "work/display-reliability/powerkey/reference-dt.json": "f562bb9b16629e62717854c0f4a6aaa6e256347bdd0339d2f9ab343b38e0b05b",
+    "work/display-reliability/powerkey/trial-notes.bin": "0fa6612e529b69c5965f639b7d92c3a98e43fb52dd66197dfc26f81d89043241",
+    "work/display-reliability/powerkey/android-input-probe.txt": "f71e8dc1a87add97c003c0b2e6f64783d38373cbdd0f7ab53cd0036ef3c01ec3",
+    "work/display-reliability/powerkey/trial-dmesg.txt": "b3612093ca60b780d162da4a96e74d1221ab2f56b3ff17aa14459a7f31695a31",
+    "work/display-reliability/powerkey/physical-getevent.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "work/display-reliability/powerkey/physical-key.mkv": "e13c0f451cbf2b970c31a672b6d90c5116e4cd1f80f00b8b24a5aa97a22cc648",
+    "work/display-reliability/powerkey/physical-start.jpg": "4cf83c7b4efda590c25c9d70c5b906d1f097c5e358084b7ece2fac1965b23841",
+    "work/display-reliability/powerkey/return-reference.txt": "8a833efe7ffd3621e7f8d3576352eb108fbf43239068ed7884bb5e2d405af085",
+    "work/display-reliability/powerkey/android-corrected-start.log": "377c1f39145ef10216723fde62c9d7ffdf20352293f612590a63d412a5aa8284",
+    "work/display-reliability/powerkey/reference-return-check.txt": "6502276c1c470e70d9f2d96eec15f0778ed0356fbac0e8cab3d836860fbbd457",
+    "work/display-reliability/powerkey/physical-retry-initial.txt": "8a9f6424acb34baaf037bcf9ebdb9633ba8a809292c13c4fbd271da94beb617a",
+    "work/display-reliability/powerkey/physical-retry-notes.bin": "32a6e122dfdf8331bc22a0f5b5dc482a70bc72a37a24589ee3b9a4a0c595fb55",
+    "work/display-reliability/powerkey/physical-retry-getevent.txt": "ee9f9c8ed77838c2a1d16c6936360a18375d4b30666332ab4a2273d919bee419",
+    "work/display-reliability/powerkey/physical-retry-postcheck.txt": "3c8b6348a07f39f7578d0deb366045ac731a983b01da756cef4f1ba9f625c8bb",
+    "work/display-reliability/powerkey/physical-retry-dmesg.txt": "23dd2429bb381bff39b89815f60266ebe6046ddd2bbfaef0c8b47d48c47536fd",
+    "work/display-reliability/powerkey/physical-key-retry.mkv": "399ec6488a17ffdaf28e65444284c75e4efad0c10f8c13397393abeba259753e",
+    "work/display-reliability/powerkey/physical-retry-contact.jpg": "40a4113ef14d536074501054a369b32fc9fd9d58d892333444b6262590cadfc6",
+    "work/display-reliability/powerkey/physical-retry-return.txt": "18f53e5cf9bbb14f9db9de572e57886e7d6a787e00c7fb9e0733885518c2683c",
+    "work/display-reliability/powerkey/suspend-key-notes.bin": "44f7a6cb78811ac6c90ec7917b55c82eed3e6ad4cfa1e357db4c4db5365eb7e1",
+    "work/display-reliability/powerkey/suspend-key-initial.txt": "4c2238379ec0f95b9de701804ae1a6c974ea1ec5d6469c1b2aea7008ef0c454c",
+    "work/display-reliability/powerkey/suspend-key-trigger-initial.txt": "d9920abf5793fb79454a6b53cf7c0bb33c4b9945575fe820ac3c512fa24b6c2e",
+    "work/display-reliability/powerkey/suspend-key-trigger-test.sh": "217d6806aee0631e2ddc7549c7e40fbf76d94ffb6cb4e118baf975253c9ab284",
+    "work/display-reliability/powerkey/suspend-key-trigger-launch.txt": "f7a621e75daadbbfe70872938d042a095bf655bc34772f338e413dfd0c8b38d9",
+    "work/display-reliability/powerkey/suspend-key-trigger-result.txt": "fedcf582a996375485a1c5ffdcef641835724ce7caf1fb26487322c53da4f770",
+    "work/display-reliability/powerkey/suspend-key-trigger-trace.txt": "49e97d3fb9f8cdc58aec43df8db8f046b38cf6971d003c68d71b1eb55b4bd11d",
+    "work/display-reliability/powerkey/suspend-key-trigger-dmesg.txt": "d905ce6b8e3535f12d1a70bbe6dd3e3feac67b60e1f0c42b0527f2d86fe9a99c",
+    "work/display-reliability/powerkey/physical-key-trigger.mkv": "c5c043cb08e679bd8d3f1fa58ee952fa68f00a36292291d2bf0b5767964eb169",
+    "work/display-reliability/powerkey/physical-key-trigger-contact.jpg": "14a60936198738d8d325fafbc4470c9e7ebd1bf43779f499285e36285d970e65",
+    "work/display-reliability/powerkey/suspend-key-usb-host.txt": "25e1b868b58422d7f6bba60d15c28c50d47b1d7a5e62d87527c36b5f7892a68c",
+    "work/display-reliability/powerkey/suspend-key-return.txt": "78548846cac0412f5f384db9e6d8e2c34b01793822c276fc54caa8446472529d",
+    "work/display-reliability/powerkey/suspend-key-reference-return.txt": "9ecd8a022cbbf6ced1bded17b5462679dccc0b8330be6bd30dfb7978b79e7e59",
+    "work/display-reliability/powerkey/suspend-key-trigger-wifi.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "work/display-reliability/powerkey/suspend-key-wifi-restore.txt": "a10d2937435b10807e093caee037236fd83c00ecda32ba09cb627f36a68ad001"
+  },
+  "reference_return": {
+    "root_uid": 0,
+    "boot_uuid": "49cb85ce-7c29-447a-83ee-b4e322a9460a",
+    "kernel_notes_sha256": "94c51395b5626df38274c148783e1893cc87f39ed02b707c1e5382665da53abc",
+    "sdd40_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+    "sdd42_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+    "battery_capacity": 100,
+    "battery_temp_deci_c": 330,
+    "boot_completed": "1"
+  },
+  "probe_trial_device_observations": [
+    "Probe returned 0 after supplier deferral; parent IRQ21, child down/up IRQ22/23.",
+    "Android identifies internal nonvirtual LYA PMIC Power Key on event0, Generic.kl; Synaptics touch on event1.",
+    "Device wakeup property enabled. No physical key events established yet.",
+    "Bounded physical capture received no evdev events; all parent/down/up IRQ counters remained zero. No physical acceptance is inferred.",
+    "Inspected camera frame shows Settings visible after the new key driver was enabled; SurfaceFlinger PID3082 and taint0 on controlled return. No BUG/WARNING/Oops/SError/Kernel panic signature in captured dmesg.",
+    "Original 60000 ms Android screen timeout restored before verified recovery-helper return."
+  ],
+  "physical_off_on_trial": {
+    "boot_report": "reports/user-android17-261117220306410641.json",
+    "boot_uuid": "4ae2184b-dc2d-4c09-b38b-e5001cb7000c",
+    "kernel_build_id": "b6a6bd87e29bee9c8ab4dfc00ffef099993243ec",
+    "image_sha256": "77d9d8e6f13b9436565fd1662bd5c066073b669fabbeaea431d2adc53d396170",
+    "key_down_uptime_s": [
+      96.055666,
+      97.812694,
+      99.406607,
+      103.522259
+    ],
+    "key_up_uptime_s": [
+      96.230478,
+      98.020699,
+      99.58729,
+      103.699058
+    ],
+    "irq_counts_before": {
+      "parent": 0,
+      "down": 0,
+      "up": 0
+    },
+    "irq_counts_after": {
+      "parent": 8,
+      "down": 4,
+      "up": 4
+    },
+    "surfaceflinger_pid": 3071,
+    "taint": 0,
+    "user_observation": "Yes, off then back on",
+    "camera_inspection": "Contact sheet first35s: two physical dark intervals and lockscreen recovery. Boot animation precedes the test. No ADB key input was sent after the ready request.",
+    "dmesg": "No BUG/WARNING/Oops/SError Interrupt/Kernel panic signatures in captured log.",
+    "scope": "Physical screen off/on, with normal USB/UFS system-sleep guards retained; not proof of system-suspend wake."
+  },
+  "physical_s2idle_trial": {
+    "boot_report": "reports/user-android17-261117220932703126.json",
+    "boot_uuid": "d3266648-2f3c-457f-846e-09b31b7cc513",
+    "kernel_build_id": "5a9caa214dd72d82f16df13e26c7bfd066d623a3",
+    "image_sha256": "0cfc6d0b6ff3fba0ae1899decc29425877bdf6dd93e9dbf1c083e9776b943e96",
+    "trigger": "First physical press/release starts detached worker, six-second delay lets the timed key wake-source expire, second physical press wakes actual s2idle. No ADB key events after ready.",
+    "first_press_uptime": 1050.553395,
+    "first_release_uptime": 1050.68827,
+    "trace_clock": "boot",
+    "machine_suspend_begin": 1057.103238,
+    "machine_suspend_end": 1060.036673,
+    "trace_interval_s": 2.933435,
+    "wake_irq": 21,
+    "wake_reason": "21 lya-pmic",
+    "rtc_irq_before": 2,
+    "rtc_irq_after": 2,
+    "pm_write_rc": 0,
+    "pm_async": 1,
+    "surfaceflinger_pid": 3092,
+    "taint": 0,
+    "storage_crc32": "15d59234",
+    "io_write_read": "LYA power-key suspend returned",
+    "user_observation": "Yes, second press woke the screen",
+    "camera_observation": "Inspected contact sheet shows Settings, first press dark interval and physical lockscreen recovery.",
+    "usb": "Host descriptor reads timed out twice; automatic retry enumerated the phone about27s after disconnect, without PC recovery.",
+    "wifi": "Reopened with DHCP and gateway/Internet ICMP2/2 after first RTC fallback cycle; after two subsequent cycles with WLAN kept closed, IPv4 reconnect did not complete within20s. Cause not yet established.",
+    "earlier_attempts": "Two actual attempts woke through RTC before the observed key event; neither is counted as physical wake validation.",
+    "diagnostic_settings": "Userspace PARTIAL_WAKE_LOCK held to block automatic suspend, then released. Freezer staging restored immediately after each actual attempt. RTC fallback and trace disabled on cleanup; screen timeout restored60000ms."
+  },
+  "pm_startup": "Opt-in USB/UFS PM launcher now stages freezer, not devices; prevents automatic USB disconnect loops during Android boot. Deeper tests are explicit and output must survive USB transport loss.",
+  "latest_reference_return": {
+    "boot_uuid": "bc35f452-ee96-404b-bb9b-0630c20a879c",
+    "root_uid": 0,
+    "boot_completed": "1",
+    "kernel_notes_sha256": "94c51395b5626df38274c148783e1893cc87f39ed02b707c1e5382665da53abc",
+    "sdd40_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+    "sdd42_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+    "battery_capacity": 100,
+    "battery_temp_deci_c": 320
+  }
+}

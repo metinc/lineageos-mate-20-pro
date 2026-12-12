@@ -1,0 +1,16 @@
+{
+  "status": "host_tests_passed",
+  "tested_utc": "2026-11-08T17:14:49.109530+00:00",
+  "source_sha256": "4e62a3d13883be56a1e021c8d228f3378dc50b967b8d4be4c7e3a2a65964b532",
+  "text_model_sha256": "bf7700b52824915d58892f018e3d9d339795d5d404c34ae68c2499185be55fbd",
+  "font_sha256": "1883cc606c1640b900736a3ad141b0b5e9c24e184caf3fe61a7219093fa42002",
+  "output": "PASS: 3 valid buffers, 23 guard failures, pixel bounds, cyclic text, map cleanup, mode changes, contention and stop lifecycle",
+  "sanitizers": [
+    "AddressSanitizer",
+    "UndefinedBehaviorSanitizer"
+  ],
+  "preview": "work/kernel-screen-log/host-tests/preview.ppm",
+  "limitations": "Mocks validate source rendering and mapping lifetime; actual fixmap, display refresh and kernel boot still require device test.",
+  "preview_png": "work/kernel-screen-log/host-tests/preview.png",
+  "leak_sanitizer": "Disabled because the execution sandbox uses ptrace; mapping lifetimes are explicitly asserted."
+}

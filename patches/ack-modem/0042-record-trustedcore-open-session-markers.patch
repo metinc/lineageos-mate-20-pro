@@ -1,0 +1,65 @@
+--- a/drivers/hisi/tzdriver/core/session_manager.c
++++ b/drivers/hisi/tzdriver/core/session_manager.c
+@@ -48,6 +48,8 @@
+ #include "mailbox_mempool.h"
+ #include "tc_client_driver.h"
+ #include "dynamic_ion_mem.h"
++#include "lya-trustedcore-cfc.h"
++#include "lya-trustedcore-cfc-markers.h"
+ 
+ static DEFINE_MUTEX(g_load_app_lock);
+ #define MAX_REF_COUNT 255
+@@ -896,6 +898,8 @@
+ 	context->params[3].memref.buffer = 0;
+ }
+ 
++LYA_TC_CFC_DEFINE_MARKER(record_open_entry, LYA_TC_CFC_ENTRY_SYM(TC_NS_OpenSession))
++
+ int tc_ns_open_session(struct tc_ns_dev_file *dev_file,
+ 	struct tc_ns_client_context *context)
+ {
+@@ -908,6 +912,10 @@
+ 		tloge("invalid dev_file or context\n");
+ 		return -EINVAL;
+ 	}
++
++	ret = lya_tc_cfc_record(record_open_entry, 0);
++	if (ret)
++		goto err_clear_param;
+ 
+ 	ret = check_login_method(dev_file, context, &flags);
+ 	if (ret)
+--- a/drivers/hisi/tzdriver/core/gp_ops.c
++++ b/drivers/hisi/tzdriver/core/gp_ops.c
+@@ -45,6 +45,8 @@
+ #include "dynamic_ion_mem.h"
+ #include "security_auth_enhance.h"
+ #include "tlogger.h"
++#include "lya-trustedcore-cfc.h"
++#include "lya-trustedcore-cfc-markers.h"
+ 
+ #define MAX_SHARED_SIZE 0x100000      /* 1 MiB */
+ 
+@@ -1304,6 +1306,8 @@
+ 	return ret;
+ }
+ 
++LYA_TC_CFC_DEFINE_MARKER(record_open_entry, LYA_TC_CFC_ENTRY_SYM(tc_client_call))
++
+ int tc_client_call(const struct tc_call_params *call_params)
+ {
+ 	int ret;
+@@ -1312,6 +1316,13 @@
+ 
+ 	if (!is_clicall_params_vaild(call_params))
+ 		return -EINVAL;
++
++	if ((call_params->flags & TC_CALL_GLOBAL) &&
++	    call_params->context->cmd_id == GLOBAL_CMD_ID_OPEN_SESSION) {
++		ret = lya_tc_cfc_record(record_open_entry, 0);
++		if (ret)
++			return ret;
++	}
+ 
+ 	if (alloc_for_client_call(&op_params))
+ 		return -ENOMEM;

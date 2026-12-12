@@ -1,0 +1,378 @@
+diff --git a/audio/aidl/default/include/core-impl/ModulePrimary.h b/audio/aidl/default/include/core-impl/ModulePrimary.h
+--- a/audio/aidl/default/include/core-impl/ModulePrimary.h
++++ b/audio/aidl/default/include/core-impl/ModulePrimary.h
+@@ -22,14 +22,14 @@
+ 
+ class ModulePrimary final : public Module {
+   public:
+-    ModulePrimary(std::unique_ptr<Configuration>&& config)
+-        : Module(Type::DEFAULT, std::move(config)) {}
++    ModulePrimary(std::unique_ptr<Configuration>&& config);
+ 
+     ndk::ScopedAStatus getFlushFromFrameSupport(
+             const ::aidl::android::media::audio::common::AudioPortConfig& in_config,
+             ::aidl::android::media::audio::common::FlushFromFrameSupport* _aidl_return) override;
+ 
+   protected:
++    ndk::ScopedAStatus setMicMute(bool mute) override;
+     ndk::ScopedAStatus getTelephony(std::shared_ptr<ITelephony>* _aidl_return) override;
+ 
+     ndk::ScopedAStatus calculateBufferSizeFrames(
+diff --git a/audio/aidl/default/include/core-impl/StreamPrimary.h b/audio/aidl/default/include/core-impl/StreamPrimary.h
+--- a/audio/aidl/default/include/core-impl/StreamPrimary.h
++++ b/audio/aidl/default/include/core-impl/StreamPrimary.h
+@@ -28,9 +28,13 @@
+ 
+ namespace aidl::android::hardware::audio::core {
+ 
++bool isLyaAudio();
++
+ class StreamPrimary : public StreamAlsaMonoPipe {
+   public:
+     StreamPrimary(StreamContext* context, const Metadata& metadata);
++
++    static void setLyaMicMute(bool muted);
+ 
+     // Methods of 'DriverInterface'.
+     ::android::status_t init(DriverCallbackInterface* callback) override;
+@@ -74,15 +78,19 @@
+     ::android::status_t transferToLyaSpeaker(const void* buffer, size_t frameCount,
+                                              size_t* actualFrameCount, int32_t* latencyMs);
+ 
++    ::android::status_t connectLyaPcm();
++    ::android::status_t transferFromLyaMicrophone(void* buffer, size_t frameCount,
++                                                   size_t* actualFrameCount, int32_t* latencyMs);
++
+     DriverStubImpl mStubDriver;
+     mutable std::mutex mLock;
+     AlsaDeviceId mAlsaDeviceId GUARDED_BY(mLock) = kStubDeviceId;
+ 
+-    bool mLyaSpeakerRoute GUARDED_BY(mLock) = false;
++    bool mLyaPcmRoute GUARDED_BY(mLock) = false;
+ 
+     // Used by the worker thread only.
+-    bool mLyaSpeakerActive = false;
+-    ::android::base::unique_fd mLyaSpeakerFd;
++    bool mLyaPcmActive = false;
++    ::android::base::unique_fd mLyaPcmFd;
+     AlsaDeviceId mCurrAlsaDeviceId = kStubDeviceId;
+ };
+ 
+diff --git a/audio/aidl/default/ModulePrimary.cpp b/audio/aidl/default/ModulePrimary.cpp
+--- a/audio/aidl/default/ModulePrimary.cpp
++++ b/audio/aidl/default/ModulePrimary.cpp
+@@ -44,6 +44,37 @@
+ using aidl::android::media::audio::common::MicrophoneInfo;
+ 
+ namespace aidl::android::hardware::audio::core {
++
++namespace {
++
++std::unique_ptr<Module::Configuration> configureLyaInput(
++        std::unique_ptr<Module::Configuration> config) {
++    if (!isLyaAudio() || !config) return config;
++    for (auto& port : config->ports) {
++        if (port.name == "primary input") {
++            for (auto& profile : port.profiles) profile.sampleRates = {48000};
++        }
++    }
++    // The diagnostic PCM device serves buffered capture; drop the simulated MMAP route.
++    const auto mmapInput = std::find_if(config->ports.begin(), config->ports.end(),
++                                        [](const auto& p) { return p.name == "mmap_no_irq_in"; });
++    if (mmapInput != config->ports.end()) {
++        const int32_t id = mmapInput->id;
++        std::erase_if(config->routes, [id](const auto& route) { return route.sinkPortId == id; });
++        config->ports.erase(mmapInput);
++    }
++    return config;
++}
++
++}  // namespace
++
++ModulePrimary::ModulePrimary(std::unique_ptr<Configuration>&& config)
++    : Module(Type::DEFAULT, configureLyaInput(std::move(config))) {}
++
++ndk::ScopedAStatus ModulePrimary::setMicMute(bool mute) {
++    if (isLyaAudio()) StreamPrimary::setLyaMicMute(mute);
++    return Module::setMicMute(mute);
++}
+ 
+ ndk::ScopedAStatus ModulePrimary::getTelephony(std::shared_ptr<ITelephony>* _aidl_return) {
+     if (!mTelephony) {
+diff --git a/audio/aidl/default/primary/StreamPrimary.cpp b/audio/aidl/default/primary/StreamPrimary.cpp
+--- a/audio/aidl/default/primary/StreamPrimary.cpp
++++ b/audio/aidl/default/primary/StreamPrimary.cpp
+@@ -16,6 +16,7 @@
+ 
+ #define LOG_TAG "AHAL_StreamPrimary"
+ 
++#include <atomic>
+ #include <cstdio>
+ #include <sys/socket.h>
+ #include <sys/un.h>
+@@ -43,15 +44,18 @@
+ using android::base::GetBoolProperty;
+ 
+ namespace aidl::android::hardware::audio::core {
+-namespace {
+-
+ bool isLyaAudio() {
+     static const bool enabled = ::android::base::GetProperty("ro.boot.hardware", "") == "lya" &&
+                                 GetBoolProperty("ro.boot.audio.tinyalsa.ignore_output", false);
+     return enabled;
+ }
+ 
+-::android::status_t readSpeakerStatus(int fd) {
++namespace {
++
++std::atomic<bool> gLyaMicMute{false};
++constexpr size_t kLyaPcmMaxFrames = 1024;
++
++::android::status_t readPcmStatus(int fd) {
+     int32_t result;
+     ssize_t bytes = TEMP_FAILURE_RETRY(recv(fd, &result, sizeof(result), MSG_TRUNC));
+     if (bytes < 0) return -errno;
+@@ -59,6 +63,10 @@
+ }
+ 
+ }  // namespace
++
++void StreamPrimary::setLyaMicMute(bool muted) {
++    gLyaMicMute.store(muted);
++}
+ 
+ StreamPrimary::StreamPrimary(StreamContext* context, const Metadata& metadata)
+     : StreamAlsaMonoPipe(context, metadata, 3 /*readWriteRetries*/),
+@@ -73,13 +81,13 @@
+ }
+ 
+ ::android::status_t StreamPrimary::drain(StreamDescriptor::DrainMode mode) {
+-    if (mLyaSpeakerActive) return ::android::OK;
++    if (mLyaPcmActive) return ::android::OK;
+     return isStubStreamOnWorker() ? mStubDriver.drain(mode) : StreamAlsaMonoPipe::drain(mode);
+ }
+ 
+ ::android::status_t StreamPrimary::flush() {
+-    if (mLyaSpeakerActive) {
+-        mLyaSpeakerFd.reset();
++    if (mLyaPcmActive) {
++        mLyaPcmFd.reset();
+         return ::android::OK;
+     }
+     RETURN_STATUS_IF_ERROR(isStubStreamOnWorker() ? mStubDriver.flush()
+@@ -89,16 +97,16 @@
+ }
+ 
+ ::android::status_t StreamPrimary::pause() {
+-    if (mLyaSpeakerActive) {
+-        mLyaSpeakerFd.reset();
++    if (mLyaPcmActive) {
++        mLyaPcmFd.reset();
+         return ::android::OK;
+     }
+     return isStubStreamOnWorker() ? mStubDriver.pause() : StreamAlsaMonoPipe::pause();
+ }
+ 
+ ::android::status_t StreamPrimary::standby() {
+-    if (mLyaSpeakerActive) {
+-        mLyaSpeakerFd.reset();
++    if (mLyaPcmActive) {
++        mLyaPcmFd.reset();
+         return ::android::OK;
+     }
+     return isStubStreamOnWorker() ? mStubDriver.standby() : StreamAlsaMonoPipe::standby();
+@@ -108,7 +116,7 @@
+     bool isStub = true, shutdownAlsaStream = false;
+     {
+         std::lock_guard l(mLock);
+-        mLyaSpeakerActive = mLyaSpeakerRoute;
++        mLyaPcmActive = mLyaPcmRoute;
+         isStub = mAlsaDeviceId == kStubDeviceId;
+         shutdownAlsaStream =
+                 mCurrAlsaDeviceId != mAlsaDeviceId && mCurrAlsaDeviceId != kStubDeviceId;
+@@ -117,8 +125,8 @@
+     if (shutdownAlsaStream) {
+         StreamAlsaMonoPipe::shutdown();  // Close currently opened ALSA devices.
+     }
+-    if (mLyaSpeakerActive) return ::android::OK;
+-    mLyaSpeakerFd.reset();
++    if (mLyaPcmActive) return ::android::OK;
++    mLyaPcmFd.reset();
+     if (isStub) {
+         return mStubDriver.start();
+     }
+@@ -133,14 +141,17 @@
+                                             size_t* actualFrameCount, int32_t* latencyMs) {
+     {
+         std::lock_guard l(mLock);
+-        mLyaSpeakerActive = mLyaSpeakerRoute;
+-    }
+-    if (!mLyaSpeakerActive) mLyaSpeakerFd.reset();
+-    if (mLyaSpeakerActive) {
+-        const auto status = transferToLyaSpeaker(buffer, frameCount, actualFrameCount, latencyMs);
++        mLyaPcmActive = mLyaPcmRoute;
++    }
++    if (!mLyaPcmActive) mLyaPcmFd.reset();
++    if (mLyaPcmActive) {
++        const auto status = mIsInput
++                ? transferFromLyaMicrophone(buffer, frameCount, actualFrameCount, latencyMs)
++                : transferToLyaSpeaker(buffer, frameCount, actualFrameCount, latencyMs);
+         if (status != ::android::OK) {
+-            LOG(ERROR) << "LYA speaker transfer failed: " << status;
+-            mLyaSpeakerFd.reset();
++            if (mIsInput) *actualFrameCount = 0;
++            LOG(ERROR) << "LYA PCM transfer failed: " << status;
++            mLyaPcmFd.reset();
+         }
+         return status;
+     }
+@@ -186,39 +197,80 @@
+     *actualFrameCount = 0;
+     *latencyMs = mContext.getNominalLatencyMs();
+     if (!frameCount) return ::android::OK;
+-    if (!mLyaSpeakerFd.ok()) {
+-        ::android::base::unique_fd fd(socket(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0));
+-        if (!fd.ok()) return -errno;
+-        const sockaddr_un address{.sun_family = AF_UNIX, .sun_path = "/dev/socket/lya-speaker"};
+-        const timeval timeout{.tv_sec = 1, .tv_usec = 0};
+-        // Cold codec, SLIMbus and amplifier setup can take longer than a PCM burst.
+-        const timeval openTimeout{.tv_sec = 5, .tv_usec = 0};
+-        if (setsockopt(fd.get(), SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout)) ||
+-            setsockopt(fd.get(), SOL_SOCKET, SO_RCVTIMEO, &openTimeout, sizeof(openTimeout)) ||
+-            connect(fd.get(), reinterpret_cast<const sockaddr*>(&address), sizeof(address))) {
+-            return -errno;
+-        }
+-        ucred cred;
+-        socklen_t credSize = sizeof(cred);
+-        if (getsockopt(fd.get(), SOL_SOCKET, SO_PEERCRED, &cred, &credSize)) return -errno;
+-        if (credSize != sizeof(cred) || cred.uid != 0) return -EPERM;
+-        RETURN_STATUS_IF_ERROR(readSpeakerStatus(fd.get()));
+-        if (setsockopt(fd.get(), SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout))) {
+-            return -errno;
+-        }
+-        mLyaSpeakerFd = std::move(fd);
+-    }
++    RETURN_STATUS_IF_ERROR(connectLyaPcm());
+     const auto* pcm = static_cast<const uint8_t*>(buffer);
+     while (*actualFrameCount < frameCount) {
+-        const size_t frames = std::min<size_t>(frameCount - *actualFrameCount, 1024);
++        const size_t frames = std::min<size_t>(frameCount - *actualFrameCount, kLyaPcmMaxFrames);
+         const size_t bytes = frames * mFrameSizeBytes;
+-        const ssize_t sent = TEMP_FAILURE_RETRY(send(mLyaSpeakerFd.get(),
++        const ssize_t sent = TEMP_FAILURE_RETRY(send(mLyaPcmFd.get(),
+                 pcm + *actualFrameCount * mFrameSizeBytes, bytes, MSG_NOSIGNAL));
+         if (sent < 0) return -errno;
+         if (static_cast<size_t>(sent) != bytes) return -EIO;
+-        RETURN_STATUS_IF_ERROR(readSpeakerStatus(mLyaSpeakerFd.get()));
++        RETURN_STATUS_IF_ERROR(readPcmStatus(mLyaPcmFd.get()));
+         *actualFrameCount += frames;
+     }
++    return ::android::OK;
++}
++
++::android::status_t StreamPrimary::connectLyaPcm() {
++    if (mLyaPcmFd.ok()) return ::android::OK;
++    ::android::base::unique_fd fd(socket(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0));
++    if (!fd.ok()) return -errno;
++    sockaddr_un address{.sun_family = AF_UNIX};
++    strcpy(address.sun_path, mIsInput ? "/dev/socket/lya-microphone" : "/dev/socket/lya-speaker");
++    const timeval timeout{.tv_sec = 1, .tv_usec = 0};
++    // Cold codec and SLIMbus setup can take longer than a PCM burst.
++    const timeval openTimeout{.tv_sec = 5, .tv_usec = 0};
++    if (setsockopt(fd.get(), SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout)) ||
++        setsockopt(fd.get(), SOL_SOCKET, SO_RCVTIMEO, &openTimeout, sizeof(openTimeout)) ||
++        connect(fd.get(), reinterpret_cast<const sockaddr*>(&address), sizeof(address))) {
++        return -errno;
++    }
++    ucred cred;
++    socklen_t credSize = sizeof(cred);
++    if (getsockopt(fd.get(), SOL_SOCKET, SO_PEERCRED, &cred, &credSize)) return -errno;
++    if (credSize != sizeof(cred) || cred.uid != 0) return -EPERM;
++    RETURN_STATUS_IF_ERROR(readPcmStatus(fd.get()));
++    if (setsockopt(fd.get(), SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout))) {
++        return -errno;
++    }
++    mLyaPcmFd = std::move(fd);
++    return ::android::OK;
++}
++
++::android::status_t StreamPrimary::transferFromLyaMicrophone(void* buffer, size_t frameCount,
++                                                              size_t* actualFrameCount,
++                                                              int32_t* latencyMs) {
++    *actualFrameCount = 0;
++    *latencyMs = mContext.getNominalLatencyMs();
++    if (!frameCount) return ::android::OK;
++    RETURN_STATUS_IF_ERROR(connectLyaPcm());
++
++    const bool muted = gLyaMicMute.load();
++    int16_t stereo[kLyaPcmMaxFrames * 2];
++    auto* pcm = static_cast<int16_t*>(buffer);
++    const bool mono = mFrameSizeBytes == sizeof(*pcm);
++    while (*actualFrameCount < frameCount) {
++        const uint32_t frames = std::min(frameCount - *actualFrameCount, kLyaPcmMaxFrames);
++        const auto sent = TEMP_FAILURE_RETRY(
++                send(mLyaPcmFd.get(), &frames, sizeof(frames), MSG_NOSIGNAL));
++        if (sent < 0) return -errno;
++        if (sent != sizeof(frames)) return -EIO;
++        RETURN_STATUS_IF_ERROR(readPcmStatus(mLyaPcmFd.get()));
++
++        auto* destination = pcm + *actualFrameCount * (mono ? 1 : 2);
++        void* packet = mono ? stereo : destination;
++        const size_t bytes = frames * 2 * sizeof(*pcm);
++        const auto received = TEMP_FAILURE_RETRY(recv(mLyaPcmFd.get(), packet, bytes, MSG_TRUNC));
++        if (received < 0) return -errno;
++        if (static_cast<size_t>(received) != bytes) return -EIO;
++        if (mono) {
++            // LYA's stock main mic is MIC4, the left channel of its media capture route.
++            for (size_t i = 0; i < frames; ++i) destination[i] = stereo[i * 2];
++        }
++        *actualFrameCount += frames;
++    }
++    if (muted || gLyaMicMute.load()) memset(buffer, 0, *actualFrameCount * mFrameSizeBytes);
+     return ::android::OK;
+ }
+ 
+@@ -229,7 +281,7 @@
+ }
+ 
+ void StreamPrimary::shutdown() {
+-    mLyaSpeakerFd.reset();
++    mLyaPcmFd.reset();
+     StreamAlsaMonoPipe::shutdown();
+     mStubDriver.shutdown();
+ }
+@@ -244,18 +296,23 @@
+     {
+         const bool useStubDriver = devices.empty() || useStubStream(mIsInput, devices[0]);
+         std::lock_guard l(mLock);
+-        mLyaSpeakerRoute = isLyaAudio() && !mIsInput && !devices.empty() &&
+-                           devices[0].type.type == AudioDeviceType::OUT_SPEAKER;
+-        if (mLyaSpeakerRoute &&
+-            (mContext.getSampleRate() != 48000 ||
+-             mContext.getFormat().type != AudioFormatType::PCM ||
+-             mContext.getFormat().pcm != PcmType::INT_16_BIT ||
+-             mContext.getChannelLayout() != AudioChannelLayout::make<AudioChannelLayout::layoutMask>(
+-                     AudioChannelLayout::LAYOUT_STEREO))) {
+-            mLyaSpeakerRoute = false;
+-            return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
++        const bool lyaRoute = isLyaAudio() && !devices.empty() &&
++                              devices[0].type.type == (mIsInput ? AudioDeviceType::IN_MICROPHONE
++                                                               : AudioDeviceType::OUT_SPEAKER);
++        if (lyaRoute) {
++            const auto& layout = mContext.getChannelLayout();
++            const bool stereo = layout == AudioChannelLayout::make<AudioChannelLayout::layoutMask>(
++                                                    AudioChannelLayout::LAYOUT_STEREO);
++            const bool mono = layout == AudioChannelLayout::make<AudioChannelLayout::layoutMask>(
++                                                  AudioChannelLayout::LAYOUT_MONO);
++            if (mContext.getSampleRate() != 48000 ||
++                mContext.getFormat().type != AudioFormatType::PCM ||
++                mContext.getFormat().pcm != PcmType::INT_16_BIT || !(stereo || (mIsInput && mono))) {
++                return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
++            }
+         }
+-        mAlsaDeviceId = useStubDriver ? kStubDeviceId : getCardAndDeviceId(devices);
++        mLyaPcmRoute = lyaRoute;
++        mAlsaDeviceId = lyaRoute || useStubDriver ? kStubDeviceId : getCardAndDeviceId(devices);
+     }
+     if (!devices.empty()) {
+         auto streamDataProcessor = getContext().getStreamDataProcessor().lock();

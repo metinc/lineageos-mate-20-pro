@@ -1,0 +1,56 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/ {
+	lya_i2c4_mux: pinctrl@e896c040 {
+		compatible = "pinctrl-single";
+		reg = <0 0xe896c040 0 8>;
+		pinctrl-single,register-width = <32>;
+		pinctrl-single,function-mask = <7>;
+		#pinctrl-cells = <1>;
+		lya_i2c4_pins: i2c4-pins { pinctrl-single,pins = <0 1 4 1>; };
+	};
+
+	lya_i2c4_padctl: pinctrl@e896c844 {
+		compatible = "pinconf-single";
+		reg = <0 0xe896c844 0 8>;
+		pinctrl-single,register-width = <32>;
+		#pinctrl-cells = <1>;
+		lya_i2c4_pads: i2c4-pads {
+			pinctrl-single,pins = <0 0 4 0>;
+			pinctrl-single,bias-pulldown = <0 2 0 2>;
+			pinctrl-single,bias-pullup = <0 1 0 1>;
+			pinctrl-single,drive-strength = <0x10 0x70>;
+			pinctrl-single,slew-rate = <0 0x80>;
+		};
+	};
+
+	lya_rt5112_gpio: gpio@e8a14000 {
+		compatible = "arm,pl061", "arm,primecell";
+		reg = <0 0xe8a14000 0 0x1000>;
+		interrupts = <0 93 4>;
+		gpio-controller;
+		#gpio-cells = <2>;
+		clocks = <&lya_touch_resources 5>;
+		clock-names = "apb_pclk";
+	};
+
+	i2c@fdf0d000 {
+		compatible = "hisilicon,kirin980-i2c4-secure";
+		reg = <0 0xfdf0d000 0 0x1000>;
+		interrupts = <0 82 4>;
+		clocks = <&lya_touch_resources 4>, <&lya_touch_apb>;
+		clock-names = "i2c", "pclk";
+		clock-frequency = <100000>;
+		i2c-sda-hold-time-ns = <300>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&lya_i2c4_pins>, <&lya_i2c4_pads>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		vibrator@20 {
+			compatible = "huawei,lya-pmic-vibrator";
+			reg = <0x20>;
+			enable-gpios = <&lya_rt5112_gpio 3 0>;
+			hisilicon,pmic = <&{/spmi/pmic@9}>;
+		};
+	};
+};

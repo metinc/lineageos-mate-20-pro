@@ -1,0 +1,30 @@
+{
+  "status": "module_build_and_installed_bytes_verified_not_system_image_tested",
+  "hardware_tested": false,
+  "system_image_rebuilt": false,
+  "module": "cgroups_28.json",
+  "product": "lineage_lya_gapps-aosp_current-userdebug",
+  "source_head": "65d661b1a536701e8b118be4e9728d7b5ca727c9",
+  "inputs": {
+    "patches/legacy/027-processgroup-tolerate-absent-legacy-schedtune.patch": "765b15128e2aca6d14ac50ba56b44ab5bacb383fea5a68b0834749d78dc4ec10",
+    "work/android/system/core/libprocessgroup/profiles/cgroups_28.json": "161b4354ba862af4f24808d5ced6716bd20ee7af5ef76efe9efafc92879fce65",
+    "work/android/system/core/libprocessgroup/util/util.cpp": "f41e84a263e2b8cba960b254c1fa807d6681b04ef569104e12568fb05d0dcb20",
+    "work/android/system/core/libprocessgroup/setup/cgroup_map_write.cpp": "15ac31a445d5bf3691d5c111750a415553f8e3ccae92c5cbec34cefd807b35f7",
+    "work/android/system/core/libprocessgroup/processgroup.cpp": "61825c2354e9472b0f08ddd20bdcf415d27910e9549bc5f3744b7293b2d1d0ab",
+    "work/android/system/core/init/service.cpp": "dbbc3e02f4249538d39fe467d8b4c367cbd078e16df9ef5a4b598f10e7cdda13"
+  },
+  "installed_file": "work/out-gapps/target/product/lya/system/etc/task_profiles/cgroups_28.json",
+  "installed_sha256": "161b4354ba862af4f24808d5ced6716bd20ee7af5ef76efe9efafc92879fce65",
+  "artifact": "artifacts/android-cgroups28-161b4354ba86/cgroups_28.json",
+  "upstream_sha256": "18497edda1c81883eac3063708ded1b7deb493c519d6ae320b3048c5e090056c",
+  "build_log": "work/kernel-ack-6.18/erofs-legacy-device/cgroups-patched-build.log",
+  "build_log_sha256": "27fc36012cec3ef6e1ca2e89c3829ec7a376a8459990c286eaf4e1e03acb3eba",
+  "changes": [
+    "Only Optional=true added to existing schedtune descriptor.",
+    "Existing controller is still mounted if available; optional missing v1 mount returns success."
+  ],
+  "limits": [
+    "No new system image staged or Android17 boot tested with this change.",
+    "Legacy task profiles that reference schedtune may still need adaptation later."
+  ]
+}

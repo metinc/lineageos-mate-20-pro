@@ -1,0 +1,39 @@
+{
+  "status": "normal_android17_first_stage_init_built_not_device_executed",
+  "binary": {
+    "path": "work/out-gapps/target/product/lya/ramdisk/init",
+    "sha256": "4647ea841a42225dedfe8364af3b9dcaf0f95bf04a537d59d33d75a0a9e3315c",
+    "bytes": 3331312
+  },
+  "build_log": {
+    "path": "work/kernel-ack-6.18/android-init/first-stage-build.log",
+    "sha256": "4aef2a8e0b184a1ec671ec606120cd27be164e96c85473542f356c077f41ff6a"
+  },
+  "product": "lineage_lya_gapps-aosp_current-userdebug",
+  "target": "init_first_stage",
+  "static_arm64_elf_verified": true,
+  "source_inputs": {
+    "work/android/system/core/init/first_stage_init.cpp": "ddb34b37d470ad8266150865513ed25cbf29e1d404e248022765fbb1d9bc3b31",
+    "work/android/system/core/init/first_stage_mount.cpp": "c4ca7f2e3d7f43e6c33d3112305427b18ce6c76d7818acf98e2204d9fd6acb38",
+    "work/android/system/core/init/first_stage_mount_android.cpp": "856ee4d3541457c2356edd42a50abbb9b71d1388f98ce407c4503b2fc247491e",
+    "work/android/system/core/init/Android.bp": "1735cb1ed0e787c75d20b412abf55e4aaaa73750cfb0a7654dd096a148d9b363"
+  },
+  "system_image_hashes": {
+    "system/bin/init": {
+      "sha256": "16ab89e856152bd3a47214e746d3abc400daf6b1cb6732444821229fc8c7e5a6",
+      "bytes": 2629464
+    },
+    "system/bin/bootstrap/linker64": {
+      "sha256": "3d7ed14c64641a309872a7ac6999d48205c45564bfecfe5cbc0b119905f96bc7",
+      "bytes": 2413856
+    },
+    "system/build.prop": {
+      "sha256": "bcddac9998d27682542259ff24df1cc974471cf24cdaee23a357c0c502c0aa2e",
+      "bytes": 8039
+    }
+  },
+  "limits": [
+    "Not yet executed as PID1 on the phone.",
+    "Built with the existing GSI product; the ACK device fstab and handoff path still need integration."
+  ]
+}

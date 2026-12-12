@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/ {
+	lya_nfc_download_mux: pinctrl@fff110cc {
+		compatible = "pinctrl-single";
+		reg = <0 0xfff110cc 0 4>;
+		pinctrl-single,register-width = <32>;
+		pinctrl-single,function-mask = <7>;
+		#pinctrl-cells = <1>;
+		lya_nfc_download_pin: download-pin { pinctrl-single,pins = <0 0>; };
+	};
+
+	lya_nfc_irq_mux: pinctrl@fff1172c {
+		compatible = "pinctrl-single";
+		reg = <0 0xfff1172c 0 4>;
+		pinctrl-single,register-width = <32>;
+		pinctrl-single,function-mask = <7>;
+		#pinctrl-cells = <1>;
+		lya_nfc_irq_pin: irq-pin { pinctrl-single,pins = <0 0>; };
+	};
+
+	lya_nfc_gpio27: gpio@fff10000 {
+		compatible = "arm,pl061", "arm,primecell";
+		reg = <0 0xfff10000 0 0x1000>;
+		interrupts = <0 111 4>;
+		gpio-controller;
+		#gpio-cells = <2>;
+		interrupt-controller;
+		#interrupt-cells = <2>;
+		clocks = <&lya_touch_apb>;
+		clock-names = "apb_pclk";
+	};
+};
+
+&{/i2c@fdf0d000} {
+	nfc@28 {
+		compatible = "huawei,lya-pn80t";
+		reg = <0x28>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&lya_nfc_download_pin>, <&lya_nfc_irq_pin>;
+		download-gpios = <&{/gpio@fff00000} 2 0>;
+		irq-gpios = <&lya_nfc_gpio27 3 0>;
+		hisilicon,pmic = <&{/spmi/pmic@9}>;
+	};
+};

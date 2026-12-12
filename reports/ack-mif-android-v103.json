@@ -1,0 +1,36 @@
+{
+  "source": "work/kernel-ack-6.18/keymint-test-v103-device/paired-display-trace.txt",
+  "sha256": "701d2d2be13d162377b623745a2d5dc34888dbe205f5ad4310c200a22d691f95",
+  "snapshots": 129,
+  "phases": {
+    "active": {
+      "count": 43,
+      "row0_or_mask_0x1f_nonzero": 0,
+      "row6_or_mask_0x1f_nonzero": 0,
+      "distinct_register_sets": {
+        "00008400,00008400,00008400,00008400 / 00000000,00000000,00000000,00008400": 43
+      }
+    },
+    "before": {
+      "count": 43,
+      "row0_or_mask_0x1f_nonzero": 0,
+      "row6_or_mask_0x1f_nonzero": 0,
+      "distinct_register_sets": {
+        "00008400,00008400,00008400,00008400 / 00000000,00000000,00000000,00008400": 43
+      }
+    },
+    "retire": {
+      "count": 43,
+      "row0_or_mask_0x1f_nonzero": 0,
+      "row6_or_mask_0x1f_nonzero": 0,
+      "distinct_register_sets": {
+        "00008400,00008400,00008400,00008400 / 00000000,00000000,00000000,00008400": 43
+      }
+    }
+  },
+  "limits": [
+    "These are sparse software-timed samples, not continuous bus monitoring.",
+    "The Huawei mask was used in a channel reset sequence, not proven for live scanout.",
+    "A zero snapshot does not prove completion of old-buffer DMA or justify fence signalling."
+  ]
+}

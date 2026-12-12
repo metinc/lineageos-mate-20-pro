@@ -1,0 +1,38 @@
+{
+  "status": "host_tested_not_integrated_not_device_tested",
+  "input_sha256": {
+    "device/huawei/lya/ack/usb/lya-usb-voltage-core.h": "f0870d368b6af68a5b863b9dbca765f70236584d0e6e381c2f46fb96c52e336b",
+    "device/huawei/lya/ack/usb/lya-usb-voltage.c": "40b9d60452a0a2293207e5822e40531a704639376d2ea36e5befa39183cdf903",
+    "device/huawei/lya/ack/usb/lya-usb-voltage.h": "c68190f9c4e7ab9bc32cb630fde7d42667d67bd68e451c17b7bc3c1ab2855331",
+    "scripts/tests/ack-ldi-voltage-test.c": "25697736951aeadda42904540512afa2ab41e589da791f70f6932ca48534d03f",
+    "scripts/test_ack_ldi_voltage.py": "36b971fa14fe618151726561a6af0614e13b4aecb0d90fd1a11b033db7962d0e",
+    "work/root-recovery-20261111/ufs-reference/live.dtb": "b104acf970c633d53634bad116d8bde3bda5ec35835b0a86bd6bf35e863a1e9d",
+    "work/reference/huawei-lya-harmony4/selected/Code_Opensource/kernel/drivers/clk/hisi/dvfs/hisi_peri_dvfs_volt.c": "9cd1ed85525a93673d8b87a96a8c387aaf708316c44468e013c38345adaa3194",
+    "work/kernel-reference-capture/kernel/source/arch/arm64/boot/dts/auto-generate/config/kirin980/kirin980_peri_dvfs.dtsi": "615c8bfe886cb1af43fbfd28333ac1ba63d14cad101b69afb94a6582a977baea"
+  },
+  "reference": {
+    "ldi_poll_id": 33,
+    "vote_register_offset": "0x354",
+    "vote_mask": "0x03000000",
+    "threshold_khz": [
+      300000,
+      415000
+    ],
+    "levels": [
+      0,
+      1,
+      3
+    ]
+  },
+  "implementation": "Independent LDI level-1 request through existing shared voltage owner, preserves higher inherited field, confirms aggregate level and refuses overwrite when field changed. API remains unused by the display.",
+  "tests": {
+    "ldi": "23 fixture cases; ASan/UBSan",
+    "usb_existing": "23721 assertions; ASan/UBSan",
+    "cfc_existing": "64 interleavings and 8 faults; ASan/UBSan"
+  },
+  "limits": [
+    "Mocked host tests do not prove firmware protocol or hardware behavior.",
+    "The display clock and PLL have not been switched.",
+    "Clock source ownership, transition ordering, kernel build and device validation remain outstanding."
+  ]
+}

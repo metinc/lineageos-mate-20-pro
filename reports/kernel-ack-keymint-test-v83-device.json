@@ -1,0 +1,67 @@
+{
+  "status": "native_two_frame_gpu_scanout_and_irq_order_observed_reference_restored",
+  "before_boot_id": "c5c347f8-8f47-46e8-8c16-f5af0c5aaca5",
+  "battery_capacity": 100,
+  "battery_temperature": 250,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "9d293afcb77ec7b0a21306bfec0e320f23db9c6e45c39d5d5e3427aef6088174",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-c32bdab2bcdc/kernel.img",
+  "kernel_sha256": "c32bdab2bcdc219c2e3450c5d6ee477ab6bd96ff21ea1423e848a521a913649d",
+  "kernel_build_id": "349a3c494b4f0c663203d5873ce07ce5dda43499",
+  "system_image": {
+    "path": "work/ack-mali-images-v1/system.img",
+    "sha256": "39c5b205a2d1c22162f5a8f975ec5200a85ed7df883962a0010dcc52cfeef658",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "d6a744d3d8dbcd031a9326bed720c52d68ccd0a61df1546f9018f44e81c69fd3",
+  "graphics_vendor_image": {
+    "path": "work/ack-mali-images-v1/vendor.img",
+    "sha256": "b86801c729e3fe6b2cbca38ca9aa2a67fb2da91eb896f2447b99707724cde526",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-14T08:57:41.269637+00:00",
+  "flash_returncode": 0,
+  "flash_output": "c5c347f8-8f47-46e8-8c16-f5af0c5aaca5\n100\n250\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.235 secs (107088612 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "c52ae806-1907-4706-887d-c236e4f67d84",
+  "live_kernel_build_id_verified": true,
+  "renderer": "Mali-G76 MC10 (Panfrost)",
+  "gpu_buffers_rendered_read_back": 2,
+  "pageflip_event": true,
+  "kernel_taint": 0,
+  "online_cpus": "0-7",
+  "cpu_governors": {
+    "policy0": "schedutil",
+    "policy4": "schedutil",
+    "policy6": "schedutil"
+  },
+  "ufs": {
+    "gear": "HS_GEAR3",
+    "lanes": 2,
+    "mode": "FAST_MODE",
+    "rate": "HS_RATE_B"
+  },
+  "irq_order": {
+    "path": "reports/ack-dss-irq-v83-order.json",
+    "sha256": "edcdfdfba6d29cda01090d8eb77d5a108ed522abda397a21747a56e08a328f32"
+  },
+  "logs": {
+    "path": "work/kernel-ack-6.18/keymint-test-v83-device/gpu-kms-dmesg.txt",
+    "sha256": "04bce6dbd788aed9c47ce773d01528ab143b2aded278cad912d78e60f0e33ae4"
+  },
+  "test_output": {
+    "path": "work/kernel-ack-6.18/keymint-test-v83-device/gpu-kms-test.txt",
+    "sha256": "a7b91e191826b8cccd0b879bbacf27ac520232ab7e76bb6b1594f7ef57c0ccd8"
+  },
+  "reference_restored_and_ramdisk_unchanged": true,
+  "reference_android_boot_completed": true,
+  "limits": [
+    "No buffer was reused; observed IRQ order alone does not prove all previous DMA reads completed.",
+    "Android SurfaceFlinger has not been tested with Panfrost."
+  ],
+  "reference_android_boot_id": "276759d8-94ad-4361-a67a-b51bb6769a32",
+  "reference_battery_percent": 100
+}

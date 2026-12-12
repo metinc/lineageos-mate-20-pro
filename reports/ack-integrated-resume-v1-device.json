@@ -1,0 +1,139 @@
+{
+  "status": "two_consecutive_rtc_cycles_passed_with_wifi_closed_before_sleep",
+  "boot_id": "39afe1fd-5775-46bf-acac-feeeb0413d62",
+  "kernel_build_id": "7006a5b7f9d47c61d02ce6d3821315d78d632372",
+  "kernel_notes_sha256": "e85adf4868f95e4940592a8cf03f49f4c51cb88de4d3304e9a680e6d41480ad1",
+  "kernel_image_sha256": "9a61aa2d7f23b9db33736f333116fcfdd42fb3528b9719d74a5df1f600ce18f7",
+  "launcher_report": {
+    "path": "reports/user-android17-261118123729456082.json",
+    "sha256": "278976810f9e50ecc77338c1a14630423756e6cbe9fb9635fe4cf0588b551ba0"
+  },
+  "runner": {
+    "path": "scripts/ack_integrated_resume_test.sh",
+    "sha256": "6f4b6eafc2ab328245c004d8674535cc359171b52b1b54a25202f08b8141cf2f"
+  },
+  "direct_io_helper": {
+    "path": "work/display-reliability/lya-ufs-direct-read-test",
+    "sha256": "5333a7f0c6292c498d6c5804e0776bec9c56787a9fba5e9682d53af3568ddf91"
+  },
+  "cycles": [
+    {
+      "cycle": "first",
+      "machine_suspend_begin": 339.805331,
+      "machine_suspend_end": 346.964874,
+      "sleep_seconds": 7.159543,
+      "resume_uptime": 347.33,
+      "usb_states": [
+        {
+          "uptime": 347.52,
+          "state": "not attached"
+        },
+        {
+          "uptime": 348.59,
+          "state": "configured"
+        }
+      ],
+      "wifi_ipv4_uptime": 351.9,
+      "sf_pid": 3078,
+      "taint": 0,
+      "storage_crc32": "15d59234",
+      "internet_ping_received": 2,
+      "wake_irq": "13 lya-soc-rtc",
+      "evidence": [
+        {
+          "path": "work/display-reliability/pm-recheck/resume-run.log",
+          "sha256": "af9b2a2153dd40e1c24669487fee7a2e8c106c8eee4ee6d9fa289d0f6fa92707"
+        },
+        {
+          "path": "work/display-reliability/pm-recheck/resume-evidence/trace.txt",
+          "sha256": "0eac4a607c1fe82a4edef083d3414e4dc89377540da080ce987cf4e5fd743efe"
+        },
+        {
+          "path": "work/display-reliability/pm-recheck/resume-evidence/dmesg.txt",
+          "sha256": "55b5678469f17c79849db0e143c1e2a2ca2ea5aa7240c76a7bfb79ac3ef8c0c0"
+        },
+        {
+          "path": "work/display-reliability/pm-recheck/resume-evidence/logcat.txt",
+          "sha256": "ce64c2b4c9b32bcd783017473f888221811067609960d7cef6c71ed5209166d2"
+        },
+        {
+          "path": "work/display-reliability/pm-recheck/resume-aligned.mkv",
+          "sha256": "18f5051b6f5be1bc773246b57f51f6574d30f79523462b4151b07ed2e1128716"
+        },
+        {
+          "path": "work/display-reliability/pm-recheck/host-usb.txt",
+          "sha256": "f644f8349570b0776a05bb8c1163391edc1c36d383ee7ce6f6e70cb89483b35d"
+        }
+      ]
+    },
+    {
+      "cycle": "second",
+      "machine_suspend_begin": 407.325112,
+      "machine_suspend_end": 414.964863,
+      "sleep_seconds": 7.639751,
+      "resume_uptime": 415.59,
+      "usb_states": [
+        {
+          "uptime": 415.86,
+          "state": "not attached"
+        },
+        {
+          "uptime": 416.91,
+          "state": "configured"
+        }
+      ],
+      "wifi_ipv4_uptime": 421.23,
+      "sf_pid": 3078,
+      "taint": 0,
+      "storage_crc32": "15d59234",
+      "internet_ping_received": 2,
+      "wake_irq": "13 lya-soc-rtc",
+      "evidence": [
+        {
+          "path": "work/display-reliability/pm-recheck/second-run.log",
+          "sha256": "14c9f781638abd5e32cd10f4cc23889f0919faf8a015e032f16ce1e13ccedbb1"
+        },
+        {
+          "path": "work/display-reliability/pm-recheck/second-evidence/trace.txt",
+          "sha256": "5fda73cd77ec6fa6f0c96b385d3e036491521e2b1a1e2b2487456c0663d62347"
+        },
+        {
+          "path": "work/display-reliability/pm-recheck/second-evidence/dmesg.txt",
+          "sha256": "19bdd895a23bcdb8d0a264f55122884e6082735a7d663924b7405a2af9f9eaca"
+        },
+        {
+          "path": "work/display-reliability/pm-recheck/second-evidence/logcat.txt",
+          "sha256": "d9798fce27d6a850ea0f26bb198202699c5b070f8485de6e3590fb85057d6d4a"
+        },
+        {
+          "path": "work/display-reliability/pm-recheck/resume-second.mkv",
+          "sha256": "b9a476f2674a69bfaecede420a979c81f3792ac2bcb4c4fefe68d2f59e050480"
+        },
+        {
+          "path": "work/display-reliability/pm-recheck/host-usb-second.txt",
+          "sha256": "dd1d3bbb957eaded061941a01ac77cee16ec7f42b066d6992ffc948c8a86ad4b"
+        }
+      ]
+    }
+  ],
+  "visible_evidence": "Inspected camera contact sheets show lit Settings, dark sleep interval and Settings return for each cycle.",
+  "limitations": [
+    "Explicit RTC-woken diagnostic sleep with partial wakelock isolating automatic suspend.",
+    "Wi-Fi deliberately closed before sleep and enabled afterward; connected-WLAN sleep not tested.",
+    "Second return enumerated twice, without descriptor timeout or host reset. Earlier 27-second delay did not reproduce; no USB driver fix is claimed.",
+    "Normal USB/UFS PM guards remain. No full DSS reset, autonomous everyday-use or final scrolling-corruption acceptance claim."
+  ],
+  "preflight_failure": "Toybox dd O_DIRECT failed EINVAL before suspend; replaced by existing pinned aligned-buffer helper.",
+  "reference_return": {
+    "boot_id": "1b25ada5-00d7-4985-81bc-a564158e20df",
+    "root_uid": 0,
+    "boot_completed": 1,
+    "full_kernel_ramdisk_hashes_match": true,
+    "capacity_percent": 100,
+    "temperature_deci_c": 340,
+    "evidence": {
+      "path": "work/display-reliability/pm-recheck/reference-return.txt",
+      "sha256": "baef8d94129f6d374d120ec8aa6d467d657dffe2e424315a386bc3c7881483d9"
+    }
+  }
+}

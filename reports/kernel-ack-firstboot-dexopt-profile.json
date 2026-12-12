@@ -1,0 +1,38 @@
+{
+  "status": "guarded_runtime_art_noop_effect_verified",
+  "reason": "V26 cold first-boot sweep of159 packages remains active with127 results at requested reference reboot uptime1547.86s",
+  "properties": {
+    "pm.dexopt.first-boot": "skip",
+    "dalvik.vm.systemuicompilerfilter": "skip"
+  },
+  "scope": "Authenticated root in matching Android17 SDK37 debuggable lya_keymint_test boot, before SystemServer constructs batch parameters; temporary RAM test profile",
+  "source_checks": [
+    "ReasonMapping reads pm.dexopt.<reason> when constructing batch params",
+    "Utils explicitly accepts COMPILER_FILTER_NOOP=skip",
+    "Dexopter continues before compilation when selected filter is skip",
+    "SystemUI override also accepts ART noop mode",
+    "Native getSafeModeCompilerFilter returns unrecognized skip unchanged"
+  ],
+  "global_selinux_disabled": false,
+  "runtime_dex_verification_disabled": false,
+  "device_tested": true,
+  "inputs": {
+    "work/android/art/libartservice/service/java/com/android/server/art/model/DexoptParams.java": "9e40bb32cd0a2b543bb5d995551b7624c5ce7c5ff4276fda2cf5f2a6ab8e3b5e",
+    "work/android/art/libartservice/service/java/com/android/server/art/ReasonMapping.java": "c18c6d7504e7953255bc8a4f3ff63829d4aca35dd26170b6d0678901e165974f",
+    "work/android/art/libartservice/service/java/com/android/server/art/Dexopter.java": "67540afbb8ece6a89b7e5349048bbde71dfa3e87f0f5de1e966b494035c46cc2",
+    "work/android/art/libartservice/service/java/com/android/server/art/utils/Utils.java": "c41ac1eb4079f3cbe79afe2122998b5b3d7a0cfdd65cbe13780bdb15bbf2a3de",
+    "work/android/art/runtime/native/dalvik_system_DexFile.cc": "38a7bdd1b6188c5f3fc084e993bff8c53037b6c703267c713f7695e0fb9eae99",
+    "work/kernel-ack-6.18/keymint-test-v27-device/apply-bringup-profile.py": "90c914afe24c48f4b995d130becf626adc04ccd9646f1917f1e32ce796907246",
+    "work/kernel-ack-6.18/keymint-test-v28-device/bringup-dexopt-profile.txt": "c60c18730222f6b0c7d45ab333e3b7d5f347d95d6bf2cbd770e4f70eb19990d5",
+    "work/kernel-ack-6.18/keymint-test-v28-device/apply-bringup-profile.py": "dfbb1a9750103438438c2948133bb5f476c5d0c73c1e787649df1d95ca1da7bb"
+  },
+  "device_boot_id": "8e778ec3-d82e-4d8c-8dc1-54a990ca642d",
+  "applied_at_uptime_seconds": 503.67,
+  "firstboot_sweep_noop_verified": true,
+  "packages_total": 159,
+  "duration_milliseconds": 1718,
+  "device_evidence": {
+    "path": "reports/kernel-ack-keymint-test-v28-device.json",
+    "sha256": "682705b92e9421f92b2fba6a981893f4dbae3b186ecd01d73918380fd60ec5cc"
+  }
+}

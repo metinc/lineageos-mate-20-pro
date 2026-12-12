@@ -1,0 +1,90 @@
+{
+  "status": "passed_no_lse_compiled_sequence",
+  "scope": "exact_candidate_elf_no_lse",
+  "source_hashes": {
+    "arch/arm64/mm/Makefile": "cc1c19b46d246481dd80080dedc8aa5f4636957e5d67c2eecc95a0b7877a843f",
+    "arch/arm64/mm/context.c": "b5bc5c16d9a0c1bdf4bd1fc1e40cb8cd9b6b98c2c00c83feb4196f142d791ace",
+    "arch/arm64/mm/fault.c": "e0d1efb3ce8cfb8ff471c0e907899d4a248f91b5244ab0227b5859236536d009",
+    "arch/arm64/mm/lya-mm-isolation.c": "923d76a7d9b3d3ef63e7d4a508794c1a0f51de519421e1014aa8b49b80624b0b",
+    "include/linux/lya-mm-isolation.h": "ee4c246997af5b2b244871f9a5765c3303456c63d9c9fdbd8660b3e8f4a2ffcc",
+    "kernel/fork.c": "907c3da20cf3f7561fefac8c331cff8b46cf6dfb195094641278cad3724b08df",
+    "mm/memory.c": "6c596b65a5a3e56204f2880f04300dd32bd7c7cd825a88250d2cbecc479e0625",
+    "mm/mmap.c": "0ebf2404a5547f5bb80ddf097a61d6e86592f90385c1b0b56da0e87319c14c1e"
+  },
+  "inherited_host_proof": {
+    "report": "reports/kernel-ack-usb2-mm-order-context-tests.json",
+    "report_sha256": "2f22e86f2549de1bedc9acfe14bdbcc004b973c78b2504d9926d5d2db9033ddc"
+  },
+  "inherited_no_cnp_proof": {
+    "report": "reports/kernel-ack-usb2-no-cnp-compiled-tests.json",
+    "report_sha256": "5df4429f197a53df902de38d3356932678a5dbd93432e8b7f8a3134fcf08717a"
+  },
+  "no_device_actions": true,
+  "test_sources": {
+    "work/kernel-ack-6.18/usb2-no-lse/compiled-tests/verify_compiled.py": "834cd711f44e09e935024a852c1674a814a27ccb0942036aca2e8ae692dacea2"
+  },
+  "compiled": {
+    "Image": {
+      "path": "work/kernel-ack-6.18/bazel-bin/devices/huawei/lya/lya_usb2_no_lse/Image",
+      "sha256": "7af42ed840f85ea68be45ae48527a93664303e853144e4a828d393fe4f74ad61"
+    },
+    "vmlinux": {
+      "path": "work/kernel-ack-6.18/bazel-bin/devices/huawei/lya/lya_usb2_no_lse/vmlinux",
+      "sha256": "08db704e3b8afdd70d6cfe1d127e85f8d6a599cf31ae2bf1abd3169e0a6816b2"
+    },
+    "config": {
+      "path": "work/kernel-ack-6.18/bazel-bin/devices/huawei/lya/lya_usb2_no_lse_config/out_dir/.config",
+      "sha256": "6c374c2c15542dea4658c3259ae8d25d3e9ca6b326bfae44adcc30d0cdb43d8f"
+    },
+    "disassembly": {
+      "path": "work/kernel-ack-6.18/usb2-no-lse/compiled-tests/cpu_do_switch_mm.txt",
+      "sha256": "3023e3f93cc877953d563df71e01b10ebdf6c7c01e9c8377241a557b0aed4413"
+    },
+    "build_log": {
+      "path": "work/kernel-ack-6.18/usb2-no-lse-build.log",
+      "sha256": "26aba3ebc77c30b23f28ccbcc725fefadb189e45b137a4523284f46348ccf769"
+    },
+    "actual_sequence": [
+      "TTBR0",
+      "ISB",
+      "TTBR1",
+      "ISB",
+      "TTBR0",
+      "ISB"
+    ],
+    "legacy_guard_enabled": true,
+    "source_bound": true,
+    "cnp_disabled": true,
+    "cnp_insertion_absent": true,
+    "observers_preserved": true,
+    "ttbr0_pgd_and_ttbr1_asid_preserved": true,
+    "lse_disabled": true,
+    "use_lse_atomics_disabled": true,
+    "configuration_delta_only_two_lse_symbols": true,
+    "derived_lse_symbol_representation": "omitted hidden disabled symbol",
+    "pte_clear_llsc_verified": true,
+    "pte_clear_lse_alternative_absent": true,
+    "pte_clear_disassembly": {
+      "path": "work/kernel-ack-6.18/usb2-no-lse/compiled-tests/__vunmap_range_noflush.txt",
+      "sha256": "341420cc915ac2ce2ecdaf02aea329f1660e905b18c74d6acd79115f2de63911"
+    },
+    "alternatives_audit": {
+      "path": "work/kernel-ack-6.18/usb2-no-lse/compiled-tests/alternatives-audit.json",
+      "sha256": "bba8190ab4da190691b4f5b93390c358f8021b2232e6ea18558fe4641c3d2fee"
+    },
+    "source_map": {
+      "path": "work/kernel-ack-6.18/usb2-no-lse/compiled-tests/pte-clear-source-map.txt",
+      "sha256": "f9b9cd1da8e8e9dee8bf5520615d5dd375646c41b41a0861b2ac4b0d874b6e21"
+    },
+    "pte_clear_address": "0xffffffc080130bf4",
+    "pte_clear_offset": "0x14c",
+    "all_kernel_lse_capability_alternatives_absent": true
+  },
+  "limits": [
+    "No new host fixture, guest or physical execution is performed by this static proof.",
+    "Historical order12/446 and no-CnP proofs retain their original configuration scope. Fresh isolated-system and board-layout tests are separate.",
+    "The kernel-use option does not promise to remove user HWCAP_ATOMICS or stop user ELF files from using LSE instructions.",
+    "This controlled candidate tests the LSE-use boundary; it does not establish the missing prior ESR or a firmware-interception mechanism.",
+    "Full source-manifest, unchanged DT/runtime and package identity remain separate preparation gates."
+  ]
+}

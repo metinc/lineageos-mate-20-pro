@@ -1,0 +1,226 @@
+diff --git a/audio/aidl/default/include/core-impl/StreamPrimary.h b/audio/aidl/default/include/core-impl/StreamPrimary.h
+index 87dcc3b..c22aa3f 100644
+--- a/audio/aidl/default/include/core-impl/StreamPrimary.h
++++ b/audio/aidl/default/include/core-impl/StreamPrimary.h
+@@ -20,6 +20,7 @@
+ #include <vector>
+ 
+ #include <android-base/thread_annotations.h>
++#include <android-base/unique_fd.h>
+ 
+ #include "DriverStubImpl.h"
+ #include "StreamAlsaMonoPipe.h"
+@@ -70,11 +71,18 @@ class StreamPrimary : public StreamAlsaMonoPipe {
+ 
+     bool isStubStreamOnWorker() const { return mCurrAlsaDeviceId == kStubDeviceId; }
+ 
++    ::android::status_t transferToLyaSpeaker(const void* buffer, size_t frameCount,
++                                             size_t* actualFrameCount, int32_t* latencyMs);
++
+     DriverStubImpl mStubDriver;
+     mutable std::mutex mLock;
+     AlsaDeviceId mAlsaDeviceId GUARDED_BY(mLock) = kStubDeviceId;
+ 
++    bool mLyaSpeakerRoute GUARDED_BY(mLock) = false;
++
+     // Used by the worker thread only.
++    bool mLyaSpeakerActive = false;
++    ::android::base::unique_fd mLyaSpeakerFd;
+     AlsaDeviceId mCurrAlsaDeviceId = kStubDeviceId;
+ };
+ 
+diff --git a/audio/aidl/default/primary/StreamPrimary.cpp b/audio/aidl/default/primary/StreamPrimary.cpp
+index ac0d302..82de3fe 100644
+--- a/audio/aidl/default/primary/StreamPrimary.cpp
++++ b/audio/aidl/default/primary/StreamPrimary.cpp
+@@ -17,6 +17,8 @@
+ #define LOG_TAG "AHAL_StreamPrimary"
+ 
+ #include <cstdio>
++#include <sys/socket.h>
++#include <sys/un.h>
+ 
+ #include <Log.h>
+ #include <android-base/parseint.h>
+@@ -29,15 +31,34 @@
+ 
+ using aidl::android::hardware::audio::common::SinkMetadata;
+ using aidl::android::hardware::audio::common::SourceMetadata;
++using aidl::android::media::audio::common::AudioChannelLayout;
+ using aidl::android::media::audio::common::AudioDevice;
+ using aidl::android::media::audio::common::AudioDeviceAddress;
+ using aidl::android::media::audio::common::AudioDeviceDescription;
+ using aidl::android::media::audio::common::AudioDeviceType;
++using aidl::android::media::audio::common::AudioFormatType;
+ using aidl::android::media::audio::common::AudioOffloadInfo;
+ using aidl::android::media::audio::common::MicrophoneInfo;
++using aidl::android::media::audio::common::PcmType;
+ using android::base::GetBoolProperty;
+ 
+ namespace aidl::android::hardware::audio::core {
++namespace {
++
++bool isLyaAudio() {
++    static const bool enabled = ::android::base::GetProperty("ro.boot.hardware", "") == "lya" &&
++                                GetBoolProperty("ro.boot.audio.tinyalsa.ignore_output", false);
++    return enabled;
++}
++
++::android::status_t readSpeakerStatus(int fd) {
++    int32_t result;
++    ssize_t bytes = TEMP_FAILURE_RETRY(recv(fd, &result, sizeof(result), MSG_TRUNC));
++    if (bytes < 0) return -errno;
++    return bytes == sizeof(result) && result <= 0 ? result : -EIO;
++}
++
++}  // namespace
+ 
+ StreamPrimary::StreamPrimary(StreamContext* context, const Metadata& metadata)
+     : StreamAlsaMonoPipe(context, metadata, 3 /*readWriteRetries*/),
+@@ -52,10 +73,15 @@ StreamPrimary::StreamPrimary(StreamContext* context, const Metadata& metadata)
+ }
+ 
+ ::android::status_t StreamPrimary::drain(StreamDescriptor::DrainMode mode) {
++    if (mLyaSpeakerActive) return ::android::OK;
+     return isStubStreamOnWorker() ? mStubDriver.drain(mode) : StreamAlsaMonoPipe::drain(mode);
+ }
+ 
+ ::android::status_t StreamPrimary::flush() {
++    if (mLyaSpeakerActive) {
++        mLyaSpeakerFd.reset();
++        return ::android::OK;
++    }
+     RETURN_STATUS_IF_ERROR(isStubStreamOnWorker() ? mStubDriver.flush()
+                                                   : StreamAlsaMonoPipe::flush());
+     // TODO(b/372951987): consider if this needs to be done from 'StreamInWorkerLogic::cycle'.
+@@ -63,10 +89,18 @@ StreamPrimary::StreamPrimary(StreamContext* context, const Metadata& metadata)
+ }
+ 
+ ::android::status_t StreamPrimary::pause() {
++    if (mLyaSpeakerActive) {
++        mLyaSpeakerFd.reset();
++        return ::android::OK;
++    }
+     return isStubStreamOnWorker() ? mStubDriver.pause() : StreamAlsaMonoPipe::pause();
+ }
+ 
+ ::android::status_t StreamPrimary::standby() {
++    if (mLyaSpeakerActive) {
++        mLyaSpeakerFd.reset();
++        return ::android::OK;
++    }
+     return isStubStreamOnWorker() ? mStubDriver.standby() : StreamAlsaMonoPipe::standby();
+ }
+ 
+@@ -74,6 +108,7 @@ StreamPrimary::StreamPrimary(StreamContext* context, const Metadata& metadata)
+     bool isStub = true, shutdownAlsaStream = false;
+     {
+         std::lock_guard l(mLock);
++        mLyaSpeakerActive = mLyaSpeakerRoute;
+         isStub = mAlsaDeviceId == kStubDeviceId;
+         shutdownAlsaStream =
+                 mCurrAlsaDeviceId != mAlsaDeviceId && mCurrAlsaDeviceId != kStubDeviceId;
+@@ -82,6 +117,8 @@ StreamPrimary::StreamPrimary(StreamContext* context, const Metadata& metadata)
+     if (shutdownAlsaStream) {
+         StreamAlsaMonoPipe::shutdown();  // Close currently opened ALSA devices.
+     }
++    if (mLyaSpeakerActive) return ::android::OK;
++    mLyaSpeakerFd.reset();
+     if (isStub) {
+         return mStubDriver.start();
+     }
+@@ -94,6 +131,19 @@ StreamPrimary::StreamPrimary(StreamContext* context, const Metadata& metadata)
+ 
+ ::android::status_t StreamPrimary::transfer(void* buffer, size_t frameCount,
+                                             size_t* actualFrameCount, int32_t* latencyMs) {
++    {
++        std::lock_guard l(mLock);
++        mLyaSpeakerActive = mLyaSpeakerRoute;
++    }
++    if (!mLyaSpeakerActive) mLyaSpeakerFd.reset();
++    if (mLyaSpeakerActive) {
++        const auto status = transferToLyaSpeaker(buffer, frameCount, actualFrameCount, latencyMs);
++        if (status != ::android::OK) {
++            LOG(ERROR) << "LYA speaker transfer failed: " << status;
++            mLyaSpeakerFd.reset();
++        }
++        return status;
++    }
+     if (isStubStreamOnWorker()) {
+         return mStubDriver.transfer(buffer, frameCount, actualFrameCount, latencyMs);
+     }
+@@ -130,6 +180,48 @@ StreamPrimary::StreamPrimary(StreamContext* context, const Metadata& metadata)
+     return ::android::OK;
+ }
+ 
++::android::status_t StreamPrimary::transferToLyaSpeaker(const void* buffer, size_t frameCount,
++                                                         size_t* actualFrameCount,
++                                                         int32_t* latencyMs) {
++    *actualFrameCount = 0;
++    *latencyMs = mContext.getNominalLatencyMs();
++    if (!frameCount) return ::android::OK;
++    if (!mLyaSpeakerFd.ok()) {
++        ::android::base::unique_fd fd(socket(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0));
++        if (!fd.ok()) return -errno;
++        const sockaddr_un address{.sun_family = AF_UNIX, .sun_path = "/dev/socket/lya-speaker"};
++        const timeval timeout{.tv_sec = 1, .tv_usec = 0};
++        // Cold codec, SLIMbus and amplifier setup can take longer than a PCM burst.
++        const timeval openTimeout{.tv_sec = 5, .tv_usec = 0};
++        if (setsockopt(fd.get(), SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout)) ||
++            setsockopt(fd.get(), SOL_SOCKET, SO_RCVTIMEO, &openTimeout, sizeof(openTimeout)) ||
++            connect(fd.get(), reinterpret_cast<const sockaddr*>(&address), sizeof(address))) {
++            return -errno;
++        }
++        ucred cred;
++        socklen_t credSize = sizeof(cred);
++        if (getsockopt(fd.get(), SOL_SOCKET, SO_PEERCRED, &cred, &credSize)) return -errno;
++        if (credSize != sizeof(cred) || cred.uid != 0) return -EPERM;
++        RETURN_STATUS_IF_ERROR(readSpeakerStatus(fd.get()));
++        if (setsockopt(fd.get(), SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout))) {
++            return -errno;
++        }
++        mLyaSpeakerFd = std::move(fd);
++    }
++    const auto* pcm = static_cast<const uint8_t*>(buffer);
++    while (*actualFrameCount < frameCount) {
++        const size_t frames = std::min<size_t>(frameCount - *actualFrameCount, 1024);
++        const size_t bytes = frames * mFrameSizeBytes;
++        const ssize_t sent = TEMP_FAILURE_RETRY(send(mLyaSpeakerFd.get(),
++                pcm + *actualFrameCount * mFrameSizeBytes, bytes, MSG_NOSIGNAL));
++        if (sent < 0) return -errno;
++        if (static_cast<size_t>(sent) != bytes) return -EIO;
++        RETURN_STATUS_IF_ERROR(readSpeakerStatus(mLyaSpeakerFd.get()));
++        *actualFrameCount += frames;
++    }
++    return ::android::OK;
++}
++
+ ::android::status_t StreamPrimary::refinePosition(StreamDescriptor::Position*) {
+     // Since not all data is actually sent to the HAL, use the position maintained by Stream class
+     // which accounts for all frames passed from / to the client.
+@@ -137,6 +229,7 @@ StreamPrimary::StreamPrimary(StreamContext* context, const Metadata& metadata)
+ }
+ 
+ void StreamPrimary::shutdown() {
++    mLyaSpeakerFd.reset();
+     StreamAlsaMonoPipe::shutdown();
+     mStubDriver.shutdown();
+ }
+@@ -151,6 +244,17 @@ ndk::ScopedAStatus StreamPrimary::setConnectedDevices(const ConnectedDevices& de
+     {
+         const bool useStubDriver = devices.empty() || useStubStream(mIsInput, devices[0]);
+         std::lock_guard l(mLock);
++        mLyaSpeakerRoute = isLyaAudio() && !mIsInput && !devices.empty() &&
++                           devices[0].type.type == AudioDeviceType::OUT_SPEAKER;
++        if (mLyaSpeakerRoute &&
++            (mContext.getSampleRate() != 48000 ||
++             mContext.getFormat().type != AudioFormatType::PCM ||
++             mContext.getFormat().pcm != PcmType::INT_16_BIT ||
++             mContext.getChannelLayout() != AudioChannelLayout::make<AudioChannelLayout::layoutMask>(
++                     AudioChannelLayout::LAYOUT_STEREO))) {
++            mLyaSpeakerRoute = false;
++            return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
++        }
+         mAlsaDeviceId = useStubDriver ? kStubDeviceId : getCardAndDeviceId(devices);
+     }
+     if (!devices.empty()) {

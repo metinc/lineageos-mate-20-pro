@@ -1,0 +1,159 @@
+{
+  "installed": {
+    "sha256": "596ae1c9dc09abc532fc52eb8187fa7d9a62b8021f0baabc59f614d313a048b3",
+    "bytes": 14680064,
+    "firmware_version": "v200",
+    "resource_table_offset": 12288,
+    "resource_table_bytes": 4096,
+    "resource_table_sha256": "125602ce40507a2769db59a895fb120ac7412097404775d1a61c9fa07d0499f8",
+    "vrings": [
+      {
+        "device_address": 3255173120,
+        "alignment": 4096,
+        "descriptors": 256,
+        "notify_id": 1
+      },
+      {
+        "device_address": 3255185408,
+        "alignment": 4096,
+        "descriptors": 256,
+        "notify_id": 2
+      }
+    ],
+    "memory_resources": {
+      "ISP_MEM_TEXT": {
+        "type": 6,
+        "device_address": 3223322624,
+        "reference_physical_address": 3223322624,
+        "bytes": 6291456,
+        "flags": 517
+      },
+      "ISP_MEM_DATA": {
+        "type": 6,
+        "device_address": 3229614080,
+        "reference_physical_address": 3229614080,
+        "bytes": 8388608,
+        "flags": 7
+      },
+      "ISP_MEM_BOOTWARE": {
+        "type": 7,
+        "device_address": 4294901760,
+        "reference_physical_address": 877592576,
+        "bytes": 61440,
+        "flags": 517
+      },
+      "ISP_MEM_RDR": {
+        "type": 5,
+        "device_address": 3246391296,
+        "reference_physical_address": 25165824,
+        "bytes": 262144,
+        "flags": 7
+      },
+      "ISP_SHARED_MEM": {
+        "type": 9,
+        "device_address": 3254779904,
+        "reference_physical_address": 15728640,
+        "bytes": 4096,
+        "flags": 3
+      },
+      "ISP_MDH_MEM": {
+        "type": 7,
+        "device_address": 3242196992,
+        "reference_physical_address": 3242196992,
+        "bytes": 1048576,
+        "flags": 7
+      }
+    }
+  },
+  "load_segments": {
+    "text": {
+      "image_offset": 0,
+      "device_address": 3223322624,
+      "file_bytes": 6291456,
+      "memory_bytes": 6291456
+    },
+    "data": {
+      "image_offset": 6291456,
+      "device_address": 3229614080,
+      "file_bytes": 6291456,
+      "memory_bytes": 8388608
+    },
+    "bootware": {
+      "image_offset": 0,
+      "device_address": 4294901760,
+      "file_bytes": 61440,
+      "memory_bytes": 61440
+    }
+  },
+  "emui12_reference": {
+    "sha256": "63fb685439275267b47947e9f585d5d4ce6b409d3b3abfe9621c952ff3e0f76f",
+    "bytes": 14680064,
+    "firmware_version": "v200",
+    "resource_table_offset": 12288,
+    "resource_table_bytes": 4096,
+    "resource_table_sha256": "9f7c06c8eb71ef861a660f8470ebf865f2bbf83f05703fcca18e3d688ae254ea",
+    "vrings": [
+      {
+        "device_address": 3255173120,
+        "alignment": 4096,
+        "descriptors": 256,
+        "notify_id": 1
+      },
+      {
+        "device_address": 3255185408,
+        "alignment": 4096,
+        "descriptors": 256,
+        "notify_id": 2
+      }
+    ],
+    "memory_resources": {
+      "ISP_MEM_TEXT": {
+        "type": 6,
+        "device_address": 3223322624,
+        "reference_physical_address": 3223322624,
+        "bytes": 6291456,
+        "flags": 517
+      },
+      "ISP_MEM_DATA": {
+        "type": 6,
+        "device_address": 3229614080,
+        "reference_physical_address": 3229614080,
+        "bytes": 8388608,
+        "flags": 7
+      },
+      "ISP_MEM_RDR": {
+        "type": 5,
+        "device_address": 3246391296,
+        "reference_physical_address": 25165824,
+        "bytes": 262144,
+        "flags": 7
+      },
+      "ISP_SHARED_MEM": {
+        "type": 8,
+        "device_address": 3254779904,
+        "reference_physical_address": 15728640,
+        "bytes": 4096,
+        "flags": 3
+      }
+    },
+    "release": "12.0.0.132(C432E3R1P2)"
+  },
+  "device": {
+    "boot_id": "6de6707c-3a3a-426a-b1c7-5f2057472105",
+    "kernel_build_id": "e69a856c54a1d6b6c203af9149ab8332b55e79ac",
+    "root_uid": 0,
+    "firmware_partition": "/dev/block/sdd33",
+    "firmware_partition_name": "isp_firmware_a",
+    "firmware_partition_read_only": true,
+    "firmware_partition_sha256": "596ae1c9dc09abc532fc52eb8187fa7d9a62b8021f0baabc59f614d313a048b3",
+    "camera_package": "org.lineageos.aperture",
+    "aperture_failure": "CameraX failed to build surface combinations because the stream configuration map has no color, depth or HEIC configurations.",
+    "aperture_crash_log": "work/ack-camera-reference/aperture-crash.log",
+    "aperture_crash_log_sha256": "34ab1f95ffbeb124b5f2f07864b4fb2ef4d1d6fad8303e94997b5b2a9aafde24"
+  },
+  "emui12_camera_apk": {
+    "release": "12.0.0.142(C432E3R1P2)",
+    "archive_path": "hardware-apps-20261107-133157/files/hw_product/app/HwCamera2/base-master.apk",
+    "sha256": "9ae24710e91203510bd9aa19caf95ff5e91ca00df853addc414fb31edfad11a8"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "status": "matched_pair_booted_short_android_power_scroll_cycle_and_reference_return_verified",
+  "boot_report": "reports/user-android17-261117164651921342.json",
+  "kernel_build_id": "1dc032c3e31e2072ee14e3e98c2d522f72053cf5",
+  "kernel_sha256": "4aa8dd9bc5953ae25b81bb52e241b5b2e4197af985aaf6381d7b13528c5e42e2",
+  "boot_id": "f1a221c6-fa8f-4be5-9128-bf596e6eebfa",
+  "build_jobs": 24,
+  "pair": {
+    "base_vendor_sha256": "5e902a3c4098ef835adb9adb74a3368d5cc039d02792a78c811b51206972727c",
+    "parent_cpio_sha256": "bf9852ee123e3cc258bfb8929b50262fff3fff043b98729a8e90018c6c8448d2",
+    "vendor_sha256": "32dc99b3229002bbb46be236651644592c032faeb74a9a1bb55681f01c2df1e3",
+    "cpio_sha256": "24e7e133f43c26dea816ce1a9c1c0b9361cfdab6edbea276ca857434bb18190e",
+    "composer_sha256": "d55f5731cc7b72704d65290d7e06d995eb1a2193b80d7fec52457b7418b81f24",
+    "vendor_properties_sha256": "11f1fdf944a19b905e8249617d3cf1833fd34b902ac021fe7c363867e46d2e2c",
+    "prepare_mounts_sha256": "0feb7785f22c1d200bc42028c7b774becacc85e5568109cd27675824c157a6e7"
+  },
+  "preparer": {
+    "path": "scripts/prepare_ack_display_integration.py",
+    "sha256": "fc95307bd8cbab5b88d12946a629c6248222241df051153c6b5d16da7d0e778d"
+  },
+  "evidence": {
+    "display-vendor-staging.txt": {
+      "path": "work/display-reliability/display-vendor-staging.txt",
+      "sha256": "06f86d6fda4231cddbc2e84da1ca68a55af4d2586a9e8e6bd77ace662ddea6e2"
+    },
+    "display-integrated-start.log": {
+      "path": "work/display-reliability/display-integrated-start.log",
+      "sha256": "c17a9d03bb1c34fbb55753c2d073280a19bac255e34faffe81cd9402dbecba2a"
+    },
+    "display-integrated-initial.txt": {
+      "path": "work/display-reliability/display-integrated-initial.txt",
+      "sha256": "91898ade65a7eb830fccbe8b1626fd9807fa360741a1b6e6c121de5ded8651e1"
+    },
+    "display-integrated-cycle.txt": {
+      "path": "work/display-reliability/display-integrated-cycle.txt",
+      "sha256": "42bd92f0d92e85788040bc50fbd3f6ab6c549f1d61364f34e42a17b36d6a5ea9"
+    },
+    "display-integrated-cycle.mkv": {
+      "path": "work/display-reliability/display-integrated-cycle.mkv",
+      "sha256": "2523f883fa30c81fe549e23ade513abd1ed78aa593a2934eaf54a1f709464e05"
+    },
+    "display-integrated-cycle.mkv.capture.json": {
+      "path": "work/display-reliability/display-integrated-cycle.mkv.capture.json",
+      "sha256": "cd72a854b4b9979d62dd92d60660cce565743362d70c605e502489390bc067c8"
+    },
+    "display-integrated-pre-return.txt": {
+      "path": "work/display-reliability/display-integrated-pre-return.txt",
+      "sha256": "e545360e16b7397b09dd77a143f8766cb9606c76f8ebcc6edbb5cfc330049cb5"
+    },
+    "reference_return": {
+      "path": "work/display-reliability/display-integrated-reference-return.txt",
+      "sha256": "931b0acfa3a03925043071a0798f319705852316a4556e1237fde5bfdef16482"
+    }
+  },
+  "observations": [
+    "Vendor image content/ownership/mode/SELinux checks and e2fsck passed. Parent cpio differs only in rebuilt native init.",
+    "New vendor staged as a fresh inode193336 distinct from upload192753. Full image hash and FS_IOC_GET_ENCRYPTION_POLICY=ENODATA verified. Old vendor preserved unchanged.",
+    "Normal launcher selected the matched display cpio, mount template and vendor hash. Preflash checked ENODATA for system, vendor and data. Fresh battery calibration compared; full flash/readback and reference restore/readback passed.",
+    "Android selected read-only loop1 backing /unencrypted/lya-ack/vendor-display-v1.img, patched composer hash and built-in release-sync1. No composer bind mount or runtime property override applied.",
+    "Inspected video: dark interval, wake to Settings and changed rows after scrolling. SurfaceFlinger PID3044 unchanged, boot complete1, taint0; captured dmesg contains no BUG/Oops/WARNING/panic/SError or direct/panel timeout/failure.",
+    "Controlled return to reference Android verified root, boot completion, full kernel/ramdisk hashes and real battery100%,35.0C."
+  ],
+  "limitations": [
+    "Rails/reset/PHY/DSC remain retained; native cold start and Android brightness policy unfinished.",
+    "Retained same-buffer/alias resubmission and short suspend/resume acceptance remain open.",
+    "Earlier low-exposure diagonal bands remain of unresolved optical/display origin. This bounded capture is not complete visual-corruption acceptance.",
+    "Permissive SELinux, ART skip and return watchdog remain diagnostic settings."
+  ]
+}

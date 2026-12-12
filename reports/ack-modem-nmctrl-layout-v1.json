@@ -1,0 +1,76 @@
+{
+  "status": "shared_record_layouts_match",
+  "archive_sha256": "3101918165557079aff31d3839b32f398cca5e1a7d481cc41cca4c7d741d9286",
+  "source_build": "work/ack-modem-all-v9",
+  "input_commands_sha256": "e75d302dc7c6b9bc173771471ab93338f809d174626f8cba654ecb21caea34ea",
+  "patched_source_sha256": "1cc1fde4c12d4dee8d2e5c94b53fabf8f2048ad2bdf41a5514cd8cf51205be56",
+  "records": [
+    {
+      "name": "NM_IPV4_PDN_INFO_STRU",
+      "bytes": 16,
+      "alignment": 4,
+      "complete_field_layout_sha256": "fe23713abecf7a14fa4fbc4edaa6c12161ac7bc5fd1b02a193228eed15c82c95"
+    },
+    {
+      "name": "NM_IPV6_PDN_INFO_STRU",
+      "bytes": 56,
+      "alignment": 4,
+      "complete_field_layout_sha256": "f7250538dbdb175de7eff4dd6254341933fbcbc87b378d6a5cbdab30db37384f"
+    },
+    {
+      "name": "NM_SOCK_PORT_INFO_STRU",
+      "bytes": 4,
+      "alignment": 2,
+      "complete_field_layout_sha256": "b272afc84f4efac8f9fbded3b5153e01542466a45bc2c4b661a5fa6a6d4dfe78"
+    },
+    {
+      "name": "NM_PDN_INFO_CONFIG_STRU",
+      "bytes": 88,
+      "alignment": 4,
+      "complete_field_layout_sha256": "9c1b202ba3d40a44fc5e8481da2d4318353e4822eb60bf20c9611e4dea9337fb"
+    },
+    {
+      "name": "NM_PDN_DEACT_IND_STRU",
+      "bytes": 4,
+      "alignment": 2,
+      "complete_field_layout_sha256": "47f20de591bf4f07cc2e3f052bb81da4ad4691bb10e92d9d1b2ef165b561038c"
+    },
+    {
+      "name": "NM_IMS_PORT_RANGE_STRU",
+      "bytes": 4,
+      "alignment": 2,
+      "complete_field_layout_sha256": "b7e452974ccc6af230b1eafdb3fbf133393dad8547eca438ed770a37ebd1b1a3"
+    },
+    {
+      "name": "NM_RESERVED_PORTS_CONFIG_STRU",
+      "bytes": 136,
+      "alignment": 4,
+      "complete_field_layout_sha256": "1563b7df5c6235723947220e1fd222da540e8f4da2668cfdbb040c3801820455"
+    },
+    {
+      "name": "NM_SOCKET_EXCEPTION_IND_STRU",
+      "bytes": 92,
+      "alignment": 4,
+      "complete_field_layout_sha256": "338994606ad605a0c836c2f479527a01bc24e10eeeed9ae0238cc5e551344ec6"
+    },
+    {
+      "name": "NM_SIP_PORTS_RANGE_STRU",
+      "bytes": 20,
+      "alignment": 2,
+      "complete_field_layout_sha256": "61e54cedd5116f560b43b6aae017d79bffe48d196f85bb2e169d26c23de6bf06"
+    },
+    {
+      "name": "NM_MSG_STRU",
+      "bytes": 144,
+      "alignment": 4,
+      "complete_field_layout_sha256": "17e596f0c13c78dfecc72579572ef77e441cf824ec4317ca78ffda1c27b9a2c6"
+    }
+  ],
+  "scope": "All 10 named records in the selected shared headers; full field/type/offset/size/alignment dumps match.",
+  "limitations": [
+    "Compile-time layout evidence only; no firmware communication or cellular acceptance.",
+    "Private kernel structures intentionally changed; native alignment has separate compiler assertions.",
+    "The original source alone downgrades pragma-pack errors and aliases bare string/stdarg headers to kernel headers."
+  ],
+  "normalization": "Only staging-root paths in anonymous record source locations are normalized; field types, offsets, sizes and alignments remain exact."
+}

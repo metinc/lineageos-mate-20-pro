@@ -1,0 +1,117 @@
+--- a/drivers/hisi/modem/include/drv/acore/mdrv_usb.h
++++ b/drivers/hisi/modem/include/drv/acore/mdrv_usb.h
+@@ -137,7 +137,7 @@
+ typedef void (*USB_UDI_ENABLE_CB_T)(void);
+ typedef void (*USB_UDI_DISABLE_CB_T)(void);
+ 
+-#ifdef CONFIG_USB
++#if defined(CONFIG_USB_GADGET) || defined(CONFIG_USB_GADGET_MODULE)
+ /*****************************************************************************
+  *  函 数 名  : mdrv_usb_reg_enablecb
+  *  功能描述  : 协议栈注册USB使能通知回调函数
+@@ -179,11 +179,11 @@
+ #else
+ static inline unsigned int mdrv_usb_reg_enablecb(USB_UDI_ENABLE_CB_T pFunc)
+ {
+-	return 0;
++    return (unsigned int)-1;
+ }
+ static inline unsigned int mdrv_usb_reg_disablecb(USB_UDI_DISABLE_CB_T pFunc)
+ {
+-	return 0;
++    return (unsigned int)-1;
+ }
+ #endif /*CONFIG_BALONG_PCIE_CDEV*/
+ #endif
+--- a/drivers/hisi/modem/drv/diag/ppm/OmCommonPpm.c
++++ b/drivers/hisi/modem/drv/diag/ppm/OmCommonPpm.c
+@@ -711,7 +711,8 @@
+     memset(g_astOMPortUDIHandle, BSP_ERROR, sizeof(g_astOMPortUDIHandle));
+     scm_SpinLockInit(&g_stPpmPortSwitchSpinLock);
+ 
+-#if defined(CONFIG_USB) || defined(CONFIG_BALONG_PCIE_CDEV)
++#if defined(CONFIG_USB_GADGET) || defined(CONFIG_USB_GADGET_MODULE) || \
++    defined(CONFIG_BALONG_PCIE_CDEV)
+     usb = PPM_UsbPortInit();
+ #endif
+     vcom = PPM_VComPortInit();
+--- a/drivers/hisi/modem/drv/adp/adp_usb.c
++++ b/drivers/hisi/modem/drv/adp/adp_usb.c
+@@ -47,8 +47,11 @@
+  */
+ 
+ /*lint -save -e570 -e537 -e713*/
++#include <linux/errno.h>
+ #include "mdrv_usb.h"
++#ifdef CONFIG_BALONG_USB_ACM_BACKEND
+ #include "../../adrv/adrv.h"
++#endif
+ 
+ 
+ /********************************************************
+@@ -62,7 +65,13 @@
+ ********************************************************/
+ unsigned int mdrv_usb_reg_enablecb(USB_UDI_ENABLE_CB_T pFunc)
+ {
+-    return BSP_USB_RegUdiEnableCB((USB_ENABLE_CB_T) pFunc);
++#ifdef CONFIG_BALONG_USB_ACM_BACKEND
++    if (pFunc)
++        return BSP_USB_RegUdiEnableCB(pFunc);
++    return (unsigned int)-EINVAL;
++#else
++    return (unsigned int)-ENODEV;
++#endif
+ }
+ 
+ /********************************************************
+@@ -76,7 +85,13 @@
+ ********************************************************/
+ unsigned int mdrv_usb_reg_disablecb(USB_UDI_DISABLE_CB_T pFunc)
+ {
+-	return BSP_USB_RegUdiDisableCB((USB_DISABLE_CB_T) pFunc);
++#ifdef CONFIG_BALONG_USB_ACM_BACKEND
++    if (pFunc)
++        return BSP_USB_RegUdiDisableCB(pFunc);
++    return (unsigned int)-EINVAL;
++#else
++    return (unsigned int)-ENODEV;
++#endif
+ }
+ 
+ 
+--- a/drivers/hisi/modem/drv/udi/adp_udi.c
++++ b/drivers/hisi/modem/drv/udi/adp_udi.c
+@@ -50,7 +50,7 @@
+ #include <linux/err.h>
+ #include "udi_balong.h"
+ 
+-#ifdef CONFIG_USB_SUPPORT
++#ifdef CONFIG_BALONG_USB_ACM_BACKEND
+ #include "../../adrv/adrv.h"
+ 
+ #define UDI_USB_ACM_CAPA (UDI_CAPA_BLOCK_READ | UDI_CAPA_BLOCK_WRITE | \
+@@ -99,7 +99,7 @@
+ #endif
+ 
+ const UDI_ADP_INIT_CB_T g_udiInitFuncTable[UDI_DEV_MAX] = {
+-#ifdef CONFIG_USB_SUPPORT
++#ifdef CONFIG_BALONG_USB_ACM_BACKEND
+ 	[UDI_DEV_USB_ACM] = udi_acm_init,
+ #endif
+ };
+--- a/drivers/hisi/modem/drv/udi/Kconfig
++++ b/drivers/hisi/modem/drv/udi/Kconfig
+@@ -8,4 +8,11 @@
+ 	tristate "support udi"
+ 	default n
+ 	help
+-	  udi driver
+\ No newline at end of file
++	  udi driver
++
++config BALONG_USB_ACM_BACKEND
++	bool
++	depends on USB_GADGET
++	help
++	  Selected by a gadget function supplying the Balong ACM operations
++	  and UDI enable and disable callback registration.

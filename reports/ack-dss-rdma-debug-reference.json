@@ -1,0 +1,20 @@
+{
+  "status": "reference_debug_registers_identified_semantics_and_live_reads_unverified",
+  "inputs": {
+    "work/reference/huawei-lya-harmony4/dfc-selected/Code_Opensource/kernel/drivers/hisi/ap/platform/kirin980/soc_dss_interface.h": "51eedcfdc744d98ffe71649a8f8555e7f38d7e39bd8ed5b37d09adb7c0c3a09e",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_overlay_cmdlist_utils.c": "b4aae0ebb627024c4dfb90062677aabcd86792212cb2757a851fe560488e7333",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_overlay_utils_dssv501.c": "8342e14eaf717841019d074b8e237210b09aa4690850f11ae46e47be3bb3d2ac",
+    "device/huawei/lya/ack/display/lya-boot-display.c": "9912091637dc41a92be2121715c4c7ce395ee2c4fda23a26b1b6a34ee1fad3ff",
+    "device/huawei/lya/ack/display/lya-dss-kms-direct.inc": "0b0d44ac4fc54127463b1377dacbebb54044bfea0371878e5a2173b78bbd3f10"
+  },
+  "observations": [
+    "Kirin 980 header defines D2 DMA offset 0x50000 and DMA_BUF_DBG0/1 offsets 0x838/0x83c relative to the channel DMA base.",
+    "The current ACK device maps the D2 channel at 0xe8650000 as a 0x1000-byte register window, so these candidate addresses fall within that mapped window.",
+    "The newer Huawei driver reads both debug registers in command-list timeout diagnostics; it does not decode fields there or use them to establish buffer release."
+  ],
+  "limitations": [
+    "The header provides no field definitions or read side effects for these registers.",
+    "No register was accessed on the phone and no value is known.",
+    "Neither source establishes that either register proves outstanding reads have drained. Do not use the values to release buffers."
+  ]
+}

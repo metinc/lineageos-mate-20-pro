@@ -1,0 +1,61 @@
+--- a/arch/arm64/kernel/head.S
++++ b/arch/arm64/kernel/head.S
+@@ -351,6 +351,8 @@
+ 	msr	sctlr_el1, x0
+ 	isb
+ #ifdef CONFIG_HUAWEI_LYA_DIAG
++	cmp	x19, #2
++	b.eq	lya_ack_initial_sctlr_continue
+ 	b	lya_ack_initial_write_begin
+ 	.global lya_ack_initial_sctlr_continue
+ lya_ack_initial_sctlr_continue:
+@@ -413,6 +415,7 @@
+ 	 * cores are held until we're ready for them to initialise.
+ 	 */
+ SYM_FUNC_START(secondary_holding_pen)
++	mov	x19, #2			// secondary: skip primary-only diagnostics
+ 	mov	x0, xzr
+ 	bl	init_kernel_el			// w0=cpu_boot_mode
+ 	mrs	x2, mpidr_el1
+@@ -431,6 +434,7 @@
+ 	 * be used where CPUs are brought online dynamically by the kernel.
+ 	 */
+ SYM_FUNC_START(secondary_entry)
++	mov	x19, #2			// secondary: skip primary-only diagnostics
+ 	mov	x0, xzr
+ 	bl	init_kernel_el			// w0=cpu_boot_mode
+ 	b	secondary_startup
+@@ -535,6 +539,12 @@
+  */
+ 	.section ".idmap.text","a"
+ SYM_FUNC_START(__enable_mmu)
++#ifdef CONFIG_HUAWEI_LYA_DIAG
++	/* Secondary CPUs have no valid stack here. The early display and
++	 * register capture are primary-only and must never run on them. */
++	cmp	x19, #2
++	b.eq	.Llya_secondary_enable_mmu
++#endif
+ 	/* Diagnostic target forces maxcpus=1; x0..x3 and LR stay intact. */
+ 	lya_entry_checkpoint 5, "ACK 06: MMU FUNCTION ENTERED"
+ 	mrs	x3, ID_AA64MMFR0_EL1
+@@ -581,6 +591,20 @@
+ .Llya_mmu_enabled:
+ #endif
+ 	ret
++#ifdef CONFIG_HUAWEI_LYA_DIAG
++.Llya_secondary_enable_mmu:
++	mrs	x3, ID_AA64MMFR0_EL1
++	ubfx	x3, x3, #ID_AA64MMFR0_EL1_TGRAN_SHIFT, 4
++	cmp	x3, #ID_AA64MMFR0_EL1_TGRAN_SUPPORTED_MIN
++	b.lt	__no_granule_support
++	cmp	x3, #ID_AA64MMFR0_EL1_TGRAN_SUPPORTED_MAX
++	b.gt	__no_granule_support
++	phys_to_ttbr x2, x2
++	msr	ttbr0_el1, x2
++	load_ttbr1 x1, x1, x3
++	set_sctlr_el1 x0
++	ret
++#endif
+ SYM_FUNC_END(__enable_mmu)
+ 
+ #ifdef CONFIG_ARM64_VA_BITS_52

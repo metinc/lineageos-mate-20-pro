@@ -1,0 +1,523 @@
+{
+  "adbd_runtime_contract_to_resolve_before_packaging": {
+    "authentication": "Preserve authenticated ADB using the already trusted host public key in /adb_keys, with ro.adb.secure policy explicitly enabled. Never copy the host private key. Local libadbd_auth supports /adb_keys and logs that missing framework socket disables prompts; unknown-key approval cannot depend on Android UI.",
+    "host_validation": "Before hardware packaging, run a matching AArch64 recovery runtime in a suitable QEMU environment to verify loader startup, auth-key handling, shell exec and FunctionFS readiness/reconnect; no such userspace runtime test has been performed here.",
+    "kernel_interfaces": [
+      "CONFIG_AIO for current adbd Linux AIO USB path",
+      "FunctionFS/configfs gadget support",
+      "UNIX sockets, epoll/eventfd/timerfd and ordinary process/syscall support",
+      "PTY/devpts if interactive shell is required"
+    ],
+    "properties_and_privileges": "main.cpp defaults ro.secure to true (drops to shell) and reads ro.debuggable/service.adb.root/ro.adb.secure. Decide explicit recovery defaults/bootstrapping; do not rely on unavailable property-area defaults to provide root or authentication.",
+    "property_readiness": "SetProperty(sys.usb.ffs.ready,1) is not a usable startup handshake without a property server. Missing setter alone does not justify asserting ready; test actual FunctionFS descriptor availability and daemon liveness.",
+    "security_runtime": "The prototype must explicitly document recovery SELinux/capability behavior and avoid passing production root_seclabel values without matching loaded policy.",
+    "shell": "Package /system/bin/sh, its dependencies and a deterministic PATH. Add devpts/ptmx for interactive shell; test noninteractive shell separately.",
+    "transport": "Keep a USB-only diagnostic transport. main.cpp starts default TCP listeners when USB ep0 is missing; verify the selected recovery adaptation cannot silently fall back to TCP."
+  },
+  "current_init": {
+    "behavior": "Freestanding AArch64 syscall-only PID1, mounts proc/sysfs and writes timed kmsg heartbeats.",
+    "current_kernel_image_gzip_bytes": 2149148,
+    "missing": [
+      "Process supervision/reaping and exec environment",
+      "Bionic linker/runtime",
+      "devtmpfs or required static device nodes, devpts and a shell/toolbox",
+      "configfs gadget and FunctionFS setup",
+      "Explicit adbd privilege/auth/property configuration",
+      "FunctionFS readiness and UDC binding coordination"
+    ],
+    "partition_bytes": 25165824,
+    "path": "device/huawei/lya/ack/diag-init.c",
+    "size_limit": "Measure final recompressed Huawei image against existing24MiB partition; sum of uncompressed files does not establish fit."
+  },
+  "existing_candidate": {
+    "adbd": {
+      "bits": 64,
+      "bytes": 2657280,
+      "interpreter": "/system/bin/linker64",
+      "machine": "EM_AARCH64",
+      "needed": [
+        "libadbd_fs.so",
+        "liblog.so",
+        "libselinux.so",
+        "libbase.so",
+        "libprocessgroup.so",
+        "libadbd_auth.so",
+        "libcrypto.so",
+        "adbd_flags_c_lib.so",
+        "libbinder_ndk.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ],
+      "sha256": "93e04416c0a6dfc4910ac4fc3b12701129eddba3afac9ad67658baa140c2dfd0",
+      "source": "work/out-vanilla/target/product/lya/apex/com.android.adbd/bin/adbd"
+    },
+    "closure": [
+      {
+        "bits": 64,
+        "bytes": 2657280,
+        "interpreter": "/system/bin/linker64",
+        "machine": "EM_AARCH64",
+        "needed": [
+          "libadbd_fs.so",
+          "liblog.so",
+          "libselinux.so",
+          "libbase.so",
+          "libprocessgroup.so",
+          "libadbd_auth.so",
+          "libcrypto.so",
+          "adbd_flags_c_lib.so",
+          "libbinder_ndk.so",
+          "libc++.so",
+          "libc.so",
+          "libm.so",
+          "libdl.so"
+        ],
+        "sha256": "93e04416c0a6dfc4910ac4fc3b12701129eddba3afac9ad67658baa140c2dfd0",
+        "source": "work/out-vanilla/target/product/lya/apex/com.android.adbd/bin/adbd"
+      },
+      {
+        "bits": 64,
+        "bytes": 293912,
+        "interpreter": "/system/bin/linker64",
+        "machine": "EM_AARCH64",
+        "needed": [
+          "libc.so"
+        ],
+        "sha256": "50cf9331296301f0cadcab8de5d1a55e86182f7fa24d3f35a1d8567f625dd5c4",
+        "source": "work/out-vanilla/target/product/lya/system/bin/sh"
+      },
+      {
+        "bits": 64,
+        "bytes": 578464,
+        "interpreter": "/system/bin/linker64",
+        "machine": "EM_AARCH64",
+        "needed": [
+          "libcrypto.so",
+          "liblog.so",
+          "libselinux.so",
+          "libz.so",
+          "libc.so",
+          "libm.so",
+          "libdl.so"
+        ],
+        "sha256": "0909c851f4515bcef4e7392c0f402ec4866bdf30dcfc605b24913f7ce77c9110",
+        "source": "work/out-vanilla/target/product/lya/system/bin/toybox"
+      },
+      {
+        "bits": 64,
+        "bytes": 2437960,
+        "interpreter": null,
+        "machine": "EM_AARCH64",
+        "needed": [],
+        "sha256": "c7a90d968a262b29ff6cea63c438540bfb31e70a380c6c628a3e0158d84196eb",
+        "source": "work/out-vanilla/target/product/lya/apex/com.android.runtime/bin/linker64"
+      },
+      {
+        "bits": 64,
+        "bytes": 40296,
+        "interpreter": null,
+        "machine": "EM_AARCH64",
+        "needed": [
+          "libprocessgroup.so",
+          "libc++.so",
+          "libc.so",
+          "libm.so",
+          "libdl.so"
+        ],
+        "sha256": "56bbecdd404e4ed718d3338c51dbf123774efb3b71ab55457674b6fdb9c5ee7e",
+        "source": "work/out-vanilla/target/product/lya/system/lib64/libadbd_fs.so"
+      },
+      {
+        "bits": 64,
+        "bytes": 65760,
+        "interpreter": null,
+        "machine": "EM_AARCH64",
+        "needed": [
+          "libc++.so",
+          "libc.so",
+          "libm.so",
+          "libdl.so"
+        ],
+        "sha256": "904faabb5b296ef45cb05bde1a73040ae9072fd8f04c6561629c7067633553d4",
+        "source": "work/out-vanilla/target/product/lya/system/lib64/liblog.so"
+      },
+      {
+        "bits": 64,
+        "bytes": 110824,
+        "interpreter": null,
+        "machine": "EM_AARCH64",
+        "needed": [
+          "libpcre2.so",
+          "liblog.so",
+          "libpackagelistparser.so",
+          "libc.so"
+        ],
+        "sha256": "1b4e3b0a69251dddbb341571b7d6a95f8756b8d8c089ccadb7a4847e0394731f",
+        "source": "work/out-vanilla/target/product/lya/system/lib64/libselinux.so"
+      },
+      {
+        "bits": 64,
+        "bytes": 198040,
+        "interpreter": null,
+        "machine": "EM_AARCH64",
+        "needed": [
+          "liblog.so",
+          "libc++.so",
+          "libc.so",
+          "libm.so",
+          "libdl.so"
+        ],
+        "sha256": "a421474382df8344ee275f8f87f017c662ea37765c5b51c6657e32865da8129d",
+        "source": "work/out-vanilla/target/product/lya/apex/com.android.adbd/lib64/libbase.so"
+      },
+      {
+        "bits": 64,
+        "bytes": 371384,
+        "interpreter": null,
+        "machine": "EM_AARCH64",
+        "needed": [
+          "libbase.so",
+          "libc++.so",
+          "libc.so",
+          "libm.so",
+          "libdl.so"
+        ],
+        "sha256": "24cc61616c9c5125ee0b3486df538962c2e52d8fb11e4a3ff09288c408decd2c",
+        "source": "work/out-vanilla/target/product/lya/apex/com.android.adbd/lib64/libprocessgroup.so"
+      },
+      {
+        "bits": 64,
+        "bytes": 299304,
+        "interpreter": null,
+        "machine": "EM_AARCH64",
+        "needed": [
+          "libc.so",
+          "libm.so",
+          "libdl.so"
+        ],
+        "sha256": "2946ba25e491026399356f4e0386bb99ed53fa95f9594d8b8ecaee352567b360",
+        "source": "work/out-vanilla/target/product/lya/system/lib64/libadbd_auth.so"
+      },
+      {
+        "bits": 64,
+        "bytes": 1831256,
+        "interpreter": null,
+        "machine": "EM_AARCH64",
+        "needed": [
+          "libc.so",
+          "libm.so",
+          "libdl.so"
+        ],
+        "sha256": "7d9df683c5f330583f4e31d0ded2ccc0990d35a6d4b830b7537706edd8564296",
+        "source": "work/out-vanilla/target/product/lya/apex/com.android.adbd/lib64/libcrypto.so"
+      },
+      {
+        "bits": 64,
+        "bytes": 14696,
+        "interpreter": null,
+        "machine": "EM_AARCH64",
+        "needed": [
+          "libaconfig_storage_read_api_cc.so",
+          "libbase.so",
+          "liblog.so",
+          "libc++.so",
+          "libc.so",
+          "libm.so",
+          "libdl.so"
+        ],
+        "sha256": "e7c83aaeb645b04a7ae8743ecc1b0bae88b9bc6205ad57d9d6a3da4977cf8d82",
+        "source": "work/out-vanilla/target/product/lya/apex/com.android.adbd/lib64/adbd_flags_c_lib.so"
+      },
+      {
+        "bits": 64,
+        "bytes": 176696,
+        "interpreter": null,
+        "machine": "EM_AARCH64",
+        "needed": [
+          "libbinder.so",
+          "liblog.so",
+          "libutils.so",
+          "libc++.so",
+          "libc.so",
+          "libm.so",
+          "libdl.so"
+        ],
+        "sha256": "218d8c67e3b4788b3c6dbefe6073de6da7afcdc10c5eb829846f4cf04d561228",
+        "source": "work/out-vanilla/target/product/lya/system/lib64/libbinder_ndk.so"
+      },
+      {
+        "bits": 64,
+        "bytes": 1154016,
+        "interpreter": null,
+        "machine": "EM_AARCH64",
+        "needed": [
+          "libc.so",
+          "libm.so",
+          "libdl.so"
+        ],
+        "sha256": "b3f9261acf0dc87a012eb19a1d632dab5a78a0991aa3c0ff7af351b28eb38953",
+        "source": "work/out-vanilla/target/product/lya/apex/com.android.adbd/lib64/libc++.so"
+      },
+      {
+        "bits": 64,
+        "bytes": 1288952,
+        "interpreter": null,
+        "machine": "EM_AARCH64",
+        "needed": [
+          "ld-android.so",
+          "libdl.so"
+        ],
+        "sha256": "efb5081b6f577bfd973335e13ad7246f00fc432a69e03fe57cc5cf797b586225",
+        "source": "work/out-vanilla/target/product/lya/apex/com.android.runtime/lib64/bionic/libc.so"
+      },
+      {
+        "bits": 64,
+        "bytes": 232608,
+        "interpreter": null,
+        "machine": "EM_AARCH64",
+        "needed": [
+          "libc.so"
+        ],
+        "sha256": "9089e7c0c1e1ef31173b85a4ff742c6266d8f1bc784e944962359ccd079d44d3",
+        "source": "work/out-vanilla/target/product/lya/apex/com.android.runtime/lib64/bionic/libm.so"
+      },
+      {
+        "bits": 64,
+        "bytes": 18072,
+        "interpreter": null,
+        "machine": "EM_AARCH64",
+        "needed": [
+          "ld-android.so"
+        ],
+        "sha256": "ca8474774aef76025bb405f2ca276e0e37fd1dd80544f0901885fcac61b3ee87",
+        "source": "work/out-vanilla/target/product/lya/apex/com.android.runtime/lib64/bionic/libdl.so"
+      },
+      {
+        "bits": 64,
+        "bytes": 109816,
+        "interpreter": null,
+        "machine": "EM_AARCH64",
+        "needed": [
+          "libc.so",
+          "libm.so",
+          "libdl.so"
+        ],
+        "sha256": "6a073cd076ac51f8d6c6a8151d194b94bd381646341df0e130f5473d391bb869",
+        "source": "work/out-vanilla/target/product/lya/system/lib64/libz.so"
+      },
+      {
+        "bits": 64,
+        "bytes": 375840,
+        "interpreter": null,
+        "machine": "EM_AARCH64",
+        "needed": [
+          "libc.so"
+        ],
+        "sha256": "4b057288580d6fbe65695e41b5842250ba81934e8df789c252dcaa325ac395cc",
+        "source": "work/out-vanilla/target/product/lya/system/lib64/libpcre2.so"
+      },
+      {
+        "bits": 64,
+        "bytes": 14784,
+        "interpreter": null,
+        "machine": "EM_AARCH64",
+        "needed": [
+          "liblog.so",
+          "libc++.so",
+          "libc.so",
+          "libm.so",
+          "libdl.so"
+        ],
+        "sha256": "6f8a36398736531cb9926fe82dd8361372e0f57de438005ce2be87acb63e84a9",
+        "source": "work/out-vanilla/target/product/lya/system/lib64/libpackagelistparser.so"
+      },
+      {
+        "bits": 64,
+        "bytes": 178544,
+        "interpreter": null,
+        "machine": "EM_AARCH64",
+        "needed": [
+          "libc++.so",
+          "libc.so",
+          "libm.so",
+          "libdl.so"
+        ],
+        "sha256": "f7d35cbc74a25d325ec9fc906c0c80f6b87dda53bb8895fe0e60cba661b9f7ef",
+        "source": "work/out-vanilla/target/product/lya/apex/com.android.adbd/lib64/libaconfig_storage_read_api_cc.so"
+      },
+      {
+        "bits": 64,
+        "bytes": 962560,
+        "interpreter": null,
+        "machine": "EM_AARCH64",
+        "needed": [
+          "libcutils.so",
+          "liblog.so",
+          "libutils.so",
+          "libapexsupport.so",
+          "libvndksupport.so",
+          "libc++.so",
+          "libc.so",
+          "libm.so",
+          "libdl.so"
+        ],
+        "sha256": "ce10f43000ad77a0eaac39b9c0af497107c8fd1640329712fa3e1eb347e05dc3",
+        "source": "work/out-vanilla/target/product/lya/system/lib64/libbinder.so"
+      },
+      {
+        "bits": 64,
+        "bytes": 140448,
+        "interpreter": null,
+        "machine": "EM_AARCH64",
+        "needed": [
+          "libcutils.so",
+          "liblog.so",
+          "libvndksupport.so",
+          "libc++.so",
+          "libc.so",
+          "libm.so",
+          "libdl.so"
+        ],
+        "sha256": "7cc53e87064bf88f9365afdf3bfa71bd5c70eeeba6f65a7ef792d2d43c69e4dc",
+        "source": "work/out-vanilla/target/product/lya/system/lib64/libutils.so"
+      },
+      {
+        "bits": 64,
+        "bytes": 9584,
+        "interpreter": null,
+        "machine": "EM_AARCH64",
+        "needed": [],
+        "sha256": "43b3aa2856e82d88a6f223385ce9d7318a93274e9240fa2894845abb03f93b92",
+        "source": "work/out-vanilla/target/product/lya/system/lib64/ld-android.so"
+      },
+      {
+        "bits": 64,
+        "bytes": 93800,
+        "interpreter": null,
+        "machine": "EM_AARCH64",
+        "needed": [
+          "liblog.so",
+          "libbase.so",
+          "libc++.so",
+          "libc.so",
+          "libm.so",
+          "libdl.so"
+        ],
+        "sha256": "fffc4b59d48163c6744da71fd629984af66246c072a770efb4e98f520b9aea8a",
+        "source": "work/out-vanilla/target/product/lya/apex/com.android.adbd/lib64/libcutils.so"
+      },
+      {
+        "bits": 64,
+        "bytes": 161632,
+        "interpreter": null,
+        "machine": "EM_AARCH64",
+        "needed": [
+          "libdl_android.so",
+          "liblog.so",
+          "libc++.so",
+          "libc.so",
+          "libm.so",
+          "libdl.so"
+        ],
+        "sha256": "39e1ebd3caa764efc52bcc10bee9159d368d9b18313ab25e691cbdae76191949",
+        "source": "work/out-vanilla/target/product/lya/system/lib64/libapexsupport.so"
+      },
+      {
+        "bits": 64,
+        "bytes": 14560,
+        "interpreter": null,
+        "machine": "EM_AARCH64",
+        "needed": [
+          "libdl_android.so",
+          "liblog.so",
+          "libc++.so",
+          "libc.so",
+          "libm.so",
+          "libdl.so"
+        ],
+        "sha256": "fbba11aeab4e776b0ebbfb14d931d2906736d6385036f31b9fb39c119a3b1cc4",
+        "source": "work/out-vanilla/target/product/lya/system/lib64/libvndksupport.so"
+      },
+      {
+        "bits": 64,
+        "bytes": 10168,
+        "interpreter": null,
+        "machine": "EM_AARCH64",
+        "needed": [
+          "ld-android.so"
+        ],
+        "sha256": "a80abd7789e3b2be493bc6e535af8933b61150aa8fcd403e17d404935c342cab",
+        "source": "work/out-vanilla/target/product/lya/apex/com.android.runtime/lib64/bionic/libdl_android.so"
+      }
+    ],
+    "closure_bytes": 13841256,
+    "closure_files": 28,
+    "closure_roots": [
+      "work/out-vanilla/target/product/lya/apex/com.android.adbd/bin/adbd",
+      "work/out-vanilla/target/product/lya/system/bin/sh",
+      "work/out-vanilla/target/product/lya/system/bin/toybox",
+      "work/out-vanilla/target/product/lya/apex/com.android.runtime/bin/linker64"
+    ],
+    "dependency_resolution_search_order": [
+      "work/out-vanilla/target/product/lya/apex/com.android.adbd/lib64",
+      "work/out-vanilla/target/product/lya/apex/com.android.runtime/lib64/bionic",
+      "work/out-vanilla/target/product/lya/system/lib64",
+      "work/out-vanilla/target/product/lya/system/lib64/bootstrap"
+    ],
+    "limitation": "DT_NEEDED closure is a static dependency inventory, not a proof of correct Android linker namespaces, dlopen dependencies, property services or successful startup. No runtime bundle was assembled.",
+    "product": "Existing vanilla Android17 Lineage24 build; matching libraries selected from the same product output.",
+    "unresolved_libraries": {},
+    "usable_now": false,
+    "why": "Dynamic interpreter/runtime plus Android property/privilege/auth/startup assumptions are absent from the current freestanding initramfs."
+  },
+  "future_usb_userspace_sequence": [
+    "First require the separately reviewed platform/PHY/PD implementation to expose a working UDC in peripheral/high-speed mode; the present read-only audit image must not bind or initialize USB.",
+    "Extend PID1 in a separate reviewed change: keep LCD/kmsg heartbeat and reap children; mount only RAM-backed proc/sysfs/devtmpfs/devpts/configfs as needed. Do not mount UFS/data for this diagnostic stage.",
+    "Create one ADB-only configfs gadget and ffs.adb function with reviewed descriptor IDs/power attributes; keep UDC unbound. Create/mount FunctionFS named adb at /dev/usb-ffs/adb.",
+    "Provide the recovery adbd executable, exact interpreter and full verified DSO closure, /system/bin/sh and a bounded diagnostic toolbox. Install paths must satisfy ELF interpreter and shell path; verify linker namespace behavior explicitly.",
+    "Launch adbd after ep0 exists. Its usb_ffs.cpp writes FunctionFS descriptors/strings then opens ep1/ep2. Normal Android signals sys.usb.ffs.ready; this PID1 has no Android property service, so implement and test an explicit readiness handshake or endpoint readiness plus child-liveness checks.",
+    "Bind the selected UDC only after descriptors/endpoints are ready. If the child dies, leave/unbind gadget under a separately reviewed lifecycle policy; no reboot loop or automatic regulator cycling.",
+    "Validate host enumeration, authenticated adb devices, adb shell identity/dmesg reads, pull of a temporary RAM file, cable replug and a bounded repeated-connect test before claiming USB-ADB success."
+  ],
+  "not_proven": [
+    "Functional adbd under syscall-only init",
+    "Recovery binary availability/DSO closure until built",
+    "Android property/auth startup policy",
+    "FunctionFS descriptors and stable host enumeration",
+    "ADB connection on ACK hardware",
+    "Final24MiB image fit"
+  ],
+  "preferred_next_candidate": {
+    "already_built": false,
+    "basis": "Same pinned local AOSP/Lineage source and full shell/file-sync services; recovery target explicitly excludes Binder/ABB and several APEX-specific flag/pairing dependencies.",
+    "module": "adbd.recovery",
+    "rejected_candidate": "minadbd: local recovery source explicitly provides sideload services only; it is not a substitute for adb shell/pull.",
+    "source": "work/android/packages/modules/adb/Android.bp",
+    "static_binary": false,
+    "static_binary_note": "Current Android.bp does not declare static_executable; verify final built ELF and package its matching recovery runtime rather than assuming static linkage."
+  },
+  "saved_reference_role": {
+    "controller_path": "/sys/devices/platform/amba/fdf0c000.i2c/i2c-3/3-004e/hw_pd/type_c_port0/otg_default",
+    "data_role": "device",
+    "limitation": "Working4.9 framework observation; not evidence that ACK USB works.",
+    "mode": "ufp",
+    "power_role": "sink",
+    "source": "work/kernel-ack-6.18/usb-bringup/reference-20261110/typec-role.txt"
+  },
+  "scope": "Local source/ELF/dependency inspection plus already saved reference facts. No adbd execution, build, gadget setup or device command performed by this review.",
+  "source_hashes": {
+    "device/huawei/lya/ack/diag-init.c": "ab70b5a027059b5793a9d8453dd07c7834df2b84f701876d40ce09e8ca722a97",
+    "work/android/bootable/recovery/minadbd/Android.bp": "6d534e8391768e8fbbb9a8a163e65a63cced637907113d8b1773821515b10985",
+    "work/android/frameworks/native/libs/adbd_auth/adbd_auth.cpp": "a402c02b311bec653527d0f49a216a255dbbeecbb5247ff737916b64f3458979",
+    "work/android/packages/modules/adb/Android.bp": "3da825956cea777e7fa18a82f1d4adaa3992113776b68d4b1f60cc0755001721",
+    "work/android/packages/modules/adb/daemon/auth.cpp": "ea157576c764ee62984f0e389e8a1430877e015bdef8b5ae3a86a0aba07943a9",
+    "work/android/packages/modules/adb/daemon/main.cpp": "aef27de53c942f07b11dcbae8191d3f070d0683e3970bdc2ac2abf12c2625244",
+    "work/android/packages/modules/adb/daemon/shell_service.cpp": "9ffcf2dc8c9f0077a27221b4a5406d7016e0729737b725f08c0b5b75bbb912be",
+    "work/android/packages/modules/adb/daemon/usb.cpp": "0b6d1ca8976541f0d7b5a0e6deb449dca3273aca4c48658b7f04b3ccc6ccc9f7",
+    "work/android/packages/modules/adb/daemon/usb_ffs.cpp": "8d12d7684250b13f159b451815ffe869644919358319f66cf79ebbe164a8fd75",
+    "work/android/system/core/rootdir/init.usb.configfs.rc": "1384154db54fe5a8b3fb62f9c8e9c6732c379066c941364c25d853ac55aa994b"
+  },
+  "status": "read_only_local_userspace_design_no_initramfs_or_device_changes"
+}

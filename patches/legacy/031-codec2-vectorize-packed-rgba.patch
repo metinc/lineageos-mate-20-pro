@@ -1,0 +1,124 @@
+diff --git a/media/codec2/sfplugin/utils/Codec2BufferUtils.cpp b/media/codec2/sfplugin/utils/Codec2BufferUtils.cpp
+--- a/media/codec2/sfplugin/utils/Codec2BufferUtils.cpp
++++ b/media/codec2/sfplugin/utils/Codec2BufferUtils.cpp
+@@ -21,6 +21,10 @@
+ #include <utils/Trace.h>
+ 
+ #include <libyuv.h>
++
++#if defined(__ARM_NEON)
++#include <arm_neon.h>
++#endif
+ 
+ #include <list>
+ #include <mutex>
+@@ -629,6 +633,59 @@
+     { { 47, 157, 16 }, { -26, -86, 112 }, { 112, -102, -10 } }, /* RANGE_LIMITED */
+ };
+ 
++#if defined(__ARM_NEON)
++template <bool kBlueFirst>
++static size_t ConvertPacked32YUVRow(const uint8_t *src, size_t width,
++        uint8_t *dstY, uint8_t *dstU, uint8_t *dstV, const int16_t weights[3][3],
++        uint8_t minValue, uint8_t maxLuma, uint8_t maxChroma) {
++    const uint8x16_t lumaMin = vdupq_n_u8(minValue);
++    const uint8x16_t lumaMax = vdupq_n_u8(maxLuma);
++    const uint8x8_t chromaMin = vdup_n_u8(minValue);
++    const uint8x8_t chromaMax = vdup_n_u8(maxChroma);
++
++    size_t x = 0;
++    // When the mapper omits alpha, the final pixel may end at its blue sample.
++    // Keep at least one following pixel inside the row for every four-byte load.
++    for (; x + 16 < width; x += 16) {
++        const uint8x16x4_t px = vld4q_u8(src + x * 4);
++        const uint8x16_t r = px.val[kBlueFirst ? 2 : 0];
++        const uint8x16_t g = px.val[1];
++        const uint8x16_t b = px.val[kBlueFirst ? 0 : 2];
++
++        auto luma = [&](uint8x8_t red, uint8x8_t green, uint8x8_t blue) {
++            uint16x8_t sum = vmulq_n_u16(vmovl_u8(red), weights[0][0]);
++            sum = vmlaq_n_u16(sum, vmovl_u8(green), weights[0][1]);
++            sum = vmlaq_n_u16(sum, vmovl_u8(blue), weights[0][2]);
++            return vqadd_u8(vshrn_n_u16(sum, 8), vdup_n_u8(minValue));
++        };
++        uint8x16_t y = vcombine_u8(luma(vget_low_u8(r), vget_low_u8(g), vget_low_u8(b)),
++                luma(vget_high_u8(r), vget_high_u8(g), vget_high_u8(b)));
++        vst1q_u8(dstY + x, vminq_u8(lumaMax, vmaxq_u8(lumaMin, y)));
++
++        if (dstU) {
++            // The scalar conversion takes chroma from the top-left pixel.
++            auto evenPixels = [](uint8x16_t channel) {
++                return vreinterpretq_s16_u16(vmovl_u8(vget_low_u8(
++                        vuzpq_u8(channel, channel).val[0])));
++            };
++            const int16x8_t red = evenPixels(r);
++            const int16x8_t green = evenPixels(g);
++            const int16x8_t blue = evenPixels(b);
++            auto chroma = [&](const int16_t *w) {
++                int16x8_t sum = vmulq_n_s16(red, w[0]);
++                sum = vmlaq_n_s16(sum, green, w[1]);
++                sum = vmlaq_n_s16(sum, blue, w[2]);
++                const uint8x8_t value = vqmovun_s16(vaddq_s16(vshrq_n_s16(sum, 8), vdupq_n_s16(128)));
++                return vmin_u8(chromaMax, vmax_u8(chromaMin, value));
++            };
++            vst1_u8(dstU + x / 2, chroma(weights[1]));
++            vst1_u8(dstV + x / 2, chroma(weights[2]));
++        }
++    }
++    return x;
++}
++#endif
++
+ status_t ConvertRGBToPlanarYUV(
+         uint8_t *dstY, size_t dstStride, size_t dstVStride, size_t bufferSize,
+         const C2GraphicView &src, C2Color::matrix_t colorMatrix, C2Color::range_t colorRange) {
+@@ -658,9 +715,48 @@
+     uint8_t maxLvlLuma =  colorRange == C2Color::RANGE_FULL ? 255 : 235;
+     uint8_t maxLvlChroma =  colorRange == C2Color::RANGE_FULL ? 255 : 240;
+ 
++#if defined(__ARM_NEON)
++    const C2PlaneInfo &red = layout.planes[C2PlanarLayout::PLANE_R];
++    const C2PlaneInfo &green = layout.planes[C2PlanarLayout::PLANE_G];
++    const C2PlaneInfo &blue = layout.planes[C2PlanarLayout::PLANE_B];
++    // GraphicBufferMapper describes RGBA_8888 and RGBX_8888 as three RGB components.
++    const bool rgb = layout.type == C2PlanarLayout::TYPE_RGB && layout.numPlanes == 3;
++    const bool rgba = layout.type == C2PlanarLayout::TYPE_RGBA && layout.numPlanes == 4;
++    bool packed = false;
++    bool blueFirst = false;
++    if ((rgb || rgba) && layout.rootPlanes == 1 && src.crop().width == src.width() &&
++            src.crop().width <= dstStride && src.crop().height <= dstVStride &&
++            red.rowInc > 0 && static_cast<size_t>(red.rowInc) / 4 >= src.width() &&
++            red.colInc == 4 && green.colInc == 4 && blue.colInc == 4 &&
++            red.rowInc == green.rowInc && red.rowInc == blue.rowInc &&
++            red.allocatedDepth == 8 && green.allocatedDepth == 8 && blue.allocatedDepth == 8) {
++        const uintptr_t r = reinterpret_cast<uintptr_t>(pRed);
++        const uintptr_t g = reinterpret_cast<uintptr_t>(pGreen);
++        const uintptr_t b = reinterpret_cast<uintptr_t>(pBlue);
++        const bool redFirst = r && g == r + 1 && b == r + 2;
++        blueFirst = b && g == b + 1 && r == b + 2;
++        packed = redFirst || blueFirst;
++    }
++#endif
++
+ #define CLIP3(min,v,max) (((v) < (min)) ? (min) : (((max) > (v)) ? (v) : (max)))
+     for (size_t y = 0; y < src.crop().height; ++y) {
+-        for (size_t x = 0; x < src.crop().width; ++x) {
++        size_t x = 0;
++#if defined(__ARM_NEON)
++        if (packed) {
++            uint8_t *u = (y & 1) == 0 ? dstU : nullptr;
++            uint8_t *v = (y & 1) == 0 ? dstV : nullptr;
++            x = blueFirst
++                    ? ConvertPacked32YUVRow<true>(pBlue, src.crop().width,
++                            dstY, u, v, weights, zeroLvl, maxLvlLuma, maxLvlChroma)
++                    : ConvertPacked32YUVRow<false>(pRed, src.crop().width,
++                            dstY, u, v, weights, zeroLvl, maxLvlLuma, maxLvlChroma);
++            pRed += x * 4;
++            pGreen += x * 4;
++            pBlue += x * 4;
++        }
++#endif
++        for (; x < src.crop().width; ++x) {
+             uint8_t r = *pRed;
+             uint8_t g = *pGreen;
+             uint8_t b = *pBlue;

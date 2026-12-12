@@ -1,0 +1,54 @@
+{
+  "status": "gpu_first_frame_visible_readback_delayed_second_flip_failed_reference_restored",
+  "before_boot_id": "b4c750f3-f383-43fd-8afd-63344822d0cc",
+  "battery_capacity": 100,
+  "battery_temperature": 270,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "9cf49a0f40a9ff63fb80743396766470ff2a859d9d1baab764075c42f2ade46d",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-20cfadc77b0a/kernel.img",
+  "kernel_sha256": "20cfadc77b0aa37ffa640e92687103326f146c0ec88041447bf567aa890b9be3",
+  "kernel_build_id": "65dca39de42bbd4abd12bfd040316604aa21daa0",
+  "system_image": {
+    "path": "work/ack-mali-images-v1/system.img",
+    "sha256": "39c5b205a2d1c22162f5a8f975ec5200a85ed7df883962a0010dcc52cfeef658",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "d6a744d3d8dbcd031a9326bed720c52d68ccd0a61df1546f9018f44e81c69fd3",
+  "graphics_vendor_image": {
+    "path": "work/ack-mali-images-v1/vendor.img",
+    "sha256": "b86801c729e3fe6b2cbca38ca9aa2a67fb2da91eb896f2447b99707724cde526",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-14T01:32:37.751875+00:00",
+  "flash_returncode": 0,
+  "flash_output": "b4c750f3-f383-43fd-8afd-63344822d0cc\n100\n270\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.212 secs (118706716 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "70462443-e54a-42dc-ad62-82c592fcddb6",
+  "live_kernel_build_id_verified": true,
+  "gpu_renderer": "Mali-G76 MC10 (Panfrost)",
+  "gpu_buffers_rendered_read_back": 2,
+  "first_frame_red_seen_on_camera": true,
+  "second_flip_verified": false,
+  "kernel_taint": 0,
+  "post_failure_rdma": {
+    "address": "0x90a00000",
+    "stride_words16": "0x168",
+    "control": "0x28",
+    "readback_after_failed_commit": true
+  },
+  "logs": {
+    "path": "work/kernel-ack-6.18/keymint-test-v81-device/gpu-kms-dmesg.txt",
+    "sha256": "3208583039581c2dfa97c517ae8fcb0eedcb6a45cdae10a4c3e724c951fb73d7"
+  },
+  "camera_contact": {
+    "path": "work/kernel-ack-6.18/keymint-test-v81-device/gpu-kms-contact.jpg",
+    "sha256": "546e1ea902d89a69b4d7d277e8fae7310647ba268f7d1ae206733a364debafdb"
+  },
+  "reference_restored_and_ramdisk_unchanged": true,
+  "reference_android_boot_completed": true,
+  "reference_android_boot_id": "012d18b9-1e2b-425c-801c-b8d402530f53",
+  "reference_battery_percent": 100
+}

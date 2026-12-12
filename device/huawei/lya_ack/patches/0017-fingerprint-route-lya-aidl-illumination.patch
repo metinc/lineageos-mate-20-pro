@@ -1,0 +1,306 @@
+diff --git a/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/AidlResponseHandler.java b/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/AidlResponseHandler.java
+--- a/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/AidlResponseHandler.java
++++ b/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/AidlResponseHandler.java
+@@ -19,8 +19,10 @@
+ import android.annotation.NonNull;
+ import android.annotation.Nullable;
+ import android.content.Context;
++import android.hardware.biometrics.SensorLocationInternal;
+ import android.hardware.biometrics.face.Error;
+ import android.hardware.biometrics.fingerprint.AuthenticateSuccess;
++import android.hardware.biometrics.fingerprint.ISession;
+ import android.hardware.biometrics.fingerprint.ISessionCallback;
+ import android.hardware.fingerprint.Fingerprint;
+ import android.hardware.keymaster.HardwareAuthToken;
+@@ -86,6 +88,7 @@
+     @NonNull
+     private final FingerprintUtils mBiometricUtils;
+     private final LyaFingerprintOptical mLyaOptical;
++    private volatile boolean mLyaAidlOptical;
+ 
+     public AidlResponseHandler(@NonNull Context context,
+             @NonNull BiometricScheduler scheduler, int sensorId, int userId,
+@@ -141,8 +144,23 @@
+         });
+     }
+ 
++    void setLyaOpticalSession(ISession session, SensorLocationInternal location) {
++        mLyaOptical.setAidlSession(session, location);
++        mLyaAidlOptical = true;
++    }
++
++    void onAidlOpticalCaptureFinished() {
++        if (mLyaAidlOptical) {
++            stopLyaOpticalCapture();
++        }
++    }
++
+     /** Restore the panel on completion or cancellation of a HIDL operation. */
+     public void onHidlOpticalCaptureFinished() {
++        stopLyaOpticalCapture();
++    }
++
++    private void stopLyaOpticalCapture() {
+         if (Looper.myLooper() == mScheduler.getHandler().getLooper()) {
+             mLyaOptical.stop();
+         } else {
+@@ -152,8 +170,14 @@
+ 
+     @Override
+     public void onAcquired(byte info, int vendorCode) {
+-        handleResponse(AcquisitionClient.class, (c) -> c.onAcquired(
+-                AidlConversionUtils.toFrameworkAcquiredInfo(info), vendorCode));
++        final int acquiredInfo = AidlConversionUtils.toFrameworkAcquiredInfo(info);
++        final long receivedAt = SystemClock.uptimeMillis();
++        handleResponse(AcquisitionClient.class, (c) -> {
++            if (mLyaAidlOptical && !c.isAlreadyCancelled()) {
++                mLyaOptical.onAcquired(acquiredInfo, vendorCode, receivedAt);
++            }
++            c.onAcquired(acquiredInfo, vendorCode);
++        });
+     }
+ 
+     /**
+@@ -170,11 +194,13 @@
+ 
+     @Override
+     public void onError(byte error, int vendorCode) {
++        onAidlOpticalCaptureFinished();
+         onError(AidlConversionUtils.toFrameworkError(error), vendorCode);
+     }
+ 
+     @Override
+     public void onEnrollmentProgress(int enrollmentId, int remaining) {
++        onAidlOpticalCaptureFinished();
+         BaseClientMonitor client = mScheduler.getCurrentClient();
+         final int currentUserId;
+         if (client == null) {
+@@ -202,6 +228,7 @@
+ 
+     @Override
+     public void onAuthenticationSucceeded(int enrollmentId, HardwareAuthToken hat) {
++        onAidlOpticalCaptureFinished();
+         final Fingerprint fp = new Fingerprint("", enrollmentId, mSensorId);
+         final byte[] byteArray = HardwareAuthTokenUtils.toByteArray(hat);
+         final ArrayList<Byte> byteList = new ArrayList<>();
+@@ -214,6 +241,7 @@
+ 
+     @Override
+     public void onAuthenticationFailed() {
++        onAidlOpticalCaptureFinished();
+         final Fingerprint fp = new Fingerprint("", 0 /* enrollmentId */, mSensorId);
+         handleResponse(AuthenticationConsumer.class, (c) -> c.onAuthenticated(fp,
+                 false /* authenticated */, null /* hardwareAuthToken */),
+@@ -222,11 +250,13 @@
+ 
+     @Override
+     public void onLockoutTimed(long durationMillis) {
++        onAidlOpticalCaptureFinished();
+         handleResponse(LockoutConsumer.class, (c) -> c.onLockoutTimed(durationMillis));
+     }
+ 
+     @Override
+     public void onLockoutPermanent() {
++        onAidlOpticalCaptureFinished();
+         handleResponse(LockoutConsumer.class, LockoutConsumer::onLockoutPermanent);
+     }
+ 
+@@ -339,6 +369,7 @@
+ 
+     @Override
+     public void onSessionClosed() {
++        onAidlOpticalCaptureFinished();
+         mScheduler.getHandler().post(mScheduler::onUserStopped);
+     }
+ }
+diff --git a/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/AidlSession.java b/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/AidlSession.java
+--- a/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/AidlSession.java
++++ b/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/AidlSession.java
+@@ -59,6 +59,12 @@
+         return mUserId;
+     }
+ 
++    void stopLyaOpticalCapture() {
++        if (mAidlResponseHandler != null) {
++            mAidlResponseHandler.onAidlOpticalCaptureFinished();
++        }
++    }
++
+     /** The HAL callback, which should only be used in tests {@See BiometricTestSessionImpl}. */
+     public AidlResponseHandler getHalSessionCallback() {
+         return mAidlResponseHandler;
+diff --git a/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/LyaFingerprintOptical.java b/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/LyaFingerprintOptical.java
+--- a/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/LyaFingerprintOptical.java
++++ b/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/LyaFingerprintOptical.java
+@@ -20,6 +20,9 @@
+ 
+ import android.content.Context;
+ import android.hardware.SyncFence;
++import android.hardware.biometrics.SensorLocationInternal;
++import android.hardware.biometrics.fingerprint.ISession;
++import android.os.Build;
+ import android.os.FileUtils;
+ import android.os.Handler;
+ import android.os.HwBinder;
+@@ -59,18 +62,25 @@
+     private final Runnable mPoll = this::pollReady;
+     private final Runnable mStop = this::stop;
+     private Capture mCapture;
++    private SensorLocationInternal mSensorLocation;
++    private ISession mSession;
+ 
+     private static final class Capture {
+         final long receivedAt;
+-        final IHwBinder service;
++        final ReadyCallback ready;
+         SurfaceControl dot;
+         SyncFence presentFence;
+         boolean panelEnabled;
+ 
+-        Capture(long receivedAt, IHwBinder service) {
++        Capture(long receivedAt, ReadyCallback ready) {
+             this.receivedAt = receivedAt;
+-            this.service = service;
+-        }
++            this.ready = ready;
++        }
++    }
++
++    @FunctionalInterface
++    private interface ReadyCallback {
++        void notifyReady() throws RemoteException, IOException;
+     }
+ 
+     LyaFingerprintOptical(Context context, Handler handler) {
+@@ -80,6 +90,11 @@
+ 
+     static boolean isPresent() {
+         return HBM_READY.exists();
++    }
++
++    void setAidlSession(ISession session, SensorLocationInternal location) {
++        mSession = session;
++        mSensorLocation = location;
+     }
+ 
+     // Called on the sensor scheduler, which also orders cancellation and completion.
+@@ -101,10 +116,16 @@
+             return;
+         }
+         try {
+-            final IHwBinder service = HwBinder.getService(EXTENSION, "default", false);
+-            final Capture capture = new Capture(receivedAt, service);
++            final ReadyCallback ready;
++            if (mSession != null) {
++                ready = mSession::onUiReady;
++            } else {
++                final IHwBinder service = HwBinder.getService(EXTENSION, "default", false);
++                ready = () -> notifyOpticalReady(service);
++            }
++            final Capture capture = new Capture(receivedAt, ready);
+             mCapture = capture;
+-            capture.dot = LyaFingerprintIllumination.show(mContext, mHandler, stats -> {
++            capture.dot = LyaFingerprintIllumination.show(mContext, mHandler, mSensorLocation, stats -> {
+                 if (mCapture == capture) {
+                     capture.presentFence = stats.getPresentFence();
+                     mHandler.removeCallbacks(mPoll);
+@@ -149,8 +170,10 @@
+                 if (signalTime != SyncFence.SIGNAL_TIME_PENDING) {
+                     capture.presentFence.close();
+                     capture.presentFence = null;
+-                    Slog.d(TAG, "Fingerprint illumination dot presented after "
+-                            + (SystemClock.uptimeMillis() - capture.receivedAt) + " ms");
++                    if (Build.IS_DEBUGGABLE) {
++                        Slog.d(TAG, "Fingerprint illumination dot presented after "
++                                + (SystemClock.uptimeMillis() - capture.receivedAt) + " ms");
++                    }
+                     // Arm two fresh hardware TE interrupts after the dot is on the panel.
+                     capture.panelEnabled = true;
+                     FileUtils.stringToFile(HBM, "1\n");
+@@ -158,9 +181,11 @@
+             }
+             if (capture.panelEnabled && FileUtils.readTextFile(HBM_READY, 8, null).trim().equals("1")
+                     && SystemClock.uptimeMillis() < deadline) {
+-                notifyOpticalReady(capture.service);
+-                Slog.d(TAG, "Illumination acknowledged to fingerprint HAL after "
+-                        + (SystemClock.uptimeMillis() - capture.receivedAt) + " ms");
++                capture.ready.notifyReady();
++                if (Build.IS_DEBUGGABLE) {
++                    Slog.d(TAG, "Illumination acknowledged to fingerprint HAL after "
++                            + (SystemClock.uptimeMillis() - capture.receivedAt) + " ms");
++                }
+                 return;
+             }
+         } catch (IOException | RemoteException e) {
+diff --git a/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/Sensor.java b/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/Sensor.java
+--- a/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/Sensor.java
++++ b/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/Sensor.java
+@@ -188,6 +188,12 @@
+                     Slog.d(TAG, "New fingerprint session created for user: "
+                             + userIdStarted + " with hal version: "
+                             + halInterfaceVersion);
++                    if (mSensorProperties.isAnyUdfpsType()
++                            && mSensorProperties.componentInfo.stream().anyMatch(
++                                    component -> "Goodix 1204".equals(component.componentId))) {
++                        resultController.setLyaOpticalSession(newSession,
++                                mSensorProperties.getLocation());
++                    }
+                     mCurrentSession = new AidlSession(halInterfaceVersion,
+                             newSession, userIdStarted, resultController);
+                     if (getFingerprintUtilsInstance()
+@@ -326,6 +332,9 @@
+     }
+ 
+     public void onBinderDied() {
++        if (mCurrentSession != null) {
++            mCurrentSession.stopLyaOpticalCapture();
++        }
+         final BaseClientMonitor client = mScheduler.getCurrentClient();
+         if (client instanceof ErrorConsumer) {
+             Slog.e(TAG, "Sending fingerprint hardware unavailable error for client: " + client);
+diff --git a/services/core/java/com/android/server/wm/LyaFingerprintIllumination.java b/services/core/java/com/android/server/wm/LyaFingerprintIllumination.java
+--- a/services/core/java/com/android/server/wm/LyaFingerprintIllumination.java
++++ b/services/core/java/com/android/server/wm/LyaFingerprintIllumination.java
+@@ -26,6 +26,7 @@
+ import android.graphics.Rect;
+ import android.hardware.DataSpace;
+ import android.hardware.HardwareBuffer;
++import android.hardware.biometrics.SensorLocationInternal;
+ import android.os.Handler;
+ import android.os.ServiceManager;
+ import android.util.RotationUtils;
+@@ -49,20 +50,29 @@
+ 
+     @Nullable
+     public static SurfaceControl show(Context context, Handler handler,
++            @Nullable SensorLocationInternal location,
+             Consumer<SurfaceControl.TransactionStats> onPresented) {
+         if (!com.android.window.flags.Flags.sdkDesiredPresentTime()
+                 || !(ServiceManager.getService(Context.WINDOW_SERVICE)
+                         instanceof WindowManagerService wm)) {
+             return null;
+         }
+-        final int[] sensor = context.getResources().getIntArray(R.array.config_udfps_sensor_props);
+-        if (sensor.length != 3 || sensor[2] <= 0) {
++        if (location == null) {
++            final int[] sensor = context.getResources().getIntArray(
++                    R.array.config_udfps_sensor_props);
++            if (sensor.length != 3) {
++                return null;
++            }
++            location = new SensorLocationInternal("", sensor[0], sensor[1], sensor[2]);
++        }
++        final int radius = location.sensorRadius;
++        if (radius <= 0) {
+             return null;
+         }
+-        final int radius = sensor[2];
+         final int diameter = 2 * radius;
+-        final Rect bounds = new Rect(sensor[0] - radius, sensor[1] - radius,
+-                sensor[0] + radius, sensor[1] + radius);
++        final Rect bounds = new Rect(location.sensorLocationX - radius,
++                location.sensorLocationY - radius, location.sensorLocationX + radius,
++                location.sensorLocationY + radius);
+         final Bitmap dot = Bitmap.createBitmap(diameter, diameter, Bitmap.Config.ARGB_8888);
+         final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+         paint.setColor(Color.WHITE);

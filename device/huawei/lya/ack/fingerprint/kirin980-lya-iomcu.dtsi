@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/ {
+	lya_iomcu_apb: clock-iomcu-apb {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <20000000>;
+	};
+
+	lya_iomcu_mailbox: mailbox@fff22000 {
+		compatible = "hisilicon,lya-iomcu-mailbox";
+		reg = <0 0xfff22000 0 0x1000>;
+		interrupts = <0 172 4>;
+		clocks = <&lya_iomcu_apb>;
+		clock-names = "apb_pclk";
+		#mbox-cells = <1>;
+	};
+
+	lya_iomcu_boot: sensorhub-boot@119bf000 {
+		compatible = "hisilicon,lya-iomcu-boot";
+		reg = <0 0x119bf000 0 0x1000>, <0 0xfff08000 0 0x2000>;
+		reg-names = "config", "counter";
+		mboxes = <&lya_iomcu_mailbox 0>, <&lya_iomcu_mailbox 1>;
+		mbox-names = "tx", "rx";
+		huawei,coul-observer = <&{/coul-observer}>;
+		huawei,shunt-milliohms = <2>;
+	};
+};

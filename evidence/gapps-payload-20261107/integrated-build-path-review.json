@@ -1,0 +1,65 @@
+{
+  "scope": "Integrated GApps pre-lunch build-path review, both variants; Android source synchronization ongoing",
+  "reviewed_sha256": {
+    "scripts/build.sh": "44cb10c5f851cde59c72a697e1a18d12badd39200cc0ab4c3ac64c524a77d4fe",
+    "scripts/bootstrap_erofs_tools.py": "ec1eeb43fa2ddcd6fa1017eea26925486edd248e4cb587233f6225bc2dfdb097",
+    "scripts/prepare_gmscore_standalone.py": "43749135d077893bf65efe3953bca34fdddac1d110a017a1c71ec7fddead8e94",
+    "scripts/stage_device.sh": "edb9618b55baeb1dc461449d7fe5663fbc54c4e4ffbe658e862e8a2cdbe29be9",
+    "device/huawei/lya/lineage_lya.mk": "dfe46db6d4b7e360a29825a10a875d70a489ea7f539d6d3f3fb6d066a298a07e",
+    "device/huawei/lya/lineage_lya_gapps.mk": "5010823341b7e61c53d3435999bb4f721bee3f50511978997843be5caef0e779",
+    "device/huawei/lya/gapps/Android.bp": "fa0e858a4820bf60b893c0346e36b4eff6a6c4ba5f7cf1fe06d0bd8a6bee5329",
+    "device/huawei/lya/gapps/product.mk": "a9862425a1d841a2c0aa9fcff4a2fc011d529ea4a499ceb658d1dd6ee52080e3"
+  },
+  "build_order": [
+    "stage_device.sh",
+    "bootstrap_erofs_tools.py",
+    "prepare_gmscore_standalone.py",
+    "source build/envsetup.sh",
+    "lunch"
+  ],
+  "preparation_conditional_on_variant": false,
+  "vanilla_inherits_gapps_product": false,
+  "gapps_namespace_exported_only_for_gapps": true,
+  "required_xml_modules_in_same_namespace": true,
+  "source_built_apk_install_location": "/system/product/priv-app/LyaGmsCore/PrebuiltGmsCoreVic.apk",
+  "mtg_manifest_pin": "822ff6a805533792ae43a9c3f2a159222da22a6f",
+  "mtg_working_tree_exists": true,
+  "mtg_paths_verified_against_pinned_git_tree": true,
+  "actual_mtg_checkout_hash_validation_pending": false,
+  "cache_revision_and_script_and_binary_hashes_passed": true,
+  "bootstrap_source_git_dirty": false,
+  "staged_input_hashes": {
+    "preinstalled_packages_com.google.android.gmssystem.xml": "f1fcd4d27845c367743ece1c5ba2252158c7c1e0a9657c78037e926c0d6113c3",
+    "privapp_allowlist_com.google.android.gmssystem.xml": "2bca05d3f803a362ebf95354e299654bb25ea65c4083fa516b6dd95b26b56a7f",
+    "PrebuiltGmsCoreVic.apk": "35f23040de6362a77103edb4b23825cfed7310ab6efe4d59310f817d79e6c1c2"
+  },
+  "soong_properties_verified_from_local_sources": true,
+  "full_soong_generation_executed": true,
+  "full_android_build_executed": false,
+  "concrete_build_path_defects_found": [
+    {
+      "reported_by": "first actual Soong invocation in root pipeline",
+      "file": "device/huawei/lya/gapps/Android.bp",
+      "error": "a namespace must be the first module in the file",
+      "cause": "package module preceded soong_namespace; missed by prior static review",
+      "fix": "Move soong_namespace before package, preserving all properties and modules",
+      "fixed_in_maintained_source": true,
+      "subsequent_soong_validation_pending": true
+    }
+  ],
+  "sourceconfig_fixes_applied": true,
+  "actual_mtg_checkout_revision": "822ff6a805533792ae43a9c3f2a159222da22a6f",
+  "actual_mtg_checkout_product_blueprint_hashes": {
+    "arm64/Android.bp": "509414abb3d0489d31a2b5ec292b6c3146709a4f1eb9ed7fbd3f5af5d0554e95",
+    "common/Android.bp": "7742617cdcea5cd44920c20b9562868ec7a41d42a183e77042a15a499ff265ca",
+    "arm64/arm64-vendor.mk": "702220003cbe6ee3366626d376771de9e375ffb4ee0eaaeb7b5a985963e24e54",
+    "common/common-vendor.mk": "e0e238319851cc844658dfe454a7cd3edd07eafee68abaf28bae38e20eac8805"
+  },
+  "actual_mtg_checkout_preparation_succeeded": true,
+  "actual_input_kind": "synced vendor/gapps working tree (no reference fixture)",
+  "actual_gsf_and_xml_hashes_match_prior_audit": true,
+  "actual_gsf_and_xml_files_verified": 13,
+  "first_soong_attempt_reported": true,
+  "full_soong_generation_succeeded": false,
+  "fixed_blueprint_sha256": "411772392f81b7a8eae21e204702114f8fd18de1c1bf4819471b96030503b04b"
+}

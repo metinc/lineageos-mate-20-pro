@@ -1,0 +1,954 @@
+--- a/drivers/hisi/modem/drv/socp/socp_balong.c
++++ b/drivers/hisi/modem/drv/socp/socp_balong.c
+@@ -54,6 +54,7 @@
+ #include <linux/sched.h>
+ #include <linux/slab.h>
+ #include <linux/kthread.h>
++#include <linux/sched/task.h>
+ #include <linux/interrupt.h>
+ #include <linux/spinlock.h>
+ #include <linux/string.h>
+@@ -62,6 +63,7 @@
+ #include <linux/delay.h>
+ #include <linux/errno.h>
+ #include <linux/of.h>
++#include <linux/platform_device.h>
+ #include <linux/of_address.h>
+ #include <linux/of_irq.h>
+ #include <linux/vmalloc.h>
+@@ -84,6 +86,36 @@
+ 
+ #include <securec.h>
+ 
++void socp_global_reset(void);
++void socp_encsrc_headerr_irq_enable(void);
++void socp_global_ctrl_init(void);
++void socp_get_idle_buffer(SOCP_RING_BUF_S *pRingBuffer, SOCP_BUFFER_RW_STRU *pRWBuffer);
++void socp_get_data_buffer(SOCP_RING_BUF_S *pRingBuffer, SOCP_BUFFER_RW_STRU *pRWBuffer);
++void socp_write_done(SOCP_RING_BUF_S *pRingBuffer, u32 u32Size);
++void socp_read_done(SOCP_RING_BUF_S *pRingBuffer, u32 u32Size);
++void socp_reset_chan_reg_wr_addr(u32 ChanId, u32 Type, SOCP_ENCSRC_CHAN_S *Enc_pChan, SOCP_DECSRC_CHAN_S *Dec_pChan);
++s32 socp_reset_enc_chan(u32 u32ChanID);
++u32 socp_get_enc_rd_size(u32 u32ChanID);
++void socp_encsrc_rd_handler(u32 RdSize, u32 i);
++void socp_decsrc_event_handler(u32 id, u32 secIntState);
++void socp_decsrc_handler(void);
++void socp_handler_encsrc(void);
++void socp_handler_encdst(void);
++void socp_handler_decsrc(void);
++void socp_handler_decdst(void);
++void bsp_socp_data_send_continue(u32 RealChanID);
++void socp_set_reg_wr_addr(u32 ChanId, void *pAttr, unsigned long start, unsigned long end);
++s32 bsp_socp_chan_soft_reset(u32 u32ChanID);
++s32 socp_decode_read_data_done(u32 u32ChanID, u32 u32ReadSize);
++u32 bsp_socp_mode(u32 u32ChanID);
++u32 bsp_socp_mode_ex(u32 u32ChanID);
++s32 socp_encode_read_data_done(u32 u32ChanID, u32 u32ReadSize);
++void bsp_socp_mode_change_chip_bugfix(u32 chanid);
++void show_socp_enc_dst_stat(void);
++void* socp_malloc(u32 u32Size);
++s32 socp_free(void* pMem);
++void BSP_SOCP_DrxRestoreRegAppOnly(void);
++
+ 
+ SOCP_GBL_STATE g_strSocpStat = {0};
+ EXPORT_SYMBOL(g_strSocpStat);
+@@ -102,6 +134,7 @@
+ irqreturn_t socp_app_int_handler(int irq, void* dev_info);
+ 
+ spinlock_t lock;
++static bool socp_stopping;
+ 
+ u32 g_ulThrowout = 0;
+ u32 g_SocpEnableState[SOCP_MAX_ENCDST_CHN] = {0};  /* socp目的端数据上报控制状态 */
+@@ -398,25 +431,6 @@
+ 
+     return;
+ }
+-
+-s32 socp_clk_enable(void)
+-{
+-    #ifndef BSP_CONFIG_PHONE_TYPE
+-        struct clk *cSocp;
+-
+-        /* 打开SOCP时钟 */
+-        cSocp = clk_get(NULL, "socp_clk");
+-        clk_prepare(cSocp);
+-        if(BSP_OK !=clk_enable(cSocp))
+-        {
+-            socp_error("[init] Socp clk open failed.\n");
+-            return BSP_ERROR;
+-        }
+-    #endif
+-
+-    return BSP_OK;
+-}
+-
+ 
+ /*****************************************************************************
+ * 函 数 名  : socp_get_idle_buffer
+@@ -1060,19 +1074,21 @@
+ *
+ * 返 回 值   : 无
+ *****************************************************************************/
+-int socp_encsrc_task(void * data)
++static int socp_encsrc_task(void * data)
+ {
+     u32 i;
+     u32 IntHeadState = 0;
+     u32 u32ChanId;
+     unsigned long lock_flag;
+     /* coverity[no_escape] */
+-    do{
++    while (!READ_ONCE(socp_stopping)) {
+         /* 超时或者被中断，非正常返回 */
+         if(0 != down_interruptible(&g_strSocpStat.u32EncSrcSemID))
+         {
+             continue;
+         }
++        if (READ_ONCE(socp_stopping))
++            break;
+ 
+         spin_lock_irqsave(&lock, lock_flag);
+         IntHeadState = g_strSocpStat.u32IntEncSrcHeader;
+@@ -1102,9 +1118,9 @@
+                 }
+             }
+         }
+-    } while (1);
+-
+-    //return BSP_OK;
++    }
++
++    return 0;
+ }
+ 
+ /*****************************************************************************
+@@ -1117,7 +1133,7 @@
+ *
+ * 返 回 值   : 无
+ *****************************************************************************/
+-int socp_encdst_task(void * data)
++static int socp_encdst_task(void * data)
+ {
+     u32 i;
+     u32 IntTfrState = 0;
+@@ -1129,12 +1145,14 @@
+     u32 write;
+ 
+     /* coverity[no_escape] */
+-    do{
++    while (!READ_ONCE(socp_stopping)) {
+         /* 超时或者被中断，非正常返回 */
+         if(0 != down_interruptible(&g_strSocpStat.u32EncDstSemID))
+         {
+             continue;
+         }
++        if (READ_ONCE(socp_stopping))
++            break;
+ 
+         spin_lock_irqsave(&lock, lock_flag);
+         IntTfrState = g_strSocpStat.u32IntEncDstTfr;
+@@ -1251,9 +1269,9 @@
+             }
+         }
+ 
+-    } while (1);
+-
+-    //return BSP_OK;
++    }
++
++    return 0;
+ }
+ 
+ /* cov_verified_start */
+@@ -1375,23 +1393,25 @@
+ *
+ * 返 回 值   : 无
+ *****************************************************************************/
+-int socp_decsrc_task(void * data)
++static int socp_decsrc_task(void * data)
+ {
+     unsigned long lock_flag;
+     /* coverity[no_escape] */
+-    do{
++    while (!READ_ONCE(socp_stopping)) {
+         /* 超时或者被中断，非正常返回 */
+         if(0 != down_interruptible(&g_strSocpStat.u32DecSrcSemID))
+         {
+             continue;
+         }
++        if (READ_ONCE(socp_stopping))
++            break;
+         spin_lock_irqsave(&lock, lock_flag);
+         /* 处理解码源中断*/
+         socp_decsrc_handler();
+         spin_unlock_irqrestore(&lock, lock_flag);
+-    }while(1);
+-
+-    //return BSP_OK;
++    }
++
++    return 0;
+ }
+ 
+ /*****************************************************************************
+@@ -1404,7 +1424,7 @@
+ *
+ * 返 回 值   : 无
+ *****************************************************************************/
+-int socp_decdst_task(void * data)
++static int socp_decdst_task(void * data)
+ {
+     u32 i;
+     u32 IntTfrState = 0;
+@@ -1412,12 +1432,14 @@
+     u32 u32ChanId;
+     unsigned long lock_flag;
+     /* coverity[no_escape] */
+-    do{
++    while (!READ_ONCE(socp_stopping)) {
+         /* 超时或者被中断，非正常返回 */
+         if(0 != down_interruptible(&g_strSocpStat.u32DecDstSemID))
+         {
+             continue;
+         }
++        if (READ_ONCE(socp_stopping))
++            break;
+ 
+         spin_lock_irqsave(&lock, lock_flag);
+         IntTfrState = g_strSocpStat.u32IntDecDstTfr;
+@@ -1473,9 +1495,9 @@
+                 }
+             }
+         }
+-    } while (1);
+-
+-    //return BSP_OK;
++    }
++
++    return 0;
+ }
+ 
+ /*****************************************************************************
+@@ -1488,98 +1510,80 @@
+ *
+ * 返 回 值  : 创建成功与否的标识码
+ *****************************************************************************/
+-s32 socp_create_task( s8 * puchName,
+-                        unsigned long * pu32TaskID,
+-                        socp_task_entry pfnFunc,
+-                        u32 u32Priority,
+-                        u32 u32StackSize,
+-                        void * pParam)
+-{
+-    struct task_struct  *tsk;
+-    struct sched_param  param;
+-
+-    tsk = kthread_run(pfnFunc, pParam, puchName);
+-    if (IS_ERR(tsk))
+-    {
+-        socp_error("create kthread failed!\n");
+-        return BSP_ERROR;
+-    }
+-
+-    param.sched_priority = u32Priority;
+-    if (BSP_OK != sched_setscheduler(tsk, SCHED_FIFO, &param))
+-    {
+-        socp_error("Creat Task %s sched_setscheduler Error\n", puchName);
+-        return BSP_ERROR;
+-    }
+-
+-    *pu32TaskID = (unsigned long)tsk;
+-
+-    return BSP_OK;
+-}
+-
+-/*****************************************************************************
+-* 函 数 名  : socp_init_task
+-*
+-* 功能描述  : 创建编解码任务
+-* 输入参数  : 无
+-*
+-* 输出参数  : 无
+-*
+-* 返 回 值  : 创建成功与否的标识码
+-*****************************************************************************/
+-s32 socp_init_task(void)
+-{
+-    u32 aulArguments[4] = {0,0,0,0};
+-
+-    /* 编码源通道任务*/
+-    sema_init(&g_strSocpStat.u32EncSrcSemID, 0);
+-    if(!g_strSocpStat.u32EncSrcTskID)
+-    {
+-        if ( BSP_OK != socp_create_task( "EncSrc", (unsigned long *)&g_strSocpStat.u32EncSrcTskID, (socp_task_entry)socp_encsrc_task,
+-                            SOCP_ENCSRC_TASK_PRO, 0x1000, aulArguments) )
+-        {
+-            socp_error("create socp_encsrc_task failed.\n");
+-            return BSP_ERR_SOCP_TSK_CREATE;
+-        }
+-    }
+-
+-    /* 编码输出通道任务*/
+-    sema_init(&g_strSocpStat.u32EncDstSemID, 0);
+-    if(!g_strSocpStat.u32EncDstTskID)
+-    {
+-        if ( BSP_OK != socp_create_task( "EncDst", (unsigned long *)&g_strSocpStat.u32EncDstTskID, (socp_task_entry)socp_encdst_task,
+-                            SOCP_ENCDST_TASK_PRO, 0x1000, aulArguments) )
+-        {
+-            socp_error("create socp_encdst_task failed.\n");
+-            return BSP_ERR_SOCP_TSK_CREATE;
+-        }
+-    }
+-
+-    /* 解码源通道任务*/
+-    sema_init(&g_strSocpStat.u32DecSrcSemID, 0);
+-    if(!g_strSocpStat.u32DecSrcTskID)
+-    {
+-        if ( BSP_OK != socp_create_task( "DecSrc", (unsigned long *)&g_strSocpStat.u32DecSrcTskID, (socp_task_entry)socp_decsrc_task,
+-                            SOCP_DECSRC_TASK_PRO, 0x1000, aulArguments) )
+-        {
+-            socp_error("create socp_DecSrc_task failed.\n");
+-            return BSP_ERR_SOCP_TSK_CREATE;
+-        }
+-    }
+-
+-    /* 解码目的通道任务*/
+-    sema_init(&g_strSocpStat.u32DecDstSemID, 0);
+-    if(!g_strSocpStat.u32DecDstTskID)
+-    {
+-        if ( BSP_OK != socp_create_task( "DecDst", (unsigned long *)&g_strSocpStat.u32DecDstTskID, (socp_task_entry)socp_decdst_task,
+-                            SOCP_DECDST_TASK_PRO, 0x1000, aulArguments) )
+-        {
+-            socp_error("create socp_DecDst_task failed.\n");
+-            return BSP_ERR_SOCP_TSK_CREATE;
+-        }
+-    }
+-
+-    return BSP_OK;
++static int socp_create_task(const char *name, unsigned long *id,
++                            socp_task_entry entry, unsigned int priority)
++{
++    struct sched_param param = { .sched_priority = priority };
++    struct task_struct *task;
++    int ret;
++
++    task = kthread_create(entry, NULL, "%s", name);
++    if (IS_ERR(task))
++        return PTR_ERR(task);
++
++    ret = sched_setscheduler(task, SCHED_FIFO, &param);
++    if (ret) {
++        kthread_stop(task);
++        return ret;
++    }
++
++    get_task_struct(task);
++    *id = (unsigned long)task;
++    wake_up_process(task);
++    return 0;
++}
++
++static const struct {
++    const char *name;
++    unsigned long *id;
++    struct semaphore *sem;
++    socp_task_entry entry;
++    unsigned int priority;
++} socp_workers[] = {
++    { "EncSrc", &g_strSocpStat.u32EncSrcTskID, &g_strSocpStat.u32EncSrcSemID,
++      socp_encsrc_task, SOCP_ENCSRC_TASK_PRO },
++    { "EncDst", &g_strSocpStat.u32EncDstTskID, &g_strSocpStat.u32EncDstSemID,
++      socp_encdst_task, SOCP_ENCDST_TASK_PRO },
++    { "DecSrc", &g_strSocpStat.u32DecSrcTskID, &g_strSocpStat.u32DecSrcSemID,
++      socp_decsrc_task, SOCP_DECSRC_TASK_PRO },
++    { "DecDst", &g_strSocpStat.u32DecDstTskID, &g_strSocpStat.u32DecDstSemID,
++      socp_decdst_task, SOCP_DECDST_TASK_PRO },
++};
++
++static void socp_stop_workers(void)
++{
++    int i;
++
++    WRITE_ONCE(socp_stopping, true);
++    for (i = ARRAY_SIZE(socp_workers) - 1; i >= 0; i--) {
++        struct task_struct *task = (struct task_struct *)*socp_workers[i].id;
++
++        if (!task)
++            continue;
++        up(socp_workers[i].sem);
++        kthread_stop(task);
++        put_task_struct(task);
++        *socp_workers[i].id = 0;
++    }
++}
++
++static int socp_init_task(void)
++{
++    unsigned int i;
++    int ret;
++
++    WRITE_ONCE(socp_stopping, false);
++    for (i = 0; i < ARRAY_SIZE(socp_workers); i++) {
++        sema_init(socp_workers[i].sem, 0);
++        ret = socp_create_task(socp_workers[i].name, socp_workers[i].id,
++                               socp_workers[i].entry, socp_workers[i].priority);
++        if (ret) {
++            socp_stop_workers();
++            return ret;
++        }
++    }
++
++    return 0;
+ }
+ 
+ /*****************************************************************************
+@@ -1951,17 +1955,76 @@
+ 
+     g_stSocpDebugInfo.sSocpDebugGBl.u32SocpAppSucIntCnt++;
+ 
+-    return 1;
++    return IRQ_HANDLED;
+ }
+ 
+ struct platform_device *modem_socp_pdev;
+ 
+ static int socp_driver_probe(struct platform_device *pdev)
+ {
+-    dma_set_mask_and_coherent(&pdev->dev, DMA_BIT_MASK(64));//lint !e598 !e648
+-    modem_socp_pdev = pdev;
+-
+-    return BSP_OK;
++    struct device *dev = &pdev->dev;
++    struct resource *resource;
++    void __iomem *base;
++    struct clk *clk;
++    int irq, ret;
++
++    if (READ_ONCE(modem_socp_pdev))
++        return -EBUSY;
++
++    ret = dma_set_mask_and_coherent(dev, DMA_BIT_MASK(64));
++    if (ret)
++        return ret;
++
++    resource = platform_get_resource(pdev, IORESOURCE_MEM, 0);
++    if (!resource || resource_size(resource) < SOCP_REG_SOCP_VERSION + sizeof(u32))
++        return -EINVAL;
++
++    base = devm_ioremap_resource(dev, resource);
++    if (IS_ERR(base))
++        return PTR_ERR(base);
++
++    irq = platform_get_irq(pdev, 0);
++    if (irq < 0)
++        return irq;
++
++    clk = devm_clk_get_enabled(dev, "socp");
++    if (IS_ERR(clk))
++        return dev_err_probe(dev, PTR_ERR(clk), "enable SOCP clock\n");
++
++    ret = devm_request_irq(dev, irq, socp_app_int_handler, IRQF_NO_AUTOEN,
++                           "SOCP_APP_IRQ", pdev);
++    if (ret)
++        return dev_err_probe(dev, ret, "request SOCP interrupt\n");
++
++    spin_lock_init(&lock);
++    g_strSocpStat.baseAddr = (unsigned long)base;
++    g_strSocpStat.armBaseAddr = (unsigned long)BBP_REG_ARM_BASEADDR;
++    memset(&g_stSocpDebugInfo, 0, sizeof(g_stSocpDebugInfo));
++
++    SOCP_REG_READ(SOCP_REG_SOCP_VERSION, socp_version);
++    socp_global_ctrl_init();
++
++    ret = socp_init_task();
++    if (ret)
++        goto clear_base;
++
++    socp_global_reset();
++    ret = bsp_socp_ind_delay_init(pdev);
++    if (ret)
++        goto stop_workers;
++
++    socp_encsrc_headerr_irq_enable();
++    WRITE_ONCE(g_strSocpStat.bInitFlag, BSP_TRUE);
++    smp_store_release(&modem_socp_pdev, pdev);
++    enable_irq(irq);
++
++    return 0;
++
++stop_workers:
++    socp_stop_workers();
++clear_base:
++    g_strSocpStat.baseAddr = 0;
++    return dev_err_probe(dev, ret, "initialize SOCP workers or log buffer\n");
+ }
+ 
+ static const struct of_device_id socp_dev_of_match[] = {
+@@ -1978,8 +2041,8 @@
+ 
+                    .owner = THIS_MODULE,
+                    .of_match_table = socp_dev_of_match,
++                   .suppress_bind_attrs = true,
+         },
+-        .probe = socp_driver_probe,
+ };
+ 
+ /*****************************************************************************
+@@ -1993,89 +2056,17 @@
+ *
+ * 返 回 值  : 初始化成功的标识码
+ *****************************************************************************/
++bool bsp_socp_ready(void)
++{
++    return smp_load_acquire(&modem_socp_pdev) != NULL;
++}
++
+ s32 socp_init(void)
+ {
+-    s32 ret;
+-    u32 irq;
+-
+-    struct device_node* dev = NULL;
+-
+-    if(BSP_TRUE == g_strSocpStat.bInitFlag)
+-    {
+-        return BSP_OK;
+-    }
+-
+-	socp_crit("[init]start\n");
+-
+-    spin_lock_init(&lock);
+-
+-    ret = platform_driver_register(&socp_driver);
+-    if(ret)
+-    {
+-        socp_error("driver_register fail,ret=0x%x\n", ret);
+-        return ret;
+-    }
+-
+-    /*Add dts begin*/
+-    dev = of_find_compatible_node(NULL,NULL,"hisilicon,socp_balong_app");
+-    if(NULL == dev)
+-    {
+-        socp_error("[init] Socp dev find failed\n");
+-        return BSP_ERROR;
+-    }
+-    /*Add dts end*/
+-
+-    g_strSocpStat.baseAddr = (unsigned long)of_iomap(dev,0);
+-    if(0 == g_strSocpStat.baseAddr)
+-    {
+-        socp_error("[init] base addr is NULL!\n");
+-        return BSP_ERROR; /* [false alarm]:屏蔽Fortify错误 */
+-    }
+-
+-    /* bsp_memmap.h里面还没有对BBP寄存器空间做映射 */
+-    g_strSocpStat.armBaseAddr = (unsigned long)BBP_REG_ARM_BASEADDR;
+-    memset_s(&g_stSocpDebugInfo, sizeof(g_stSocpDebugInfo), 0x0 ,sizeof(g_stSocpDebugInfo));
+-
+-    SOCP_REG_READ(SOCP_REG_SOCP_VERSION, socp_version);
+-
+-    socp_global_ctrl_init();
+-
+-    ret = socp_clk_enable();
+-    if(ret)
+-    {
+-        return ret;
+-    }
+-
+-    socp_global_reset();
+-
+-    bsp_socp_ind_delay_init();
+-
+-    /* 创建编解码任务 */
+-    ret = socp_init_task();
+-    if (BSP_OK != ret)
+-    {
+-        socp_error("[init] create task failed(0x%x)\n", ret);
+-        return (s32)ret;
+-    }
+-
+-    /* 挂中断 */
+-    irq = irq_of_parse_and_map(dev,0);
+-    ret = request_irq(irq, (irq_handler_t)socp_app_int_handler, 0, "SOCP_APP_IRQ",  BSP_NULL);
+-    if (BSP_OK != ret)
+-    {
+-        socp_error("[init] connect app core int failed(0x%x)\n", ret);
+-        return BSP_ERROR;
+-    }
+-
+-
+-    /* 设置初始化状态 */
+-    g_strSocpStat.bInitFlag = BSP_TRUE;
+-
+-    socp_encsrc_headerr_irq_enable();
+-
+-    socp_crit("[init]ok\n");
+-
+-    return BSP_OK;
++    if (bsp_socp_ready())
++        return 0;
++
++    return platform_driver_probe(&socp_driver, socp_driver_probe);
+ }
+ 
+ /*****************************************************************************
+--- a/drivers/hisi/modem/drv/socp/socp_ind_delay.c
++++ b/drivers/hisi/modem/drv/socp/socp_ind_delay.c
+@@ -64,6 +64,17 @@
+ #include <linux/of_fdt.h>
+ #include <nv_stru_drv.h>
+ 
++s32 socp_get_logbuffer_sizeparse(void);
++s32 socp_get_logbuffer_timeparse(void);
++s32 socp_get_logbuffer_addrparse(void);
++void socp_get_cmdline_param(void);
++s32 socp_logbuffer_mmap(void);
++void bsp_socp_timeout_init(void);
++void bsp_socp_set_mode_direct(void);
++void bsp_socp_set_mode_delay(void);
++void bsp_socp_set_mode_cycle(void);
++s32 bsp_deflate_get_compress_mode(u32 *CpsIndMode);
++
+ #define  THIS_MODU mod_socp
+ struct socp_enc_dst_log_cfg g_stEncDstBufLogConfig = {NULL,0,0,10,false,10,false,0,0};
+ struct socp_enc_dst_log_cfg g_stDeflateDstBufLogConfig = {NULL,0,0,10,false,10,false,0,0};
+@@ -75,7 +86,6 @@
+ extern u32 g_strSocpDeflateStatus;
+ s32 deflate_set_compress_mode(SOCP_IND_MODE_ENUM eMode);
+ 
+-extern struct platform_device *modem_socp_pdev;
+ 
+ /*****************************************************************************
+ * 函 数 名  : socp_get_logbuffer_sizeparse
+@@ -474,7 +484,7 @@
+ * 输出参数  : 无
+ * 返 回 值  : 设置成功与否标志
+ *****************************************************************************/
+-s32 socp_logbuffer_dmalloc(struct device_node* dev)
++static s32 socp_logbuffer_dmalloc(struct platform_device *pdev)
+ {
+     dma_addr_t      ulAddress = 0;
+     u8              *pucBuf;
+@@ -482,7 +492,7 @@
+     u32             aulDstChan[SOCP_DST_CHAN_CFG_BUTT]={0};
+     u32             size;
+ 
+-    ret = of_property_read_u32_array(dev, "dst_chan_cfg", aulDstChan, (size_t)SOCP_DST_CHAN_CFG_BUTT);
++    ret = of_property_read_u32_array(pdev->dev.of_node, "dst_chan_cfg", aulDstChan, (size_t)SOCP_DST_CHAN_CFG_BUTT);
+     if(ret)
+     {
+         socp_crit("dts don't config dmalloc logbuffer size, use default size 1M!\n");
+@@ -493,11 +503,10 @@
+         socp_crit("of_property_read_u32_array get size 0x%x!\n", aulDstChan[SOCP_DST_CHAN_CFG_SIZE]);
+         size = aulDstChan[SOCP_DST_CHAN_CFG_SIZE];
+     }
+-#ifdef CONFIG_ARM64
+-    pucBuf =(u8 *) dma_alloc_coherent(&modem_socp_pdev->dev, (size_t)size, &ulAddress, GFP_KERNEL);
+-#else
+-    pucBuf =(u8 *) dma_alloc_coherent(NULL, size, &ulAddress, GFP_KERNEL);
+-#endif
++    if (!size)
++        return -EINVAL;
++
++    pucBuf = dmam_alloc_coherent(&pdev->dev, size, &ulAddress, GFP_KERNEL);
+ 
+     if(BSP_NULL == pucBuf)
+     {
+@@ -535,7 +544,7 @@
+ *
+ * 返 回 值  : 初始化成功的标识码
+ *****************************************************************************/
+-s32 bsp_socp_logbuffer_init(struct device_node* dev)
++static s32 bsp_socp_logbuffer_init(struct platform_device *pdev)
+ {
+     s32 ret;
+ 
+@@ -602,7 +611,7 @@
+     /* 延迟上报没打开时判断DTSI中是否配置目的通道的buffer size */
+     if(SOCP_DST_CHAN_NOT_CFG == g_stEncDstBufLogConfig.logOnFlag)
+     {
+-        ret = socp_logbuffer_dmalloc(dev);
++        ret = socp_logbuffer_dmalloc(pdev);
+         if(ret)
+         {
+             socp_error("of_property_read_u32_array failed!\n");
+@@ -948,17 +957,10 @@
+ *
+ * 返 回 值  : 初始化成功的标识码
+ *****************************************************************************/
+-s32 bsp_socp_ind_delay_init(void)
++s32 bsp_socp_ind_delay_init(struct platform_device *pdev)
+ {
+     s32 ret;
+-    struct device_node* dev;
+-
+-    dev = of_find_compatible_node(NULL,NULL,"hisilicon,socp_balong_app");
+-    if(NULL == dev)
+-    {
+-        socp_error("Socp dev find failed\n");
+-        return BSP_ERROR;
+-    }
++
+     /*获取cmdline参数*/
+     (void)socp_get_cmdline_param();
+ 
+@@ -975,9 +977,12 @@
+     }
+ #endif
+ 
+-    ret = bsp_socp_logbuffer_init(dev);
++    ret = bsp_socp_logbuffer_init(pdev);
+     if(ret)
+     {
++#if (FEATURE_SOCP_MEM_RESERVED == FEATURE_ON)
++        platform_driver_unregister(&socp_mem_driver);
++#endif
+         socp_error("socp dst logbuffer init faield!\n");
+         return ret;
+     }
+--- a/drivers/hisi/modem/drv/socp/socp_ind_delay.h
++++ b/drivers/hisi/modem/drv/socp/socp_ind_delay.h
+@@ -71,7 +71,8 @@
+ 
+ s32  socp_get_logbuffer_logcfg(void);
+ void *socp_logbuffer_memremap(unsigned long phys_addr, size_t size);
+-s32  bsp_socp_ind_delay_init(void);
++struct platform_device;
++s32  bsp_socp_ind_delay_init(struct platform_device *pdev);
+ s32  bsp_socp_dst_init(void);
+ u32 bsp_socp_read_cur_mode(u32 u32DestChanID);
+ void bsp_socp_logbuffer_cfgshow(void);
+--- a/drivers/hisi/modem/drv/diag/scm/scm_common.c
++++ b/drivers/hisi/modem/drv/diag/scm/scm_common.c
+@@ -79,6 +79,9 @@
+ {
+     void                           *pVirtAdd;
+     dma_addr_t                      ulAddress = 0;
++#ifdef CONFIG_ARM64
++    struct platform_device *pdev;
++#endif
+ 
+     if ( 0 == ulSize )
+     {
+@@ -96,10 +99,11 @@
+ 
+ #ifdef CONFIG_ARM64
+ 
+-    if (!modem_socp_pdev)
++    pdev = smp_load_acquire(&modem_socp_pdev);
++    if (!pdev)
+         return NULL;
+ 
+-    pVirtAdd = dma_alloc_coherent(&modem_socp_pdev->dev, ulSize, &ulAddress, GFP_KERNEL);
++    pVirtAdd = dma_alloc_coherent(&pdev->dev, ulSize, &ulAddress, GFP_KERNEL);
+ #else
+     pVirtAdd = dma_alloc_coherent(NULL, ulSize, &ulAddress, GFP_KERNEL);
+ #endif
+--- a/drivers/hisi/modem/drv/socp/socp_debug.c
++++ b/drivers/hisi/modem/drv/socp/socp_debug.c
+@@ -48,6 +48,7 @@
+ 
+ 
+ #include <linux/device.h>
++#include <bsp_socp.h>
+ #include <linux/fs.h>
+ #include <linux/slab.h>
+ #include <asm/uaccess.h>
+@@ -64,6 +65,36 @@
+ 
+ #include "socp_balong.h"
+ 
++void socp_debug_help(void);
++void socp_debug_sendCmd(char* cmd);
++void socp_debug_ApCountclean(void);
++void socp_debug_CountStore(char* p,int len);
++void socp_debug_ApCountStore(void);
++void socp_debug_RegStore(void);
++void socp_debug_CpCountStore(void);
++void socp_debug_CpCountClean(void);
++void socp_debug_PrintCount(void);
++void socp_debug_AllStore(void);
++void socp_debug_AllClean(void);
++int socp_debug_icc_msg_callback(u32 chanid ,u32 len,void* pdata);
++int socp_debug_icc_task(void* para);
++__init int socp_debug_init(void);
++void socp_show_debug_gbl(void);
++u32 socp_show_enc_src_chan_cur(u32 u32UniqueId);
++u32 socp_show_enc_src_chan_add(u32 u32UniqueId);
++void socp_show_enc_src_chan_all(void);
++u32 socp_show_enc_dst_chan_cur(u32 u32UniqueId);
++u32 socp_show_enc_dst_chan_add(u32 u32UniqueId);
++void socp_show_enc_dst_chan_all(void);
++u32 socp_show_dec_src_chan_cur(u32 u32UniqueId);
++u32 socp_show_dec_src_chan_add(u32 u32UniqueId);
++void socp_show_dec_src_chan_all(void);
++u32 socp_show_dec_dst_chan_cur(u32 u32UniqueId);
++u32 socp_show_dec_dst_chan_add(u32 u32UniqueId);
++void socp_show_dec_dst_chan_all(void);
++void socp_debug_cnt_show(void);
++void socp_debug_set_trace(u32 v);
++
+ #define  THIS_MODU mod_socp
+ #define SOCP_ROOT_PATH          "/data/hisi_logs/modem_log/socp/"
+ 
+@@ -209,6 +240,9 @@
+ __init int socp_debug_init(void)
+ {
+     u32 channel_id = ICC_CHN_ACORE_CCORE_MIN <<16 | IFC_RECV_FUNC_SOCP_DEBUG;
++
++    if (!bsp_socp_ready())
++        return -ENODEV;
+ 
+     osl_sem_init(0, &g_stSocpDebugCtrl.task_sem);
+ 
+--- a/drivers/hisi/modem/drv/socp/deflate.c
++++ b/drivers/hisi/modem/drv/socp/deflate.c
+@@ -47,10 +47,25 @@
+  */
+ 
+ #include <linux/clk.h>
++#include <bsp_socp.h>
+ #include <of.h>
+ #include <osl_thread.h>
+ #include "deflate.h"
+ #include "socp_ind_delay.h"
++
++void deflate_get_data_buffer(DEFLATE_RING_BUF_STRU *pRingBuffer, DEFLATE_BUFFER_RW_STRU *pRWBuffer);
++void deflate_read_done(DEFLATE_RING_BUF_STRU *pRingBuffer, u32 u32Size);
++void deflate_debug(void);
++void deflate_cycle(void);
++void deflate_nocycle(void);
++void deflate_thresholdovf(void);
++void deflate_ovf(void);
++int deflate_task(void* para);
++s32 deflate_stop(u32 u32DstChanID);
++void deflate_help(void);
++void deflate_show_debug_gbl(void);
++u32 deflate_show_dest_chan_cur(void);
++int deflate_dev_init(void);
+ 
+ #undef  THIS_MODU
+ #define THIS_MODU mod_deflate
+@@ -1208,6 +1223,9 @@
+     //struct socp_enc_dst_log_cfg *cDeflateConfig;
+     socp_compress_ops_stru ops;
+     unsigned long lock_flag;
++
++    if (!bsp_socp_ready())
++        return -ENODEV;
+ 
+     ret = bsp_nvm_read(NV_ID_DRV_DEFLATE, (u8 *)&g_deflate_nv_ctrl, sizeof(DRV_DEFLATE_CFG_STRU));
+     if(ret)
+--- a/drivers/hisi/modem/drv/socp/soft_decode/hdlc.c
++++ b/drivers/hisi/modem/drv/socp/soft_decode/hdlc.c
+@@ -58,6 +58,8 @@
+ #include <bsp_dump.h>
+ #include "soft_decode.h"
+ #include "hdlc.h"
++
++u16 diag_HdlcFcs( u8 *pucData, u32 ulDataLen );
+ 
+ #define  THIS_MODU mod_soft_dec
+ /******************************************************************************
+--- a/drivers/hisi/modem/drv/socp/soft_decode/ring_buffer.c
++++ b/drivers/hisi/modem/drv/socp/soft_decode/ring_buffer.c
+@@ -78,6 +78,8 @@
+ #include "ring_buffer.h"
+ #include "soft_decode.h"
+ 
++int __init diag_ring_buffer_init(void);
++
+ 
+ #define  THIS_MODU mod_soft_dec
+ 
+--- a/drivers/hisi/modem/drv/adp/adp_socp.c
++++ b/drivers/hisi/modem/drv/adp/adp_socp.c
+@@ -49,6 +49,19 @@
+ #include "bsp_socp.h"
+ #include "bsp_slice.h"
+ 
++void DRV_SOCP_SHOW_DEBUG_INFO(void);
++int mdrv_socp_compress_enable(unsigned int u32DestChanID);
++int mdrv_socp_compress_disable(unsigned int u32DestChanID);
++int mdrv_socp_compress_status(void);
++int mdrv_deflate_get_log_ind_mode(unsigned int *eMode);
++int mdrv_socp_get_log_ind_mode(unsigned int *eMode);
++int mdrv_socp_set_cfg_ind_mode(SOCP_IND_MODE_ENUM eMode);
++int mdrv_socp_get_cfg_ind_mode(unsigned int *eMode);
++int mdrv_socp_set_cps_ind_mode(DEFLATE_IND_COMPRESSS_ENUM eMode);
++int mdrv_socp_get_cps_ind_mode(unsigned int *eMode);
++void mdrv_SocpEncDstQueryIntInfo(unsigned int *TrfInfo, unsigned int *ThrOvfInfo);
++void mdrv_clear_socp_encdst_int_info(void);
++
+ 
+ #ifndef ENABLE_BUILD_SOCP /* do not build socp, stub */
+ /*****************************************************************************
+@@ -62,7 +75,7 @@
+ *
+ * 返 回 值  : 初始化成功的标识码
+ *****************************************************************************/
+-int DRV_SOCP_INIT()
++int DRV_SOCP_INIT(void)
+ {
+     return 0;
+ }
+@@ -397,7 +410,7 @@
+ * 返 回 值  : SOCP_IDLE    空闲
+ *             SOCP_BUSY    忙碌
+ *****************************************************************************/
+-SOCP_STATE_ENUM_UINT32 DRV_SOCP_GET_STATE()
++SOCP_STATE_ENUM_UINT32 DRV_SOCP_GET_STATE(void)
+ {
+     return 0;
+ }
+@@ -629,7 +642,7 @@
+ *
+ * 返 回 值  : 初始化成功的标识码
+ *****************************************************************************/
+-int DRV_SOCP_INIT()
++int DRV_SOCP_INIT(void)
+ {
+     return socp_init();
+ }
+@@ -980,7 +993,7 @@
+ * 返 回 值  : SOCP_IDLE    空闲
+ *             SOCP_BUSY    忙碌
+ *****************************************************************************/
+-SOCP_STATE_ENUM_UINT32 DRV_SOCP_GET_STATE()
++SOCP_STATE_ENUM_UINT32 DRV_SOCP_GET_STATE(void)
+ {
+     return bsp_socp_get_state();
+ }
+--- a/drivers/hisi/modem/drv/common/include/bsp_socp.h
++++ b/drivers/hisi/modem/drv/common/include/bsp_socp.h
+@@ -170,6 +170,7 @@
+ * 返 回 值  : 初始化成功的标识码
+ *****************************************************************************/
+ s32 socp_init(void);
++bool bsp_socp_ready(void);
+ 
+ /*****************************************************************************
+ * 函 数 名  : bsp_socp_encdst_dsm_init
+--- a/drivers/hisi/modem/drv/diag/comm/diag_comm.c
++++ b/drivers/hisi/modem/drv/diag/comm/diag_comm.c
+@@ -54,6 +54,7 @@
+   1 头文件包含
+ **************************************************************************** */
+ #include <linux/module.h>
++#include <bsp_socp.h>
+ #include "OmCommonPpm.h"
+ #include "scm_init.h"
+ #include "diag_port_manager.h"
+@@ -82,6 +83,9 @@
+ 
+     if (diag_transport_ready())
+         return -EALREADY;
++
++    if (!bsp_socp_ready())
++        return -ENODEV;
+ 
+     wake = wakeup_source_register(NULL, "diag_srv_lock");
+     if (!wake)

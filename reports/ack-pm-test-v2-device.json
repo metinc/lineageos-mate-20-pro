@@ -1,0 +1,41 @@
+{
+  "boot_id": "67626f79-2d92-48e3-a629-0114c633f911",
+  "kernel_build_id": "048938f02291204d4ca3b60d4f713a2ccedfc758",
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-16T23:42:32.441337+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "f69384e9bc528d997b6e43b4fd92b348e7b8bd65c11b4fd1feb6c243e1b62335"
+    },
+    "evidence": {
+      "path": "work/ack-pm-test-v2/maintained-bringup-profile.txt",
+      "sha256": "1bf6c7f5dfe602681d08131dedcd9abbfaa6fe6e542b9c5091e45c02308da7c2"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "selinux_mode": "Permissive",
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "primary_drm_node": "/dev/dri/card0",
+    "display_node_selector_sha256": "dc619b93c0857880049c219c4426fb8168b32c524b85a0f2af863cc2c9fd78c1",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true,
+    "touch_ui_test_profile": null
+  },
+  "status": "wifi_off_on_boot_aborts_for_pm_wakelock_then_after_real_close_adb_lost",
+  "reference_kernel_restored_and_verified_before_handoff": true,
+  "pm_test_wifi_off_at_boot": "driver aborts because st_pm_wakelock active; Android returned in same boot",
+  "pm_test_after_actual_wifi_close": "live kernel stream ended at suspend entry when userspace froze; request lost transport; reference Android returned",
+  "limitations": [
+    "The live dmesg process is frozen during suspend and cannot identify the later callback.",
+    "No evidence establishes the reason for the return after the second test."
+  ],
+  "captures": {
+    "devices-live-kernel.log": "a2e787e59dfc2ff811c0481e461269a7cf66094192147a15ad72ee4aa7801aec",
+    "devices-live-android.log": "4835738cb2e61f41d569ec278cc9e1334467fd26d159a1c3e93cdeab340ca9d2",
+    "pre-second-test-dmesg.txt": "e85d84420821be84863a5725adddc426f8643c801eeb69caee40b36b746daf0a",
+    "devices-off-after-close-live.log": "94b05312da5718711508e8d47703ff839307675fe1e9995694396c1bab7be087",
+    "devices-off-after-close-android.log": "d74087fd595ab7827549f4e9b5d2bca23863091c550bc5277e6e5e149b3cb7c5"
+  }
+}

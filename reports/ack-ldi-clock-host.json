@@ -1,0 +1,21 @@
+{
+  "status": "host_tested_unconnected_not_built_not_device_tested",
+  "sha256": {
+    "device/huawei/lya/ack/display/lya-ldi-clock-core.h": "e400f046036acaa6d9a8b797bc4bf5bdd994b58a63b4822789d20ebf7d53e6a6",
+    "scripts/tests/ack-ldi-clock-test.c": "8d7ef430f1b64009d25a5dff40bf507e86bac2a2f1d4a23ea2a19d5b7428ab12",
+    "scripts/test_ack_ldi_clock.py": "11185fdafae31cfef1d4655cf21c4cc5b394ad0f5d5297c836b654be7eda6c37",
+    "work/kernel-reference-capture/kernel/source/drivers/clk/hisi/hisi-kirin-ppll.c": "aad068e1ecfb76cc42246ceb71f86f89f2a411938d7d29e02238f3adf068c77d",
+    "work/reference/huawei-lya-harmony4/selected/Code_Opensource/kernel/drivers/clk/hisi/hisi-kirin-ppll.c": "ea677ea3fe4f288d938a9cd59ee4b54463cc86997402f5e4cdc580ad846a60b6"
+  },
+  "model": "Only switch expected PLL0/div6 to PLL2/div6 using hiword mask, require stopped LDI, gated IRQ and held voltage/PLL dependencies, check readback, retain dirty state on uncertain writes.",
+  "verified": [
+    "Host model fault checks with address and undefined behavior sanitizers",
+    "Huawei reference code checks CRG enable, gate and bypass vote fields, then uses PMCTRL lock on enable"
+  ],
+  "limits": [
+    "No actual PLL ownership provider or caller is implemented by this model.",
+    "Neither PLL behavior nor register transition has been validated on the device.",
+    "Observed lock and votes do not establish continuous ownership or PLL output.",
+    "No display frame rate, DMA retirement, or Android behavior established."
+  ]
+}

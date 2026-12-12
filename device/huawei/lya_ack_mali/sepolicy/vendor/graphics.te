@@ -1,0 +1,10 @@
+# Minigbm's stable mapper can be loaded inside application processes. They need
+# to read the same allocator selection as the allocator and SurfaceFlinger.
+get_prop(appdomain, vendor_lya_graphics_config_prop)
+get_prop(system_server, vendor_lya_graphics_config_prop)
+get_prop(zygote, vendor_lya_graphics_config_prop)
+
+# Mesa/libdrm identifies the render device through sysfs uevent metadata.
+allow { surfaceflinger bootanim zygote system_server appdomain -isolated_app_all } sysfs_lya_drm_uevent:file r_file_perms;
+# The device's vendor build properties select the display DRM driver.
+set_prop(vendor_init, vendor_lya_graphics_config_prop)

@@ -1,0 +1,8 @@
+# Both supplies publish real Huawei battery/charger telemetry. The standard
+# Health HAL policy already grants read access to sysfs_batteryinfo.
+genfscon sysfs /devices/platform/battery-power/power_supply u:object_r:sysfs_batteryinfo:s0
+
+genfscon sysfs /devices/platform/e8650000.boot-display/backlight/lya-panel/fingerprint_hbm u:object_r:sysfs_lya_fingerprint_hbm:s0
+genfscon sysfs /devices/platform/e8650000.boot-display/backlight/lya-panel/fingerprint_hbm_ready u:object_r:sysfs_lya_fingerprint_hbm:s0
+genfscon sysfs /devices/platform/fingerprint/irq u:object_r:sysfs_lya_fingerprint:s0
+genfscon sysfs /devices/platform/fingerprint/ud_fingerprint_chip_info u:object_r:sysfs_lya_fingerprint:s0

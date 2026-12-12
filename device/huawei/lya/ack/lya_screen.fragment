@@ -1,0 +1,21 @@
+CONFIG_HUAWEI_LYA_DIAG=y
+# CONFIG_HUAWEI_LYA_MMU_PROBE is not set
+CONFIG_POWER_RESET=y
+CONFIG_CMDLINE="loglevel=8 ignore_loglevel initcall_debug keep_bootcon nokaslr maxcpus=1 clk_ignore_unused pd_ignore_unused"
+CONFIG_CMDLINE_FORCE=y
+CONFIG_INITRAMFS_SOURCE="usr/lya-initramfs.cpio"
+CONFIG_INITRAMFS_FORCE=y
+CONFIG_INITRAMFS_COMPRESSION_NONE=y
+
+# Device readback accepts TCR only without the MTE-related TBI1/TBID1 pair.
+# CONFIG_ARM64_MTE is not set
+
+# Isolate the remaining TCR.HA difference from the working Huawei 4.9 build.
+# CONFIG_ARM64_HW_AFDBM is not set
+
+# Compare the legacy 39/39-bit boot geometry, including the diagnostic idmap.
+# CONFIG_ARM64_VA_BITS_48 is not set
+CONFIG_ARM64_VA_BITS_39=y
+
+# Compare the measured legacy EL1 processor state without changing its tables.
+CONFIG_HUAWEI_LYA_LEGACY_CPU_STATE=y

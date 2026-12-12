@@ -1,0 +1,34 @@
+{
+  "status": "session_crypto_wire_and_padding_match_original_host",
+  "output": "TRUSTEDCORE_CRYPTO_PASS original_cases=2048 padding_cases=8512 nist_cases=2 invalid_cases=5 failures=2",
+  "original_cases": 2048,
+  "padding_cases": 8512,
+  "nist_cases": 2,
+  "invalid_cases": 5,
+  "failures": 2,
+  "inputs": {
+    "scripts/verify_ack_trustedcore_crypto.py": "059f6b149c52fe426404522185245a01936545ac581db3ab81d69bcb06c6a284",
+    "work/kernel/source-restored/drivers/hisi/tzdriver/tc_client_driver.c": "5f2d7f30a6485ba46f70baeaafee71584f53f860f2848b5145cb7490848cdec6",
+    "work/kernel-ack-6.18/tee-port/crypto-tests/legacy-crypto.h": "77cdf6872e06038d19cffc040c3982f1c4b6796e29d477b55e74290b1bf22374",
+    "device/huawei/lya/ack/tee/lya-trustedcore-crypto.c": "7c2317007cc0e1ce86773362f76f3498ff00f9fff4e440c028ed94f8acdb0d1d",
+    "device/huawei/lya/ack/tee/lya-trustedcore-crypto.h": "9fd35f742cc6896a94c0aad081b914161ec908eab0b9f7f1fb5e8ccc7626fc48",
+    "scripts/tests/ack-trustedcore-crypto-test.c": "2bf714778692a8e32d80e1859475b99a8772b4ed93ad3bfa2950f212071570a1",
+    "work/kernel-ack-6.18/tee-port/crypto-tests/include/linux/types.h": "e1de1ebf40b11b2a9a849c5ca73e2db2ebcbe990e457d13ed19758696208c798",
+    "work/kernel-ack-6.18/tee-port/crypto-tests/include/linux/errno.h": "4ee384515a4325315992e61dd957f0fa91f3858fe7c079de59f56edded51de86",
+    "work/kernel-ack-6.18/tee-port/crypto-tests/include/linux/string.h": "306d80adea0cf3e88e60c759836487904972534dfc7344a290d71851ccde06e0"
+  },
+  "sanitizers": [
+    "address",
+    "undefined",
+    "leak"
+  ],
+  "firmware_calls_made": false,
+  "hardware_tested": false,
+  "limits": [
+    "OpenSSL supplies the host AES primitive; native Linux crypto requires separate full-kernel verification.",
+    "Only synthetic keys and public vectors are used; no actual session is established.",
+    "CBC framing is not authentication. Header/session/token and CFC validation remain necessary.",
+    "Production adds bounded lengths and rejects partial overlap; exact in-place remains supported.",
+    "Native implementation waits for kernel RNG and accepts only synchronous skcipher implementations."
+  ]
+}

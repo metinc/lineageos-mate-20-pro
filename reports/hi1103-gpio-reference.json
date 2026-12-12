@@ -1,0 +1,61 @@
+{
+  "source_sha256": "c955011da0490d7db54d6840820c9d34ae76ee8a0259582fc336d096183d4088",
+  "mappings": [
+    {
+      "node": "/hi110x",
+      "property": "hi110x,gpio_power_on",
+      "provider": "/amba/gpio@fff01000",
+      "line": 2,
+      "flags": 0
+    },
+    {
+      "node": "/hi110x",
+      "property": "hi110x,gpio_wlan_power_on",
+      "provider": "/amba/gpio@fff0e000",
+      "line": 0,
+      "flags": 0
+    },
+    {
+      "node": "/hi110x",
+      "property": "hi110x,gpio_bfgx_power_on",
+      "provider": "/amba/gpio@fff0e000",
+      "line": 2,
+      "flags": 0
+    },
+    {
+      "node": "/hisi_bfgx",
+      "property": "hi110x,gpio_bfgx_wakeup_host",
+      "provider": "/amba/gpio@fff0e000",
+      "line": 6,
+      "flags": 0
+    },
+    {
+      "node": "/hisi_wifi",
+      "property": "hi110x,gpio_host_wakeup_wlan",
+      "provider": "/amba/gpio@fff01000",
+      "line": 7,
+      "flags": 0
+    },
+    {
+      "node": "/hisi_wifi",
+      "property": "hi110x,gpio_wlan_wakeup_host",
+      "provider": "/amba/gpio@fff00000",
+      "line": 4,
+      "flags": 0
+    },
+    {
+      "node": "/hi110x",
+      "property": "hi110x,gpio_ssi_clk",
+      "provider": "/amba/gpio@fff02000",
+      "line": 1,
+      "flags": 0
+    },
+    {
+      "node": "/hi110x",
+      "property": "hi110x,gpio_ssi_data",
+      "provider": "/amba/gpio@fff02000",
+      "line": 2,
+      "flags": 0
+    }
+  ]
+}

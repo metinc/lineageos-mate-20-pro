@@ -1,0 +1,110 @@
+{
+  "status": "returned_to_reference_after_live_battery_ntc_and_usb_verified",
+  "before_boot_id": "032685c1-aa6f-4950-a5c2-723ad3819887",
+  "battery_capacity": 100,
+  "battery_temperature": 260,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "d7241ae3b772b91553fa3d0ba8210112af41d0326cd03407e708aa046082eb26",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-29561b7c7ea8/kernel.img",
+  "kernel_sha256": "29561b7c7ea81321783bc44d1b09a8e439cd41e208c725cbe5ac51170737c59e",
+  "kernel_build_id": "a403d4a79943e576420d50b35219dd7e79fbd31a",
+  "system_image": {
+    "path": "artifacts/android17-ack-graphics-system-8f57c7619366/system.img",
+    "sha256": "8f57c76193667dc932bac9cda3e487d6dcc98f7537018e09674f11c69ce5de72",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "e2ae683acf3edca557e7df94e42a7c1d3c3034c2d686b0c592a69f7a4bd83207",
+  "graphics_vendor_image": {
+    "path": "artifacts/android17-ack-graphics-vendor-d16b629745b7/vendor.img",
+    "sha256": "d16b629745b7644b685a658894eb10c0a46eaff52cbe094d64f3c815522a016a",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-13T14:29:07.763793+00:00",
+  "flash_returncode": 0,
+  "flash_output": "032685c1-aa6f-4950-a5c2-723ad3819887\n100\n260\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.146 secs (172368657 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "3d918f42-a176-42f0-9eb6-a63555dc6ae3",
+  "live_build_id_verified": true,
+  "live_dtb_verified": true,
+  "kernel_tainted": 0,
+  "root_usb_verified": true,
+  "reference_kernel_restored_before_handoff": true,
+  "reference_kernel_readback_verified": true,
+  "required_ramdisk_readback_verified": true,
+  "all_non_target_partitions_read_only": true,
+  "reference_restore_evidence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v36-device/restore-before-handoff.log",
+    "sha256": "e21c49b03fce5e1ba0dcb43977d2b5686dfb5eafdd9b0a31b9fd727b60cd0abb"
+  },
+  "battery_temperature_transport_hardware_verified": true,
+  "battery_ntc_conversion_hardware_exercised": true,
+  "battery_temperature_current_compensation_implemented": false,
+  "battery_android_capacity_status_verified": false,
+  "battery_ntc_samples": {
+    "count": 5,
+    "samples": [
+      {
+        "adc_raw": 1376,
+        "ntc_millic": 27532
+      },
+      {
+        "adc_raw": 1376,
+        "ntc_millic": 27532
+      },
+      {
+        "adc_raw": 1376,
+        "ntc_millic": 27532
+      },
+      {
+        "adc_raw": 1367,
+        "ntc_millic": 27795
+      },
+      {
+        "adc_raw": 1367,
+        "ntc_millic": 27795
+      }
+    ],
+    "raw_ntc_millic_range": [
+      27532,
+      27795
+    ],
+    "initial_read_evidence": {
+      "path": "work/kernel-ack-6.18/keymint-test-v36-device/battery-temperature-first-read.txt",
+      "sha256": "de04b4e5da83e13cf877a6915a2d1e784db7cff1b6ffca1533bd825fd0b58425"
+    },
+    "read_command": {
+      "path": "work/kernel-ack-6.18/keymint-test-v36-device/read-battery-temperature.sh",
+      "sha256": "c3ec80584858c3c6c889bd42d13d5d73db0552bdd34d3abaa264cd9ff3cd7369"
+    },
+    "initial_script_return_code": 1,
+    "script_nonzero_reason": "Final grep found no ADC/NTC/unhandled-IRQ error; all three per-read return codes were zero",
+    "reference_before": {
+      "path": "work/kernel-ack-6.18/keymint-test-v36-device/reference-battery-before-adc.txt",
+      "sha256": "8c0ad9078b822023c0b5423aefd9f15ee579d3002f586d9ad375b3b2d69d3616"
+    },
+    "not_a_simultaneous_precision_comparison": true,
+    "does_not_prove_soc_or_charging_status": true
+  },
+  "usb_adc_coexistence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v36-device/adc-usb-coexistence.json",
+    "sha256": "e75ce9d1c6a4c0171c18bcc14957b5da2b343dba5992cfebaa560ed8e327f46b"
+  },
+  "kernel_tainted_after_reads": 0,
+  "adc_probe_evidence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v36-device/adc-probe.txt",
+    "sha256": "8fa9a3d74a08a36a648e1488e00e6b9d04a128dbf6c3fb5ae18dccbe3e6e8967"
+  },
+  "updated_utc": "2026-11-13T14:39:12.182050+00:00",
+  "reference_return_verified": true,
+  "reference_return_boot_id": "277c0f14-d480-47ba-89fe-d9e12ee98b97",
+  "reference_return_battery_capacity": 100,
+  "reference_return_battery_temperature": 290,
+  "reference_return_verified_utc": "2026-11-13T14:41:30.792085+00:00",
+  "reference_return_evidence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v36-device/reference-return-verified.txt",
+    "sha256": "a75ed6165a530b01f763bc118e1112479408d8e11b42710c8e496da50731e960"
+  }
+}

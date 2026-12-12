@@ -1,0 +1,42 @@
+{
+  "status": "two_explicit_panel_cycles_and_scrolling_camera_verified",
+  "boot_report": "reports/user-android17-261117231014593066.json",
+  "boot_id": "4ac5e797-6032-4630-8212-23d1248bc8db",
+  "kernel_build_id": "e72b9b87a41c5ce300e6b5afba0235cd79e7abcb",
+  "kernel_sha256": "0336bd6f2996cc6131a28ff349cb1268df65fe569e64deb3d1fce75156d5e20d",
+  "default": "LYA_BOE_DPHY=1; LYA_BOE_DPHY=0 retains prior ULPS-only PHY handling",
+  "evidence": {
+    "work/display-reliability/dsi-cold/android-start.log": "5c4912a064d398d4556eba10cd312392be80b72bf44aa1d7d1c2120d7c69dde5",
+    "work/display-reliability/dsi-cold/native-first-dmesg.txt": "95fb6121157430e8241c7bf4a9c394bd93677abaa9ae9f22470966b1eac979c6",
+    "work/display-reliability/dsi-cold/android-corrected-start.log": "62f65ef14539bb89adc9c931fc831c28acbefefe60102b0ee264741e7cd93619",
+    "work/display-reliability/dsi-cold/corrected-notes.bin": "da3ff1cc0761b5476a633d4a1220d1f53a437172420edbbe57cfa4459669ad5e",
+    "work/display-reliability/dsi-cold/corrected-cycles.sh": "1d37c9f0e61c8a150eb2c11d46ab58379c0195b17e8e7f14b09909e6729c5d4b",
+    "work/display-reliability/dsi-cold/corrected-cycles.txt": "5557938386d508eb1709304b9f7a55ede9946a8bf0e0c262a15863327bdcbe9f",
+    "work/display-reliability/dsi-cold/corrected-cycles.mkv": "fe9e836f703df5693a94b2c7a16e7c52260bb4dfcff220336ea76d634fa3accc",
+    "work/display-reliability/dsi-cold/corrected-contact-dense.jpg": "f3f6ff772fc7d2d668b9982d38c52af3ff63763a495cc85dd29e559e8ccdb168",
+    "work/display-reliability/dsi-cold/corrected-post-dmesg.txt": "25c71e833dad6b69480346d38f2d1664c2e54c270ebd924a45a95c2c93a6e004",
+    "work/display-reliability/dsi-cold/reference-return.txt": "c6ed9d9e7968e2fd0e544c6256081a6c2d76e622f2bb3058921413428b003170",
+    "work/display-reliability/dsi-cold/corrected-reference-return.txt": "be8157ecc8a130f502f4bbf4efdf688e32e983e2ab8abb161db7928abcea1e8f"
+  },
+  "validation": [
+    "First trial safely rejected inherited firmware LP-to-HS waits, both +8 byte-clock cycles versus Huawei source calculation; no cold reset was exercised in that trial.",
+    "Corrected adoption accepts only exact or paired +8 transition waits, with remaining host checks unchanged. Cold restart programs complete source-derived 500MHz profile.",
+    "Startup plus two explicit cycles logged packet engine off/PHY held reset, native DSC reconstruction, PHY PLL/lane programming/readiness and packet restart.",
+    "Inspected 35-second video/dense contact sheet shows two dark intervals, restored Settings and changed rows after scrolling.",
+    "SurfaceFlinger PID3045 unchanged; brightness 1003\u21920\u21921003 twice; taint0; no BUG/WARNING/Oops/SError/panic or panel-failure signatures in captured dmesg."
+  ],
+  "limitations": [
+    "Does not prove complete cold digital DSI/DSS initialization or final moving-frame acceptance.",
+    "USB/UFS system PM guards remain; repeated integrated PM and WLAN reconnect issue remain open."
+  ],
+  "reference_return": {
+    "boot_id": "e9167c4b-a84d-44de-affa-90e439f3b170",
+    "root_uid": 0,
+    "boot_completed": 1,
+    "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+    "full_kernel_ramdisk_hashes": "matched",
+    "battery_capacity_percent": 100,
+    "battery_temperature_c": 31,
+    "host_recovery": "A host USB controller reset restored the connection without a cable change."
+  }
+}

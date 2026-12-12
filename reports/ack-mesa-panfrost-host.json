@@ -1,0 +1,761 @@
+{
+  "status": "mesa_panfrost_cross_built_staged_not_device_tested",
+  "provenance": {
+    "mesa_commit": "875160ed32cc5bc32777fa04870a0a57ed38c987",
+    "libdrm_commit": "12b44e2c3b5186a7e84a5f21830b077cb8587861",
+    "llvm_compat_patch_sha256": "2435a43f9f299b8c08300cd28efba41132fb6ba248b957a52f7fd20137aa445a",
+    "host_translator_package_sha256": "a3e838d4a916dbd19432409dd6c3887ca7e6683178d0f7837fbceb3d7890f797",
+    "host_libclc_package_sha256": "edb172c5f5d1b556da8883991b05e543fd146ae50932c72f9f27454906f292fb"
+  },
+  "host_link_stubs_installed": false,
+  "android_namespace_and_symbols_verified": false,
+  "hardware_tested": false,
+  "mapper_compatibility_verified": false,
+  "artifacts": {
+    "work/ack-mesa-host/candidate/lib64/egl/libEGL_mesa.so": {
+      "bits": 64,
+      "machine": "EM_AARCH64",
+      "needed": [
+        "libgallium_dri.so",
+        "libcutils.so",
+        "libhardware.so",
+        "liblog.so",
+        "libnativewindow.so",
+        "libsync.so",
+        "libdrm.so",
+        "libm.so",
+        "libdl.so",
+        "libc.so"
+      ],
+      "soname": "libEGL_mesa.so",
+      "sha256": "79b1eb0a9a4bc0d11d02f062143452a6921bceddfcc90f7a8987d1889ca4044b",
+      "source_sha256": "4e7fd9c3f9ba2f7b88bf71658961ce3a9f6b1431b637cc9d15fb55c29afaca3a"
+    },
+    "work/ack-mesa-host/candidate/lib64/egl/libGLESv1_CM_mesa.so": {
+      "bits": 64,
+      "machine": "EM_AARCH64",
+      "needed": [
+        "libgallium_dri.so",
+        "libc.so"
+      ],
+      "soname": "libGLESv1_CM_mesa.so",
+      "sha256": "b3dad5ac14d7e6068b745932250cef33ad64edd69c38c42d9e6b65abb64f5096",
+      "source_sha256": "da005944f8d1268eba93a5d5dbe2701de9f5825a1c0c0b40ee3d28fbd638afb2"
+    },
+    "work/ack-mesa-host/candidate/lib64/egl/libGLESv2_mesa.so": {
+      "bits": 64,
+      "machine": "EM_AARCH64",
+      "needed": [
+        "libgallium_dri.so",
+        "libc.so"
+      ],
+      "soname": "libGLESv2_mesa.so",
+      "sha256": "7e8fa2db46e35d21a803da7695d750b25e1333a1952cca66c135fb16af95234c",
+      "source_sha256": "6bb4bad403fe92e6d3d52cc39ec1f178ab17c5ce24b5a8f1ba62fb882ff07989"
+    },
+    "work/ack-mesa-host/candidate/lib64/libgallium_dri.so": {
+      "bits": 64,
+      "machine": "EM_AARCH64",
+      "needed": [
+        "libcutils.so",
+        "liblog.so",
+        "libsync.so",
+        "libdrm.so",
+        "libz.so",
+        "libm.so",
+        "libc++.so",
+        "libdl.so",
+        "libc.so"
+      ],
+      "soname": "libgallium_dri.so",
+      "sha256": "fbbc0da0afb63f16b8594c6ba032ae2b5c415c9ebb361fee4810d012ceeb5f73",
+      "source_sha256": "333b99fa698b0726351067ba4e5043ea3938892761514e08e540213bc5ac4cd9"
+    },
+    "work/ack-mesa-host/candidate/lib/egl/libEGL_mesa.so": {
+      "bits": 32,
+      "machine": "EM_ARM",
+      "needed": [
+        "libgallium_dri.so",
+        "libcutils.so",
+        "libhardware.so",
+        "liblog.so",
+        "libnativewindow.so",
+        "libsync.so",
+        "libdrm.so",
+        "libm.so",
+        "libdl.so",
+        "libc.so"
+      ],
+      "soname": "libEGL_mesa.so",
+      "sha256": "22c9d19e861e16f0e97845b0b054f59777193f4fe13ef2f6436d852d0e2cded8",
+      "source_sha256": "2f98bc24eb37d7d997908bedf4fcc1f8ddc9f053b52c58ab777ddcfb51c24e99"
+    },
+    "work/ack-mesa-host/candidate/lib/egl/libGLESv1_CM_mesa.so": {
+      "bits": 32,
+      "machine": "EM_ARM",
+      "needed": [
+        "libgallium_dri.so",
+        "libc.so"
+      ],
+      "soname": "libGLESv1_CM_mesa.so",
+      "sha256": "291d9a0a59d78bef7e31ebb56e34f689ebe07c6f31e13feb885de1974958169f",
+      "source_sha256": "d9b0879a426abb8a5bc600787a498f8697d66e84be0bf28c164879e25bea037c"
+    },
+    "work/ack-mesa-host/candidate/lib/egl/libGLESv2_mesa.so": {
+      "bits": 32,
+      "machine": "EM_ARM",
+      "needed": [
+        "libgallium_dri.so",
+        "libc.so"
+      ],
+      "soname": "libGLESv2_mesa.so",
+      "sha256": "a536ead8344542f700246f5e1d2a85589a3280981435aeb34f8641a31dfcb64d",
+      "source_sha256": "4fe9d9c39cf8d19c940607143210d487e64e00032e5e9426d66e4e1c1a348cc9"
+    },
+    "work/ack-mesa-host/candidate/lib/libgallium_dri.so": {
+      "bits": 32,
+      "machine": "EM_ARM",
+      "needed": [
+        "libcutils.so",
+        "liblog.so",
+        "libsync.so",
+        "libdrm.so",
+        "libz.so",
+        "libm.so",
+        "libc++.so",
+        "libdl.so",
+        "libc.so"
+      ],
+      "soname": "libgallium_dri.so",
+      "sha256": "76c1b69ceb16e9b575a221392f5d6818116450365557ecf45d7d140adc605ae3",
+      "source_sha256": "65e291794de151d9e0d9e18e78b59f630cb53cc41a0270d1c54f8f09e61450b7"
+    }
+  },
+  "elf_checks": [
+    {
+      "path": "work/ack-mesa-host/candidate/lib64/egl/libEGL_mesa.so",
+      "status": 0,
+      "dependencies": {
+        "libc.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-64/libc.so",
+          "sha256": "937883c11bfdf1729e65710aad9f697dd85efa788361c0f518f8647fae2cb25b"
+        },
+        "libdl.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-64/libdl.so",
+          "sha256": "ca8474774aef76025bb405f2ca276e0e37fd1dd80544f0901885fcac61b3ee87"
+        },
+        "ld-android.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-64/ld-android.so",
+          "sha256": "43b3aa2856e82d88a6f223385ce9d7318a93274e9240fa2894845abb03f93b92"
+        },
+        "libm.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-64/libm.so",
+          "sha256": "9089e7c0c1e1ef31173b85a4ff742c6266d8f1bc784e944962359ccd079d44d3"
+        },
+        "libdrm.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/libdrm.so",
+          "sha256": "9015fa473f0dacb629897c1ef5280c081c59d970240676a8b8cf1dcdf60ecf41"
+        },
+        "libc++.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/libc++.so",
+          "sha256": "b3f9261acf0dc87a012eb19a1d632dab5a78a0991aa3c0ff7af351b28eb38953"
+        },
+        "libsync.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-64/libsync.so",
+          "sha256": "8fb15367259cae76b2b7c0e427a135857636355cb30404b0fcb43f2efa188c97"
+        },
+        "libnativewindow.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-64/libnativewindow.so",
+          "sha256": "5e951c83acd1353f60c2edc0908a9f374633132a28f5cdfcba20eefe895925bd"
+        },
+        "android.hardware.graphics.common@1.1.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/android.hardware.graphics.common@1.1.so",
+          "sha256": "b354942fa372308b8f29e4bc65258d037a345bbe140c3c39d73272ac1ceca487"
+        },
+        "libcutils.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/libcutils.so",
+          "sha256": "ad974b626a041e65c09433f7699470ae2bdcdeba0fbb03932dcde433185db572"
+        },
+        "libbase.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/libbase.so",
+          "sha256": "5431d4eef61c82ac233f47e94abe0e7f0124213e57f72c94bb3a7a8338f30c1b"
+        },
+        "liblog.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-64/liblog.so",
+          "sha256": "904faabb5b296ef45cb05bde1a73040ae9072fd8f04c6561629c7067633553d4"
+        },
+        "libutils.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/libutils.so",
+          "sha256": "965548212b46e88cebe2031f0c49c6388fde5192ef6c147e627325b4dc813cc4"
+        },
+        "libvndksupport.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-64/libvndksupport.so",
+          "sha256": "fbba11aeab4e776b0ebbfb14d931d2906736d6385036f31b9fb39c119a3b1cc4"
+        },
+        "libdl_android.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-64/libdl_android.so",
+          "sha256": "a80abd7789e3b2be493bc6e535af8933b61150aa8fcd403e17d404935c342cab"
+        },
+        "libhidlbase.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/libhidlbase.so",
+          "sha256": "90fe8f57cf143eb2ba3e00518803224e02e9bbadb0ee72a9f65351b9cb80f232"
+        },
+        "android.hardware.graphics.common@1.0.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/android.hardware.graphics.common@1.0.so",
+          "sha256": "bf2b89115edd1e2ae45ab095add7863d8114a5b599a1809abcdea9f6ab8e8229"
+        },
+        "libbinder_ndk.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-64/libbinder_ndk.so",
+          "sha256": "218d8c67e3b4788b3c6dbefe6073de6da7afcdc10c5eb829846f4cf04d561228"
+        },
+        "libbinder.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-64/libbinder.so",
+          "sha256": "2b31fa1542ea987c60fb2539d3bcbf0f5f9dbb5d924014cf8ad9ac10b26c43e4"
+        },
+        "libapexsupport.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-64/libapexsupport.so",
+          "sha256": "b036fbfdf4dedcd2ed262a87df9340cd8d363f4aead39b0fe7ae58a6981bbd2e"
+        },
+        "libui.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/libui.so",
+          "sha256": "42cb44263fc3d883010ea4ce202880677bb1b7a150c3387bf8e7a861cfe43234"
+        },
+        "android.hardware.graphics.allocator-V2-ndk.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/android.hardware.graphics.allocator-V2-ndk.so",
+          "sha256": "5bb6607285bd0329e4d8ac5021bb4b5430cb4ac84b4df1529fabbb46575c8a2b"
+        },
+        "android.hardware.graphics.common-V7-ndk.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/android.hardware.graphics.common-V7-ndk.so",
+          "sha256": "7b7c9753a8754478ac4f8e11542c22d3dfd1fd0527ed56a0af7e5ae83fdaab02"
+        },
+        "android.hardware.common-V2-ndk.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/android.hardware.common-V2-ndk.so",
+          "sha256": "e4fec87af636f974eb52b5c65264512c6b553d49d19d7e938bf802b025d9983d"
+        },
+        "libaconfig_storage_read_api_cc.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/libaconfig_storage_read_api_cc.so",
+          "sha256": "ec6ce5b8faea008cf9c55f06428f44f0443a2f7c59c8cc450492fd94e6f06e28"
+        },
+        "libgralloctypes.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/libgralloctypes.so",
+          "sha256": "917486506b3416dfd9934a1516e4c7d42c2d31818b91932a14fc3e718eb1df2a"
+        },
+        "android.hardware.graphics.mapper@4.0.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/android.hardware.graphics.mapper@4.0.so",
+          "sha256": "79de2befd12dbda4516b408ee78e75810dfb0fef29bcec86badc1382d331f85d"
+        },
+        "android.hardware.graphics.common@1.2.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/android.hardware.graphics.common@1.2.so",
+          "sha256": "8fe9de1a1f47441ead0a8f1c61ace042a48efe0be65c8de46751f448353cc68f"
+        },
+        "android.hardware.graphics.mapper@3.0.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/android.hardware.graphics.mapper@3.0.so",
+          "sha256": "3244d8f2205a542d9db571185414f4f72afbf2e76080e0c806a47f75393b7042"
+        },
+        "android.hardware.graphics.mapper@2.1.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/android.hardware.graphics.mapper@2.1.so",
+          "sha256": "66d39624e6d2397cec5a789797dd8433cfb3ecd98c8c763f301a453aad8855f3"
+        },
+        "android.hardware.graphics.mapper@2.0.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/android.hardware.graphics.mapper@2.0.so",
+          "sha256": "ba82d64bdb517b17d1ea6741232365af2194d22bc3f1acb66b09d186a79bca1f"
+        },
+        "android.hardware.graphics.allocator@4.0.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/android.hardware.graphics.allocator@4.0.so",
+          "sha256": "aaea3c68bf339b5badb8b4f11737bb604f0a3fe9b6f635cfe0617487514b0a0a"
+        },
+        "android.hardware.graphics.allocator@3.0.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/android.hardware.graphics.allocator@3.0.so",
+          "sha256": "60c1de4eb3732356d299df15488ec4743666a75c6472d82c466d84403ae42db6"
+        },
+        "android.hardware.graphics.allocator@2.0.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/android.hardware.graphics.allocator@2.0.so",
+          "sha256": "5dd9a9b406d37a4f1e80c94835ceb013cba40f2c3cd6e129730ea3b710213db4"
+        },
+        "libhardware.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/libhardware.so",
+          "sha256": "dc5ca9c12d7efd9f085bcd38f510a4ccd5896874e46249a71ae18bef5d8e1d56"
+        },
+        "libgallium_dri.so": {
+          "path": "work/ack-mesa-host/candidate/lib64/libgallium_dri.so",
+          "sha256": "fbbc0da0afb63f16b8594c6ba032ae2b5c415c9ebb361fee4810d012ceeb5f73"
+        },
+        "libz.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/libz.so",
+          "sha256": "66508fa1e36989698dec25805a78661fc5f7089f86cab93b3a004215b7ad086c"
+        }
+      }
+    },
+    {
+      "path": "work/ack-mesa-host/candidate/lib64/egl/libGLESv1_CM_mesa.so",
+      "status": 0,
+      "dependencies": {
+        "libc.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-64/libc.so",
+          "sha256": "937883c11bfdf1729e65710aad9f697dd85efa788361c0f518f8647fae2cb25b"
+        },
+        "libdl.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-64/libdl.so",
+          "sha256": "ca8474774aef76025bb405f2ca276e0e37fd1dd80544f0901885fcac61b3ee87"
+        },
+        "ld-android.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-64/ld-android.so",
+          "sha256": "43b3aa2856e82d88a6f223385ce9d7318a93274e9240fa2894845abb03f93b92"
+        },
+        "libgallium_dri.so": {
+          "path": "work/ack-mesa-host/candidate/lib64/libgallium_dri.so",
+          "sha256": "fbbc0da0afb63f16b8594c6ba032ae2b5c415c9ebb361fee4810d012ceeb5f73"
+        },
+        "libc++.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/libc++.so",
+          "sha256": "b3f9261acf0dc87a012eb19a1d632dab5a78a0991aa3c0ff7af351b28eb38953"
+        },
+        "libm.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-64/libm.so",
+          "sha256": "9089e7c0c1e1ef31173b85a4ff742c6266d8f1bc784e944962359ccd079d44d3"
+        },
+        "libz.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/libz.so",
+          "sha256": "66508fa1e36989698dec25805a78661fc5f7089f86cab93b3a004215b7ad086c"
+        },
+        "libdrm.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/libdrm.so",
+          "sha256": "9015fa473f0dacb629897c1ef5280c081c59d970240676a8b8cf1dcdf60ecf41"
+        },
+        "libsync.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-64/libsync.so",
+          "sha256": "8fb15367259cae76b2b7c0e427a135857636355cb30404b0fcb43f2efa188c97"
+        },
+        "liblog.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-64/liblog.so",
+          "sha256": "904faabb5b296ef45cb05bde1a73040ae9072fd8f04c6561629c7067633553d4"
+        },
+        "libcutils.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/libcutils.so",
+          "sha256": "ad974b626a041e65c09433f7699470ae2bdcdeba0fbb03932dcde433185db572"
+        },
+        "libbase.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/libbase.so",
+          "sha256": "5431d4eef61c82ac233f47e94abe0e7f0124213e57f72c94bb3a7a8338f30c1b"
+        }
+      }
+    },
+    {
+      "path": "work/ack-mesa-host/candidate/lib64/egl/libGLESv2_mesa.so",
+      "status": 0,
+      "dependencies": {
+        "libc.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-64/libc.so",
+          "sha256": "937883c11bfdf1729e65710aad9f697dd85efa788361c0f518f8647fae2cb25b"
+        },
+        "libdl.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-64/libdl.so",
+          "sha256": "ca8474774aef76025bb405f2ca276e0e37fd1dd80544f0901885fcac61b3ee87"
+        },
+        "ld-android.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-64/ld-android.so",
+          "sha256": "43b3aa2856e82d88a6f223385ce9d7318a93274e9240fa2894845abb03f93b92"
+        },
+        "libgallium_dri.so": {
+          "path": "work/ack-mesa-host/candidate/lib64/libgallium_dri.so",
+          "sha256": "fbbc0da0afb63f16b8594c6ba032ae2b5c415c9ebb361fee4810d012ceeb5f73"
+        },
+        "libc++.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/libc++.so",
+          "sha256": "b3f9261acf0dc87a012eb19a1d632dab5a78a0991aa3c0ff7af351b28eb38953"
+        },
+        "libm.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-64/libm.so",
+          "sha256": "9089e7c0c1e1ef31173b85a4ff742c6266d8f1bc784e944962359ccd079d44d3"
+        },
+        "libz.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/libz.so",
+          "sha256": "66508fa1e36989698dec25805a78661fc5f7089f86cab93b3a004215b7ad086c"
+        },
+        "libdrm.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/libdrm.so",
+          "sha256": "9015fa473f0dacb629897c1ef5280c081c59d970240676a8b8cf1dcdf60ecf41"
+        },
+        "libsync.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-64/libsync.so",
+          "sha256": "8fb15367259cae76b2b7c0e427a135857636355cb30404b0fcb43f2efa188c97"
+        },
+        "liblog.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-64/liblog.so",
+          "sha256": "904faabb5b296ef45cb05bde1a73040ae9072fd8f04c6561629c7067633553d4"
+        },
+        "libcutils.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/libcutils.so",
+          "sha256": "ad974b626a041e65c09433f7699470ae2bdcdeba0fbb03932dcde433185db572"
+        },
+        "libbase.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/libbase.so",
+          "sha256": "5431d4eef61c82ac233f47e94abe0e7f0124213e57f72c94bb3a7a8338f30c1b"
+        }
+      }
+    },
+    {
+      "path": "work/ack-mesa-host/candidate/lib64/libgallium_dri.so",
+      "status": 0,
+      "dependencies": {
+        "libc.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-64/libc.so",
+          "sha256": "937883c11bfdf1729e65710aad9f697dd85efa788361c0f518f8647fae2cb25b"
+        },
+        "libdl.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-64/libdl.so",
+          "sha256": "ca8474774aef76025bb405f2ca276e0e37fd1dd80544f0901885fcac61b3ee87"
+        },
+        "ld-android.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-64/ld-android.so",
+          "sha256": "43b3aa2856e82d88a6f223385ce9d7318a93274e9240fa2894845abb03f93b92"
+        },
+        "libc++.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/libc++.so",
+          "sha256": "b3f9261acf0dc87a012eb19a1d632dab5a78a0991aa3c0ff7af351b28eb38953"
+        },
+        "libm.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-64/libm.so",
+          "sha256": "9089e7c0c1e1ef31173b85a4ff742c6266d8f1bc784e944962359ccd079d44d3"
+        },
+        "libz.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/libz.so",
+          "sha256": "66508fa1e36989698dec25805a78661fc5f7089f86cab93b3a004215b7ad086c"
+        },
+        "libdrm.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/libdrm.so",
+          "sha256": "9015fa473f0dacb629897c1ef5280c081c59d970240676a8b8cf1dcdf60ecf41"
+        },
+        "libsync.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-64/libsync.so",
+          "sha256": "8fb15367259cae76b2b7c0e427a135857636355cb30404b0fcb43f2efa188c97"
+        },
+        "liblog.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-64/liblog.so",
+          "sha256": "904faabb5b296ef45cb05bde1a73040ae9072fd8f04c6561629c7067633553d4"
+        },
+        "libcutils.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/libcutils.so",
+          "sha256": "ad974b626a041e65c09433f7699470ae2bdcdeba0fbb03932dcde433185db572"
+        },
+        "libbase.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib64/libbase.so",
+          "sha256": "5431d4eef61c82ac233f47e94abe0e7f0124213e57f72c94bb3a7a8338f30c1b"
+        }
+      }
+    },
+    {
+      "path": "work/ack-mesa-host/candidate/lib/egl/libEGL_mesa.so",
+      "status": 0,
+      "dependencies": {
+        "libc.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/libc.so",
+          "sha256": "15b6afae86cf242802e1941c387719760440e5943c5c8b67aa600be32a43b612"
+        },
+        "libdl.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/libdl.so",
+          "sha256": "211df3a02e59b75e557af21a62d3605f8b22e0813803eb60ad2f851c33dacc8f"
+        },
+        "ld-android.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/ld-android.so",
+          "sha256": "91c60704b946da282c70cb9cac9b188ce9c95e99006a7f6ac139b596e99ff85a"
+        },
+        "libm.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/libm.so",
+          "sha256": "8c87bf1b4c45c5c54808950da5a2ff94ec20c365170d78cbe1ff767a48a7b7f0"
+        },
+        "libdrm.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib/libdrm.so",
+          "sha256": "8b3e19c3ed310baba49ee03b0bd40582ff3eb09fc6755e439cb4595e6c2ac3aa"
+        },
+        "libc++.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib/libc++.so",
+          "sha256": "4cf3104139bc88095c87894cd4e6f734795a3c33ec9c5b511efb7dda174bfcba"
+        },
+        "libsync.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/libsync.so",
+          "sha256": "c71eac61d1563e0447ca61dbb754648621b5425d46abf9d1a7bc56396429d745"
+        },
+        "libnativewindow.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/libnativewindow.so",
+          "sha256": "198bdb48aeac135466aae13b83aaaac7d4b04df3c3c6880b8296c28f8ae0fac4"
+        },
+        "android.hardware.graphics.common@1.1.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib/android.hardware.graphics.common@1.1.so",
+          "sha256": "a9b51bd145db5901b647cd4a37268c0abb216c10daf078f03f95da8f0e6a57e0"
+        },
+        "libcutils.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib/libcutils.so",
+          "sha256": "b78543b0445b73acdc4f720bd51ad497cb33cb6e6e8a68c2a5ea299451d352c5"
+        },
+        "libbase.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib/libbase.so",
+          "sha256": "8f281a80d49134130d983f30235a24c43a04a1f0f622f932d66bbbde73f3cd58"
+        },
+        "liblog.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/liblog.so",
+          "sha256": "bc9bc7a5ca73ac70c56fbbb01224300cd2e4e4dc3acec4a320c5cfe0f47e8ecf"
+        },
+        "libutils.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib/libutils.so",
+          "sha256": "a6e9e9d4485125453435a61a053ee942cbe55ac35408202f7e1737cd8f2899cf"
+        },
+        "libvndksupport.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/libvndksupport.so",
+          "sha256": "74fcddf5eef8f3874b7953b081b86c56dc01f729975c913c8c43f790a1b32e2a"
+        },
+        "libdl_android.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/libdl_android.so",
+          "sha256": "8a5e8b372f92a1ae8eb0d4c8de8cbd578d134578faa84354b4f4dc7e4feaf65f"
+        },
+        "libhidlbase.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib/libhidlbase.so",
+          "sha256": "321b95af777d9b243a9aa2b8941146390652276e96d06ca33195bc16ad092063"
+        },
+        "android.hardware.graphics.common@1.0.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib/android.hardware.graphics.common@1.0.so",
+          "sha256": "03b30dd86f3b027d9af5e51d7e1ba1fe7d506466c06e7be53592b537f8082fd4"
+        },
+        "libbinder_ndk.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/libbinder_ndk.so",
+          "sha256": "635aa13743c762ec2a5a3c6e2300724814721b84020aaf6632262d4d56a19ebc"
+        },
+        "libbinder.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/libbinder.so",
+          "sha256": "8c5207419c2730dcd581273445491ee89b607ff433a15d0101dfc58baef73fb9"
+        },
+        "libapexsupport.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/libapexsupport.so",
+          "sha256": "57dcd25ba29590a60dd0109f090acfa84e806841b28cc2a27ae62f3943820da3"
+        },
+        "libui.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/libui.so",
+          "sha256": "9dc0e9cd99b269d7975c1db63b2d2398d09490ca45dd78b62c935866511acbe0"
+        },
+        "android.hardware.graphics.allocator-V2-ndk.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib/android.hardware.graphics.allocator-V2-ndk.so",
+          "sha256": "4d14ebbbc675be069e8f3ea31374e3339b8407b765c781e692ebd8668b4b792c"
+        },
+        "android.hardware.graphics.common-V7-ndk.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib/android.hardware.graphics.common-V7-ndk.so",
+          "sha256": "4bdb3e7a144dae4f7a03326fcd408047614ccb445562ca2dbd6bf01ea121b815"
+        },
+        "android.hardware.common-V2-ndk.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib/android.hardware.common-V2-ndk.so",
+          "sha256": "0cc4c90f490add4bcbb5fc077901905f2cdb3ea636e33ce381f9ffa44b95ef23"
+        },
+        "libaconfig_storage_read_api_cc.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/libaconfig_storage_read_api_cc.so",
+          "sha256": "ae36df62dd7e952804d5beec1e9360a8100131a0c8bc10f1ef2857c9d0edcdc7"
+        },
+        "libgralloctypes.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib/libgralloctypes.so",
+          "sha256": "16d8ed1b2fcd248ad523c21b787372ee0780695aefdf3ef44015a48d59358240"
+        },
+        "android.hardware.graphics.mapper@4.0.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib/android.hardware.graphics.mapper@4.0.so",
+          "sha256": "f03963e4ecdbd089e8aa4d8cfbd7602aac1452031464f60cff854108ca13faa1"
+        },
+        "android.hardware.graphics.common@1.2.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib/android.hardware.graphics.common@1.2.so",
+          "sha256": "3ff8905379abccdb9ace8f79dcad1866d0569c628f6dafa4627c462f0cae2bf7"
+        },
+        "android.hardware.graphics.mapper@3.0.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/android.hardware.graphics.mapper@3.0.so",
+          "sha256": "e328806416046f2b092506279978b03a1a32b820a9b5c3b3d7b44e77ecdecedf"
+        },
+        "android.hardware.graphics.mapper@2.1.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/android.hardware.graphics.mapper@2.1.so",
+          "sha256": "67555aeaf8e0b9851027952bf35247921c176ba498cdd2d440876a2a21951c5d"
+        },
+        "android.hardware.graphics.mapper@2.0.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/android.hardware.graphics.mapper@2.0.so",
+          "sha256": "7110a253c9a273612bd561e3ec485e55299c2b0f6de8c22333e14cf021749441"
+        },
+        "android.hardware.graphics.allocator@4.0.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/android.hardware.graphics.allocator@4.0.so",
+          "sha256": "afc4c496c2b8f56afe20887a6c22137a90949acda2669c10ee7fb5e1fec483fb"
+        },
+        "android.hardware.graphics.allocator@3.0.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/android.hardware.graphics.allocator@3.0.so",
+          "sha256": "ebd95e92e60efaeaa8a9594d7eb01128bbcf4dd158f55d5a5979610eaa635a8a"
+        },
+        "android.hardware.graphics.allocator@2.0.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/android.hardware.graphics.allocator@2.0.so",
+          "sha256": "5b14f48520d1fc2dc6f38923b67e085788c85a1566b3f69888632ba970776d69"
+        },
+        "libhardware.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib/libhardware.so",
+          "sha256": "73f3245f34e959d5adc4611b4e1fb689be0aa836dc46ce894c906dc96205ca56"
+        },
+        "libgallium_dri.so": {
+          "path": "work/ack-mesa-host/candidate/lib/libgallium_dri.so",
+          "sha256": "76c1b69ceb16e9b575a221392f5d6818116450365557ecf45d7d140adc605ae3"
+        },
+        "libz.so": {
+          "path": "work/ack-mesa-host/system/libz.so",
+          "sha256": "0ede9abd8a6f934c783df2ce35e7a72c47899084cecf652baf03e69a610d12b6"
+        }
+      }
+    },
+    {
+      "path": "work/ack-mesa-host/candidate/lib/egl/libGLESv1_CM_mesa.so",
+      "status": 0,
+      "dependencies": {
+        "libc.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/libc.so",
+          "sha256": "15b6afae86cf242802e1941c387719760440e5943c5c8b67aa600be32a43b612"
+        },
+        "libdl.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/libdl.so",
+          "sha256": "211df3a02e59b75e557af21a62d3605f8b22e0813803eb60ad2f851c33dacc8f"
+        },
+        "ld-android.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/ld-android.so",
+          "sha256": "91c60704b946da282c70cb9cac9b188ce9c95e99006a7f6ac139b596e99ff85a"
+        },
+        "libgallium_dri.so": {
+          "path": "work/ack-mesa-host/candidate/lib/libgallium_dri.so",
+          "sha256": "76c1b69ceb16e9b575a221392f5d6818116450365557ecf45d7d140adc605ae3"
+        },
+        "libc++.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib/libc++.so",
+          "sha256": "4cf3104139bc88095c87894cd4e6f734795a3c33ec9c5b511efb7dda174bfcba"
+        },
+        "libm.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/libm.so",
+          "sha256": "8c87bf1b4c45c5c54808950da5a2ff94ec20c365170d78cbe1ff767a48a7b7f0"
+        },
+        "libz.so": {
+          "path": "work/ack-mesa-host/system/libz.so",
+          "sha256": "0ede9abd8a6f934c783df2ce35e7a72c47899084cecf652baf03e69a610d12b6"
+        },
+        "libdrm.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib/libdrm.so",
+          "sha256": "8b3e19c3ed310baba49ee03b0bd40582ff3eb09fc6755e439cb4595e6c2ac3aa"
+        },
+        "libsync.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/libsync.so",
+          "sha256": "c71eac61d1563e0447ca61dbb754648621b5425d46abf9d1a7bc56396429d745"
+        },
+        "liblog.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/liblog.so",
+          "sha256": "bc9bc7a5ca73ac70c56fbbb01224300cd2e4e4dc3acec4a320c5cfe0f47e8ecf"
+        },
+        "libcutils.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib/libcutils.so",
+          "sha256": "b78543b0445b73acdc4f720bd51ad497cb33cb6e6e8a68c2a5ea299451d352c5"
+        },
+        "libbase.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib/libbase.so",
+          "sha256": "8f281a80d49134130d983f30235a24c43a04a1f0f622f932d66bbbde73f3cd58"
+        }
+      }
+    },
+    {
+      "path": "work/ack-mesa-host/candidate/lib/egl/libGLESv2_mesa.so",
+      "status": 0,
+      "dependencies": {
+        "libc.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/libc.so",
+          "sha256": "15b6afae86cf242802e1941c387719760440e5943c5c8b67aa600be32a43b612"
+        },
+        "libdl.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/libdl.so",
+          "sha256": "211df3a02e59b75e557af21a62d3605f8b22e0813803eb60ad2f851c33dacc8f"
+        },
+        "ld-android.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/ld-android.so",
+          "sha256": "91c60704b946da282c70cb9cac9b188ce9c95e99006a7f6ac139b596e99ff85a"
+        },
+        "libgallium_dri.so": {
+          "path": "work/ack-mesa-host/candidate/lib/libgallium_dri.so",
+          "sha256": "76c1b69ceb16e9b575a221392f5d6818116450365557ecf45d7d140adc605ae3"
+        },
+        "libc++.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib/libc++.so",
+          "sha256": "4cf3104139bc88095c87894cd4e6f734795a3c33ec9c5b511efb7dda174bfcba"
+        },
+        "libm.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/libm.so",
+          "sha256": "8c87bf1b4c45c5c54808950da5a2ff94ec20c365170d78cbe1ff767a48a7b7f0"
+        },
+        "libz.so": {
+          "path": "work/ack-mesa-host/system/libz.so",
+          "sha256": "0ede9abd8a6f934c783df2ce35e7a72c47899084cecf652baf03e69a610d12b6"
+        },
+        "libdrm.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib/libdrm.so",
+          "sha256": "8b3e19c3ed310baba49ee03b0bd40582ff3eb09fc6755e439cb4595e6c2ac3aa"
+        },
+        "libsync.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/libsync.so",
+          "sha256": "c71eac61d1563e0447ca61dbb754648621b5425d46abf9d1a7bc56396429d745"
+        },
+        "liblog.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/liblog.so",
+          "sha256": "bc9bc7a5ca73ac70c56fbbb01224300cd2e4e4dc3acec4a320c5cfe0f47e8ecf"
+        },
+        "libcutils.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib/libcutils.so",
+          "sha256": "b78543b0445b73acdc4f720bd51ad497cb33cb6e6e8a68c2a5ea299451d352c5"
+        },
+        "libbase.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib/libbase.so",
+          "sha256": "8f281a80d49134130d983f30235a24c43a04a1f0f622f932d66bbbde73f3cd58"
+        }
+      }
+    },
+    {
+      "path": "work/ack-mesa-host/candidate/lib/libgallium_dri.so",
+      "status": 0,
+      "dependencies": {
+        "libc.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/libc.so",
+          "sha256": "15b6afae86cf242802e1941c387719760440e5943c5c8b67aa600be32a43b612"
+        },
+        "libdl.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/libdl.so",
+          "sha256": "211df3a02e59b75e557af21a62d3605f8b22e0813803eb60ad2f851c33dacc8f"
+        },
+        "ld-android.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/ld-android.so",
+          "sha256": "91c60704b946da282c70cb9cac9b188ce9c95e99006a7f6ac139b596e99ff85a"
+        },
+        "libc++.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib/libc++.so",
+          "sha256": "4cf3104139bc88095c87894cd4e6f734795a3c33ec9c5b511efb7dda174bfcba"
+        },
+        "libm.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/libm.so",
+          "sha256": "8c87bf1b4c45c5c54808950da5a2ff94ec20c365170d78cbe1ff767a48a7b7f0"
+        },
+        "libz.so": {
+          "path": "work/ack-mesa-host/system/libz.so",
+          "sha256": "0ede9abd8a6f934c783df2ce35e7a72c47899084cecf652baf03e69a610d12b6"
+        },
+        "libdrm.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib/libdrm.so",
+          "sha256": "8b3e19c3ed310baba49ee03b0bd40582ff3eb09fc6755e439cb4595e6c2ac3aa"
+        },
+        "libsync.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/libsync.so",
+          "sha256": "c71eac61d1563e0447ca61dbb754648621b5425d46abf9d1a7bc56396429d745"
+        },
+        "liblog.so": {
+          "path": "work/ack-graphics-vendor-v11/elf-32/liblog.so",
+          "sha256": "bc9bc7a5ca73ac70c56fbbb01224300cd2e4e4dc3acec4a320c5cfe0f47e8ecf"
+        },
+        "libcutils.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib/libcutils.so",
+          "sha256": "b78543b0445b73acdc4f720bd51ad497cb33cb6e6e8a68c2a5ea299451d352c5"
+        },
+        "libbase.so": {
+          "path": "work/ack-graphics-vendor-v11/root/lib/libbase.so",
+          "sha256": "8f281a80d49134130d983f30235a24c43a04a1f0f622f932d66bbbde73f3cd58"
+        }
+      }
+    }
+  ],
+  "android_elf_symbols_verified": true
+}

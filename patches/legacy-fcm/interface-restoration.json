@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "file": "016-interfaces-restore-fcm3-definitions.patch",
+  "project": "hardware/interfaces",
+  "sha256": "cdb8807b499b1e8f87f2736654b83be44c6ad74ca0f82620d3aab2d0650a7552",
+  "upstream_head": "a0221f11248a924532444fc7de85d41998b9fe1e",
+  "origin": {
+    "repository": "https://android.googlesource.com/platform/hardware/interfaces",
+    "revision": "ad2871f7d266307f583f900b022ea45dbafba54f",
+    "tag": "android-13.0.0_r1"
+  },
+  "modules": [
+    "android.hardware.automotive.audiocontrol@1.0",
+    "android.hardware.bluetooth.a2dp@1.0",
+    "android.hardware.configstore@1.0",
+    "android.hardware.configstore@1.1",
+    "android.hardware.dumpstate@1.0",
+    "android.hardware.ir@1.0",
+    "android.hardware.memtrack@1.0",
+    "android.hardware.vibrator@1.1",
+    "android.hardware.vibrator@1.2",
+    "android.hardware.vr@1.0",
+    "android.hardware.wifi.offload@1.0"
+  ],
+  "source_files": [
+    {
+      "path": "automotive/audiocontrol/1.0/Android.bp",
+      "upstream_sha256": "8c8517815b0e1a6d1a787438b12db867038b0f08e9c8ddb35d1e80516c5903fd",
+      "candidate_sha256": "681087054f3c7d66bd0b012aad64cec24fd4e2975b8efd5b8245ff28d623a72a",
+      "adaptations": [
+        "Keep default platform-only availability; do not restore old APEX opt-ins"
+      ]
+    },
+    {
+      "path": "automotive/audiocontrol/1.0/IAudioControl.hal",
+      "upstream_sha256": "c3ec182ce325862b7d79e526f3e170c02cfee1497ed309d7c60d0de4ca636b0b",
+      "candidate_sha256": "c3ec182ce325862b7d79e526f3e170c02cfee1497ed309d7c60d0de4ca636b0b",
+      "adaptations": []
+    },
+    {
+      "path": "automotive/audiocontrol/1.0/types.hal",
+      "upstream_sha256": "ca515ff4b63c80cf5ad7b3395c997c57d6c56157361f6c367d1c96f23cc4860a",
+      "candidate_sha256": "ca515ff4b63c80cf5ad7b3395c997c57d6c56157361f6c367d1c96f23cc4860a",
+      "adaptations": []
+    },
+    {
+      "path": "bluetooth/a2dp/1.0/Android.bp",
+      "upstream_sha256": "2ed841785f9c77bdfd7bf55f3012117878ae28f9e8beac43dfae4327d8448bac",
+      "candidate_sha256": "bf5101408dc798d89b84f035ac27677c64fe5f4b3945f276734938410b28de6d",
+      "adaptations": [
+        "Keep default platform-only availability; do not restore old APEX opt-ins"
+      ]
+    },
+    {
+      "path": "bluetooth/a2dp/1.0/IBluetoothAudioHost.hal",
+      "upstream_sha256": "32cc50cc2a7658ec613c0c2dd2accbf6a05113b749852879e818b8b7b438db19",
+      "candidate_sha256": "32cc50cc2a7658ec613c0c2dd2accbf6a05113b749852879e818b8b7b438db19",
+      "adaptations": []
+    },
+    {
+      "path": "bluetooth/a2dp/1.0/IBluetoothAudioOffload.hal",
+      "upstream_sha256": "ff4be64d7992f8bec97dff37f35450e79b3430c61f85f54322ce45bef229dc3b",
+      "candidate_sha256": "ff4be64d7992f8bec97dff37f35450e79b3430c61f85f54322ce45bef229dc3b",
+      "adaptations": []
+    },
+    {
+      "path": "bluetooth/a2dp/1.0/types.hal",
+      "upstream_sha256": "27f22d2e873e6201f9620cf4d8e2facb25bd0dd30a2b911e441b4600d560fa62",
+      "candidate_sha256": "27f22d2e873e6201f9620cf4d8e2facb25bd0dd30a2b911e441b4600d560fa62",
+      "adaptations": []
+    },
+    {
+      "path": "configstore/1.0/Android.bp",
+      "upstream_sha256": "b1cdf0274bc258639c23cf328179c3abeb6119c4158420cb9129fde6f623e2f5",
+      "candidate_sha256": "1fcec5cfc9a4927f63dab0c64e90b443f5344eeb57809a666d6e16a56c9b5456",
+      "adaptations": [
+        "Remove obsolete vndk property unsupported by current HIDL Soong type"
+      ]
+    },
+    {
+      "path": "configstore/1.0/ISurfaceFlingerConfigs.hal",
+      "upstream_sha256": "da33234403ff5d60f3473711917b9948e6484a4260b5247acdafb111193a9de2",
+      "candidate_sha256": "da33234403ff5d60f3473711917b9948e6484a4260b5247acdafb111193a9de2",
+      "adaptations": []
+    },
+    {
+      "path": "configstore/1.0/types.hal",
+      "upstream_sha256": "87beacc481897cf02fb1628d75e68133de6d74d4cffe582cda2f5e16bdd74516",
+      "candidate_sha256": "87beacc481897cf02fb1628d75e68133de6d74d4cffe582cda2f5e16bdd74516",
+      "adaptations": []
+    },
+    {
+      "path": "configstore/1.1/Android.bp",
+      "upstream_sha256": "3ff2b0c2168705a6c2137a6248e1739ae4612fc8f940e6c2f17203d3282f6802",
+      "candidate_sha256": "64e82e1a017e905436f666b6479d5de42aecb6f6a7bf9a3744a910de3016eae8",
+      "adaptations": [
+        "Remove obsolete vndk property unsupported by current HIDL Soong type"
+      ]
+    },
+    {
+      "path": "configstore/1.1/ISurfaceFlingerConfigs.hal",
+      "upstream_sha256": "f858091b10f7d5927be60573c06df4805275d37226bbb41a732190bfb81457ec",
+      "candidate_sha256": "f858091b10f7d5927be60573c06df4805275d37226bbb41a732190bfb81457ec",
+      "adaptations": []
+    },
+    {
+      "path": "configstore/1.1/types.hal",
+      "upstream_sha256": "5b0fb9842f8b0eb3730b93c30a7925290ab44763ab86bb493bfa58d0f2eeb369",
+      "candidate_sha256": "5b0fb9842f8b0eb3730b93c30a7925290ab44763ab86bb493bfa58d0f2eeb369",
+      "adaptations": []
+    },
+    {
+      "path": "dumpstate/1.0/Android.bp",
+      "upstream_sha256": "f7197ccf12c499241be4741998d08cf0046b8bcd873c3dc783f5dc3380f84f37",
+      "candidate_sha256": "f7197ccf12c499241be4741998d08cf0046b8bcd873c3dc783f5dc3380f84f37",
+      "adaptations": []
+    },
+    {
+      "path": "dumpstate/1.0/IDumpstateDevice.hal",
+      "upstream_sha256": "760485232f6cce07f8bb05e3475509956996b702f77415ee5bff05e2ec5a5bcc",
+      "candidate_sha256": "760485232f6cce07f8bb05e3475509956996b702f77415ee5bff05e2ec5a5bcc",
+      "adaptations": []
+    },
+    {
+      "path": "ir/1.0/Android.bp",
+      "upstream_sha256": "c1902b8e87e927d2d55f07495d5091bf55fb97de2fa41582be2bce0e17eb8c81",
+      "candidate_sha256": "c1902b8e87e927d2d55f07495d5091bf55fb97de2fa41582be2bce0e17eb8c81",
+      "adaptations": []
+    },
+    {
+      "path": "ir/1.0/IConsumerIr.hal",
+      "upstream_sha256": "3a8d3922e06e6d4f8e0befc6be78d0e9e07aed1585b3da6521bed406d25a9483",
+      "candidate_sha256": "3a8d3922e06e6d4f8e0befc6be78d0e9e07aed1585b3da6521bed406d25a9483",
+      "adaptations": []
+    },
+    {
+      "path": "ir/1.0/types.hal",
+      "upstream_sha256": "7090bd37912fcf723a12f4bc17783e3527577c4944805a028c296fd7a95bd682",
+      "candidate_sha256": "7090bd37912fcf723a12f4bc17783e3527577c4944805a028c296fd7a95bd682",
+      "adaptations": []
+    },
+    {
+      "path": "memtrack/1.0/Android.bp",
+      "upstream_sha256": "679aa1b8971118b5ffd4af40b21c999efd86ebd11cea69839c26580636ecd4df",
+      "candidate_sha256": "8b5297591036fdaeabe265d410a62fa8d5d00f8351289ee6c7326536e6b1423d",
+      "adaptations": [
+        "Remove obsolete vndk property unsupported by current HIDL Soong type"
+      ]
+    },
+    {
+      "path": "memtrack/1.0/IMemtrack.hal",
+      "upstream_sha256": "c66902fe48d687ac6740a3e32ae55fb75532c48c36c6386461c2b4416ad2e0f1",
+      "candidate_sha256": "c66902fe48d687ac6740a3e32ae55fb75532c48c36c6386461c2b4416ad2e0f1",
+      "adaptations": []
+    },
+    {
+      "path": "memtrack/1.0/types.hal",
+      "upstream_sha256": "860bacd8b11a269c40567542b613fe4ca448d5cb4326d0058899e608e89dfca1",
+      "candidate_sha256": "860bacd8b11a269c40567542b613fe4ca448d5cb4326d0058899e608e89dfca1",
+      "adaptations": []
+    },
+    {
+      "path": "vibrator/1.1/Android.bp",
+      "upstream_sha256": "0520c248e13db9bc8f0d3de835beaf8a879742305e67f5c66ec5cbb53165a559",
+      "candidate_sha256": "0520c248e13db9bc8f0d3de835beaf8a879742305e67f5c66ec5cbb53165a559",
+      "adaptations": []
+    },
+    {
+      "path": "vibrator/1.1/IVibrator.hal",
+      "upstream_sha256": "f95a1e85612f2d0d616eacd2eb63c52d10dfa889f165df57697c30e1f47b4785",
+      "candidate_sha256": "f95a1e85612f2d0d616eacd2eb63c52d10dfa889f165df57697c30e1f47b4785",
+      "adaptations": []
+    },
+    {
+      "path": "vibrator/1.1/types.hal",
+      "upstream_sha256": "29c8da7a13c40d488f569c812441d5754ee45bdcdb8ce6564f524b708d10a057",
+      "candidate_sha256": "29c8da7a13c40d488f569c812441d5754ee45bdcdb8ce6564f524b708d10a057",
+      "adaptations": []
+    },
+    {
+      "path": "vibrator/1.2/Android.bp",
+      "upstream_sha256": "d52e25af1e5de0905e67ba07850547ee89b89c10ebed556375189ba8652bbc8b",
+      "candidate_sha256": "d52e25af1e5de0905e67ba07850547ee89b89c10ebed556375189ba8652bbc8b",
+      "adaptations": []
+    },
+    {
+      "path": "vibrator/1.2/IVibrator.hal",
+      "upstream_sha256": "1bfc9fd9536ed09f04bcaf222a332bc919f1565d4d08bddccdebe1bfca8f01b5",
+      "candidate_sha256": "1bfc9fd9536ed09f04bcaf222a332bc919f1565d4d08bddccdebe1bfca8f01b5",
+      "adaptations": []
+    },
+    {
+      "path": "vibrator/1.2/types.hal",
+      "upstream_sha256": "a0aefa29881235c21e4761d15c55edc35ef85c2e0d9e01d0966176d1dbf5f811",
+      "candidate_sha256": "a0aefa29881235c21e4761d15c55edc35ef85c2e0d9e01d0966176d1dbf5f811",
+      "adaptations": []
+    },
+    {
+      "path": "vr/1.0/Android.bp",
+      "upstream_sha256": "6d553478a9076e4b1a4be342ed86ab21aac50cbe99520c9fcd9bd3e6a181b518",
+      "candidate_sha256": "6d553478a9076e4b1a4be342ed86ab21aac50cbe99520c9fcd9bd3e6a181b518",
+      "adaptations": []
+    },
+    {
+      "path": "vr/1.0/IVr.hal",
+      "upstream_sha256": "4b962968a7df4ab104d1315d66a0a7348a713fecbb5d2c1b23688494458f37ce",
+      "candidate_sha256": "4b962968a7df4ab104d1315d66a0a7348a713fecbb5d2c1b23688494458f37ce",
+      "adaptations": []
+    },
+    {
+      "path": "wifi/offload/1.0/Android.bp",
+      "upstream_sha256": "c7008228bb3c56c5f97f6162b72248cf8c6d7c04cb987d4b3eba4f8ec3f01f07",
+      "candidate_sha256": "c7008228bb3c56c5f97f6162b72248cf8c6d7c04cb987d4b3eba4f8ec3f01f07",
+      "adaptations": []
+    },
+    {
+      "path": "wifi/offload/1.0/IOffload.hal",
+      "upstream_sha256": "bb7c96762d0aa3ddb874c8815bacdd3cbc8fb87ea2f82b928bc29e24a3593055",
+      "candidate_sha256": "bb7c96762d0aa3ddb874c8815bacdd3cbc8fb87ea2f82b928bc29e24a3593055",
+      "adaptations": []
+    },
+    {
+      "path": "wifi/offload/1.0/IOffloadCallback.hal",
+      "upstream_sha256": "c3354ab0d381a236c12dc486ad4b6bec28c979d26748b4661f12ede36f392808",
+      "candidate_sha256": "c3354ab0d381a236c12dc486ad4b6bec28c979d26748b4661f12ede36f392808",
+      "adaptations": []
+    },
+    {
+      "path": "wifi/offload/1.0/types.hal",
+      "upstream_sha256": "b18caefefcc765092412285d776234fcf213b73bdf07ae1b67a5f71b2d2464e3",
+      "candidate_sha256": "b18caefefcc765092412285d776234fcf213b73bdf07ae1b67a5f71b2d2464e3",
+      "adaptations": []
+    }
+  ],
+  "added_frozen_hash_records": [
+    "7f5fe8f4f8a24037153c504d8b4d3313c2ce33d81c8c69fe5194ddd2d4080e72 android.hardware.configstore@1.0::ISurfaceFlingerConfigs",
+    "87beacc481897cf02fb1628d75e68133de6d74d4cffe582cda2f5e16bdd74516 android.hardware.configstore@1.0::types",
+    "3a8d3922e06e6d4f8e0befc6be78d0e9e07aed1585b3da6521bed406d25a9483 android.hardware.ir@1.0::IConsumerIr",
+    "7090bd37912fcf723a12f4bc17783e3527577c4944805a028c296fd7a95bd682 android.hardware.ir@1.0::types",
+    "c66902fe48d687ac6740a3e32ae55fb75532c48c36c6386461c2b4416ad2e0f1 android.hardware.memtrack@1.0::IMemtrack",
+    "860bacd8b11a269c40567542b613fe4ca448d5cb4326d0058899e608e89dfca1 android.hardware.memtrack@1.0::types",
+    "06ea64cc3565777f3b259e400ffa7100d07f3827ad9357b0c5d3c651384e5553 android.hardware.vibrator@1.0::IVibrator",
+    "0fecd34ae64f32eff6aa615fd662349242c0b8b6e303ef05a7cb5776c732f413 android.hardware.vibrator@1.0::types",
+    "4b962968a7df4ab104d1315d66a0a7348a713fecbb5d2c1b23688494458f37ce android.hardware.vr@1.0::IVr",
+    "f95a1e85612f2d0d616eacd2eb63c52d10dfa889f165df57697c30e1f47b4785 android.hardware.vibrator@1.1::IVibrator",
+    "246fb9d9e2b4800aeb0adc3cdbaa15d0321ebab54b7bd1ab87da5b67c7b0b064 android.hardware.vibrator@1.1::types",
+    "a0f93c768c353cecee6237fe479bce47404eb10b629fafe07e32a054fd67f2af android.hardware.automotive.audiocontrol@1.0::IAudioControl",
+    "f858091b10f7d5927be60573c06df4805275d37226bbb41a732190bfb81457ec android.hardware.configstore@1.1::ISurfaceFlingerConfigs",
+    "5b0fb9842f8b0eb3730b93c30a7925290ab44763ab86bb493bfa58d0f2eeb369 android.hardware.configstore@1.1::types",
+    "1bfc9fd9536ed09f04bcaf222a332bc919f1565d4d08bddccdebe1bfca8f01b5 android.hardware.vibrator@1.2::IVibrator",
+    "a0aefa29881235c21e4761d15c55edc35ef85c2e0d9e01d0966176d1dbf5f811 android.hardware.vibrator@1.2::types",
+    "da33234403ff5d60f3473711917b9948e6484a4260b5247acdafb111193a9de2 android.hardware.configstore@1.0::ISurfaceFlingerConfigs",
+    "29c8da7a13c40d488f569c812441d5754ee45bdcdb8ce6564f524b708d10a057 android.hardware.vibrator@1.1::types",
+    "c3ec182ce325862b7d79e526f3e170c02cfee1497ed309d7c60d0de4ca636b0b android.hardware.automotive.audiocontrol@1.0::IAudioControl",
+    "ca515ff4b63c80cf5ad7b3395c997c57d6c56157361f6c367d1c96f23cc4860a android.hardware.automotive.audiocontrol@1.0::types"
+  ],
+  "status": "applied-after-review",
+  "depends_on": "012-interfaces-restore-light-and-vibrator-hidl.patch",
+  "compile": "not-run",
+  "device": "not-tested",
+  "apply_check": {
+    "returncode": 0,
+    "stderr": "",
+    "scope": "actual checked-out tree with012already applied; no mutation"
+  },
+  "application_report": "reports/legacy-patch-application.json"
+}

@@ -1,0 +1,57 @@
+{
+  "status": "native_three_buffer_trace_passed_reference_android_restored",
+  "before_boot_id": "9cc67d4c-6891-4bd4-a873-0699d888a874",
+  "battery_capacity": 100,
+  "battery_temperature": 260,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "bcbcd12c2e74115a30b24809086a235b2fdacd64307e6eb66ac8cdbae59f7dfa",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-07d13fe5f518/kernel.img",
+  "kernel_sha256": "07d13fe5f51814437434ab2b371ada2927181fe2ddf31604eeb16c7d180f841f",
+  "kernel_build_id": "9f73fe275a20cc683c4da991918a6f117526b02a",
+  "system_image": {
+    "path": "work/ack-gralloc5-system-v2/system.img",
+    "sha256": "0c1e1fc5f85728fed154bf3f2fa1bc17d5eb30ec253cdd7b5385da888c4bf36c",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "f06fa57d752bd643aa974ca188084fe2ac635cd35c1629be9440995c902ada1c",
+  "graphics_vendor_image": {
+    "path": "artifacts/android17-ack-mali-mapperbusy-vendor-5975347be1b7/vendor.img",
+    "sha256": "5975347be1b77576ad041d1111e050a3fdfbb4c1fe12d072ab4572740cbb28f1",
+    "bytes": 1115684864
+  },
+  "flash_started_utc": "2026-11-15T21:06:04.375000+00:00",
+  "flash_returncode": 0,
+  "flash_output": "9cc67d4c-6891-4bd4-a873-0699d888a874\n100\n260\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.146 secs (172368657 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "3dcaf9ee-3cbe-4281-9259-df53a2a58b6c",
+  "live_build_id_verified": true,
+  "reference_partitions_readback_verified": true,
+  "native_two_buffer_test": {
+    "status": "failed_fence_state_incompatible_with_delayed_retirement",
+    "output": {
+      "path": "work/kernel-ack-6.18/keymint-test-v142-device/interface-trace.txt",
+      "sha256": "3262c91c48a29e6f5996198453fa54a98e8ecf931081f5b795ee66724e14b469"
+    }
+  },
+  "native_three_buffer_test": {
+    "status": "render_and_six_recycles_passed",
+    "output": {
+      "path": "work/kernel-ack-6.18/keymint-test-v142-device/interface-trace-three.txt",
+      "sha256": "31e00181fba2c686d5065bd5d060ea9702603b9877005e64e782fad5b6fafb07"
+    },
+    "mctl_status_observed": "latch 0x2f; before retirement 0x3f; after retirement 0x2f or 0x3f",
+    "limitations": [
+      "Register semantics and physical DMA quiescence are unproven.",
+      "Native test does not prove Android UI."
+    ]
+  },
+  "reference_boot_id": "81281896-b351-4067-91e5-9ca638870148",
+  "reference_android_boot_completed": true,
+  "reference_root_verified": true,
+  "reference_battery_capacity_percent": 100,
+  "reference_battery_temperature_deci_c": 270,
+  "reference_partition_hashes_verified": true
+}

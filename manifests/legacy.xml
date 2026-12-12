@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <!-- Public source additions only. No OEM bootloader, private keys, or Pixel device images. -->
+  <remote name="mate20-github" fetch="https://github.com/" />
+  <!-- The reviewed patch series is tied to these platform commits. -->
+  <extend-project name="LineageOS/android_build" path="build/make" revision="90d006387398ae6899145e6531a304500cfa0f70" />
+  <extend-project name="LineageOS/android_build_soong" path="build/soong" revision="a528a88bd553d2a449ad9338a3e944b89a164971" />
+  <extend-project name="LineageOS/android_system_core" path="system/core" revision="65d661b1a536701e8b118be4e9728d7b5ca727c9" />
+  <extend-project name="LineageOS/android_system_sepolicy" path="system/sepolicy" revision="d61fd80832f558d52de026097d30d695634e8b0f" />
+  <extend-project name="platform/build/release" path="build/release" revision="c85f4aebe46714235599a9bd6430a0fe30c6e8d5" />
+  <extend-project name="LineageOS/android_hardware_interfaces" path="hardware/interfaces" revision="a0221f11248a924532444fc7de85d41998b9fe1e" />
+  <extend-project name="LineageOS/android_frameworks_av" path="frameworks/av" revision="1c5914737a1a89d0c5b3e52e8289019eab3f8cbf" />
+  <extend-project name="LineageOS/android_frameworks_base" path="frameworks/base" revision="1df617a1093e41562fd1f43f27de0cfb4af817e5" />
+  <extend-project name="platform/packages/modules/vndk" path="packages/modules/vndk" revision="bcab18ef7ad195c3452e78b2eaf9bf7e4998c171" />
+  <project path="device/phh/treble" name="cawilliamson/android_device_phh_treble" remote="mate20-github" revision="ad694645eb591f00b3acced10b546397812435ec" clone-depth="1" />
+  <project path="vendor/hardware_overlay" name="cawilliamson/android_vendor_hardware_overlay" remote="mate20-github" revision="bb0bbb9e1314e5312f718ca1d3ea320137d14370" clone-depth="1" />
+  <project path="vendor/interfaces" name="cawilliamson/android_vendor_interfaces" remote="mate20-github" revision="a2271d260e226e8de5cb1e8c15a229dc90c007dd" clone-depth="1" />
+  <project path="vendor/lptools" name="cawilliamson/android_vendor_lptools" remote="mate20-github" revision="c8be7de57b80eab61a6f94ec86464a01fb9056f2" clone-depth="1" />
+  <project path="vendor/magisk" name="cawilliamson/android_vendor_magisk" remote="mate20-github" revision="d8056f8032a0f60f365ddfe5e9fccd7eaf3a655d" clone-depth="1" />
+  <project path="vendor/vndk-tests" name="cawilliamson/android_vendor_vndk-tests" remote="mate20-github" revision="533390a1d6bc98d86de6b9aab56825c1f03fddcb" clone-depth="1" />
+  <project path="packages/apps/QcRilAm" name="cawilliamson/android_packages_apps_QcRilAm" remote="mate20-github" revision="dc599b67cc1e7e9a62ca15eef605e3b2546d0d42" clone-depth="1" />
+  <project path="prebuilts/vndk/v28" name="platform/prebuilts/vndk/v28" remote="aosp" revision="204f1bad00aaf480ba33233f7b8c2ddaa03155dd" clone-depth="1" />
+  <project path="prebuilts/vndk/v29" name="platform/prebuilts/vndk/v29" remote="aosp" revision="bef5d37dda9360940964f097d612c8032e140961" clone-depth="1" />
+  <project path="prebuilts/vndk/v30" name="platform/prebuilts/vndk/v30" remote="aosp" revision="5f9884aa352825291757dfd6694b874ad8c1805e" clone-depth="1" />
+  <project path="vendor/gapps" name="MindTheGapps/vendor_gapps" remote="mate20-github" revision="822ff6a805533792ae43a9c3f2a159222da22a6f" clone-depth="1" />
+</manifest>

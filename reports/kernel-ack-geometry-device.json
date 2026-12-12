@@ -1,0 +1,93 @@
+{
+  "status": "hardware_mmu_enable_not_accepted_rollback_verified",
+  "utc": "2026-11-09T23:31:01.609780+00:00",
+  "image": "artifacts/kernel-ack-screen-df6de3f555c7/kernel.img",
+  "image_sha256": "df6de3f555c7fee9b626ee12d43c996706115ae4ce30b88bab2f1b674dc48346",
+  "full_partition_readback_verified": true,
+  "ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "rollback_image": "artifacts/kernel-bpf-query-20261109/kernel.img",
+  "rollback_sha256": "bada79b05371660434529fad61ca825bc063bf6f71b449371d40d6b03bd32e5c",
+  "boot_id_before": "98e4452a-b665-4de9-be81-030cdd2c3961",
+  "restored": true,
+  "battery_percent_before": 34,
+  "emulation_report": "reports/kernel-ack-mmu-system-tests.json",
+  "table_report": "reports/kernel-ack-boot-map-host-tests.json",
+  "geometry_report": "reports/kernel-ack-geometry-build.json",
+  "flash_log": "work/kernel-ack-6.18/geometry39-flash.log",
+  "flash_log_sha256": "e60ef00522666bf7fc8aa6e926128f48c98380f9e3b3ac4ae3e0bafa85f762fa",
+  "reboot_utc": "2026-11-09T23:31:38.658826+00:00",
+  "camera_exposure": 10,
+  "reboot_command_exit_code": 255,
+  "observations": {
+    "checkpoints_seen": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "pre_sctlr_requested": "0x34f5d91d",
+    "pre_sctlr_readback": "0x30500800",
+    "pre_tcr": "0x00000032b5593519",
+    "pre_ttbr0": "0x4d0000",
+    "pre_ttbr1": "0x4e5000",
+    "pre_ttbr1_matches_provisional_root": true,
+    "pre_mair": "0x000000040044ffff",
+    "pre_vbar": "0x48a800",
+    "pre_mmfr0": "0x101122",
+    "terminal_message": "ACK: MMU ENABLE WAS NOT ACCEPTED",
+    "firmware_buffer": "0x114f1000",
+    "firmware_size": "0xf000",
+    "firmware_magic": "0x6851895ba852fb79",
+    "firmware_event_count": 0,
+    "firmware_offset": "0x200",
+    "firmware_footer": "0xe000",
+    "firmware_capacity": 111,
+    "firmware_terminal_message": "FIRMWARE EVENT BUFFER EMPTY",
+    "register_readout_method": "Manually transcribed from the original 40-second camera frame.",
+    "android_boot_observed": false
+  },
+  "interpretation": [
+    "The 39/39-bit TCR state is read back correctly on the phone, matching the linked legacy register request.",
+    "Despite populated high mappings, HA/HD off and coherent 39/39-bit geometry, SCTLR.M remains zero.",
+    "The empty firmware event buffer does not identify a rejection cause. MAIR ordering and the kernel virtual base still differ from the legacy image."
+  ],
+  "evidence": {
+    "geometry39-boot-01.mkv": {
+      "path": "work/kernel-ack-6.18/screen-verified/geometry39-boot-01.mkv",
+      "sha256": "8d87df93d632e43f00124c2dbf3732e8f926e7348e16cd38895f94b1b4fce07b"
+    },
+    "geometry39-40s.jpg": {
+      "path": "work/kernel-ack-6.18/screen-verified/geometry39-40s.jpg",
+      "sha256": "ab640eecabaf1fe136ebb674a98f145022f429eb9e10b7c556980bc20a0c6cd1"
+    },
+    "geometry39-last.jpg": {
+      "path": "work/kernel-ack-6.18/screen-verified/geometry39-last.jpg",
+      "sha256": "b52a2235d05ac8fb1a8ce6aeefb09899781a02c33da7a15b8e6364f44846b71c"
+    }
+  },
+  "rollback_flash_utc": "2026-11-09T23:36:56.295389+00:00",
+  "rollback_flash_log": "work/kernel-ack-6.18/geometry39-rollback-flash.log",
+  "rollback_verified": {
+    "utc": "2026-11-09T23:39:03.200317+00:00",
+    "boot_id": "0b3fd0bc-97e8-4ac3-8628-a44bd1338339",
+    "boot_completed": true,
+    "kernel": "4.9.148-lya-diag-20261108+",
+    "kernel_partition_sha256": "bada79b05371660434529fad61ca825bc063bf6f71b449371d40d6b03bd32e5c",
+    "ramdisk_partition_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+    "evidence_directory": "work/kernel-ack-6.18/geometry39-rollback-logs",
+    "manifest_sha256": "2d37b5e9d2eb8f9647bd9e334f4a31768d3b526d458b8104e9af90fcb86eea27"
+  },
+  "rollback_log_analysis": {
+    "pstore_bytes": 4084,
+    "complete_lines": 47,
+    "matching_current_boot_lines": 47,
+    "ack_markers_found": false
+  },
+  "next_step": "Known-good Android restored and verified. User requests fewer manual recovery cycles. Prioritize batched actual working-kernel/ACK entry and MMU-transition register/instruction capture before additional isolated compatibility trials; see kernel-ack-reference-capture-plan.json. No further image flashed."
+}

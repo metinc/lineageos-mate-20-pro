@@ -1,0 +1,19 @@
+{
+  "status": "passed_linked_code_order_checks",
+  "functions": [
+    "__primary_switch",
+    "__enable_mmu",
+    "secondary_startup"
+  ],
+  "target": "lya_tc_cfc_board",
+  "image_sha256": "107790d13337cbf24bf17d407777e56dbf27d89f9e06b24e8186fff458e85e60",
+  "vmlinux_sha256": "78001fc781109f9e0b735e5967e5cd78d2b1b37e0fe3cbcf7ef7d43db4c0e090",
+  "disassembly_sha256": "1a7b975d6a6bae27714efb30629010674af74ea6509ed52a93c3e54cee47deef",
+  "primary_mapped_checkpoints": 2,
+  "mmu_internal_checkpoints": 5,
+  "mmu_rejection_checkpoint": 1,
+  "secondary_extra_checkpoints": 0,
+  "limitations": [
+    "Static instruction order does not prove hardware execution."
+  ]
+}

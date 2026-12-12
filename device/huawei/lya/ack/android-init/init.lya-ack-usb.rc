@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: Apache-2.0
+# Core init mounts /config first; diagnostic PID1 removes its own gadget before exec.
+# Bind the regular APEX adbd before late-init queues the currently blocked data
+# phase. Initial property-trigger actions can otherwise sit behind that phase.
+on init && property:ro.boot.init_rc=/system/etc/init/hw/init.lya-ack.rc && property:ro.debuggable=1
+    write /dev/kmsg_debug "LYA_ANDROID_USB ENTER early_adbd=${ro.boot.apex.early_adbd:-missing} debuggable=${ro.debuggable:-missing}"
+    mkdir /config/usb_gadget/g1 0770 shell shell
+    write /config/usb_gadget/g1/idVendor 0x18d1
+    write /config/usb_gadget/g1/idProduct 0x4ee7
+    write /config/usb_gadget/g1/bcdUSB 0x0200
+    write /config/usb_gadget/g1/bcdDevice 0x0100
+    write /config/usb_gadget/g1/max_speed high-speed
+    mkdir /config/usb_gadget/g1/strings/0x409 0770 shell shell
+    # The explicit ACK command line currently omits the firmware serial property.
+    write /config/usb_gadget/g1/strings/0x409/serialnumber ${ro.serialno:-LYA-ACK-ANDROID17}
+    write /config/usb_gadget/g1/strings/0x409/manufacturer ${ro.product.manufacturer}
+    write /config/usb_gadget/g1/strings/0x409/product "Mate 20 Pro ACK Android17"
+    mkdir /config/usb_gadget/g1/configs/b.1 0770 shell shell
+    mkdir /config/usb_gadget/g1/configs/b.1/strings/0x409 0770 shell shell
+    write /config/usb_gadget/g1/configs/b.1/MaxPower 500
+    mkdir /config/usb_gadget/g1/functions/ffs.adb 0770 shell shell
+    mkdir /dev/usb-ffs 0770 shell shell
+    mkdir /dev/usb-ffs/adb 0770 shell shell
+    mount functionfs adb /dev/usb-ffs/adb noatime uid=2000,gid=2000
+    setprop sys.usb.controller ff100000.dwc3
+    setprop sys.usb.configfs 1
+    setprop sys.usb.ffs.ready 0
+    setprop sys.usb.config adb
+    # Keep daemon errors visible while this early action waits for FunctionFS.
+    start lya_ack_bootlog
+    write /dev/kmsg_debug "LYA_ANDROID_USB START regular APEX adbd"
+    start adbd
+    wait_for_prop sys.usb.ffs.ready 1
+    write /dev/kmsg_debug "LYA_ANDROID_USB FUNCTIONFS READY"
+    write /config/usb_gadget/g1/configs/b.1/strings/0x409/configuration adb
+    symlink /config/usb_gadget/g1/functions/ffs.adb /config/usb_gadget/g1/configs/b.1/f1
+    write /config/usb_gadget/g1/UDC ${sys.usb.controller}
+    setprop sys.usb.state adb
+    write /dev/kmsg_debug "LYA_ANDROID_USB UDC BOUND"

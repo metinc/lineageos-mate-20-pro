@@ -1,0 +1,14 @@
+diff --git a/rw-system.sh b/rw-system.sh
+--- a/rw-system.sh
++++ b/rw-system.sh
+@@ -1,4 +1,10 @@
+ #!/system/bin/sh
++
++# The explicit ACK core entry point already loads Android vendor properties.
++# Leave legacy device fixups for the stock-kernel profile.
++if [ "$(getprop ro.boot.init_rc)" = /system/etc/init/hw/init.lya-ack.rc ]; then
++    exit 0
++fi
+ 
+ # LYA_RUNTIME_GUARD_BEGIN
+ # The product marker is stable when framework identity differs from stock.

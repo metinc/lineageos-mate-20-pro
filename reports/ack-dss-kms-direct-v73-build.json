@@ -1,0 +1,29 @@
+{
+  "status": "opt_in_direct_drm_diagnostic_host_mock_tested_kernel_linked",
+  "image_sha256": "9aff7664a2ed2783add0d5968639b2de3812c4921cad6bdfd39482033eb88384",
+  "inputs": {
+    "device/huawei/lya/ack/display/lya-dss-kms-direct.inc": "3bbc028874b6735b01f743fc0d9910318aea61159cb747fae555c45b1affa78c",
+    "device/huawei/lya/ack/display/lya-dss-vblank.inc": "d40c10638e3018c65551e0b3390a155e4f16e93f2761205b0d48af6e8d2b0aea",
+    "scripts/test_ack_dss_kms_direct.py": "19c5a232e3eb39ea9fecd8b9cd0a2c6a76c3fd1b8e422baf06471705e3a58e8b",
+    "scripts/prepare_ack_keymint_test_kernel.py": "f56db4554ff40173228ebda33f168371b2e1bb3220d5ea13abce36f8f511ac70"
+  },
+  "generated_driver_sha256": "aa61833700dffe7de369131ed505efb20944e943117a82f4525dd32c4a97c443",
+  "hardware_tested": false,
+  "flashed": false,
+  "gpu_irq_cma_vblank_hold_direct_dt_enabled": false,
+  "watchdog_seconds": 2400,
+  "symbols": [
+    "lya_kms_direct_prepare",
+    "lya_kms_direct_live",
+    "lya_kms_direct_read",
+    "lya_kms_direct_write",
+    "lya_dss_direct_execute",
+    "lya_diag_prepare_fb"
+  ],
+  "limits": [
+    "Only two buffers can be used and neither is released before reboot.",
+    "The active-start wait, SMMU bypass, MMIO sequence and GPU/DSS coherency are not verified on hardware.",
+    "TE/pageflip timing is not proof of buffer release.",
+    "Existing __primary_switched section mismatch build warnings."
+  ]
+}

@@ -1,0 +1,410 @@
+{
+  "status": "diagnostic_dt_compiled_not_bootable_yet",
+  "source_fdt_sha256": "04e0b247b1bc3ece9845afb0f2d3e420a9571d414868a89c473bee03bdb3a779",
+  "source_board": "LAYA_LX9_VF",
+  "dts_sha256": "211c83ea5abe2418f44f0e712b2ce5f6d6352d5a18dbefcecb169af073a3a3e4",
+  "dtb_sha256": "6fb583b72014ef69aa4cc7ce1365553ca31c7a900feaf8172d73ae3ee6e967e0",
+  "memreserve": [],
+  "reservations": [
+    {
+      "source_node": "/reserved-memory/camera-mem",
+      "source_status": "ok",
+      "properties": {
+        "size": "0 12c00000",
+        "alignment": "0 400000",
+        "alloc-ranges": "1 0 1 0"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/camera-mem"
+    },
+    {
+      "source_node": "/reserved-memory/hisi_cma",
+      "source_status": "ok",
+      "properties": {
+        "reg": "0 40000000 0 26000000"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/hisi_cma@40000000"
+    },
+    {
+      "source_node": "/reserved-memory/hisi_iris_static_cma",
+      "source_status": "ok",
+      "properties": {
+        "size": "0 6c00000",
+        "alignment": "0 400000",
+        "alloc-ranges": "0 0 1 0"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/hisi_iris_static_cma"
+    },
+    {
+      "source_node": "/reserved-memory/hisi_algo_static_cma",
+      "source_status": "ok",
+      "properties": {
+        "size": "0 ac00000",
+        "alignment": "0 400000",
+        "alloc-ranges": "0 0 1 0"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/hisi_algo_static_cma"
+    },
+    {
+      "source_node": "/reserved-memory/app_no_allocate",
+      "source_status": "okay",
+      "properties": {
+        "reg": "0 0 0 1000"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/app_no_allocate@0"
+    },
+    {
+      "source_node": "/reserved-memory/modem-nsro-share-mem",
+      "source_status": "okay",
+      "properties": {
+        "reg": "0 10000000 0 980000"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/modem-nsro-share-mem@10000000"
+    },
+    {
+      "source_node": "/reserved-memory/modem-share-mem",
+      "source_status": "okay",
+      "properties": {
+        "reg": "0 10980000 0 180000"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/modem-share-mem@10980000"
+    },
+    {
+      "source_node": "/reserved-memory/modem-mntn",
+      "source_status": "ok",
+      "properties": {
+        "reg": "0 10b00000 0 100000"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/modem-mntn@10b00000"
+    },
+    {
+      "source_node": "/reserved-memory/iommu_pgtable",
+      "source_status": "okay",
+      "properties": {
+        "reg": "0 10d00000 0 200000"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/iommu_pgtable@10d00000"
+    },
+    {
+      "source_node": "/reserved-memory/hhee",
+      "source_status": "ok",
+      "properties": {
+        "reg": "0 10f00000 0 600000"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/hhee@10f00000"
+    },
+    {
+      "source_node": "/reserved-memory/fka-mem",
+      "source_status": "okay",
+      "properties": {
+        "reg": "0 11500000 0 ff000"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/fka-mem@11500000"
+    },
+    {
+      "source_node": "/reserved-memory/mntndump",
+      "source_status": "okay",
+      "properties": {
+        "reg": "0 115ff000 0 1000"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/mntndump@115ff000"
+    },
+    {
+      "source_node": "/reserved-memory/ivp",
+      "source_status": "okay",
+      "properties": {
+        "reg": "0 11600000 0 100000"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/ivp@11600000"
+    },
+    {
+      "source_node": "/reserved-memory/sensorhub-shmemext",
+      "source_status": "okay",
+      "properties": {
+        "reg": "0 11700000 0 200000"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/sensorhub-shmemext@11700000"
+    },
+    {
+      "source_node": "/reserved-memory/sensorhub-shmem",
+      "source_status": "okay",
+      "properties": {
+        "reg": "0 11900000 0 40000"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/sensorhub-shmem@11900000"
+    },
+    {
+      "source_node": "/reserved-memory/sensorhub-share-mem",
+      "source_status": "okay",
+      "properties": {
+        "reg": "0 11940000 0 80000"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/sensorhub-share-mem@11940000"
+    },
+    {
+      "source_node": "/reserved-memory/lpmx-core",
+      "source_status": "okay",
+      "properties": {
+        "reg": "0 119c0000 0 100000"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/lpmx-core@119c0000"
+    },
+    {
+      "source_node": "/reserved-memory/lpmcu",
+      "source_status": "okay",
+      "properties": {
+        "reg": "0 11ac0000 0 40000"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/lpmcu@11ac0000"
+    },
+    {
+      "source_node": "/reserved-memory/sensorhub-s",
+      "source_status": "okay",
+      "properties": {
+        "reg": "0 11b00000 0 700000"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/sensorhub-s@11b00000"
+    },
+    {
+      "source_node": "/reserved-memory/bl31",
+      "source_status": "okay",
+      "properties": {
+        "reg": "0 12200000 0 600000"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/bl31@12200000"
+    },
+    {
+      "source_node": "/reserved-memory/secos",
+      "source_status": "okay",
+      "properties": {
+        "reg": "0 12800000 0 3000000"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/secos@12800000"
+    },
+    {
+      "source_node": "/reserved-memory/voiceid",
+      "source_status": "okay",
+      "properties": {
+        "reg": "0 15800000 0 500000"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/voiceid@15800000"
+    },
+    {
+      "source_node": "/reserved-memory/secfacedetect",
+      "source_status": "ok",
+      "properties": {
+        "reg": "0 15d00000 0 3900000"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/secfacedetect@15d00000"
+    },
+    {
+      "source_node": "/reserved-memory/modem-s",
+      "source_status": "okay",
+      "properties": {
+        "reg": "0 20000000 0 bc80000"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/modem-s@20000000"
+    },
+    {
+      "source_node": "/reserved-memory/supersonic",
+      "source_status": "ok",
+      "properties": {
+        "reg": "0 2bf80000 0 e80000"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/supersonic@2bf80000"
+    },
+    {
+      "source_node": "/reserved-memory/sec_camera",
+      "source_status": "okay",
+      "properties": {
+        "reg": "0 2ce00000 0 c00000"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/sec_camera@2ce00000"
+    },
+    {
+      "source_node": "/reserved-memory/hifi-base",
+      "source_status": "okay",
+      "properties": {
+        "reg": "0 2da00000 0 f80000"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/hifi-base@2da00000"
+    },
+    {
+      "source_node": "/reserved-memory/hifi-data",
+      "source_status": "okay",
+      "properties": {
+        "reg": "0 2e980000 0 580000"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/hifi-data@2e980000"
+    },
+    {
+      "source_node": "/reserved-memory/dp-dhcp",
+      "source_status": "okay",
+      "properties": {
+        "reg": "0 2ef00000 0 100000"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/dp-dhcp@2ef00000"
+    },
+    {
+      "source_node": "/reserved-memory/bbox-mem",
+      "source_status": "okay",
+      "properties": {
+        "reg": "0 2f000000 0 800000"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/bbox-mem@2f000000"
+    },
+    {
+      "source_node": "/reserved-memory/pstore-mem",
+      "source_status": "okay",
+      "properties": {
+        "reg": "0 2f800000 0 100000"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/pstore-mem@2f800000"
+    },
+    {
+      "source_node": "/reserved-memory/logo-buffer",
+      "source_status": "ok",
+      "properties": {
+        "reg": "0 36500000 0 3f00000"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/logo-buffer@36500000"
+    },
+    {
+      "source_node": "/reserved-memory/fastboot-cma-mem",
+      "source_status": "ok",
+      "properties": {
+        "reg": "0 3a400000 0 5c00000"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/fastboot-cma-mem@3a400000"
+    },
+    {
+      "source_node": "/reserved-memory/kerneldump",
+      "source_status": "disabled",
+      "properties": {
+        "reg": "0 80000000 0 20000000"
+      },
+      "included": false
+    },
+    {
+      "source_node": "/reserved-memory/modem-socp",
+      "source_status": "disabled",
+      "properties": {
+        "reg": "0 a0000000 0 2000000"
+      },
+      "included": false
+    },
+    {
+      "source_node": "/reserved-memory/modem-sa",
+      "source_status": "disabled",
+      "properties": {
+        "reg": "0 a2000000 0 8000000"
+      },
+      "included": false
+    },
+    {
+      "source_node": "/reserved-memory/fastboot-gcda",
+      "source_status": "disabled",
+      "properties": {
+        "reg": "0 aa000000 0 200000"
+      },
+      "included": false
+    },
+    {
+      "source_node": "/reserved-memory/hibench-gcda",
+      "source_status": "disabled",
+      "properties": {
+        "reg": "0 ba200000 0 100000"
+      },
+      "included": false
+    },
+    {
+      "source_node": "/reserved-memory/hota",
+      "source_status": "ok",
+      "properties": {
+        "reg": "0 aa200000 0 10000000"
+      },
+      "included": true,
+      "target_node": "/reserved-memory/hota@aa200000"
+    },
+    {
+      "source_node": "/reserved-memory/xmode-data",
+      "source_status": "disabled",
+      "properties": {
+        "size": "0 1f400000",
+        "alignment": "0 100000",
+        "alloc-ranges": "0 0 1 0"
+      },
+      "included": false
+    },
+    {
+      "source_node": "/reserved-memory/dmss_pt",
+      "source_status": "disable",
+      "properties": {
+        "reg": "1 40000000 0 80000000"
+      },
+      "included": false
+    },
+    {
+      "source_node": "/reserved-memory/mperf",
+      "source_status": "disable",
+      "properties": {
+        "size": "0 900000",
+        "alignment": "0 800000",
+        "alloc-ranges": "0 0 1 0"
+      },
+      "included": false
+    },
+    {
+      "source_node": "/reserved-memory/mdmlog",
+      "source_status": "disable",
+      "properties": {
+        "size": "0 3200000",
+        "alignment": "0 100000",
+        "alloc-ranges": "0 0 1 0"
+      },
+      "included": false
+    }
+  ],
+  "psci_method": "hvc",
+  "memory_cells": "0 0 0 c0000000 1 0 0 c0000000",
+  "limitations": [
+    "No peripherals enabled; USB, UFS and display drivers are pending.",
+    "PSCI 0.1 in ACK ignores system_off/system_reset DT fields; reset path unresolved.",
+    "Firmware uses HVC, while Huawei source DTS says SMC; preserve measured HVC.",
+    "No live chosen initrd addresses or kaslr-seed copied; bootloader handoff unresolved.",
+    "Enabled reserved regions made no-map and non-reusable, including dynamic allocations.",
+    "DT compilation and reservation round-trip are not DT schema or hardware validation."
+  ]
+}

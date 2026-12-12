@@ -1,0 +1,118 @@
+{
+  "status": "android_brightness_and_requested_level_retained_wake_device_verified",
+  "boot_report": "reports/user-android17-261117175647053098.json",
+  "boot_id": "7ca84582-2510-4c9f-a177-7fc241b9a396",
+  "kernel_build_id": "113c1f84c9c52cd68939d56bbe8b790df385ea8d",
+  "kernel_sha256": "dd5cdd18effe0b56b7c3cc647e15127895a01642c5a7a7697528d17e69ec1791",
+  "build_jobs": 24,
+  "build_manifest": {
+    "path": "work/lya-wifi-private-build/user-261117175647053098-manifest.json",
+    "sha256": "dff7e327798d8e00338973430bff51f74569ae0d53be71265687d10f7c6686fc"
+  },
+  "evidence": {
+    "brightness-start-v2.log": {
+      "path": "work/display-reliability/brightness-start-v2.log",
+      "sha256": "d4a6e86129586bd9b86b04e6c65b579595e88da3d6de3cb5651a93e22ba18e66"
+    },
+    "brightness-initial.txt": {
+      "path": "work/display-reliability/brightness-initial.txt",
+      "sha256": "5896742e3c31355d123d3a613f0c84f56ec627cf57be87f03841b9bf3f7ec57d"
+    },
+    "brightness-android.txt": {
+      "path": "work/display-reliability/brightness-android.txt",
+      "sha256": "9b651b470ad0c61c2663327b536c374eb885dad8d7e74870a26ab34890fe6244"
+    },
+    "brightness-android-times.json": {
+      "path": "work/display-reliability/brightness-android-times.json",
+      "sha256": "701b4345bd70d8cbd67b1102adf320fcb0fe1311de21138e2f027f3419314045"
+    },
+    "brightness-android.mkv": {
+      "path": "work/display-reliability/brightness-android.mkv",
+      "sha256": "481d896ff227c772d67e5932bd21db5371c81c86a912ff6317751d2f9ee83e2a"
+    },
+    "brightness-android.mkv.capture.json": {
+      "path": "work/display-reliability/brightness-android.mkv.capture.json",
+      "sha256": "2893af2ceeac2d1c443a8c3179c7cb90221f7310126ce74afa4ee881985f2f30"
+    },
+    "brightness-frame-picks.json": {
+      "path": "work/display-reliability/brightness-frame-picks.json",
+      "sha256": "a807a961193cee269c56d3f446c41cda87c02304158fdd85e3edeced3939a9a5"
+    },
+    "brightness-android-return.txt": {
+      "path": "work/display-reliability/brightness-android-return.txt",
+      "sha256": "69e96348f9117097ac6c38ea7ba09531a4c3879ec1955ab562f19a2a3fb14570"
+    },
+    "brightness-low.jpg": {
+      "path": "work/display-reliability/brightness-low.jpg",
+      "sha256": "c3539583b2bd8ffcfe7773634b1c4cce062d1a57ac0b9f15e5a5f39a3613d5fb"
+    },
+    "brightness-high.jpg": {
+      "path": "work/display-reliability/brightness-high.jpg",
+      "sha256": "6db4f8ba7949bd5bba5f84f78f7170056b872ad26dd128877de4c537d2871fa2"
+    },
+    "brightness-low_restored.jpg": {
+      "path": "work/display-reliability/brightness-low_restored.jpg",
+      "sha256": "ec4998a44e465213fa620e1cdb92b75d054177449dfa382b166721c81f97f0aa"
+    },
+    "brightness-asleep.jpg": {
+      "path": "work/display-reliability/brightness-asleep.jpg",
+      "sha256": "1223125897014d272f10bacc43a8f453decd550bd178370a5b2410df0fa744a6"
+    },
+    "brightness-wake_low.jpg": {
+      "path": "work/display-reliability/brightness-wake_low.jpg",
+      "sha256": "d982fbc05876b84618318c9cfdb5b5ef2243612d210908e072a7c53faf8058e3"
+    },
+    "brightness-final.jpg": {
+      "path": "work/display-reliability/brightness-final.jpg",
+      "sha256": "d8cb8cbb9edb2de5e76cf225d13e4c7f2bbc6542e045eed61e04ab671059e22c"
+    },
+    "reference_return": {
+      "path": "work/display-reliability/brightness-reference-return.txt",
+      "sha256": "f88619b10873a03ef4d911d2244c8efbb3c86702d110f5961095484de434a2d3"
+    }
+  },
+  "reference_contract": {
+    "newer_source": {
+      "path": "work/reference/huawei-lya-harmony4/panel-selected/Code_Opensource/kernel/drivers/devkit/lcdkit/lcdkit3.0/kernel/common/src/lcd_kit_common.c",
+      "sha256": "823f8eda563f3b9841a27201109eb989d6d0e5c173b8fda46f81f5cf5bcc26f6"
+    },
+    "working_emui9_source": {
+      "path": "work/kernel/source/drivers/devkit/lcdkit/lcdkit3.0/kernel/common/src/lcd_kit_common.c",
+      "sha256": "c9a349c99fdaa204341fd9ee5f4574bf4ac8d5dc3ebbf69429b78ffb6a199141"
+    },
+    "installed_dt": {
+      "path": "work/kernel-boot-test/early-diag/stock-live.dts",
+      "sha256": "f344728cfe7bc2ad3904bfb3ce5f803f5ff6b21fb4c3492a034ad5b9d3376922"
+    },
+    "findings": [
+      "Both source versions encode BL_BIG_ENDIAN brightness above255 as payload[1]=high byte, payload[2]=low byte in lcd_kit_set_mipi_backlight.",
+      "Installed BOE R66451 uses long write0x39, DCS0x51, range0..4095, nonzero minimum121, default1638. No EMUI12 binary instruction or photometric calibration claim."
+    ]
+  },
+  "implementation": [
+    "Standard raw backlight class with unknown luminance scale; awake updates share panel commit lock and acquire retained DSI/LDI clock.",
+    "Successful packet updates target/applied; sleeping requests update target with no host MMIO, resume restores target after installed command sequence.",
+    "Uncertain host/clock/transfer failure faults updates and retains scanout references.",
+    "Launcher automatically validates class identity/max/type and grants only brightness/bl_power0660 to system/graphics. Maintained vendor ueventd has equivalent rules; selected frozen vendor/handoff pair unchanged."
+  ],
+  "observations": [
+    "Clean normal launcher boot; no graphics service restart or native DRM takeover. Backlight permission readiness marker observed before handoff.",
+    "Android cmd display set-brightness0.02/0.6/0.02 yielded brightness and actual_brightness1003/3708/1003. Mapping matches existing drm_hwcomposer nonlinear sysfs controller; no backlight association log was captured.",
+    "Screen sleep: bl_power4, actual_brightness0; wake at requested0.02 restored1003. Actual brightness is confirmed-command state, not measured luminance.",
+    "Individually inspected camera frames show Settings, visibly brighter high setting, dark sleep, low setting after wake, and changed Settings rows after scrolling. Bright glass mark and cracks persist across sleep, consistent with reflection/physical glass rather than emitted stale UI.",
+    "SurfaceFlinger PID3068 unchanged, boot_completed1, kernel taint0; saved kernel log contains no new panel/brightness failure, Oops, panic or SError.",
+    "Original Android brightness0.39763778 and automatic mode1 restored and checked.",
+    "Prior fresh build attempt stopped before flash when battery calibration changed. Retried fresh label used matching calibration captures.",
+    "Returned to reference Android: root, boot completion, full kernel/ramdisk partition hashes match, real battery100%,33.0C."
+  ],
+  "host_validation": [
+    "test_ack_panel_brightness.py: actual update/resume compiled; endian packet, zero/min/max, cache-only sleep, restore700, invalid range and host/clock/live failures.",
+    "test_ack_dsi_command.py, test_ack_unified_display_overlay.py, test_ack_dss_vblank.py, test_ack_dss_direct.py, test_ack_dss_kms_direct.py; shell syntax and Python compile checks passed."
+  ],
+  "limitations": [
+    "Retained rails/reset/PHY/DSC, no native panel cold start.",
+    "No short suspend/resume acceptance or calibrated brightness/nits.",
+    "Low-exposure diagonal bands from prior trials remain unresolved; these inspected steady frames do not settle every corruption or stutter condition.",
+    "Diagnostic permissive/ART-skip/watchdog boot; complete daily-use acceptance and independent recovery remain open."
+  ]
+}

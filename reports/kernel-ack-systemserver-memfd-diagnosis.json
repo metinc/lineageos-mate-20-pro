@@ -1,0 +1,25 @@
+{
+  "status": "actual_systemserver_ashmem_failure_and_missing_main_class_boot_event_diagnosed",
+  "boot_id": "0a7fdac4-e102-4fd5-8618-9b2511042356",
+  "systemserver_pid": 3783,
+  "systemserver_fatal": "ApplicationSharedMemory.nativeCreate: Failed to create ashmem: No such file or directory",
+  "kernel_memfd_probe_passed": true,
+  "vendor_api_level": 28,
+  "sys_use_memfd_was_unset": true,
+  "source_rule": "libcutils defaults to ashmem below vendor API 202604 unless sys.use_memfd is explicitly true",
+  "direct_mount_missing_nonencrypted_trigger": true,
+  "main_and_late_start_classes_not_started_via_the_missing_event": true,
+  "live_memfd_property_change_denied_by_selinux": true,
+  "correction_device_tested": false,
+  "inputs": {
+    "work/kernel-ack-6.18/keymint-test-v23-device/pre-return-logcat.txt": "d0a8d449c207577940f9f7f9f6314b7e13495a0eac661b3ad6bc33f426d37ad7",
+    "work/kernel-ack-6.18/keymint-test-v23-device/actual-core-init.rc": "fbb9c80c87f31fd728c0657f30b38c68a5c02d5e066d2003dc7a1eaecfe49b3d",
+    "work/kernel-ack-6.18/keymint-test-v23-device/actual-ramdata-platform.rc": "1a487b537df5c0120fbed3fe42464516f4afee2d2647db54bb4d07bd23d804c4",
+    "work/kernel-ack-6.18/keymint-test-v23-device/ashmem-properties.txt": "62a16390ba99c758d72026d2ee8fac76885ee79244d9a4a362f3b3bdf4c0f308",
+    "work/kernel-ack-6.18/keymint-test-v23-device/memfd-live-property-attempt.txt": "0072374e7272f9bf32b8627f3ba0a4a6f29f275afd3157cee94c330b0fb7a4e7",
+    "work/android/system/core/libcutils/ashmem-dev.cpp": "df16f5fa6f9f9b333a63adcc6e96abe2c7417f6de6cfe3635e9edc0a0e50db48",
+    "work/android/system/core/init/builtins.cpp": "cc754f60283d8e31eaee7d14b7cee1abc3f19f86d78bcdb446eb44b831b83a14",
+    "work/android/frameworks/base/services/java/com/android/server/SystemServer.java": "dc16f7ce383a83807bf183ff0569ffdd1e82cc9b1493d43845b581a854de28c0",
+    "reports/kernel-ack-memfd-device-probe.json": "b8f32197bd73215969e80ae4f148a50a08364c4e88e1e7d26f6b651812d700a7"
+  }
+}

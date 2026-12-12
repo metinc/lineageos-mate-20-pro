@@ -1,0 +1,22 @@
+type lya_trustedcore_storage, domain;
+typeattribute lya_trustedcore_storage coredomain;
+type lya_trustedcore_storage_exec, exec_type, system_file_type, file_type;
+init_daemon_domain(lya_trustedcore_storage)
+
+type lya_trustedcore_backing_file, file_type, data_file_type, core_data_file_type;
+system_internal_prop(lya_trustedcore_prop)
+
+allow init lya_trustedcore_backing_file:dir { create_dir_perms relabelto };
+allow init lya_trustedcore_backing_file:file rw_file_perms;
+allow init lya_trustedcore_backing_file:file relabelto;
+allow init tee_data_file:dir { create_dir_perms mounton relabelto };
+allow init tee_data_file:file relabelto;
+# Label the system and vendor loop nodes inherited from the standalone first stage.
+allow init loop_device:blk_file relabelto;
+
+allow lya_trustedcore_storage unencrypted_data_file:dir search;
+allow lya_trustedcore_storage lya_trustedcore_backing_file:dir rw_dir_perms;
+allow lya_trustedcore_storage lya_trustedcore_backing_file:file create_file_perms;
+allowxperm lya_trustedcore_storage lya_trustedcore_backing_file:file ioctl 0x6615;
+r_dir_file(lya_trustedcore_storage, sysfs_loop)
+set_prop(lya_trustedcore_storage, lya_trustedcore_prop)

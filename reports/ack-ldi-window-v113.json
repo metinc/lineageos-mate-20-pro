@@ -1,0 +1,18 @@
+{
+  "trace": "work/kernel-ack-6.18/keymint-test-v113-device/trace-final.txt",
+  "trace_sha256": "a0588562f828cc0b44571747f19950509b614da455d1fe8422162c35b501473c",
+  "after_uptime_s": 180.0,
+  "counts": {
+    "gate_state_00000008": 25,
+    "retire_state_00000040": 24
+  },
+  "rejected_token_age_median_ms": null,
+  "arm_count": 25,
+  "arm_interval_median_ms": 64.624,
+  "matching_arm_complete_count": 24,
+  "arm_to_complete_median_ms": 49.729,
+  "limitations": [
+    "Temporal matches and LDI snapshots do not prove DMA retirement or physical frame rate.",
+    "The selected interval can include setup and idle activity."
+  ]
+}

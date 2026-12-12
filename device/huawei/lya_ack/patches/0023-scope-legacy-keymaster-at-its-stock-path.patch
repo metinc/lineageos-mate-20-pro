@@ -1,0 +1,15 @@
+diff --git a/contents/configuration/baseconfig.cc b/contents/configuration/baseconfig.cc
+--- a/contents/configuration/baseconfig.cc
++++ b/contents/configuration/baseconfig.cc
+@@ -95,8 +95,9 @@
+     dirToSection.insert(dirToSection.begin(), {"/vendor/bin/lya-libteec", "lya_libteec"});
+     sections.emplace_back(BuildVendorSection(ctx, VendorSection::LyaLibteec));
+   }
+-  if (access((root + "/vendor/bin/lya-keymaster").c_str(), F_OK) == 0) {
+-    dirToSection.insert(dirToSection.begin(), {"/vendor/bin/lya-keymaster", "lya_keymaster"});
++  const std::string stock_keymaster = "/vendor/bin/hw/android.hardware.keymaster@3.0-service";
++  if (access((root + stock_keymaster).c_str(), F_OK) == 0) {
++    dirToSection.insert(dirToSection.begin(), {stock_keymaster, "lya_keymaster"});
+     sections.emplace_back(BuildVendorSection(ctx, VendorSection::LyaKeymaster));
+   }
+   if (access((root + "/vendor/bin/hw/lya-auth").c_str(), F_OK) == 0) {

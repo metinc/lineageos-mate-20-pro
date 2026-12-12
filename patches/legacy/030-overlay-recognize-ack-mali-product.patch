@@ -1,0 +1,11 @@
+diff --git a/overlay.mk b/overlay.mk
+--- a/overlay.mk
++++ b/overlay.mk
+@@ -1,6 +1,6 @@
+ # The selected TrebleApp already contains OverlayPicker and QtiAudio.
+ # These separate historical module names are absent from our Android17 tree.
+-ifeq ($(filter lineage_lya lineage_lya_gapps lineage_lya_ack_gapps,$(TARGET_PRODUCT)),)
++ifeq ($(filter lineage_lya lineage_lya_gapps lineage_lya_ack_gapps lineage_lya_ack_mali_gapps,$(TARGET_PRODUCT)),)
+ PRODUCT_PACKAGES += HardwareOverlayPicker QtiAudio
+ endif
+ 

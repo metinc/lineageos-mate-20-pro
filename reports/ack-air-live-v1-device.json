@@ -1,0 +1,52 @@
+{
+  "boot_id": "a91db0f3-e384-468e-a868-bdb4aa91f782",
+  "kernel_build_id": "5c89bfd6b93cdfbba6f0f02aeebf72da36cfea0e",
+  "kernel_sha256": "3db70b574a40c7b3bd634983a2c2541b8dd86f1f696326151fb59b5245e39f62",
+  "status": "diagnostic_complete_capture_inconclusive_reference_restored",
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-17T08:15:29.437148+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "f69384e9bc528d997b6e43b4fd92b348e7b8bd65c11b4fd1feb6c243e1b62335"
+    },
+    "evidence": {
+      "path": "work/ack-air-live-v1/maintained-bringup-profile.txt",
+      "sha256": "04692b7936561c783e5a7066ac573e55cc8955aa8877248ce4a070f609cbd9c7"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "selinux_mode": "Permissive",
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "primary_drm_node": "/dev/dri/card0",
+    "display_node_selector_sha256": "dc619b93c0857880049c219c4426fb8168b32c524b85a0f2af863cc2c9fd78c1",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true,
+    "touch_ui_test_profile": null
+  },
+  "wifi_5ghz": "channel 36 association failed with repeated status 5251",
+  "wifi_restored": "2.4 GHz connection and one internet ping succeeded; network updated without fixed BSSID",
+  "capture": "24-byte header only, no packets. Capture lacked a positive control and two overlapping recorder processes were observed; no inference about radio transmission is justified.",
+  "captures": {
+    "restored.txt": "e1d516172dccd553f872ef5ea164c2255a6025408d97ae47763b1dee6c6178a6",
+    "ack-auth-empty.pcap": "7315ba886f4487548067cbcaa44d0d470f4343c8752b694b37628a2ae62a91ae",
+    "maintained-bringup-profile.txt": "04692b7936561c783e5a7066ac573e55cc8955aa8877248ce4a070f609cbd9c7",
+    "5ghz.txt": "19ca529dac64962108c76f2101c88915b51f2fd0bb2e49b20bb8911ec08af63f",
+    "direct5.txt": "ba6d1da1ef514dd6d7c450a00b5cdcdd597b784901618b638b9af04d38164b8d"
+  },
+  "reference_return": {
+    "boot_completed": true,
+    "root_uid": 0,
+    "battery_percent": 100,
+    "temperature_c": 30,
+    "kernel_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+    "ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25"
+  },
+  "reference_capture_control": {
+    "status": "valid",
+    "observation": "Reference 5180 MHz reconnect captured both authentication sequence 1 and 2.",
+    "sha256": "3f2f43bf6a7106fbf7e3fa6a57af0d4470c5bb8b85bee513864142054a887996",
+    "limitations": "Control occurred after the empty Android capture; overlapping capture sessions invalidate a direct comparison."
+  }
+}

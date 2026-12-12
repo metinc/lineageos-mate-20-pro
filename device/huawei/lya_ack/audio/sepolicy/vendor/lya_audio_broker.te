@@ -1,0 +1,12 @@
+type lya_audio_broker, domain;
+type lya_audio_broker_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(lya_audio_broker)
+
+type lya_audio_broker_socket, file_type;
+type lya_audio_pcm_device, dev_type;
+type lya_audio_voice_device, dev_type;
+
+unix_socket_connect(hal_audio_default, lya_audio_broker, lya_audio_broker)
+allow lya_audio_broker lya_audio_pcm_device:chr_file { getattr open read write };
+allow lya_audio_broker lya_audio_voice_device:chr_file { getattr open read ioctl };
+allowxperm lya_audio_broker lya_audio_voice_device:chr_file ioctl 0x4c07;

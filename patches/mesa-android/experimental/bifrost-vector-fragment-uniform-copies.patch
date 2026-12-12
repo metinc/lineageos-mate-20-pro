@@ -1,0 +1,67 @@
+diff --git a/src/gallium/drivers/panfrost/pan_cmdstream.c b/src/gallium/drivers/panfrost/pan_cmdstream.c
+--- a/src/gallium/drivers/panfrost/pan_cmdstream.c
++++ b/src/gallium/drivers/panfrost/pan_cmdstream.c
+@@ -1506,10 +1506,26 @@
+                              const uint64_t *sources, unsigned first,
+                              unsigned last)
+ {
++   /* Each low-bit tag describes an aligned copy of two adjacent words.
++    * Unbound slots and CPU-supplied values stay out of the table.
++    */
+    const unsigned capacity = 512;
++   struct {
++      uint64_t source, destination;
++   } entries[PAN_MAX_PUSH];
+    unsigned count = 0;
+-   for (unsigned i = first; i <= last; ++i)
+-      count += sources[i] != 0;
++   for (unsigned i = first; i <= last; ++i) {
++      uint64_t src = sources[i];
++      if (!src)
++         continue;
++
++      uint64_t dst = destination + 4 * i;
++      bool pair = i < last && sources[i + 1] == src + 4 &&
++                  !((src | dst) & 7);
++      entries[count].source = src | pair;
++      entries[count++].destination = dst;
++      i += pair;
++   }
+ 
+    uint64_t *words = batch->uniform_batch_words;
+    if (!words || words[0] + count > capacity) {
+@@ -1527,15 +1543,10 @@
+       batch->uniform_batch_dep = batch->jm.jobs.vtc_jc.job_index;
+    }
+ 
+-   unsigned entry = words[0];
+-   for (unsigned i = first; i <= last; ++i) {
+-      if (!sources[i])
+-         continue;
+-      words[2 * entry + 1] = sources[i];
+-      words[2 * entry + 2] = destination + 4 * i;
+-      entry++;
+-   }
+-   words[0] = entry;
++   static_assert(sizeof(entries[0]) == 2 * sizeof(*words),
++                 "staging table entry");
++   memcpy(&words[2 * words[0] + 1], entries, count * sizeof(entries[0]));
++   words[0] += count;
+    return batch->uniform_batch_dep;
+ }
+ #endif
+diff --git a/src/panfrost/libpan/libpan_copy.cl b/src/panfrost/libpan/libpan_copy.cl
+--- a/src/panfrost/libpan/libpan_copy.cl
++++ b/src/panfrost/libpan/libpan_copy.cl
+@@ -77,7 +77,10 @@
+    for (uint i = cl_global_id.x; i < count; i += stride) {
+       uintptr_t src = words[2 * i + 1];
+       uintptr_t dst = words[2 * i + 2];
+-      *(global uint32_t *)dst = *(global const uint32_t *)src;
++      if (src & 1)
++         *(global uint2 *)dst = *(global const uint2 *)(src & ~1ul);
++      else
++         *(global uint32_t *)dst = *(global const uint32_t *)src;
+    }
+ }
+ 

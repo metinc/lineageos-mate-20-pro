@@ -1,0 +1,125 @@
+{
+  "status": "reference_configured_color_inputs_captured_not_active_hardware_LUTs",
+  "boot_id": "5d4409ff-6aad-4102-b5aa-9bae9ad7af7c",
+  "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+  "ioctl": {
+    "request": "0x46d04d62",
+    "struct_bytes": 1744,
+    "path": "/dev/graphics/fb2",
+    "operation": "HISIFB_EFFECT_INFO_GET only, O_RDONLY"
+  },
+  "chunks": [
+    {
+      "name": "gamma_R",
+      "words": 257,
+      "sha256": "13c5e5f170d9a1b9b653fb76c914eb150585b32fe185c43f68f636f719a843a8",
+      "matches_EMUI9_source": true,
+      "matches_HarmonyOS4_source": false
+    },
+    {
+      "name": "gamma_G",
+      "words": 257,
+      "sha256": "13c5e5f170d9a1b9b653fb76c914eb150585b32fe185c43f68f636f719a843a8",
+      "matches_EMUI9_source": true,
+      "matches_HarmonyOS4_source": false
+    },
+    {
+      "name": "gamma_B",
+      "words": 257,
+      "sha256": "13c5e5f170d9a1b9b653fb76c914eb150585b32fe185c43f68f636f719a843a8",
+      "matches_EMUI9_source": true,
+      "matches_HarmonyOS4_source": false
+    },
+    {
+      "name": "gamma_pre_R",
+      "words": 257,
+      "sha256": "13c5e5f170d9a1b9b653fb76c914eb150585b32fe185c43f68f636f719a843a8",
+      "matches_EMUI9_source": true,
+      "matches_HarmonyOS4_source": false
+    },
+    {
+      "name": "gamma_pre_G",
+      "words": 257,
+      "sha256": "13c5e5f170d9a1b9b653fb76c914eb150585b32fe185c43f68f636f719a843a8",
+      "matches_EMUI9_source": true,
+      "matches_HarmonyOS4_source": false
+    },
+    {
+      "name": "gamma_pre_B",
+      "words": 257,
+      "sha256": "13c5e5f170d9a1b9b653fb76c914eb150585b32fe185c43f68f636f719a843a8",
+      "matches_EMUI9_source": true,
+      "matches_HarmonyOS4_source": false
+    },
+    {
+      "name": "degamma_R",
+      "words": 257,
+      "sha256": "60aadd22c22757588d496aeacdbc5ce8ba2c8de8ef61e322ae44d1452e71d022",
+      "matches_EMUI9_source": true,
+      "matches_HarmonyOS4_source": false
+    },
+    {
+      "name": "degamma_G",
+      "words": 257,
+      "sha256": "60aadd22c22757588d496aeacdbc5ce8ba2c8de8ef61e322ae44d1452e71d022",
+      "matches_EMUI9_source": true,
+      "matches_HarmonyOS4_source": false
+    },
+    {
+      "name": "degamma_B",
+      "words": 257,
+      "sha256": "60aadd22c22757588d496aeacdbc5ce8ba2c8de8ef61e322ae44d1452e71d022",
+      "matches_EMUI9_source": true,
+      "matches_HarmonyOS4_source": false
+    },
+    {
+      "name": "GMP_low32",
+      "words": 4913,
+      "sha256": "76cd3a7add7f3a2328c6052ccba7118308534b47a20ee37c559a41f5b104b0fb",
+      "matches_EMUI9_source": true,
+      "matches_HarmonyOS4_source": true
+    },
+    {
+      "name": "GMP_high4",
+      "words": 4913,
+      "sha256": "5d281fe525238198ec5c9977929cc324b3e40f44af4627994551be8b0df71fb5",
+      "matches_EMUI9_source": true,
+      "matches_HarmonyOS4_source": true
+    },
+    {
+      "name": "XCC",
+      "words": 12,
+      "sha256": "96d9a9a07279a45b2463d16802a85d7f3264fc4160a9380edf1a449dc392ae8a",
+      "matches_EMUI9_source": true,
+      "matches_HarmonyOS4_source": true
+    },
+    {
+      "name": "XCC_pre",
+      "words": 12,
+      "sha256": "96d9a9a07279a45b2463d16802a85d7f3264fc4160a9380edf1a449dc392ae8a",
+      "matches_EMUI9_source": true,
+      "matches_HarmonyOS4_source": true
+    }
+  ],
+  "inputs": {
+    "work/root-recovery-20261111/ufs-reference/live.dtb": "b104acf970c633d53634bad116d8bde3bda5ec35835b0a86bd6bf35e863a1e9d",
+    "work/display-reliability/color-inputs/reference-color.bin": "99110400863ed8f1eb8c30f556b6c868a09ba7beeb0edb85a743fe1d2f9befb8",
+    "work/display-reliability/color-inputs/reference-identity.txt": "c824f9464e1b24aad0d43330ee5696d461b47f62d2393a67f0dfe239249dae8f",
+    "work/display-reliability/color-inputs/color-get": "cc73a9087197c7c0f6f91f11cce2a0e65735db77a0bf03f3069f8501eee74ba8",
+    "work/display-reliability/color-inputs/build.json": "2ef84664b8b15da937d7422a70181ea0903a182162b2f4087e0f9b3616bb893b",
+    "scripts/ack_reference_color_get.c": "f6e4ee1a22fe0cd00163c75cacd79919e8b1828be1a2548b8e28d0283f713405",
+    "scripts/build_ack_reference_color_get.py": "ed856e4dc2618b02a2eafbe06b2775de740746f694db4fcce5fa495e4a8ce20e",
+    "scripts/analyze_ack_boe_color_inputs.py": "b3d3fe9c08295f8f3580e72bc8e92c596a9278c94a0527b06f451cebf6427f65",
+    "work/kernel/source/drivers/devkit/lcdkit/lcdkit3.0/laya_tugl_boe_r66451_6p39_1440plus_cmd.h": "4b94278ea163756f9fdaefd986066cc08cf4028cf9d05e135aad30f75b47f594",
+    "work/reference/huawei-lya-harmony4/panel-selected/Code_Opensource/kernel/drivers/devkit/lcdkit/lcdkit3.0/laya_tugl_boe_r66451_laya.h": "80908c0818217d80d2d3a3beaa394ede907be38b80b6e2e4e1e0143860f7e0bb"
+  },
+  "findings": [
+    "All13 returned chunks exactly match the installed-generation EMUI9 BOE panel source.",
+    "Gamma/degamma (including the pre-table copies returned by GET) differ from HarmonyOS4; GMP and XCC match both. Preserve verified installed curves when porting newer sequencing.",
+    "Installed DT gamma-cal-support0 excludes the optional reserved-memory gamma replacement path; dynamic runtime hardware contents are still outside this GET evidence."
+  ],
+  "limitations": [
+    "GET returns panel-info configured tables. It does not sample live hardware SRAM or dynamic runtime gamma, and does not establish ACK reconstruction.",
+    "Raw captured LUTs remain under ignored work/. No effect SET/MODULE_INIT, MMIO write or flash is performed by this helper."
+  ]
+}

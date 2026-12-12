@@ -1,0 +1,806 @@
+--- a/ExternalCameraDevice.cpp
++++ b/ExternalCameraDevice.cpp
+@@ -19,6 +19,7 @@
+ #include <log/log.h>
+ 
+ #include "ExternalCameraDevice.h"
++#include "LyaCameraZoom.h"
+ 
+ #include <aidl/android/hardware/camera/common/Status.h>
+ #include <convert.h>
+@@ -35,12 +36,7 @@
+ using ::aidl::android::hardware::camera::common::Status;
+ 
+ namespace {
+-// Only support MJPEG for now as it seems to be the one supports higher fps
+-// Other formats to consider in the future:
+-// * V4L2_PIX_FMT_YVU420 (== YV12)
+-// * V4L2_PIX_FMT_YVYU (YVYU: can be converted to YV12 or other YUV420_888 formats)
+-const std::array<uint32_t, /*size*/ 2> kSupportedFourCCs{
+-        {V4L2_PIX_FMT_MJPEG, V4L2_PIX_FMT_Z16}};  // double braces required in C++11
++const std::array<uint32_t, 1> kSupportedFourCCs{{V4L2_PIX_FMT_NV21}};
+ 
+ constexpr int MAX_RETRY = 5;                  // Allow retry v4l2 open failures a few times.
+ constexpr int OPEN_RETRY_SLEEP_US = 100'000;  // 100ms * MAX_RETRY = 0.5 seconds
+@@ -167,6 +163,37 @@
+ ndk::ScopedAStatus ExternalCameraDevice::openInjectionSession(
+         const std::shared_ptr<ICameraDeviceCallback>&, std::shared_ptr<ICameraInjectionSession>*) {
+     return fromStatus(Status::OPERATION_NOT_SUPPORTED);
++}
++
++ndk::ScopedAStatus ExternalCameraDevice::constructDefaultRequestSettings(
++        RequestTemplate type, CameraMetadata* settings) {
++    std::shared_ptr<ExternalCameraDeviceSession> session;
++    {
++        Mutex::Autolock lock(mLock);
++        session = mSession.lock();
++    }
++    if (!session) {
++        return fromStatus(Status::OPERATION_NOT_SUPPORTED);
++    }
++    return session->constructDefaultRequestSettings(type, settings);
++}
++
++ndk::ScopedAStatus ExternalCameraDevice::isStreamCombinationWithSettingsSupported(
++        const StreamConfiguration& streams, bool* supported) {
++    return isStreamCombinationSupported(streams, supported);
++}
++
++ndk::ScopedAStatus ExternalCameraDevice::getSessionCharacteristics(
++        const StreamConfiguration& configuration, CameraMetadata* characteristics) {
++    bool supported = false;
++    auto status = isStreamCombinationSupported(configuration, &supported);
++    if (!status.isOk()) return status;
++    if (!supported) return fromStatus(Status::ILLEGAL_ARGUMENT);
++    return getCameraCharacteristics(characteristics);
++}
++
++ndk::ScopedAStatus ExternalCameraDevice::warmUp() {
++    return ndk::ScopedAStatus::ok();
+ }
+ 
+ ndk::ScopedAStatus ExternalCameraDevice::setTorchMode(bool) {
+@@ -331,7 +358,7 @@
+             case V4L2_PIX_FMT_Z16:
+                 hasDepth = true;
+                 break;
+-            case V4L2_PIX_FMT_MJPEG:
++            case V4L2_PIX_FMT_NV21:
+                 hasColor = true;
+                 break;
+             default:
+@@ -377,8 +404,11 @@
+     const uint8_t awbAvailableMode = ANDROID_CONTROL_AWB_MODE_AUTO;
+     UPDATE(ANDROID_CONTROL_AWB_AVAILABLE_MODES, &awbAvailableMode, 1);
+ 
+-    const uint8_t aeAvailableMode = ANDROID_CONTROL_AE_MODE_ON;
+-    UPDATE(ANDROID_CONTROL_AE_AVAILABLE_MODES, &aeAvailableMode, 1);
++    const uint8_t aeAvailableModes[] = {ANDROID_CONTROL_AE_MODE_ON,
++                                        ANDROID_CONTROL_AE_MODE_ON_AUTO_FLASH,
++                                        ANDROID_CONTROL_AE_MODE_ON_ALWAYS_FLASH};
++    UPDATE(ANDROID_CONTROL_AE_AVAILABLE_MODES, aeAvailableModes,
++           mCfg.frontFacing ? 1 : ARRAY_SIZE(aeAvailableModes));
+ 
+     const uint8_t availableFffect = ANDROID_CONTROL_EFFECT_MODE_OFF;
+     UPDATE(ANDROID_CONTROL_AVAILABLE_EFFECTS, &availableFffect, 1);
+@@ -392,7 +422,13 @@
+     UPDATE(ANDROID_EDGE_AVAILABLE_EDGE_MODES, &edgeMode, 1);
+ 
+     // android.flash
+-    const uint8_t flashInfo = ANDROID_FLASH_INFO_AVAILABLE_FALSE;
++    const uint8_t flashInfo = mCfg.frontFacing ? ANDROID_FLASH_INFO_AVAILABLE_FALSE
++                                                  : ANDROID_FLASH_INFO_AVAILABLE_TRUE;
++    if (!mCfg.frontFacing) {
++        const int32_t torchStrength = 1;
++        UPDATE(ANDROID_FLASH_INFO_STRENGTH_DEFAULT_LEVEL, &torchStrength, 1);
++        UPDATE(ANDROID_FLASH_INFO_STRENGTH_MAXIMUM_LEVEL, &torchStrength, 1);
++    }
+     UPDATE(ANDROID_FLASH_INFO_AVAILABLE, &flashInfo, 1);
+ 
+     // android.hotPixel
+@@ -420,7 +456,8 @@
+     const uint8_t opticalStabilizationMode = ANDROID_LENS_OPTICAL_STABILIZATION_MODE_OFF;
+     UPDATE(ANDROID_LENS_INFO_AVAILABLE_OPTICAL_STABILIZATION, &opticalStabilizationMode, 1);
+ 
+-    const uint8_t facing = ANDROID_LENS_FACING_EXTERNAL;
++    const uint8_t facing = mCfg.frontFacing ? ANDROID_LENS_FACING_FRONT
++                                            : ANDROID_LENS_FACING_BACK;
+     UPDATE(ANDROID_LENS_FACING, &facing, 1);
+ 
+     // android.noiseReduction
+@@ -509,7 +546,7 @@
+      * android.sensor.blackLevelPattern           -> not available/not needed
+      */
+ 
+-    const int32_t availableRequestKeys[] = {ANDROID_COLOR_CORRECTION_ABERRATION_MODE,
++    std::vector<int32_t> availableRequestKeys = {ANDROID_COLOR_CORRECTION_ABERRATION_MODE,
+                                             ANDROID_CONTROL_AE_ANTIBANDING_MODE,
+                                             ANDROID_CONTROL_AE_EXPOSURE_COMPENSATION,
+                                             ANDROID_CONTROL_AE_LOCK,
+@@ -536,10 +573,13 @@
+                                             ANDROID_SENSOR_TEST_PATTERN_MODE,
+                                             ANDROID_STATISTICS_FACE_DETECT_MODE,
+                                             ANDROID_STATISTICS_HOT_PIXEL_MAP_MODE};
+-    UPDATE(ANDROID_REQUEST_AVAILABLE_REQUEST_KEYS, availableRequestKeys,
+-           ARRAY_SIZE(availableRequestKeys));
+-
+-    const int32_t availableResultKeys[] = {ANDROID_COLOR_CORRECTION_ABERRATION_MODE,
++    if (mCfg.opticalZoom) {
++        availableRequestKeys.push_back(static_cast<int32_t>(lya::camera::kZoomRatio));
++    }
++    UPDATE(ANDROID_REQUEST_AVAILABLE_REQUEST_KEYS, availableRequestKeys.data(),
++           availableRequestKeys.size());
++
++    std::vector<int32_t> availableResultKeys = {ANDROID_COLOR_CORRECTION_ABERRATION_MODE,
+                                            ANDROID_CONTROL_AE_ANTIBANDING_MODE,
+                                            ANDROID_CONTROL_AE_EXPOSURE_COMPENSATION,
+                                            ANDROID_CONTROL_AE_LOCK,
+@@ -573,11 +613,31 @@
+                                            ANDROID_STATISTICS_HOT_PIXEL_MAP_MODE,
+                                            ANDROID_STATISTICS_LENS_SHADING_MAP_MODE,
+                                            ANDROID_STATISTICS_SCENE_FLICKER};
+-    UPDATE(ANDROID_REQUEST_AVAILABLE_RESULT_KEYS, availableResultKeys,
+-           ARRAY_SIZE(availableResultKeys));
+-
+-    UPDATE(ANDROID_REQUEST_AVAILABLE_CHARACTERISTICS_KEYS, AVAILABLE_CHARACTERISTICS_KEYS.data(),
+-           AVAILABLE_CHARACTERISTICS_KEYS.size());
++    if (mCfg.opticalZoom) {
++        availableResultKeys.push_back(static_cast<int32_t>(lya::camera::kZoomRatio));
++        availableResultKeys.push_back(ANDROID_LENS_FOCAL_LENGTH);
++    }
++    UPDATE(ANDROID_REQUEST_AVAILABLE_RESULT_KEYS, availableResultKeys.data(),
++           availableResultKeys.size());
++
++    auto characteristicsKeys = AVAILABLE_CHARACTERISTICS_KEYS;
++    if (mCfg.opticalZoom) {
++        // Huawei's zoom table encodes nine integers per mode and uses 100 as 1x.
++        constexpr int32_t zoomCapabilities[] = {
++            100,
++            -1, 2, 60, 300, 2, 300, 100, 0, 0,
++             0, 2, 60, 300, 2, 300, 100, 0, 0,
++             1, 2, 60, 300, 2, 300, 100, 0, 0,
++             2, 2, 60, 300, 2, 300, 100, 0, 0,
++        };
++        constexpr uint8_t opticalThresholds[] = {3, 3};
++        UPDATE(lya::camera::kZoomCapability, zoomCapabilities, ARRAY_SIZE(zoomCapabilities));
++        UPDATE(lya::camera::kOpticalZoomThreshold, opticalThresholds, ARRAY_SIZE(opticalThresholds));
++        characteristicsKeys.push_back(static_cast<int32_t>(lya::camera::kZoomCapability));
++        characteristicsKeys.push_back(static_cast<int32_t>(lya::camera::kOpticalZoomThreshold));
++    }
++    UPDATE(ANDROID_REQUEST_AVAILABLE_CHARACTERISTICS_KEYS, characteristicsKeys.data(),
++           characteristicsKeys.size());
+ 
+     return OK;
+ }
+@@ -636,7 +696,7 @@
+ 
+     // For V4L2_PIX_FMT_Z16
+     std::array<int, /*size*/ 1> halDepthFormats{{HAL_PIXEL_FORMAT_Y16}};
+-    // For V4L2_PIX_FMT_MJPEG
++    // For V4L2_PIX_FMT_NV21
+     std::array<int, /*size*/ 3> halFormats{{HAL_PIXEL_FORMAT_BLOB, HAL_PIXEL_FORMAT_YCbCr_420_888,
+                                             HAL_PIXEL_FORMAT_IMPLEMENTATION_DEFINED}};
+ 
+@@ -645,7 +705,7 @@
+             case V4L2_PIX_FMT_Z16:
+                 hasDepth = true;
+                 break;
+-            case V4L2_PIX_FMT_MJPEG:
++            case V4L2_PIX_FMT_NV21:
+                 hasColor = true;
+                 break;
+             default:
+@@ -670,7 +730,7 @@
+     }
+     if (hasColor) {
+         status_t ret =
+-                initOutputCharsKeysByFormat(metadata, V4L2_PIX_FMT_MJPEG, halFormats,
++                initOutputCharsKeysByFormat(metadata, V4L2_PIX_FMT_NV21, halFormats,
+                                             ANDROID_SCALER_AVAILABLE_STREAM_CONFIGURATIONS_OUTPUT,
+                                             ANDROID_SCALER_AVAILABLE_STREAM_CONFIGURATIONS,
+                                             ANDROID_SCALER_AVAILABLE_MIN_FRAME_DURATIONS,
+--- a/ExternalCameraDevice.h
++++ b/ExternalCameraDevice.h
+@@ -60,6 +60,14 @@
+     ndk::ScopedAStatus setTorchMode(bool in_on) override;
+     ndk::ScopedAStatus turnOnTorchWithStrengthLevel(int32_t in_torchStrength) override;
+     ndk::ScopedAStatus getTorchStrengthLevel(int32_t* _aidl_return) override;
++
++    ndk::ScopedAStatus constructDefaultRequestSettings(RequestTemplate type,
++                                                      CameraMetadata* settings) override;
++    ndk::ScopedAStatus isStreamCombinationWithSettingsSupported(
++            const StreamConfiguration& streams, bool* supported) override;
++    ndk::ScopedAStatus getSessionCharacteristics(
++            const StreamConfiguration& configuration, CameraMetadata* characteristics) override;
++    ndk::ScopedAStatus warmUp() override;
+ 
+     binder_status_t dump(int fd, const char** args, uint32_t numArgs) override;
+ 
+@@ -154,6 +162,8 @@
+             ANDROID_CONTROL_AWB_LOCK_AVAILABLE,
+             ANDROID_CONTROL_MAX_REGIONS,
+             ANDROID_FLASH_INFO_AVAILABLE,
++            ANDROID_FLASH_INFO_STRENGTH_DEFAULT_LEVEL,
++            ANDROID_FLASH_INFO_STRENGTH_MAXIMUM_LEVEL,
+             ANDROID_INFO_SUPPORTED_HARDWARE_LEVEL,
+             ANDROID_JPEG_AVAILABLE_THUMBNAIL_SIZES,
+             ANDROID_LENS_FACING,
+--- a/ExternalCameraDeviceSession.cpp
++++ b/ExternalCameraDeviceSession.cpp
+@@ -19,6 +19,7 @@
+ #include <log/log.h>
+ 
+ #include "ExternalCameraDeviceSession.h"
++#include "LyaCameraZoom.h"
+ 
+ #include <Exif.h>
+ #include <ExternalCameraOfflineSession.h>
+@@ -34,8 +35,10 @@
+ #include <aidl/android/hardware/graphics/common/Dataspace.h>
+ #include <aidlcommonsupport/NativeHandle.h>
+ #include <convert.h>
++#include <fcntl.h>
+ #include <linux/videodev2.h>
+ #include <sync/sync.h>
++#include <unistd.h>
+ #include <utils/Trace.h>
+ #include <deque>
+ 
+@@ -64,6 +67,63 @@
+ // Constants for tryLock during dumpstate
+ static constexpr int kDumpLockRetries = 50;
+ static constexpr int kDumpLockSleep = 60000;
++
++constexpr char kStillFlashPath[] = "/sys/class/leds/white:torch/flash_mode";
++// The V4L2 timestamp is end of frame. Wait through enough sensor time for a
++// fully lit exposure and select it before the MP3331 hardware timeout.
++constexpr nsecs_t kFlashFrameDelayNs = 150000000;
++constexpr nsecs_t kFlashFrameDeadlineNs = 450000000;
++
++bool setStillFlash(bool on) {
++    unique_fd fd(TEMP_FAILURE_RETRY(open(kStillFlashPath, O_WRONLY | O_CLOEXEC)));
++    if (fd.get() >= 0 && TEMP_FAILURE_RETRY(write(fd.get(), on ? "1\n" : "0\n", 2)) == 2) {
++        return true;
++    }
++    ALOGW("MP3331 still flash %s failed: %s", on ? "start" : "stop", strerror(errno));
++    return false;
++}
++
++class StillFlashPulse {
++  public:
++    StillFlashPulse() : mStarted(setStillFlash(true) ? systemTime(SYSTEM_TIME_MONOTONIC) : 0) {}
++    ~StillFlashPulse() {
++        if (mStarted != 0) {
++            setStillFlash(false);
++        }
++    }
++
++    nsecs_t started() const { return mStarted; }
++    bool litAt(nsecs_t timestamp) const {
++        if (timestamp < mStarted + kFlashFrameDelayNs ||
++            timestamp > mStarted + kFlashFrameDeadlineNs) {
++            return false;
++        }
++        unique_fd fd(TEMP_FAILURE_RETRY(open(kStillFlashPath, O_RDONLY | O_CLOEXEC)));
++        char state = '0';
++        return fd.get() >= 0 && TEMP_FAILURE_RETRY(read(fd.get(), &state, 1)) == 1 && state == '1';
++    }
++
++  private:
++    const nsecs_t mStarted;
++};
++
++bool needsAutoFlash(V4L2Frame& frame) {
++    constexpr uint32_t kDarkLumaThreshold = 48;  // Limited-range NV21 luma signal.
++    uint8_t* data;
++    size_t size;
++    const size_t lumaSize = static_cast<size_t>(frame.mWidth) * frame.mHeight;
++    if (frame.mFourcc != V4L2_PIX_FMT_NV21 || lumaSize == 0 ||
++        frame.getData(&data, &size) != 0 || size < lumaSize) {
++        return false;
++    }
++    uint32_t sum = 0;
++    uint32_t samples = 0;
++    for (size_t pos = 0; pos < lumaSize; pos += 257) {
++        sum += data[pos];
++        ++samples;
++    }
++    return sum < kDarkLumaThreshold * samples;
++}
+ 
+ bool tryLock(Mutex& mutex) {
+     bool locked = false;
+@@ -255,6 +315,11 @@
+     }
+ }
+ 
++ScopedAStatus ExternalCameraDeviceSession::configureStreamsV2(
++        const StreamConfiguration& configuration, ConfigureStreamsRet* result) {
++    return configureStreams(configuration, &result->halStreams);
++}
++
+ ScopedAStatus ExternalCameraDeviceSession::constructDefaultRequestSettings(
+         RequestTemplate in_type, CameraMetadata* _aidl_return) {
+     CameraMetadata emptyMetadata;
+@@ -431,11 +496,9 @@
+     for (size_t i = 0; i < in_requestedConfiguration.streams.size(); i++) {
+         out[i].overrideDataSpace = in_requestedConfiguration.streams[i].dataSpace;
+         out[i].id = in_requestedConfiguration.streams[i].id;
+-        // TODO: double check should we add those CAMERA flags
++        // The HAL fills the output on the CPU. The framework merges consumer usage.
+         mStreamMap[in_requestedConfiguration.streams[i].id].usage = out[i].producerUsage =
+-                static_cast<BufferUsage>(((int64_t)in_requestedConfiguration.streams[i].usage) |
+-                                         ((int64_t)BufferUsage::CPU_WRITE_OFTEN) |
+-                                         ((int64_t)BufferUsage::CAMERA_OUTPUT));
++                BufferUsage::CPU_WRITE_OFTEN;
+         out[i].consumerUsage = static_cast<BufferUsage>(0);
+         out[i].maxBuffers = static_cast<int32_t>(mV4L2BufferCount);
+ 
+@@ -448,11 +511,8 @@
+                 out[i].overrideFormat = in_requestedConfiguration.streams[i].format;
+                 break;
+             case PixelFormat::IMPLEMENTATION_DEFINED:
+-                // Implementation Defined
+-                // This should look at the Stream's dataspace flag to determine the format or leave
+-                // it as is if the rest of the system knows how to handle a private format. To keep
+-                // this HAL generic, this is being overridden to YUV420
+-                out[i].overrideFormat = PixelFormat::YCBCR_420_888;
++                // LYA's display allocator supports linear RGB for textures and scanout.
++                out[i].overrideFormat = PixelFormat::RGBA_8888;
+                 // Save overridden format in mStreamMap
+                 mStreamMap[in_requestedConfiguration.streams[i].id].format = out[i].overrideFormat;
+                 break;
+@@ -590,6 +650,21 @@
+     if (numOutputBufs == 0) {
+         ALOGE("%s: capture request must have at least one output buffer!", __FUNCTION__);
+         return Status::ILLEGAL_ARGUMENT;
++    }
++
++    unsigned input = lya::camera::kMainInput;
++    float ratio = 1.0f;
++    double requestedFps = mV4l2StreamingFps;
++    if (mCfg.opticalZoom) {
++        const auto zoom = mLatestReqSetting.find(lya::camera::kZoomRatio);
++        if (zoom.count == 1 && std::isfinite(zoom.data.f[0])) {
++            ratio = std::clamp(zoom.data.f[0], 0.6f, 3.0f);
++        }
++        if (ratio < 0.95f) {
++            input = lya::camera::kWideInput;
++        } else if (ratio >= 2.95f) {
++            input = lya::camera::kTeleInput;
++        }
+     }
+ 
+     camera_metadata_entry fpsRange = mLatestReqSetting.find(ANDROID_CONTROL_AE_TARGET_FPS_RANGE);
+@@ -624,19 +699,21 @@
+             requestFpsMax = closestFps;
+         }
+ 
+-        if (requestFpsMax != mV4l2StreamingFps) {
+-            {
+-                std::unique_lock<std::mutex> lk(mV4l2BufferLock);
+-                while (mNumDequeuedV4l2Buffers != 0) {
+-                    // Wait until pipeline is idle before reconfigure stream
+-                    int waitRet = waitForV4L2BufferReturnLocked(lk);
+-                    if (waitRet != 0) {
+-                        ALOGE("%s: wait for pipeline idle failed!", __FUNCTION__);
+-                        return Status::INTERNAL_ERROR;
+-                    }
++        requestedFps = requestFpsMax;
++    }
++
++    if (requestedFps != mV4l2StreamingFps || input != mV4l2Input) {
++        {
++            std::unique_lock<std::mutex> lk(mV4l2BufferLock);
++            while (mNumDequeuedV4l2Buffers != 0) {
++                if (waitForV4L2BufferReturnLocked(lk) != 0) {
++                    ALOGE("%s: wait for pipeline idle failed", __FUNCTION__);
++                    return Status::INTERNAL_ERROR;
+                 }
+             }
+-            configureV4l2StreamLocked(mV4l2StreamingFmt, requestFpsMax);
++        }
++        if (configureV4l2StreamLocked(mV4l2StreamingFmt, requestedFps, input) != 0) {
++            return Status::INTERNAL_ERROR;
+         }
+     }
+ 
+@@ -647,9 +724,53 @@
+         return Status::INTERNAL_ERROR;
+     }
+ 
++    const auto ae = mLatestReqSetting.find(ANDROID_CONTROL_AE_MODE);
++    const auto flash = mLatestReqSetting.find(ANDROID_FLASH_MODE);
++    const bool autoFlash = ae.count && ae.data.u8[0] == ANDROID_CONTROL_AE_MODE_ON_AUTO_FLASH;
++    const bool dark = autoFlash && needsAutoFlash(*frameIn);
++    const bool flashRequested = dark ||
++            (ae.count && ae.data.u8[0] == ANDROID_CONTROL_AE_MODE_ON_ALWAYS_FLASH) ||
++            (flash.count && flash.data.u8[0] == ANDROID_FLASH_MODE_SINGLE);
++    const bool still = std::any_of(request.outputBuffers.begin(), request.outputBuffers.end(),
++                                  [this](const auto& buffer) {
++                                      return mStreamMap.at(buffer.streamId).format ==
++                                             PixelFormat::BLOB;
++                                  });
++    bool flashFired = false;
++    if (!mCfg.frontFacing && still && flashRequested) {
++        StillFlashPulse pulse;
++        if (pulse.started() != 0) {
++            for (size_t i = 0; i < mV4L2BufferCount + 6 &&
++                    shutterTs < pulse.started() + kFlashFrameDelayNs; ++i) {
++                enqueueV4l2Frame(std::move(frameIn));
++                frameIn = dequeueV4l2FrameLocked(&shutterTs);
++                if (frameIn == nullptr) {
++                    return Status::INTERNAL_ERROR;
++                }
++            }
++            flashFired = pulse.litAt(shutterTs);
++            if (flashFired) {
++                ALOGI("MP3331 still flash frame %d at +%" PRId64 " ms", request.frameNumber,
++                      (shutterTs - pulse.started()) / 1000000);
++            } else {
++                ALOGW("MP3331 still flash missed the exposure window");
++            }
++        }
++    }
++
+     std::shared_ptr<HalRequest> halReq = std::make_shared<HalRequest>();
++    halReq->flashState = mCfg.frontFacing ? ANDROID_FLASH_STATE_UNAVAILABLE
++                         : flashFired        ? ANDROID_FLASH_STATE_FIRED
++                                             : ANDROID_FLASH_STATE_READY;
++    halReq->aeState = dark && !flashFired ? ANDROID_CONTROL_AE_STATE_FLASH_REQUIRED
++                                        : ANDROID_CONTROL_AE_STATE_CONVERGED;
+     halReq->frameNumber = request.frameNumber;
+     halReq->setting = mLatestReqSetting;
++    if (mCfg.opticalZoom) {
++        constexpr float focalLengths[] = {5.58f, 2.35f, 7.48f};
++        halReq->setting.update(ANDROID_LENS_FOCAL_LENGTH, &focalLengths[input], 1);
++        halReq->setting.update(lya::camera::kZoomRatio, &ratio, 1);
++    }
+     halReq->frameIn = std::move(frameIn);
+     halReq->shutterTs = shutterTs;
+     halReq->buffers.resize(numOutputBufs);
+@@ -1017,8 +1138,8 @@
+     return OK;
+ }
+ 
+-status_t ExternalCameraDeviceSession::fillCaptureResult(common::V1_0::helper::CameraMetadata& md,
+-                                                        nsecs_t timestamp) {
++status_t ExternalCameraDeviceSession::fillCaptureResult(HalRequest& req) {
++    auto& md = req.setting;
+     bool afTrigger = false;
+     {
+         std::lock_guard<std::mutex> lk(mAfTriggerLock);
+@@ -1047,16 +1168,24 @@
+     camera_metadata_ro_entry activeArraySize =
+             mCameraCharacteristics.find(ANDROID_SENSOR_INFO_ACTIVE_ARRAY_SIZE);
+ 
+-    return fillCaptureResultCommon(md, timestamp, activeArraySize);
++    return fillCaptureResultCommon(req, activeArraySize);
+ }
+ 
+ int ExternalCameraDeviceSession::configureV4l2StreamLocked(const SupportedV4L2Format& v4l2Fmt,
+-                                                           double requestFps) {
++                                                           double requestFps, unsigned input) {
+     ATRACE_CALL();
+     int ret = v4l2StreamOffLocked();
+     if (ret != OK) {
+         ALOGE("%s: stop v4l2 streaming failed: ret %d", __FUNCTION__, ret);
+         return ret;
++    }
++
++    if (mCfg.opticalZoom) {
++        if (TEMP_FAILURE_RETRY(ioctl(mV4l2Fd.get(), VIDIOC_S_INPUT, &input)) < 0) {
++            ALOGE("Cannot select LYA optical input %u: %s", input, strerror(errno));
++            return -errno;
++        }
++        ALOGI("Selected LYA optical input %u", input);
+     }
+ 
+     // VIDIOC_S_FMT w/h/fmt
+@@ -1141,6 +1270,10 @@
+ 
+     // Double the max lag in theory.
+     mMaxLagNs = v4lBufferCount * 1000000000LL * 2 / fps;
++    if (mCfg.frontFacing || input != lya::camera::kMainInput) {
++        // Auxiliary pipelines can deliver queued frames about 370 ms after ISP completion.
++        mMaxLagNs = std::max<uint64_t>(mMaxLagNs, 500'000'000);
++    }
+     ALOGI("%s: set mMaxLagNs to %" PRIu64 " ns, v4lBufferCount %u", __FUNCTION__, mMaxLagNs,
+           v4lBufferCount);
+ 
+@@ -1219,6 +1352,7 @@
+ 
+     ALOGI("%s: start V4L2 streaming %dx%d@%ffps", __FUNCTION__, v4l2Fmt.width, v4l2Fmt.height, fps);
+     mV4l2StreamingFmt = v4l2Fmt;
++    mV4l2Input = input;
+     mV4l2Streaming = true;
+     return OK;
+ }
+@@ -1828,7 +1962,7 @@
+     }
+ 
+     // Fill capture result metadata
+-    fillCaptureResult(req->setting, req->shutterTs);
++    fillCaptureResult(*req);
+     const camera_metadata_t* rawResult = req->setting.getAndLock();
+     convertToAidl(rawResult, &result.result);
+     req->setting.unlock(rawResult);
+@@ -2588,7 +2722,8 @@
+ }
+ 
+ int ExternalCameraDeviceSession::OutputThread::createJpegLocked(
+-        HalStreamBuffer& halBuf, const common::V1_0::helper::CameraMetadata& setting) {
++        HalStreamBuffer& halBuf, const HalRequest& req) {
++    const auto& setting = req.setting;
+     ATRACE_CALL();
+     int ret;
+     auto lfail = [&](auto... args) {
+@@ -2696,6 +2831,7 @@
+     utils->initialize();
+ 
+     utils->setFromMetadata(meta, jpegSize.width, jpegSize.height);
++    utils->setFlash(req.flashState == ANDROID_FLASH_STATE_FIRED ? 1 : 0);
+     utils->setMake(mExifMake);
+     utils->setModel(mExifModel);
+ 
+@@ -2778,7 +2914,7 @@
+         return false;
+     };
+ 
+-    if (req->frameIn->mFourcc != V4L2_PIX_FMT_MJPEG && req->frameIn->mFourcc != V4L2_PIX_FMT_Z16) {
++    if (req->frameIn->mFourcc != V4L2_PIX_FMT_NV21 && req->frameIn->mFourcc != V4L2_PIX_FMT_Z16) {
+         return onDeviceError("%s: do not support V4L2 format %c%c%c%c", __FUNCTION__,
+                              req->frameIn->mFourcc & 0xFF, (req->frameIn->mFourcc >> 8) & 0xFF,
+                              (req->frameIn->mFourcc >> 16) & 0xFF,
+@@ -2825,9 +2961,8 @@
+         }
+     }
+ 
+-    // TODO: in some special case maybe we can decode jpg directly to gralloc output?
+-    if (req->frameIn->mFourcc == V4L2_PIX_FMT_MJPEG) {
+-        ATRACE_BEGIN("MJPGtoI420");
++    if (req->frameIn->mFourcc == V4L2_PIX_FMT_NV21) {
++        ATRACE_BEGIN("NV21ToI420");
+         res = 0;
+         if (mCameraMuted) {
+             res = libyuv::ConvertToI420(
+@@ -2838,17 +2973,23 @@
+                     mYu12Frame->mWidth, mYu12Frame->mHeight, mYu12Frame->mWidth,
+                     mYu12Frame->mHeight, libyuv::kRotate0, libyuv::FOURCC_RAW);
+         } else {
+-            res = libyuv::MJPGToI420(
+-                    inData, inDataSize, static_cast<uint8_t*>(mYu12FrameLayout.y),
+-                    mYu12FrameLayout.yStride, static_cast<uint8_t*>(mYu12FrameLayout.cb),
+-                    mYu12FrameLayout.cStride, static_cast<uint8_t*>(mYu12FrameLayout.cr),
+-                    mYu12FrameLayout.cStride, mYu12Frame->mWidth, mYu12Frame->mHeight,
+-                    mYu12Frame->mWidth, mYu12Frame->mHeight);
++            const size_t width = mYu12Frame->mWidth;
++            const size_t height = mYu12Frame->mHeight;
++            const size_t lumaSize = width * height;
++            if (inDataSize != lumaSize + lumaSize / 2) {
++                res = -EINVAL;
++            } else {
++                res = libyuv::NV21ToI420(
++                        inData, width, inData + lumaSize, width,
++                        static_cast<uint8_t*>(mYu12FrameLayout.y), mYu12FrameLayout.yStride,
++                        static_cast<uint8_t*>(mYu12FrameLayout.cb), mYu12FrameLayout.cStride,
++                        static_cast<uint8_t*>(mYu12FrameLayout.cr), mYu12FrameLayout.cStride,
++                        width, height);
++            }
+         }
+         ATRACE_END();
+ 
+         if (res != 0) {
+-            // For some webcam, the first few V4L2 frames might be malformed...
+             ALOGE("%s: Convert V4L2 frame to YU12 failed! res %d", __FUNCTION__, res);
+ 
+             ATRACE_BEGIN("Wait for BufferRequest done");
+@@ -2909,7 +3050,7 @@
+         // Gralloc lockYCbCr the buffer
+         switch (halBuf.format) {
+             case PixelFormat::BLOB: {
+-                int ret = createJpegLocked(halBuf, req->setting);
++                int ret = createJpegLocked(halBuf, *req);
+ 
+                 if (ret != 0) {
+                     lk.unlock();
+@@ -2925,6 +3066,35 @@
+                 int relFence = sHandleImporter.unlock(*(halBuf.bufPtr));
+                 if (relFence >= 0) {
+                     halBuf.acquireFence = relFence;
++                }
++            } break;
++            case PixelFormat::RGBA_8888: {
++                YCbCrLayout input;
++                int ret = cropAndScaleLocked(mYu12Frame, Size{halBuf.width, halBuf.height}, &input);
++                uint32_t stride;
++                if (ret != 0 ||
++                    sHandleImporter.getMonoPlanarStrideBytes(*halBuf.bufPtr, &stride) != OK ||
++                    stride < halBuf.width * 4 || stride > INT_MAX) {
++                    lk.unlock();
++                    return onDeviceError("%s: invalid RGBA output layout", __FUNCTION__);
++                }
++                const android::Rect region(halBuf.width, halBuf.height);
++                auto* rgba = static_cast<uint8_t*>(sHandleImporter.lock(
++                        *halBuf.bufPtr, static_cast<uint64_t>(BufferUsage::CPU_WRITE_OFTEN), region));
++                if (!rgba) {
++                    lk.unlock();
++                    return onDeviceError("%s: failed to map RGBA output", __FUNCTION__);
++                }
++                // Libyuv ABGR writes R, G, B, A bytes on little-endian hosts.
++                ret = libyuv::I420ToABGR(
++                        static_cast<const uint8_t*>(input.y), input.yStride,
++                        static_cast<const uint8_t*>(input.cb), input.cStride,
++                        static_cast<const uint8_t*>(input.cr), input.cStride,
++                        rgba, stride, halBuf.width, halBuf.height);
++                halBuf.acquireFence = sHandleImporter.unlock(*halBuf.bufPtr);
++                if (ret != 0) {
++                    lk.unlock();
++                    return onDeviceError("%s: RGBA conversion failed", __FUNCTION__);
+                 }
+             } break;
+             case PixelFormat::YCBCR_420_888:
+--- a/ExternalCameraDeviceSession.h
++++ b/ExternalCameraDeviceSession.h
+@@ -45,6 +45,7 @@
+ using ::aidl::android::hardware::camera::device::CameraMetadata;
+ using ::aidl::android::hardware::camera::device::CameraOfflineSessionInfo;
+ using ::aidl::android::hardware::camera::device::CaptureRequest;
++using ::aidl::android::hardware::camera::device::ConfigureStreamsRet;
+ using ::aidl::android::hardware::camera::device::HalStream;
+ using ::aidl::android::hardware::camera::device::ICameraDeviceCallback;
+ using ::aidl::android::hardware::camera::device::ICameraOfflineSession;
+@@ -79,6 +80,8 @@
+ 
+     ScopedAStatus configureStreams(const StreamConfiguration& in_requestedConfiguration,
+                                    std::vector<HalStream>* _aidl_return) override;
++    ScopedAStatus configureStreamsV2(const StreamConfiguration& configuration,
++                                     ConfigureStreamsRet* result) override;
+     ScopedAStatus constructDefaultRequestSettings(RequestTemplate in_type,
+                                                   CameraMetadata* _aidl_return) override;
+     ScopedAStatus flush() override;
+@@ -200,8 +203,7 @@
+         int cropAndScaleThumbLocked(std::shared_ptr<AllocatedFrame>& in, const Size& outSize,
+                                     YCbCrLayout* out);
+ 
+-        int createJpegLocked(HalStreamBuffer& halBuf,
+-                             const common::V1_0::helper::CameraMetadata& settings);
++        int createJpegLocked(HalStreamBuffer& halBuf, const HalRequest& req);
+ 
+         void clearIntermediateBuffers();
+ 
+@@ -250,8 +252,9 @@
+     Status initStatus() const;
+     status_t initDefaultRequests();
+ 
+-    status_t fillCaptureResult(common::V1_0::helper::CameraMetadata& md, nsecs_t timestamp);
+-    int configureV4l2StreamLocked(const SupportedV4L2Format& fmt, double fps = 0.0);
++    status_t fillCaptureResult(HalRequest& req);
++    int configureV4l2StreamLocked(const SupportedV4L2Format& fmt, double fps = 0.0,
++                                  unsigned input = 0);
+     int v4l2StreamOffLocked();
+ 
+     int setV4l2FpsLocked(double fps);
+@@ -330,6 +333,7 @@
+ 
+     bool mV4l2Streaming = false;
+     SupportedV4L2Format mV4l2StreamingFmt;
++    unsigned mV4l2Input = 0;
+     double mV4l2StreamingFps = 0.0;
+     size_t mV4L2BufferCount = 0;
+ 
+--- a/ExternalCameraOfflineSession.cpp
++++ b/ExternalCameraOfflineSession.cpp
+@@ -127,7 +127,7 @@
+     }
+ 
+     // Fill capture result metadata
+-    fillCaptureResult(req->setting, req->shutterTs);
++    fillCaptureResult(*req);
+     const camera_metadata_t* rawResult = req->setting.getAndLock();
+     convertToAidl(rawResult, &result.result);
+     req->setting.unlock(rawResult);
+@@ -146,8 +146,8 @@
+         }                                         \
+     } while (0)
+ 
+-status_t ExternalCameraOfflineSession::fillCaptureResult(common::V1_0::helper::CameraMetadata md,
+-                                                         nsecs_t timestamp) {
++status_t ExternalCameraOfflineSession::fillCaptureResult(HalRequest& req) {
++    auto& md = req.setting;
+     bool afTrigger = false;
+     {
+         std::lock_guard<std::mutex> lk(mAfTriggerLock);
+@@ -175,7 +175,7 @@
+ 
+     camera_metadata_ro_entry activeArraySize = mChars.find(ANDROID_SENSOR_INFO_ACTIVE_ARRAY_SIZE);
+ 
+-    return fillCaptureResultCommon(md, timestamp, activeArraySize);
++    return fillCaptureResultCommon(req, activeArraySize);
+ }
+ void ExternalCameraOfflineSession::invokeProcessCaptureResultCallback(
+         std::vector<CaptureResult>& results, bool tryWriteFmq) {
+@@ -469,7 +469,7 @@
+         // Gralloc lockYCbCr the buffer
+         switch (halBuf.format) {
+             case PixelFormat::BLOB: {
+-                int ret = createJpegLocked(halBuf, req->setting);
++                int ret = createJpegLocked(halBuf, *req);
+ 
+                 if (ret != 0) {
+                     lk.unlock();
+--- a/ExternalCameraOfflineSession.h
++++ b/ExternalCameraOfflineSession.h
+@@ -92,7 +92,7 @@
+         std::deque<std::shared_ptr<HalRequest>> mOfflineReqs;
+     };  // OutputThread
+ 
+-    status_t fillCaptureResult(common::V1_0::helper::CameraMetadata md, nsecs_t timestamp);
++    status_t fillCaptureResult(HalRequest& req);
+     void invokeProcessCaptureResultCallback(std::vector<CaptureResult>& results, bool tryWriteFmq);
+     void initOutputThread();
+     void cleanupBuffersLocked(int32_t id);
+--- a/ExternalCameraUtils.cpp
++++ b/ExternalCameraUtils.cpp
+@@ -769,18 +769,16 @@
+         }                                         \
+     } while (0)
+ 
+-status_t fillCaptureResultCommon(CameraMetadata& md, nsecs_t timestamp,
++status_t fillCaptureResultCommon(HalRequest& req,
+                                  camera_metadata_ro_entry& activeArraySize) {
++    auto& md = req.setting;
++    const nsecs_t timestamp = req.shutterTs;
+     if (activeArraySize.count < 4) {
+         ALOGE("%s: cannot find active array size!", __FUNCTION__);
+         return -EINVAL;
+     }
+     // android.control
+-    // For USB camera, we don't know the AE state. Set the state to converged to
+-    // indicate the frame should be good to use. Then apps don't have to wait the
+-    // AE state.
+-    const uint8_t aeState = ANDROID_CONTROL_AE_STATE_CONVERGED;
+-    UPDATE(md, ANDROID_CONTROL_AE_STATE, &aeState, 1);
++    UPDATE(md, ANDROID_CONTROL_AE_STATE, &req.aeState, 1);
+ 
+     const uint8_t ae_lock = ANDROID_CONTROL_AE_LOCK_OFF;
+     UPDATE(md, ANDROID_CONTROL_AE_LOCK, &ae_lock, 1);
+@@ -792,8 +790,7 @@
+     const uint8_t awbLock = ANDROID_CONTROL_AWB_LOCK_OFF;
+     UPDATE(md, ANDROID_CONTROL_AWB_LOCK, &awbLock, 1);
+ 
+-    const uint8_t flashState = ANDROID_FLASH_STATE_UNAVAILABLE;
+-    UPDATE(md, ANDROID_FLASH_STATE, &flashState, 1);
++    UPDATE(md, ANDROID_FLASH_STATE, &req.flashState, 1);
+ 
+     // This means pipeline latency of X frame intervals. The maximum number is 4.
+     const uint8_t requestPipelineMaxDepth = 4;
+--- a/ExternalCameraUtils.h
++++ b/ExternalCameraUtils.h
+@@ -106,6 +106,8 @@
+ 
+     // The value of android.sensor.orientation
+     int32_t orientation;
++    bool frontFacing = false;
++    bool opticalZoom = false;
+ 
+   private:
+     ExternalCameraConfig();
+@@ -216,6 +218,8 @@
+     common::V1_0::helper::CameraMetadata setting;
+     std::shared_ptr<Frame> frameIn;
+     nsecs_t shutterTs;
++    uint8_t aeState;
++    uint8_t flashState;
+     std::vector<HalStreamBuffer> buffers;
+ };
+ 
+@@ -255,7 +259,7 @@
+ 
+ void freeReleaseFences(std::vector<CaptureResult>&);
+ 
+-status_t fillCaptureResultCommon(common::V1_0::helper::CameraMetadata& md, nsecs_t timestamp,
++status_t fillCaptureResultCommon(HalRequest& req,
+                                  camera_metadata_ro_entry& activeArraySize);
+ 
+ // Interface for OutputThread calling back to parent

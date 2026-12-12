@@ -1,0 +1,157 @@
+{
+  "status": "passed_independent_source_host_genuine_system_and_production_elf_review",
+  "scope": "WORK-only rebind prototype; physical reconnection remains untested",
+  "no_device_actions": true,
+  "no_guest_rerun": true,
+  "inputs": {
+    "report.json": {
+      "path": "work/kernel-ack-6.18/usb-rebind-prototype/report.json",
+      "sha256": "9d4fc3089ff14f7e54016836e6edf4e4e20f107b864557a96da33e80f94eba2f"
+    },
+    "host-tests/report.json": {
+      "path": "work/kernel-ack-6.18/usb-rebind-prototype/host-tests/report.json",
+      "sha256": "905acd7574580855b4bb6a1663937aa824bdbe677e7f4128ddca7e4d1e5248f9"
+    },
+    "system-report.json": {
+      "path": "work/kernel-ack-6.18/usb-rebind-prototype/system-report.json",
+      "sha256": "f0f747868e5f882816a249f3c7a460bd793cc7eeb6a40f3e57adc49817e5cb9d"
+    },
+    "production-build.json": {
+      "path": "work/kernel-ack-6.18/usb-rebind-prototype/production-build.json",
+      "sha256": "8896fb7f0dd57289d4f7622a4e6c8714e68c8acec37c9dc12463283aa3b6ed43"
+    },
+    "runtime/init.cpp": {
+      "path": "work/kernel-ack-6.18/usb-rebind-prototype/runtime/init.cpp",
+      "sha256": "e662edfb797482c5afb9a9cf5222a2440be3fbc01dfdd2b966006508193e23f8"
+    },
+    "runtime/rebind.h": {
+      "path": "work/kernel-ack-6.18/usb-rebind-prototype/runtime/rebind.h",
+      "sha256": "c1640190acffe64553dec0810df6e9b9e36fabb412d5ab85efd58060a4ada784"
+    },
+    "runtime/test_usbfs.cpp": {
+      "path": "work/kernel-ack-6.18/usb-rebind-prototype/runtime/test_usbfs.cpp",
+      "sha256": "f50fbece54b9d599df876745299529cded3201a2efb94c0f4156aecc6625ec7a"
+    },
+    "run_test.py": {
+      "path": "work/kernel-ack-6.18/usb-rebind-prototype/run_test.py",
+      "sha256": "2ed09a81afee878a137eac0b4c8cd8e9883161e1235cf4d8fd7147bf61088ced"
+    },
+    "build_dummy.py": {
+      "path": "work/kernel-ack-6.18/usb-rebind-prototype/build_dummy.py",
+      "sha256": "097538a0dd1eb914714d83aecfa42884182b65ea056d08e96cb263dbffcd6458"
+    },
+    "build_production.py": {
+      "path": "work/kernel-ack-6.18/usb-rebind-prototype/build_production.py",
+      "sha256": "635ad36eb04402151446c99ed14e5fcc67bce2f47815fa53510e08106f93de5a"
+    }
+  },
+  "historical_baseline_snapshot": {
+    "path": "work/kernel-ack-6.18/usb-rebind-prototype/independent-review/baseline-init.cpp",
+    "sha256": "ee07c1c366647aed371cf969b163b85a6fc020a1b5770b3fdf032211daa6585f"
+  },
+  "source_review": {
+    "three_additions_strip_to_original_hash": "ee07c1c366647aed371cf969b163b85a6fc020a1b5770b3fdf032211daa6585f",
+    "auth_property_key_filter_launch_cleanup_body_unchanged": true,
+    "unknown_controller_returns_minus2_before_cleanup": true,
+    "bound_expected_never_rewritten_for_host_detachment": true,
+    "only_empty_ready_expected_controller_is_bound": true,
+    "readback_required": true,
+    "final_stop_liveness_guard": true,
+    "failed_episode_bounded_iterations": 300,
+    "failed_write_backoff_intervals": 5,
+    "maximum_failed_writes": 60
+  },
+  "host": {
+    "cases": 32,
+    "assertions": 8138,
+    "sanitizers": [
+      "address",
+      "undefined"
+    ],
+    "proof": {
+      "path": "work/kernel-ack-6.18/usb-rebind-prototype/host-tests/report.json",
+      "sha256": "905acd7574580855b4bb6a1663937aa824bdbe677e7f4128ddca7e4d1e5248f9"
+    },
+    "actual_header_hash": "c1640190acffe64553dec0810df6e9b9e36fabb412d5ab85efd58060a4ada784"
+  },
+  "genuine_system": {
+    "report": {
+      "path": "work/kernel-ack-6.18/usb-rebind-prototype/system-report.json",
+      "sha256": "f0f747868e5f882816a249f3c7a460bd793cc7eeb6a40f3e57adc49817e5cb9d"
+    },
+    "log": {
+      "path": "work/kernel-ack-6.18/usb-rebind-prototype/system-tests/20261110T190700Z/boot.log",
+      "sha256": "5714583ae41c53670ea44bd2fce18dfe74eda84174afed516c29948b30df129b"
+    },
+    "rounds": {
+      "AUTHENTICATED": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "ROOT_SHELL": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    "visible_restoration_counters": [
+      1,
+      2,
+      5
+    ],
+    "cumulative_restorations": 5,
+    "five_successful_USBDEVFS_RESET_calls_required_by_fixture_completion": true,
+    "same_adbd_pid": 30,
+    "attempt": 1,
+    "fresh_auth_challenge_required_each_round": true,
+    "invalid_and_valid_untrusted_RSA_rejected_each_round": true,
+    "root_shell_and_properties_filter_checked_each_round": true,
+    "watchdog_60_complete_and_reaped": true,
+    "qemu_host_stopped_after_evidence": true,
+    "unchanged_runtime_test_kernel_hash": "f753ce05057acc97d9f402f40c7375dac47b5e06470f56311e56dbf1eb912ea5",
+    "not_physical_no_lse_candidate": true,
+    "dummy_archive_exact_original_entry_deltas": [
+      "adb_keys",
+      "etc/lya-udc",
+      "sbin/lya-usb-init"
+    ],
+    "dummy_archive_only_additions": [
+      "system/bin/lya-property-test",
+      "system/bin/lya-socket-probe",
+      "system/bin/lya-usb-test",
+      "test",
+      "test/trusted.pem",
+      "test/untrusted.pem"
+    ]
+  },
+  "production_ELF": {
+    "path": "work/kernel-ack-6.18/usb-rebind-prototype/build/production/init",
+    "sha256": "84dd545f6438b724ee374c3b350ebbe4b06e1a20bd3c09c563916a38a2f9694f",
+    "AArch64_PIE": true,
+    "interpreter": "/system/bin/linker64",
+    "no_WX_load_or_executable_stack": true,
+    "dummy_launcher_absent": true,
+    "compiled_without_dummy_define": true,
+    "same_runtime_sources_as_test": true
+  },
+  "findings": [],
+  "limits": [
+    "QEMU dummy HCD and synthetic helper faults do not prove Kirin DWC3 physical reconnect; that requires the new physical CPIO and hardware trial.",
+    "Iteration/backoff bounds do not bound a blocked syscall; successful separate episodes reset cooldown.",
+    "Final liveness/stop checks cannot remove a signal race after the last check; configfs owns binding lifetime.",
+    "Six new challenge-response sessions are exercised; no claim of independently measured entropy uniqueness or long-term USB stability.",
+    "Visible restoration counter lines are 1,2,5; cumulative count5 and six independently authenticated rounds prove progression, not five individually printed counters.",
+    "The original two failed fixture trials are retained; final passing trial uses real USBDEVFS_RESET and permits retained device address."
+  ],
+  "review_script": {
+    "path": "work/kernel-ack-6.18/usb-rebind-prototype/independent-review/review.py",
+    "sha256": "23feb91fa141a192ec06b34c8abbfd0cf89b25186e7761a9473545ffd9d40046"
+  }
+}

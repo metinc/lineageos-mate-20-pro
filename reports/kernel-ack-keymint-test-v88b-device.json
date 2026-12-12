@@ -1,0 +1,152 @@
+{
+  "status": "android_mali_direct_scanout_client_composition_user_scroll_janky",
+  "before_boot_id": "3ceb9152-0eaf-463e-8f41-a96b7af110d0",
+  "battery_capacity": 100,
+  "battery_temperature": 320,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "6eccf79a6e3cd47e797908ef88813213de203eed0539d9ddebfb7c3b31a7726b",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-6a2428f21631/kernel.img",
+  "kernel_sha256": "6a2428f216314f5786537350c3a686418af10527f57c72312c51609714392f62",
+  "kernel_build_id": "6ca35b721e79f263381d1d821e9d2383317e7939",
+  "system_image": {
+    "path": "work/ack-mali-images-v1/system.img",
+    "sha256": "39c5b205a2d1c22162f5a8f975ec5200a85ed7df883962a0010dcc52cfeef658",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "d6a744d3d8dbcd031a9326bed720c52d68ccd0a61df1546f9018f44e81c69fd3",
+  "graphics_vendor_image": {
+    "path": "work/ack-mali-vendor-v2/vendor.img",
+    "sha256": "58b9c23ba0b19ff68c8a7c10555cc731182af9f43ec94fd4a9622e9ee3986055",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-14T10:18:38.605302+00:00",
+  "flash_returncode": 0,
+  "flash_output": "3ceb9152-0eaf-463e-8f41-a96b7af110d0\n100\n320\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.230 secs (109416626 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "8e9a21ed-db3f-4e12-b57f-b57c24730703",
+  "reference_restored_and_ramdisk_unchanged": true,
+  "watchdog_gate_armed": true,
+  "graphics_images_readonly_mounted": true,
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-14T10:21:44.615512+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "19037220bbbe363573a4e8b3669222286b40d82b6f7a526b81eb5bf981e720ad"
+    },
+    "evidence": {
+      "path": "work/kernel-ack-6.18/keymint-test-v88b-device/maintained-bringup-profile.txt",
+      "sha256": "a228a5b7fa0a5e31746a62c7cb53ec1798a5b600d2aa6affaf90cefb2dbea358"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true,
+    "touch_ui_test_profile": {
+      "requested": true,
+      "settings_provider_ready": true,
+      "all_actions_succeeded": true,
+      "legacy_app_attach_requested": false,
+      "actions": [
+        {
+          "action": "screen_timeout",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "stay_awake_on_power",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "disable_unported_bluetooth",
+          "returncode": 0,
+          "stdout": "Package com.android.bluetooth new state: disabled-user\npackage:com.android.bluetooth\n",
+          "stderr": ""
+        },
+        {
+          "action": "stop_play_store",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "disable_animations",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "wake_display",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ],
+      "applied_utc": "2026-11-14T10:21:44.615368+00:00",
+      "evidence": {
+        "path": "work/kernel-ack-6.18/keymint-test-v88b-device/touch-ui-test-profile.json",
+        "sha256": "fe01932370f61fd3ff1799010b068757c79b31c9a080afaf4aa4efe6a2a831f1"
+      },
+      "helper": {
+        "path": "scripts/ack_touch_ui_profile.py",
+        "sha256": "91161bc7efd70b54539aea4ccc3f71a44e135dc58db94fe98108f1e48732ffc1"
+      },
+      "google_play_services_left_available": true,
+      "does_not_prove_responsive_ui": true
+    }
+  },
+  "selinux_mode": "permissive",
+  "force_client_composition": "runtime SurfaceFlinger transaction 1008",
+  "renderer": "Mesa Mali-G76 MC10 Panfrost",
+  "user_input": "real touch opened UI and moved language list; reported very delayed or janky",
+  "scroll_frames": 62,
+  "scroll_janky_frames": 55,
+  "scroll_p50_ms": 109,
+  "scroll_p90_ms": 150,
+  "ufs": {
+    "gear": "HS_GEAR3",
+    "lanes": 2,
+    "mode": "FAST_MODE",
+    "rate": "HS_RATE_B"
+  },
+  "all_eight_cpus": true,
+  "kernel_tainted": false,
+  "commit_ebusy": 8,
+  "commit_einval": 8,
+  "unresolved": [
+    "performance",
+    "occasional composer commit failures",
+    "enforcing app access",
+    "runtime-only composition selection"
+  ],
+  "evidence": {
+    "client-surfaceflinger.txt": "5d481d65c452c6bd1b543e770b8b69ac1e1a1eeda738a21b75c06c224c98f95f",
+    "client-kernel.txt": "8b81334f71e911347ee41337378fb3d8983891eeccfa01ea187cf6e8f7824acf",
+    "logcat-client.txt": "36277cfef2994609e87d945999d63f067d23e6b096656c5e5c8b03e13bef138e",
+    "logcat-final.txt": "4e09d58584cd81402c246f2f35c9fd9c5bd1bc68921e208921202cb193e4acb1",
+    "language-scroll-gfxinfo.txt": "600f5f2411d903fe56d8bd8507605af8766affe841d489572ac6e55eb049b4d3",
+    "client-settings-gfxinfo.txt": "0895c6e2d156893e8a73351740c660272ce04da769982d6ceb38bd450af26fc2",
+    "client-screen.png": "af9ab8115ccb38f65c32d867d9ed10773ea5371db2ce83f7f27a278178543dcc",
+    "client-after-tap.png": "e7fb60e5cef25b8f6e702d59c3ea555334024ddd1577de2795fe1dc1af560cec",
+    "client-display-text.png": "ca80572b98372f313fa8e20d16dec34f683989125432cc23c2b2be98ec27c396",
+    "phone-client-composition.jpg": "5c96918fe8c14501370dcdfeef32814c51ea2aab6a546dccd2fcd989fa932098",
+    "phone-vision.jpg": "ab0175d41cb829d323280142c3a740ad6ce60fef4f725b4502e46ff4cb77627d",
+    "phone-scrolled.jpg": "f0513f8a28dbd483326404b8f7d91e9dfb5c96fc138b1dcc0c07f1cb5e04456c",
+    "logcat-end.txt": "3fa3ff1992b032cdc56aec348156e9b5e888dae71fefad4005d9611b3c8d0c86",
+    "long-run-status.txt": "df888fd47abf047f75ebea96d15baab6ad965b28398358a8d5d78746952fcfdf"
+  },
+  "long_run_status": "GPU jobs and display IRQs continued through 978 seconds; no claim of exhaustive stress validation",
+  "reference_android_boot_completed": true,
+  "reference_boot_id": "7b0ba8fa-3477-49a6-9746-1585e6ff6004",
+  "reference_partition_hashes_verified_after_return": true,
+  "reference_battery_capacity_percent": 100,
+  "reference_battery_temperature_decicelsius": 310
+}

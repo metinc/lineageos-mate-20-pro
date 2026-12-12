@@ -1,0 +1,15 @@
+--- a/drivers/regulator/core.c
++++ b/drivers/regulator/core.c
+@@ -2298,6 +2298,12 @@
+ 		rdev->exclusive = 1;
+ 
+ 		ret = _regulator_is_enabled(rdev);
++		if (ret < 0) {
++			destroy_regulator(regulator);
++			module_put(rdev->owner);
++			put_device(&rdev->dev);
++			return ERR_PTR(ret);
++		}
+ 		if (ret > 0) {
+ 			rdev->use_count = 1;
+ 			regulator->enable_count = 1;

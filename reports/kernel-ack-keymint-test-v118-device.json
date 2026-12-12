@@ -1,0 +1,64 @@
+{
+  "status": "alias_test_passed_vblank_warning_reproduced_reference_returned",
+  "before_boot_id": "6d8a3bdc-8d43-4a29-b4f2-763985cc3676",
+  "battery_capacity": 100,
+  "battery_temperature": 290,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "cac7e4030e1cfc6af680223335bfe43a416990ed8a3e6e8a0e7d3f0c4ca514c2",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-be16df1c1b30/kernel.img",
+  "kernel_sha256": "be16df1c1b304c351865795411bbf23120cc1163021a945d8dd21fa05b039268",
+  "kernel_build_id": "86b7ce7e74c9485e1494470447fc435941ea7f3e",
+  "system_image": {
+    "path": "work/ack-mali-three-buffer-v1/system.img",
+    "sha256": "b26e25a1d3f8b564369a7bcb7dd68e22563d294d8341fe43bfe1c0f3dc9cf7a5",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "b24b1310581e56bf20c3de6f2ac3ace2f73f953db53df9d1d7f26d579f0df1c7",
+  "graphics_vendor_image": {
+    "path": "work/ack-mali-vendor-v5/vendor.img",
+    "sha256": "106c2fdcee9903095d60864d89419a47fed9f88a80a92a88568d8072c8c9c7c4",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-14T18:45:06.308266+00:00",
+  "flash_returncode": 0,
+  "flash_output": "6d8a3bdc-8d43-4a29-b4f2-763985cc3676\n100\n290\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.151 secs (166661086 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "5a3c63a3-e94a-414b-80ad-ce263bbaf3c7",
+  "reference_restored": true,
+  "watchdog_gate_armed": true,
+  "teardown_test": {
+    "test_output": {
+      "path": "work/kernel-ack-6.18/keymint-test-v118-device/alias-test.txt",
+      "sha256": "9fc4c867a154e168d7597d6136553b1fc3ece9cb0e6ad367dfbb2814f30a5898"
+    },
+    "kernel_log": {
+      "path": "work/kernel-ack-6.18/keymint-test-v118-device/dmesg.txt",
+      "sha256": "b9a67b00dd10ab60bf282c92704d9e74aa3847b445cb79dc13d7096a6fdd2ad1"
+    },
+    "trace": {
+      "path": "work/kernel-ack-6.18/keymint-test-v118-device/trace.txt",
+      "sha256": "225c8b83377e24f7dc54874e8daf52e9bbea7778b9c4ee39cf30efaa55ae0356"
+    },
+    "alias_rejected_and_later_accepted": true,
+    "vblank_timeout_warning_reproduced": true,
+    "post_test_kernel_taint": 512,
+    "observed_te_interrupts_between_final_completed_event_and_warning": 6,
+    "limitations": [
+      "No trace identifies whether disable-refresh helper ran or whether DRM counted the TE events.",
+      "Alias outcome does not prove physical DMA retirement.",
+      "Physical display not independently observed."
+    ]
+  },
+  "reference_return": {
+    "boot_id": "07b2ae2c-aab3-486d-910b-0c72636da400",
+    "android_boot_completed": true,
+    "root_verified": true,
+    "battery_capacity_percent": 100,
+    "battery_temperature_tenths_celsius": 300,
+    "kernel_partition_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+    "ramdisk_partition_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25"
+  }
+}

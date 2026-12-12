@@ -1,0 +1,78 @@
+{
+  "status": "android17_bpf_socket_contract_passed_netfilter_tables_missing",
+  "before_boot_id": "ecf8829e-06f2-4198-b72e-d2da3e73ed82",
+  "battery_capacity": 88,
+  "battery_temperature": 230,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "80b45ca1ba81046e7b7aedbaf1b7a1d285400016e9128c67207911beb9f9e25f",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-f3447dc8f8bf/kernel.img",
+  "kernel_sha256": "f3447dc8f8bf077a44f9ad2160cc1b56c850b1a81ee1c8f58d89e4f9e69ee053",
+  "kernel_build_id": "22c188d8071b5b7c1e7c7eccc72f00012ca2a2da",
+  "system_image": {
+    "path": "artifacts/android17-keymint-software-test-317e780c7ef2/system.img",
+    "sha256": "317e780c7ef200cef5d67834a83d1382fa46bb2e32c0bd3c4fe54c7bb8937384",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "186b0bbc4d3b81e4df4b495a696ef806853433b22d83ace7b882f1fca5c53323",
+  "flash_started_utc": "2026-11-12T18:04:21.436354+00:00",
+  "flash_returncode": 0,
+  "flash_output": "ecf8829e-06f2-4198-b72e-d2da3e73ed82\n88\n230\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.186 secs (135300129 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "dc8aa777-33d7-4b1b-9503-5ec305bbe931",
+  "live_build_id_verified": true,
+  "live_dtb_verified": true,
+  "kernel_tainted": 0,
+  "root_usb_verified": true,
+  "mount_test_returncode": 0,
+  "mount_test_sha256": "215632aecde35c89b03d8bdd3d6a3c3b5eec96e3c23b45c323c6f1661e68295c",
+  "readonly_mounts_verified": true,
+  "reference_restored_and_ramdisk_unchanged": true,
+  "native_bpf_probe_report": "reports/kernel-ack-bpf-hhee-v14-device.json",
+  "native_bpf_probe_passed": true,
+  "handoff_requested_utc": "2026-11-12T18:12:46.985693+00:00",
+  "handoff_request_returncode": 0,
+  "handoff_request_output": "",
+  "android17_sdk": 37,
+  "android17_pid1_verified": true,
+  "android17_usb_shell_verified": true,
+  "android17_selinux": "Enforcing",
+  "android_netbpfload_verified": true,
+  "android_netbpfload_programs_with_positive_jit_length": 31,
+  "android_netbpfload_max_jit_bytes": 9300,
+  "netd_getsockopt_selftest_passed": true,
+  "netd_updatable_init_success": true,
+  "android_socket_client_uid": 2000,
+  "android_socket_getsockopt_8_result": 0,
+  "android_socket_getsockopt_8_value": 0,
+  "android_socket_getsockopt_7_result": -22,
+  "zygote_started": true,
+  "surfaceflinger_started": true,
+  "android_boot_completed": false,
+  "next_blocker": "Netd exits because legacy IPv4/IPv6 raw, mangle, filter, nat tables are absent; netd onrestart restarts both zygotes.",
+  "return_to_reference_requested_via_adb": true,
+  "observed_utc": "2026-11-12T18:20:33.874187+00:00",
+  "terminal_runtime_evidence": {
+    "work/kernel-ack-6.18/keymint-test-v14-device/android-logcat-stream-terminal.txt": {
+      "sha256": "eecc647ea29ca7210fc8349ea3ed55f77acf1b3750f7b2f8f07fe400cc467d2a",
+      "bytes": 1856317
+    },
+    "work/kernel-ack-6.18/keymint-test-v14-device/android-sockopt-client-terminal.txt": {
+      "sha256": "1fede3a4dbb0abfe21a6ea5357dc8945f102b5a5d51293fb6078837a3c275e0b",
+      "bytes": 3688
+    },
+    "work/kernel-ack-6.18/keymint-test-v14-device/post-bpf-state.txt": {
+      "sha256": "601927ad1ed585a69c076ece35ba562774a3f2d8ffb84ce48498b409fe4c2d22",
+      "bytes": 128
+    }
+  },
+  "reference_return_verified": true,
+  "reference_boot_id_after": "d85d52c0-7d7f-44a4-93ba-dacd915ad727",
+  "reference_return_utc": "2026-11-12T18:21:20.652933+00:00",
+  "reference_return_evidence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v14-device/reference-return-verified.txt",
+    "sha256": "fd31360eddd9a0231e033ee53f146682969f02170d96a22ee710cc64d90bab68"
+  }
+}

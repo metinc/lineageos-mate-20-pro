@@ -1,0 +1,30 @@
+{
+  "status": "actual_ack_art_uffd_prerequisites_verified_native_context",
+  "boot_id": "7e175591-0a3b-4469-ad09-2e08fc427ba0",
+  "kernel_image_sha256": "867f8f2feda0de9069d0e46e64f63e3f5b5fea3c95c649cb1664356a7156f278",
+  "kernel_build_id": "131877aa098012308eaf9e8c95629272355c2477",
+  "live_build_id_verified": true,
+  "probe": {
+    "path": "work/kernel-ack-6.18/uffd-probe/lya-uffd-probe",
+    "sha256": "1f463fd00bdb909fb364395eb8f445829795ae5140e7cfe24adfc4059a9db775",
+    "bytes": 3240,
+    "elf": {
+      "architecture": "AArch64",
+      "needed": [],
+      "interpreter": null
+    }
+  },
+  "probe_build_report_sha256": "22ec26bf4551c2d308e4a7af70acf3c06cc86a01017577bda2966757c62c7262",
+  "output": "UID=0\nMREMAP_DONTUNMAP_RESULT=0\nUSERFAULTFD_RESULT=0\nUFFDIO_API_RESULT=0\nUFFD_FEATURES=131071\nKERNEL_SUPPORTS_ART_UFFD=1\nACK_ART_UFFD_NATIVE_PROBE_PASSED\n",
+  "feature_mask": 131071,
+  "mremap_dontunmap_verified": true,
+  "user_mode_only_uffd_verified": true,
+  "sigbus_feature_advertised": true,
+  "sigbus_delivery_tested": false,
+  "android_art_gc_tested": false,
+  "context": "Authenticated native diagnostic ACK, UID0 before Android SELinux policy loading.",
+  "limits": [
+    "This checks the actual kernel APIs, not a full ART garbage-collection cycle or SIGBUS signal delivery.",
+    "Android-domain access and the real ART selection remain to be tested during handoff."
+  ]
+}

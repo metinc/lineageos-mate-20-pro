@@ -1,0 +1,50 @@
+{
+  "status": "stock_visual_control_passed_green_marker_observed",
+  "revision": 2,
+  "staged_utc": "2026-11-08T12:49:52.642568+00:00",
+  "previous_boot_id": "582f39a4-902c-4f32-bc3b-0bed5e2589fd",
+  "previous_candidate_sha256": "1b9a5d5be8cf153946a7a2b51e06b46a83e924d95041da8511e010390cd67ea6",
+  "baseline_partition_and_rollback_hashes": {
+    "/dev/block/by-name/kernel": "464ec8778cc6ea0736dafd82a38f1fc1096e56c544328b85b2ced91e61576bd6",
+    "/dev/block/by-name/recovery_ramdisk": "b3751029679dfcb4a09a5131eeaf269c67cc80408e25c6dd7e5c870425d29183",
+    "/dev/block/by-name/modem_driver": "40590bb074bdb28f9152bb5712854c2dba17f55106ba5a412d0e334d27848d7d",
+    "/data/local/tmp/lya-kernel-test/rollback-kernel.img": "464ec8778cc6ea0736dafd82a38f1fc1096e56c544328b85b2ced91e61576bd6"
+  },
+  "candidate_sha256": "0a2828632cff2f580ea54bf7373840a192e78e187a113c642709dbfd0290503a",
+  "staged_hash_verified": true,
+  "prior_test": "reports/kernel-visual-stock-control-v1-device-test.json",
+  "manual_fastboot_rollback_helper": "work/kernel-visual-diag/restore-original-kernel.py",
+  "stock_control_manifest": "reports/kernel-visual-stock-control.json",
+  "write_started_utc": "2026-11-08T12:49:52.686858+00:00",
+  "flash_output": "VISUAL_STOCK_KERNEL_WRITE_VERIFIED\n6144+0 records in\n6144+0 records out\n25165824 bytes transferred in 0.170 secs (148034258 bytes/sec)\n",
+  "flash_returncode": 0,
+  "reboot_returncode": 0,
+  "reboot_output": "",
+  "reboot_requested_utc": "2026-11-08T12:50:04.933863+00:00",
+  "control_boot_id": "02f93fed-57fe-4a42-8f6e-727edfaef2bf",
+  "control_kernel": "4.9.148",
+  "android_boot_completed": true,
+  "selinux": "Enforcing",
+  "partition_and_module_hashes": {
+    "/dev/block/by-name/kernel": "0a2828632cff2f580ea54bf7373840a192e78e187a113c642709dbfd0290503a",
+    "/dev/block/by-name/recovery_ramdisk": "b3751029679dfcb4a09a5131eeaf269c67cc80408e25c6dd7e5c870425d29183",
+    "/dev/block/by-name/modem_driver": "40590bb074bdb28f9152bb5712854c2dba17f55106ba5a412d0e334d27848d7d",
+    "/vendor/lib/modules/hisi_dummy_ko.ko": "4652e7b8f687b48ac0c194b59d69de1ccbc9ab7e8ac281b98a733f7b23cd262f",
+    "/vendor/lib/modules/sw.ko": "ed74ba00b649fe255bbdc0bbfedb8139d3eb96a618d582238eb5f4f14491f9e3",
+    "/vendor/modem/modem_driver/balong_modem.ko": "8a0c8ff94045c5356a9378a8708bcfa3eab443a5c17c7d156cd8760a442f88bd"
+  },
+  "entry_records": [
+    {
+      "file": "work/kernel-visual-diag/control-02f93fed-57fe-4a42-8f6e-727edfaef2bf/boot-logs/early/sys-pstore-console-ramoops-0",
+      "text": "LYA_VISUAL_V2 status=U\nctrl=00000028 addr=37623800 stride=00000168\nx0=00000000 y0=00000000 x1=00000167 y1=00000c2f\nchctl=0000f001 secure=00000000\n"
+    }
+  ],
+  "control_evidence": "work/kernel-visual-diag/control-02f93fed-57fe-4a42-8f6e-727edfaef2bf",
+  "verified_utc": "2026-11-08T12:51:02.189982+00:00",
+  "user_observation": {
+    "green_bar_seen": true,
+    "android_started": true,
+    "text": "Gr\u00fcner Balken gesehen, Android startet",
+    "received_utc": "2026-11-08T12:53:31.684503+00:00"
+  }
+}

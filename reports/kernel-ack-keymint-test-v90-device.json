@@ -1,0 +1,225 @@
+{
+  "status": "android_enforcing_gpu_display_watchdog_reference_restored_scroll_unverified",
+  "before_boot_id": "0d4425c7-119c-4274-a84d-44072e7efd59",
+  "battery_capacity": 100,
+  "battery_temperature": 320,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "ec33df46e7eb12363c426a81b48f275263fe5d0af2e681671e8f2ac7adfff101",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-2e8af3e78e92/kernel.img",
+  "kernel_sha256": "2e8af3e78e9274422c1c62923b19afb13889f6b04dfcc4eec2d2dad486a36fbe",
+  "kernel_build_id": "3e2325376a7aaacf2acd2361a9636f5195b791d7",
+  "system_image": {
+    "path": "work/ack-mali-images-v1/system.img",
+    "sha256": "39c5b205a2d1c22162f5a8f975ec5200a85ed7df883962a0010dcc52cfeef658",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "d6a744d3d8dbcd031a9326bed720c52d68ccd0a61df1546f9018f44e81c69fd3",
+  "graphics_vendor_image": {
+    "path": "work/ack-mali-vendor-v4/vendor.img",
+    "sha256": "de523c6d49a1136f77c4ac1364d24088edeb2260b895871258b6f7f287d7fc70",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-14T10:49:46.886824+00:00",
+  "flash_returncode": 0,
+  "flash_output": "0d4425c7-119c-4274-a84d-44072e7efd59\n100\n320\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.178 secs (141381033 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "fe55b59c-70e3-4f4a-bdb2-89695696881a",
+  "reference_restored_and_ramdisk_unchanged": true,
+  "watchdog_gate_armed": true,
+  "graphics_images_readonly_mounted": true,
+  "first_gate_request": "rejected incomplete marker, retried with atomic rename",
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-14T10:54:56.033168+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "19037220bbbe363573a4e8b3669222286b40d82b6f7a526b81eb5bf981e720ad"
+    },
+    "evidence": {
+      "path": "work/kernel-ack-6.18/keymint-test-v90-device/maintained-bringup-profile.txt",
+      "sha256": "114e3387ed53b4daa7b044c75e91db8f1232d3a963a586f437abc9fcf42cb922"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true,
+    "touch_ui_test_profile": {
+      "requested": true,
+      "settings_provider_ready": true,
+      "all_actions_succeeded": true,
+      "legacy_app_attach_requested": false,
+      "actions": [
+        {
+          "action": "screen_timeout",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "stay_awake_on_power",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "disable_unported_bluetooth",
+          "returncode": 0,
+          "stdout": "Package com.android.bluetooth new state: disabled-user\npackage:com.android.bluetooth\n",
+          "stderr": ""
+        },
+        {
+          "action": "stop_play_store",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "disable_animations",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "wake_display",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ],
+      "applied_utc": "2026-11-14T10:54:56.032997+00:00",
+      "evidence": {
+        "path": "work/kernel-ack-6.18/keymint-test-v90-device/touch-ui-test-profile.json",
+        "sha256": "fe01932370f61fd3ff1799010b068757c79b31c9a080afaf4aa4efe6a2a831f1"
+      },
+      "helper": {
+        "path": "scripts/ack_touch_ui_profile.py",
+        "sha256": "91161bc7efd70b54539aea4ccc3f71a44e135dc58db94fe98108f1e48732ffc1"
+      },
+      "google_play_services_left_available": true,
+      "does_not_prove_responsive_ui": true
+    }
+  },
+  "android_graphics_snapshot": {
+    "live_evidence": {
+      "path": "work/kernel-ack-6.18/keymint-test-v90-device/live-graphics-photo-page.txt",
+      "sha256": "cf309f70f19bb3a889f5f41dca91884ca96e443bda37564b0cf91d94357fd3bf"
+    },
+    "kernel_log": {
+      "path": "work/kernel-ack-6.18/keymint-test-v90-device/dmesg-photo-page.txt",
+      "sha256": "7a5c79295ea3706337f1401af7960170e1356ff100c50e6893fc82010bbfe913"
+    },
+    "filtered_android_log": {
+      "path": "work/kernel-ack-6.18/keymint-test-v90-device/logcat-photo-page.txt",
+      "sha256": "1cb034a4371ef1e167205daf29552cd3b58c6a02536f14a1c256229186f0ec5f"
+    },
+    "selinux": "Enforcing",
+    "android_release": "17",
+    "surfaceflinger_gles": "Mesa, Mali-G76 MC10 (Panfrost), OpenGL ES 3.1 Mesa 26.1.0-devel",
+    "surfaceflinger_client_composition": true,
+    "composer_force_client_property": "1",
+    "surfaceflinger_and_settings_render_node_open": true,
+    "cpu_online": "0-7",
+    "direct_address_programming_records": 386,
+    "sub_200ms_interval_count": 377,
+    "sub_200ms_interval_median_ms": 96.891,
+    "direct_update_failure_messages": 0,
+    "composer_errors_in_filtered_log": 0,
+    "display_identification_failure_messages": 3,
+    "limitations": [
+      "A filtered quiet-page log cannot establish behavior during sustained scrolling.",
+      "Display underruns were not monitored in this build.",
+      "Render-node access alone does not establish isolated-app or 32-bit rendering.",
+      "Reference restoration after the current Android test remains to be verified."
+    ]
+  },
+  "photo_page_followup": {
+    "evidence": {
+      "path": "work/kernel-ack-6.18/keymint-test-v90-device/stability-photo-page.txt",
+      "sha256": "ed62420e03597e6b058a375970f7554e3632f5a5efd234bc19e2ec49c2f75cc6"
+    },
+    "uptime_seconds": 1287.62,
+    "same_boot": true,
+    "usb_adb_reachable": true,
+    "kernel_tainted": 0,
+    "selinux": "Enforcing",
+    "cpus_online": "0-7",
+    "cpufreq_governors": [
+      "schedutil",
+      "schedutil",
+      "schedutil"
+    ],
+    "ufs": {
+      "gear": "HS_GEAR3",
+      "lanes": 2,
+      "mode": "FAST_MODE",
+      "rate": "HS_RATE_B",
+      "link": "ACTIVE"
+    },
+    "surfaceflinger_renderer": "Mali-G76 MC10 (Panfrost)",
+    "settings_version_activity_resumed": true,
+    "limits": [
+      "Idle visible page, not sustained graphics or a scroll test.",
+      "GPU job IRQ count did not rise between the two idle snapshots.",
+      "Underrun detection was not enabled in this kernel."
+    ]
+  },
+  "idle_gpu_thermal_observation": {
+    "boot_id": "fe55b59c-70e3-4f4a-bdb2-89695696881a",
+    "uptime_seconds": 2085.96,
+    "sysfs_path": "/sys/bus/platform/devices/lya-cpu-temperature/gpu_temp",
+    "temperature_millicelsius": 38000,
+    "limits": [
+      "One idle reading; not a calibrated temperature comparison or a shutdown/failure test."
+    ]
+  },
+  "late_idle_kernel_log": {
+    "path": "work/kernel-ack-6.18/keymint-test-v90-device/dmesg-late-photo-page.txt",
+    "sha256": "ecc31f79cad57339126da776a4c7d4a68fc800d79588699b7926cea72c694952",
+    "uptime_seconds": 2165.09,
+    "gpu_vote_readback_khz": 128000,
+    "gpu_guard_trigger_messages": 0,
+    "direct_update_failure_messages": 0,
+    "limits": [
+      "Snapshot is from an idle static page; it is not a GPU stress test.",
+      "The log confirms quantized vote readback, not independent GPU frequency measurement.",
+      "Display underrun source was masked in this kernel."
+    ]
+  },
+  "version_screen_capture": {
+    "path": "work/kernel-ack-6.18/keymint-test-v90-device/android-version-screen.png",
+    "sha256": "11ccaba504d3fc90a41c299681ba8305f74722912b1c7b5c00ded9865ea90b13",
+    "observed_content": [
+      "Android 17",
+      "LineageOS 24.0-20261111-UNOFFICIAL-lya_gapps",
+      "6.18.32-android17-5-maybe-dirty-lya-early"
+    ],
+    "source": "Android screencap in PID1 mount namespace",
+    "limits": [
+      "Software screenshot; physical scanout is separately evidenced by user and camera."
+    ]
+  },
+  "physical_scroll_attempt": {
+    "status": "no_frames_observed_before_watchdog_not_a_scroll_result",
+    "evidence": {
+      "path": "work/kernel-ack-6.18/keymint-test-v90-device/scroll-gfxinfo-final.txt",
+      "sha256": "af19a0619a6d2408fa66ea3de60c470c09727d04cc060018d9c1b56cc5fe180a"
+    },
+    "setupwizard_frames_since_reset": 0,
+    "user_input_confirmation": "pending",
+    "limits": [
+      "Zero frames do not establish a UI performance result."
+    ]
+  },
+  "reference_android_boot_completed": true,
+  "reference_android_boot_id": "ec252f2d-5907-4d5c-9cbe-2b7d5a699dcd",
+  "reference_kernel_sha256_after_return": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "reference_ramdisk_sha256_after_return": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "reference_root_verified": true,
+  "reference_battery_capacity_percent": 100,
+  "reference_battery_temperature_decicelsius": 310
+}

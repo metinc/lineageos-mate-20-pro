@@ -1,0 +1,81 @@
+{
+  "status": "joint_kernel_modules_and_ramdisk_host_verified_not_device_tested",
+  "created_utc": "2026-11-08T18:58:56.559349+00:00",
+  "kernel_release": "4.9.148-lya-diag-20261108+",
+  "build_report": "reports/kernel-bpf-boottime-build.json",
+  "callback_test_report": "reports/kernel-ufs-abi-after-tests.json",
+  "console_test_report": "reports/kernel-screen-console-host-tests.json",
+  "helper_test_report": "reports/kernel-bpf-boottime-host-tests.json",
+  "module_report": "reports/kernel-bpf-boottime-modules.json",
+  "linked_scsi_mq_ops": "585a5a0346269af2d7c4498f227a514775815cd68c4030051dd7d154c64163ad",
+  "raw_image_sha256": "abb740387019465924879e81aaf8d5b6220b5fa43d7ffe18eaffd1c0ab0ab4cb",
+  "patches": {
+    "patches/kernel/0021-lya-early-screen-console.patch": "2368c733fbea2cceab487f2b60dbe534211d09725dab616a55b9909cd542c6c0",
+    "patches/kernel/0022-lya-screen-console-handoff.patch": "ddf349c126a2cb49e16d653ec972d7f11c245d0cf867526d37ab691b0383e29d",
+    "patches/kernel/0024-hisi-block-fixed-callback-abi.patch": "85df0d7a3b122c2bbb6cec1426328e6b7e31e7f0252540ef4b8cde36d18c4802",
+    "patches/kernel/0025-modem-restore-phy-firmware-load.patch": "c512aabdd9b376e5ffb9ca6140d3e2df4ed5a34feede9cfdae16d7907f7315f3"
+  },
+  "required_ramdisk_sha256": "a9fe5547aa601a7af26463b09f65f9ada0ac23de45842e70267814913237bd81",
+  "previous_ramdisk_sha256": "4ebf6bcd4d272547df0e013aae6f3d5ed8fca70df5fe46b4f0bf48528dbda09a",
+  "required_modem_driver_sha256": "40590bb074bdb28f9152bb5712854c2dba17f55106ba5a412d0e334d27848d7d",
+  "ramdisk_changed_members": {
+    "overlay.d/sbin/lya-candidate-balong_modem.ko": "00abe2a600b3494b9ec888912012734859b9c01f6efbd98f51fb3f5246a01daf",
+    "overlay.d/sbin/lya-candidate-sw.ko": "f6d20a744d7b4b691a106a0e39258a59120150865fd89f4efc3449b3c437bdc0"
+  },
+  "ramdisk_other_entries_preserved": 1705,
+  "module_imports_verified": 389,
+  "diagnostic_only_behavior": "Early text console; native display and late power cleanup enabled.",
+  "feature_patch": {
+    "path": "patches/kernel-features/0007-bpf-add-ktime-get-boot-ns.patch",
+    "sha256": "3ad9614111566ac1faa8cd90e7d64d8bfeeb73cb1bf41cc924d68ecb70266504"
+  },
+  "limitations": [
+    "Boottime helper needs actual device execution; existing UFS/PHY fixes are preserved."
+  ],
+  "files": {
+    "module-signing.crt": {
+      "bytes": 1883,
+      "sha256": "03a665481ac4c4d58bf20e0caea702a96a48891baa72dfb8915a287e807074f4"
+    },
+    ".config": {
+      "bytes": 167678,
+      "sha256": "46a67f8841ea4c1da47f617be4928cb33f3a339d44cf9c7e9739096cdc8a1caa"
+    },
+    "Module.symvers": {
+      "bytes": 733540,
+      "sha256": "3619b5752afd2bbe8e4c6bbde2800f79d9cf1bcc4c19059fc7de68cf1a8ec6e0"
+    },
+    "Image.gz": {
+      "bytes": 15186424,
+      "sha256": "6b0031965a433914c78b1642045441d2fe7e62a6ecbae8c9a1c184729c682aa3"
+    },
+    "kernel.img": {
+      "bytes": 25165824,
+      "sha256": "638d2f284c927bdd7c2c66b8a2bfb0a285448cf1c097bbb83a149f7c0d9e7aaf"
+    },
+    "recovery_ramdisk.img": {
+      "bytes": 33554432,
+      "sha256": "a9fe5547aa601a7af26463b09f65f9ada0ac23de45842e70267814913237bd81"
+    },
+    "System.map": {
+      "bytes": 7114951,
+      "sha256": "ea1d93343bc5e8f7393a2db30df1c81919107886efc85788e000400a40d2e239"
+    },
+    "vmlinux": {
+      "bytes": 421618264,
+      "sha256": "233c264dea77788c7770bde6fb8e91103cd141eda2598693418b0835b7c71328"
+    },
+    "modules/hisi_dummy_ko.ko": {
+      "bytes": 3987,
+      "sha256": "cdbadce314514acc04c6849aae57ae8ddabb886fc15f4d222f0b828c4895d213"
+    },
+    "modules/sw.ko": {
+      "bytes": 87083,
+      "sha256": "f6d20a744d7b4b691a106a0e39258a59120150865fd89f4efc3449b3c437bdc0"
+    },
+    "modules/balong_modem.ko": {
+      "bytes": 5391195,
+      "sha256": "00abe2a600b3494b9ec888912012734859b9c01f6efbd98f51fb3f5246a01daf"
+    }
+  }
+}

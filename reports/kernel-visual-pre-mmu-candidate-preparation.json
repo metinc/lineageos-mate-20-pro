@@ -1,0 +1,40 @@
+{
+  "status": "prepared_with_stock_validated_second_checkpoint",
+  "built_utc": "2026-11-08T13:15:06.052686+00:00",
+  "parent_sha256": "60507ff6a120de273f5ba35130d28585d46d860d8e2b9500ca9821c673e79a74",
+  "stock_control_report": "reports/kernel-visual-pre-mmu-stock-device-test.json",
+  "hook_offset": "0x1e1001c",
+  "hook_original_instruction": "0x17d5fca9",
+  "resume_offset": "0x138f2c0",
+  "stage2_offset": "0x800",
+  "stage2_size": 980,
+  "stage2_sha256": "62c117a3874bfd50c58f60c3ca15aedf8aae400a8d9c99d0e147e9aa9f2a300e",
+  "same_stage2_except_resume_branch": true,
+  "original_green_entry_marker_unchanged": true,
+  "additional_raw_changed_ranges": [
+    [
+      2048,
+      3028
+    ],
+    [
+      31522844,
+      31522848
+    ]
+  ],
+  "kernel_release": "4.9.148-lya-diag-20261108+",
+  "module_set_unchanged": true,
+  "required_ramdisk_sha256": "b3751029679dfcb4a09a5131eeaf269c67cc80408e25c6dd7e5c870425d29183",
+  "files": {
+    "kernel.img": {
+      "bytes": 25165824,
+      "sha256": "a88c7105c879f3ef68e5588d9a96a261170b67ad24fbfc04147cf057dcfe5985"
+    },
+    "Image.gz": {
+      "bytes": 15195838,
+      "sha256": "3eb1340cd4fa4b752b6e89b77de78a1e6962de5edc291df64dcb21b4cf56b1ee"
+    }
+  },
+  "limitations": [
+    "Checkpoint before MMU enable only; not a boot fix"
+  ]
+}

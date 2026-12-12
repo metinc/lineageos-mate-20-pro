@@ -1,0 +1,66 @@
+--- a/drivers/hisi/modem/drv/common/include/bsp_nvim.h
++++ b/drivers/hisi/modem/drv/common/include/bsp_nvim.h
+@@ -270,7 +270,12 @@
+ #define NV_CUST_CARD3_PATH                      "/system/cust_card2.xml"
+ #define NV_DEFAULT_PATH                         "/system/manufactrue_ver.bin"
+ #define NV_ROOT_PATH                            "/mnvm2:0"
++#ifdef __KERNEL__
++#include <linux/lya-modem-mount-paths.h>
++#define NV_DATA_ROOT_PATH                       LYA_MODEM_NV_MOUNT
++#else
+ #define NV_DATA_ROOT_PATH                       "/mnt/modem/mnvm2:0"
++#endif
+ 
+ #define NV_COLD_PATCH_PATH                      "/system/nvcoldpatch.bin"
+ #define NV_COLD_RPATCH_PATH                     "/system/nvcoldrestore.bin"
+--- a/drivers/hisi/modem/drv/loadm/load_image.c
++++ b/drivers/hisi/modem/drv/loadm/load_image.c
+@@ -90,12 +90,12 @@
+ #define SECBOOT_BUFLEN  (0x100000/8)    /*128KB*/
+ #endif
+ 
+-#define NVM_IMAGE_PATH_DATA      "/mnt/modem/mnvm2:0/modem_nv/"
+-#define MBN_IMAGE_PATH_DATA      "/mnt/modem/mnvm2:0/mbn_nv/"
++#define NVM_IMAGE_PATH_DATA      LYA_MODEM_NV_MOUNT "/modem_nv/"
++#define MBN_IMAGE_PATH_DATA      LYA_MODEM_NV_MOUNT "/mbn_nv/"
+ #define MODEM_COLD_PATCH_PATH "/patch_hw/modem_fw/"
+ #define VRL_SIZE                    (0x1000)  /*VRL 4K*/
+ 
+-#define MODEM_IMAGE_PATH    "/mnt/modem/modem_fw/"
++#define MODEM_IMAGE_PATH    LYA_MODEM_FIRMWARE_MOUNT "/"
+ #define MODEM_CERT_PATH             "/product/region_comm/china/modemCert/"
+ 
+ 
+--- a/drivers/hisi/modem/drv/loadm/loadm_phone.c
++++ b/drivers/hisi/modem/drv/loadm/loadm_phone.c
+@@ -210,7 +210,7 @@
+     if (!bsp_shared_mem_ready() || !bsp_icc_ready() || !bsp_reset_ready() ||
+         !nv_private_storage_ready() ||
+         !modem_working_tree_ready(NV_DATA_ROOT_PATH) ||
+-        !modem_working_tree_ready("/mnt/modem/modem_secure")) {
++        !modem_working_tree_ready(LYA_MODEM_SECURE_MOUNT)) {
+         result = -EAGAIN;
+         goto unlock;
+     }
+--- a/drivers/hisi/modem/drv/rfile/rfile_vfs.c
++++ b/drivers/hisi/modem/drv/rfile/rfile_vfs.c
+@@ -1,5 +1,6 @@
+ // SPDX-License-Identifier: GPL-2.0-only
+ #include <linux/blkdev.h>
++#include <linux/lya-modem-mount-paths.h>
+ #include <linux/magic.h>
+ #include <linux/mount.h>
+ #include <linux/namei.h>
+@@ -132,9 +133,9 @@
+ 		const char *target;
+ 		const char *working;
+ 	} mounts[RFILE_ROOTS] = {
+-		[RFILE_FIRMWARE] = { "/mnt/modem/modem_fw", NULL },
+-		[RFILE_SECURE] = { "/mnt/modem/modem_secure", "/unencrypted/lya-ack/modem-secure-v1/working" },
+-		[RFILE_NV] = { "/mnt/modem/mnvm2:0", "/unencrypted/lya-ack/modem-nv-v1/nv-tree" },
++		[RFILE_FIRMWARE] = { LYA_MODEM_FIRMWARE_MOUNT, NULL },
++		[RFILE_SECURE] = { LYA_MODEM_SECURE_MOUNT, "/unencrypted/lya-ack/modem-secure-v1/working" },
++		[RFILE_NV] = { LYA_MODEM_NV_MOUNT, "/unencrypted/lya-ack/modem-nv-v1/nv-tree" },
+ 	};
+ 	unsigned int i;
+ 	int ret = 0;

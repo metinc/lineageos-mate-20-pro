@@ -1,0 +1,84 @@
+{
+  "status": "android17_compat_time32_verified_mapper_lookup_fixed_sphal_dependency_label_blocked_reference_returned",
+  "before_boot_id": "a19d5fc9-b522-4dc9-82f3-6a43bb36026c",
+  "battery_capacity": 100,
+  "battery_temperature": 250,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "872ec3378cf72bbbf41e10cdba5781aeeab4c546672f1ee2a6981cceff38c49f",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-547bbe37a905/kernel.img",
+  "kernel_sha256": "547bbe37a90558366978358145315fd7c8c008342c7bb404ea513c44a795bb49",
+  "kernel_build_id": "c056e2ec02b44cd8402cd2dddc30914fad138305",
+  "system_image": {
+    "path": "artifacts/android17-ack-graphics-system-e4f7892e4241/system.img",
+    "sha256": "e4f7892e424111db71b0df5fc0dead3af681363a8513bc1dd32373e0ee9c320b",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "fb9ea3865b8d7a204d103e6fb126a2d1732707fb96c5ee3133c4fdb37a95571e",
+  "graphics_vendor_image": {
+    "path": "artifacts/android17-ack-graphics-vendor-b401ad58e346/vendor.img",
+    "sha256": "b401ad58e346cac7bdab55bbc81895b665c8f94b513e38df547383f2305d8ccc",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-12T21:13:10.113620+00:00",
+  "flash_returncode": 0,
+  "flash_output": "a19d5fc9-b522-4dc9-82f3-6a43bb36026c\n100\n250\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.175 secs (143804708 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "d0a763d6-ea89-4ada-8df1-8f93c9dba2b8",
+  "live_build_id_verified": true,
+  "live_dtb_verified": true,
+  "kernel_tainted": 0,
+  "root_usb_verified": true,
+  "reference_restored_and_ramdisk_unchanged": true,
+  "graphics_mounts_verified": true,
+  "handoff_requested_utc": "2026-11-12T21:20:16.972148+00:00",
+  "android17_handoff_tested": true,
+  "android17_ui_verified": false,
+  "android17_sdk_observed": 37,
+  "android_selinux_enforcing": true,
+  "modern_vendor_readonly_mount_verified": true,
+  "arm32_futex_and_time_probe_passed": true,
+  "arm32_probe_report": "reports/kernel-ack-compat-time32-device.json",
+  "mapper_native_service_lookup_verified": true,
+  "art_futex_wait_failure_count": 0,
+  "surfaceflinger_abort_reason": "SP-HAL namespace cannot read vendor/lib64/libdrm.so because it has vendor_file instead of an in-process HAL label",
+  "reference_return_verified": true,
+  "reference_boot_id_after": "c86481e3-eaba-47f5-ba92-173ad0b48b3c",
+  "frozen_inputs_index": "work/kernel-ack-6.18/keymint-test-v20-device/inputs-at-test/snapshot-index.json",
+  "runtime_evidence": {
+    "work/kernel-ack-6.18/keymint-test-v20-device/graphics-mounts.txt": {
+      "sha256": "90694172a6c0ffe0e9a893176ac215de8a8782862ec546a9ab074cd2360a867d",
+      "bytes": 34
+    },
+    "work/kernel-ack-6.18/keymint-test-v20-device/identity.txt": {
+      "sha256": "a7e7799d7008b6a45e179b0ed5a8fce4332623c4408f740fa3d8e884178fdbc5",
+      "bytes": 83
+    },
+    "work/kernel-ack-6.18/keymint-test-v20-device/restore-before-handoff.txt": {
+      "sha256": "bffc744c8e9662ab7c1e53abbf035acc08c8660b9cfff1ede77297d147541ef3",
+      "bytes": 445
+    },
+    "work/kernel-ack-6.18/keymint-test-v20-device/reference-return.txt": {
+      "sha256": "14a72d6fa601016d1273f41f04b2789018e222651d716781062a6e5982303e63",
+      "bytes": 284
+    },
+    "work/kernel-ack-6.18/keymint-test-v20-device/native-handoff-stream.txt": {
+      "sha256": "6019d4caf6f2e1634aff5fbb105d870ec9fa5eee8e46fc5232deafaf4143fdec",
+      "bytes": 150246
+    },
+    "work/kernel-ack-6.18/keymint-test-v20-device/android-logcat-stream.txt": {
+      "sha256": "5d8fa96c88b117103038333580c72f1a8f6f9b05082ebb37cbca89d5368d0428",
+      "bytes": 4744637
+    },
+    "work/kernel-ack-6.18/keymint-test-v20-device/late-observer.json": {
+      "sha256": "c052c1134511ef6b5ec89f98ff7ba320048fd5b2add9a86e6a6a9267ccf9b28f",
+      "bytes": 667
+    },
+    "work/kernel-ack-6.18/keymint-test-v20-device/android-graphics.mkv": {
+      "sha256": "d58fc3d167581ab454c7893aa0945bdfd07420653a62139a9c48c4b60e6542f7",
+      "bytes": 557165888
+    }
+  }
+}

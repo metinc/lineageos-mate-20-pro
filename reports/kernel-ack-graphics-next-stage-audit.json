@@ -1,0 +1,52 @@
+{
+  "status": "android_surfaceflinger_missing_egl_implementation_observed",
+  "boot_report": "reports/kernel-ack-keymint-test-v14-device.json",
+  "observed_abort": "couldn't find an OpenGL ES implementation",
+  "native_drm_driver": "lya-boot-display",
+  "next_integration_requirements": [
+    "Provide Android EGL/GLES implementation; evaluate ANGLE over SwiftShader for initial CPU rendering.",
+    "Provide a composer and buffer allocator/mapper that support the real LYA DRM driver.",
+    "Give DRM nodes appropriate Android device labels and HAL permissions, with SELinux enforcing.",
+    "Verify actual SurfaceFlinger output and a LineageOS UI; native RGB demo alone is insufficient."
+  ],
+  "hardware_graphics_stack_integrated": false,
+  "software_rendering_implemented": false,
+  "inputs": {
+    "work/kernel-ack-6.18/keymint-test-v14-device/android-logcat-stream-terminal.txt": "eecc647ea29ca7210fc8349ea3ed55f77acf1b3750f7b2f8f07fe400cc467d2a",
+    "device/huawei/lya/ack/display/lya-boot-display.c": "9912091637dc41a92be2121715c4c7ce395ee2c4fda23a26b1b6a34ee1fad3ff",
+    "work/android/external/angle/Android.bp": "193db8af085f83b1788b0e7d69d26a0ed23a97f2c2c6cd7c695e46184f8cadf2",
+    "work/android/external/swiftshader/src/Android.bp": "9e9bb27ab39199e794b294815ae83d0fcdb1badb05548ceae2353f09fa9eed0e",
+    "work/android/external/drm_hwcomposer/Android.bp": "35c3d950a5f66b4ced0cd05c95ef60557bdb032e844eb7ffb761372d9cce1e60",
+    "work/android/external/minigbm/Android.bp": "4986717eef05b7aa5c139de384d8be2b832b41bdc6300f826e39e9aeef24ba6a",
+    "work/android/external/minigbm/drv.c": "0bca874fb74e25fa21b96cf099fb359a4499467006dd59ae59bf38e614fec50e",
+    "work/android/external/minigbm/dumb_driver.c": "d778e831ef75778ac4e2b3582f6d291807a70d51673cb9e370bc39dabef20b32",
+    "work/android/external/drm_hwcomposer/bufferinfo/BufferInfoGetter.cpp": "fd5064d601510d8141f973a9f0be03c1e7b9debf90d1aab901cc3df16af29151",
+    "work/android/external/drm_hwcomposer/drm/DrmPlane.cpp": "17cafae232c32f0f281e905a984b5f079d292ff6e1f4e80cdb93e6fc7f872075",
+    "work/kernel-ack-6.18/keymint-kernel/drivers/gpu/drm/drm_format_helper.c": "95ccdb514ecbcd8ed2d9cb25c5ce502d29f84e4ce3ab234c542bd019a21f6446",
+    "work/kernel-ack-6.18/keymint-kernel/drivers/gpu/drm/sysfb/drm_sysfb_modeset.c": "b3c289d182377aed54da664800c50d2072e902c046a37c3dc3d138d5ca041457"
+  },
+  "source_findings": {
+    "allocator_driver_matching": "minigbm selects backend by exact DRM driver name; lya-boot-display has no registered backend.",
+    "native_plane_formats": [
+      "DRM_FORMAT_XRGB8888"
+    ],
+    "android_rgbx_mapping": "drm_hwcomposer maps HAL RGBX_8888 to DRM_FORMAT_XBGR8888 and RGBA_8888 to DRM_FORMAT_ABGR8888.",
+    "format_conversion_limit": "Current drm_fb_blit converts from XRGB8888 to other destinations, but lacks the reverse ABGR/XBGR to native ARGB path. Merely advertising Android formats would be incorrect.",
+    "required_render_path": "Retain real DRM buffer allocation, tested pixel conversion and atomic commits; verify colors on hardware."
+  },
+  "additional_hardware_confirmation": "reports/kernel-ack-keymint-test-v15-device.json",
+  "existing_angle_image_inspection": {
+    "image": "artifacts/android17-keymint-software-test-317e780c7ef2/system.img",
+    "path": "/system/lib64/libEGL_angle.so",
+    "bytes": 725992,
+    "stat_evidence": "work/kernel-ack-6.18/display-formats/angle-existing-image-stat.txt",
+    "stat_sha256": "1001795d0cb840b58c369da4b56c14612ba731bbf161e054d83a5ec8157c2f57",
+    "finding": "ANGLE already exists in the immutable Android17 image. Its driver suffix was not selected; Vulkan software backend and Android graphics HAL integration are still needed."
+  },
+  "android_graphics_build_report": "reports/kernel-ack-graphics-build.json",
+  "kernel_rgb_scanout_report": "reports/kernel-ack-keymint-test-v16-device.json",
+  "kernel_core_followups": {
+    "CONFIG_FUSE_FS": "Disabled in V16; V15 vold reports missing /sys/fs/fuse/connections. Needed for Android emulated storage; include in next Android kernel candidate.",
+    "CONFIG_VSOCKETS": "Disabled; Perfetto reports AF_VSOCK unsupported. This is distinct from the graphics failure."
+  }
+}

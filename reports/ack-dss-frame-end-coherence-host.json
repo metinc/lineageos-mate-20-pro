@@ -1,0 +1,18 @@
+{
+  "status": "coherent_frame_end_host_models_and_arm64_object_passed_not_device_tested",
+  "inputs_and_outputs": {
+    "device/huawei/lya/ack/display/lya-dss-kms-direct.inc": "196655e6b0fde39c396561a9a63e2a35ebecd337640c841b449455b25cf1fb54",
+    "device/huawei/lya/ack/display/lya-dss-vblank.inc": "066ea2b9332b039d48af6676b85dd28db1278addb835d86d47e6b1ac7579d74b",
+    "scripts/prepare_ack_keymint_test_kernel.py": "8af5cfff9c54e0583e27494d9def69f104634bfce92c64c95af6f07714ad4186",
+    "scripts/test_ack_dss_kms_direct.py": "d9e70607bb7dc97b248d89d464ce372a5558b4ec8cb0a5a6ffdc19b8a294bc01",
+    "scripts/test_ack_dss_vblank.py": "46f23fe497c812884d39e873a838b6b39d32cc8972c64ed87f93bfb146380693",
+    "work/ack-dss-frame-end-compile/lya-boot-display.c": "a76a0cd59ad43eafc7557dd18b840ea195e5013d695d0a19e85d5011f478370b",
+    "work/ack-dss-frame-end-compile/test.o": "2e3e5e277c0808b29c99f8db0a3469be3b113bb3e858983358d9dfe48f06029c",
+    "work/ack-dss-frame-end-compile/compiler.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "method": "V133 generated driver with the two modified include fragments and the generated structure field replaced; compiled as ARM64 using saved V133 Kbuild flags and generated headers.",
+  "limitations": [
+    "Not a full kernel link or device test.",
+    "Matching IRQ counter and sampled address does not prove physical DMA read completion."
+  ]
+}

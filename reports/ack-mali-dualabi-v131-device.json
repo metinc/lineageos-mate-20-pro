@@ -1,0 +1,43 @@
+{
+  "status": "both_abis_pbuffer_passed",
+  "boot_id": "eced611e-7194-41f1-a541-4b4e0fc208b3",
+  "kernel_build_id": "a1e074d4e5d00d809d36c8c8e32ddf3a4e03361d",
+  "device_report": "reports/kernel-ack-keymint-test-v131-device.json",
+  "device_report_sha256": "64152bd8420e90751cea118b1b6e93f3b1b42fca928021567bb690560859ce8d",
+  "probe_build_report_sha256": "03831fff89a4df95f580fd882fdab7eab4d8e64bf5d9e778f969bce0d5e077ce",
+  "identity": "6.18.32-android17-5-maybe-dirty-lya-early\n433.00 3218.77\n",
+  "results": {
+    "64": {
+      "probe_sha256": "a303360ef4fe755b39e2df22c0ebf77a2f45617953058e648d74d750a04f46b4",
+      "returncode": 0,
+      "renderer": "Mali-G76 MC10 (Panfrost)",
+      "vendor": "Android",
+      "vendor_gallium_mapped": true,
+      "passed": true
+    },
+    "32": {
+      "probe_sha256": "3bb0c65272ac7161873b768dc39c7c80693ca5130d7be64f18d6e4ab1c7c43ed",
+      "returncode": 0,
+      "renderer": "Mali-G76 MC10 (Panfrost)",
+      "vendor": "Android",
+      "vendor_gallium_mapped": true,
+      "passed": true
+    }
+  },
+  "limits": [
+    "A pbuffer readback is not proof of direct scanout, physical frame rate, or DMA retirement.",
+    "Renderer selection here does not establish SurfaceFlinger renderer selection."
+  ],
+  "runner_sha256": "83f6238282a83e44f73d1781314679e33bd6ccff76385005ebb506784d62e71f",
+  "evidence": {
+    "32": {
+      "path": "work/ack-egl-dualabi-v131-corrected/egl-32.stdout.txt",
+      "sha256": "e08e15f97d277d776f7ec9e772340a811231ba9ec7eeafb44a1f4cd1f0b7d828"
+    },
+    "64": {
+      "path": "work/ack-egl-dualabi-v131-corrected/egl-64.stdout.txt",
+      "sha256": "9c33be3fd28a184dc7e07ec36c291cc47d9390132dc439a1f6fda84e15bdaace"
+    }
+  },
+  "device_report_snapshot": "work/ack-egl-dualabi-v131-corrected/device-report-at-test.json"
+}

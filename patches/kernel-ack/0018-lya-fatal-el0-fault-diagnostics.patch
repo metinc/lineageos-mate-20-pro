@@ -1,0 +1,118 @@
+--- a/arch/arm64/mm/fault.c
++++ b/arch/arm64/mm/fault.c
+@@ -198,6 +198,91 @@
+ 
+ 	pr_cont("\n");
+ }
++
++/* LYA_FATAL_EL0_DIAG_BEGIN: terminal PID1 faults only, no recovery changes. */
++static void lya_diag_fatal_el0(unsigned long far, unsigned long esr,
++			     struct pt_regs *regs, const char *where,
++			     int si_code, vm_fault_t fault)
++{
++	struct {
++		unsigned long start, end, pgoff;
++		vm_flags_t flags;
++		bool found;
++	} ranges[2] = { };
++	struct mm_struct *mm;
++	struct vm_area_struct *vma;
++	unsigned long addresses[2];
++	u64 sctlr, tcr, ttbr0;
++	unsigned int count, i;
++	bool locked = false;
++
++	if (!IS_ENABLED(CONFIG_HUAWEI_LYA_DIAG) ||
++	    !is_global_init(current) || !user_mode(regs))
++		return;
++
++	mm = current->mm;
++	addresses[0] = untagged_addr(far);
++	addresses[1] = regs->pc;
++	count = addresses[0] == addresses[1] ? 1 : 2;
++	sctlr = read_sysreg(sctlr_el1);
++	tcr = read_sysreg(tcr_el1);
++	ttbr0 = read_sysreg(ttbr0_el1);
++
++	/* Never wait on mmap_lock or print while retaining a VMA pointer. */
++	if (mm && mmap_read_trylock(mm)) {
++		locked = true;
++		for (i = 0; i < count; i++) {
++			vma = vma_lookup(mm, addresses[i]);
++			if (!vma)
++				continue;
++			ranges[i].start = vma->vm_start;
++			ranges[i].end = vma->vm_end;
++			ranges[i].pgoff = vma->vm_pgoff;
++			ranges[i].flags = vma->vm_flags;
++			ranges[i].found = true;
++		}
++		mmap_read_unlock(mm);
++	}
++
++	/* Capture raw ESR here, before set_thread_esr() can sanitize it. */
++	pr_alert("LYA FATAL EL0 %s\n", where);
++	pr_alert("LYA FAR %016lx\n", far);
++	pr_alert("LYA ESR %016lx\n", esr);
++	pr_alert("LYA PC  %016llx\n", regs->pc);
++	pr_alert("LYA LR  %016llx\n", regs->regs[30]);
++	pr_alert("LYA SP  %016llx\n", regs->sp);
++	pr_alert("LYA SI %d VMFAULT %x\n", si_code, (__force unsigned int)fault);
++	pr_alert("LYA SCTLR %016llx\n", sctlr);
++	pr_alert("LYA TCR   %016llx\n", tcr);
++	pr_alert("LYA TTBR0 %016llx\n", ttbr0);
++	if (!mm) {
++		pr_alert("LYA VMA skipped: no mm\n");
++	} else if (!locked) {
++		pr_alert("LYA VMA skipped: mmap busy\n");
++	} else {
++		for (i = 0; i < count; i++) {
++			pr_alert("LYA V%u addr %016lx\n", i, addresses[i]);
++			if (!ranges[i].found) {
++				pr_alert("LYA V%u absent\n", i);
++				continue;
++			}
++			pr_alert("LYA V%u start %016lx\n", i, ranges[i].start);
++			pr_alert("LYA V%u end   %016lx\n", i, ranges[i].end);
++			pr_alert("LYA V%u flags %016lx\n", i, ranges[i].flags);
++			pr_alert("LYA V%u pgoff %016lx\n", i, ranges[i].pgoff);
++		}
++	}
++	mem_abort_decode(esr);
++	if (mm) {
++		pr_alert("LYA PTE FAR\n");
++		show_pte(addresses[0]);
++		if (count == 2) {
++			pr_alert("LYA PTE PC\n");
++			show_pte(addresses[1]);
++		}
++	}
++}
++/* LYA_FATAL_EL0_DIAG_END */
+ 
+ /*
+  * This function sets the access flags (dirty, accessed), as well as write
+@@ -494,6 +579,7 @@
+ 	if (user_mode(regs)) {
+ 		const struct fault_info *inf = esr_to_fault_info(esr);
+ 
++		lya_diag_fatal_el0(far, esr, regs, "bad_area", inf->code, 0);
+ 		set_thread_esr(addr, esr);
+ 		arm64_force_sig_fault(inf->sig, inf->code, far, inf->name);
+ 	} else {
+@@ -764,6 +850,7 @@
+ 	}
+ 
+ 	inf = esr_to_fault_info(esr);
++	lya_diag_fatal_el0(far, esr, regs, "page_fault", si_code, fault);
+ 	set_thread_esr(addr, esr);
+ 	if (fault & VM_FAULT_SIGBUS) {
+ 		/*
+@@ -970,6 +1057,7 @@
+ 	 * have been defined as UNKNOWN. Therefore we only expose the untagged
+ 	 * address to the signal handler.
+ 	 */
++	lya_diag_fatal_el0(far, esr, regs, "unhandled", inf->code, 0);
+ 	arm64_notify_die(inf->name, regs, inf->sig, inf->code, addr, esr);
+ }
+ NOKPROBE_SYMBOL(do_mem_abort);

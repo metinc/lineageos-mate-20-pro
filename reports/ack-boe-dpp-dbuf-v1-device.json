@@ -1,0 +1,68 @@
+{
+  "boot_id": "482dd6d7-3235-4395-aa1d-f0243d52d8e3",
+  "kernel_build_id": "0c47fde4cdf7384c774b6acff54d1b161a3f4488",
+  "kernel_sha256": "92c9f78abd77c6e78c5d4dc703628857f5feca3cf3af78b555326bb58ea32908",
+  "status": "native_dpp_dbuf_programming_and_active_profile_device_verified",
+  "boot_report": "reports/user-android17-261118093933483828.json",
+  "default": "LYA_DPP_DBUF=1 in unified wrapper; 0 disables.",
+  "ownership": [
+    "Only DPP0xe8670000 and DBUF0xe866d000 mapped windows are written; no pointer arithmetic outside mapped subwindows. LDI control is read through its existing mapping.",
+    "Initialization holds commit mutex and IRQ exclusion, requires stopped/drained LDI, voltage health and explicit DSS CCF/power leases; strict broker API rejects power-only profiles.",
+    "Programming read selectors restored on all paths. Separate active comparison runs after an ordered update with a fresh successful NoC drain since initialization. New completed_drains counter increments only after drain and IRQ restoration succeed.",
+    "All16 fields reconstructed on wake. Uncertain failure pins resources and faults the update path. No buffer retirement, gate release, sleep-time zeroing or full DSS reset is added."
+  ],
+  "source_comparison": [
+    "Actual HarmonyOS4 and EMUI9 init_dpp/init_dbuf match all16 fields for installed1440x3120,320MHz /3 BOE inputs; host fixture executes both bodies.",
+    "Source deinit_dbuf changes DFS_OK_MASK rather than clearing all fields; current sleep retains native profile and wake reconstructs it."
+  ],
+  "host_validation": [
+    "ACK_BOE_DPP_DBUF_HOST_PASS: source comparison, all field write failures, selector restore faults, programming/active latch distinction and readiness failures.",
+    "ACK_PANEL_PIPELINE_HOST_PASS: actual panel guard rejects missing window, voltage, drained/stopped LDI, faulted device, stale drain counter and missing CCF profile; allows active-bank inspection after fresh drain.",
+    "Actual KMS fixture checks completed_drains advances only on successful drain; existing resume, KMS and staging checks pass. Calibrated24-job build passed first attempt, plus shell syntax/diff checks."
+  ],
+  "device_validation": [
+    "Android boot completion1; DPP/DBUF programming and active checks passed on startup and both explicit screen cycles, alongside native LDI/DSC/host/PHY restoration and DSS clock checks.",
+    "Camera contact sheet inspected: two dark intervals, Settings returned and rows changed after scrolling. Brightness1003→0→1003 twice; SurfaceFlinger PID3095 unchanged, kernel taint0, no captured kernel fault signatures.",
+    "Wi-Fi192.168.5.108, ping1.1.1.1 returned1/1 with0% loss."
+  ],
+  "limitations": [
+    "Remaining module-clock/memory policy, routing/post-processing and full DSS reset are not integrated; this is native16-field reconstruction on boot-powered DSS.",
+    "Short screen cycles do not prove integrated system suspend or final corruption/stutter acceptance. Reference camera controls also exhibit motion doubling/bands.",
+    "Early native log capture raced the expected Android handoff; full initial Android dmesg and boot identity were captured instead."
+  ],
+  "inputs": {
+    "device/huawei/lya/ack/display/lya-boe-dpp-dbuf.h": "94f497aedc7643a137b7a3bd0ff43161a20e7bc592a41f2367a2c6be6087274d",
+    "device/huawei/lya/ack/display/lya-dss-panel.inc": "2a8b42d096b0f0de33f712c81dc5cbf1b6e9786a2cde630487f9c67a50329519",
+    "device/huawei/lya/ack/display/lya-dss-kms-direct.inc": "ed0821b794e6d171c7955dbeff27279599a0a75c38541004a160f3b1d0cf975b",
+    "device/huawei/lya/ack/display/lya-dss-power.c": "2956e12a72d60b7d76dc0e390e8dcc5feb85a2b5b7ff45fcf8c8050b9dfc8337",
+    "device/huawei/lya/ack/display/lya-dss-power.h": "5979f4f08d69cd15ae0d63b9bc95fbb23bbc8d45225c67ca1edd7400440f2dad",
+    "scripts/test_ack_boe_dpp_dbuf.py": "948689840877b35b3596c013887c64cfb2b8604450f29c489155cb249ac3e4d2",
+    "scripts/test_ack_panel_pipeline.py": "4c556562ff5cbdcdc6154392fdde03553898845324aca49506d810ff36bbc7eb",
+    "scripts/test_ack_dss_kms_direct.py": "52674d5db2c9c24e729b1107cb6d6f852d335be13d2ea1c172a42d01a49abcf1",
+    "scripts/ack_unified_display_overlay.py": "deb622c347c1edd1ee178437d0c55773af460a55cf1fb378fa431f9060ce6ee2",
+    "scripts/build_ack_unified_kernel.sh": "c94a82f0b60b98830b7b28ee3c7453bd757eaf2d898c64e3569ae1ab917a2370"
+  },
+  "reference_return": {
+    "status": "verified_without_physical_assistance_or_host_reset",
+    "boot_id": "0f099316-9ac0-4992-bbea-053da6871d6d",
+    "root_uid": 0,
+    "boot_completed": 1,
+    "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+    "full_kernel_ramdisk_hashes": "matched",
+    "battery_capacity_percent": 100,
+    "battery_temperature_c": 33
+  },
+  "evidence": {
+    "work/display-reliability/dpp-dbuf/android-start.log": "aeeed9c7487f6acc1e5d4c066874a29e8275ba9152251c0cf917285dfad211e2",
+    "work/display-reliability/dpp-dbuf/contact.jpg": "3b998b1fb650962b618da11914ed221c13451cc955188cd04d6dadf964f727d3",
+    "work/display-reliability/dpp-dbuf/cycles.mkv": "e90626642a191595a7383c20ef7524775f0aaf4c93fdc706fa7de8fd72b70ecb",
+    "work/display-reliability/dpp-dbuf/cycles.mkv.capture.json": "498939b5820177dda85372bd84811e3484d770ec4563aaa78db81f413fd89224",
+    "work/display-reliability/dpp-dbuf/cycles.mkv.helper.log": "226114d45a495d61478c2dda4437ac2c074a19fa55046b12f4980bf6f96139a9",
+    "work/display-reliability/dpp-dbuf/cycles.sh": "fb15e341a682c901fdd118e1fc66ab97566b46b24c5d183ea1d0f07470874a13",
+    "work/display-reliability/dpp-dbuf/cycles.txt": "f522c1fee85ce1814cc319193cc2858a811aa0fa99ba696cac0c4719268c7b73",
+    "work/display-reliability/dpp-dbuf/initial-android-dmesg.txt": "2ded588ae66227debf14a308610fa194907918a0a672b2e554c772909742c80f",
+    "work/display-reliability/dpp-dbuf/post-dmesg.txt": "9cd69e2e5f8ac4fa3ef704527a5ef3eb7692ece89fa8da38b7aab272f6704b1a",
+    "work/display-reliability/dpp-dbuf/post.txt": "8668cee98d6c646e6f022d06f8436913bffe8bc8905d7613348ee35406c0397c",
+    "work/display-reliability/dpp-dbuf/reference-return.txt": "8dbc726db4ef017eb0c6542d66dd5710fafa6715b449f4443748190ccf4e48ce"
+  }
+}

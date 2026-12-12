@@ -1,0 +1,33 @@
+{
+  "boot_id": "2440009b-79f4-40be-8841-cdf56f4dec16",
+  "kernel_build_id": "b82ae3a4751415ff3c4ee551a292395e4f0b9aa0",
+  "kernel_sha256": "80a22957c8c6efef55afd13fbfce0d21997c79c2329aa7d7fc4f5fee04a50869",
+  "status": "automatic_suspend_safely_aborted_by_netlink_wakeup_with_charge_monitor_released",
+  "actual_sleep_entered": false,
+  "inhibit_releases_monitor": true,
+  "auto_control_restored": true,
+  "taint": 0,
+  "abort_reason": "Power-supply changed-work uevent activates NETLINK after freeze_processes and during dpm_suspend",
+  "suspend_errno": -16,
+  "evidence": {
+    "work/ack-charging-control/monitor-suspend/device.log": "34ba5c786139c0b0b51f6a2eeff844f8e51596ff93279cee416e232ec88b4045",
+    "work/ack-charging-control/monitor-suspend/evidence/charge-inhibited.txt": "d4ca1191e0f711b4aef36baa30759e19049063c0ef2c442f0586921027a015b3",
+    "work/ack-charging-control/monitor-suspend/evidence/charge-restored.txt": "7f15022168f5e499d2a20a069baedc51574505dae6902db19b42fb7773d5c7b9",
+    "work/ack-charging-control/monitor-suspend/evidence/charger-restored.txt": "cdec5fb60bdfd3ae1776c8beafff8a6ed8fea77a631224f9635772b03ce85037",
+    "work/ack-charging-control/monitor-suspend/evidence/dmesg.txt": "e080186c8470cca83a571c64962061db02d96d8775a2da7f1a60103a615c979f",
+    "work/ack-charging-control/monitor-suspend/evidence/ip.txt": "c6ca6833e98e72631963f609cc5e7225b633ae3719c86fcad5d89a6f1b6d4a99",
+    "work/ack-charging-control/monitor-suspend/evidence/logcat.txt": "20271b0c97957fa95807dd2ff7426947766765631619080b6b5bb57eaeae2f8c",
+    "work/ack-charging-control/monitor-suspend/evidence/power-before-recovery.txt": "fe967f384f28b17eba3928854b08de71545b42afca8688eb05acb2772d3c7a53",
+    "work/ack-charging-control/monitor-suspend/evidence/result-rc": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "work/ack-charging-control/monitor-suspend/evidence/suspend-before-recovery.txt": "46f32bfda61f88933af07adcea088e24b7fcdba8d7d89520f933814c30f4f839",
+    "work/ack-charging-control/monitor-suspend/evidence/suspend-before.txt": "4c86b0c5d14a16e55e1bd9aa36021575c12e9dc76bd244c78c3bfb415dbdbf09",
+    "work/ack-charging-control/monitor-suspend/evidence/trace.txt": "881c8abac5806a66fd4374fb47e5aa9b29f1192782bbb22ad25c6ed6eca9c6cb",
+    "work/ack-charging-control/monitor-suspend/evidence/wifi-dump.txt": "44828c42687f40b24a90724bf7782940a4e4139db53983226be51a07ae567122",
+    "work/ack-charging-control/monitor-suspend/evidence/wifi-status.txt": "cc464d3259a401bb998e0fdd0b91cabcae4dd8bc21cbc7c6aca6e08457a74978"
+  },
+  "producer_stack_verified": true,
+  "targeted_trace_evidence": {
+    "work/ack-charging-control/monitor-suspend/stack-evidence/trace.txt": "59dd2dcbf66aad9873fcf5ab9572d20d5ebeb8a3678a9be8dba2c8df8ba0196c",
+    "work/ack-charging-control/monitor-suspend/stack-device.log": "e98fe862660412ee37df1d0e246c91bf875fcc3bf84f8ff9b5d2a45136e41c68"
+  }
+}

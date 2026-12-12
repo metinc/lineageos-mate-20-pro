@@ -1,0 +1,21 @@
+{
+  "status": "pinned_vendor_image_mesa_libraries_staged_for_soong",
+  "vendor_report_sha256": "7d1667f33581332350e88db692b420ae0b352d7bc025864f4edc2576d7e3a4e5",
+  "template_sha256": "775cd28667f6c47d10ca5f3110cf9769afeb56a06c4047ffc0b896ac8488f872",
+  "stager_sha256": "0b7ab7c3dd58a86c4f3f74f8585fe84e32793374eee251338a3984521175d833",
+  "destination": "work/android/vendor/huawei/lya_mesa_generated",
+  "files": {
+    "lib/libgallium_dri.so": "ec21f8b2694b106a87b0aa24e4754a3752da6422fba5cd7340d3d2e2d253e56e",
+    "lib/egl/libEGL_mesa.so": "22c9d19e861e16f0e97845b0b054f59777193f4fe13ef2f6436d852d0e2cded8",
+    "lib/egl/libGLESv1_CM_mesa.so": "291d9a0a59d78bef7e31ebb56e34f689ebe07c6f31e13feb885de1974958169f",
+    "lib/egl/libGLESv2_mesa.so": "a536ead8344542f700246f5e1d2a85589a3280981435aeb34f8641a31dfcb64d",
+    "lib64/libgallium_dri.so": "8928cc7c2641a055ce6aca6465e3ef90a949ba9a6c880a1fb7069396036a2da4",
+    "lib64/egl/libEGL_mesa.so": "79b1eb0a9a4bc0d11d02f062143452a6921bceddfcc90f7a8987d1889ca4044b",
+    "lib64/egl/libGLESv1_CM_mesa.so": "b3dad5ac14d7e6068b745932250cef33ad64edd69c38c42d9e6b65abb64f5096",
+    "lib64/egl/libGLESv2_mesa.so": "7e8fa2db46e35d21a803da7695d750b25e1333a1952cca66c135fb16af95234c"
+  },
+  "limitations": [
+    "The ARM32 runtime path has not been device-tested.",
+    "Staging alone does not build an image or validate Soong dependencies."
+  ]
+}

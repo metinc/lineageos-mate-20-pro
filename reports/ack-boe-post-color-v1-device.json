@@ -1,0 +1,103 @@
+{
+  "boot_id": "d73f0912-0e53-43a3-8b0f-eb656e2f181f",
+  "kernel_build_id": "375914b1857dbf452d14c665f5cd1eee655127bd",
+  "kernel_sha256": "a388f28aeb433dd494e7c22371a6f4850cd5ddf2d803a8584377c399f07f491d",
+  "status": "native_csc_dither_and_first_frame_pipeline_flush_device_verified",
+  "boot_report": "reports/user-android17-261118100919667135.json",
+  "default": "LYA_POST_COLOR follows LYA_DPP_DBUF default1; 0 disables. Trial explicitly selected1; wrapper default changed after validation without changing kernel sources.",
+  "source_comparison": [
+    "HarmonyOS4 init_csc10b/init_dpp_csc/init_dither run for installed primary BOE sharpness1,dither1,acm0. Native profile contains78 fields:34 CSC10B and44 dither. Each actual old/new function is compiled against its own Kirin980 header.",
+    "CSC matrices agree. Four dither values differ: DSS+0x70200 old0x24/new5 (mask0x3f),0x70204 old0x1a/new0xb(mask0x1f),0x70230 old0/new1(bit0),0x702a0 old0/new1(mask0xf). All other offset/mask/value tuples agree.",
+    "Pinned EMUI12 instruction sequences independently corroborate the four newer addressing/mask/value controls; see reports/ack-emui12-dither-analysis.json. This establishes only those binary sites, not whole-source correspondence.",
+    "Both Huawei MCTL primary first-block paths set MCTL_OV0_FLUSH_EN low nibble0xd. Native request uses this value under the existing scanout MCTL mutex and preserves upper bits."
+  ],
+  "ownership": [
+    "Existing DPP mapping and stopped/drained LDI, IRQ exclusion, commit serialization and checked DSS power/clock/voltage guards protect initialization. Masked programming writes retain reserved bits; selectors restore active reads on every path. Uncertain failures are sticky.",
+    "After initialization mark the first frame for whole-pipeline flush. The existing ordered update completes a frame and fresh successful NoC drain before active readbacks. Pending flush clears only after successful active checks. No new buffer retirement/release path.",
+    "CSC/dither reconstruct on wake; no destructive sleep-time field clearing, calibration LUT mutation, new CRG ownership or domain release."
+  ],
+  "host_validation": [
+    "All78 native fields match actual newer source traces; exact four old/new differences and installed panel flags checked. All78 dropped writes and78 active-field corruptions, selector failures, readiness, bank-latch and sticky-fault behavior pass.",
+    "Actual direct sequence checks pipeline0xd flush under mutex, upper-bit preservation and unchanged overlay-only behavior. Actual KMS fixture checks propagation alongside existing completion/drain/retention faults. Panel guard, ULPS, overlay staging/restoration and shell/diff checks pass.",
+    "Calibrated24-job unified build passed; launcher validated fresh calibration, image readback and protected handoff."
+  ],
+  "failed_revision": {
+    "boot_report": "reports/user-android17-261118100435672138.json",
+    "boot_id": "28dfdfcb-e027-4859-8ea5-a1467e2f4f48",
+    "kernel_build_id": "b93062b042dd12847f9edb34293c96c87073af03",
+    "result": "Programming passed; first active check failed at0x70340 without first-block pipeline flush. Driver retained buffers/faulted; camera dark. Rooted Android stayed reachable and guarded restart returned reference without physical assistance or host reset. Not accepted as hardware success."
+  },
+  "device_validation": [
+    "Corrected boot completed1. All78 active CSC/dither fields checked after completed frame/drain at startup and both explicit wakes. Native DPP/DBUF, LP policy and LDI checks also passed.",
+    "Inspected camera video shows two dark intervals, visible Settings return and changed rows after scrolling. Brightness1003\u21920\u21921003 twice; SurfaceFlinger PID3078 unchanged; kernel taint0; no captured Oops/BUG/panic/panel-failure signatures.",
+    "Wi-Fi192.168.5.108; ping1.1.1.1 returned1/1 with0% loss."
+  ],
+  "limitations": [
+    "Boot-powered DSS with retained parent/CCF leases; gamma/XCC/HIACE/filter calibration, routing and full DSS reset remain incomplete. No domain/gate release.",
+    "Short screen cycles do not establish integrated suspend or final visual/stutter acceptance. Reference optical controls also show motion doubling/bands; this is a bounded initialization result."
+  ],
+  "inputs": {
+    "device/huawei/lya/ack/display/lya-boe-post-color.h": "88faccc3923c7b6922b4503c185f3b26fde977c18d14e3721f60b72be454b42a",
+    "device/huawei/lya/ack/display/lya-dss-panel.inc": "104b2ea81bbbffd25523b9be9081e06c47f4d53fc9cf0c1c400db9278cac2fb8",
+    "device/huawei/lya/ack/display/lya-dss-direct.h": "273539c5172d9f5cb156ba774e22c3921a615ee842265a1e4d0b1c8e47f7cb70",
+    "device/huawei/lya/ack/display/lya-dss-kms-direct.inc": "cd4f597750ef35b5f851f92c23c6aed274d500a5e158e4a8f3bff30ff4c729e3",
+    "scripts/test_ack_boe_post_color.py": "cc554805f087f6c41f9cb9164c0d6d07709f7f6baebdfbeaf9edd3eeefdfd823",
+    "scripts/analyze_ack_emui12_dither.py": "b2404a6fa63408b78709d6a406947695cab6fb3995377f1106219d2cf5c7051a",
+    "scripts/test_ack_dss_direct.py": "cc769de6898e8418ca4a2194fd1502c9bb445f26a39a8c7b8754456b99a8b3d6",
+    "scripts/test_ack_dss_kms_direct.py": "3dd63e8c9a4b44ec6adde8456f98b3c04dd113cf6587da47151ed44fcee0ae1d",
+    "scripts/ack_unified_display_overlay.py": "28ec63e6e4b7b70581c6b48a531e9ebcd01b895d0616c38b8ac19d7296d2138a",
+    "scripts/build_ack_unified_kernel.sh": "086e5a141c0a363c0495cdb29c03cf0e36cda152ccb082c53dbf7301a4178fac",
+    "scripts/build_ack_wifi_kbuild_check.sh": "db892f4e519d45377c1227cb005b71966526ff83d46b26ba519b9360806022a1",
+    "work/root-recovery-20261111/ufs-reference/live.dtb": "b104acf970c633d53634bad116d8bde3bda5ec35835b0a86bd6bf35e863a1e9d",
+    "work/reference/huawei-lya-harmony4/dfc-selected/Code_Opensource/kernel/drivers/hisi/ap/platform/kirin980/soc_dss_interface.h": "51eedcfdc744d98ffe71649a8f8555e7f38d7e39bd8ed5b37d09adb7c0c3a09e",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_dpe_utils_dssv501.c": "e77f1472ac304cb051efbf5fa4af4113eb80328f93ef13d90547d3f92f277a79",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/overlay/hisi_dss_mctl.c": "0efdc501662953e8e84844a1652447f26e66d5f5c4ff146dad8daa146906c2c0",
+    "work/kernel/source/drivers/hisi/ap/platform/kirin980/soc_dss_interface.h": "c6462025bf21cdf6d2abc5b0d000cb36a567336f93b8e4d3a820555f3a02776d",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_dpe_utils_dssv501.c": "dcd5c4c2a1897e14a258ab58fcc8b1d803aa96edce922f03b40fe63902c5d9f2",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_overlay_utils.c": "09db90a8dbf5d75e9e9b2386d30fcb80ce3b33556ecdac0b481a86a1e2feb93f"
+  },
+  "reference_return": {
+    "status": "verified_without_physical_assistance_or_host_reset",
+    "boot_id": "4731912f-cb00-46ad-8bef-124b6e184bb1",
+    "root_uid": 0,
+    "boot_completed": 1,
+    "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+    "full_kernel_ramdisk_hashes": "matched",
+    "battery_capacity_percent": 100,
+    "battery_temperature_c": 33.0
+  },
+  "evidence": {
+    "work/display-reliability/post-color/android-start.log": "61d119c452d63ba2e7c3ff4e5c97aff717ce1c89ad4e4306c52b12adf7a2dafb",
+    "work/display-reliability/post-color/contact.jpg": "e5e99dde987d35747d0915e661898b7a56d2b4c5a4617863cdb70b3c127ee767",
+    "work/display-reliability/post-color/cycles.mkv": "c855d9e1a2cc6d0fb03722c15f2884e30e0abf98f47fdfa90937a5bb5c3e0f40",
+    "work/display-reliability/post-color/cycles.mkv.capture.json": "da3008ac73516f33e3e9ea9e03829b0632660b1cb31734faa45529733738683b",
+    "work/display-reliability/post-color/cycles.mkv.helper.log": "499fbfc712a7d6b4ebcccfadec8ea6746c93dc36c1115f5fd2a3f3a99b5e0eaa",
+    "work/display-reliability/post-color/cycles.mkv.supervisor.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "work/display-reliability/post-color/cycles.sh": "1a73fba3b1643836697d225d5aa8da9bdb4ed2e27f45c4e4e66d97a7e1c8c13c",
+    "work/display-reliability/post-color/cycles.txt": "f3e6ad1be6dd70c51d8f45f822b9a77bb39990d8b826336d3aaecb5d6fa6be09",
+    "work/display-reliability/post-color/initial-android-dmesg.txt": "d34b10318e9473a608fd1772371f9bc65e3148445a9da37ff6037b89ec12ecd1",
+    "work/display-reliability/post-color/native-dmesg.txt": "0b8ce8a062212bae37559cdb911d4020afa3402ea1621a712a5a5538c0503922",
+    "work/display-reliability/post-color/native-notes.bin": "cf78b23c81be0c01d4295ab4a525ef25a9d3861a095151f4ae5ad78794989e4b",
+    "work/display-reliability/post-color/post-dmesg.txt": "aad2ba1507b6b956317090507e7e5202ae2e35545b7084937c598cdc09deb67d",
+    "work/display-reliability/post-color/post.txt": "dfdaf6277256b470372c874a2e9228c3fcf72621c15caa683567e578032aeeb6",
+    "work/display-reliability/post-color/reference-return.txt": "6252dab5f34a7e66b8f6d7705dc1d6fcb1a1289eff8695ee197f59913ef78c50",
+    "work/display-reliability/post-color/revision1/android-start.log": "b1d7ae488f4871ba182c7b8acaf7c6436a7229f65f821a6c26a46603bcb19355",
+    "work/display-reliability/post-color/revision1/failed-reference-return.txt": "54478ef6392f049f971157aa8a062efc4a0a7643f8bc9edde01c0cc92c9d21cc",
+    "work/display-reliability/post-color/revision1/failed-start.jpg": "ac72207e3c76349e8f25605da6f201636e9ae050af7e0010a458d94046121fe5",
+    "work/display-reliability/post-color/revision1/failed-start.jpg.capture.json": "cbebada91c56c1b2fca2ac83415f9f8368deef556ea17622748a731e76b8e03d",
+    "work/display-reliability/post-color/revision1/failed-start.jpg.helper.log": "fc085d28dacd046c891839f8a5cdf55525287acfe40f2d584799e0eab85793ae",
+    "work/display-reliability/post-color/revision1/failed-start.jpg.supervisor.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "work/display-reliability/post-color/revision1/initial-android-dmesg.txt": "0dd05a12b80b28e3985ea73ed6f5c5df77b6e0009b6a79e07186a47f8e9fa9b2",
+    "work/display-reliability/post-color/revision1/native-dmesg.txt": "2c3c06e3b301cbda2e2bb3831b8eceeb163440f4f583082e45738691beb06a8a",
+    "work/display-reliability/post-color/revision1/native-notes.bin": "d4075a357e0009e2c82e9f4c1c1f3ce2bb3930cc794e82871a5556a40aee804f",
+    "work/display-reliability/post-color/revision1/startup-policy-dmesg.txt": "93add518257c10a404aeb1182e8258bba0edd718a2513ceecc45544fcc361bbb",
+    "work/display-reliability/post-color/source-inputs.json": "a2fb5b866b2048fb1e3da6365c60b89bb2c19d7d35e001fab95c4ca1bf9c5eb8",
+    "work/display-reliability/post-color/source0.trace": "4d7fe09015fbb8bbdec030bc7363b235a9ceb46ad92a00bb248fd6e950b9dfae",
+    "work/display-reliability/post-color/source1.trace": "a157ffae63051ed7c74ee415cb564d1cc4918b114c9b748936a82b222ed2d60e",
+    "work/display-reliability/post-color/startup-policy-dmesg.txt": "23c31aaef671769a9cdf6abf1555a126198fab7e874b3d18cb3a5e7ca58b37e0",
+    "work/display-reliability/post-color/startup.jpg": "73274a9efae1b16bb1eafedb654eebb65f48379487979775fe6946c22525e651",
+    "work/display-reliability/post-color/startup.jpg.capture.json": "404a9858aefd73c4c1d5a8fcb38d38b764204a98330d0f3dc74a0a9105fd6ffd",
+    "work/display-reliability/post-color/startup.jpg.helper.log": "080bd024a9ea1e5f38d06ddf750096aa2d573394d63edaa9ee78c75b68b6d270",
+    "work/display-reliability/post-color/startup.jpg.supervisor.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

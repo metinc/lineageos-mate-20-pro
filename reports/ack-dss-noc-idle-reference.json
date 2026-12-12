@@ -1,0 +1,19 @@
+{
+  "status": "source_comparison_only_not_a_scanout_retirement_signal",
+  "inputs": {
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_dpe.c": "498b2d4479bc606e7f18cc6499a05157dff0d6242a85377c9851c4eb33de6a0b",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_fb_config.h": "8eb1a1839aab977a09576e75c39939891d20a50183281ed27d06bd471cfed038",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_dpe.c": "083eab5afd040217e47d32ff450dd77cb1514c14fb5f48ff22d2c5cfbc522b59",
+    "work/kernel/source/arch/arm64/configs/Mate20_kirin980_defconfig": "1f53f5a6a7841ffeb01e064a8cf00b5082b4c1b932c1d35dc4ca8d50ba5aaf29"
+  },
+  "observations": [
+    "The official HarmonyOS source enables DSS bus idle control for the V501 display configuration; the older Mate20 Kirin980 defconfig selects V501.",
+    "Both newer and older source request NOC idle and poll bit 13 when entering the idle state.",
+    "The newer source makes the request on the shared-clock disable path and reference-counts users; the displayed caller does not use the return value before disabling clocks."
+  ],
+  "limitations": [
+    "No proof that the newer source exactly matches the installed Huawei firmware.",
+    "These source observations do not define the meaning of the bit for in-flight display reads or a particular buffer.",
+    "The request changes a shared power state; it is not evidence for a non-disruptive per-frame retirement mechanism and was not exercised on the device."
+  ]
+}

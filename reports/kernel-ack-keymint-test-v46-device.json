@@ -1,0 +1,58 @@
+{
+  "status": "cpu_temperature_observer_live_reference_returned",
+  "before_boot_id": "edc11603-1bd2-45cd-9c2d-bf6bded06441",
+  "battery_capacity": 100,
+  "battery_temperature": 310,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "2e22dc6c7bbf163e7b68b1ad27e6026e67143da66da8af5d4f8f160b9ffe1feb",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-02e370d76e07/kernel.img",
+  "kernel_sha256": "02e370d76e07f9234c43341511491868ad5e08bdf7afea758b89d18d4bd39a0a",
+  "kernel_build_id": "6e1083e4190d3692353c07d305216c525ff603c3",
+  "system_image": {
+    "path": "artifacts/android17-ack-graphics-system-8f57c7619366/system.img",
+    "sha256": "8f57c76193667dc932bac9cda3e487d6dcc98f7537018e09674f11c69ce5de72",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "e2ae683acf3edca557e7df94e42a7c1d3c3034c2d686b0c592a69f7a4bd83207",
+  "battery_nv_preflight": {
+    "boot_id": "edc11603-1bd2-45cd-9c2d-bf6bded06441",
+    "cycle_hundredths": 53,
+    "learned_full_uah": 3897301,
+    "helper_sha256": "f8cb4b6d6a6db2e475308d92bd3552194312e021ca7b9408677fcd2520488387",
+    "raw_sha256": "335a65cc72a074e250419dd956c6461ada527d929e018fba61c4f183bb8a7007",
+    "path": "work/kernel-ack-6.18/keymint-test-v46-device/preflight-battery-nv.bin"
+  },
+  "graphics_vendor_image": {
+    "path": "artifacts/android17-ack-graphics-vendor-4e4ac2d25de5/vendor.img",
+    "sha256": "4e4ac2d25de58fe6cd6655f994eaa3acdd925e89fa4cbd20665123f72225c08b",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-13T19:44:35.358733+00:00",
+  "flash_returncode": 0,
+  "flash_output": "edc11603-1bd2-45cd-9c2d-bf6bded06441\n100\n310\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.207 secs (121574028 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "26e1bad2-40eb-4015-b230-26a4e30c328b",
+  "online_cpus": "0-7",
+  "kernel_taint": 0,
+  "ufs_gear": "HS_GEAR3",
+  "cluster0_temp_millic": 40000,
+  "cluster1_temp_millic": 40000,
+  "reference_kernel_restored": true,
+  "reference_partitions_readback_verified": true,
+  "cpu_frequency_control_tested": false,
+  "thermal_cooling_enabled": false,
+  "sensor_evidence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v46-device/cpu-temperature.txt",
+    "sha256": "3b98c2ab8f2258f1679d8344a4c8b84dc70eb968d64693c7a506602544acf8c0"
+  },
+  "reference_return_boot_id": "ab7d2626-b371-4647-b533-c97113fefe23",
+  "reference_android_boot_completed": true,
+  "reference_snapshot": {
+    "path": "work/kernel-ack-6.18/keymint-test-v46-device/reference-thermal-frequencies.txt",
+    "sha256": "ebc09a6f6e6c272aa130cef19f10812ff13c9532eed42732cee4c745c9fa36a2",
+    "comparison": "separate boot and load; not simultaneous temperature verification"
+  }
+}

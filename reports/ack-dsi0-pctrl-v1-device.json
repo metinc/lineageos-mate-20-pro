@@ -1,0 +1,73 @@
+{
+  "boot_id": "36aeef98-e9b1-4d74-80d8-781c475e4e1a",
+  "kernel_build_id": "b4c6b4bfffb5dc9b667656b21fb6f512f5f85067",
+  "kernel_sha256": "d742bd510c1c47064c6237b2f739172144e98d1c2a659798c526d99d15011691",
+  "status": "pctrl_live_clock_lease_and_native_stop_count_device_verified",
+  "boot_report": "reports/user-android17-261118091910381189.json",
+  "default": "LYA_DSI_PCTRL=1 in unified wrapper; 0 disables.",
+  "source_comparison": [
+    "Actual HarmonyOS4 and EMUI9 pctrl_dphytx_stopcnt_config bodies executed with installed primary single-DSI command panel inputs; 377 rates8–384MHz agree with native calculation.",
+    "Installed DT and newer CRG/PCTRL headers establish mux0x100 bit0, always-on gates0xf8 bits10/5, /5 fixed factor, PTP divider0xd8 low4, PCTRL latch/status0x28/2c bit31 and PERI_CTRL29+0x78 full32-bit stop count."
+  ],
+  "ownership": [
+    "One private composite clock in the sole PERICRG owner explicitly adopts the live branch, retains selected PPLL0/PPLL2 CCF parent references and freezes observed mux/divider. No shared mux, rate or gate writes; no release API.",
+    "Only the bound stopped/drained panel client may initialize timing, with commit mutex, IRQ exclusion, parent power/voltage checks and all DSI0 clocks held. Writes only PCTRL+0x78 with readback; uncertain errors fault the path and pin dependencies.",
+    "Huawei formula uses41 * actual_pclk / 320000000. The denominator is the uncompressed panel pixel rate, not LDI rate divided by3; nominal80MHz is not substituted for the measured clock."
+  ],
+  "host_validation": [
+    "Actual CCF callbacks exercise parent retention, changed mux/divider, each missing gate/status, root failure and sticky fault rejection.",
+    "Actual public initialization callback exercises client/readiness/clock-state rejection, neighboring-register preservation and dropped-write fault pinning/no replay.",
+    "DSI0, ULPS and staging tests pass, plus Python/shell syntax and diff checks. Kernel24-job build passed after correcting a const parent pointer; initial failed compile did not flash."
+  ],
+  "device_validation": [
+    "Calibrated image booted Android. Startup plus explicit wake cycles logged count10→10, pclk82999999Hz, mux1(PPLL0), divider4, held1. Host/PHY restoration and completed-frame LDI checks succeeded.",
+    "Camera contact sheet inspected: two dark intervals, returned Settings and changed rows after scrolling. Brightness1003→0→1003 twice, SurfaceFlinger PID3074 unchanged, boot_completed1, kernel taint0; no captured kernel fault signatures.",
+    "Wi-Fi IPv4192.168.5.108 and one packet to1.1.1.1 succeeded with0% loss."
+  ],
+  "limitations": [
+    "Live-branch adoption only; no cold PCTRL gate/mux reconfiguration or power release. Remaining DSS leaves and cold pipeline initialization remain open.",
+    "Short screen cycling does not prove full integrated suspend or corruption/stutter acceptance; reference optical controls also show moving-text doubling/bands."
+  ],
+  "inputs": {
+    "device/huawei/lya/ack/display/lya-boe-pctrl.h": "dd46c0f7c2d90b8a7e02061491876f7f8132dbfae013ead844afcf4fe3b7674e",
+    "device/huawei/lya/ack/display/lya-dsi0-resources.h": "f8b1f66673170d4f0250fdf9197b989effd0fa7f1420f626ae51e750ad15c4e3",
+    "device/huawei/lya/ack/display/lya-dss-panel.inc": "7b8ffc798ca05d8979002fdb482940238c7609ac8096df10ea2935a48e13799c",
+    "device/huawei/lya/ack/usb/lya-dsi0-clocks-owner.inc": "c2b0deb04dee67c93dca348d9b43c46098e18358d3c64514b9caf51aaf94132f",
+    "device/huawei/lya/ack/usb/lya-dsi0-pctrl-owner.inc": "73b553e9a2d588c2e277de1b6a5519721d2c0fb6d2bd929c847222b9f04d88a3",
+    "scripts/test_ack_dsi0_pctrl.py": "83332f68320ecda0b18dcab602fd79233fc809eb7124c585d5cf2b21531e4ea3",
+    "scripts/build_ack_unified_kernel.sh": "24137b0c61546da12315e9da18cd921dfd56685bda594d3ca2a2a336284825b8",
+    "scripts/ack_unified_display_overlay.py": "e5377eec49241e0e669a08acf8274ab427b2705312c4c21d9a64968d2d52143d",
+    "work/root-recovery-20261111/ufs-reference/live.dtb": "b104acf970c633d53634bad116d8bde3bda5ec35835b0a86bd6bf35e863a1e9d",
+    "work/reference/huawei-lya-harmony4/display-clock-selected/Code_Opensource/kernel/drivers/hisi/ap/platform/kirin980/soc_crgperiph_interface.h": "b4ac603ede0fe66bf47c58b908d323ca6be02cc0d48ac3db89abbd93dfe94235",
+    "work/reference/huawei-lya-harmony4/display-clock-selected/Code_Opensource/kernel/drivers/hisi/ap/platform/kirin980/soc_pctrl_interface.h": "b4e17b0f144768ea87b2846b55e6f084133baf6838ed113af50c8d6d71860dd5",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_mipi_dsi_v501.c": "85dc7837fc1a9a3869f6da554cf90b959767cfc8ff8fa458667593c53623ce18",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_mipi_dsi_v501.c": "0ecd8864c3a05c97a0e0b761a0dac62de6eae1c65f5b3779d8059649b50250e3"
+  },
+  "reference_return": {
+    "status": "verified_without_physical_assistance",
+    "boot_id": "579e9703-09f6-41f0-beac-10c781108699",
+    "root_uid": 0,
+    "boot_completed": 1,
+    "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+    "full_kernel_ramdisk_hashes": "matched",
+    "battery_capacity_percent": 100,
+    "battery_temperature_c": 33,
+    "host_usb": "ADB had just enumerated before an unnecessary repository-matched host xHCI rebind; re-enumerated and full integrity checks passed. Future reset commands must atomically skip when any phone ADB serial is present."
+  },
+  "evidence": {
+    "work/display-reliability/pctrl/android-start-v2.log": "09d490eb562d14e9f7c84e6967f1c1c1b877b07fe1914140b9b2442ae7733494",
+    "work/display-reliability/pctrl/android-start.log": "5bc6a4018ff5d09e8e93c99ca57e3cfc4838b6716c55e9fc8c5d57df8b834d03",
+    "work/display-reliability/pctrl/contact.jpg": "04d89b6c0ff6ff7b753929172e906a7cde04944360e0a792ed12d2d0d3aa9f7d",
+    "work/display-reliability/pctrl/cycles.mkv": "a5c221cda6a68934a57f0b3a26ca45358d841a2a8c50dcf75cb91d6f78bcac87",
+    "work/display-reliability/pctrl/cycles.mkv.capture.json": "65f0e0a5566a18b2a6b14d4751995370146602220a8398cce5f7a4e12821e85f",
+    "work/display-reliability/pctrl/cycles.mkv.helper.log": "650a6b1e752ab278c38b7a96083d875fdc003efedcacf70172c270e4054dac09",
+    "work/display-reliability/pctrl/cycles.mkv.supervisor.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "work/display-reliability/pctrl/cycles.sh": "14a1d74f66b2fe578a348c8ead65c892a9e2215cb5f21302def6c1445a4d423d",
+    "work/display-reliability/pctrl/cycles.txt": "d189b0e0de32fcb1568901ec9ccba1ff41004baa9b1435f7734d0582921b9763",
+    "work/display-reliability/pctrl/native-dmesg.txt": "b534e2db66a2dda9d8f258af2911ed8d20e85046a39317f5a8a10cd6f18cff69",
+    "work/display-reliability/pctrl/native-notes.bin": "57394a0366c81e8d16c0b4ac044a88ca8414fcbc902101a12195cbbfe421e1a0",
+    "work/display-reliability/pctrl/post-dmesg.txt": "48008f10d186844413ce5a8d8904c8c1f68549f21122512e0e47cece0a0ce181",
+    "work/display-reliability/pctrl/post.txt": "3c7f94cb9d139b97057d990634f8cc61cdddd2af9ea0699ae13a2aeaa7dfda6a",
+    "work/display-reliability/pctrl/reference-return.txt": "0c59f34fffb4bc5ca11c6901f0f7c799a92d8a32d2502c5c6ab8746a2a89b18e"
+  }
+}

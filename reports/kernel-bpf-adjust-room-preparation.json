@@ -1,0 +1,248 @@
+{
+  "status": "joint_kernel_modules_and_ramdisk_host_verified_not_device_tested",
+  "created_utc": "2026-11-08T23:08:30.766488+00:00",
+  "kernel_release": "4.9.148-lya-diag-20261108+",
+  "build_report": "reports/kernel-bpf-adjust-room-build.json",
+  "callback_test_report": "reports/kernel-ufs-abi-after-tests.json",
+  "console_test_report": "reports/kernel-screen-console-host-tests.json",
+  "jit_test_report": "reports/kernel-bpf-test-run-jit-regression.json",
+  "hhee_test_report": "reports/kernel-bpf-jit-hhee-host-tests.json",
+  "tailcall_test_report": "reports/kernel-bpf-test-run-tailcall-regression.json",
+  "source_state": {
+    "created_utc": "2026-11-08T23:03:38.689643+00:00",
+    "changed_source_hashes": {
+      "net/core/filter.c": "4d1c1a0ad0d418a88d3883cb711f8760b10f443c0e5e99ea95ad6a1b664ef8dc",
+      "include/uapi/linux/bpf.h": "7aa96fe43e5013a542c09995c7f4357da4a4e7c9c329ad6281f6778cc5ebb9b1"
+    },
+    "before_source_hashes": {
+      "net/core/filter.c": "19786f492d420bd00081dd6a05812160647e141c8839d21a6cf0f5244197d245",
+      "include/uapi/linux/bpf.h": "0231d4f65c54c9a92b10450e58f0746ab69ac75504fc89b6fc994aa5b688be92"
+    },
+    "patch": "patches/kernel-features/0014-bpf-add-tc-skb-adjust-room.patch",
+    "patch_sha256": "ea128cb8b152130144e61b5bc0373beed500d9663d48eb269864202fe357ca16",
+    "patch_roundtrip_verified": true,
+    "parent_source_state": "work/kernel-bpf-change-head/source-state.json",
+    "parent_source_state_sha256": "573fcd4eb818289d5a0bc242e63261ab320b211fac52fc971c41bee72721a7ae",
+    "preserved_feature_sources": {
+      "arch/arm64/net/bpf_jit_comp.c": "a0d987f99a589f8bd8677b19a4a3cce86ff9737b6d06b4e361c9b64bbf7d567b",
+      "include/linux/filter.h": "52459dee6c78629caf66ddc5758df04981300b3e27e9ab2ec8c6a0f50afbf5a2",
+      "kernel/bpf/core.c": "b7acae8f39af91286fefcc40a5a2ce6fa858456c6504bea7e9de533784effa96",
+      "kernel/kallsyms.c": "4f2e17f65ae9daabd6b6dbdc40bb87e20c303d5058ed901793540d68f8417b0c",
+      "net/core/sysctl_net_core.c": "1426e18ab916ea7394556d557cab7f7c28304f607b43d934d49e21be8b3c2564",
+      "kernel/bpf/lpm_trie.c": "aa3caf08fd00f1f9de486eb3d5b83f48a3aa9f5e604cd653e57eb6d76d88ac2d",
+      "kernel/bpf/helpers.c": "399544b64b366848329dd38cb29adceb4a7a4ddca40769ba1fb7e6d4837678a6",
+      "kernel/trace/bpf_trace.c": "585a5a0346269af2d7c4498f227a514775815cd68c4030051dd7d154c64163ad",
+      "kernel/bpf/bpf_lru_list.c": "8de4c45881bd8bdca258575e4ebe315d33097bde2cc3f76054230f304d160839",
+      "kernel/bpf/bpf_lru_list.h": "d30b1fb6fd1dab4427db1d796f9eabf6aee3b5e902cc77cd95e359be617c93d3",
+      "kernel/bpf/hashtab_lru.c": "c287b1540140c9585d174a2ba6bdf35a99ab65b4b0a9c5b9906992269411b25d",
+      "include/linux/list.h": "67fa1d6d046109d0886c08571b9454e32c208db2f2ada955828e2feaf2a99d69",
+      "include/linux/list_nulls.h": "6156d63ab837304b2e688907d9fb72e91aa7233ed1d2011b7e75db028d078c6f",
+      "include/linux/rculist_nulls.h": "32a2466a7eaafcc664d54210408279d0f4acdac0ee56d679fcdb3c490385e055",
+      "include/linux/module.h": "fb2848fc891af96ef778d34b546a84261535bfa6c005bacb2fbe674337a9915d",
+      "kernel/module.c": "678e1234a1d95a356985509196a3a03956b58443da445e9e06fabec0859359c7",
+      "include/linux/bpf.h": "3c1f1fc1954895110e1bd61d9cb69b9a712028552b67ada61030e44dddb437ed",
+      "kernel/bpf/syscall.c": "30bc154d29520d0bec2fca4df3adecaeaef809be0dfa6fff2adbf21496405500",
+      "net/Makefile": "8627193a49cba837d2a0b7e7d312abf95e53a27aadbec44ee8df08129d95068f",
+      "net/bpf/Makefile": "3423aa265b4df9e11f2c74c4ede38142e21fe62d65398d90e06d83c9ebf9b4a5",
+      "net/bpf/test_run.c": "17aa8072ac841865beb56b6d7379181808a711698e7768f1cd763cb3e6af79ef"
+    },
+    "configuration_delta": {},
+    "config_sha256": "aee9f910330a5d15ada2c06642b7849b6391730dbecea05922c03ac1e4d4787d",
+    "existing_uapi_values_preserved": true,
+    "unchanged_api_dependencies": {
+      "kernel/bpf/verifier.c": "573cf73b62fa224d07bfdafb91942d7e072430b414c49768103f31451eed2966",
+      "include/linux/filter.h": "52459dee6c78629caf66ddc5758df04981300b3e27e9ab2ec8c6a0f50afbf5a2",
+      "include/linux/skbuff.h": "c31ccf38293689d4d5b248db1707e5b52ea1d6229955e62bd6dcf90528097544",
+      "net/core/skbuff.c": "65d2862ffe015d85bd9ebeb15327a005cac488e057ba236d916e2bbd9c77f5ea"
+    },
+    "reference": {
+      "source": "work/kernel-4.14-review/source",
+      "commit": "48bda3e412ba343d546382a5f8dc02a00cbaef99",
+      "files": [
+        "net/core/filter.c",
+        "include/linux/skbuff.h",
+        "include/uapi/linux/bpf.h"
+      ]
+    },
+    "helper": {
+      "canonical_id": 50,
+      "name": "skb_adjust_room",
+      "program_types": [
+        "SCHED_CLS",
+        "SCHED_ACT"
+      ],
+      "mode": "BPF_ADJ_ROOM_NET=0",
+      "flags": 0,
+      "supported_deltas": "even signed values in[-4094,4094]",
+      "protocols": [
+        "ETH_P_IP",
+        "ETH_P_IPV6"
+      ],
+      "base_lengths": [
+        20,
+        40
+      ],
+      "zero_delta": "Full path: possible COW/pull/linearize, UNNECESSARY reset, GSO DODGY/segs0; no logical byte growth.",
+      "errors_in_check_order": [
+        {
+          "condition": "nonzero flags",
+          "errno": "EINVAL",
+          "value": 22
+        },
+        {
+          "condition": "signed delta outside[-4095,4095], including INT_MIN",
+          "errno": "EFAULT",
+          "value": 14
+        },
+        {
+          "condition": "odd delta",
+          "errno": "EINVAL",
+          "value": 22
+        },
+        {
+          "condition": "unsupported mode/protocol/encapsulation, shared descriptor, invalid MAC/network/base-header geometry, insufficient shrink length, u16 header overflow, non-GSO size/u32 overflow or unsupported GSO/MSS",
+          "errno": "ENOTSUPP",
+          "value": 524
+        },
+        {
+          "condition": "allocation/prefix pull/linearization failure",
+          "errno": "ENOMEM",
+          "value": 12
+        }
+      ]
+    },
+    "scope_notes": [
+      "skb->protocol chooses the fixed20/40-byte base length; replacement IP bytes need not yet match metadata, as required by CLAT after helper31.",
+      "MAC header must be set and equal skb->data; descriptor users must be1. Shared backing data is supported through real COW.",
+      "Even deltas preserve payload byte parity. The local post-pull checksum update also uses the removed block offset.",
+      "CHECKSUM_COMPLETE is updated for removed bytes, PARTIAL only becomes NONE for a negative post-pull checksum start, and UNNECESSARY becomes NONE with csum_level0 on success.",
+      "TCP-GSO must match IPv4/IPv6 metadata; only TCP, DODGY, ECN and FIXEDID type bits are accepted. MSS arithmetic excludes zero and GSO_BY_FRAGS; segment count is reset.",
+      "The prefix is pulled before memmove, and a GSO frag_list is linearized before growth/MSS mutation. Errors may retain changed backing allocation or fragment topology.",
+      "Transport header follows network header only when initially equal; other absolute payload-header/checksum-start locations are retained by the reference push/pop approach.",
+      "Before growth, rounded COW nhead must keep MAC/transport offsets below the u16 unset sentinel and network/PARTIAL-checksum-start offsets within u16. The wrapper preserves an initially unset transport header on success and failure.",
+      "All returns refresh data_end. Existing verifier invalidation covers register and stack-spilled packet pointers; the verifier source is unchanged.",
+      "Existing helper31/checksum translation code is unchanged. Full CLAT chain correctness must be tested independently and is not implied by helper50.",
+      "No live attachment, network operation, build, flash or version-gate change is performed by this source-state script."
+    ]
+  },
+  "helper_host_report": "reports/kernel-bpf-adjust-room-host-tests.json",
+  "change_head_host_report": "reports/kernel-bpf-adjust-room-change-head-regression.json",
+  "test_run_host_report": "reports/kernel-bpf-adjust-room-test-run-regression.json",
+  "prior_source_preservation": {
+    "kernel/bpf/lpm_trie.c": "aa3caf08fd00f1f9de486eb3d5b83f48a3aa9f5e604cd653e57eb6d76d88ac2d",
+    "kernel/bpf/helpers.c": "399544b64b366848329dd38cb29adceb4a7a4ddca40769ba1fb7e6d4837678a6",
+    "net/core/filter.c": "19786f492d420bd00081dd6a05812160647e141c8839d21a6cf0f5244197d245",
+    "kernel/trace/bpf_trace.c": "585a5a0346269af2d7c4498f227a514775815cd68c4030051dd7d154c64163ad",
+    "kernel/bpf/bpf_lru_list.c": "8de4c45881bd8bdca258575e4ebe315d33097bde2cc3f76054230f304d160839",
+    "kernel/bpf/bpf_lru_list.h": "d30b1fb6fd1dab4427db1d796f9eabf6aee3b5e902cc77cd95e359be617c93d3",
+    "kernel/bpf/hashtab_lru.c": "c287b1540140c9585d174a2ba6bdf35a99ab65b4b0a9c5b9906992269411b25d",
+    "include/linux/list.h": "67fa1d6d046109d0886c08571b9454e32c208db2f2ada955828e2feaf2a99d69",
+    "include/linux/list_nulls.h": "6156d63ab837304b2e688907d9fb72e91aa7233ed1d2011b7e75db028d078c6f",
+    "include/linux/rculist_nulls.h": "32a2466a7eaafcc664d54210408279d0f4acdac0ee56d679fcdb3c490385e055",
+    "arch/arm64/net/bpf_jit_comp.c": "a0d987f99a589f8bd8677b19a4a3cce86ff9737b6d06b4e361c9b64bbf7d567b",
+    "include/linux/bpf.h": "3c1f1fc1954895110e1bd61d9cb69b9a712028552b67ada61030e44dddb437ed",
+    "include/linux/filter.h": "52459dee6c78629caf66ddc5758df04981300b3e27e9ab2ec8c6a0f50afbf5a2",
+    "kernel/bpf/core.c": "b7acae8f39af91286fefcc40a5a2ce6fa858456c6504bea7e9de533784effa96",
+    "kernel/bpf/syscall.c": "30bc154d29520d0bec2fca4df3adecaeaef809be0dfa6fff2adbf21496405500",
+    "kernel/kallsyms.c": "4f2e17f65ae9daabd6b6dbdc40bb87e20c303d5058ed901793540d68f8417b0c",
+    "net/core/sysctl_net_core.c": "1426e18ab916ea7394556d557cab7f7c28304f607b43d934d49e21be8b3c2564",
+    "include/uapi/linux/bpf.h": "0231d4f65c54c9a92b10450e58f0746ab69ac75504fc89b6fc994aa5b688be92",
+    "include/linux/module.h": "fb2848fc891af96ef778d34b546a84261535bfa6c005bacb2fbe674337a9915d",
+    "kernel/module.c": "678e1234a1d95a356985509196a3a03956b58443da445e9e06fabec0859359c7",
+    "net/Makefile": "8627193a49cba837d2a0b7e7d312abf95e53a27aadbec44ee8df08129d95068f",
+    "net/bpf/Makefile": "3423aa265b4df9e11f2c74c4ede38142e21fe62d65398d90e06d83c9ebf9b4a5",
+    "net/bpf/test_run.c": "17aa8072ac841865beb56b6d7379181808a711698e7768f1cd763cb3e6af79ef"
+  },
+  "module_report": "reports/kernel-bpf-adjust-room-modules.json",
+  "linked_scsi_mq_ops": "585a5a0346269af2d7c4498f227a514775815cd68c4030051dd7d154c64163ad",
+  "linked_object_symbols": {
+    "map_idr": 18446743524124329384,
+    "prog_idr": 18446743524124329280,
+    "htab_lru_map_alloc": 18446743524089693400,
+    "bpf_lru_pop_free": 18446743524089696120,
+    "bpf_jit_compile": 18446743524088618728,
+    "bpf_int_jit_compile": 18446743524088618736,
+    "bpf_prog_kallsyms_add": 18446743524089633504,
+    "bpf_prog_kallsyms_del": 18446743524089633992,
+    "bpf_jit_current": 18446743524130599480,
+    "bpf_jit_limit": 18446743524124130840,
+    "bpf_jit_kallsyms": 18446743524124130828,
+    "hhee_lkm_text_update": 18446743524089325864,
+    "bpf_prog_test_run_skb": 18446743524106938832,
+    "bpf_skb_change_head": 18446743524106882448,
+    "bpf_skb_adjust_room": 18446743524106883544
+  },
+  "jit_hhee_call_relocation": [
+    "2d78: R_AARCH64_CALL26\thhee_lkm_text_update"
+  ],
+  "raw_image_sha256": "3ee0c28af27a555e0986e62948ab157e0042fe5d2fa80df657544ac6a5e4f203",
+  "patches": {
+    "patches/kernel/0021-lya-early-screen-console.patch": "2368c733fbea2cceab487f2b60dbe534211d09725dab616a55b9909cd542c6c0",
+    "patches/kernel/0022-lya-screen-console-handoff.patch": "ddf349c126a2cb49e16d653ec972d7f11c245d0cf867526d37ab691b0383e29d",
+    "patches/kernel/0024-hisi-block-fixed-callback-abi.patch": "85df0d7a3b122c2bbb6cec1426328e6b7e31e7f0252540ef4b8cde36d18c4802",
+    "patches/kernel/0025-modem-restore-phy-firmware-load.patch": "c512aabdd9b376e5ffb9ca6140d3e2df4ed5a34feede9cfdae16d7907f7315f3"
+  },
+  "required_ramdisk_sha256": "bf9c0079b07f4f565123481bca516bf5357d3c80eade4fbb95848504cb6fcbfa",
+  "previous_ramdisk_sha256": "b64d3a7d40da0bd9b3eecf14a9556a314321dc2bae363f5332f6ef39cdf2e007",
+  "required_modem_driver_sha256": "40590bb074bdb28f9152bb5712854c2dba17f55106ba5a412d0e334d27848d7d",
+  "ramdisk_changed_members": {
+    "overlay.d/sbin/lya-candidate-balong_modem.ko": "6eeffda19e4ac7a57bd5a64df6e63c983a0c4efbb6f861c42d587ba4c7774953",
+    "overlay.d/sbin/lya-candidate-sw.ko": "6dd62e48f09becbb33854d5e89f7b1b6fded76bdce2da536727f6e0c0d78939e"
+  },
+  "ramdisk_other_entries_preserved": 1705,
+  "module_imports_verified": 389,
+  "diagnostic_only_behavior": "Early text console; native display and late power cleanup enabled.",
+  "feature_patch": {
+    "path": "patches/kernel-features/0014-bpf-add-tc-skb-adjust-room.patch",
+    "sha256": "ea128cb8b152130144e61b5bc0373beed500d9663d48eb269864202fe357ca16"
+  },
+  "limitations": [
+    "TC-only helper50: NET mode, flags zero, even deltas, IPv4/IPv6, COW and TCP GSO; pointer invalidation preserved. Hardware validation pending; full Android17 loader and networking remain open."
+  ],
+  "files": {
+    "module-signing.crt": {
+      "bytes": 1883,
+      "sha256": "03a665481ac4c4d58bf20e0caea702a96a48891baa72dfb8915a287e807074f4"
+    },
+    ".config": {
+      "bytes": 167705,
+      "sha256": "aee9f910330a5d15ada2c06642b7849b6391730dbecea05922c03ac1e4d4787d"
+    },
+    "Module.symvers": {
+      "bytes": 733598,
+      "sha256": "de9b18f5d2020ccccc4d04ae3ad3a3953518e47a1bcee2899fb072a82feeae82"
+    },
+    "Image.gz": {
+      "bytes": 15201857,
+      "sha256": "af06968d98a09685af42b8e12409b297edd0b8bb315a2352dba38b584b82c76d"
+    },
+    "kernel.img": {
+      "bytes": 25165824,
+      "sha256": "519e7913fdf73183836f15f0cd0ae2e38f7b9d2c97b1d6576c434c98ef1ed32b"
+    },
+    "recovery_ramdisk.img": {
+      "bytes": 33554432,
+      "sha256": "bf9c0079b07f4f565123481bca516bf5357d3c80eade4fbb95848504cb6fcbfa"
+    },
+    "System.map": {
+      "bytes": 7119014,
+      "sha256": "b953428c18c89bb175d72e5954c33ed883182d9416e1b6be929e97d88471ffad"
+    },
+    "vmlinux": {
+      "bytes": 422172312,
+      "sha256": "e7a3a250c1501208ea30e063eed5925b03290d48126c7a2dbd7e0e2a6b4d738a"
+    },
+    "modules/hisi_dummy_ko.ko": {
+      "bytes": 3987,
+      "sha256": "c9dd77f8678313918ae44b8f694543addfd5728f6067199db5ee223df01bf027"
+    },
+    "modules/sw.ko": {
+      "bytes": 87083,
+      "sha256": "6dd62e48f09becbb33854d5e89f7b1b6fded76bdce2da536727f6e0c0d78939e"
+    },
+    "modules/balong_modem.ko": {
+      "bytes": 5391203,
+      "sha256": "6eeffda19e4ac7a57bd5a64df6e63c983a0c4efbb6f861c42d587ba4c7774953"
+    }
+  }
+}

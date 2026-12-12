@@ -1,0 +1,70 @@
+{
+  "reference_boot_id": "9ee945fc-4c4c-43b9-a2bb-9f435bdfa74e",
+  "reference_checks": "root, boot completion, full kernel/ramdisk hashes and notes hash matched; reference reconnected at 2437 MHz with BSSID any and passed router/Internet pings.",
+  "ack_report": "reports/user-android17-261117131314963767.json",
+  "ack_boot_id": "7c4ad112-31db-4e1a-bbf3-bbd43665c74f",
+  "radio_comparison": {
+    "reference": {
+      "auth_requests": 1,
+      "valid_fcs": 1,
+      "post_auth_ack_deltas_us": [
+        472
+      ]
+    },
+    "ack": {
+      "auth_requests": 4,
+      "valid_fcs": 4,
+      "post_auth_ack_deltas_us": [
+        472,
+        475,
+        473,
+        480
+      ]
+    }
+  },
+  "first_80211_auth_frame_including_fcs_byte_identical": true,
+  "result": "Reference receives successful auth/association responses; ACK sees correlated MAC ACKs but no auth response, including expanded phone-address management filter. Both use 1 Mbps CCK long preamble.",
+  "cold_wlan_control": "5-GHz disassociation reason 3 captured with matching ACK 79 us later; after full WLAN off/on the pinned 2.4-GHz first join still fails. Temporary pin later verified null and 5-GHz validated framework Internet and 2/2 router/Internet IP pings restored.",
+  "capture_extension": "Optional phone-MAC argument enables control frames and captures phone management/data headers at snaplen=96; ordinary AP management-only capture remains snaplen=512.",
+  "reference_control_access": "Initial abstract socket reply blocked by SELinux AVC wpa_hisi->magisk sendto. Global setenforce/live policy writes failed; Enforcing remained active. Reference client compile variant sets only its own socket-create context to wpa_hisi; succeeds without global policy or process-domain changes.",
+  "usb": "Later host log shows repeated phone descriptor-read -110 and disconnect/re-enumeration, not proof of another fatal xHCI crash. A fixed-controller helper was tried once; do not equate a stale adb devices row with a working transport. ACK gadget uses Google VID 18d1, not only Huawei 12d1.",
+  "ap": "User identifies UniFi AP-AC-Pro; firmware/log access unknown. User authorized an independent PC hotspot.",
+  "next": "Independent WPA2 2.4-GHz PC AP already associates and supplies DHCP/local packets; Internet forwarding awaits scoped firewall helper sudo installation. Continue repeated/cross-band tests after routing is working.",
+  "captures": {
+    "work/wifi-reference-2g-control-20261117/restored.txt": "6f2136a7c47ddee7d77cb6fa9cfe920acbcefa43bfecac6528a2c0d8f8eb957e",
+    "work/wifi-reference-2g-control-20261117/radio.adapter.txt": "970966ed560014d2f3f88dcea15138529d7dd2080dca8fe6ffc84652839f7cf6",
+    "work/wifi-reference-2g-control-20261117/control-probe.txt": "bab33fc3c54816e72966f239bfbea0b5d6a616c479e32d50d2a24963cfacca05",
+    "work/wifi-reference-2g-control-20261117/before.txt": "6c487850220ce722e42f539c48c997e0e075d9a229d3431f3cd43efd450a741d",
+    "work/wifi-reference-2g-control-20261117/vendor-client-probe.txt": "38cd1021aaef1c931a8408477a725903d8e7252983e99be2af07d6ba792503ad",
+    "work/wifi-reference-2g-control-20261117/control-ready.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "work/wifi-reference-2g-control-20261117/radio.pcap": "ee02035b552a7b4fc9c54bfe46855bb4c753d5f23ca135651b384290b6a7c6f4",
+    "work/wifi-reference-2g-control-20261117/reference-socket-context.txt": "39b87c9fb5f6093c00feeed9d3ac1f0746a9121b2cb8c2773b44892d24be7792",
+    "work/wifi-reference-2g-control-20261117/band-2g.txt": "12a0fb03c939fede1535e212150affd069accb5f7389c9a40efc22ada9c2d71f",
+    "work/wifi-reference-2g-control-20261117/ready.txt": "9613847dd2ff2555a2b9bfe5cda47b841e35f05dc976c046715873ae9f3f0982",
+    "work/wifi-reference-2g-ack-20261117/restored.txt": "4babf300be72cf8553baf14763fe0573a33b48ec4c8768e6116aa448eb9d14d6",
+    "work/wifi-reference-2g-ack-20261117/radio.adapter.txt": "970966ed560014d2f3f88dcea15138529d7dd2080dca8fe6ffc84652839f7cf6",
+    "work/wifi-reference-2g-ack-20261117/before.txt": "6c487850220ce722e42f539c48c997e0e075d9a229d3431f3cd43efd450a741d",
+    "work/wifi-reference-2g-ack-20261117/radio.pcap": "c607a1c092a2114849a3dbc8f09f57b4e54eb5699e8b6b849cbc145537463e7c",
+    "work/wifi-reference-2g-ack-20261117/band-2g.txt": "b46198ec8b8c3b10cd33ae242222f20cdc7255c05187f501db086021748d9a09",
+    "work/wifi-ack-2g-macack-20261117/restored.txt": "aea2e42c3f526e4e5aa38ca744d790cab5e02fe79bfc298a853dabef42437dc6",
+    "work/wifi-ack-2g-macack-20261117/radio-capture.log": "ab615b7ecd5cff653d68bedc22e6f05754db87fba30b50b13d775b30f8c84e63",
+    "work/wifi-ack-2g-macack-20261117/initial.txt": "44690c05c66c8026748c74c0c24c1da7c3391ce51e0484154430e98967ef4b66",
+    "work/wifi-ack-2g-macack-20261117/radio.pcap.adapter.txt": "970966ed560014d2f3f88dcea15138529d7dd2080dca8fe6ffc84652839f7cf6",
+    "work/wifi-ack-2g-macack-20261117/radio.pcap": "084647353504ec01cda35224969c57e7ffcab321df5a6e21e939cbe99a01737b",
+    "work/wifi-ack-2g-macack-20261117/band-2g.txt": "95a799dd849514e6fb8238fe21eb67281a4d0a2673d405b53c0c5ff5ed0c77ec",
+    "work/wifi-ack-2g-header-20261117/restored.txt": "7cbf383985666e9b0fffe4f5249913fe84f6f3db9aa0cae26f5f142c8cac9db2",
+    "work/wifi-ack-2g-header-20261117/radio-capture.log": "73d64793167b8a13563c520e01ec28fa92983b7a5fbf3d664cd2f5e56ccfc862",
+    "work/wifi-ack-2g-header-20261117/initial.txt": "e466b4ff9283c5752cf333cfea86df9ea127d35006a0e61378647eda5746fab7",
+    "work/wifi-ack-2g-header-20261117/radio.pcap.adapter.txt": "970966ed560014d2f3f88dcea15138529d7dd2080dca8fe6ffc84652839f7cf6",
+    "work/wifi-ack-2g-header-20261117/radio.pcap": "3f9ee46ce6a02981e49ce38266031a9906c9ada9b45b685442ccec26084d11e8",
+    "work/wifi-ack-2g-header-20261117/band-2g.txt": "4bfa0a55e5ba884c543cfa22915aaa153dcdbbe9d221a6fb4ad20cba2c399fb5",
+    "work/wifi-ack-first-2g-20261117/first2g-capture.log": "442b1fa11dc8d4c2193c7286989b21514678cfbc9fdc8d5323873e89ae81fe08",
+    "work/wifi-ack-first-2g-20261117/first2g.pcap": "e76bafb00e121a6341078a527734d04f08a20e3cf1eadb8d9ac888d680518828",
+    "work/wifi-ack-first-2g-20261117/leave5g.pcap.adapter.txt": "e96025abecf37e2d4adeb4c791ee59a059d4aec1336b8cebe1bc0897ce402cc5",
+    "work/wifi-ack-first-2g-20261117/first2g.txt": "484d49c9de6b250541acda4d773ebc79eae278afd12d43d79c074d9b55d3afd1",
+    "work/wifi-ack-first-2g-20261117/first2g.pcap.adapter.txt": "970966ed560014d2f3f88dcea15138529d7dd2080dca8fe6ffc84652839f7cf6",
+    "work/wifi-ack-first-2g-20261117/final-restored.txt": "11c560ba7fdbe46101a34dde2dafba64d865558866652dd8504402e3bf4463c0",
+    "work/wifi-ack-first-2g-20261117/leave5g-capture.log": "1389728b79037aa207592552adbeee25372cafb95402fc8374c63b85332823c4",
+    "work/wifi-ack-first-2g-20261117/leave5g.pcap": "aa67c939fd20020c10ce17d4972fd5e957f4aa28ad8bdb62ef384c8373f3259c"
+  }
+}

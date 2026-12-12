@@ -1,0 +1,17 @@
+{
+  "status": "actual_huawei_success_traces_match_port",
+  "success_cases": 128,
+  "stdout": "MPHY_SETUP_VENDOR_TRACE_PASS 128 cases 588 failure positions\n",
+  "inputs": {
+    "work/kernel-screen-log/kernel/source/drivers/scsi/ufs/ufs-cancer.c": "59aa251f6824edbdc4066095a5ed8c187d2b271b4767319119d0d2936025ec3f",
+    "device/huawei/lya/ack/ufs/lya-ufs-mphy-setup.c": "196aa5d27687e52747a21d843f301a202f3b6f8ea1e285d3052d5865e186fe92",
+    "device/huawei/lya/ack/ufs/lya-ufs-mphy-setup.h": "16ec88625559b3780e79c738b80e54a40b31ff337e7d82eda80ffdda6186b64a",
+    "work/kernel-ack-6.18/ufs-port/setup-tests/test.c": "664daebe2e89690daf3cb0800f185cae613052646971f7257ba8596256c01ec8"
+  },
+  "scope": "Actual source function bodies with I/O stubs; does not execute UIC hardware or actual firmware upload.",
+  "hardware_tested": false,
+  "deviations": [
+    "Port stops on each callback error. Vendor ignores many errors.",
+    "Unexpected VS_mphy_disable readback is fatal in the port, only warned in vendor source."
+  ]
+}

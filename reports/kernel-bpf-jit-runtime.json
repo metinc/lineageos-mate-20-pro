@@ -1,0 +1,142 @@
+{
+  "status": "jit_test_lost_device_connection",
+  "created_utc": "2026-11-08T21:06:15.714981+00:00",
+  "boot_id": "41e73984-d832-4ac6-9f19-a079726de369",
+  "kernel_sha256": "00a9425bccbc6f7d8d8bca23722fb53f2c5b7eb86fc8938223925b60fd15c2b0",
+  "initial_sysctls": {
+    "bpf_jit_enable": 0,
+    "bpf_jit_harden": 0,
+    "bpf_jit_kallsyms": 0,
+    "bpf_jit_limit": 33554432
+  },
+  "tests": {
+    "interpreter/interpreter": {
+      "started_utc": "2026-11-08T21:06:17.457671+00:00",
+      "binary_sha256": "ea0d18ff7f27c4e5f11b6f58e090693f3cb6020b41f8b6bfe81d9a97e25ee3ce",
+      "mode": "interpreter",
+      "executed_on_device": true,
+      "returncode": 0,
+      "stdout": "BPF JIT execution probe EXPECT_JIT=0\nJIT_PROGRAM name=arithmetic id=5 jit=0 xlat=544 tag=ea1a16f1c76275c3\nPASS 32/64-bit arithmetic, zero extension, signed/unsigned branches and endian conversion\nJIT_PROGRAM name=packet_helpers id=6 jit=0 xlat=248 tag=acb80765730cfb4b\nPASS packet ABS/IND loads, stack spill, u32 random, 64-bit boottime and CPU helpers\nJIT_PROGRAM name=tail_callee id=7 jit=0 xlat=104 tag=7170be8717bf4222\nJIT_PROGRAM name=tail_0 id=8 jit=0 xlat=152 tag=f513bb52a0b27dce\nJIT_PROGRAM name=tail_max_minus_1 id=9 jit=0 xlat=152 tag=afdc634720d77261\nJIT_PROGRAM name=tail_empty id=10 jit=0 xlat=152 tag=03aaa5360a740b53\nJIT_PROGRAM name=tail_max id=11 jit=0 xlat=152 tag=59ba49123bf69ece\nJIT_PROGRAM name=tail_sign_bit id=12 jit=0 xlat=152 tag=4157bf1c6f965c53\nJIT_PROGRAM name=tail_u32_max id=13 jit=0 xlat=152 tag=ffd8bfb8c4b79317\nJIT_PROGRAM name=tail_high32_low0 id=14 jit=0 xlat=152 tag=78dbb62d9259564a\nJIT_PROGRAM name=tail_high32_low2 id=15 jit=0 xlat=152 tag=4262f890073da09c\nJIT_PROGRAM name=tail_high32_low3 id=16 jit=0 xlat=152 tag=e56bccfe914a47a3\nJIT_PROGRAM name=tail_high32_max_low0 id=17 jit=0 xlat=152 tag=584a19c3ed056022\nJIT_PROGRAM name=tail_depth id=18 jit=0 xlat=152 tag=1833c3126cbafbd7\nPASS tail-call indices including high32 values, empty slots and legacy depth34\nJIT_PROGRAM name=large_1200_adds id=19 jit=0 xlat=9704 tag=5216e83a9b0cfe8a\nPASS 32 large-program load/execute/close cycles; JIT byte range=0..0\nBPF_JIT_PROBE_PASSED\n",
+      "stderr": "",
+      "finished_utc": "2026-11-08T21:06:17.569432+00:00",
+      "passed": true
+    },
+    "interpreter/object": {
+      "started_utc": "2026-11-08T21:06:17.797395+00:00",
+      "binary_sha256": "bdf9b5b89a8966a52b75de96524079a763f7a82ea4ca1bbb9f636033ada41338",
+      "mode": "interpreter",
+      "executed_on_device": true,
+      "returncode": 0,
+      "stdout": "BPF object probe: temporary maps and programs; no attachment or pinning\nPASS metadata prefix sizes, zero extension, user faults and command boundaries\nPASS ARRAY/LRU/LPM metadata, ID enumeration, descriptor ownership and access modes\nPASS program IDs, truthful interpreter lengths, stable SHA1 tag and unsupported dumps\nPASS FD-independent map tags, program-held map lifetime and final RCU release\nPASS child UID65534/capability isolation, ID access checks and held-FD metadata; unprivileged_bpf_disabled=0\nPASS 2400 map lifecycles and 5000 concurrent enumeration attempts; opened=4450 disappeared-before-open=150\nBPF_OBJECT_PROBE_PASSED\n",
+      "stderr": "",
+      "finished_utc": "2026-11-08T21:06:17.928699+00:00",
+      "passed": true
+    },
+    "interpreter/lru": {
+      "started_utc": "2026-11-08T21:06:18.182990+00:00",
+      "binary_sha256": "7ac40ff967811e4244ab9edcbcb31d6537b37679259169bc37ebd74a7ef63407",
+      "mode": "interpreter",
+      "executed_on_device": true,
+      "returncode": 0,
+      "stdout": "PASS LRU attributes and unimplemented type/flags rejected\nPASS LRU packet reference, syscall non-touch, eviction, values and iteration\nObserved pinned stable Linux capacity-one BPF_EXIST eviction limitation\nPASS 3000 replacements with Android cache layout 4/4\nPASS 3000 replacements with Android cache layout 12/8\nPASS 20000 operations by 4 separate CPU-pinned processes\nPASS LPM map syscalls, capacity, prefix matching and iteration\nLRU_PROBE_PASSED\n",
+      "stderr": "",
+      "finished_utc": "2026-11-08T21:06:18.304990+00:00",
+      "passed": true
+    },
+    "interpreter/boottime": {
+      "started_utc": "2026-11-08T21:06:18.548969+00:00",
+      "binary_sha256": "cef446c5cc2e2594271f710fb3cbe83a6043ed4673f0f63b700fbb6a752f8d0b",
+      "mode": "interpreter",
+      "executed_on_device": true,
+      "returncode": 0,
+      "stdout": "BPF boottime probe: temporary maps and process-local socket filter\nPASS LPM map syscalls, capacity, prefix matching and iteration\nChecking verifier program type 8\nChecking verifier program type 3\nChecking verifier program type 1\nChecking verifier program type 6\nChecking boottime program type 1\nChecking boottime program type 3\nChecking boottime program type 6\nChecking boottime program type 8\nPASS boottime helper in four enabled program types; reserved IDs rejected\nKprobe program type unavailable as expected (CONFIG_KPROBES=n)\nCLOCK before=83761222383 helper=83761229675 after=83761236446\nCLOCK before=83761266133 helper=83761268738 after=83761272904\nCLOCK before=83761299467 helper=83761301550 after=83761305196\nPASS actual helper execution on three private datagrams\nSuspend/resume and concurrent execution are not tested.\n",
+      "stderr": "",
+      "finished_utc": "2026-11-08T21:06:18.596887+00:00",
+      "passed": true
+    },
+    "jit/jit": {
+      "started_utc": "2026-11-08T21:06:18.839190+00:00",
+      "binary_sha256": "0389e070762768d883d834e31308a5998f7b2835a64c2215fe8f8a3d40f72d65",
+      "mode": "jit",
+      "executed_on_device": true,
+      "passed": false,
+      "error": "Outer ADB timeout110s",
+      "finished_utc": "2026-11-08T21:08:08.941272+00:00"
+    }
+  },
+  "sysctl_range_checks": [
+    {
+      "key": "bpf_jit_enable",
+      "value": -1,
+      "write_returncode": 1,
+      "stderr": "",
+      "value_unchanged": true
+    },
+    {
+      "key": "bpf_jit_enable",
+      "value": 3,
+      "write_returncode": 1,
+      "stderr": "",
+      "value_unchanged": true
+    },
+    {
+      "key": "bpf_jit_harden",
+      "value": -1,
+      "write_returncode": 1,
+      "stderr": "",
+      "value_unchanged": true
+    },
+    {
+      "key": "bpf_jit_harden",
+      "value": 3,
+      "write_returncode": 1,
+      "stderr": "",
+      "value_unchanged": true
+    },
+    {
+      "key": "bpf_jit_kallsyms",
+      "value": -1,
+      "write_returncode": 1,
+      "stderr": "",
+      "value_unchanged": true
+    },
+    {
+      "key": "bpf_jit_kallsyms",
+      "value": 2,
+      "write_returncode": 1,
+      "stderr": "",
+      "value_unchanged": true
+    },
+    {
+      "key": "bpf_jit_limit",
+      "value": 0,
+      "write_returncode": 0,
+      "stderr": "",
+      "value_unchanged": true
+    },
+    {
+      "key": "bpf_jit_limit",
+      "value": -1,
+      "write_returncode": 0,
+      "stderr": "",
+      "value_unchanged": true
+    },
+    {
+      "key": "bpf_jit_limit",
+      "value": 9223372036854775807,
+      "write_returncode": 0,
+      "stderr": "",
+      "value_unchanged": true
+    }
+  ],
+  "limitations": [
+    "Temporary socket filters and maps; no Android 17 loader, production network interface or cgroup attachment.",
+    "The dropped-privilege metadata child retains its parent SELinux domain.",
+    "Bounded allocation churn and host stubs do not prove race freedom or complete verifier/JIT correctness."
+  ],
+  "finished_utc": "2026-11-08T21:09:02.644560+00:00",
+  "sysctl_restoration_verified": false,
+  "sysctl_restoration_error": "ADB timed out during attempted restoration; phone observed in eRecovery; settings were runtime-only.",
+  "camera_evidence": "work/kernel-visual-diag/camera/bpf-jit-first-execution.jpg",
+  "device_execution_position": "First JIT-mode invocation; no completed probe output retained. Exact failing instruction or phase not yet established."
+}

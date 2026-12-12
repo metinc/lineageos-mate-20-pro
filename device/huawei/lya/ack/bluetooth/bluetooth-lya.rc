@@ -1,0 +1,8 @@
+# Keyguard sizes its slot arrays before it reads retained subscriptions.
+on init
+    setprop telephony.active_modems.max_count 2
+
+service vendor.bluetooth-lya /vendor/bin/hw/android.hardware.bluetooth-service.lya
+    class hal
+    user bluetooth
+    group bluetooth

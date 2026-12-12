@@ -1,0 +1,924 @@
+--- a/common/include/uapi/gpu/arm/midgard/jm/mali_kbase_jm_mem_flags.h
++++ b/common/include/uapi/gpu/arm/midgard/jm/mali_kbase_jm_mem_flags.h
+@@ -56,7 +56,7 @@
+  * only (ie BASEP_MEM_* flags), located from 63 bit downwards:
+  *   < 63 .. (64 - BASEP_MEM_FLAGS_NR_BITS) >
+  */
+-#define BASEP_MEM_FLAGS_NR_BITS (4)
++#define BASEP_MEM_FLAGS_NR_BITS (6)
+ 
+ /* A mask of all bits that are not used by a flag on JM */
+ #define BASE_MEM_FLAGS_UNUSED                                                    \
+--- a/mali_kbase/Kbuild
++++ b/mali_kbase/Kbuild
+@@ -20,7 +20,7 @@
+ 
+ # make $(src) as absolute path if it is not already, by prefixing $(srctree)
+ # This is to prevent any build issue due to wrong path.
+-src:=$(if $(patsubst /%,,$(src)),$(srctree)/$(src),$(src))
++src:=$(if $(KBUILD_EXTMOD),$(abspath $(src)),$(if $(patsubst /%,,$(src)),$(srctree)/$(src),$(src)))
+ 
+ #
+ # Prevent misuse when Kernel configurations are not present by default
+@@ -100,7 +100,6 @@
+     ccflags-y += -DCONFIG_MALI_PIXEL_GPU_HARD_FMAX
+ endif
+ 
+-ccflags-y += -DCONFIG_GOOGLE_BCL
+ 
+ ifneq ($(CONFIG_MALI_KUTF), n)
+     MALI_KERNEL_TEST_API ?= 1
+@@ -163,7 +162,6 @@
+     mali_kbase_ccswe.o \
+     mali_kbase_mem.o \
+     mali_kbase_reg_track.o \
+-    mali_kbase_mem_migrate.o \
+     mali_kbase_mem_pool_group.o \
+     mali_kbase_native_mgm.o \
+     mali_kbase_ctx_sched.o \
+@@ -193,6 +191,10 @@
+     mali_kbase_pbha.o \
+     mali_kbase_io.o
+ 
++ifneq ($(LYA_MALI_NO_PAGE_MIGRATION),y)
++    mali_kbase-y += mali_kbase_mem_migrate.o
++endif
++
+ mali_kbase-$(CONFIG_DEBUG_FS) += mali_kbase_pbha_debugfs.o
+ 
+ mali_kbase-$(CONFIG_MALI_CINSTR_GWT) += mali_kbase_gwt.o
+--- a/mali_kbase/arbiter/mali_kbase_arbiter_pm.c
++++ b/mali_kbase/arbiter/mali_kbase_arbiter_pm.c
+@@ -295,8 +295,7 @@
+ 	INIT_WORK(&arb_vm_state->vm_resume_work, kbase_arbiter_pm_resume_wq);
+ 	arb_vm_state->vm_arb_starting = false;
+ 	atomic_set(&kbdev->pm.gpu_users_waiting, 0);
+-	hrtimer_init(&arb_vm_state->vm_request_timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+-	arb_vm_state->vm_request_timer.function = request_timer_callback;
++	hrtimer_setup(&arb_vm_state->vm_request_timer, request_timer_callback, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+ 	kbdev->pm.arb_vm_state = arb_vm_state;
+ 
+ 	err = kbase_arbif_init(kbdev);
+--- a/mali_kbase/backend/gpu/mali_kbase_irq_linux.c
++++ b/mali_kbase/backend/gpu/mali_kbase_irq_linux.c
+@@ -400,9 +400,7 @@
+ 			err = -EINVAL;
+ 		} else {
+ 			kbasep_irq_test_data.timeout = 0;
+-			hrtimer_init(&kbasep_irq_test_data.timer, CLOCK_MONOTONIC,
+-				     HRTIMER_MODE_REL);
+-			kbasep_irq_test_data.timer.function = kbasep_test_interrupt_timeout;
++			hrtimer_setup(&kbasep_irq_test_data.timer, kbasep_test_interrupt_timeout, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+ 
+ 			/* trigger interrupt */
+ 			kbase_reg_write32(kbdev, mask_offset, 0x1);
+--- a/mali_kbase/backend/gpu/mali_kbase_jm_hw.c
++++ b/mali_kbase/backend/gpu/mali_kbase_jm_hw.c
+@@ -1256,8 +1256,7 @@
+ 
+ 	INIT_WORK(&kbdev->hwaccess.backend.reset_work, kbasep_reset_timeout_worker);
+ 
+-	hrtimer_init(&kbdev->hwaccess.backend.reset_timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+-	kbdev->hwaccess.backend.reset_timer.function = kbasep_reset_timer_callback;
++	hrtimer_setup(&kbdev->hwaccess.backend.reset_timer, kbasep_reset_timer_callback, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+ 
+ 	return 0;
+ }
+--- a/mali_kbase/backend/gpu/mali_kbase_js_backend.c
++++ b/mali_kbase/backend/gpu/mali_kbase_js_backend.c
+@@ -327,8 +327,7 @@
+ {
+ 	struct kbase_backend_data *backend = &kbdev->hwaccess.backend;
+ 
+-	hrtimer_init(&backend->scheduling_timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+-	backend->scheduling_timer.function = timer_callback;
++	hrtimer_setup(&backend->scheduling_timer, timer_callback, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+ 	backend->timer_running = false;
+ 
+ 	return 0;
+--- a/mali_kbase/backend/gpu/mali_kbase_pm_backend.c
++++ b/mali_kbase/backend/gpu/mali_kbase_pm_backend.c
+@@ -45,7 +45,6 @@
+ #include <mali_kbase_dummy_job_wa.h>
+ #include <backend/gpu/mali_kbase_irq_internal.h>
+ 
+-#include <trace/hooks/systrace.h>
+ 
+ static void kbase_pm_gpu_poweroff_wait_wq(struct work_struct *data);
+ static void kbase_pm_hwcnt_disable_worker(struct work_struct *data);
+@@ -899,16 +898,12 @@
+ 
+ void kbase_hwaccess_pm_gpu_active(struct kbase_device *kbdev)
+ {
+-	ATRACE_BEGIN(__func__);
+ 	kbase_pm_update_active(kbdev);
+-	ATRACE_END();
+ }
+ 
+ void kbase_hwaccess_pm_gpu_idle(struct kbase_device *kbdev)
+ {
+-	ATRACE_BEGIN(__func__);
+ 	kbase_pm_update_active(kbdev);
+-	ATRACE_END();
+ }
+ 
+ int kbase_hwaccess_pm_suspend(struct kbase_device *kbdev)
+--- a/mali_kbase/backend/gpu/mali_kbase_pm_driver.c
++++ b/mali_kbase/backend/gpu/mali_kbase_pm_driver.c
+@@ -58,7 +58,6 @@
+ 
+ #include <linux/of.h>
+ 
+-#include <trace/hooks/systrace.h>
+ 
+ #ifdef CONFIG_MALI_CORESTACK
+ bool corestack_driver_control = true;
+@@ -2487,7 +2486,6 @@
+ 			dev_dbg(kbdev->dev, "L2 state transition: %s to %s\n",
+ 				kbase_l2_core_state_to_string(prev_state),
+ 				kbase_l2_core_state_to_string(backend->l2_state));
+-			trace_mali_pm_l2_state(prev_state, backend->l2_state);
+ #if IS_ENABLED(CONFIG_SOC_GS201)
+ 			if (!kbdev->pm.backend.invoke_poweroff_wait_wq_when_l2_off &&
+ 				backend->l2_state == KBASE_L2_OFF) {
+@@ -3005,23 +3003,19 @@
+ 	enum kbase_mcu_state prev_mcu_state = kbdev->pm.backend.mcu_state;
+ #endif
+ 
+-	ATRACE_BEGIN(__func__);
+ 
+ 	lockdep_assert_held(&kbdev->hwaccess_lock);
+ 
+ 	if (!kbdev->pm.backend.gpu_ready) {
+-		ATRACE_END();
+ 		return; /* Do nothing if the GPU is not ready */
+ 	}
+ 
+ 	if (kbase_pm_l2_update_state(kbdev)) {
+-		ATRACE_END();
+ 		return;
+ 	}
+ 
+ #if !MALI_USE_CSF
+ 	if (kbase_pm_shaders_update_state(kbdev)) {
+-		ATRACE_END();
+ 		return;
+ 	}
+ 
+@@ -3032,20 +3026,17 @@
+ 	if (prev_shaders_state != KBASE_SHADERS_OFF_CORESTACK_OFF &&
+ 	    kbdev->pm.backend.shaders_state == KBASE_SHADERS_OFF_CORESTACK_OFF) {
+ 		if (kbase_pm_l2_update_state(kbdev)) {
+-			ATRACE_END();
+ 			return;
+ 		}
+ 	}
+ #else
+ 	if (kbase_pm_mcu_update_state(kbdev)) {
+-		ATRACE_END();
+ 		return;
+ 	}
+ 
+ 	if (!kbase_pm_is_mcu_inactive(kbdev, prev_mcu_state) &&
+ 	    kbase_pm_is_mcu_inactive(kbdev, kbdev->pm.backend.mcu_state)) {
+ 		if (kbase_pm_l2_update_state(kbdev)) {
+-			ATRACE_END();
+ 			return;
+ 		}
+ 	}
+@@ -3062,7 +3053,6 @@
+ 		wake_up(&kbdev->pm.backend.gpu_in_desired_state_wait);
+ 	}
+ 
+-	ATRACE_END();
+ }
+ KBASE_EXPORT_TEST_API(kbase_pm_update_state);
+ 
+@@ -3108,8 +3098,7 @@
+ 
+ 	INIT_WORK(&stt->work, shader_poweroff_timer_stop_callback);
+ 
+-	hrtimer_init(&stt->timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+-	stt->timer.function = shader_tick_timer_callback;
++	hrtimer_setup(&stt->timer, shader_tick_timer_callback, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+ 	stt->configured_interval = HR_TIMER_DELAY_NSEC(DEFAULT_PM_GPU_POWEROFF_TICK_NS);
+ 	stt->default_ticks = DEFAULT_PM_POWEROFF_TICK_SHADER;
+ 	stt->configured_ticks = stt->default_ticks;
+@@ -3356,7 +3345,6 @@
+ #endif
+ 
+ 	if (!remaining) {
+-		pixel_gpu_uevent_kmd_error_send(kbdev, GPU_UEVENT_INFO_L2_PM_TIMEOUT);
+ 		kbase_pm_timed_out(kbdev, "Wait for desired PM state with L2 powered timed out");
+ 		err = -ETIMEDOUT;
+ 	} else if (remaining < 0) {
+@@ -3396,7 +3384,6 @@
+ 		remaining = wait_event_timeout(kbdev->pm.backend.gpu_in_desired_state_wait,
+ 					       kbase_pm_is_in_desired_state(kbdev), timeout);
+ 	if (!remaining) {
+-		pixel_gpu_uevent_kmd_error_send(kbdev, GPU_UEVENT_INFO_PM_TIMEOUT);
+ 		kbase_pm_timed_out(kbdev, "Wait for power transition timed out");
+ 		err = -ETIMEDOUT;
+ 	} else if (remaining < 0) {
+@@ -3571,7 +3558,6 @@
+ 	unsigned long flags;
+ 	bool is_legacy_gpu_irq_mask;
+ 
+-	ATRACE_BEGIN(__func__);
+ 	KBASE_DEBUG_ASSERT(kbdev != NULL);
+ #if MALI_USE_CSF
+ 	is_legacy_gpu_irq_mask = !kbdev->pm.backend.has_host_pwr_iface;
+@@ -3601,7 +3587,6 @@
+ #else
+ 	kbase_reg_write32(kbdev, MMU_CONTROL_ENUM(IRQ_MASK), 0xFFFFFFFF);
+ #endif
+-	ATRACE_END();
+ 
+ #if MALI_USE_CSF
+ 	if (kbdev->pm.backend.has_host_pwr_iface) {
+@@ -3672,7 +3657,6 @@
+ {
+ 	struct kbase_context *kctx, *n;
+ 
+-	ATRACE_BEGIN(__func__);
+ 	lockdep_assert_held(&kbdev->pm.lock);
+ 
+ 	mutex_lock(&kbdev->csf.reg_lock);
+@@ -3689,7 +3673,6 @@
+ 			kctx->id);
+ 	}
+ 	mutex_unlock(&kbdev->csf.reg_lock);
+-	ATRACE_END();
+ }
+ #endif
+ 
+@@ -3705,7 +3688,6 @@
+ 	int ret = is_resume;
+ 	unsigned long flags;
+ 
+-	ATRACE_BEGIN(__func__);
+ 	KBASE_DEBUG_ASSERT(kbdev != NULL);
+ #if !MALI_USE_CSF
+ 	lockdep_assert_held(&kbdev->js_data.runpool_mutex);
+@@ -3714,7 +3696,6 @@
+ 
+ 	if (WARN_ON(kbase_io_is_gpu_lost(kbdev))) {
+ 		dev_err(kbdev->dev, "%s: Cannot power up while GPU lost", __func__);
+-		ATRACE_END();
+ 		return;
+ 	}
+ 
+@@ -3730,7 +3711,6 @@
+ 			kbase_pm_enable_interrupts(kbdev);
+ 		kbdev->poweroff_pending = false;
+ 		KBASE_DEBUG_ASSERT(!is_resume);
+-		ATRACE_END();
+ 		return;
+ 	}
+ 
+@@ -3740,7 +3720,6 @@
+ 
+ 	if (is_resume && backend->callback_power_resume) {
+ 		backend->callback_power_resume(kbdev);
+-		ATRACE_END();
+ 		return;
+ 	} else if (backend->callback_power_on) {
+ 		ret = backend->callback_power_on(kbdev);
+@@ -3832,7 +3811,6 @@
+ 	}
+ #endif
+ 
+-	ATRACE_END();
+ }
+ 
+ KBASE_EXPORT_TEST_API(kbase_pm_clock_on);
+@@ -4353,8 +4331,8 @@
+ 	rtdata.timed_out = false;
+ 
+ 	/* Create a timer to use as a timeout on the reset */
+-	hrtimer_init_on_stack(&rtdata.timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+-	rtdata.timer.function = kbasep_reset_timeout;
++	hrtimer_setup_on_stack(&rtdata.timer, kbasep_reset_timeout,
++			       CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+ 
+ 	hrtimer_start(&rtdata.timer, HR_TIMER_DELAY_MSEC(RESET_TIMEOUT), HRTIMER_MODE_REL);
+ 
+@@ -4468,7 +4446,6 @@
+ 	unsigned long irq_flags;
+ 	int err = 0;
+ 
+-	ATRACE_BEGIN(__func__);
+ 	KBASE_DEBUG_ASSERT(kbdev != NULL);
+ 	lockdep_assert_held(&kbdev->pm.lock);
+ 
+@@ -4572,7 +4549,6 @@
+ 	}
+ #endif
+ 
+-	ATRACE_END();
+ 
+ 	return err;
+ }
+--- a/mali_kbase/backend/gpu/mali_kbase_pm_metrics.c
++++ b/mali_kbase/backend/gpu/mali_kbase_pm_metrics.c
+@@ -148,8 +148,7 @@
+ 	spin_lock_init(&kbdev->pm.backend.metrics.lock);
+ 
+ #ifdef CONFIG_MALI_MIDGARD_DVFS
+-	hrtimer_init(&kbdev->pm.backend.metrics.timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+-	kbdev->pm.backend.metrics.timer.function = dvfs_callback;
++	hrtimer_setup(&kbdev->pm.backend.metrics.timer, dvfs_callback, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+ 	kbdev->pm.backend.metrics.initialized = true;
+ 	atomic_set(&kbdev->pm.backend.metrics.timer_state, TIMER_OFF);
+ 	kbase_pm_metrics_start(kbdev);
+--- a/mali_kbase/backend/gpu/mali_kbase_pm_policy.c
++++ b/mali_kbase/backend/gpu/mali_kbase_pm_policy.c
+@@ -36,7 +36,6 @@
+ 
+ #include <linux/of.h>
+ 
+-#include <trace/hooks/systrace.h>
+ 
+ static const struct kbase_pm_policy *const all_policy_list[] = {
+ #if IS_ENABLED(CONFIG_MALI_NO_MALI)
+@@ -237,13 +236,11 @@
+ {
+ 	unsigned long flags;
+ 
+-	ATRACE_BEGIN(__func__);
+ 	spin_lock_irqsave(&kbdev->hwaccess_lock, flags);
+ 
+ 	kbase_pm_update_cores_state_nolock(kbdev);
+ 
+ 	spin_unlock_irqrestore(&kbdev->hwaccess_lock, flags);
+-	ATRACE_END();
+ }
+ 
+ size_t kbase_pm_list_policies(struct kbase_device *kbdev,
+--- a/mali_kbase/csf/mali_kbase_csf_kcpu.c
++++ b/mali_kbase/csf/mali_kbase_csf_kcpu.c
+@@ -1390,7 +1390,7 @@
+ 
+ #ifdef CONFIG_MALI_FENCE_DEBUG
+ 	/* Fence gets signaled. Deactivate the timer for fence-wait timeout */
+-	del_timer(&kcpu_queue->fence_timeout);
++	timer_delete(&kcpu_queue->fence_timeout);
+ #endif
+ 
+ 	KBASE_KTRACE_ADD_CSF_KCPU(kctx->kbdev, KCPU_FENCE_WAIT_END, kcpu_queue, fence->context,
+@@ -1418,7 +1418,7 @@
+ 		 * the timer would already have been deactivated inside
+ 		 * kbase_csf_fence_wait_callback().
+ 		 */
+-		del_timer_sync(&kcpu_queue->fence_timeout);
++		timer_delete_sync(&kcpu_queue->fence_timeout);
+ #endif
+ 		if (removed)
+ 			KBASE_KTRACE_ADD_CSF_KCPU(kctx->kbdev, KCPU_FENCE_WAIT_END, kcpu_queue,
+@@ -1719,11 +1719,11 @@
+ 	 */
+ 	atomic_set(&kcpu_queue->fence_signal_pending_cnt, 0);
+ #ifdef CONFIG_MALI_FENCE_DEBUG
+-	del = del_timer_sync(&kcpu_queue->fence_signal_timeout);
++	del = timer_delete_sync(&kcpu_queue->fence_signal_timeout);
+ 	dev_info(kctx->kbdev->dev, "kbase KCPU [%pK] delete fence signal timeout timer ret: %d",
+ 		 kcpu_queue, del);
+ #else
+-	del_timer_sync(&kcpu_queue->fence_signal_timeout);
++	timer_delete_sync(&kcpu_queue->fence_signal_timeout);
+ #endif
+ }
+ 
+@@ -1797,13 +1797,13 @@
+ #endif
+ 	} else {
+ #ifdef CONFIG_MALI_FENCE_DEBUG
+-		int del = del_timer_sync(&kcpu_queue->fence_signal_timeout);
++		int del = timer_delete_sync(&kcpu_queue->fence_signal_timeout);
+ 
+ 		dev_dbg(kctx->kbdev->dev, "kbase KCPU delete fence signal timeout timer ret: %d",
+ 			del);
+ 		CSTD_UNUSED(del);
+ #else
+-		del_timer_sync(&kcpu_queue->fence_signal_timeout);
++		timer_delete_sync(&kcpu_queue->fence_signal_timeout);
+ #endif
+ 	}
+ 
+@@ -2896,7 +2896,7 @@
+ 			mutex_lock(&kcpu_queue->lock);
+ 
+ 			if (atomic_read(&kcpu_queue->fence_signal_pending_cnt)) {
+-				int ret = del_timer_sync(&kcpu_queue->fence_signal_timeout);
++				int ret = timer_delete_sync(&kcpu_queue->fence_signal_timeout);
+ 
+ 				dev_dbg(kbdev->dev,
+ 					"Fence signal timeout on KCPU queue(%lu), kctx (%d_%d) was %s on suspend",
+@@ -2906,7 +2906,7 @@
+ 
+ #ifdef CONFIG_MALI_FENCE_DEBUG
+ 			if (kcpu_queue->fence_wait_processed) {
+-				int ret = del_timer_sync(&kcpu_queue->fence_timeout);
++				int ret = timer_delete_sync(&kcpu_queue->fence_timeout);
+ 
+ 				dev_dbg(kbdev->dev,
+ 					"Fence wait timeout on KCPU queue(%lu), kctx (%d_%d) was %s on suspend",
+--- a/mali_kbase/csf/mali_kbase_csf_scheduler.c
++++ b/mali_kbase/csf/mali_kbase_csf_scheduler.c
+@@ -7089,8 +7089,7 @@
+ #endif /* !CONFIG_MALI_NO_MALI */
+ 
+ 	spin_lock_init(&scheduler->gpu_metrics_lock);
+-	hrtimer_init(&scheduler->gpu_metrics_timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL_SOFT);
+-	scheduler->gpu_metrics_timer.function = gpu_metrics_timer_callback;
++	hrtimer_setup(&scheduler->gpu_metrics_timer, gpu_metrics_timer_callback, CLOCK_MONOTONIC, HRTIMER_MODE_REL_SOFT);
+ #endif /* CONFIG_MALI_TRACE_POWER_GPU_WORK_PERIOD */
+ 
+ 	atomic_set(&scheduler->gpu_idle_timer_enabled, false);
+@@ -7121,8 +7120,7 @@
+ 	KBASE_KTRACE_ADD(kbdev, SCHED_SUSPENDED, NULL, scheduler->state);
+ 	scheduler->csg_scheduling_period_ms = CSF_SCHEDULER_TIME_TICK_MS;
+ 	scheduler_doorbell_init(kbdev);
+-	hrtimer_init(&scheduler->tick_timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+-	scheduler->tick_timer.function = tick_timer_callback;
++	hrtimer_setup(&scheduler->tick_timer, tick_timer_callback, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+ 
+ 	atomic_set(&scheduler->pending_sync_update_works, false);
+ 	spin_lock_init(&scheduler->sync_update_work_ctxs_lock);
+--- a/mali_kbase/csf/mali_kbase_csf_tl_reader.c
++++ b/mali_kbase/csf/mali_kbase_csf_tl_reader.c
+@@ -348,7 +348,7 @@
+ 
+ void kbase_csf_tl_reader_term(struct kbase_csf_tl_reader *self)
+ {
+-	del_timer_sync(&self->read_timer);
++	timer_delete_sync(&self->read_timer);
+ }
+ 
+ int kbase_csf_tl_reader_start(struct kbase_csf_tl_reader *self, struct kbase_device *kbdev)
+@@ -406,7 +406,7 @@
+ 	/* Disable the tracebuffer on the CSFFW side. */
+ 	tl_reader_update_enable_bit(self, false);
+ 
+-	del_timer_sync(&self->read_timer);
++	timer_delete_sync(&self->read_timer);
+ 
+ 	spin_lock_irqsave(&self->read_lock, flags);
+ 
+--- a/mali_kbase/device/mali_kbase_device.c
++++ b/mali_kbase/device/mali_kbase_device.c
+@@ -314,9 +314,7 @@
+ 
+ 	/* There is no limit for Mali, so set to max. */
+ 	if (kbdev->dev->dma_parms)
+-		err = dma_set_max_seg_size(kbdev->dev, UINT_MAX);
+-	if (err)
+-		goto dma_set_mask_failed;
++		dma_set_max_seg_size(kbdev->dev, UINT_MAX);
+ 
+ 	kbdev->nr_hw_address_spaces = (s8)kbdev->gpu_props.num_address_spaces;
+ 
+--- a/mali_kbase/mali_kbase_core_linux.c
++++ b/mali_kbase/mali_kbase_core_linux.c
+@@ -863,7 +863,6 @@
+ 	}
+ 
+ 	filp->private_data = kfile;
+-	filp->f_mode |= FMODE_UNSIGNED_OFFSET;
+ 
+ 	return 0;
+ 
+@@ -2348,6 +2347,7 @@
+ }
+ 
+ static const struct file_operations kbase_fops = {
++	.fop_flags = FOP_UNSIGNED_OFFSET,
+ 	.owner = THIS_MODULE,
+ 	.open = kbase_open,
+ 	.release = kbase_release,
+@@ -6023,18 +6023,16 @@
+ 	put_device(kbdev->dev);
+ }
+ 
+-static int kbase_platform_device_remove(struct platform_device *pdev)
++static void kbase_platform_device_remove(struct platform_device *pdev)
+ {
+ 	struct kbase_device *kbdev = to_kbase_device(&pdev->dev);
+ 
+ 	if (!kbdev)
+-		return -ENODEV;
++		return;
+ 
+ 	kbase_device_term(kbdev);
+ 	dev_set_drvdata(kbdev->dev, NULL);
+ 	kbase_device_free(kbdev);
+-
+-	return 0;
+ }
+ 
+ void kbase_backend_devfreq_term(struct kbase_device *kbdev)
+@@ -6385,14 +6383,13 @@
+ module_exit(kbase_driver_exit);
+ #endif
+ MODULE_LICENSE("GPL");
+-MODULE_IMPORT_NS(DMA_BUF);
++MODULE_IMPORT_NS("DMA_BUF");
+ MODULE_VERSION(MALI_RELEASE_NAME " (UK version " \
+ 		__stringify(BASE_UK_VERSION_MAJOR) "." \
+ 		__stringify(BASE_UK_VERSION_MINOR) ")");
+ MODULE_SOFTDEP("pre: mali_pixel");
+ MODULE_SOFTDEP("pre: exynos-pd-dbg");
+ MODULE_SOFTDEP("pre: memory_group_manager");
+-MODULE_INFO(import_ns, "DMA_BUF");
+ 
+ #define CREATE_TRACE_POINTS
+ /* Create the trace points (otherwise we just get code to call a tracepoint) */
+--- a/mali_kbase/mali_kbase_fence_ops.c
++++ b/mali_kbase/mali_kbase_fence_ops.c
+@@ -54,19 +54,6 @@
+ 	return true;
+ }
+ 
+-static void kbase_fence_fence_value_str(struct dma_fence *fence, char *str, int size)
+-{
+-	char *format;
+-
+-	if (KERNEL_VERSION(5, 1, 0) > LINUX_VERSION_CODE)
+-		format = "%u";
+-	else
+-		format = "%llu";
+-
+-	if (unlikely(!scnprintf(str, (size_t)size, format, fence->seqno)))
+-		pr_err("Fail to encode fence seqno to string");
+-}
+-
+ #if MALI_USE_CSF
+ static void kbase_fence_release(struct dma_fence *fence)
+ {
+@@ -81,15 +68,13 @@
+ 					       .get_driver_name = kbase_fence_get_driver_name,
+ 					       .get_timeline_name = kbase_fence_get_timeline_name,
+ 					       .enable_signaling = kbase_fence_enable_signaling,
+-					       .fence_value_str = kbase_fence_fence_value_str,
+ 					       .release = kbase_fence_release };
+ #else
+ extern const struct dma_fence_ops kbase_fence_ops; /* silence checker warning */
+ const struct dma_fence_ops kbase_fence_ops = { .wait = dma_fence_default_wait,
+ 					       .get_driver_name = kbase_fence_get_driver_name,
+ 					       .get_timeline_name = kbase_fence_get_timeline_name,
+-					       .enable_signaling = kbase_fence_enable_signaling,
+-					       .fence_value_str = kbase_fence_fence_value_str };
++					       .enable_signaling = kbase_fence_enable_signaling };
+ #endif /* MALI_USE_CSF */
+ 
+ KBASE_EXPORT_TEST_API(kbase_fence_ops);
+--- a/mali_kbase/mali_kbase_jd.c
++++ b/mali_kbase/mali_kbase_jd.c
+@@ -1535,7 +1535,7 @@
+ 	 * queued outside the job scheduler.
+ 	 */
+ 
+-	del_timer_sync(&kctx->soft_job_timeout);
++	timer_delete_sync(&kctx->soft_job_timeout);
+ 	list_for_each_safe(entry, tmp, &kctx->waiting_soft_jobs) {
+ 		katom = list_entry(entry, struct kbase_jd_atom, queue);
+ 		kbase_cancel_soft_job(katom);
+--- a/mali_kbase/mali_kbase_js.c
++++ b/mali_kbase/mali_kbase_js.c
+@@ -655,8 +655,7 @@
+ 	}
+ 
+ #if IS_ENABLED(CONFIG_MALI_TRACE_POWER_GPU_WORK_PERIOD)
+-	hrtimer_init(&jsdd->gpu_metrics_timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+-	jsdd->gpu_metrics_timer.function = gpu_metrics_timer_callback;
++	hrtimer_setup(&jsdd->gpu_metrics_timer, gpu_metrics_timer_callback, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+ 	jsdd->gpu_metrics_timer_needed = false;
+ 	jsdd->gpu_metrics_timer_running = false;
+ #endif
+--- a/mali_kbase/mali_kbase_kinstr_jm.c
++++ b/mali_kbase/mali_kbase_kinstr_jm.c
+@@ -651,8 +651,7 @@
+ 
+ /* The file operations virtual function table */
+ static const struct file_operations file_operations = { .owner = THIS_MODULE,
+-							.llseek = no_llseek,
+-							.read = reader_read,
++													.read = reader_read,
+ 							.poll = reader_poll,
+ 							.release = reader_release };
+ 
+--- a/mali_kbase/mali_kbase_kinstr_prfcnt.c
++++ b/mali_kbase/mali_kbase_kinstr_prfcnt.c
+@@ -1278,8 +1278,8 @@
+ 
+ 	mutex_init(&kinstr_ctx->lock);
+ 	INIT_LIST_HEAD(&kinstr_ctx->clients);
+-	hrtimer_init(&kinstr_ctx->dump_timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+-	kinstr_ctx->dump_timer.function = kbasep_kinstr_prfcnt_dump_timer;
++	hrtimer_setup(&kinstr_ctx->dump_timer, kbasep_kinstr_prfcnt_dump_timer,
++		      CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+ 	INIT_WORK(&kinstr_ctx->dump_work, kbasep_kinstr_prfcnt_dump_worker);
+ 
+ 	*out_kinstr_ctx = kinstr_ctx;
+--- a/mali_kbase/mali_kbase_kinstr_prfcnt.h
++++ b/mali_kbase/mali_kbase_kinstr_prfcnt.h
+@@ -79,6 +79,7 @@
+  */
+ void kbase_kinstr_prfcnt_resume(struct kbase_kinstr_prfcnt_context *kinstr_ctx);
+ 
++#if MALI_KERNEL_TEST_API
+ /**
+  * kbasep_kinstr_prfcnt_get_block_info_list() - Get list of all block types
+  *                                              with their information.
+@@ -151,6 +152,8 @@
+ int kbasep_kinstr_prfcnt_cmd(struct kbase_kinstr_prfcnt_client *cli,
+ 			     struct prfcnt_control_cmd *control_cmd);
+ 
++#endif
++
+ /**
+  * kbasep_kinstr_prfcnt_client_destroy() - Destroy a kinstr_prfcnt client.
+  * @cli: kinstr_prfcnt client. Must not be attached to a kinstr_prfcnt context.
+--- a/mali_kbase/mali_kbase_mem_migrate.h
++++ b/mali_kbase/mali_kbase_mem_migrate.h
+@@ -49,6 +49,29 @@
+ #define PAGE_MOVABLE_SET(status) (status | PAGE_MOVABLE_MASK)
+ 
+ #define IS_PAGE_MOVABLE(status) ((bool)(status & PAGE_MOVABLE_MASK))
++
++#ifdef LYA_MALI_NO_PAGE_MIGRATION
++/* Page migration stays disabled until this driver can use 6.18's typed pages. */
++static inline bool kbase_is_page_migration_enabled(void)
++{
++	return false;
++}
++
++static inline bool kbase_alloc_page_metadata(struct kbase_device *kbdev,
++					     struct page *p, dma_addr_t dma_addr,
++					     u8 group_id)
++{
++	return false;
++}
++
++static inline void kbase_free_page_later(struct kbase_device *kbdev, struct page *p)
++{
++	WARN_ON_ONCE(1);
++}
++
++static inline void kbase_mem_migrate_init(struct kbase_device *kbdev) { }
++static inline void kbase_mem_migrate_term(struct kbase_device *kbdev) { }
++#else
+ 
+ /**
+  * kbase_alloc_page_metadata - Allocate and initialize page metadata
+@@ -115,4 +138,6 @@
+  */
+ void kbase_mem_migrate_term(struct kbase_device *kbdev);
+ 
++#endif /* LYA_MALI_NO_PAGE_MIGRATION */
++
+ #endif /* _KBASE_migrate_H */
+--- a/mali_kbase/mali_kbase_pm.c
++++ b/mali_kbase/mali_kbase_pm.c
+@@ -39,7 +39,6 @@
+ 
+ #include <backend/gpu/mali_kbase_clk_rate_trace_mgr.h>
+ 
+-#include <trace/hooks/systrace.h>
+ 
+ int kbase_pm_powerup(struct kbase_device *kbdev, unsigned int flags)
+ {
+@@ -63,7 +62,6 @@
+ {
+ 	int c;
+ 
+-	ATRACE_BEGIN(__func__);
+ 	KBASE_DEBUG_ASSERT(kbdev != NULL);
+ 	dev_dbg(kbdev->dev, "%s - reason = %d, pid = %d\n", __func__, suspend_handler,
+ 		current->pid);
+@@ -81,7 +79,6 @@
+ 	 * so suspend request can be handled.
+ 	 */
+ 	if (kbase_arbiter_pm_ctx_active_handle_suspend(kbdev, suspend_handler, sched_lock_held)) {
+-		ATRACE_END();
+ 		return 1;
+ 	}
+ 
+@@ -92,7 +89,6 @@
+ 				break;
+ 			fallthrough;
+ 		case KBASE_PM_SUSPEND_HANDLER_DONT_INCREASE:
+-			ATRACE_END();
+ 			return 1;
+ 
+ 		case KBASE_PM_SUSPEND_HANDLER_NOT_POSSIBLE:
+@@ -115,7 +111,6 @@
+ 	}
+ 
+ 	dev_dbg(kbdev->dev, "%s %d\n", __func__, kbdev->pm.active_count);
+-	ATRACE_END();
+ 
+ 	return 0;
+ }
+@@ -144,7 +139,6 @@
+ {
+ 	int c;
+ 
+-	ATRACE_BEGIN(__func__);
+ 	KBASE_DEBUG_ASSERT(kbdev != NULL);
+ 	lockdep_assert_held(&kbdev->pm.lock);
+ 
+@@ -166,7 +160,6 @@
+ 	}
+ 
+ 	dev_dbg(kbdev->dev, "%s %d (pid = %d)\n", __func__, kbdev->pm.active_count, current->pid);
+-	ATRACE_END();
+ }
+ 
+ void kbase_pm_context_idle(struct kbase_device *kbdev)
+@@ -583,8 +576,7 @@
+ 	kthread_init_work(&kbdev->apc.power_off_work, kbase_pm_apc_power_off_worker);
+ 	kthread_init_work(&kbdev->apc.power_on_work, kbase_pm_apc_power_on_worker);
+ 
+-	hrtimer_init(&kbdev->apc.timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+-	kbdev->apc.timer.function = kbase_pm_apc_timer_callback;
++	hrtimer_setup(&kbdev->apc.timer, kbase_pm_apc_timer_callback, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+ 
+ 	mutex_init(&kbdev->apc.lock);
+ #else
+--- a/mali_kbase/mali_kbase_softjobs.c
++++ b/mali_kbase/mali_kbase_softjobs.c
+@@ -285,7 +285,7 @@
+ 	}
+ 
+ 	if (cancel_timer)
+-		del_timer(&kctx->soft_job_timeout);
++		timer_delete(&kctx->soft_job_timeout);
+ 	spin_unlock_irqrestore(&kctx->waiting_soft_jobs_lock, lflags);
+ }
+ 
+--- a/mali_kbase/mali_kbase_vinstr.c
++++ b/mali_kbase/mali_kbase_vinstr.c
+@@ -503,8 +503,7 @@
+ 
+ 	mutex_init(&vctx->lock);
+ 	INIT_LIST_HEAD(&vctx->clients);
+-	hrtimer_init(&vctx->dump_timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+-	vctx->dump_timer.function = kbasep_vinstr_dump_timer;
++	hrtimer_setup(&vctx->dump_timer, kbasep_vinstr_dump_timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+ 	INIT_WORK(&vctx->dump_work, kbasep_vinstr_dump_worker);
+ 
+ 	*out_vctx = vctx;
+--- a/mali_kbase/mali_malisw.h
++++ b/mali_kbase/mali_malisw.h
+@@ -34,7 +34,7 @@
+  * As a macro it may evaluate its arguments more than once.
+  * Refer to MAX macro for more details
+  */
+-#define MIN(x, y) ((x) < (y) ? (x) : (y))
++#include <linux/minmax.h>
+ 
+ /**
+  * MAX - Return the greater of two values.
+@@ -48,7 +48,6 @@
+  * to retrieve the min and max of two values, consider using a conditional swap
+  * instead.
+  */
+-#define MAX(x, y) ((x) < (y) ? (y) : (x))
+ 
+ /**
+  * CSTD_UNUSED - Function-like macro for suppressing unused variable warnings.
+--- a/mali_kbase/mmu/mali_kbase_mmu_hw_direct.c
++++ b/mali_kbase/mmu/mali_kbase_mmu_hw_direct.c
+@@ -180,7 +180,6 @@
+ 	if (!err)
+ 		return 0;
+ 
+-	pixel_gpu_uevent_kmd_error_send(kbdev, GPU_UEVENT_INFO_MMU_AS_ACTIVE_STUCK);
+ 	dev_err(kbdev->dev,
+ 		"AS_ACTIVE bit stuck for as %u. Might be caused by unstable GPU clk/pwr or faulty system",
+ 		as_nr);
+--- a/mali_kbase/platform/pixel/pixel_gpu_dvfs.c
++++ b/mali_kbase/platform/pixel/pixel_gpu_dvfs.c
+@@ -30,7 +30,6 @@
+ #include "pixel_gpu_dvfs.h"
+ #include "pixel_gpu_trace.h"
+ 
+-#include <trace/hooks/systrace.h>
+ 
+ #define DVFS_TABLE_ROW_MAX (14)
+ #define DVFS_TABLES_MAX (2)
+@@ -251,7 +250,6 @@
+ {
+ 	struct pixel_context *pc = kbdev->platform_context;
+ 
+-	ATRACE_BEGIN(__func__);
+ 	mutex_lock(&pc->dvfs.lock);
+ 	if (pc->dvfs.level_target != pc->dvfs.level)
+ 		gpu_dvfs_select_level(kbdev);
+@@ -263,7 +261,6 @@
+ 
+ 	cancel_delayed_work(&pc->dvfs.clockdown_work);
+ 
+-	ATRACE_END();
+ }
+ 
+ /**
+@@ -433,10 +430,8 @@
+ 	if (!pc->dvfs.updates_enabled) {
+ 		pc->dvfs.updates_enabled = true;
+ #if IS_ENABLED(CONFIG_SOC_ZUMA)
+-		ATRACE_BEGIN("set_acpm_tj_power_status");
+ 		if (set_acpm_tj_power_status(TZ_GPU, true))
+ 			dev_err(kbdev->dev, "Failed to set Tj power on status\n");
+-		ATRACE_END();
+ #endif
+ 	}
+ 	mutex_unlock(&pc->dvfs.lock);
+--- a/mali_kbase/platform/pixel/pixel_gpu_power.c
++++ b/mali_kbase/platform/pixel/pixel_gpu_power.c
+@@ -31,7 +31,6 @@
+ #include "pixel_gpu_control.h"
+ #include "pixel_gpu_trace.h"
+ #include <trace/events/power.h>
+-#include <trace/hooks/systrace.h>
+ 
+ /*
+  * GPU_PM_DOMAIN_NAMES - names for GPU power domains.
+@@ -254,17 +253,10 @@
+ 	int ret;
+ 	struct pixel_context *pc = kbdev->platform_context;
+ 
+-	ATRACE_BEGIN(__func__);
+-	ATRACE_BEGIN("pm_runtime_get_sync: top");
+ 	pm_runtime_get_sync(pc->pm.domain_devs[GPU_PM_DOMAIN_TOP]);
+-	ATRACE_END();
+-	ATRACE_BEGIN("pm_runtime_get_sync: cores");
+ 	pm_runtime_get_sync(pc->pm.domain_devs[GPU_PM_DOMAIN_CORES]);
+-	ATRACE_END();
+ #ifdef CONFIG_MALI_PM_RUNTIME_S2MPU_CONTROL
+-	ATRACE_BEGIN("pm_runtime_get_sync: s2mpu");
+ 	pm_runtime_get_sync(kbdev->s2mpu_dev);
+-	ATRACE_END();
+ #endif /* CONFIG_MALI_PM_RUNTIME_S2MPU_CONTROL */
+ 	/*
+ 	 * We determine whether GPU state was lost by detecting whether the GPU state reached
+@@ -293,16 +285,13 @@
+ #endif
+ 
+ #if !IS_ENABLED(CONFIG_SOC_GS101) && defined(CONFIG_MALI_PIXEL_GPU_SECURE_RENDERING)
+-	ATRACE_BEGIN("SMC_PROTECTION_ENABLE");
+ 	if (exynos_smc(SMC_PROTECTION_SET, 0, PROT_G3D, SMC_PROTECTION_ENABLE) != 0) {
+ 		dev_err(kbdev->dev, "Couldn't enable protected mode after GPU power-on");
+ 	}
+-	ATRACE_END();
+ #endif
+ 
+ 	pc->pm.state = GPU_POWER_LEVEL_STACKS;
+ 
+-	ATRACE_END();
+ 
+ 	return ret;
+ }
+@@ -571,7 +560,6 @@
+ 
+ 	lockdep_assert_held(&kbdev->pm.lock);
+ 
+-	ATRACE_BEGIN(__func__);
+ 	if (pc->pm.cores_suspend_hysteresis_time_ms != 0) {
+ 		pm_runtime_mark_last_busy(kbdev->dev);
+ 		pm_runtime_put_autosuspend(kbdev->dev);
+@@ -579,7 +567,6 @@
+ 		pm_runtime_put_sync_suspend(kbdev->dev);
+ 	}
+ 	kbdev->pm.runtime_active = false;
+-	ATRACE_END();
+ }
+ 
+ /**
+@@ -594,14 +581,12 @@
+ {
+ 	lockdep_assert_held(&kbdev->pm.lock);
+ 
+-	ATRACE_BEGIN(__func__);
+ 	if (pm_runtime_status_suspended(kbdev->dev))
+ 		pm_runtime_get_sync(kbdev->dev);
+ 	else
+ 		pm_runtime_get(kbdev->dev);
+ 
+ 	kbdev->pm.runtime_active = true;
+-	ATRACE_END();
+ }
+ #endif /* CONFIG_MALI_PIXEL_GPU_SLEEP */
+ #endif /* IS_ENABLED(KBASE_PM_RUNTIME) */
+--- a/mali_kbase/tl/mali_kbase_timeline.c
++++ b/mali_kbase/tl/mali_kbase_timeline.c
+@@ -291,7 +291,7 @@
+ 
+ 	/* Stop autoflush timer before releasing access to streams. */
+ 	atomic_set(&timeline->autoflush_timer_active, 0);
+-	del_timer_sync(&timeline->autoflush_timer);
++	timer_delete_sync(&timeline->autoflush_timer);
+ 
+ 	atomic_set(timeline->timeline_flags, 0);
+ }

@@ -1,0 +1,26 @@
+{
+  "status": "memfd_and_main_class_fixes_pass_health_hal_absence_is_next_systemserver_fatal",
+  "boot_id": "3a0e415c-746e-43b7-bd1b-66b2c7fb9894",
+  "systemserver_pid": 3225,
+  "system_packages_scanned": 266,
+  "memfd_failure_absent": true,
+  "main_and_late_start_started": true,
+  "next_failure": "BatteryService.onStart: NoSuchElementException: IHealth/default is not declared or available",
+  "real_battery_telemetry_verified": false,
+  "correction_device_tested": true,
+  "inputs": {
+    "work/kernel-ack-6.18/keymint-test-v24-device/android-logcat-stream.txt": "71f58edba9d1323801234d2ca6278716da68a55f7283588000a29e5933ca6d3e",
+    "work/kernel-ack-6.18/keymint-test-v24-device/reference-return.txt": "55b1b5232e68ffa1736b73d433e97994a1ad0eb7e7f0e12f8712167513c57dc3",
+    "work/kernel-ack-6.18/keymint-test-v24-device/default-namespace-after-apex.txt": "1ca51b9f63903738c6bfca252ed8171175386d667fcda399cffae2b8945d8abe",
+    "work/android/frameworks/base/services/core/java/com/android/server/health/HealthServiceWrapper.java": "cd7e3dec3ab06d162c5cd8d79c3db4e0215b99d40ad67a34ab34a9ce29c20d96",
+    "work/android/frameworks/base/services/core/java/com/android/server/health/HealthServiceWrapperAidl.java": "39fb2b0a4202b07fd10afaf8dc53a0d05be98f3cf87493ba941e4f3989c97fc2",
+    "work/android/hardware/interfaces/health/aidl/default/main.cpp": "ff71aebe907a8dfeefb50c231cc5f27ee93b737624b92440e7872a78dd5232d4",
+    "work/android/hardware/interfaces/health/aidl/default/android.hardware.health-service.example.xml": "5492e2b7c3954aa6b6362762f6c499da3652cfb81690977570edb222f7185616",
+    "work/android/system/core/healthd/BatteryMonitor.cpp": "54a134e69b56d32db2782a9f42ef3c30f11c08c6fdb3f7ecdc68fbff5b3701ce"
+  },
+  "correction_result": "V25 AIDL Health V5 registered under Enforcing, BatteryService received update and started in27ms",
+  "correction_evidence": {
+    "path": "reports/kernel-ack-keymint-test-v25-device.json",
+    "sha256": "87753a321b45d1a535b91b4961ab8e62ebdf13a914b2b19c9edc02c5c9bc188d"
+  }
+}

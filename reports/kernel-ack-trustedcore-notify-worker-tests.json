@@ -1,0 +1,49 @@
+{
+  "status": "native_notification_irq_worker_and_routing_passed_host",
+  "output": "TRUSTEDCORE_NOTIFY_WORKER_PASS arm_guards=8 routing_paths=8 bounded_events=141 fault_paths=6",
+  "arm_guards": 8,
+  "routing_paths": 8,
+  "bounded_events": 141,
+  "fault_paths": 6,
+  "inputs": {
+    "scripts/verify_ack_trustedcore_notify_worker.py": "43dc16f2d6605ec5ca86e3a46d7c8f4487c98ef4cb346c0c5af440dde161e4ff",
+    "scripts/tests/ack-trustedcore-notify-worker-test.c": "3afa419ac09a2f6216420beaf8c37028656e189a38cbb1b294690f9f7e9116ed",
+    "scripts/tests/ack-trustedcore-wait-test.c": "f242f035885f7be043f6173dfafbaa72b8a4778500021f55f87429285585982a",
+    "device/huawei/lya/ack/tee/lya-trustedcore-notify.c": "55fc068f8c3bec08628141a248d9d698f0cb0a1d63f9ef299b1d6369d9a40296",
+    "device/huawei/lya/ack/tee/lya-trustedcore-wait.c": "651367f4949064cd9b15ddaad0c8871d0cc79fbb26442e84a30cf295afcce2b5",
+    "device/huawei/lya/ack/tee/lya-trustedcore-notify-worker.c": "18f5b27ef73a556984757d26aade5622eefa4499473fa3e09ed5aa48632d2e83",
+    "device/huawei/lya/ack/tee/lya-trustedcore-notify-irq.c": "c729a4401b73ecdc09377ebc8b7bc4ea645ab705f6931010fb0fb44e9fee68f7",
+    "device/huawei/lya/ack/tee/lya-trustedcore-notify-worker.h": "3e1a1d9816d57e87e1840387d16c1446ce2318a143fe0b656ffc6c5ed64aaf34",
+    "device/huawei/lya/ack/tee/lya-trustedcore-notify.h": "cce86ef294c94e9dc5d4c0f804d97a6e0a4831f24b213b2397b06956fecf1c76",
+    "device/huawei/lya/ack/tee/lya-trustedcore-wait.h": "43e160780a83296016574ef2d9eb31da0e7427f7efd24e0221a0a2785ce12b03",
+    "device/huawei/lya/ack/tee/lya-trustedcore-mailbox.h": "8fb9d95c0a3e5f78c79af5d5f10a12d317f42b47bad75caec462c62d7eedb4ce",
+    "reports/kernel-ack-trustedcore-notify-tests.json": "2cd8d06b55caae03a2f5f4d831e237f96278ae992384841bffeab251a9d91b84",
+    "reports/kernel-ack-trustedcore-wait-tests.json": "0f859526bd583670977b8f085dd742c8b120554eebfedd82628425ed1e9fc94a",
+    "work/kernel-ack-6.18/tee-port/notify-worker-tests/include/linux/kthread.h": "7871487cac32374eef7da6c2e31406c6ae95996450b490aa8c76189fd0fbbb8e",
+    "work/kernel-ack-6.18/tee-port/notify-worker-tests/include/linux/mutex.h": "a987a6f6d8be2c19023a80e9196b0abbfca8adb808b6082eebeb8b6cccc0cb04",
+    "work/kernel-ack-6.18/tee-port/notify-worker-tests/include/linux/string.h": "306d80adea0cf3e88e60c759836487904972534dfc7344a290d71851ccde06e0",
+    "work/kernel-ack-6.18/tee-port/notify-worker-tests/include/linux/of.h": "c3129afeaa3ee0753928e723e21e41f5adf5230b9f86439cba6d66181275e997",
+    "work/kernel-ack-6.18/tee-port/notify-worker-tests/include/linux/of_irq.h": "6738cfae4f7f2bc8614dcd85832ee70aa5661c1f0ca7c894bdc9153d45e770c7",
+    "work/kernel-ack-6.18/tee-port/notify-worker-tests/include/linux/platform_device.h": "9ab5cf401e3a2cfc03a19492abae73ae48d4bc864d3513f2e9b5b0bfbd82bfed",
+    "work/kernel-ack-6.18/tee-port/notify-worker-tests/include/linux/irq.h": "9434644ba37fa3bc6d42b2593657564f216d464aa34fea34b174daab5080d5ed",
+    "work/kernel-ack-6.18/tee-port/notify-worker-tests/include/linux/interrupt.h": "dd340d014431e54a05728cd38ad87a9287e8fc4faae5f8fc717f0df748dd69cd",
+    "work/kernel-ack-6.18/tee-port/notify-worker-tests/include/linux/err.h": "333b25212db4eff788d2a688a09234339f054795d9bd95a12a603d1372bb16c9",
+    "work/kernel-ack-6.18/tee-port/notify-worker-tests/include/linux/cpu.h": "d2d2bb16f66d8dc19038c0ef4c0d42653a1637208727367077209e77402f23f1",
+    "work/kernel-ack-6.18/tee-port/notify-worker-tests/include/linux/preempt.h": "97804d842fcaa0332901b47628509ef3935899720d1ed325eeafe21fabd97a33",
+    "work/kernel-ack-6.18/tee-port/notify-worker-tests/include/asm/barrier.h": "36deec4efa1e7eb62f3e86c01207b6639f60fd8c984636906ad632cb7840fafe",
+    "work/kernel-ack-6.18/tee-port/notify-worker-tests/include/linux/atomic.h": "d25cbd0441eb123da8f0a32a0ffb709591774eead58721c44a2f0526b770037e"
+  },
+  "sanitizers": [
+    "address",
+    "undefined",
+    "leak"
+  ],
+  "firmware_calls_made": false,
+  "hardware_tested": false,
+  "limits": [
+    "Actual IRQ/router/reader/waiter source executes with synthetic IRQ, DT, kthread, cache and shadow/timer fixtures.",
+    "No real IRQ is requested and no firmware memory is registered; native scheduling/IRQ routing still needs hardware proof.",
+    "Timer and shadow callbacks must enqueue their real work without waiting on this notification worker.",
+    "The owner and published page remain boot-lifetime. No automatic probe/initcall or published-owner destructor is installed."
+  ]
+}

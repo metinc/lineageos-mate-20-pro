@@ -1,0 +1,101 @@
+{
+  "status": "smp_candidate_repeated_mmu_tests_omitted_not_device_tested",
+  "target": "lya_keymint_test",
+  "kernel": {
+    "path": "artifacts/kernel-ack-keymint-test-7d26ab83dcf4/kernel.img",
+    "sha256": "7d26ab83dcf4819211f9db4919444e1d3f89fd722e7eeade28c0d0852bf84703",
+    "bytes": 25165824
+  },
+  "kernel_build_id": "d995b9f4e6e3c7c0aa13dbf569884142f229cd22",
+  "artifacts": {
+    "kernel.img": {
+      "path": "artifacts/kernel-ack-keymint-test-7d26ab83dcf4/kernel.img",
+      "sha256": "7d26ab83dcf4819211f9db4919444e1d3f89fd722e7eeade28c0d0852bf84703",
+      "bytes": 25165824
+    },
+    "Image": {
+      "path": "artifacts/kernel-ack-keymint-test-7d26ab83dcf4/Image",
+      "sha256": "43ba58861af6ef0a982515e9baf1a58a051bb7784751e972f09731166fe2bf93",
+      "bytes": 38914056
+    },
+    "Image.gz": {
+      "path": "artifacts/kernel-ack-keymint-test-7d26ab83dcf4/Image.gz",
+      "sha256": "b1e921aa670f61227f4e1b1c1df7edb5edb556f591c6eca565125097a9ea9e29",
+      "bytes": 14603535
+    },
+    "vmlinux": {
+      "path": "artifacts/kernel-ack-keymint-test-7d26ab83dcf4/vmlinux",
+      "sha256": "6e8d18b93cc0f383acaebbd8f749e98f563003d9353e634c81d32077cbc3cdc1",
+      "bytes": 234018448
+    },
+    "System.map": {
+      "path": "artifacts/kernel-ack-keymint-test-7d26ab83dcf4/System.map",
+      "sha256": "31ee1747a5d83396b76ab22d101676eae2a27990edb1b58f651578e1969b11f9",
+      "bytes": 3073512
+    },
+    "embedded.dtb": {
+      "path": "artifacts/kernel-ack-keymint-test-7d26ab83dcf4/embedded.dtb",
+      "sha256": "d75babc6cea4f7a93cbcc872c933f9d7395f47ea1e49609c63014fc8d00adbdb",
+      "bytes": 16727
+    },
+    "kernel.config": {
+      "path": "artifacts/kernel-ack-keymint-test-7d26ab83dcf4/kernel.config",
+      "sha256": "e26427c02856390d6ea9b0f53af99ff576fb6fbc9f8ce09a026ae591e4c1f903",
+      "bytes": 110350
+    }
+  },
+  "source_manifest": {
+    "path": "work/kernel-ack-6.18/keymint-test-v102/kernel-inputs.json",
+    "sha256": "349fd167ed883ea07bce7d2b6deac9e17a01cdaf4493eed534a1c1b16ddf4f69",
+    "bytes": 83408
+  },
+  "source_inputs": {
+    "scripts/prepare_ack_gpu_diag_trial.py": "9d98a826d349f6c89261baf64e5cf8b99e3b16f6d4347596d62c11a84bb9248b"
+  },
+  "host_reports": {
+    "idmap-host-tests": {
+      "path": "reports/kernel-ack-keymint-test-idmap-host-tests.json",
+      "sha256": "bbb006142e2fd17c8348fb2d7754cdf301ba3d9c4df437c9c263fd1fcd1592bb",
+      "bytes": 1408
+    },
+    "boot-map-host-tests": {
+      "path": "reports/kernel-ack-keymint-test-boot-map-host-tests.json",
+      "sha256": "ebd3e50ea4f77ae19f1e0f2b606ddaa34f7308891190bb423a0004607e56e212",
+      "bytes": 2069
+    },
+    "checkpoint-placement": {
+      "path": "reports/kernel-ack-keymint-test-checkpoint-placement.json",
+      "sha256": "4776f92ba3c2f3642a5855f1cc4f16650f257cc5d3990dd3a8a6f91b44eadc7a",
+      "bytes": 665
+    },
+    "gpu-tree": {
+      "path": "reports/ack-gpu-diag-tree-v102-host.json",
+      "sha256": "4aaf2c3cc5cbbf56ddedf6ebbea8ca52b484cea402d64376db96bd812460e5d0",
+      "bytes": 540
+    }
+  },
+  "driver_tests": {
+    "dss-recycle": {
+      "path": "reports/ack-dss-recycle-host.json",
+      "sha256": "60131da0040f5f2ca82433ca77fadd41726755ce063e308f6ca118e8def73e50",
+      "bytes": 4958
+    },
+    "gpu-android-handoff": {
+      "path": "reports/ack-gpu-android-handoff-host.json",
+      "sha256": "ad08becda2d2460e5c0badf3353716aed21897bbfe8bbf58d3f89f7cbbc25aeb",
+      "bytes": 468
+    },
+    "recycle-device-evidence": {
+      "path": "reports/kernel-ack-keymint-test-v84-device.json",
+      "sha256": "bbce35dc6c41a245c1e90f7b5ed7cdbf799f5934dcf84c822e3446ddcc988f6c",
+      "bytes": 3062
+    }
+  },
+  "hardware_tested": false,
+  "ufs_access_verified": false,
+  "android_boot_verified": false,
+  "repeated_mmu_checks_omitted": true,
+  "leak_sanitizer_disabled_in_sandbox": true,
+  "fallback_kernel_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25"
+}

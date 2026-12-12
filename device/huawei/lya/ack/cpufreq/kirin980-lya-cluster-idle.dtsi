@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* The two big cores share the stock Kirin 980 cluster powerdown state. */
+&{/cpus/idle-states} {
+	lya_big_sleep: cluster-sleep-2 {
+		compatible = "arm,coupled-idle-state";
+		arm,psci-suspend-param = <0x1010000>;
+		entry-latency-us = <1000>;
+		exit-latency-us = <5000>;
+		min-residency-us = <20000>;
+		local-timer-stop;
+	};
+};
+
+&{/cpus/cpu@600} { cpu-idle-states = <&lya_big_sleep>; };
+&{/cpus/cpu@700} { cpu-idle-states = <&lya_big_sleep>; };

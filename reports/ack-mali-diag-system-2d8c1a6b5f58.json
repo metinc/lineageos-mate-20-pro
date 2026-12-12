@@ -1,0 +1,49 @@
+{
+  "status": "diagnostic_system_built_and_host_contract_checked_not_device_tested",
+  "image": {
+    "path": "artifacts/android17-ack-mali-diag-2d8c1a6b5f58/system.img",
+    "sha256": "2d8c1a6b5f585c4826ec46f1fa1065467508fe0a1aaba0233cb1625a59d4e60c",
+    "bytes": 3741319168
+  },
+  "build_report_sha256": "308c8ea41394a932d027524f1b1f7df9564caf687c57154e2b2580c34dbca998",
+  "receipt_copies": {
+    "work/ack-mali-systemimage-build.status": {
+      "path": "work/ack-mali-system-receipt-2d8c1a6b5f58/ack-mali-systemimage-build.status",
+      "sha256": "53ff9a884822616083194b9782eecaac200af8501a8c3d7d1f24faeb22cfc71d"
+    },
+    "work/ack-mali-systemimage-build.log": {
+      "path": "work/ack-mali-system-receipt-2d8c1a6b5f58/ack-mali-systemimage-build.log",
+      "sha256": "52d6f137e5f5bca83f219255977d282a4a3020628b1ac48e521af926c079fdf7"
+    },
+    "work/out-gapps/soong.log": {
+      "path": "work/ack-mali-system-receipt-2d8c1a6b5f58/soong.log",
+      "sha256": "555b61a701619de06d7d1a46e11d0ffcfb67cb534f5fc1ead065c505f128ac22"
+    },
+    "work/out-gapps/.ninja_log": {
+      "path": "work/ack-mali-system-receipt-2d8c1a6b5f58/.ninja_log",
+      "sha256": "cadff18a10578b487991bccefd592ae40cfc67d57c61f3e8b0690d00d8a5f858"
+    },
+    "work/ack-mali-systemimage-check/e2fsck.log": {
+      "path": "work/ack-mali-system-receipt-2d8c1a6b5f58/e2fsck.log",
+      "sha256": "72dd568e2de27a34b0f0d55fcbee8f4ac230e45533471a3e69408ebc6c829100"
+    }
+  },
+  "diagnostic_contract": {
+    "path": "work/ack-mali-system-receipt-2d8c1a6b5f58/ack-contract-diagnostic-product.json",
+    "sha256": "37b6c0ca7d860f379fe99476be8e7f9dfa31afd0caa5d5e9facd1f7dbd718315",
+    "checks": {
+      "two_readonly_loop_mounts": true,
+      "vendor_init_import": true,
+      "ramdata_platform_rc_exact": true,
+      "keymint_rc_exact": true,
+      "keymint_manifest_exact": true,
+      "keymint_binary_present": true,
+      "mke2fs_present": true,
+      "early_adbd_apex_present": true
+    }
+  },
+  "limitations": [
+    "Combined system/vendor init, SELinux and VINTF remain unverified for this image.",
+    "A successful host check is not evidence of boot, GPU operation, or physical buffer retirement."
+  ]
+}

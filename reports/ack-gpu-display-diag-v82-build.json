@@ -1,0 +1,22 @@
+{
+  "status": "combined_gpu_display_diagnostic_v82_built_host_checks_only",
+  "image_sha256": "56debb646c3ff90be884754e845687870ded6e5bc3dbe8113953e1afecd5b41d",
+  "image_gz_sha256": "cec6ed355ccf6485b00d65da9d8613521dd8860347127c9c62752f1682e58f7e",
+  "image_gz_bytes": 14599700,
+  "prepared_initramfs_watchdog_sha256": "e7cdc027fe3dcbda8aeeb98cc140518896ba985dd0cf9c1c478d9565e1c5c5a0",
+  "watchdog_seconds": 2400,
+  "symbols": [
+    "lya_gpu_diag_probe_allowed",
+    "lya_gpu_diag_arm",
+    "panfrost_probe",
+    "lya_kms_direct_prepare",
+    "lya_dss_direct_execute"
+  ],
+  "battery_learned_full_uah": null,
+  "hardware_tested": false,
+  "flashed": false,
+  "limits": [
+    "The new diagnostic has not been tested on hardware.",
+    "The watchdog starts only after reference restoration and explicit gate request."
+  ]
+}

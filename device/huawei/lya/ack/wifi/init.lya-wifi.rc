@@ -1,0 +1,18 @@
+# Diagnostic userdebug build: initialize the built-in HI1103 before the HAL
+# class starts. The NVE snapshot is embedded in the matching private kernel.
+service vendor.lya-wifi-init /system/bin/sh /vendor/bin/lya-wifi-start.sh
+    user root
+    group root system wifi
+    seclabel u:r:su:s0
+    setenv LYA_WIFI_NVE_BUILTIN 1
+    disabled
+    oneshot
+
+on post-fs-data
+    exec_start vendor.lya-wifi-init
+
+# Create the vendor supplicant's private configuration and socket directory.
+on zygote-start
+    mkdir /data/vendor/wifi 0771 wifi wifi
+    mkdir /data/vendor/wifi/wpa 0770 wifi wifi
+    mkdir /data/vendor/wifi/wpa/sockets 0770 wifi wifi

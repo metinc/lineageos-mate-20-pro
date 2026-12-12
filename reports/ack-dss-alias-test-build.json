@@ -1,0 +1,20 @@
+{
+  "status": "alias_diagnostic_built_not_device_tested",
+  "inputs": {
+    "device/huawei/lya/ack/display/lya-dss-alias-test.c": "7cfd83ca00a3e7717b8439a6d5747344f34db4e63adaa156170c23f8cab3c6f1",
+    "device/huawei/lya/ack/display/lya-gpu-scanout-test.c": "d7ff1b92c6686959b6941c15220c2a89007a9573c900fb5d26415c6d178184d4",
+    "device/huawei/lya/ack/display/lya-gpu-dmabuf-test.c": "624b1fb191f03591acfe63ded196dff9bd3efd78e89eaf227f4533a2efe1496d",
+    "scripts/build_ack_dss_alias_test.py": "359cc510284e7ea6ebefdbcf39c47a8a363eb445f7d36b9a69bc9c39effb7c75"
+  },
+  "binary": {
+    "path": "work/ack-mesa-host/lya-dss-alias-test",
+    "sha256": "825dd2c6a10ab0b52220402e23a44a32b2578707f9ce5e3c8274cf1ec4ce7eba"
+  },
+  "base_uapi_sha256": "2ab744d5f2ca669621aa024707ca7918e4aa82975ba612f5410c20e536f636ee",
+  "alias_uapi_sha256": "ac7ecd9c44d39a63ffa148d6c575783b25d86cc5b6904848512cc94d337f94f3",
+  "emulation": "usage_and_missing_diagnostic_rejected",
+  "limitations": [
+    "External CMA alias test is not device tested.",
+    "Alias rejection and fence state do not prove physical DMA retirement."
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "status": "system_libui_derivative_built_not_device_tested",
+  "image": {
+    "path": "work/ack-gralloc5-system-v1/system.img",
+    "sha256": "12ef92895b96d66ba6018178abb1c81592c925bf15fe28b04c024e5605c411d5",
+    "bytes": 3741319168
+  },
+  "base_image": {
+    "path": "artifacts/android17-ack-mali-diag-2d8c1a6b5f58/system.img",
+    "sha256": "2d8c1a6b5f585c4826ec46f1fa1065467508fe0a1aaba0233cb1625a59d4e60c",
+    "bytes": 3741319168
+  },
+  "files": {
+    "/system/lib/libui.so": {
+      "old_sha256": "9dc0e9cd99b269d7975c1db63b2d2398d09490ca45dd78b62c935866511acbe0",
+      "new_sha256": "95398451ca22877967a7ca04406dc6c2516af86a836aec74c83fc3675a5c47b0",
+      "label": "u:object_r:system_lib_file:s0",
+      "mode": "0o644",
+      "needed": [
+        "android.hardware.graphics.allocator-V2-ndk.so",
+        "android.hardware.graphics.allocator@2.0.so",
+        "android.hardware.graphics.allocator@3.0.so",
+        "android.hardware.graphics.allocator@4.0.so",
+        "android.hardware.graphics.common-V7-ndk.so",
+        "android.hardware.graphics.common@1.2.so",
+        "android.hardware.graphics.mapper@2.0.so",
+        "android.hardware.graphics.mapper@2.1.so",
+        "android.hardware.graphics.mapper@3.0.so",
+        "android.hardware.graphics.mapper@4.0.so",
+        "libaconfig_storage_read_api_cc.so",
+        "libbase.so",
+        "libbinder_ndk.so",
+        "libc++.so",
+        "libc.so",
+        "libcutils.so",
+        "libdl.so",
+        "libgralloctypes.so",
+        "libhidlbase.so",
+        "liblog.so",
+        "libm.so",
+        "libsync.so",
+        "libutils.so",
+        "libvndksupport.so"
+      ]
+    },
+    "/system/lib64/libui.so": {
+      "old_sha256": "6e03837f814f8de4e816b63d461a4be37a05ee0f6537ddcc024222d139967cf8",
+      "new_sha256": "e5c9e34eabf4d832db9c8e606af27dbb318656d3076bc20a9c3c953a28a64fc7",
+      "label": "u:object_r:system_lib_file:s0",
+      "mode": "0o644",
+      "needed": [
+        "android.hardware.graphics.allocator-V2-ndk.so",
+        "android.hardware.graphics.allocator@2.0.so",
+        "android.hardware.graphics.allocator@3.0.so",
+        "android.hardware.graphics.allocator@4.0.so",
+        "android.hardware.graphics.common-V7-ndk.so",
+        "android.hardware.graphics.common@1.2.so",
+        "android.hardware.graphics.mapper@2.0.so",
+        "android.hardware.graphics.mapper@2.1.so",
+        "android.hardware.graphics.mapper@3.0.so",
+        "android.hardware.graphics.mapper@4.0.so",
+        "libaconfig_storage_read_api_cc.so",
+        "libbase.so",
+        "libbinder_ndk.so",
+        "libc++.so",
+        "libc.so",
+        "libcutils.so",
+        "libdl.so",
+        "libgralloctypes.so",
+        "libhidlbase.so",
+        "liblog.so",
+        "libm.so",
+        "libsync.so",
+        "libutils.so",
+        "libvndksupport.so"
+      ]
+    }
+  },
+  "inputs": {
+    "scripts/prepare_ack_gralloc5_system.py": "8a373199b1acdf98281129e725b67b893fbee97b993b2abc72ef533e248dff02",
+    "reports/ack-mali-diag-system-2d8c1a-paired-input.json": "ee9c329cc0e3d7b9ab3371be69de0173ab4152fee175783a71635c5e64a8dc0f",
+    "work/ack-gralloc5-system-v1/commands": "8f90c879c694f153af12866074011d83ae8c8dc09832cbb57f99b4eeda0997e2",
+    "work/ack-gralloc5-system-v1/debugfs.log": "ba17003b45a827ebd9ed31f7db0bba16e6399ee4603449e2c0ba0f8bc9a0d13c",
+    "work/ack-gralloc5-system-v1/e2fsck.log": "72dd568e2de27a34b0f0d55fcbee8f4ac230e45533471a3e69408ebc6c829100",
+    "work/ack-gralloc5-system-v1/system-file-hashes.json": "01c8042b32527f72cf36f0eb944d7442f8f3519264de0515e8ca2783a6750804"
+  },
+  "limitations": [
+    "Only dependency names compared; full ABI compatibility is not established.",
+    "No Android boot or complete system/vendor compatibility check."
+  ],
+  "abi_name_comparison": {
+    "lib": {
+      "removed_exported_name_bind_pairs": 0,
+      "new_undefined_name_bind_pairs": 0
+    },
+    "lib64": {
+      "removed_exported_name_bind_pairs": 0,
+      "new_undefined_name_bind_pairs": 0
+    },
+    "method": "llvm-readelf dynamic symbol name and global/weak binding; symbol types, versions semantics and runtime are not fully validated"
+  },
+  "checked_system_files": 112
+}

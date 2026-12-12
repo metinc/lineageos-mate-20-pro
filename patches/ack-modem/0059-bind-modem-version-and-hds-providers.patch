@@ -1,0 +1,130 @@
+--- a/drivers/hisi/modem/drv/hds/bsp_hds_ind.c
++++ b/drivers/hisi/modem/drv/hds/bsp_hds_ind.c
+@@ -80,7 +80,7 @@
+ 
+ #if ((FEATURE_HDS_PRINTLOG == FEATURE_ON) || (FEATURE_HDS_TRANSLOG == FEATURE_ON))
+ 
+-void bsp_print_level_cfg(u32 *level)
++static void bsp_print_level_cfg(u32 *level)
+ {
+     if((*level) >= BSP_LOG_LEVEL_ERROR)
+     {
+@@ -135,7 +135,7 @@
+ /*****************************************************************************
+ new start
+ ******************************************************************************/
+-void match_type(u32 *level)
++static void match_type(u32 *level)
+ {
+ 	switch(*level){
+ 		case BSP_P_FATAL:	*level = BSP_LOG_LEVEL_FATAL;break;
+@@ -198,19 +198,22 @@
+ #endif
+ 
+ 
+-int __init bsp_hds_init(void)
++int bsp_hds_init(void)
+ {
+     bsp_hds_service_init();
+ 
+     hds_printf("[init] start!\n");
+ 
+ #if (FEATURE_HDS_PRINTLOG == FEATURE_ON)
+-    g_bsp_print_hook = (print_report_hook)bsp_trace_to_hids;
+     g_print_init_state = PRINTLOG_CHN_INIT;
+ #endif
+ 
+ #if (FEATURE_HDS_TRANSLOG == FEATURE_ON)
+     g_trans_init_state = TRANSLOG_CHN_INIT;
++#endif
++
++#if (FEATURE_HDS_PRINTLOG == FEATURE_ON)
++    smp_store_release(&g_bsp_print_hook, bsp_trace_to_hids);
+ #endif
+ 
+     hds_printf("[init] ok!\n");
+--- a/drivers/hisi/modem/drv/hds/bsp_hds_ind.h
++++ b/drivers/hisi/modem/drv/hds/bsp_hds_ind.h
+@@ -131,6 +131,7 @@
+ extern u32 g_translog_conn;
+ extern u32 g_printlog_level;
+ 
++int bsp_hds_init(void);
+ int bsp_trace_to_hids(u32 module_id, u32 level,u32 sel, char* print_buff);
+ int bsp_hds_translog_conn(void);
+ int bsp_hds_translog_disconn(void);
+--- a/drivers/hisi/modem/drv/hds/bsp_hds_service.h
++++ b/drivers/hisi/modem/drv/hds/bsp_hds_service.h
+@@ -104,5 +104,6 @@
+ void bsp_hds_confirm(hds_cnf_stru *cnf, void *data, u32 len);
+ void bsp_hds_cnf_common_fill(hds_cnf_stru *cnf, diag_frame_head_stru *req);
+ void bsp_hds_service_init(void);
++void bsp_ShowDebugInfo(void);
+ 
+ #endif
+--- a/drivers/hisi/modem/drv/hds/bsp_hds_log.c
++++ b/drivers/hisi/modem/drv/hds/bsp_hds_log.c
+@@ -113,7 +113,7 @@
+ }
+ 
+ 
+-int bsp_LogProcEntry(u8* pstReq)
++static int bsp_LogProcEntry(u8* pstReq)
+ {
+     diag_frame_head_stru    *pData;
+     MSP_DIAG_DATA_REQ_STRU  *pReqData;
+@@ -145,7 +145,7 @@
+ 
+ void bsp_hds_log_init(void)
+ {
+-    bsp_hds_cmd_register(DIAG_CMD_LOG_SET, (bsp_hds_func)bsp_LogProcEntry);
++    bsp_hds_cmd_register(DIAG_CMD_LOG_SET, bsp_LogProcEntry);
+ }
+ 
+ 
+--- a/drivers/hisi/modem/drv/log/bsp_om_log.c
++++ b/drivers/hisi/modem/drv/log/bsp_om_log.c
+@@ -292,10 +292,10 @@
+ 
+     printk(KERN_ERR"%s", bsp_print_buffer);
+ #if (FEATURE_HDS_PRINTLOG == FEATURE_ON)
+-    if(g_bsp_print_hook)
+-    {
+-        g_bsp_print_hook(modid_u32,level_u32,OLD_MATCH,print_p);
+-    }
++    print_report_hook report = smp_load_acquire(&g_bsp_print_hook);
++
++    if (report)
++        report(modid_u32, level_u32, OLD_MATCH, print_p);
+ #endif
+     return ;
+ }
+@@ -462,9 +462,10 @@
+     else
+         return ;
+ #if (FEATURE_HDS_PRINTLOG == FEATURE_ON)
+-    if(NULL != g_bsp_print_hook){
+-        g_bsp_print_hook(modid_u32,level_u32,NEW_MATCH,print_p);
+-        }
++    print_report_hook report = smp_load_acquire(&g_bsp_print_hook);
++
++    if (report)
++        report(modid_u32, level_u32, NEW_MATCH, print_p);
+ #endif
+ }
+ EXPORT_SYMBOL_GPL(bsp_print);
+--- a/drivers/hisi/modem/drv/adp/adp_print.c
++++ b/drivers/hisi/modem/drv/adp/adp_print.c
+@@ -108,8 +108,10 @@
+     else
+         return ;
+ #if (FEATURE_HDS_PRINTLOG == FEATURE_ON)    
+-    if(NULL != g_bsp_print_hook)
+-        g_bsp_print_hook(MODID_U32,level,NEW_MATCH,print_p);
++    print_report_hook report = smp_load_acquire(&g_bsp_print_hook);
++
++    if (report)
++        report(MODID_U32, level, NEW_MATCH, print_p);
+ #endif        
+ }
+ /*lint -restore +e530 +e830*/

@@ -1,0 +1,53 @@
+{
+  "status": "official_harmony4_hi6523_sources_and_actual_reference_binding_verified",
+  "hardware_status_registers_read": false,
+  "kernel_port_hardware_tested": false,
+  "source_archive_sha256": "3101918165557079aff31d3839b32f398cca5e1a7d481cc41cca4c7d741d9286",
+  "source_manifest": {
+    "path": "work/reference/huawei-lya-harmony4/charger-selected-manifest.json",
+    "sha256": "d8d8b69d7f0135d14bfaeac104f035e906c666f5220ced628a5417822d5cc585"
+  },
+  "actual_reference_boot_id": "f05508bb-235c-4d92-810f-0536366ce066",
+  "bus": {
+    "controller": "0xfdf0a000",
+    "reference_adapter": 6,
+    "address": "0x6b",
+    "irq_spi": 225,
+    "clock_gate_offset": "0x10",
+    "clock_gate_bit": 30,
+    "reset_bit": 19,
+    "pins": [
+      246,
+      247
+    ]
+  },
+  "register_protocol": {
+    "chip_identity": 4,
+    "accepted_chip_ids": [
+      1,
+      2,
+      3
+    ],
+    "status_bytes": [
+      6,
+      7
+    ],
+    "charge_phase_status0_bits": [
+      4,
+      5
+    ],
+    "buck_ok_status0_bit": 7,
+    "otg_on_status0_bit": 6,
+    "watchdog_ok_status1_bit": 1
+  },
+  "reference_debug_reg_value_returns_zero_without_hisi_debug_fs": true,
+  "reference_i2c_chardev_disabled": true,
+  "reference_raw_access_not_attempted": true,
+  "no_charging_control_changed": true,
+  "inputs": {
+    "work/touch-battery-reference/config": "aee9f910330a5d15ada2c06642b7849b6391730dbecea05922c03ac1e4d4787d",
+    "work/touch-battery-port/charger-reference/reference-identity.txt": "a3dacd8d41884ad5872d12b10de46000218ebe8320aa404a897b5d3d96e9dafe",
+    "work/touch-battery-reference/live.dtb": "c955011da0490d7db54d6840820c9d34ae76ee8a0259582fc336d096183d4088",
+    "work/kernel-screen-log/kernel/source/drivers/power/hisi/charger/schargerV300/hisi_scharger_v300.c": "4f2508ac8e6eda884586719a96ff2e11f00dda01c5c9822f36494d7dcaa88de0"
+  }
+}

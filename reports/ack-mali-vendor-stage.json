@@ -1,0 +1,34 @@
+{
+  "status": "vendor_stage_with_policy_linked_to_frozen_system_not_image_or_device_tested",
+  "base_vendor_image": {
+    "path": "artifacts/android17-ack-graphics-vendor-4e4ac2d25de5/vendor.img",
+    "sha256": "4e4ac2d25de58fe6cd6655f994eaa3acdd925e89fa4cbd20665123f72225c08b",
+    "bytes": 268435456
+  },
+  "mesa_report_sha256": "0d4fc818ba1327ab4b8e5e3c422fc4f8a7d2b7235e1e2da3e47ffeaa28f5d5f6",
+  "module_build_report_sha256": "a5485e893d735b11825af35e570c454f3e7d47a49369188ab24e3d189fbf71ed",
+  "policy_sources": {
+    "device/huawei/lya_ack_mali/sepolicy/vendor/file_contexts": "a3d0670af8776304819e7269512013256ddaefb0e8845386f97f5f3c792886b4",
+    "device/huawei/lya_ack_mali/sepolicy/vendor/graphics.te": "f4382dd12aad781c789bfc702bfaaa1b3014c899a76f3250c41559c1af10fbe8"
+  },
+  "policy_validation": {
+    "android_build_neverallow_check": "passed",
+    "frozen_system_secilc": "passed",
+    "file_contexts_check": "passed",
+    "eight_mesa_label_cases": "matched; checkfc returned 2 for unrelated unmatched context warnings",
+    "host_init_verifier": "passed",
+    "frozen_system_policy_sha256": "ab416f6cc357b863af39ea132c30c8a0de2f1f7f3e2200888809a999f797baee"
+  },
+  "system_property_candidate": {
+    "path": "work/ack-mali-vendor-candidate/system-build.prop",
+    "sha256": "0abcace9b9ead13bd51b55ccb6528ab45d8ab8d8701f020966c1303069644a01",
+    "based_on": "work/ack-graphics-system-v3/build.prop",
+    "not_applied_to_image": true
+  },
+  "limits": [
+    "No image was created or flashed.",
+    "System property changes are staged separately and not installed.",
+    "Runtime linker namespace, GPU execution, buffer coherency, synchronization and direct scanout remain unverified."
+  ],
+  "stage_report_sha256": "84a51e8eb88c8177f30dc5e8c4af60920c7f8ff9c019be7a176c9e93d1620c71"
+}

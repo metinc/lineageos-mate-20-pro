@@ -1,0 +1,25 @@
+diff --git a/gatekeeper/1.0/default/Android.bp b/gatekeeper/1.0/default/Android.bp
+--- a/gatekeeper/1.0/default/Android.bp
++++ b/gatekeeper/1.0/default/Android.bp
+@@ -9,6 +9,10 @@ package {
+ 
+ cc_library_shared {
+     name: "android.hardware.gatekeeper@1.0-impl",
++    enabled: select(soong_config_variable("lya_ack", "trustedcore"), {
++        true: false,
++        default: true,
++    }),
+     defaults: ["hidl_defaults"],
+     relative_install_path: "hw",
+     vendor: true,
+@@ -27,6 +31,10 @@ cc_library_shared {
+ 
+ cc_binary {
+     name: "android.hardware.gatekeeper@1.0-service",
++    enabled: select(soong_config_variable("lya_ack", "trustedcore"), {
++        true: false,
++        default: true,
++    }),
+     defaults: ["hidl_defaults"],
+     relative_install_path: "hw",
+     vendor: true,

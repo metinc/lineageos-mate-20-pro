@@ -1,0 +1,382 @@
+--- a/drivers/hisi/modem/tafnew/acore/ads/inc/AdsDownLink.h
++++ b/drivers/hisi/modem/tafnew/acore/ads/inc/AdsDownLink.h
+@@ -260,7 +260,7 @@
+ VOS_INT32 ADS_DL_IpfAdqEmptyCB(IPF_ADQ_EMPTY_E eAdqEmpty);
+ VOS_VOID ADS_DL_RcvTiAdqEmptyExpired(VOS_UINT32 ulParam, VOS_UINT32 ulTimerName);
+ VOS_UINT32 ADS_DL_ConfigAdq(IPF_AD_TYPE_E enAdType, VOS_UINT ulIpfAdNum);
+-VOS_VOID ADS_DL_AllocMemForAdq(VOS_VOID);
++VOS_UINT32 ADS_DL_AllocMemForAdq(VOS_VOID);
+ VOS_INT ADS_DL_CCpuResetCallback(DRV_RESET_CB_MOMENT_E enParam, VOS_INT lUserData);
+ VOS_UINT32 ADS_DL_RcvCcpuResetStartInd(VOS_VOID);
+ VOS_UINT32 ADS_DL_RcvCcpuResetEndInd(MsgBlock *pMsg);
+--- a/drivers/hisi/modem/tafnew/acore/ads/inc/AdsInit.h
++++ b/drivers/hisi/modem/tafnew/acore/ads/inc/AdsInit.h
+@@ -127,6 +127,7 @@
+ VOS_UINT32 ADS_UL_PidInit(enum VOS_INIT_PHASE_DEFINE enPhase);
+ 
+ VOS_UINT32 ADS_DL_PidInit(enum VOS_INIT_PHASE_DEFINE enPhase);
++VOS_UINT32 ADS_DL_IsReady(VOS_VOID);
+ 
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/tafnew/acore/ads/src/AdsCtx.c
++++ b/drivers/hisi/modem/tafnew/acore/ads/src/AdsCtx.c
+@@ -714,7 +714,7 @@
+ 
+ VOS_VOID ADS_DL_SndEvent(VOS_UINT32 ulEvent)
+ {
+-    if (1 == g_ulAdsDLTaskReadyFlag)
++    if (1 == smp_load_acquire(&g_ulAdsDLTaskReadyFlag))
+     {
+         (VOS_VOID)VOS_EventWrite(g_ulAdsDLTaskId, ulEvent);
+     }
+@@ -1340,46 +1340,11 @@
+ }
+ 
+ 
+-VOS_VOID ADS_InitIpfCtx(VOS_VOID)
+-{
+-    ADS_UL_DYNAMIC_ASSEM_INFO_STRU     *pstUlAssemParmInfo = VOS_NULL_PTR;
+-    ADS_NV_DYNAMIC_THRESHOLD_STRU       stThreshold;
+-    TAF_NV_ADS_WAKE_LOCK_CFG_STRU       stWakeLockCfg;
+-    TAF_NV_ADS_IPF_MODE_CFG_STRU        stIpfMode;
+-    VOS_UINT32                          ulRet;
+-    VOS_UINT32                           i;
+-
+-    for (i = 0; i < ADS_DL_ADQ_MAX_NUM; i++)
+-    {
+-        TAF_MEM_SET_S(g_stAdsCtx.stAdsIpfCtx.astIpfDlAdDesc[i], (VOS_SIZE_T)(IPF_DLAD0_DESC_SIZE * sizeof(IPF_AD_DESC_S)), 0x00, (VOS_SIZE_T)(IPF_DLAD0_DESC_SIZE * sizeof(IPF_AD_DESC_S)));
+-
+-        TAF_MEM_SET_S(ADS_DL_GET_IPF_AD_RECORD_PTR(i),
+-                      sizeof(ADS_IPF_AD_RECORD_STRU),
+-                      0x00,
+-                      sizeof(ADS_IPF_AD_RECORD_STRU));
+-    }
+-
+-    TAF_MEM_SET_S(ADS_DL_GET_IPF_RD_RECORD_PTR(),
+-                  sizeof(ADS_IPF_RD_RECORD_STRU),
+-                  0x00,
+-                  sizeof(ADS_IPF_RD_RECORD_STRU));
+-
+-    /* 初始化上行源内存释放队列 */
+-    IMM_ZcQueueHeadInit(&g_stAdsCtx.stAdsIpfCtx.stUlSrcMemFreeQue);
+-
+-    /* 初始化上行BD BUFF*/
+-    TAF_MEM_SET_S(g_stAdsCtx.stAdsIpfCtx.astIpfUlBdCfgParam, sizeof(g_stAdsCtx.stAdsIpfCtx.astIpfUlBdCfgParam), 0x00, (VOS_SIZE_T)(IPF_ULBD_DESC_SIZE * sizeof(IPF_CONFIG_ULPARAM_S)));
+-
+-    /* 初始化下行RD BUFF*/
+-    TAF_MEM_SET_S(g_stAdsCtx.stAdsIpfCtx.astIpfDlRdDesc, sizeof(g_stAdsCtx.stAdsIpfCtx.astIpfDlRdDesc), 0x00, (VOS_SIZE_T)(IPF_DLRD_DESC_SIZE * sizeof(IPF_RD_DESC_S)));
+-
+-    TAF_MEM_SET_S(&stWakeLockCfg, sizeof(stWakeLockCfg), 0x00, sizeof(TAF_NV_ADS_WAKE_LOCK_CFG_STRU));
+-
+-    /* 默认上行数据发送保护定时器时长为10ms */
+-    g_stAdsCtx.stAdsIpfCtx.ulProtectTmrLen   = 10;
+-
+-    /* 默认下行C核单独复位延时定时器时长为1s */
+-    g_stAdsCtx.stAdsIpfCtx.ulCCoreResetDelayTmrLen = 1000;
++static VOS_VOID ADS_InitUlAssemCfg(VOS_VOID)
++{
++    ADS_UL_DYNAMIC_ASSEM_INFO_STRU *pstUlAssemParmInfo;
++    ADS_NV_DYNAMIC_THRESHOLD_STRU stThreshold;
++    VOS_UINT32 ulRet;
+ 
+     pstUlAssemParmInfo = &g_stAdsCtx.stAdsIpfCtx.stUlAssemParmInfo;
+ 
+@@ -1404,18 +1369,20 @@
+         pstUlAssemParmInfo->stThresholdLevel.ulThreshold4     = 64;
+         ADS_ERROR_LOG(ACPU_PID_ADS_UL, "ADS_InitIpfCtx: NV read failed !");
+     }
+-
+-    pstUlAssemParmInfo->ulActiveFlag                      = stThreshold.ulActiveFlag;
+-    pstUlAssemParmInfo->ulProtectTmrExpCnt                = stThreshold.ulProtectTmrExpCnt;
+-    pstUlAssemParmInfo->stWaterMarkLevel.ulWaterLevel1    = stThreshold.stWaterMarkLevel.ulWaterLevel1;
+-    pstUlAssemParmInfo->stWaterMarkLevel.ulWaterLevel2    = stThreshold.stWaterMarkLevel.ulWaterLevel2;
+-    pstUlAssemParmInfo->stWaterMarkLevel.ulWaterLevel3    = stThreshold.stWaterMarkLevel.ulWaterLevel3;
+-    pstUlAssemParmInfo->stWaterMarkLevel.ulWaterLevel4    = stThreshold.stWaterMarkLevel.ulWaterLevel4;
+-
+-    pstUlAssemParmInfo->stThresholdLevel.ulThreshold1     = stThreshold.stThresholdLevel.ulThreshold1;
+-    pstUlAssemParmInfo->stThresholdLevel.ulThreshold2     = stThreshold.stThresholdLevel.ulThreshold2;
+-    pstUlAssemParmInfo->stThresholdLevel.ulThreshold3     = stThreshold.stThresholdLevel.ulThreshold3;
+-    pstUlAssemParmInfo->stThresholdLevel.ulThreshold4     = stThreshold.stThresholdLevel.ulThreshold4;
++    else
++    {
++        pstUlAssemParmInfo->ulActiveFlag                      = stThreshold.ulActiveFlag;
++        pstUlAssemParmInfo->ulProtectTmrExpCnt                = stThreshold.ulProtectTmrExpCnt;
++        pstUlAssemParmInfo->stWaterMarkLevel.ulWaterLevel1    = stThreshold.stWaterMarkLevel.ulWaterLevel1;
++        pstUlAssemParmInfo->stWaterMarkLevel.ulWaterLevel2    = stThreshold.stWaterMarkLevel.ulWaterLevel2;
++        pstUlAssemParmInfo->stWaterMarkLevel.ulWaterLevel3    = stThreshold.stWaterMarkLevel.ulWaterLevel3;
++        pstUlAssemParmInfo->stWaterMarkLevel.ulWaterLevel4    = stThreshold.stWaterMarkLevel.ulWaterLevel4;
++
++        pstUlAssemParmInfo->stThresholdLevel.ulThreshold1     = stThreshold.stThresholdLevel.ulThreshold1;
++        pstUlAssemParmInfo->stThresholdLevel.ulThreshold2     = stThreshold.stThresholdLevel.ulThreshold2;
++        pstUlAssemParmInfo->stThresholdLevel.ulThreshold3     = stThreshold.stThresholdLevel.ulThreshold3;
++        pstUlAssemParmInfo->stThresholdLevel.ulThreshold4     = stThreshold.stThresholdLevel.ulThreshold4;
++    }
+ 
+     /* 默认上行数据统计定时器时长为100ms */
+     pstUlAssemParmInfo->stThresholdStatInfo.ulStatTmrLen = 100;
+@@ -1436,6 +1403,51 @@
+     {
+         g_stAdsCtx.stAdsIpfCtx.ulThredHoldNum = 32;
+     }
++
++    return;
++}
++
++
++VOS_VOID ADS_InitIpfCtx(VOS_VOID)
++{
++    TAF_NV_ADS_WAKE_LOCK_CFG_STRU       stWakeLockCfg;
++    TAF_NV_ADS_IPF_MODE_CFG_STRU        stIpfMode;
++    VOS_UINT32                          ulRet;
++    VOS_UINT32                           i;
++
++    for (i = 0; i < ADS_DL_ADQ_MAX_NUM; i++)
++    {
++        TAF_MEM_SET_S(g_stAdsCtx.stAdsIpfCtx.astIpfDlAdDesc[i], (VOS_SIZE_T)(IPF_DLAD0_DESC_SIZE * sizeof(IPF_AD_DESC_S)), 0x00, (VOS_SIZE_T)(IPF_DLAD0_DESC_SIZE * sizeof(IPF_AD_DESC_S)));
++
++        TAF_MEM_SET_S(ADS_DL_GET_IPF_AD_RECORD_PTR(i),
++                      sizeof(ADS_IPF_AD_RECORD_STRU),
++                      0x00,
++                      sizeof(ADS_IPF_AD_RECORD_STRU));
++    }
++
++    TAF_MEM_SET_S(ADS_DL_GET_IPF_RD_RECORD_PTR(),
++                  sizeof(ADS_IPF_RD_RECORD_STRU),
++                  0x00,
++                  sizeof(ADS_IPF_RD_RECORD_STRU));
++
++    /* 初始化上行源内存释放队列 */
++    IMM_ZcQueueHeadInit(&g_stAdsCtx.stAdsIpfCtx.stUlSrcMemFreeQue);
++
++    /* 初始化上行BD BUFF*/
++    TAF_MEM_SET_S(g_stAdsCtx.stAdsIpfCtx.astIpfUlBdCfgParam, sizeof(g_stAdsCtx.stAdsIpfCtx.astIpfUlBdCfgParam), 0x00, (VOS_SIZE_T)(IPF_ULBD_DESC_SIZE * sizeof(IPF_CONFIG_ULPARAM_S)));
++
++    /* 初始化下行RD BUFF*/
++    TAF_MEM_SET_S(g_stAdsCtx.stAdsIpfCtx.astIpfDlRdDesc, sizeof(g_stAdsCtx.stAdsIpfCtx.astIpfDlRdDesc), 0x00, (VOS_SIZE_T)(IPF_DLRD_DESC_SIZE * sizeof(IPF_RD_DESC_S)));
++
++    TAF_MEM_SET_S(&stWakeLockCfg, sizeof(stWakeLockCfg), 0x00, sizeof(TAF_NV_ADS_WAKE_LOCK_CFG_STRU));
++
++    /* 默认上行数据发送保护定时器时长为10ms */
++    g_stAdsCtx.stAdsIpfCtx.ulProtectTmrLen   = 10;
++
++    /* 默认下行C核单独复位延时定时器时长为1s */
++    g_stAdsCtx.stAdsIpfCtx.ulCCoreResetDelayTmrLen = 1000;
++
++    ADS_InitUlAssemCfg();
+ 
+     /* 默认数据不在发送 */
+     g_stAdsCtx.stAdsIpfCtx.ucSendingFlg = VOS_FALSE;
+@@ -1661,7 +1673,7 @@
+ 
+     if (ret)
+         return ret;
+-    g_pstDmaDev = &pstDev->dev;
++    smp_store_release(&g_pstDmaDev, &pstDev->dev);
+     return 0;
+ }
+ 
+--- a/drivers/hisi/modem/tafnew/acore/ads/src/AdsDownLink.c
++++ b/drivers/hisi/modem/tafnew/acore/ads/src/AdsDownLink.c
+@@ -49,6 +49,7 @@
+   1 头文件包含
+ *****************************************************************************/
+ #include "AdsDownLink.h"
++#include "AdsInit.h"
+ #include "AdsDebug.h"
+ #include "mdrv.h"
+ #include "AcpuReset.h"
+@@ -330,7 +331,7 @@
+ }
+ 
+ 
+-VOS_VOID ADS_DL_AllocMemForAdq(VOS_VOID)
++VOS_UINT32 ADS_DL_AllocMemForAdq(VOS_VOID)
+ {
+     VOS_INT32                           lRslt;
+     VOS_UINT32                          ulIpfAd0Num;
+@@ -348,7 +349,7 @@
+     if (IPF_SUCCESS != lRslt)
+     {
+         ADS_DBG_DL_ADQ_GET_FREE_AD_FAIL_NUM(1);
+-        return;
++        return VOS_ERR;
+     }
+ 
+     ADS_DBG_DL_ADQ_GET_FREE_AD_SUCC_NUM(1);
+@@ -372,10 +373,11 @@
+       || ((0 == ulActAd1Num) && (ADS_IPF_DLAD_START_TMR_THRESHOLD < ulIpfAd1Num)) )
+     {
+         /* 如果两个ADQ任何一个空且申请不到内存，启定时器 */
+-        ADS_StartTimer(TI_ADS_DL_ADQ_EMPTY, TI_ADS_DL_ADQ_EMPTY_LEN);
+-    }
+-
+-    return;
++        if (ADS_DL_IsReady())
++            ADS_StartTimer(TI_ADS_DL_ADQ_EMPTY, TI_ADS_DL_ADQ_EMPTY_LEN);
++    }
++
++    return (ulActAd0Num == ulIpfAd0Num && ulActAd1Num == ulIpfAd1Num) ? VOS_OK : VOS_ERR;
+ }
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/acore/ads/src/AdsInit.c
++++ b/drivers/hisi/modem/tafnew/acore/ads/src/AdsInit.c
+@@ -54,6 +54,7 @@
+ #include "AdsDownLink.h"
+ #include "AdsDebug.h"
+ #include "AcpuReset.h"
++#include <linux/atomic.h>
+ 
+ 
+ 
+@@ -115,6 +116,54 @@
+ }
+ #endif
+ 
++
++/* VOS registers FIDs before initializing PIDs. Keep hardware callbacks inert
++ * until both PID ownership and initial ADQ setup have succeeded. */
++static bool ads_ul_ready;
++static bool ads_dl_ready;
++static atomic_t ads_dl_init_attempted = ATOMIC_INIT(0);
++_Static_assert(ACPU_PID_ADS_UL < ACPU_PID_ADS_DL, "ADS UL must initialize before DL");
++
++VOS_UINT32 ADS_DL_IsReady(VOS_VOID)
++{
++    return smp_load_acquire(&ads_dl_ready);
++}
++
++static VOS_VOID ADS_DL_KickPending(VOS_VOID)
++{
++    if (smp_load_acquire(&ads_dl_ready))
++        ADS_DL_SndEvent(ADS_DL_EVENT_IPF_RD_INT | ADS_DL_EVENT_IPF_ADQ_EMPTY_INT);
++}
++
++static VOS_VOID ADS_DL_SetTaskReady(VOS_UINT32 task_id)
++{
++    g_ulAdsDLTaskId = task_id;
++    smp_store_release(&g_ulAdsDLTaskReadyFlag, 1);
++    /* Pair with PID activation: concurrent startup must not miss both kicks. */
++    smp_mb();
++    ADS_DL_KickPending();
++}
++
++static VOS_INT32 ADS_DL_RxReady(VOS_VOID)
++{
++    if (!smp_load_acquire(&ads_dl_ready))
++        return IPF_ERROR;
++    return ADS_DL_IpfIntCB();
++}
++
++static VOS_INT32 ADS_DL_AdqReady(IPF_ADQ_EMPTY_E empty)
++{
++    if (!smp_load_acquire(&ads_dl_ready))
++        return IPF_ERROR;
++    return ADS_DL_IpfAdqEmptyCB(empty);
++}
++
++static VOS_INT ADS_DL_ResetNotify(DRV_RESET_CB_MOMENT_E moment, VOS_INT data)
++{
++    if (!smp_load_acquire(&ads_dl_ready))
++        return VOS_ERROR;
++    return ADS_DL_CCpuResetCallback(moment, data);
++}
+ 
+ VOS_UINT32 ADS_UL_PidInit(enum VOS_INIT_PHASE_DEFINE enPhase)
+ {
+@@ -133,6 +182,7 @@
+                                                ACPU_RESET_PRIORITY_ADS_UL))
+                 return VOS_ERR;
+ 
++            smp_store_release(&ads_ul_ready, true);
+             break;
+ 
+         default:
+@@ -294,26 +344,30 @@
+ 
+ VOS_UINT32 ADS_DL_PidInit(enum VOS_INIT_PHASE_DEFINE enPhase)
+ {
+-    switch ( enPhase )
+-    {
+-        case VOS_IP_LOAD_CONFIG:
+-
+-
+-            /* ADQ初始化 */
+-            ADS_DL_AllocMemForAdq();
+-
+-            /* 给低软注册回调函数，用于C核单独复位的处理 */
+-            mdrv_sysboot_register_reset_notify(NAS_ADS_DL_FUNC_PROC_NAME,
+-                                               ADS_DL_CCpuResetCallback,
+-                                               0,
+-                                               ACPU_RESET_PRIORITY_ADS_DL);
+-
+-            break;
+-
+-        default:
+-            break;
+-    }
+-
++    struct mdrv_ipf_ops ops;
++
++    if (enPhase != VOS_IP_LOAD_CONFIG)
++        return VOS_OK;
++    if (!smp_load_acquire(&ads_ul_ready) || !smp_load_acquire(&g_pstDmaDev))
++        return VOS_ERR;
++    if (atomic_cmpxchg(&ads_dl_init_attempted, 0, 1))
++        return VOS_ERR;
++
++    if (mdrv_sysboot_register_reset_notify(NAS_ADS_DL_FUNC_PROC_NAME,
++                                         ADS_DL_ResetNotify, 0,
++                                         ACPU_RESET_PRIORITY_ADS_DL))
++        return VOS_ERR;
++    if (VOS_OK != ADS_DL_AllocMemForAdq())
++        return VOS_ERR;
++
++    ops.rx_complete_cb = ADS_DL_RxReady;
++    ops.adq_empty_cb = ADS_DL_AdqReady;
++    if (IPF_SUCCESS != mdrv_ipf_register_ops(&ops))
++        return VOS_ERR;
++
++    smp_store_release(&ads_dl_ready, true);
++    smp_mb();
++    ADS_DL_KickPending();
+     return VOS_OK;
+ }
+ 
+@@ -345,8 +399,7 @@
+         return;
+     }
+ 
+-    g_ulAdsDLTaskId         = ulTaskID;
+-    g_ulAdsDLTaskReadyFlag  = 1;
++    ADS_DL_SetTaskReady(ulTaskID);
+ 
+     ulExpectEvent = ADS_DL_EVENT_IPF_RD_INT | ADS_DL_EVENT_IPF_ADQ_EMPTY_INT | ADS_DL_EVENT_IPF_FILTER_DATA_PROC | VOS_MSG_SYNC_EVENT ;
+     ulEventMask   = (VOS_EVENT_ANY | VOS_EVENT_WAIT);
+@@ -391,11 +444,6 @@
+ VOS_UINT32 ADS_DL_FidInit(enum VOS_INIT_PHASE_DEFINE ip)
+ {
+     VOS_UINT32                          ulRslt;
+-    VOS_INT32                           lIpfRslt;
+-    struct mdrv_ipf_ops                 stIpfOps;
+-
+-    stIpfOps.rx_complete_cb = ADS_DL_IpfIntCB;
+-    stIpfOps.adq_empty_cb   = ADS_DL_IpfAdqEmptyCB;
+ 
+     switch (ip)
+     {
+@@ -417,13 +465,6 @@
+             if (VOS_OK != ulRslt)
+             {
+                 return ulRslt;
+-            }
+-
+-            /* 调用mdrv_ipf_register_ops注册中断处理函数,以及AD空中断处理函数 */
+-            lIpfRslt = mdrv_ipf_register_ops(&stIpfOps);
+-            if (IPF_SUCCESS != lIpfRslt)
+-            {
+-                return VOS_ERR;
+             }
+ 
+             /* 任务优先级 */

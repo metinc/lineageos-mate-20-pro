@@ -1,0 +1,28 @@
+{
+  "status": "cpu_sync_vendor_image_frozen_host_checked_not_device_tested",
+  "image": {
+    "path": "artifacts/android17-ack-mali-cpusync-vendor-6b9b181bc0a3/vendor.img",
+    "sha256": "6b9b181bc0a385258a16aea90b7071edf943e77c331718917111f66e00be6a85",
+    "bytes": 1115684864
+  },
+  "build_log": {
+    "path": "work/ack-mali-cpu-sync-vendor-build.log",
+    "sha256": "d7202725c8e2e34c2ec035dd0bafd61f88b2186faf1552458272229ab212f732"
+  },
+  "checks": [
+    "e2fsck -fn passed",
+    "Both installed minigbm_gralloc binaries match the separately built ARM and ARM64 modules",
+    "DRM driver-selection and client-composition properties present",
+    "ARM and ARM64 libminigbm_gralloc exported global symbol names match the previously tested vendor image.",
+    "Compared selected policy, graphics configuration, manifest, HAL binaries, and 32/64-bit mapper files are byte-identical to the previously tested vendor image."
+  ],
+  "libraries": {
+    "lib/libminigbm_gralloc.so": "1790f4546bb8f88974fb96fb750b59e05b1a5a316e5d4536cb53e1958cb019de",
+    "lib64/libminigbm_gralloc.so": "cf9735d6a11ffc85e3aadeeeed9544f48d6487f8fbb14287c474f5ee9db7466a"
+  },
+  "limitations": [
+    "Only selected system/vendor compatibility inputs were compared; no complete combined-policy, VINTF, init or runtime test was performed.",
+    "No device test has been performed for this new vendor image.",
+    "A new build does not establish safe physical DMA retirement."
+  ]
+}

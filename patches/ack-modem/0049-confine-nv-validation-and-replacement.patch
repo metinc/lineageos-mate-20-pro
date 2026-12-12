@@ -1,0 +1,710 @@
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_private.h b/drivers/hisi/modem/drv/sec_nvim/nv_private.h
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_private.h
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_private.h
+@@ -15,6 +15,9 @@
+ int nv_private_storage_init(const struct path *raw, const struct path *tree);
+ struct file *nv_private_file_open(const char *name, int flags);
+ int nv_private_file_access(const char *name, int mode);
++int nv_private_file_remove(const char *name);
++int nv_private_promote_backup(void);
++int nv_private_tree_check(void);
+ bool nv_private_storage_ready(void);
+ int modem_nv_init(void);
+ int nv_init_dev(void);
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_emmc.c b/drivers/hisi/modem/drv/sec_nvim/nv_emmc.c
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_emmc.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_emmc.c
+@@ -59,6 +59,7 @@
+ #include <linux/namei.h>
+ #include <linux/overflow.h>
+ #include <linux/sched.h>
++#include <linux/security.h>
+ #include <linux/sizes.h>
+ #include <product_config.h>
+ #include <securec.h>
+@@ -894,39 +895,57 @@
+ }
+ 
+ /* The LYA NV data files are accessed only relative to the handoff tree. */
+-static int nv_working_parent(const char *path, struct path *parent, const char **leaf)
+-{
+-	static const char * const files[] = {
+-		"/modem_nv/nv.bin", "/modem_nv/nv_head.bin", "/modem_nv/nv_resum.bin",
+-		"/modem_nv/nv_rdonly.bin", "/modem_nv/nv_rdwr.bin", "/modem_nv/nv_rdwr.bk",
+-		"/modem_nv/nv_flag.txt", "/mbn_nv/carrier.bin", "/mbn_nv/comm.bin",
+-	};
+-	const unsigned int lookup = LOOKUP_NO_SYMLINKS | LOOKUP_NO_XDEV;
+-	unsigned int i;
++static const char * const nv_working_paths[] = {
++	NV_DATA_ROOT_PATH "/modem_nv/nv.bin",
++	NV_DATA_ROOT_PATH "/modem_nv/nv_head.bin",
++	NV_DATA_ROOT_PATH "/modem_nv/nv_resum.bin",
++	NV_DATA_ROOT_PATH "/modem_nv/nv_rdonly.bin",
++	NV_DATA_ROOT_PATH "/modem_nv/nv_rdwr.bin",
++	NV_DATA_ROOT_PATH "/modem_nv/nv_rdwr.bk",
++	NV_DATA_ROOT_PATH "/modem_nv/nv_flag.txt",
++	NV_DATA_ROOT_PATH "/mbn_nv/carrier.bin",
++	NV_DATA_ROOT_PATH "/mbn_nv/comm.bin",
++};
++
++static int nv_working_directory(const char *name, struct path *dir)
++{
+ 	int ret;
+ 
+-	if (!path || strncmp(path, NV_DATA_ROOT_PATH, sizeof(NV_DATA_ROOT_PATH) - 1))
+-		return -EACCES;
+-	path += sizeof(NV_DATA_ROOT_PATH) - 1;
+-	for (i = 0; i < ARRAY_SIZE(files); i++)
+-		if (!strcmp(path, files[i]))
+-			break;
+-	if (i == ARRAY_SIZE(files))
+-		return -EACCES;
+ 	if (!nv_private_storage_ready())
+ 		return -ENODEV;
+-
+-	*leaf = strrchr(path, '/') + 1;
+-	ret = vfs_path_lookup(nv_working_tree.dentry, nv_working_tree.mnt,
+-			      strncmp(path, "/modem_nv/", sizeof("/modem_nv/") - 1) ?
+-			      "mbn_nv" : "modem_nv", lookup | LOOKUP_DIRECTORY, parent);
++	ret = vfs_path_lookup(nv_working_tree.dentry, nv_working_tree.mnt, name,
++			      LOOKUP_NO_SYMLINKS | LOOKUP_NO_XDEV | LOOKUP_DIRECTORY, dir);
+ 	if (ret)
+ 		return ret;
+-	if (!nv_private_dir(parent) || parent->mnt != nv_working_tree.mnt) {
+-		path_put(parent);
++	if (!nv_private_dir(dir) || dir->mnt != nv_working_tree.mnt) {
++		path_put(dir);
+ 		return -EINVAL;
+ 	}
+ 	return 0;
++}
++
++static int nv_working_parent(const char *path, struct path *parent, const char **leaf)
++{
++	unsigned int i;
++
++	if (!path)
++		return -EACCES;
++	for (i = 0; i < ARRAY_SIZE(nv_working_paths); i++)
++		if (!strcmp(path, nv_working_paths[i]))
++			break;
++	if (i == ARRAY_SIZE(nv_working_paths))
++		return -EACCES;
++
++	*leaf = strrchr(path, '/') + 1;
++	path += sizeof(NV_DATA_ROOT_PATH) - 1;
++	return nv_working_directory(strncmp(path, "/modem_nv/", sizeof("/modem_nv/") - 1) ?
++				    "mbn_nv" : "modem_nv", parent);
++}
++
++static bool nv_working_regular(const struct inode *inode)
++{
++	return S_ISREG(inode->i_mode) && uid_eq(inode->i_uid, GLOBAL_ROOT_UID) &&
++	       !(inode->i_mode & 0077) && inode->i_nlink == 1 && !IS_ENCRYPTED(inode);
+ }
+ 
+ static int nv_working_lookup(const struct path *parent, const char *leaf, struct path *path)
+@@ -939,9 +958,7 @@
+ 	if (ret)
+ 		return ret;
+ 	inode = d_inode(path->dentry);
+-	if (!S_ISREG(inode->i_mode) || !uid_eq(inode->i_uid, GLOBAL_ROOT_UID) ||
+-	    (inode->i_mode & 0077) || inode->i_nlink != 1 || IS_ENCRYPTED(inode) ||
+-	    path->mnt != parent->mnt) {
++	if (!nv_working_regular(inode) || path->mnt != parent->mnt) {
+ 		path_put(path);
+ 		return -EINVAL;
+ 	}
+@@ -999,6 +1016,132 @@
+ 	return ret;
+ }
+ 
++int nv_private_tree_check(void)
++{
++	const char * const names[] = { "modem_nv", "mbn_nv" };
++	struct path dir;
++	unsigned int i;
++	int ret;
++
++	for (i = 0; i < ARRAY_SIZE(names); i++) {
++		ret = nv_working_directory(names[i], &dir);
++		if (ret)
++			return ret;
++		path_put(&dir);
++	}
++
++	/* A/B files may be absent during recovery. Never prune unknown entries. */
++	for (i = 0; i < ARRAY_SIZE(nv_working_paths); i++) {
++		ret = nv_private_file_access(nv_working_paths[i], 0);
++		if (ret && ret != -ENOENT)
++			return ret;
++	}
++	return 0;
++}
++
++static int nv_working_sync_dir(const struct path *parent)
++{
++	struct file *dir;
++	int ret;
++
++	dir = dentry_open(parent, O_RDONLY | O_DIRECTORY, current_cred());
++	if (IS_ERR(dir))
++		return PTR_ERR(dir);
++	ret = vfs_fsync(dir, 0);
++	fput(dir);
++	return ret;
++}
++
++static int nv_working_rename(const struct path *parent, struct dentry *old,
++			     struct qstr *name)
++{
++	struct mnt_idmap *idmap = mnt_idmap(parent->mnt);
++	struct renamedata data = {
++		.mnt_idmap = idmap,
++		.old_parent = parent->dentry,
++		.old_dentry = old,
++		.new_parent = parent->dentry,
++	};
++	struct dentry *new;
++	int ret;
++
++	new = lookup_one(idmap, name, parent->dentry);
++	if (IS_ERR(new))
++		return PTR_ERR(new);
++	data.new_dentry = new;
++	if (d_mountpoint(new) ||
++	    (d_is_positive(new) && !nv_working_regular(d_inode(new)))) {
++		ret = -EINVAL;
++	} else {
++		ret = security_path_rename(parent, old, parent, new, 0);
++		if (!ret)
++			ret = vfs_rename(&data);
++	}
++	dput(new);
++	return ret;
++}
++
++static int nv_working_change(const char *path, struct qstr *replacement)
++{
++	struct path parent;
++	struct inode *inode, *victim = NULL;
++	struct qstr name;
++	struct dentry *entry;
++	const char *leaf;
++	int ret;
++
++	ret = nv_working_parent(path, &parent, &leaf);
++	if (ret)
++		return ret;
++	ret = mnt_want_write(parent.mnt);
++	if (ret)
++		goto put_parent;
++	inode = d_inode(parent.dentry);
++	inode_lock_nested(inode, I_MUTEX_PARENT);
++	name = QSTR_LEN(leaf, strlen(leaf));
++	entry = lookup_one(mnt_idmap(parent.mnt), &name, parent.dentry);
++	if (IS_ERR(entry)) {
++		ret = PTR_ERR(entry);
++		goto unlock;
++	}
++	if (!d_is_positive(entry)) {
++		ret = -ENOENT;
++	} else if (d_mountpoint(entry) || !nv_working_regular(d_inode(entry))) {
++		ret = -EINVAL;
++	} else if (replacement) {
++		ret = nv_working_rename(&parent, entry, replacement);
++	} else {
++		ret = security_path_unlink(&parent, entry);
++		if (!ret) {
++			victim = d_inode(entry);
++			ihold(victim);
++			ret = vfs_unlink(mnt_idmap(parent.mnt), inode, entry, NULL);
++		}
++	}
++	dput(entry);
++unlock:
++	inode_unlock(inode);
++	iput(victim);
++	mnt_drop_write(parent.mnt);
++	if (!ret)
++		ret = nv_working_sync_dir(&parent);
++put_parent:
++	path_put(&parent);
++	return ret;
++}
++
++int nv_private_file_remove(const char *name)
++{
++	return nv_working_change(name, NULL);
++}
++
++int nv_private_promote_backup(void)
++{
++	struct qstr name = QSTR_INIT("nv_rdwr.bin", sizeof("nv_rdwr.bin") - 1);
++
++	return nv_working_change(NV_DATA_ROOT_PATH "/modem_nv/nv_rdwr.bk", &name);
++}
++
+ u32 nv_storage_read(const char *label, loff_t offset, void *buffer, size_t length)
+ {
+ 	return (u32)nv_storage_io(label, offset, buffer, length, false);
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_ctrl.c b/drivers/hisi/modem/drv/sec_nvim/nv_ctrl.c
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_ctrl.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_ctrl.c
+@@ -334,7 +334,7 @@
+ {
+     if(0 != strncasecmp((const s8*)NON_FS_DIR, path, (sizeof(NON_FS_DIR) -1) ))
+     {
+-        return (u32)bsp_remove(path);
++        return (u32)nv_private_file_remove(path);
+     }
+     else
+     {
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_partition_img.c b/drivers/hisi/modem/drv/sec_nvim/nv_partition_img.c
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_partition_img.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_partition_img.c
+@@ -48,6 +48,7 @@
+ 
+ 
+ #include <linux/vmalloc.h>
++#include <linux/mutex.h>
+ #include <linux/syscalls.h>
+ #include <bsp_nvim.h>
+ #include <bsp_rfile.h>
+@@ -63,242 +64,25 @@
+ #include "bsp_dump.h"
+ #include "param_cfg_to_sec.h"
+ #include "nv_verify.h"
++#include "nv_private.h"
+ 
+ #define THIS_MODU mod_nv
+ 
+ extern struct nv_path_info_stru g_nv_path;
+-
+-u32 s_delet_ret = NV_OK;
+-
+-void nv_img_clear_check_result(void)
+-{
+-    s_delet_ret = NV_OK;
+-
+-    return;
+-}
+-
+-/************************************************************************
+- 函 数 名  : nv_img_get_white_list_num
+- 功能描述  : 获取白名单文件个数
+- 输入参数  : 无
+- 输出参数  : 无
+- 返 回 值  : 白名单文件个数
+-*************************************************************************/
+-static u32 nv_img_get_white_list_num(void)
+-{
+-    return NV_MAX;
+-}
+-
+-/************************************************************************
+- 函 数 名  : nv_img_is_white_file
+- 功能描述  : 判定某个文件是否是白名单上的文件
+- 输入参数  : pdir 白名单文件跟目录
+- 输出参数  : 无
+- 返 回 值  : NV_OK
+-             NV_ERROR
+-*************************************************************************/
+-static bool nv_img_is_white_file(const s8 * pfile)
+-{
+-    u32 index;
+-    u32 file_num;
+-
+-    file_num = nv_img_get_white_list_num();
+-
+-    for(index = 0; index < file_num; index++)
+-    {
+-        if(0 == strncmp((char *)pfile, (char *)g_nv_path.file_path[index],
+-                                strlen((char *)g_nv_path.file_path[index]) + 1))
+-        {
+-            return TRUE;
+-        }
+-    }
+-
+-    return FALSE;
+-}
+-
+-/*****************************************************************************
+- 函 数 名  : nv_img_check_white_list
+- 功能描述  : 删除不符合白名单的文件或者目录,出现的异常处理原则如下
+-             1. 如果申请内存不成功，返回错误，需要定位原因
+-             2. 如果出现文件目录无法访问(如打开，读取等操作)，返回BSP_ERR_NV_NO_FILE，
+-                调用者，依据特性处理 支持:擦除当前文件，并复位系统，重新挂载文件系统或者继续执行检查操作
+-             3. 删除无效文件失败，返回BSP_ERR_NV_NO_FILE，
+-                调用者，依据特性处理 支持:擦除当前文件，并复位系统，重新挂载文件系统或者继续执行检查操作
+- 输入参数  : source 白名单所在的跟目录
+- 输出参数  : 无
+- 返 回 值  : NV_OK
+-             NV_ERROR
+-             BSP_ERR_NV_NO_FILE 失败，需要调用者复位系统
+-*****************************************************************************/
+-#define MAX_DIR_DEPTH 5
+-static u32 nv_img_check_white_list(const s8 * source, u32 depth)
+-{
+-    s32 ret;
+-    u32 chk_ret = NV_OK;
+-    s32 cur_dir = 0;
+-    s32 sub_index = 0;
+-    unsigned long src_len = 0;
+-
+-    s8 * pdir_rent = NULL;
+-    s8 * pdir_name = NULL;
+-
+-    struct rfile_stat_stru s_stat;
+-    RFILE_DIRENT_STRU * pdirent;
+-
+-
+-    if (depth >= MAX_DIR_DEPTH) {
+-        nv_printf("depth err\n");
+-        return NV_OK;
+-    }
+-
+-    /* 获取当前文件信息 */
+-    ret = bsp_stat((s8 *)source, &s_stat);
+-    if((ret < 0) || (nv_debug_chk_invalid_type((const s8 *) source, INVALID_FILE_NO_STAT) != 0))
+-    {
+-        nv_record("bsp_stat [%s] failed.\n",source);
+-        s_delet_ret = BSP_ERR_NV_NO_FILE;
+-        return NV_OK;
+-    }
+-
+-    /*如果是目录，递归检查目录下的文件 */
+-    if(S_ISDIR(s_stat.mode))
+-    {
+-        /* 打开当前文件目录 */
+-        cur_dir = bsp_opendir((s8*)source);
+-        if((cur_dir < 0) || (nv_debug_chk_invalid_type((const s8 *) source, INVALID_FILE_NO_ODIR) != 0))
+-        {
+-            nv_record("bsp_opendir [%s] failed.\n",source);
+-            s_delet_ret = BSP_ERR_NV_NO_FILE;
+-            return NV_OK;
+-        }
+-
+-        /* 缓存子目录的名称 */
+-        pdir_rent = vmalloc((unsigned long)MAX_DIRENT_LEN);
+-        if(NULL == pdir_rent)
+-        {
+-            nv_printf("<%s> malloc failed.\n", __FUNCTION__);
+-            bsp_closedir(cur_dir);
+-            return NV_ERROR;
+-        }
+-
+-        /* 读取当前目录下的文件 */
+-        ret = bsp_readdir((unsigned int)cur_dir, pdir_rent, MAX_DIRENT_LEN);
+-        if((ret <= 0) || (nv_debug_chk_invalid_type((const s8 *) source, INVALID_FILE_NO_RDIR) != 0))
+-        {
+-            nv_record("bsp_readdir [%s] failed.\n",source);
+-            vfree(pdir_rent);
+-            bsp_closedir(cur_dir);
+-            s_delet_ret = BSP_ERR_NV_NO_FILE;
+-            return NV_OK;
+-        }
+-
+-        /* 遍历处理当前目录下所有的文件，包括子目录，如果是空目录删除 */
+-        for(sub_index = 0; sub_index < ret; )
+-        {
+-            /*lint -save -e826 -specific(-e826)*/
+-            pdirent = (RFILE_DIRENT_STRU*)(pdir_rent + sub_index);
+-            /*lint -restore*/
+-            sub_index += pdirent->d_reclen;
+-
+-            if((0 == strncmp((char*)pdirent->d_name, ".", sizeof(".")))
+-                    || (0 == strncmp((char*)pdirent->d_name, "..", sizeof(".."))))
+-            {
+-                continue;
+-            }
+-
+-            /* 分配存储子文件/目录路径的缓存区 */
+-            src_len = (unsigned long)(strlen((char*)source)+1+strlen((char*)pdirent->d_name)+1);
+-
+-            pdir_name = vmalloc(src_len);
+-            if(NULL == pdir_name)
+-            {
+-                nv_printf("<%s> malloc src failed.\n", __FUNCTION__);
+-                vfree(pdir_rent);
+-                bsp_closedir(cur_dir);
+-                return NV_ERROR;
+-            }
+-
+-            /* 存储文件/目录名 */
+-            (void)memset_s((void*)pdir_name, src_len, 0, src_len);
+-            strncpy_s(pdir_name, src_len, source, src_len);
+-            strncat_s(pdir_name, src_len, "/", src_len);
+-            strncat_s(pdir_name, src_len, (char*)pdirent->d_name, src_len);
+-
+-            // cppcheck-suppress *
+-            chk_ret = nv_img_check_white_list(pdir_name, depth+1);
+-            if(NV_ERROR == chk_ret)
+-            {
+-                 vfree(pdir_name);
+-                 break;
+-            }
+-            vfree(pdir_name);
+-        }
+-
+-        /* 释放分配内存,关闭当前文件目录，删除空目录 */
+-        vfree(pdir_rent);
+-        bsp_closedir(cur_dir);
+-
+-        if(depth){
+-            bsp_rmdir((s8*)source);
+-        }
+-
+-    }
+-    /* 如果是源文件，做对应的处理 */
+-    else
+-    {
+-        /* 如果不是白名单上的文件则删除 */
+-        if(TRUE != nv_img_is_white_file((const s8 *)source))
+-        {
+-            ret = bsp_remove((const s8 *)source);
+-            if((ret != 0) || (nv_debug_chk_invalid_type((const s8 *) source, INVALID_FILE_NO_REMOVE) != 0))
+-            {
+-                nv_record("bsp_remove [%s] failed.\n",source);
+-                s_delet_ret = BSP_ERR_NV_NO_FILE;
+-                return NV_OK;
+-            }
+-        }
+-    }
+-
+-    return chk_ret;
+-}
+-
+-/**************************************************************************
+- 函 数 名  : nv_img_boot_check
+- 功能描述  : 删除不符合白名单的文件或者目录，外部调用
+- 输入参数  : pdir 白名单文件跟目录
+- 输出参数  : 无
+- 返 回 值  : NV_OK
+-             NV_ERROR
+-***************************************************************************/
+-u32 nv_img_boot_check(const s8 * pdir)
+-{
+-    u32 ret;
+-    u32 index;
+-    u32 file_num;
+-
+-    file_num = nv_img_get_white_list_num();
+-
+-    /* 检查文件路径是否超过长度限制 */
+-    for(index = 0; index < file_num; index++)
+-    {
+-        if(strlen((char*)g_nv_path.file_path[index]) > RFILE_NAME_MAX)
+-        {
+-            nv_record("<%s> file len error.\n", __FUNCTION__);
+-            return NV_ERROR;
+-        }
+-    }
+-
+-    /* 依据白名单对处理文件，对异常结果做处理 */
+-    ret = nv_img_check_white_list(pdir, 0);
+-    if(ret)
+-    {
+-        nv_record("<%s> nv boot check failed.\n", __FUNCTION__);
+-        return NV_ERROR;
+-    }
+-
+-    /* 异常处理复位特性，目前手机不复位, MBB复位 */
+-
+-    return OK;
++static DEFINE_MUTEX(nv_img_lock);
++
++u32 nv_img_boot_check(const s8 *path)
++{
++    int ret;
++
++    if (!path || strcmp(path, NV_DATA_ROOT_PATH))
++        return NV_ERROR;
++    ret = nv_private_tree_check();
++    if (ret) {
++        nv_record("Private NV tree check failed: %d\n", ret);
++        return NV_ERROR;
++    }
++    return NV_OK;
+ }
+ 
+ static u32 nv_img_set_flag(u32 flag)
+@@ -487,6 +271,8 @@
+ {
+     u32 ret;
+ 
++    guard(mutex)(&nv_img_lock);
++
+     nv_debug_printf("%s start\n", __func__);
+     if(nv_img_chk_flag() == NVM_IMG_BIN)
+     {
+@@ -538,6 +324,8 @@
+ {
+     u32 ret;
+ 
++    guard(mutex)(&nv_img_lock);
++
+     if(nv_img_chk_flag() == NVM_IMG_BIN)
+     {
+         ret = nv_img_write_file((u8 *)g_nv_path.file_path[NV_IMG_RDWR1], NV_FILE_ATTRIBUTE_RDWR);
+@@ -678,79 +466,29 @@
+     return NV_OK;
+ }
+ 
+-/*****************************************************************************
+- 函 数 名  : nv_img_check_file
+- 功能描述  : 检查工作分区中的文件是否有效
+- 输入参数  : void
+- 输出参数  : 无
+- 返 回 值  :
+-*****************************************************************************/
+-static u32 nv_img_check_file(s8 * path)
+-{
+-    u32 ret;
+-
+-    ret =  nv_verify_check_sec(path);
+-    if (ret)
+-    {
+-        (void)bsp_remove(path);
+-    }
+-
+-    return ret;
+-}
+-
+-/*****************************************************************************
+- 函 数 名  : nv_resume_item_from_img
+- 功能描述  : 检查工作分区中的主/备文件是否都有效
+- 输入参数  : void
+- 输出参数  : 无
+- 返 回 值  :
+-*****************************************************************************/
+ u32 nv_img_check_rdwr(void)
+ {
+-    u32 flag;
+-    u32 ret;
+-
+-    flag = nv_img_chk_flag();
+-    if (NVM_IMG_BAK == flag)
+-    {
+-        ret = nv_img_check_file(g_nv_path.file_path[NV_IMG_RDWR1]);
+-
++    bool backup;
++    u32 ret;
++
++    guard(mutex)(&nv_img_lock);
++    backup = nv_img_chk_flag() == NVM_IMG_BAK;
++    ret = nv_verify_check_sec(g_nv_path.file_path[backup ? NV_IMG_RDWR1 : NV_IMG_RDWR]);
++    if (ret) {
++        backup = !backup;
++        ret = nv_verify_check_sec(g_nv_path.file_path[backup ? NV_IMG_RDWR1 : NV_IMG_RDWR]);
+         if (ret)
+-        {
+-            ret = nv_img_check_file(g_nv_path.file_path[NV_IMG_RDWR]);
+-             if(ret)
+-             {
+-                nv_record("check nv rdwr bin file fail %x\n", ret);
+-                return ret;
+-             }
+-        }
+-        else
+-        {
+-            (void)bsp_rename((s8*)g_nv_path.file_path[NV_IMG_RDWR1], (s8*)g_nv_path.file_path[NV_IMG_RDWR]);
+-        }
+-        (void)nv_img_set_flag(NVM_IMG_BIN);
+-    }
+-    else
+-    {
+-        ret = nv_img_check_file(g_nv_path.file_path[NV_IMG_RDWR]);
+-
+-        if (ret)
+-        {
+-            ret = nv_img_check_file(g_nv_path.file_path[NV_IMG_RDWR1]);
+-            if (ret)
+-            {
+-                nv_record("check nv rdwr bak file fail %x\n", ret);
+-                return ret;
+-            }
+-            else
+-            {
+-                (void)bsp_rename((s8*)g_nv_path.file_path[NV_IMG_RDWR1], (s8*)g_nv_path.file_path[NV_IMG_RDWR]);
+-            }
+-        }
+-        (void)nv_img_set_flag(NVM_IMG_BIN);
+-    }
+-
+-    return NV_OK;
++            return ret;
++    }
++    if (backup) {
++        int err = nv_private_promote_backup();
++
++        if (err) {
++            nv_record("Private NV backup promotion failed: %d\n", err);
++            return BSP_ERR_NV_WRITE_FILE_FAIL;
++        }
++    }
++    return nv_img_set_flag(NVM_IMG_BIN);
+ }
+ 
+ /*****************************************************************************
+@@ -762,9 +500,10 @@
+ *****************************************************************************/
+ void nv_img_remove_all_file(void)
+ {
+-    (void)bsp_remove((s8 *)g_nv_path.file_path[NV_IMG_RDWR]);
+-    (void)bsp_remove((s8 *)g_nv_path.file_path[NV_IMG_RDWR1]);
+-    (void)bsp_remove((s8 *)g_nv_path.file_path[NV_IMG_FLAG]);
++    guard(mutex)(&nv_img_lock);
++    (void)nv_file_remove(g_nv_path.file_path[NV_IMG_RDWR]);
++    (void)nv_file_remove(g_nv_path.file_path[NV_IMG_RDWR1]);
++    (void)nv_file_remove(g_nv_path.file_path[NV_IMG_FLAG]);
+ 
+     return;
+ }
+@@ -902,8 +641,7 @@
+ EXPORT_SYMBOL(nv_img_check_rdwr);
+ EXPORT_SYMBOL(nv_img_flush);
+ EXPORT_SYMBOL(nv_img_boot_check);
+-EXPORT_SYMBOL(nv_img_clear_check_result);
+-
+-
+-
+-
++
++
++
++
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_partition_img.h b/drivers/hisi/modem/drv/sec_nvim/nv_partition_img.h
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_partition_img.h
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_partition_img.h
+@@ -98,7 +98,6 @@
+ 
+ u32 nv_img_write(u8* pdata, u32 len, u32 file_offset);
+ u32 nv_img_boot_check(const s8 * pdir);
+-void nv_img_clear_check_result(void);
+ u32 nv_img_check_all_file(void);
+ u32 nv_img_check_rdwr(void);
+ u32 nv_img_recover_from_bak(void);
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_debug.c b/drivers/hisi/modem/drv/sec_nvim/nv_debug.c
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_debug.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_debug.c
+@@ -964,7 +964,6 @@
+     (void)memset_s((s8 *)g_debug_check_file, sizeof(g_debug_check_file), 0, sizeof(g_debug_check_file));
+     g_debug_check_flag = 0;
+ 
+-    nv_img_clear_check_result();
+     return;
+ }
+ 
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_verify.c b/drivers/hisi/modem/drv/sec_nvim/nv_verify.c
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_verify.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_verify.c
+@@ -140,7 +140,7 @@
+     }
+ 
+     rd_sha256 = data + (length - 2 *MAX_DIGEST_SIZE);
+-    if(strncmp((char *)rd_sha256, (char *)hash, MAX_DIGEST_SIZE))
++    if (memcmp(rd_sha256, hash, MAX_DIGEST_SIZE))
+     {
+         nv_record("chek sha256 fail!\n");
+         ret = BSP_ERR_NV_CRC_CTRL_ERR;

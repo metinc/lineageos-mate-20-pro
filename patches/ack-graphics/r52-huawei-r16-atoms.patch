@@ -1,0 +1,87 @@
+--- a/mali_kbase/mali_kbase_core_linux.c
++++ b/mali_kbase/mali_kbase_core_linux.c
+@@ -950,7 +950,7 @@
+ static int kbase_api_job_submit(struct kbase_context *kctx, struct kbase_ioctl_job_submit *submit)
+ {
+ 	return kbase_jd_submit(kctx, u64_to_user_ptr(submit->addr), submit->nr_atoms,
+-			       submit->stride, false);
++			       submit->stride, kctx->api_version == KBASE_API_VERSION(11, 13));
+ }
+ #endif /* !MALI_USE_CSF */
+ 
+--- a/mali_kbase/mali_kbase.h
++++ b/mali_kbase/mali_kbase.h
+@@ -262,12 +262,12 @@
+  * @user_addr: The address in user space of the struct base_jd_atom array
+  * @nr_atoms: The number of atoms in the array
+  * @stride: sizeof(struct base_jd_atom)
+- * @uk6_atom: true if the atoms are legacy atoms (struct base_jd_atom_v2_uk6)
++ * @lya_r16_client: true for the 11.13 job submission ABI
+  *
+  * Return: 0 on success or error code
+  */
+ int kbase_jd_submit(struct kbase_context *kctx, void __user *user_addr, u32 nr_atoms, u32 stride,
+-		    bool uk6_atom);
++		    bool lya_r16_client);
+ 
+ /**
+  * kbase_jd_done_worker - Handle a job completion
+--- a/mali_kbase/mali_kbase_jd.c
++++ b/mali_kbase/mali_kbase_jd.c
+@@ -1056,7 +1056,7 @@
+ }
+ 
+ int kbase_jd_submit(struct kbase_context *kctx, void __user *user_addr, u32 nr_atoms, u32 stride,
+-		    bool uk6_atom)
++		    bool lya_r16_client)
+ {
+ 	struct kbase_jd_context *jctx = &kctx->jctx;
+ 	int err = 0;
+@@ -1065,9 +1065,11 @@
+ 	struct kbase_device *kbdev;
+ 	u32 latest_flush;
+ 
+-	bool jd_atom_is_v2 = (stride == sizeof(struct base_jd_atom_v2));
+-
+-	CSTD_UNUSED(uk6_atom);
++	/* EMUI 9 ends its atom just after core_req. */
++	bool r16_atom = lya_r16_client && stride == offsetof(struct base_jd_atom_v2, padding);
++	bool jd_atom_is_v2 = r16_atom || stride == sizeof(struct base_jd_atom_v2);
++
++	static_assert(offsetof(struct base_jd_atom_v2, padding) == 48);
+ 
+ 	/*
+ 	 * kbase_jd_submit isn't expected to fail and so all errors with the
+@@ -1081,7 +1083,7 @@
+ 		return -EINVAL;
+ 	}
+ 
+-	if (stride != sizeof(struct base_jd_atom_v2) && stride != sizeof(struct base_jd_atom)) {
++	if (!jd_atom_is_v2 && stride != sizeof(struct base_jd_atom)) {
+ 		dev_err(kbdev->dev,
+ 			"Stride %u passed to job_submit isn't supported by the kernel\n", stride);
+ 		return -EINVAL;
+@@ -1103,8 +1105,7 @@
+ 		struct kbase_jd_atom *katom;
+ 
+ 		if (unlikely(jd_atom_is_v2)) {
+-			if (copy_from_user(&user_atom.jc, user_addr,
+-					   sizeof(struct base_jd_atom_v2)) != 0) {
++			if (copy_from_user(&user_atom.jc, user_addr, stride) != 0) {
+ 				dev_dbg(kbdev->dev,
+ 					"Invalid atom address %pK passed to job_submit\n",
+ 					user_addr);
+@@ -1112,8 +1113,11 @@
+ 				break;
+ 			}
+ 
+-			/* no seq_nr in v2 */
+-			user_atom.seq_nr = 0;
++			/* R16 used these bytes for a pre-10.3 requirement and padding. */
++			if (r16_atom) {
++				memset(user_atom.jit_id, 0, sizeof(user_atom.jit_id));
++				user_atom.jobslot = 0;
++			}
+ 		} else {
+ 			if (copy_from_user(&user_atom, user_addr, stride) != 0) {
+ 				dev_dbg(kbdev->dev,

@@ -1,0 +1,21 @@
+{
+  "status": "native_thermal_boot_rejected_device_link_warning_reference_restored",
+  "boot_id": "745ff66e-819d-4e2d-a653-355705512704",
+  "kernel_build_id": "eb027b9b7de9bbe4171fe3f03af531efbbd02ef1",
+  "kernel_image_sha256": "52b9922f7e2809a42d98ad541b8c7b626afbbe1c553ca169424cadee08058ef4",
+  "root_verified": true,
+  "enabled_kernel_link_passed": true,
+  "taint": 512,
+  "android_handoff_performed": false,
+  "reason": "device_links_driver_bound WARN: managed link points to power_supply class child without bound driver",
+  "fix": "Link to battery power_supply parent platform device, preserving supplier ordering.",
+  "reference_kernel_and_ramdisk_full_readback_verified": true,
+  "evidence": {
+    "work/ack-thermal-control/candidate-first/recovery-restore.sh": "d9ac23cf602dce8f521538fb94e04d81b211227e7d9060aebc76ae3e4658530d",
+    "work/ack-thermal-control/candidate-first/kernel-notes": "63ca2fc09013dbd68babf97d9bfa288d6c9e65233159d2f98c8684e40c02b55e",
+    "work/ack-thermal-control/candidate-first/reference-reboot.c": "413bd31aadf20cb5b3a36ef7256d17fb709bf2f2bfaf580472f5eb61b876f22a",
+    "work/ack-thermal-control/candidate-first/reference-reboot": "8ea0545ec88af6b6e0870d23597c1c0beb7827566c1a5cc262470e88d3087f69",
+    "work/ack-thermal-control/candidate-first/recovery.txt": "4f53c420688a5273eb0ae7b6714cd631d9aecbddc5a753c16b12ee8c10adaa53",
+    "work/ack-thermal-control/candidate-first/dmesg.txt": "f33d4e173330b09ff8a880736c85e4ec028851886be742850f1efa08b8c36553"
+  }
+}

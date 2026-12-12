@@ -1,0 +1,152 @@
+{
+  "status": "review_complete_hardware_startup_cause_unresolved",
+  "production_kernel_or_cpio_modified": false,
+  "physical_device_contacted_by_this_review": false,
+  "production_cpio_sha256": "6892a94ab827127045643e0a93645e8c984b32a1b26044006d94a0805645c54a",
+  "hardware_observation_context": {
+    "source": "Parent and independent video reviewer; not newly transcribed in this report",
+    "reported_latest_row": 1715,
+    "reported_run_init_kernel_time": "3.652724",
+    "reported_initial_console_warning_time": "3.640254",
+    "reported_no_pid1_log_through_media_seconds": 110,
+    "attribution_limit": "These observations are from the first USB2 hardware trial and do not identify a blocked userspace instruction."
+  },
+  "controlled_tests": {
+    "entropy_disabled": {
+      "status": "passed",
+      "machine": "virt,dtb-randomness=off",
+      "cpu": "cortex-a76",
+      "cpu_rndr_supported": false,
+      "network_device": "none",
+      "kernel_sha256": "f753ce05057acc97d9f402f40c7375dac47b5e06470f56311e56dbf1eb912ea5",
+      "cpio_sha256": "7fa73332c2b44d5b31976e093e1bc5665c65d827811f69c7bf19afc499044c58",
+      "pid1_main_seconds": 0.434267,
+      "crng_ready_seconds": 1.487587,
+      "full_usb_auth_shell_pass_seconds": 2.344309,
+      "log": {
+        "path": "work/kernel-ack-6.18/usb-userspace/entropy-review/qemu-no-seed-auto.log",
+        "sha256": "98214b39ba4e7f7c87db1adb189ca88bc11a2dafb52d64730d1dec2cd26f0f5c",
+        "bytes": 13166
+      },
+      "host_timeout_after_pass": true
+    },
+    "entropy_disabled_and_initial_console_missing": {
+      "status": "passed",
+      "machine": "virt,dtb-randomness=off",
+      "cpu": "cortex-a76",
+      "cmdline": "earlycon=pl011,0x09000000 keep_bootcon console=ttyS0 rdinit=/init panic=-1",
+      "initial_console_warning_seconds": 0.347924,
+      "pid1_main_seconds": 0.444908,
+      "crng_ready_seconds": 1.499506,
+      "full_usb_auth_shell_pass_seconds": 2.372568,
+      "log": {
+        "path": "work/kernel-ack-6.18/usb-userspace/entropy-review/qemu-no-seed-no-stdio.log",
+        "sha256": "d5fb84b2573a083836bfff79f985ebee5a7dba1171fff7e3db99b7572a92e96b",
+        "bytes": 10399
+      },
+      "saved_result": {
+        "path": "work/kernel-ack-6.18/usb-userspace/entropy-review/no-seed-no-stdio-result.json",
+        "sha256": "71ce46c7809757a5c8fc3793a91414331de0f0410c1f9ce850e1068f3a22d460",
+        "bytes": 1017
+      }
+    },
+    "explicit_dumped_dtb_initial_attempt": {
+      "status": "inconclusive_no_kernel_log",
+      "result": {
+        "path": "work/kernel-ack-6.18/usb-userspace/entropy-review/no-seed-result.json",
+        "sha256": "5039b123b7581eea6ac94fe4b831c263004a897831bf1c6e8b541f5874208c70",
+        "bytes": 1238
+      },
+      "log": {
+        "path": "work/kernel-ack-6.18/usb-userspace/entropy-review/qemu-no-seed.log",
+        "sha256": "fc1ea50489f7d0b9dbb8c2111e1cb38a537f4ee245dad3853ff76f80dc74d5c9",
+        "bytes": 68
+      },
+      "dtb": {
+        "path": "work/kernel-ack-6.18/usb-userspace/entropy-review/virt-no-seed.dtb",
+        "sha256": "031a14d323d9a2df0d33b17f2e67bcca753298a2c18388e2298183277c4a3798",
+        "bytes": 1048576
+      },
+      "chosen_properties": [
+        "linux,initrd-end",
+        "linux,initrd-start",
+        "bootargs",
+        "stdout-path"
+      ],
+      "interpretation": "External dumped-DTB invocation produced no kernel/early runtime evidence; it does not reproduce or explain the phone userspace stall."
+    }
+  },
+  "source_review_findings": [
+    {
+      "finding": "Bionic detects PID1 without /proc/self/exe as first-stage init; getrandom readiness uses GRND_NONBLOCK and stack/setjmp cookies can fall back to AT_RANDOM.",
+      "source": "work/android/bionic/libc/bionic/bionic_arc4random.cpp",
+      "lines": [
+        39,
+        59,
+        69
+      ]
+    },
+    {
+      "finding": "Scudo getRandom defaults to nonblocking; startup cookie generation falls back if no entropy is ready.",
+      "source": "work/android/external/scudo/standalone/linux.cpp",
+      "lines": [
+        182,
+        192
+      ]
+    },
+    {
+      "finding": "Bionic excludes non-AT_SECURE PID1 from its closed-standard-fd nullification; missing initial /dev/console alone is not fatal.",
+      "source": "work/android/bionic/libc/bionic/libc_init_common.cpp",
+      "lines": [
+        375,
+        396
+      ]
+    },
+    {
+      "finding": "The production PID1 first opens /dev/kmsg only after all three devtmpfs/proc/sysfs mounts. Any failure before that enters idle(), but logging can be invisible when stderr was never opened.",
+      "source": "device/huawei/lya/ack/runtime/init.cpp",
+      "lines": [
+        172,
+        190,
+        195
+      ]
+    }
+  ],
+  "conclusions": [
+    "Missing boot rng-seed does not reproduce the first-log failure under the unchanged AArch64 runtime test: main is reached before CRNG readiness.",
+    "Missing initial console also does not reproduce failure, even combined with seed-free boot. It still hides early error output.",
+    "Entropy may delay later adbd startup on real hardware; the tests do not establish timing entropy quality/readiness on Kirin.",
+    "The true blocked stage remains unknown: pre-main loader/libc versus main/base mounts. Do not claim an entropy fix or a hardware root cause from this evidence."
+  ],
+  "recommended_next_diagnostic": {
+    "type": "Separate syscall-only static pre-exec wrapper; proposal, not integrated",
+    "steps": [
+      "Open existing static /dev/kmsg immediately and log raw PID/UID and each syscall result.",
+      "Ensure /dev/null exists as a real character device; establish stdin=null and stdout/stderr=kmsg before invoking Bionic.",
+      "Probe getrandom(buf,1,GRND_NONBLOCK) once and log only return/errno; never print bytes or inject/credit fabricated entropy.",
+      "Do not mount /proc before exec: that would change Bionic first-stage-init detection and invalidate the comparison.",
+      "Exec the unchanged dynamic supervisor as PID1, with an explicit pre-exec marker and raw exec-error reporting.",
+      "Optional forked raw-syscall observer logs at 5/15/30/60 seconds; only read /proc/1/wchan,/proc/1/stack,/proc/1/syscall if the real supervisor has mounted proc. Never mount proc from the observer.",
+      "Keep descriptor/authentication/root/network restrictions unchanged; validate wrapper separately in QEMU before another hardware trial."
+    ],
+    "not_performed": [
+      "No production source edit",
+      "No new production CPIO",
+      "No second physical flash"
+    ]
+  },
+  "source_sha256": {
+    "device/huawei/lya/ack/runtime/init.cpp": "ee07c1c366647aed371cf969b163b85a6fc020a1b5770b3fdf032211daa6585f",
+    "work/android/bionic/libc/bionic/bionic_arc4random.cpp": "783150f1e1e8155987896091c148395a10df074671c46a82f62ba97cb2c9ce25",
+    "work/android/bionic/libc/bionic/libc_init_common.cpp": "cd93efd2668c59f3499feb4061c620303ed8a84ec70ba9f9bd72330356cea566",
+    "work/android/bionic/libc/bionic/getentropy.cpp": "77c8d1a98ad8b020cd45bcdee6e3714c964011309c9c3a966af15270ca416fe5",
+    "work/android/external/scudo/standalone/linux.cpp": "8bc23f9f486e224cab6f7f198ed7fdbd5524bbd6ce59b463afdb7f9a9acb3ac1",
+    "work/android/external/scudo/standalone/common.h": "7a37f9b041e52314488bdd84d4dbaf5ce2eac502c49110705e1669e51896ca93",
+    "work/android/external/scudo/standalone/combined.h": "96274b38193d6026ad29d9ec9d6a323eee6942c7b65133df947e31841aa7c762",
+    "work/kernel-ack-6.18/common/drivers/char/random.c": "891e174cb149eadf26f42453b1fefeb943a2146b18655cca738fbe4de3ed202f"
+  },
+  "old_runtime_proof_unchanged": {
+    "path": "reports/kernel-ack-usb2-runtime-tests.json",
+    "sha256": "1784cc6b837d063d869b61bc497f66aef185677a9386bc319e6c77ee591d3747"
+  }
+}

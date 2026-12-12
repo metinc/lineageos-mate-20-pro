@@ -1,0 +1,59 @@
+{
+  "status": "native_gpu_three_buffer_test_passed_android_handoff_usb_absent",
+  "before_boot_id": "dd88b4a3-5137-467a-a50e-788b8b212e93",
+  "battery_capacity": 100,
+  "battery_temperature": 230,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "0c28a6b595c243970dc7ff0c61960c51d49888f9b7e540bc3271f5bdec392d7f",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-3a351cf0471f/kernel.img",
+  "kernel_sha256": "3a351cf0471fd804993c3174f3ca5183982dc73e1b90b07d81f87f6a3ea2dcda",
+  "kernel_build_id": "43b4f6282543c07fcda45b612ec6e9114ebfd61a",
+  "system_image": {
+    "path": "work/ack-mali-three-buffer-v1/system.img",
+    "sha256": "b26e25a1d3f8b564369a7bcb7dd68e22563d294d8341fe43bfe1c0f3dc9cf7a5",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "b24b1310581e56bf20c3de6f2ac3ace2f73f953db53df9d1d7f26d579f0df1c7",
+  "graphics_vendor_image": {
+    "path": "work/ack-mali-vendor-v5/vendor.img",
+    "sha256": "106c2fdcee9903095d60864d89419a47fed9f88a80a92a88568d8072c8c9c7c4",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-15T12:19:41.377207+00:00",
+  "flash_returncode": 0,
+  "flash_output": "dd88b4a3-5137-467a-a50e-788b8b212e93\n100\n230\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.236 secs (106634847 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "dc9b3b96-7dda-4097-aace-56ed13a73ee5",
+  "native_build_id_verified": true,
+  "reference_partitions_readback_verified": true,
+  "gpu_diagnostic_watchdog_armed": true,
+  "gpu_test": {
+    "path": "work/kernel-ack-6.18/keymint-test-v124-device/gpu-test.txt",
+    "sha256": "8eef1c650f9dd15c414d05aa67b5615022260431ba712a97fd0cf151d6dd83ef"
+  },
+  "native_trace": {
+    "path": "work/kernel-ack-6.18/keymint-test-v124-device/trace.txt",
+    "sha256": "8d758d201e6290bd5f7024b55a3ad95c4302bbec4a399e212e65f94108fc55d2"
+  },
+  "ldi_before": {
+    "path": "work/kernel-ack-6.18/keymint-test-v124-device/ldi-before.json",
+    "sha256": "a925414bf15b8fcfebd4d4ffa676148b7daf6dc2fc13fe252b3f8da83202af95"
+  },
+  "ldi_after": {
+    "path": "work/kernel-ack-6.18/keymint-test-v124-device/ldi-after.json",
+    "sha256": "fae4e4b2678f20bfbca67a3986701788069206c5104f6cd0debcac27f54dcafe"
+  },
+  "android_handoff_requested": true,
+  "android_boot_verified": false,
+  "physical_dma_retirement_proven": false,
+  "android_adb_observed": false,
+  "post_handoff_camera": {
+    "path": "work/kernel-ack-6.18/keymint-test-v124-device/post-handoff-camera.jpg",
+    "sha256": "d5bb99b307a0d314835fef723d0adb110dd72f1f671639bbdeb45bff1cc95ffd",
+    "observation": "Green native test image remains visible; image does not establish Android boot state."
+  },
+  "android_profile_applied": false
+}

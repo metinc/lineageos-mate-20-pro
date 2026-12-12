@@ -1,0 +1,55 @@
+{
+  "status": "passed_actual_core_mock",
+  "stdout": "passed 89 assertions",
+  "source": "arch/arm64/mm/lya-mm-isolation.c",
+  "source_sha256": "923d76a7d9b3d3ef63e7d4a508794c1a0f51de519421e1014aa8b49b80624b0b",
+  "header_sha256": "ee4c246997af5b2b244871f9a5765c3303456c63d9c9fdbd8660b3e8f4a2ffcc",
+  "test_root": "device/huawei/lya/ack/mm-isolation",
+  "test_inputs": {
+    "test_mm_isolation.py": "e1aab513794415b18aacd4759fd714f7d3f310961778b15e90442cf10b3afd41",
+    "mock-core.h": "b49ac5b38a735136e4a785bb2c2e56c24c0558b30c7b2242e4f03a2f429e6d69",
+    "test-core.c": "7a37b7b18a7e0995e2ea043d99937691983881f535c7c1e189acbbf0e678c96c"
+  },
+  "no_device_or_kernel_execution": true,
+  "sanitizers": [
+    "address",
+    "undefined"
+  ],
+  "compiler_flags": [
+    "-O1",
+    "-Wall",
+    "-Wextra",
+    "-Werror"
+  ],
+  "explicit_assertions": 89,
+  "source_forbidden_mutation_check": true,
+  "disabled_config_stubs_compile_and_run": true,
+  "fork_and_makefile_base_equivalence_after_removing_hooks": true,
+  "integration_files": {
+    "include/linux/lya-mm-isolation.h": "ee4c246997af5b2b244871f9a5765c3303456c63d9c9fdbd8660b3e8f4a2ffcc",
+    "arch/arm64/mm/lya-mm-isolation.c": "923d76a7d9b3d3ef63e7d4a508794c1a0f51de519421e1014aa8b49b80624b0b",
+    "arch/arm64/mm/Makefile": "cc1c19b46d246481dd80080dedc8aa5f4636957e5d67c2eecc95a0b7877a843f",
+    "arch/arm64/mm/context.c": "79450eb933f434c4fe851195a527c2ff973ce7566ab1e88dc60a5294773f817a",
+    "arch/arm64/mm/fault.c": "e0d1efb3ce8cfb8ff471c0e907899d4a248f91b5244ab0227b5859236536d009",
+    "kernel/fork.c": "907c3da20cf3f7561fefac8c331cff8b46cf6dfb195094641278cad3724b08df",
+    "mm/mmap.c": "0ebf2404a5547f5bb80ddf097a61d6e86592f90385c1b0b56da0e87319c14c1e",
+    "mm/memory.c": "6c596b65a5a3e56204f2880f04300dd32bd7c7cd825a88250d2cbecc479e0625"
+  },
+  "baseline_files": {
+    "arch/arm64/mm/Makefile": "4d610cac36ef06d00954520cf65a06fd814c028401e86f1d91edd742fc1b8e0e",
+    "arch/arm64/mm/context.c": "e9a19455022663241d5373ac00e08fc5c11b62394fd7d95df428b811745a81d5",
+    "arch/arm64/mm/fault.c": "a3229fc52f0ad7f38edca604676d4b19143004246bf7c51cf3770edf045a124b",
+    "kernel/fork.c": "d601e6f2db339561abc8cf74a866b2d3b7fb4f4b919caeffc266de3ce8c841e3",
+    "mm/mmap.c": "654e104805d294bff9cfe1526a4060c36efea2e0918302c5112e1fbb2dfaada7",
+    "mm/memory.c": "d4f91f6577efd775eae491aa334bf6e403c430a096a384573887482ba321f3a4"
+  },
+  "patch": "patches/kernel-ack/0019-lya-bounded-first-fork-mm-isolation-trace.patch",
+  "patch_sha256": "154169e33c33d677619ffbc8f74381f6add1495aa0e6e952617d52b292bc4497",
+  "patch_application_matches_all8_sources": true,
+  "all_original_statements_preserved_by_insert_only_patch": true,
+  "prior18_patches_and_other_sources_unchanged": true,
+  "limits": [
+    "Mocks validate ownership, locking and bounds; real page tables and CPU ordering require system tests.",
+    "Instrumentation can change timing and ordering; successful boot alone is not a fix."
+  ]
+}

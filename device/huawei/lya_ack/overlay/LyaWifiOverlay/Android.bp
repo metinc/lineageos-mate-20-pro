@@ -1,0 +1,13 @@
+runtime_resource_overlay {
+    name: "LyaWifiOverlay",
+    certificate: "platform",
+    product_specific: true,
+    sdk_version: "current",
+}
+
+runtime_resource_overlay {
+    name: "LyaWifiVendorOverlay",
+    certificate: "platform",
+    vendor: true,
+    sdk_version: "current",
+}

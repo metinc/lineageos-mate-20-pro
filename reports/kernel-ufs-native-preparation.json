@@ -1,0 +1,60 @@
+{
+  "status": "text_console_kernel_host_verified_not_device_tested",
+  "built_utc": "2026-11-08T18:11:22.255883+00:00",
+  "kernel_release": "4.9.148-lya-diag-20261108+",
+  "raw_image_sha256": "951f5f9b10b2412845a6da2912af439fba27a14882e0a43cee6251c6bea9dba7",
+  "vmlinux_sha256": "b0fc42fed14f82053517bbf68bf1d5aa1c9c7748650b38ab187a5bd7840c0836",
+  "patch": "patches/kernel/0021-lya-early-screen-console.patch",
+  "patch_sha256": "2368c733fbea2cceab487f2b60dbe534211d09725dab616a55b9909cd542c6c0",
+  "host_test_report": "reports/kernel-screen-console-host-tests.json",
+  "module_report": "reports/kernel-ufs-native-modules.json",
+  "module_imports_verified": 389,
+  "existing_signed_modules_reused": {
+    "balong_modem.ko": "2be6d5004a597f7e3f2478f44c5c11417311c00048b009b7067a43fade3f00bc",
+    "hisi_dummy_ko.ko": "cdbadce314514acc04c6849aae57ae8ddabb886fc15f4d222f0b828c4895d213",
+    "sw.ko": "5b742d7ced8957120e7622429959e0cb0cf9ba6ef1bbeff67ff4603ec64b55c5"
+  },
+  "required_ramdisk_sha256": "f3625070cf552b2fce6f830562b6fa04dd8b90c3ff98883327fc22e979b9cb02",
+  "required_modem_driver_sha256": "40590bb074bdb28f9152bb5712854c2dba17f55106ba5a412d0e334d27848d7d",
+  "display": {
+    "rows": 52,
+    "text_columns": 46,
+    "glyph_pixels": [
+      24,
+      48
+    ],
+    "behavior": "Numbered circular rows; newest row yellow; real printk and initcall output.",
+    "start": "setup_arch after early_ioremap_init, before FDT scan",
+    "stop": "Before native panel power, MIPI/DPE clock setup, framebuffer publication and logo release"
+  },
+  "files": {
+    "kernel.img": {
+      "bytes": 25165824,
+      "sha256": "20a811b545ad2ea74eb68188d65c97ede78b74bd3a5dca466b72b1a7b79d1c6b"
+    },
+    "Image.gz": {
+      "bytes": 15186813,
+      "sha256": "e773f44b6aa834373adb106ccda32f6a1501e1bdc3b835d557d655a0eb56ec07"
+    },
+    "vmlinux": {
+      "bytes": 421617136,
+      "sha256": "b0fc42fed14f82053517bbf68bf1d5aa1c9c7748650b38ab187a5bd7840c0836"
+    },
+    "System.map": {
+      "bytes": 7114863,
+      "sha256": "581a11bef827de06759e246516f6bae022f92f7c272de529f4157231ea41bd8a"
+    }
+  },
+  "limitations": [
+    "UFS fix hardware-verified in display-hold parent; this full-display boot remains unverified.",
+    "Early display logging stops before native display activation; RAM logging remains."
+  ],
+  "followup_patches": {
+    "patches/kernel/0022-lya-screen-console-handoff.patch": "ddf349c126a2cb49e16d653ec972d7f11c245d0cf867526d37ab691b0383e29d",
+    "patches/kernel/0024-hisi-block-fixed-callback-abi.patch": "85df0d7a3b122c2bbb6cec1426328e6b7e31e7f0252540ef4b8cde36d18c4802"
+  },
+  "parent_preparation_report": "reports/kernel-ufs-abi-preparation.json",
+  "native_display_enabled": true,
+  "normal_unused_clock_regulator_cleanup": true,
+  "callback_test_report": "reports/kernel-ufs-abi-after-tests.json"
+}

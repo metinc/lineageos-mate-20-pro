@@ -1,0 +1,61 @@
+{
+  "source": "work/kernel-ack-6.18/keymint-test-v109b-device/paired-framestats.txt",
+  "sha256": "7ab7f4c64762bd33b6e221d0f4b893d21474d9ccea6ac566d367d0823de2e50c",
+  "unflagged_frames": 42,
+  "phases": {
+    "ui_to_sync_queued": {
+      "count": 42,
+      "median_ms": 2.807,
+      "p90_ms": 46.437,
+      "max_ms": 62.996
+    },
+    "render_thread_queue": {
+      "count": 42,
+      "median_ms": 57.254,
+      "p90_ms": 61.969,
+      "max_ms": 62.474
+    },
+    "sync_to_draw_commands": {
+      "count": 42,
+      "median_ms": 0.052,
+      "p90_ms": 0.056,
+      "max_ms": 0.065
+    },
+    "draw_commands_to_swap": {
+      "count": 42,
+      "median_ms": 64.006,
+      "p90_ms": 64.364,
+      "max_ms": 78.06
+    },
+    "swap_to_frame_complete": {
+      "count": 42,
+      "median_ms": 10.67,
+      "p90_ms": 11.199,
+      "max_ms": 11.77
+    },
+    "total_intended_to_complete": {
+      "count": 42,
+      "median_ms": 134.922,
+      "p90_ms": 182.944,
+      "max_ms": 199.623
+    },
+    "DequeueBufferDuration": {
+      "count": 42,
+      "median_ms": 62.783,
+      "p90_ms": 62.952,
+      "max_ms": 77.063
+    },
+    "QueueBufferDuration": {
+      "count": 42,
+      "median_ms": 0.18,
+      "p90_ms": 0.2,
+      "max_ms": 0.281
+    }
+  },
+  "limits": [
+    "Synthetic input and one short Android session.",
+    "DequeueBufferDuration overlaps the draw-commands phase and must not be added to it.",
+    "CPU and GPU work can overlap; these timestamps do not prove the cause of waiting.",
+    "Frame completion is not independent proof of display scanout or safe buffer retirement."
+  ]
+}

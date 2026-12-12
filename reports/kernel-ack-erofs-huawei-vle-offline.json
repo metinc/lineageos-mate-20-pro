@@ -1,0 +1,104 @@
+{
+  "status": "decoded_captured_huawei_vle_policy_matches_reference",
+  "image": "work/kernel-ack-6.18/erofs-policy/vendor-reference.img",
+  "image_sha256": "f2d16c790f2e2d300847300b6f02893e1acdf7559efc5aeeda427d81cc976a43",
+  "nid": 5188224,
+  "size": 649171,
+  "inode_offset": 166027264,
+  "index_offset": 166027328,
+  "type3_records": 159,
+  "compressed_extents": 26,
+  "index_samples": [
+    {
+      "lcn": 0,
+      "advise": 515,
+      "clusterofs": 0,
+      "head_distance": 0,
+      "tail_distance": 2,
+      "pblk": 141205
+    },
+    {
+      "lcn": 1,
+      "advise": 259,
+      "clusterofs": 4096,
+      "head_distance": 1,
+      "tail_distance": 1,
+      "pblk": 141205
+    },
+    {
+      "lcn": 2,
+      "advise": 1027,
+      "clusterofs": 2396,
+      "head_distance": 0,
+      "tail_distance": 4,
+      "pblk": 141206
+    },
+    {
+      "lcn": 3,
+      "advise": 771,
+      "clusterofs": 6492,
+      "head_distance": 1,
+      "tail_distance": 3,
+      "pblk": 141206
+    },
+    {
+      "lcn": 4,
+      "advise": 515,
+      "clusterofs": 10588,
+      "head_distance": 2,
+      "tail_distance": 2,
+      "pblk": 141206
+    },
+    {
+      "lcn": 5,
+      "advise": 259,
+      "clusterofs": 14684,
+      "head_distance": 3,
+      "tail_distance": 1,
+      "pblk": 141206
+    },
+    {
+      "lcn": 6,
+      "advise": 1027,
+      "clusterofs": 560,
+      "head_distance": 0,
+      "tail_distance": 4,
+      "pblk": 141207
+    },
+    {
+      "lcn": 7,
+      "advise": 771,
+      "clusterofs": 4656,
+      "head_distance": 1,
+      "tail_distance": 3,
+      "pblk": 141207
+    }
+  ],
+  "output": "work/kernel-ack-6.18/erofs-policy/plat_pub_versioned.cil",
+  "output_sha256": "21a551a71c85bb0cb4f58bf72685af5f555479433f24a4f33a2c45aff59cc142",
+  "matches_stock_kernel_file_sha256": true,
+  "builder_sha256": "9b017ce25185ecc054c89f97a569a3bad9fe66523995574ba79789f441dfdaa9",
+  "capture_evidence_hashes": {
+    "work/kernel-ack-6.18/erofs-policy/capture.json": "b9ad4eb3d454a491e81e758bf5d36715cd792f56554aec97a3c7e6ff227b965b",
+    "work/kernel-ack-6.18/erofs-policy/reference-policy-files.txt": "41a1105f325ec9f1eb927f407aa4dc9064d12c8c8217b8439dde83044fa15d23",
+    "work/kernel-ack-6.18/erofs-policy/capture-stderr.txt": "b53a5303ccbab924137b9036660fbc1abd20980ed203cac8091c267ceb174123",
+    "work/kernel-ack-6.18/erofs-policy/fsck-reference.log": "463fe0233c9cfcbd53beb51b671f6f959765d7dead70a3e3de64a768070e5894"
+  },
+  "standard_host_reader": {
+    "path": "work/out-gapps/host/linux-x86/bin/fsck.erofs",
+    "sha256": "ed1580a680ca735b901aa0a6520ec61d99cebeff7aa577729760cb9eadb94639",
+    "result": "unknown type 3; raw captured image fails standard decoding"
+  },
+  "source_hashes": {
+    "work/kernel-reference-capture/kernel/source/fs/erofs/erofs_fs.h": "c52739aa4d4024b122f5a98a03a59ebcab826cce6aa2ba571ef16d876a13df63",
+    "work/kernel-reference-capture/kernel/source/fs/erofs/unzip_vle.c": "b3a41105db5004a529009dd4c3cd8d372344b869cd7a4d6d53469094ba4a7dc9"
+  },
+  "lz4_version": 11100,
+  "lz4_binaries": {
+    "/usr/lib/liblz4.so.1.11.0": "9c4fec676fc3abe3ad22165b8b0fc45e317ad6f9794c69d341113f8148629df3"
+  },
+  "limits": [
+    "Only this captured compact inode with full 4KiB type-3 indexes is decoded.",
+    "No ACK kernel modification or device read-path fix is proved by this offline decoder."
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "status": "host_verified_diagnostic_candidate_not_hardware_tested",
+  "terminal_control_probe": false,
+  "kernel_commit": "ecdaacc9a0ee87eaf9544e1836d86bd9d590312e",
+  "series_sha256": "0f0d3fce5735703cd92aebe441b5c13af9f14a239baa42f53701537ccc8a944e",
+  "artifacts": {
+    "kernel.img": {
+      "sha256": "75bf78a85959e4942d3ebed53b74b344e340854619df836f73b74bb8127bc103",
+      "bytes": 25165824,
+      "path": "artifacts/kernel-ack-screen-75bf78a85959/kernel.img"
+    },
+    "Image": {
+      "sha256": "c7dc168055870afef6df272d0a3855621650f26f2dccd315eb7361ab0bf0aa4d",
+      "bytes": 8658952,
+      "path": "artifacts/kernel-ack-screen-75bf78a85959/Image"
+    },
+    "Image.gz": {
+      "sha256": "06380162dfcd7370d6c6a6e6553b27409ed9e868087225e640278d5e053a36be",
+      "bytes": 2149148,
+      "path": "artifacts/kernel-ack-screen-75bf78a85959/Image.gz"
+    },
+    "kernel.config": {
+      "sha256": "4c5db6746a210abc21e0212fd1a525cc743be80f869c52c589ccfa25ca533ce3",
+      "bytes": 51440,
+      "path": "artifacts/kernel-ack-screen-75bf78a85959/kernel.config"
+    },
+    "embedded.dtb": {
+      "sha256": "c22ea93568d94c933e78f6faac2feff89ddec181189d995ef4c6c36ed6db6ac5",
+      "bytes": 4753,
+      "path": "artifacts/kernel-ack-screen-75bf78a85959/embedded.dtb"
+    },
+    "diag-init.cpio": {
+      "sha256": "5067ac7db925c76c89e26db62d9e82d7cb371ffb6aeb432aefc6b1c9be6d4d14",
+      "bytes": 3584,
+      "path": "artifacts/kernel-ack-screen-75bf78a85959/diag-init.cpio"
+    },
+    "build.log": {
+      "sha256": "300bcfdc79886ba0c54bc7823a92441a6196f4c8f24bf9c93bd91e954fca337b",
+      "bytes": 2051,
+      "path": "artifacts/kernel-ack-screen-75bf78a85959/build.log"
+    },
+    "qemu-init.log": {
+      "sha256": "a5f18f4136b7ea64c7ce83c8d242d9926d26d837f4d2980c6c09a1ddc915bcdd",
+      "bytes": 6737,
+      "path": "artifacts/kernel-ack-screen-75bf78a85959/qemu-init.log"
+    },
+    "System.map": {
+      "sha256": "f0862bd03cbf698184f876a08bd413aeba5acb5c676c88f30838db608147cd0a",
+      "bytes": 793924,
+      "path": "artifacts/kernel-ack-screen-75bf78a85959/System.map"
+    },
+    "vmlinux": {
+      "sha256": "6605c90e52a634ef1ff2b0feb4eba9886fc2b9830cd57fc13c35cbae948cc474",
+      "bytes": 58680544,
+      "path": "artifacts/kernel-ack-screen-75bf78a85959/vmlinux"
+    }
+  },
+  "arm64_header": {
+    "text_offset": 524288,
+    "image_size": 9895936,
+    "flags": 10
+  },
+  "dt_reservations_verified": 34,
+  "init_qemu_heartbeats": 2,
+  "embedded_init_matches_qemu_archive": true,
+  "flashed": false,
+  "hardware_boot_verified": false,
+  "legacy_cpu_state_enabled": true,
+  "capture_profile": {
+    "layout": 1,
+    "slots": 7,
+    "stride": 2048,
+    "stages": {
+      "0": "entry",
+      "1": "post_el",
+      "2": "pre_enable",
+      "3": "virtual_entry",
+      "4": "unused",
+      "5": "post_initial_sctlr_before_eret",
+      "6": "rejected"
+    },
+    "lcd_pages": 7,
+    "page_dwell_seconds": 3,
+    "opaque_viewport_clear": true,
+    "lifetime_checked": true,
+    "warm_emulation_cases": 2
+  },
+  "oem_metadata_preserved": true,
+  "oem_signature_regenerated": false,
+  "limitations": [
+    "QEMU tests init on virt with the unmodified ACK scaffold, not LYA hardware.",
+    "No USB, UFS, power/thermal management or Android userspace yet.",
+    "Firmware display retention and LPM3 restart require hardware tests.",
+    "First diagnostic boot holds; physical Fastboot recovery may be required."
+  ]
+}

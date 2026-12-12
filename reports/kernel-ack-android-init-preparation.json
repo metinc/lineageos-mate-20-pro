@@ -1,0 +1,168 @@
+{
+  "status": "host_verified_native_ufs_drm_candidate_not_device_tested",
+  "target": "lya_android_init",
+  "kernel": {
+    "path": "artifacts/kernel-ack-android-init-61642fa6a4c4/kernel.img",
+    "sha256": "61642fa6a4c4ff02ef5cb5a70523116d167136cd8367e96c3454842535d95066",
+    "bytes": 25165824
+  },
+  "kernel_build_id": "99af133756a3bddcf1a62117701d495179478f0c",
+  "artifacts": {
+    "kernel.img": {
+      "path": "artifacts/kernel-ack-android-init-61642fa6a4c4/kernel.img",
+      "sha256": "61642fa6a4c4ff02ef5cb5a70523116d167136cd8367e96c3454842535d95066",
+      "bytes": 25165824
+    },
+    "Image": {
+      "path": "artifacts/kernel-ack-android-init-61642fa6a4c4/Image",
+      "sha256": "76234ed7b44a672102658a576103300aec63183a178b451cec485a83b9093505",
+      "bytes": 30904328
+    },
+    "Image.gz": {
+      "path": "artifacts/kernel-ack-android-init-61642fa6a4c4/Image.gz",
+      "sha256": "ba4c6810b271413039ba312a543ec0385bb7be52b9b0e48a1df8c29a232e1927",
+      "bytes": 11574700
+    },
+    "vmlinux": {
+      "path": "artifacts/kernel-ack-android-init-61642fa6a4c4/vmlinux",
+      "sha256": "5f1811d73ee5a571844c6f76e63d8449424f52d2afed917c23d30c67f6b129d2",
+      "bytes": 156362992
+    },
+    "System.map": {
+      "path": "artifacts/kernel-ack-android-init-61642fa6a4c4/System.map",
+      "sha256": "3b70a247379a9a2df709aa9632b58e94e6dbeb5c761642bf3ffba134354dd4c9",
+      "bytes": 2366913
+    },
+    "embedded.dtb": {
+      "path": "artifacts/kernel-ack-android-init-61642fa6a4c4/embedded.dtb",
+      "sha256": "97d1d0cd2f094fde07059c9652b9b5def6f151b7c885be6a170a49d2efce2a98",
+      "bytes": 8254
+    },
+    "kernel.config": {
+      "path": "artifacts/kernel-ack-android-init-61642fa6a4c4/kernel.config",
+      "sha256": "ed3958d2cee60cb7ce7de94f992e024f6b42d2ee835f8adbb72311c654865665",
+      "bytes": 88794
+    },
+    "lya-drm-demo": {
+      "path": "artifacts/kernel-ack-android-init-61642fa6a4c4/lya-drm-demo",
+      "sha256": "e070a00e28854d04bbb1bbe85e813e0f17c33dd260ec771c7714bfce25d6899f",
+      "bytes": 6568
+    }
+  },
+  "source_manifest": {
+    "path": "work/kernel-ack-6.18/display-port/kernel-inputs.json",
+    "sha256": "ed832aa4d15d7cd679115ff9c0044ec319bf1a53213b13e527c4b254aacc4f26",
+    "bytes": 21079
+  },
+  "source_inputs": {
+    "scripts/prepare_ack_ufs_native_test.py": "a4f6a2cf6dd5160843e9309a1c98e18c94797264cf4533ccf660c4beaa44c2fa",
+    "device/huawei/lya/ack/ufs/lya_ufs_native.fragment": "ecaf776b4982f996e90d232faa7fe2925e7a44bb623b0d431da91ad743012dd4",
+    "device/huawei/lya/ack/ufs/lya_ufs_android.fragment": "312f4f2c0c93820cb7227bb1ceff91c3ca21bf37d8de233ed36e32639a9ff783",
+    "device/huawei/lya/ack/ufs/lya_android_init.fragment": "48607d4ff1cbb076ec9d6087133a8cf3ef180aa3cc8d509d77d0d8acd3b8c980",
+    "device/huawei/lya/ack/ufs/lya-ufs-platform.c": "b2e943773590ed23e6fc1d4d2209589f7c0dfdf94f5163ff96c115e06d78bcd1",
+    "scripts/ack_geometry.py": "b50f7cb0fef37310eca3cf710de4c388e1144eb1062dfb48223af5ebbdc89a95",
+    "scripts/prepare_ack_usb_observe_test.py": "5262742c2afaf6300e1af9af2adff178ea60bac4538026af99e5dfbd6e6c9360",
+    "artifacts/kernel-ack-display-326a059dc07f-e070a00e2885/embedded.dtb": "2f824c2771a540ab0b3ff0e0ccce29dc5076cdd7bde189c74c75b888f90d78fa"
+  },
+  "host_reports": {
+    "idmap-host-tests": {
+      "path": "reports/kernel-ack-android-init-idmap-host-tests.json",
+      "sha256": "f15f99ae61dce09f99c992504ef4f4750176e15bde7ccaf8b09f686c7d296f61",
+      "bytes": 1408
+    },
+    "boot-map-host-tests": {
+      "path": "reports/kernel-ack-android-init-boot-map-host-tests.json",
+      "sha256": "7f02037e031f4a7ee8f1ddb85d8dd286dd9ccf7e187b4b56ead939dae7d1eabc",
+      "bytes": 2067
+    },
+    "checkpoint-placement": {
+      "path": "reports/kernel-ack-android-init-checkpoint-placement.json",
+      "sha256": "e4850822ec8c07f939e04e894c2437a489d9c7bd769efe90099b31357c051b6a",
+      "bytes": 665
+    },
+    "mmu-system-tests": {
+      "path": "reports/kernel-ack-android-init-mmu-system-tests.json",
+      "sha256": "e2645d62c5c5fea8254533425b5792bd0ee6ca24dcecc1df55b654337290dbbe",
+      "bytes": 655588
+    }
+  },
+  "driver_tests": {
+    "kernel-ack-ufs-platform-tests": {
+      "path": "reports/kernel-ack-ufs-platform-tests.json",
+      "sha256": "389bac0ad52da0f18849790d51d85d634fd66745d960cca1630d3d282afa82f2",
+      "bytes": 1026
+    },
+    "kernel-ack-ufs-host-tests": {
+      "path": "reports/kernel-ack-ufs-host-tests.json",
+      "sha256": "684bf488fe036e976ac5cdefe71f75b330284a7916aaff3a71cf6a0bd250a96c",
+      "bytes": 1830
+    },
+    "kernel-ack-ufs-supply-tests": {
+      "path": "reports/kernel-ack-ufs-supply-tests.json",
+      "sha256": "1f94317f1e639913b81094a78775b9beca2cb4150b6c38e1f614feaf5bbf7484",
+      "bytes": 1841
+    },
+    "kernel-ack-ufs-vops-error-tests": {
+      "path": "reports/kernel-ack-ufs-vops-error-tests.json",
+      "sha256": "6f17f39be22299dbbcc16fa540f7d6498a449c99292f318b849630974cb137be",
+      "bytes": 1534
+    },
+    "kernel-ack-ufs-hce-mapping-tests": {
+      "path": "reports/kernel-ack-ufs-hce-mapping-tests.json",
+      "sha256": "539eb3599b062ecff065639af8cbd2674759e3644f6513d275f06ec1aeab1c03",
+      "bytes": 1277
+    },
+    "kernel-ack-regulator-exclusive-tests": {
+      "path": "reports/kernel-ack-regulator-exclusive-tests.json",
+      "sha256": "038cfd2e4be955dd5139e9538efff4a02f64db4300437396c3d23d68b36e088b",
+      "bytes": 985
+    },
+    "kernel-ack-display-protocol-tests": {
+      "path": "reports/kernel-ack-display-protocol-tests.json",
+      "sha256": "25ae1ba99b3514f7c33b36e83b6716c5f700a9bcccd23cc6a2e3cca85da60ea6",
+      "bytes": 1074
+    },
+    "kernel-ack-display-demo-tests": {
+      "path": "reports/kernel-ack-display-demo-tests.json",
+      "sha256": "d09ed112f5a725fffc57205fbf41b95ad8575d81c996bdf1d5001395bec273cc",
+      "bytes": 719
+    },
+    "kernel-ack-erofs-huawei-tests": {
+      "path": "reports/kernel-ack-erofs-huawei-tests.json",
+      "sha256": "d7468c65d02eb10fdde9f8e9ff0e1f1b7ed2fa80ce3f99895efcdaede0d59bf1",
+      "bytes": 3968
+    }
+  },
+  "coverage": {
+    "mmu_cases": 22,
+    "paged_framebuffers": 105,
+    "warm_resume_cases": 2,
+    "capture_checks": 112,
+    "renderer_failure_guards": 13,
+    "legacy_cpu_state_contract": true,
+    "permanent_lifetime_checked": true
+  },
+  "firmware_sha256": "b9d5dfcde013fc1a63f0cf6594bdffa3347c0cbdef0d7cb4517307baf63d9b9e",
+  "build_log": {
+    "path": "work/kernel-ack-6.18/ufs-port/android-init-build.log",
+    "sha256": "a6f078970854fb1d85fb7eaaf902e271f4c8dccfc58f65a3e2ef8faa8dd71839",
+    "bytes": 1857
+  },
+  "hardware_tested": false,
+  "ufs_access_verified": false,
+  "android_boot_verified": false,
+  "fallback_kernel_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "limits": [
+    "Cold-boot prototype, PWM G1 only; no HS, runtime PM or complete error recovery.",
+    "A failed HCI stop deliberately panics before DMA memory/clocks are released.",
+    "SPMI writes and the UFS controller are enabled only in this explicit native profile.",
+    "The authenticated RAM userspace has no automounter; first storage tests must only read.",
+    "Probe/IRQ/DMA/supplier binding and real UFS behavior are not proven by host tests."
+  ],
+  "android_handoff_initramfs": {
+    "path": "reports/kernel-ack-android-initramfs.json",
+    "sha256": "5c6cd2058269bb3b37addec6432ff3a2f31845a62b30c8839b061e1abfe89077",
+    "bytes": 37102
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "status": "native_parent_power_broker_device_verified_boot_powered_dss",
+  "boot_report": "reports/user-android17-261118085046079987.json",
+  "boot_id": "2a81f962-f3bc-462f-b640-b455629435c2",
+  "kernel_build_id": "c08e05a2228dfacc045d3804c0ec8a3783eea0c2",
+  "kernel_sha256": "6dfbe89b67ec23ed13011ae6ee881f4a68b283a074266f187c14b1dc89f4441b",
+  "default": "LYA_DSS_POWER=1 in unified wrapper; 0 disables broker. Standalone LYA_VIVOBUS_DVFS diagnostic remains default0.",
+  "source_comparison": [
+    "HarmonyOS4 ip_to_atf_enabled/ip_power_set/aod_set_and_get_poweron_state supply parent order, lock29/SCTRL0x438 voting and ATF service0xc500fff0 enable arguments. Installed parent nodes match IDs0/2/4.",
+    "EMUI9 follows the same parent sequence and sensorhub AP vote protocol; newer TEE parent bits30/31 are also honored and preserved.",
+    "Actual HarmonyOS4 freq_autodown_set_bypass/set_clock/control and actual EMUI9 hisi_freq_autodown_clk_set produce the same four VIVOBUS writes as native disable\u2192enable across all modeled initial gate/bypass states. Installed DT and MEDIA1CRG descriptors match0x170 bit0 and PEREN1 bit1.",
+    "Both actual DSS get_softreset_state functions match the separately tested boot-adoption helper; negative errors propagate."
+  ],
+  "ownership": [
+    "One fixed built-in broker uses the existing hwspinlock29 provider and a mutex; probe maps suppliers without power/MMIO writes.",
+    "Firmware parent enable decisions and AP vote RMW/readback occur under hardware lock; MEDIA1 lease precedes MEDIA1 MMIO. PPLL0 CCF and manual DVFS pin precede VIVOBUS autodown/power enable.",
+    "Only after MEDIA1/VIVOBUS leases does it adopt powered DSS, preserving unrelated AOD votes. Uncertain failures pin dependencies; no release API exists.",
+    "Before each panel wake, verify AP votes0/2/4, DSS reset bits6/7 and actual PPLL0 rate before LDI/DSC/DSI restoration."
+  ],
+  "host_validation": [
+    "ACK_DSS_POWER_CHAIN_HOST_PASS:256 initial AOD/TEE combinations, idempotence/lost-vote detection, exact transition order, SMC/clock/bypass/lease/readback/lock failures, reset-domain rejection and no writes after a sticky fault.",
+    "Actual old/new autodown source bodies execute in the host fixture and match native write sequence and preserved neighboring fields.",
+    "Actual panel resume fixture verifies failed power validation prevents clock acquisition, DSI writes and LDI enable; existing ULPS, LDI, direct KMS and staging tests pass.",
+    "24-job kernel build passed after renaming the internal guard callback to avoid ACK cleanup macro collision; fresh battery calibration matched before flashing."
+  ],
+  "device_validation": [
+    "ATF parent enable domains0 and2 returned0; VIVOBUS manual ACK completed. Broker held=0x15, attempted=0x5, parents=1, faulted=0, preserved votes=0x415.",
+    "Startup plus two explicit off/on cycles logged successful parent/PLL validation and completed-frame LDI active checks.",
+    "Inspected camera contact sheet shows two dark intervals, restored Settings and changed rows after scrolling; SurfaceFlinger PID3063 unchanged, brightness1003\u21920\u21921003 twice, boot completion1, taint0, no captured kernel fault signatures.",
+    "Wi-Fi IPv4 present and one packet to1.1.1.1 returned with0% loss after cycles."
+  ],
+  "limitations": [
+    "Boot-powered DSS adoption and lifetime parent pins; no cold DSS power-off/reset or release.",
+    "DSS/DSI leaf clocks/reset ownership, remaining cold pipeline and integrated suspend/stutter acceptance remain open.",
+    "An initial broker revision booted Android but lacked per-wake validation; final revision and device results are the current evidence. Initial return needed the repository-matched host xHCI reset."
+  ],
+  "inputs": {
+    "device/huawei/lya/ack/display/lya-dss-power-chain.h": "51f99ecb95a60a2666d69eb3be6d1bf6fe51df64ceb9ae0537fb71ed594b5a87",
+    "device/huawei/lya/ack/display/lya-dss-power.c": "5388ab558c709b1912658df462f5e15b07e5b56c6f909d08c703ae53a7c0027d",
+    "device/huawei/lya/ack/display/lya-dss-power.h": "6b766255dcb33247ae430f29463448299f1a9594b093a56ee33dc39b85f46c45",
+    "device/huawei/lya/ack/display/lya-dss-power-vote.h": "0be760ad4afcee4b69570a8a4fc65bfaab22375fdd1194dae4ca851cb43e8e29",
+    "device/huawei/lya/ack/display/lya-dss-panel.inc": "b822d3112798a6d1b627ec11e5d89867b3de13481cef884f5082842dcac6fa2c",
+    "device/huawei/lya/ack/display/kirin980-lya-dss-power.dtsi": "fba6be3fb61d30dae903e2e64d7799eb9799b17336a8df19284486e6e33e207c",
+    "scripts/test_ack_dss_power_chain.py": "4a859c6f5e00cb4c790815d2dc8dea48674c30f0e0a89a5fba936af0a73c4dc6",
+    "scripts/test_ack_dsi_ulps.py": "7184e0d8b6cb2c2503ac4dd7613b34500f3a58e579f64e34c76b8e117860f7be",
+    "work/root-recovery-20261111/ufs-reference/live.dtb": "b104acf970c633d53634bad116d8bde3bda5ec35835b0a86bd6bf35e863a1e9d",
+    "work/kernel/source/drivers/regulator/hisi_ip_regulator.c": "a15817294eeb77d873de2a4a9804c311392aa5a2351449fc616c9be15ce2bdb5",
+    "work/kernel/source/drivers/mfd/hisi_freq_autodown.c": "78682e78d934ec38a7340f86095509500d57bb9028f5a08f2b35092173a5e053",
+    "work/reference/huawei-lya-harmony4/display-power-selected/Code_Opensource/kernel/drivers/regulator/ip_regulator.c": "4c521d79f4da5e2c6fbe8941e4dfa3fdb15cb93a4a37d0b8140e3c796267ba56",
+    "work/reference/huawei-lya-harmony4/display-autodown-selected/Code_Opensource/kernel/drivers/mfd/freq_autodown.c": "029681e9c1402f18f1c5cecec6ab0fe18ab38d11455d0c648d95438937ea5e77"
+  },
+  "evidence": {
+    "work/display-reliability/power-chain/android-start-v2.log": "2c5bd936895c51d9cb7497b8d31facd62050d8f74b9abee45ae9cb3e92efa405",
+    "work/display-reliability/power-chain/android-start-v3.log": "5ab59b6361407b20438cc006cacf6ec7417d6c4576e01dd4d951468f2a5179a7",
+    "work/display-reliability/power-chain/android-start.log": "fc9df1bf6e83feb68c851a1fc424e84adc43f099a34621b2d4f305c4da79b0c4",
+    "work/display-reliability/power-chain/contact.jpg": "1bf38b166cab361929ab44ba2887085f01be631f00445a0532b48f62b2345289",
+    "work/display-reliability/power-chain/cycles.mkv": "62b768c9ee370e332c59e0d967ff1fac12d97ce97d2d233e2ba14141085655bb",
+    "work/display-reliability/power-chain/cycles.mkv.capture.json": "ee1924a2022ec2a38f716ce53e90621e31f3c6891b4e8091221f99291db8e505",
+    "work/display-reliability/power-chain/cycles.mkv.helper.log": "5ecc6d3b0a2615968d701737acb45226bb80aa961661befa01dbe444e254daef",
+    "work/display-reliability/power-chain/cycles.mkv.supervisor.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "work/display-reliability/power-chain/cycles.sh": "1eac4e7783d9d6eb14d33e0ef51d2c027f7cb68556fc7b5201de088528f4aa0b",
+    "work/display-reliability/power-chain/cycles.txt": "480de9a5eeb7e979d7d0765c5fd30b292e94ca55534d373ca33f02bd004ee990",
+    "work/display-reliability/power-chain/final-native-dmesg.txt": "3e7d6a0273b2cad4ccd9395c5ccdf791e9a400598717e2a8c4ebe56f38cc05e8",
+    "work/display-reliability/power-chain/final-notes.bin": "d5270953d409bfafcb895f18e0ce06af8f54991b05af8c7b064fbcccf215ff4f",
+    "work/display-reliability/power-chain/initial-android-dmesg.txt": "dc7277f59b6b83eda70c6d390839267859fec334e96a7b33b7baeb7695fd368a",
+    "work/display-reliability/power-chain/initial-notes.bin": "754df4e64fbdea4cf04d7c8b6ca4f356a0ab52c6cde4bef44bd4035aea77626c",
+    "work/display-reliability/power-chain/initial-reference-return-verified.txt": "6747ac4943375e141bc6f926a16a03503fa25279fe552e2e0bbe1d886622ca97",
+    "work/display-reliability/power-chain/initial-reference-return.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "work/display-reliability/power-chain/native-dmesg.txt": "162041068f6bbf17b613cba596d68feb0267748afa364c356141e8d293effbce",
+    "work/display-reliability/power-chain/post-dmesg.txt": "3a20c2b519d1a82d5c7dc5afda806c84645386f43d779b48128365c6d6adfa15",
+    "work/display-reliability/power-chain/post.txt": "ae0330a3b62d302346df8884f1c05e2ca1a96a5cdfbf0754759cf2200d277d05",
+    "work/display-reliability/power-chain/return-state.jpg": "ac72207e3c76349e8f25605da6f201636e9ae050af7e0010a458d94046121fe5",
+    "work/display-reliability/power-chain/return-state.jpg.capture.json": "2cb78a0322faaca2f3c5116ffd8a7df3c3da63890f5a1aec8599989103b5525f",
+    "work/display-reliability/power-chain/return-state.jpg.helper.log": "9dae4f466564a194a1a2624ce2052cdc33568132fae51245826db342b81e617f",
+    "work/display-reliability/power-chain/return-state.jpg.supervisor.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "work/display-reliability/power-chain/final-reference-return.txt": "d23b168c9a196907c3099120986708a27925910278c2a8fff4a176b70ec7f1ed"
+  },
+  "reference_return": {
+    "status": "verified_without_physical_assistance_or_host_reset_on_final_revision",
+    "boot_id": "1c9bfa75-ad2e-4186-b6f6-9eddeb1f02a4",
+    "root_uid": 0,
+    "boot_completed": 1,
+    "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+    "full_kernel_ramdisk_hashes": "matched",
+    "battery_capacity_percent": 100,
+    "battery_temperature_c": 34
+  }
+}

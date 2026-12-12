@@ -1,0 +1,721 @@
+{
+  "optional_provider_fix": true,
+  "status": "separate_software_keymint_image_built_elfs_and_ext4_checked_not_device_tested",
+  "image": {
+    "path": "artifacts/android17-keymint-software-test-0b3f8c956e04/system.img",
+    "sha256": "0b3f8c956e0455c76577743ecdc495f300d7340b32872f52d04b4b1a028a64c8",
+    "bytes": 3741319168
+  },
+  "baseline_sha256": "2f69ba346cb1b41833f2f7b705cbc45d5e7c41b4c6b7c5becada6e157e7b7f2c",
+  "added_or_replaced_files": {
+    "/system/system_ext/bin/hw/lya-ack-keymint-software-test": {
+      "sha256": "8783f1c5e11c083a8398797617ff1a11c8c1ba65563b45598dcf1fb1856dd86b",
+      "mode": "0o755",
+      "selinux_type": "lya_ack_keymint_test_exec"
+    },
+    "/system/system_ext/etc/init/init.lya-ack-keymint-test.rc": {
+      "sha256": "27598218717f36bbd8f3b5bd23221fe4aca95d37e785cf1f4abf1c492fd0dcad",
+      "mode": "0o644",
+      "selinux_type": "system_file"
+    },
+    "/system/system_ext/etc/vintf/manifest/manifest.lya-ack-keymint-test.xml": {
+      "sha256": "b2ccfde4e1813de83513ffd7ca39de58d9bdd9f313f180ef7868c9401b5071da",
+      "mode": "0o644",
+      "selinux_type": "system_file"
+    },
+    "/system/lib64/libkm_compat.so": {
+      "sha256": "f28ce9b7a5670940a800f7e10cd43bb8a3c473f985c4848521edffc995624df3",
+      "mode": "0o644",
+      "selinux_type": "system_lib_file"
+    },
+    "/system/lib64/libkeymint.so": {
+      "sha256": "90406d9fbff1aeffbdfb15da533f35947c7bbe1b324fc581c6140c667eb28992",
+      "mode": "0o644",
+      "selinux_type": "system_lib_file"
+    },
+    "/system/lib64/lib_android_keymaster_keymint_utils.so": {
+      "sha256": "8bb29e6ec2128b951dcfb0b5b13e33fac169927aba381339872ff0f396669f55",
+      "mode": "0o644",
+      "selinux_type": "system_lib_file"
+    },
+    "/system/lib64/android.hardware.security.keymint-V4-ndk.so": {
+      "sha256": "f9264544e3216b0ce19873440f2b85989d3696d676b6b3693c5dc57f0f7c91c3",
+      "mode": "0o644",
+      "selinux_type": "system_lib_file"
+    },
+    "/system/system_ext/etc/selinux/system_ext_sepolicy.cil": {
+      "sha256": "d743ed9f45f322f3f3b11e53320043b2f0263e907d39b370a8836e47689b7662",
+      "mode": "0o644",
+      "selinux_type": "system_file"
+    },
+    "/system/system_ext/etc/selinux/system_ext_file_contexts": {
+      "sha256": "5f11c210b21110636f23fe2a6280783ae9f553f2e7fe4ac652a6d7eba1ede6e0",
+      "mode": "0o644",
+      "selinux_type": "file_contexts_file"
+    },
+    "/system/system_ext/etc/selinux/system_ext_sepolicy_and_mapping.sha256": {
+      "sha256": "7d152815bf783ed8d90c3c2e79e006a6f881c36f0ce2189283b05a89e5445d43",
+      "mode": "0o644",
+      "selinux_type": "system_file"
+    }
+  },
+  "library_graph": {
+    "libkm_compat.so": {
+      "path": "work/keymint-software-test/image-v2/elf/libkm_compat.so",
+      "origin": "override:/system/lib64/libkm_compat.so",
+      "sha256": "f28ce9b7a5670940a800f7e10cd43bb8a3c473f985c4848521edffc995624df3",
+      "needed": [
+        "android.hardware.security.keymint-V5-ndk.so",
+        "android.hardware.keymaster@3.0.so",
+        "android.hardware.keymaster@4.0.so",
+        "android.hardware.keymaster@4.1.so",
+        "android.hardware.security.secureclock-V1-ndk.so",
+        "android.hardware.security.sharedsecret-V1-ndk.so",
+        "android.security.compat-ndk.so",
+        "libbase.so",
+        "libbinder_ndk.so",
+        "libcrypto.so",
+        "libhidlbase.so",
+        "libkeymaster4_1support.so",
+        "libkeymint_fake_latest.so",
+        "libkeymint_support.so",
+        "libkeystore2_crypto.so",
+        "libutils.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "libdl.so": {
+      "path": "work/keymint-software-test/image-v2/elf/libdl.so",
+      "origin": "/apex/com.android.runtime/lib64/bionic/libdl.so",
+      "sha256": "ca8474774aef76025bb405f2ca276e0e37fd1dd80544f0901885fcac61b3ee87",
+      "needed": [
+        "ld-android.so"
+      ]
+    },
+    "ld-android.so": {
+      "path": "work/keymint-software-test/image-v2/elf/ld-android.so",
+      "origin": "/system/lib64/ld-android.so",
+      "sha256": "43b3aa2856e82d88a6f223385ce9d7318a93274e9240fa2894845abb03f93b92",
+      "needed": []
+    },
+    "libm.so": {
+      "path": "work/keymint-software-test/image-v2/elf/libm.so",
+      "origin": "/apex/com.android.runtime/lib64/bionic/libm.so",
+      "sha256": "9089e7c0c1e1ef31173b85a4ff742c6266d8f1bc784e944962359ccd079d44d3",
+      "needed": [
+        "libc.so"
+      ]
+    },
+    "libc.so": {
+      "path": "work/keymint-software-test/image-v2/elf/libc.so",
+      "origin": "/apex/com.android.runtime/lib64/bionic/libc.so",
+      "sha256": "937883c11bfdf1729e65710aad9f697dd85efa788361c0f518f8647fae2cb25b",
+      "needed": [
+        "ld-android.so",
+        "libdl.so"
+      ]
+    },
+    "libc++.so": {
+      "path": "work/keymint-software-test/image-v2/elf/libc++.so",
+      "origin": "/system/lib64/libc++.so",
+      "sha256": "b3f9261acf0dc87a012eb19a1d632dab5a78a0991aa3c0ff7af351b28eb38953",
+      "needed": [
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "libutils.so": {
+      "path": "work/keymint-software-test/image-v2/elf/libutils.so",
+      "origin": "/system/lib64/libutils.so",
+      "sha256": "7cc53e87064bf88f9365afdf3bfa71bd5c70eeeba6f65a7ef792d2d43c69e4dc",
+      "needed": [
+        "libcutils.so",
+        "liblog.so",
+        "libvndksupport.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "libvndksupport.so": {
+      "path": "work/keymint-software-test/image-v2/elf/libvndksupport.so",
+      "origin": "/system/lib64/libvndksupport.so",
+      "sha256": "fbba11aeab4e776b0ebbfb14d931d2906736d6385036f31b9fb39c119a3b1cc4",
+      "needed": [
+        "libdl_android.so",
+        "liblog.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "liblog.so": {
+      "path": "work/keymint-software-test/image-v2/elf/liblog.so",
+      "origin": "/system/lib64/liblog.so",
+      "sha256": "904faabb5b296ef45cb05bde1a73040ae9072fd8f04c6561629c7067633553d4",
+      "needed": [
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "libdl_android.so": {
+      "path": "work/keymint-software-test/image-v2/elf/libdl_android.so",
+      "origin": "/apex/com.android.runtime/lib64/bionic/libdl_android.so",
+      "sha256": "a80abd7789e3b2be493bc6e535af8933b61150aa8fcd403e17d404935c342cab",
+      "needed": [
+        "ld-android.so"
+      ]
+    },
+    "libcutils.so": {
+      "path": "work/keymint-software-test/image-v2/elf/libcutils.so",
+      "origin": "/system/lib64/libcutils.so",
+      "sha256": "f792dcd133e1e5ce9e430144c72c55017c3ba7930b7c93fdbd9a0678ab3ff532",
+      "needed": [
+        "liblog.so",
+        "libbase.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "libbase.so": {
+      "path": "work/keymint-software-test/image-v2/elf/libbase.so",
+      "origin": "/system/lib64/libbase.so",
+      "sha256": "d32279af8f0b6944dc9622ee3f6b4831da2b6bdb490e6e5450cf2ee7a8b5d455",
+      "needed": [
+        "liblog.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "libkeystore2_crypto.so": {
+      "path": "work/keymint-software-test/image-v2/elf/libkeystore2_crypto.so",
+      "origin": "/system/lib64/libkeystore2_crypto.so",
+      "sha256": "8a17b4efd9a36731765135d94dab25ac01389bac8c3f585fc9c36752ee53608a",
+      "needed": [
+        "libcrypto.so",
+        "liblog.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "libcrypto.so": {
+      "path": "work/keymint-software-test/image-v2/elf/libcrypto.so",
+      "origin": "/system/lib64/libcrypto.so",
+      "sha256": "8c40c73815e01401517ddc0f48f1b11c7ae02cfcb762ca1c93acbd1624533d93",
+      "needed": [
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "libkeymint_support.so": {
+      "path": "work/keymint-software-test/image-v2/elf/libkeymint_support.so",
+      "origin": "/system/lib64/libkeymint_support.so",
+      "sha256": "f480d4dd771384e69e9c9b3262751875b2170921295e11fe26cecab0720d6b58",
+      "needed": [
+        "libbase.so",
+        "libcrypto.so",
+        "libhardware.so",
+        "libutils.so",
+        "android.hardware.security.keymint-V5-ndk.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "android.hardware.security.keymint-V5-ndk.so": {
+      "path": "work/keymint-software-test/image-v2/elf/android.hardware.security.keymint-V5-ndk.so",
+      "origin": "/system/lib64/android.hardware.security.keymint-V5-ndk.so",
+      "sha256": "44d1b2e9853e00fcd7aa48ec6a6df266038be94613463b7df34e9bfcea884a98",
+      "needed": [
+        "libbinder_ndk.so",
+        "android.hardware.security.secureclock-V1-ndk.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "android.hardware.security.secureclock-V1-ndk.so": {
+      "path": "work/keymint-software-test/image-v2/elf/android.hardware.security.secureclock-V1-ndk.so",
+      "origin": "/system/lib64/android.hardware.security.secureclock-V1-ndk.so",
+      "sha256": "9a0bbc7724f227788b5fa8f702508b1924d31afe213fcae98725eb3ea692256d",
+      "needed": [
+        "libbinder_ndk.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "libbinder_ndk.so": {
+      "path": "work/keymint-software-test/image-v2/elf/libbinder_ndk.so",
+      "origin": "/system/lib64/libbinder_ndk.so",
+      "sha256": "218d8c67e3b4788b3c6dbefe6073de6da7afcdc10c5eb829846f4cf04d561228",
+      "needed": [
+        "libbinder.so",
+        "liblog.so",
+        "libutils.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "libbinder.so": {
+      "path": "work/keymint-software-test/image-v2/elf/libbinder.so",
+      "origin": "/system/lib64/libbinder.so",
+      "sha256": "2b31fa1542ea987c60fb2539d3bcbf0f5f9dbb5d924014cf8ad9ac10b26c43e4",
+      "needed": [
+        "libcutils.so",
+        "liblog.so",
+        "libutils.so",
+        "libapexsupport.so",
+        "libvndksupport.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "libapexsupport.so": {
+      "path": "work/keymint-software-test/image-v2/elf/libapexsupport.so",
+      "origin": "/system/lib64/libapexsupport.so",
+      "sha256": "b036fbfdf4dedcd2ed262a87df9340cd8d363f4aead39b0fe7ae58a6981bbd2e",
+      "needed": [
+        "libdl_android.so",
+        "liblog.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "libhardware.so": {
+      "path": "work/keymint-software-test/image-v2/elf/libhardware.so",
+      "origin": "/system/lib64/libhardware.so",
+      "sha256": "b2d943454c25e635f19d160abe5d48bbd33b3042ce0ccba1e69b29845ec02333",
+      "needed": [
+        "libcutils.so",
+        "liblog.so",
+        "libvndksupport.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "libkeymint_fake_latest.so": {
+      "path": "work/keymint-software-test/image-v2/elf/libkeymint_fake_latest.so",
+      "origin": "/system/lib64/libkeymint_fake_latest.so",
+      "sha256": "2e379f00bea341bf7ae525379006bbe51660201410a1dede7570a426deda9006",
+      "needed": [
+        "libhidlbase.so",
+        "android.hardware.security.rkp-V3-ndk.so",
+        "android.hardware.security.secureclock-V1-ndk.so",
+        "android.hardware.security.sharedsecret-V1-ndk.so",
+        "libbase.so",
+        "libbinder_ndk.so",
+        "libcppbor.so",
+        "libcrypto.so",
+        "libcutils.so",
+        "libkeymaster_messages.so",
+        "libkeymaster_portable.so",
+        "liblog.so",
+        "libpuresoftkeymasterdevice.so",
+        "libutils.so",
+        "android.hardware.security.keymint-V5-ndk.so",
+        "lib_android_keymaster_keymint_utils_fake_latest.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "lib_android_keymaster_keymint_utils_fake_latest.so": {
+      "path": "work/keymint-software-test/image-v2/elf/lib_android_keymaster_keymint_utils_fake_latest.so",
+      "origin": "/system/lib64/lib_android_keymaster_keymint_utils_fake_latest.so",
+      "sha256": "733585984e50e2bcc442bcc71fde537b5c12e01f413273bef2219cf75b539950",
+      "needed": [
+        "android.hardware.security.keymint-V5-ndk.so",
+        "libbase.so",
+        "libhardware.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "libpuresoftkeymasterdevice.so": {
+      "path": "work/keymint-software-test/image-v2/elf/libpuresoftkeymasterdevice.so",
+      "origin": "/system/lib64/libpuresoftkeymasterdevice.so",
+      "sha256": "3dead8833a5294e1d1ffe6fbbfa837d2f08866fdcdf58d2b568c867f4b755a3f",
+      "needed": [
+        "libkeymaster_messages.so",
+        "libkeymaster_portable.so",
+        "libsoft_attestation_cert.so",
+        "liblog.so",
+        "libcppbor.so",
+        "libcppcose_rkp.so",
+        "libcrypto.so",
+        "libcutils.so",
+        "libbase.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "libcppcose_rkp.so": {
+      "path": "work/keymint-software-test/image-v2/elf/libcppcose_rkp.so",
+      "origin": "/system/lib64/libcppcose_rkp.so",
+      "sha256": "e361d03350aca33bbb94475d9eda6351e7bc80631869b003d9bbea743d6dd46b",
+      "needed": [
+        "libcppbor.so",
+        "libcrypto.so",
+        "liblog.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "libcppbor.so": {
+      "path": "work/keymint-software-test/image-v2/elf/libcppbor.so",
+      "origin": "/system/lib64/libcppbor.so",
+      "sha256": "c248d0faa83436b96f0962a2d068942377cc3e3461d1c408c5349f006de88fce",
+      "needed": [
+        "libbase.so",
+        "libcrypto.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "libsoft_attestation_cert.so": {
+      "path": "work/keymint-software-test/image-v2/elf/libsoft_attestation_cert.so",
+      "origin": "/system/lib64/libsoft_attestation_cert.so",
+      "sha256": "5d54a0c45c6f9568675ad9e3eff41d20ddb1a1c6e50a93751488dd4aaf78ed2e",
+      "needed": [
+        "libkeymaster_portable.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "libkeymaster_portable.so": {
+      "path": "work/keymint-software-test/image-v2/elf/libkeymaster_portable.so",
+      "origin": "/system/lib64/libkeymaster_portable.so",
+      "sha256": "319c3b39c867a4dbfd0cd6965fe5c0402796ebc0d21a15554837e9a45c209485",
+      "needed": [
+        "libcrypto.so",
+        "libcppbor.so",
+        "libcppcose_rkp.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "libkeymaster_messages.so": {
+      "path": "work/keymint-software-test/image-v2/elf/libkeymaster_messages.so",
+      "origin": "/system/lib64/libkeymaster_messages.so",
+      "sha256": "d528e2defb226ab456b987a9280b5e8ee48a4b3236eb56ee61c464d1847c88fe",
+      "needed": [
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "android.hardware.security.sharedsecret-V1-ndk.so": {
+      "path": "work/keymint-software-test/image-v2/elf/android.hardware.security.sharedsecret-V1-ndk.so",
+      "origin": "/system/lib64/android.hardware.security.sharedsecret-V1-ndk.so",
+      "sha256": "79cb43b659340f774ff9abe25ec5f6b081b5db9c706f1751e292caf1f1e7a940",
+      "needed": [
+        "libbinder_ndk.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "android.hardware.security.rkp-V3-ndk.so": {
+      "path": "work/keymint-software-test/image-v2/elf/android.hardware.security.rkp-V3-ndk.so",
+      "origin": "/system/lib64/android.hardware.security.rkp-V3-ndk.so",
+      "sha256": "ad2e2bf4f87f8fa4f86ecc82be0f0d8a9fe2c25cc21835aaae5802b16c2e520a",
+      "needed": [
+        "libbinder_ndk.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "libhidlbase.so": {
+      "path": "work/keymint-software-test/image-v2/elf/libhidlbase.so",
+      "origin": "/system/lib64/libhidlbase.so",
+      "sha256": "baede951f60d5fcfca59929ee0c8c40956bffc4ecc00d82464333b08cbb6eedf",
+      "needed": [
+        "libbase.so",
+        "liblog.so",
+        "libutils.so",
+        "libcutils.so",
+        "libvndksupport.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "libkeymaster4_1support.so": {
+      "path": "work/keymint-software-test/image-v2/elf/libkeymaster4_1support.so",
+      "origin": "/system/lib64/libkeymaster4_1support.so",
+      "sha256": "ac05b98300397496d4cdd1dbbe0b6b38338f580946fa0230c6a95e74843435fe",
+      "needed": [
+        "android.hardware.keymaster@3.0.so",
+        "android.hardware.keymaster@4.0.so",
+        "android.hardware.keymaster@4.1.so",
+        "libbase.so",
+        "libcrypto.so",
+        "libhidlbase.so",
+        "libkeymaster4support.so",
+        "libutils.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "libkeymaster4support.so": {
+      "path": "work/keymint-software-test/image-v2/elf/libkeymaster4support.so",
+      "origin": "/system/lib64/libkeymaster4support.so",
+      "sha256": "5eb7e503c9e5d4b6ad47bfc7f51a992f960c7399131eb611b8ce5aaaf18b29ed",
+      "needed": [
+        "android.hardware.keymaster@3.0.so",
+        "android.hardware.keymaster@4.0.so",
+        "libbase.so",
+        "libcrypto.so",
+        "libhardware.so",
+        "libhidlbase.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "android.hardware.keymaster@4.0.so": {
+      "path": "work/keymint-software-test/image-v2/elf/android.hardware.keymaster@4.0.so",
+      "origin": "/system/lib64/android.hardware.keymaster@4.0.so",
+      "sha256": "043afcb8edc65a9011a87060073d2618e4eaf41f9f52d9d42932f81d7b2cf805",
+      "needed": [
+        "android.hardware.keymaster@3.0.so",
+        "libhidlbase.so",
+        "liblog.so",
+        "libutils.so",
+        "libcutils.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "android.hardware.keymaster@3.0.so": {
+      "path": "work/keymint-software-test/image-v2/elf/android.hardware.keymaster@3.0.so",
+      "origin": "/system/lib64/android.hardware.keymaster@3.0.so",
+      "sha256": "1e98b1df35eb976f8471a8cd3319e2eae099030b6bf6bb234d2453a0e8b66824",
+      "needed": [
+        "libhidlbase.so",
+        "liblog.so",
+        "libutils.so",
+        "libcutils.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "android.hardware.keymaster@4.1.so": {
+      "path": "work/keymint-software-test/image-v2/elf/android.hardware.keymaster@4.1.so",
+      "origin": "/system/lib64/android.hardware.keymaster@4.1.so",
+      "sha256": "459368d842024c8f35de89b6d13ab27f8d0d48beff44c3ad8329dd82e750c17d",
+      "needed": [
+        "android.hardware.keymaster@3.0.so",
+        "android.hardware.keymaster@4.0.so",
+        "libhidlbase.so",
+        "liblog.so",
+        "libutils.so",
+        "libcutils.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "android.security.compat-ndk.so": {
+      "path": "work/keymint-software-test/image-v2/elf/android.security.compat-ndk.so",
+      "origin": "/system/lib64/android.security.compat-ndk.so",
+      "sha256": "17be28f2683938ef8321ff874c6bb2b392b9922a4352363cd7528e6616229d3e",
+      "needed": [
+        "libbinder_ndk.so",
+        "android.hardware.security.keymint-V5-ndk.so",
+        "android.hardware.security.secureclock-V1-ndk.so",
+        "android.hardware.security.sharedsecret-V1-ndk.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "libkeymint.so": {
+      "path": "work/keymint-software-test/image-v2/elf/libkeymint.so",
+      "origin": "addition:/system/lib64/libkeymint.so",
+      "sha256": "90406d9fbff1aeffbdfb15da533f35947c7bbe1b324fc581c6140c667eb28992",
+      "needed": [
+        "libhidlbase.so",
+        "android.hardware.security.rkp-V3-ndk.so",
+        "android.hardware.security.secureclock-V1-ndk.so",
+        "android.hardware.security.sharedsecret-V1-ndk.so",
+        "libbase.so",
+        "libbinder_ndk.so",
+        "libcppbor.so",
+        "libcrypto.so",
+        "libcutils.so",
+        "libkeymaster_messages.so",
+        "libkeymaster_portable.so",
+        "liblog.so",
+        "libpuresoftkeymasterdevice.so",
+        "libutils.so",
+        "android.hardware.security.keymint-V4-ndk.so",
+        "lib_android_keymaster_keymint_utils.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "lib_android_keymaster_keymint_utils.so": {
+      "path": "work/keymint-software-test/image-v2/elf/lib_android_keymaster_keymint_utils.so",
+      "origin": "addition:/system/lib64/lib_android_keymaster_keymint_utils.so",
+      "sha256": "8bb29e6ec2128b951dcfb0b5b13e33fac169927aba381339872ff0f396669f55",
+      "needed": [
+        "android.hardware.security.keymint-V4-ndk.so",
+        "libbase.so",
+        "libhardware.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    "android.hardware.security.keymint-V4-ndk.so": {
+      "path": "work/keymint-software-test/image-v2/elf/android.hardware.security.keymint-V4-ndk.so",
+      "origin": "addition:/system/lib64/android.hardware.security.keymint-V4-ndk.so",
+      "sha256": "f9264544e3216b0ce19873440f2b85989d3696d676b6b3693c5dc57f0f7c91c3",
+      "needed": [
+        "libbinder_ndk.so",
+        "android.hardware.security.secureclock-V1-ndk.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    }
+  },
+  "new_elfs_checked": 5,
+  "context_paths_checked": 10,
+  "context_checker_returncode": 2,
+  "all_prior_handoff_hashes_preserved_except_explicit_system_ext_policy": true,
+  "inputs": {
+    "scripts/prepare_ack_keymint_test_image.py": "00d0ff95d378c156a9b90300c8322f3e74816f6336dee79335c7186d87071f7e",
+    "reports/kernel-ack-keymint-software-test-build.json": "0650cae5bd43af02bfe2052df68c44f1e88beeb58d422de673968b51166051e0",
+    "artifacts/android17-system-2f69ba346cb1/system.img": "2f69ba346cb1b41833f2f7b705cbc45d5e7c41b4c6b7c5becada6e157e7b7f2c",
+    "work/keymint-software-test/image-v2/runtime.apex": "f9f6ef227f6a031813849ec98e8beb33bdf0eb33095f474ef8ef245b88d6bc62",
+    "work/keymint-software-test/image-v2/runtime-payload.img": "83205fd6f1c8b230917f9677bcd1705fad5c75b416b9d91e0bc281c08047eed1",
+    "work/out-gapps/host/linux-x86/bin/check_elf_file": "6912e0813bedeff45bce61a44078b2128a97c15ef9411f8ee20bbdb133065b6e",
+    "work/android/prebuilts/clang/host/linux-x86/clang-r584948b/bin/llvm-readobj": "4e6528df071ce0d90a5b51d76dc2a2d6d1f275f07619c91328d8ddf37edf3fe7",
+    "work/keymint-software-test/image-v2/combined-file-contexts": "0ddf43a3ad33a44b301b03f9dc03bba7adecade14777460691812198f19bcf5f",
+    "work/keymint-software-test/image-v2/context-cases.txt": "b428e2b562c210d64d6e22d3e1daafc8c7e0c2bda8fe4cf274309e8b6d7e166a",
+    "work/android/system/sepolicy/tools/checkfc.c": "bbbfc84a71b5e9bbe8ab517a07f51d50c976d0097cf00bf992314fcef1dc9e57",
+    "work/out-gapps/host/linux-x86/bin/checkfc": "1cb3e413a95c3a169203fdd9bb27b83a38025bc2516733bd683c89063ab287bf",
+    "work/out-gapps/target/product/lya/system/etc/selinux/plat_file_contexts": "bc6f2ee366442c84221049130b8052578f1d9873cfac8d40f90efacd76521d96",
+    "work/out-gapps/target/product/lya/system/system_ext/etc/selinux/system_ext_file_contexts": "5f11c210b21110636f23fe2a6280783ae9f553f2e7fe4ac652a6d7eba1ede6e0",
+    "work/keymint-software-test/image-v2/debugfs-commands.txt": "5c037aae1c95e63e9c529346c6b52cb3aad2ea49c0c724a3bf823146261aa7c6",
+    "work/keymint-software-test/image-v2/image-file-hashes.json": "2b6390935a3c0f33bc02555dfaa65882f2fe16e445fd54923a720221ac30d4c8",
+    "work/out-gapps/target/product/lya/system/system_ext/bin/hw/lya-ack-keymint-software-test": "8783f1c5e11c083a8398797617ff1a11c8c1ba65563b45598dcf1fb1856dd86b",
+    "device/huawei/lya/ack/keymint-test/init.lya-ack-keymint-test.rc": "27598218717f36bbd8f3b5bd23221fe4aca95d37e785cf1f4abf1c492fd0dcad",
+    "device/huawei/lya/ack/keymint-test/manifest.lya-ack-keymint-test.xml": "b2ccfde4e1813de83513ffd7ca39de58d9bdd9f313f180ef7868c9401b5071da",
+    "work/out-gapps/target/product/lya/system/lib64/libkm_compat.so": "f28ce9b7a5670940a800f7e10cd43bb8a3c473f985c4848521edffc995624df3",
+    "work/out-gapps/target/product/lya/system/lib64/libkeymint.so": "90406d9fbff1aeffbdfb15da533f35947c7bbe1b324fc581c6140c667eb28992",
+    "work/out-gapps/target/product/lya/system/lib64/lib_android_keymaster_keymint_utils.so": "8bb29e6ec2128b951dcfb0b5b13e33fac169927aba381339872ff0f396669f55",
+    "work/out-gapps/target/product/lya/system/lib64/android.hardware.security.keymint-V4-ndk.so": "f9264544e3216b0ce19873440f2b85989d3696d676b6b3693c5dc57f0f7c91c3",
+    "work/out-gapps/target/product/lya/system/system_ext/etc/selinux/system_ext_sepolicy.cil": "d743ed9f45f322f3f3b11e53320043b2f0263e907d39b370a8836e47689b7662",
+    "work/out-gapps/target/product/lya/system/system_ext/etc/selinux/system_ext_sepolicy_and_mapping.sha256": "7d152815bf783ed8d90c3c2e79e006a6f881c36f0ce2189283b05a89e5445d43",
+    "work/keymint-software-test/image-v2/elf/libkm_compat.so": "f28ce9b7a5670940a800f7e10cd43bb8a3c473f985c4848521edffc995624df3",
+    "work/keymint-software-test/image-v2/elf/libdl.so": "ca8474774aef76025bb405f2ca276e0e37fd1dd80544f0901885fcac61b3ee87",
+    "work/keymint-software-test/image-v2/elf/ld-android.so": "43b3aa2856e82d88a6f223385ce9d7318a93274e9240fa2894845abb03f93b92",
+    "work/keymint-software-test/image-v2/elf/libm.so": "9089e7c0c1e1ef31173b85a4ff742c6266d8f1bc784e944962359ccd079d44d3",
+    "work/keymint-software-test/image-v2/elf/libc.so": "937883c11bfdf1729e65710aad9f697dd85efa788361c0f518f8647fae2cb25b",
+    "work/keymint-software-test/image-v2/elf/libc++.so": "b3f9261acf0dc87a012eb19a1d632dab5a78a0991aa3c0ff7af351b28eb38953",
+    "work/keymint-software-test/image-v2/elf/libutils.so": "7cc53e87064bf88f9365afdf3bfa71bd5c70eeeba6f65a7ef792d2d43c69e4dc",
+    "work/keymint-software-test/image-v2/elf/libvndksupport.so": "fbba11aeab4e776b0ebbfb14d931d2906736d6385036f31b9fb39c119a3b1cc4",
+    "work/keymint-software-test/image-v2/elf/liblog.so": "904faabb5b296ef45cb05bde1a73040ae9072fd8f04c6561629c7067633553d4",
+    "work/keymint-software-test/image-v2/elf/libdl_android.so": "a80abd7789e3b2be493bc6e535af8933b61150aa8fcd403e17d404935c342cab",
+    "work/keymint-software-test/image-v2/elf/libcutils.so": "f792dcd133e1e5ce9e430144c72c55017c3ba7930b7c93fdbd9a0678ab3ff532",
+    "work/keymint-software-test/image-v2/elf/libbase.so": "d32279af8f0b6944dc9622ee3f6b4831da2b6bdb490e6e5450cf2ee7a8b5d455",
+    "work/keymint-software-test/image-v2/elf/libkeystore2_crypto.so": "8a17b4efd9a36731765135d94dab25ac01389bac8c3f585fc9c36752ee53608a",
+    "work/keymint-software-test/image-v2/elf/libcrypto.so": "8c40c73815e01401517ddc0f48f1b11c7ae02cfcb762ca1c93acbd1624533d93",
+    "work/keymint-software-test/image-v2/elf/libkeymint_support.so": "f480d4dd771384e69e9c9b3262751875b2170921295e11fe26cecab0720d6b58",
+    "work/keymint-software-test/image-v2/elf/android.hardware.security.keymint-V5-ndk.so": "44d1b2e9853e00fcd7aa48ec6a6df266038be94613463b7df34e9bfcea884a98",
+    "work/keymint-software-test/image-v2/elf/android.hardware.security.secureclock-V1-ndk.so": "9a0bbc7724f227788b5fa8f702508b1924d31afe213fcae98725eb3ea692256d",
+    "work/keymint-software-test/image-v2/elf/libbinder_ndk.so": "218d8c67e3b4788b3c6dbefe6073de6da7afcdc10c5eb829846f4cf04d561228",
+    "work/keymint-software-test/image-v2/elf/libbinder.so": "2b31fa1542ea987c60fb2539d3bcbf0f5f9dbb5d924014cf8ad9ac10b26c43e4",
+    "work/keymint-software-test/image-v2/elf/libapexsupport.so": "b036fbfdf4dedcd2ed262a87df9340cd8d363f4aead39b0fe7ae58a6981bbd2e",
+    "work/keymint-software-test/image-v2/elf/libhardware.so": "b2d943454c25e635f19d160abe5d48bbd33b3042ce0ccba1e69b29845ec02333",
+    "work/keymint-software-test/image-v2/elf/libkeymint_fake_latest.so": "2e379f00bea341bf7ae525379006bbe51660201410a1dede7570a426deda9006",
+    "work/keymint-software-test/image-v2/elf/lib_android_keymaster_keymint_utils_fake_latest.so": "733585984e50e2bcc442bcc71fde537b5c12e01f413273bef2219cf75b539950",
+    "work/keymint-software-test/image-v2/elf/libpuresoftkeymasterdevice.so": "3dead8833a5294e1d1ffe6fbbfa837d2f08866fdcdf58d2b568c867f4b755a3f",
+    "work/keymint-software-test/image-v2/elf/libcppcose_rkp.so": "e361d03350aca33bbb94475d9eda6351e7bc80631869b003d9bbea743d6dd46b",
+    "work/keymint-software-test/image-v2/elf/libcppbor.so": "c248d0faa83436b96f0962a2d068942377cc3e3461d1c408c5349f006de88fce",
+    "work/keymint-software-test/image-v2/elf/libsoft_attestation_cert.so": "5d54a0c45c6f9568675ad9e3eff41d20ddb1a1c6e50a93751488dd4aaf78ed2e",
+    "work/keymint-software-test/image-v2/elf/libkeymaster_portable.so": "319c3b39c867a4dbfd0cd6965fe5c0402796ebc0d21a15554837e9a45c209485",
+    "work/keymint-software-test/image-v2/elf/libkeymaster_messages.so": "d528e2defb226ab456b987a9280b5e8ee48a4b3236eb56ee61c464d1847c88fe",
+    "work/keymint-software-test/image-v2/elf/android.hardware.security.sharedsecret-V1-ndk.so": "79cb43b659340f774ff9abe25ec5f6b081b5db9c706f1751e292caf1f1e7a940",
+    "work/keymint-software-test/image-v2/elf/android.hardware.security.rkp-V3-ndk.so": "ad2e2bf4f87f8fa4f86ecc82be0f0d8a9fe2c25cc21835aaae5802b16c2e520a",
+    "work/keymint-software-test/image-v2/elf/libhidlbase.so": "baede951f60d5fcfca59929ee0c8c40956bffc4ecc00d82464333b08cbb6eedf",
+    "work/keymint-software-test/image-v2/elf/libkeymaster4_1support.so": "ac05b98300397496d4cdd1dbbe0b6b38338f580946fa0230c6a95e74843435fe",
+    "work/keymint-software-test/image-v2/elf/libkeymaster4support.so": "5eb7e503c9e5d4b6ad47bfc7f51a992f960c7399131eb611b8ce5aaaf18b29ed",
+    "work/keymint-software-test/image-v2/elf/android.hardware.keymaster@4.0.so": "043afcb8edc65a9011a87060073d2618e4eaf41f9f52d9d42932f81d7b2cf805",
+    "work/keymint-software-test/image-v2/elf/android.hardware.keymaster@3.0.so": "1e98b1df35eb976f8471a8cd3319e2eae099030b6bf6bb234d2453a0e8b66824",
+    "work/keymint-software-test/image-v2/elf/android.hardware.keymaster@4.1.so": "459368d842024c8f35de89b6d13ab27f8d0d48beff44c3ad8329dd82e750c17d",
+    "work/keymint-software-test/image-v2/elf/android.security.compat-ndk.so": "17be28f2683938ef8321ff874c6bb2b392b9922a4352363cd7528e6616229d3e",
+    "work/keymint-software-test/image-v2/elf/libkeymint.so": "90406d9fbff1aeffbdfb15da533f35947c7bbe1b324fc581c6140c667eb28992",
+    "work/keymint-software-test/image-v2/elf/lib_android_keymaster_keymint_utils.so": "8bb29e6ec2128b951dcfb0b5b13e33fac169927aba381339872ff0f396669f55",
+    "work/keymint-software-test/image-v2/elf/android.hardware.security.keymint-V4-ndk.so": "f9264544e3216b0ce19873440f2b85989d3696d676b6b3693c5dc57f0f7c91c3",
+    "reports/kernel-ack-keymint-optional-provider-build.json": "7676a1319c58be27a32ab912537247258809658c3efd24d1c4df32920ed73c9f"
+  },
+  "hardware_tested": false,
+  "limits": [
+    "Static ELF closure/symbol/version checks cover system and runtime-APEX inputs, not dynamic linker namespace behavior.",
+    "Full generic policy tests retain the documented baseline legacy failures.",
+    "A matching test-kernel boot flag, pinned handoff supervisor and phone test remain required.",
+    "SOFTWARE KeyMint has no TEE isolation; only the volatile-data ACK profile is intended."
+  ]
+}

@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: Apache-2.0
+# Userdebug boot-trial diagnostics; preserve service security domains.
+on early-fs && property:ro.boot.init_rc=/system/etc/init/hw/init.lya-ack.rc
+    start lya_ack_bootlog
+
+# Exclude the kernel buffer: feeding it back to kmsg would create a log loop.
+# Init opens the debug-only output FD; logpersist gets no permission to open it.
+service lya_ack_bootlog /system/bin/logcat -b main -b system -b crash -v brief keystore2:D vold:I adbd:I hwservicemanager:W servicemanager:W aconfigd:I *:F
+    class core
+    disabled
+    user logd
+    group log
+    seclabel u:r:logpersist:s0
+    stdio_to_kmsg
+    restart_period 10

@@ -1,0 +1,21 @@
+{
+  "status": "cpu_lock_vendor_image_frozen_host_checked_not_device_tested",
+  "image": {
+    "path": "artifacts/android17-ack-mali-cpulock-vendor-f2d2bb9da7ef/vendor.img",
+    "sha256": "f2d2bb9da7efa9bff88c6d47dd77551e874b507939f0e193fa6834ef3af13e46",
+    "bytes": 1115684864
+  },
+  "inputs": {
+    "reports/ack-minigbm-cpu-locking-host.json": "6b79d990d66462c06204b21a98ba782514c73da39b0a70271733531b05bfd8ee",
+    "work/ack-mali-cpu-locking-vendor-build.log": "95fb072f11feadcaa881513719ddc0b2d138692ea5d98a3b2bcc11846ecd812b"
+  },
+  "checks": [
+    "e2fsck passed",
+    "ARM and ARM64 minigbm libraries match the newly built binaries",
+    "Display selection and GPU composition properties present"
+  ],
+  "limitations": [
+    "Combined system compatibility and device behavior not yet established.",
+    "Does not prove physical DMA retirement."
+  ]
+}

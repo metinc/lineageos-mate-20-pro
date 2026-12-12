@@ -1,0 +1,70 @@
+{
+  "status": "native_gpu_two_buffers_reused_six_times_reference_restored",
+  "before_boot_id": "276759d8-94ad-4361-a67a-b51bb6769a32",
+  "battery_capacity": 100,
+  "battery_temperature": 240,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "9c6c2b6b2117b68c709a044d30fd882334155fea9aab7791857eb7bc2912332c",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-352c457d0efe/kernel.img",
+  "kernel_sha256": "352c457d0efe7f2d609429a5b821fddce6d84a7243308c958b3e8746537f2aec",
+  "kernel_build_id": "e6657811db30da8aeb73d0b80239e30636e7262f",
+  "system_image": {
+    "path": "work/ack-mali-images-v1/system.img",
+    "sha256": "39c5b205a2d1c22162f5a8f975ec5200a85ed7df883962a0010dcc52cfeef658",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "d6a744d3d8dbcd031a9326bed720c52d68ccd0a61df1546f9018f44e81c69fd3",
+  "graphics_vendor_image": {
+    "path": "work/ack-mali-images-v1/vendor.img",
+    "sha256": "b86801c729e3fe6b2cbca38ca9aa2a67fb2da91eb896f2447b99707724cde526",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-14T09:16:24.606023+00:00",
+  "flash_returncode": 0,
+  "flash_output": "276759d8-94ad-4361-a67a-b51bb6769a32\n100\n240\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.187 secs (134576598 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "1b6502c2-ddc9-4981-adfe-bb653cd02e42",
+  "live_kernel_build_id_verified": true,
+  "renderer": "Mali-G76 MC10 (Panfrost)",
+  "gpu_job_interrupts": 8,
+  "display_interrupts": 6468,
+  "recycled_frames": 6,
+  "framebuffer_addresses": [
+    "0x90a00000",
+    "0x91c00000"
+  ],
+  "fence_checks_passed": true,
+  "camera_rgb_observed": true,
+  "kernel_taint": 0,
+  "online_cpus": "0-7",
+  "cpu_governors": {
+    "policy0": "schedutil",
+    "policy4": "schedutil",
+    "policy6": "schedutil"
+  },
+  "ufs": {
+    "gear": "HS_GEAR3",
+    "lanes": 2,
+    "mode": "FAST_MODE",
+    "rate": "HS_RATE_B"
+  },
+  "recycle_evidence": {
+    "path": "reports/ack-dss-recycle-v84-device.json",
+    "sha256": "9fdf7ac927a9eb10dd07744f99b0c7877a2c716032f6a361ebf34697f10a77b1"
+  },
+  "camera_contact": {
+    "path": "work/kernel-ack-6.18/keymint-test-v84-device/gpu-recycle-contact.jpg",
+    "sha256": "a8167f26d7c06d6e9a19e79b7b5a2db36739c409110edca2f9bcf2e86bde0ef4"
+  },
+  "reference_restored_and_ramdisk_unchanged": true,
+  "reference_android_boot_completed": true,
+  "limits": [
+    "Only six reuse cycles were tested; this is not a sustained load or full proof of all timing cases.",
+    "Android SurfaceFlinger has not yet exercised this path."
+  ],
+  "reference_android_boot_id": "67005804-1bae-46fd-9628-2e80cc310cdf",
+  "reference_battery_percent": 100
+}

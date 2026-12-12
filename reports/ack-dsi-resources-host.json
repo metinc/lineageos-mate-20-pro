@@ -1,0 +1,44 @@
+{
+  "status": "dsi0_resource_core_host_verified_and_device_integrated",
+  "inputs": {
+    "device/huawei/lya/ack/display/lya-dsi-resources-core.h": "f13c1b5fe3c0b212b1b426ef6a8247d8c7dc4e0ee037282b13db074425eacbac",
+    "scripts/test_ack_dsi_resources.py": "90b998ad143086e5e9b81ea073e9a9052d3e30c2c2f369382191f71deff0f891",
+    "scripts/inspect_ack_dss_clock_contract.py": "0312e4b6817a06628fcc5e71b84fc83a94b728c9db351ebc2d5136d999d6e73b",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_mipi_dsi_v501.c": "0ecd8864c3a05c97a0e0b761a0dac62de6eae1c65f5b3779d8059649b50250e3",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_mipi_dsi_v501.c": "85dc7837fc1a9a3869f6da554cf90b959767cfc8ff8fa458667593c53623ce18",
+    "work/reference/huawei-lya-harmony4/display-clock-selected/Code_Opensource/kernel/drivers/hisi/ap/platform/kirin980/soc_crgperiph_interface.h": "b4ac603ede0fe66bf47c58b908d323ca6be02cc0d48ac3db89abbd93dfe94235",
+    "work/reference/huawei-lya-harmony4/selected/Code_Opensource/kernel/drivers/clk/hisi/hisi-clkgate.c": "55a05d819a7ead72dfa599fce2ed4182979172b5d74bb036d67a1d55f9727e78"
+  },
+  "contract": "reports/ack-dss-clock-contract.json",
+  "source_comparison": {
+    "HarmonyOS4": "Actual mipi_dsi_on/off, mipi_dsi_clk_enable/disable and is_clk_enable; fixed primary single-DSI path.",
+    "EMUI9": "Actual corresponding on/off and clock enable/disable functions.",
+    "on_order": [
+      "CRGPERIPH PERRSTDIS3 bit28",
+      "DSI0 PHY reference clock",
+      "DSI0 PHY configuration clock",
+      "DSI0 APB clock"
+    ],
+    "off_order": [
+      "Quiet host/PHY while all three clocks are checked live",
+      "Release reference, configuration, APB clocks with latch/status checks",
+      "CRGPERIPH PERRSTEN3 bit28"
+    ]
+  },
+  "implementation": [
+    "Core calls the single CCF owner via checked lease callbacks; it does not create a second raw clock-gate provider. Explicit inherited-leaf adoption requires caller-proven exclusive ownership and quiet/drained hardware.",
+    "Reset changes use W1S/W1C bit28 only; DSI1, USB/UFS and unrelated fields remain outside the transaction. Each wait is bounded to100us.",
+    "Validate all clocks before any quiet-host callback, preventing DSI MMIO inspection through missing APB.",
+    "Uncertain acquire/release/reset faults retain conservative lease state and prohibit another transition; caller must keep shared parents/voltage pinned."
+  ],
+  "validation": [
+    "ACK_DSI_RESOURCES_HOST_PASS: native success traces equal the actual reset/clock traces from both Huawei outer on/off paths.",
+    "Leaf latch/status/mask constants and external reset definitions are independently checked against HarmonyOS4 macros; installed DT and EMUI9 clock graph match in the separate contract inspector.",
+    "Inherited-leaf adoption, full off/on cycle, unrelated-bit preservation, failed clock callbacks, stuck gates/reset, readiness rejection and missing-APB quiet-inspection refusal pass modeled checks."
+  ],
+  "limitations": [
+    "Host fixtures model faults; they do not replace device evidence. See reports/ack-dsi0-resources-v1-device.json for the integrated CCF/panel trial.",
+    "Remaining DSS clocks/resets, PCTRL timing, cold pipeline initialization and integrated PM/stutter acceptance are incomplete."
+  ],
+  "next": "Complete remaining DSS resource and cold pipeline ownership, then integrated suspend and stutter acceptance."
+}

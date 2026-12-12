@@ -1,0 +1,212 @@
+{
+  "status": "blanking_window_exercised_all_accepted_updates_retry_no_pacing_gain",
+  "default_enabled": false,
+  "opt_in": "LYA_PORCH_WINDOW=1",
+  "label": "user-261118160523530532",
+  "identity": {
+    "boot_id": "e03ff16d-937a-4b1f-ac47-cea52b12a473",
+    "build_id": "f09277bbe0a7c644e0c216057ed578eebc918da6",
+    "notes_sha256": "bdfb60705a66ababe95db18ea0967c7897050a7ecc79a73f50e1d733903c96bd",
+    "uid": "0"
+  },
+  "image_sha256": "7f02ddb6a7136ef3cf62292e64f65ed0e8790bf9b61aa407927a94920c9531a9",
+  "launcher": {
+    "path": "reports/user-android17-261118160523530532.json",
+    "sha256": "b3913688cf7df0862df14df33252024530282d2ffea63c254f276f722bfe68da"
+  },
+  "build_manifest": {
+    "path": "work/lya-wifi-private-build/user-261118160523530532-manifest.json",
+    "sha256": "571a4d712382e2c51f77f018b7c75ef8a6d5f65b6e09b2a867b01748970f344a"
+  },
+  "implementation": [
+    "Emit actual opportunity samples before IRQ gate, before stop and after stop. Readback/sequence/deadline checks and buffer retirement remain unchanged.",
+    "Permit exact VSW0x2, VBP0x4 and VFP0x40 only; VACTIVE0x8, WAIT_TE0x80 and other/combined states remain rejected.",
+    "Keep the 500us IRQ timestamp deadline, current address/end/active/drain sequence continuity, no relevant pending events and stopped-LDI confirmation.",
+    "Existing new-address latch retry, separate matching completed frame and fresh NoC drain remain mandatory before predecessor release."
+  ],
+  "source_comparison": {
+    "path": "work/display-reliability/porch-window/source-comparison.json",
+    "sha256": "962afa8cadcba3fdab8f5bd75483ab1630ee162d442ff52b896878906a7f836b"
+  },
+  "source_state_definitions": "Both pinned Huawei state enums define VSW0x2, VBP0x4 and VFP0x40. Additional blanking-state acceptance is an ACK experiment, not a claimed vendor programming sequence.",
+  "changed_sources": [
+    {
+      "path": "device/huawei/lya/ack/display/lya-dss-kms-direct.inc",
+      "sha256": "6a604d30d25b51e13b2b86697f41c09f250c7bd4aa9c5493c22d13c505e078d3"
+    },
+    {
+      "path": "device/huawei/lya/ack/display/lya-dss-porch-window.h",
+      "sha256": "220e0db44920e59a54ca637ceddd8ae73298d0b17f4c2ba415f739e87d5bbba8"
+    }
+  ],
+  "host_checks": {
+    "path": "work/display-reliability/porch-blanking/host-tests.txt",
+    "sha256": "fdcff5077e5c5b48ee85272470b1b64b3b26ba52a307ce19241b37be0eb51a3a"
+  },
+  "sample_analyzer": {
+    "path": "scripts/analyze_ack_porch_samples.py",
+    "sha256": "8deb107d4a621f3295c8b8ebe6308782557f481b1a9a580b0437adc88bb6e0aa"
+  },
+  "rejection_trial": {
+    "label": "user-261118160017892041",
+    "identity": {
+      "boot_id": "046a6893-7248-4279-9517-c3de3613a34d",
+      "build_id": "4abaf0d4cc738beec8df262a334c53245ac7d896",
+      "notes_sha256": "67561db6fd966431f7fd9b871b333160ee0651668880e45aa601ef1fe40df946",
+      "uid": "0"
+    },
+    "launcher": {
+      "path": "reports/user-android17-261118160017892041.json",
+      "sha256": "8b7932a45a421193587f80df6aefa6ec04e534243a5799ccc5e380f6d998cf91"
+    },
+    "build_manifest": {
+      "path": "work/lya-wifi-private-build/user-261118160017892041-manifest.json",
+      "sha256": "e0496d62487626c4e823fceead2b87f6e1aa5aa9f1f83d3e7b827cf84725a71f"
+    },
+    "sample_analysis": {
+      "path": "work/display-reliability/porch-rejection/sample-analysis.json",
+      "sha256": "fcdb5ebc7526d0897bacc1be649ee34a0f3b8e14059f95fdda74b347e29da8fb"
+    },
+    "finding": "All192 first samples rejected the exact VFP predicate;179 saw VBP0x4. Median recorded-token age319791.5ns; only5 samples expired. Rejection reasons overlap.",
+    "pacing": {
+      "path": "work/display-reliability/porch-rejection/ui-pacing.json",
+      "sha256": "ccba7e887d8e61ac8e22fba2768c4ee0e87ce1cebec42449f3afa10853836bf2"
+    },
+    "gfxinfo": {
+      "path": "reports/ack-porch-rejection-gfxinfo.json",
+      "sha256": "ea2c9e0dcd43ab539c83c76e3be49f0731ce012a48023ec4a85092cef40dc273"
+    },
+    "ui_script": {
+      "path": "work/display-reliability/porch-rejection/ui-test.sh",
+      "sha256": "4eceb8a44fcb410c94f1edae330853cab10a8e1eb69bdc8148c7ed98f91b3a92"
+    },
+    "run": {
+      "path": "work/display-reliability/porch-rejection/ui-run.log",
+      "sha256": "973d200afa180762bdecf2f4d03e0c6b11ab45555fcf3f450273106b6215d83a"
+    },
+    "kernel_log": {
+      "path": "work/display-reliability/porch-rejection/post-ui.txt",
+      "sha256": "84a78fea252089371a57a51a624daef998f11ea934a9500351f93c7446566987"
+    },
+    "camera": {
+      "path": "work/display-reliability/porch-rejection/ui.mkv",
+      "sha256": "902ad44208b5c92f9e23d6c47b5d281a949ed72c0a7fbfc431c36bad2fb4c14d"
+    },
+    "camera_state": {
+      "path": "work/display-reliability/porch-rejection/ui.mkv.capture.json",
+      "sha256": "f150848793c943ed741084c9f3312a2a0f340995198596dc8d328f45dadd0210"
+    },
+    "contact": {
+      "path": "work/display-reliability/porch-rejection/ui-contact.jpg",
+      "sha256": "b1aa7ed31a70ae6f90737baaa0d96ea3a32cce095d4f4a0c0dd3167df3811097"
+    },
+    "archive": {
+      "path": "work/display-reliability/porch-rejection/archive-verification.json",
+      "sha256": "f30d71abddffd7f0f72a9cc14c2b8996f49620398d788e2a5118c559c3e78e30"
+    },
+    "reference_return": {
+      "path": "work/display-reliability/porch-rejection/reference-return.txt",
+      "sha256": "63ca948258e9657f342665b9549538f9366f9c1d4ea212c6077b80b910284fb0"
+    }
+  },
+  "blanking_trial": {
+    "sample_analysis": {
+      "path": "work/display-reliability/porch-blanking/sample-analysis.json",
+      "sha256": "3b8627530df030b520562d21a8312d8b60bf734199c0eaf9a24c8b30c0f1cdf7"
+    },
+    "pacing": {
+      "path": "work/display-reliability/porch-blanking/ui-pacing.json",
+      "sha256": "42b545568b48730764e55a516e081e0cb53d2164d66d8d7da3aedea906c7cf81"
+    },
+    "gfxinfo": {
+      "path": "reports/ack-porch-blanking-gfxinfo.json",
+      "sha256": "0615d85dc4d0f9fb2d9f9890c76712b972206f8629bed36517c1215bac1a8eae"
+    },
+    "ui_script": {
+      "path": "work/display-reliability/porch-blanking/ui-test.sh",
+      "sha256": "4d1d827bf10c670365f8a710181f4db6c19fc8437d0526a1be5ea43ba978e44a"
+    },
+    "run": {
+      "path": "work/display-reliability/porch-blanking/ui-run.log",
+      "sha256": "e7f70a3ba2f35440cde3afe299594d4d92c59c11ccb8dc86857f8760930ec577"
+    },
+    "kernel_log": {
+      "path": "work/display-reliability/porch-blanking/post-ui.txt",
+      "sha256": "1c5d379ca52fa63068fe9f0466c4f35a3df4a28a1a635d2804f1a59fbbb36a4a"
+    },
+    "observations": [
+      "207 first samples;200 matched before gate and before stop. One expired after stop and restored fallback.199 opportunities accepted.",
+      "Every one of199 accepted updates required exactly one latch retry: first active-start showed the prior address; next showed the newly programmed address.",
+      "Median acceptance-to-new-latch16.866ms; new latch spacing32.325ms. No presentation speedup.",
+      "207 captured latch/retirement pairs each have a matching completed-frame observation and subsequent successful drain. One leading retirement has matching completion/drain but its earlier latch precedes capture; it is explicitly excluded from paired latency.",
+      "Trace4604/4604 retained/written. SurfaceFlinger3047 remained stable and taint0.",
+      "Latest120 unflagged gfxinfo samples: median dequeue28.513ms, intended-to-complete102.875ms; these overlap other phases and are not optical latency."
+    ],
+    "camera": {
+      "path": "work/display-reliability/porch-blanking/ui.mkv",
+      "sha256": "e15b33c7b50a235efaf0f96445a1052776a4d930561e67bbd54838de3ce2b902"
+    },
+    "camera_state": {
+      "path": "work/display-reliability/porch-blanking/ui.mkv.capture.json",
+      "sha256": "dba672b48ff7059b830d0045cd7e67b33c730ceea319032a00a17ac8148b4315"
+    },
+    "contact": {
+      "path": "work/display-reliability/porch-blanking/ui-contact.jpg",
+      "sha256": "ccb6648d945731a2058e88c8ccaef2a044a84deb1ae304e73a6d98ab91fd83b9"
+    },
+    "visual_inspection": "Settings reached and scrolling rows changed; moving-text/optical bands alone do not establish an ACK corruption regression."
+  },
+  "off_on": {
+    "script": {
+      "path": "work/display-reliability/porch-blanking/cycles.sh",
+      "sha256": "cd834f0ff45aa689d6e86935c6d43e76fb5d81e17d2f1fa49dcbf12ed9d5b766"
+    },
+    "result": {
+      "path": "work/display-reliability/porch-blanking/cycles.txt",
+      "sha256": "2676789c3e8ea8e741a80a47e33680c42e0e6434b1a75c8a0afc3258a42ddd4b"
+    },
+    "cycles": 2,
+    "brightness_each": [
+      1003,
+      0,
+      1003
+    ],
+    "surfaceflinger_pid": 3047,
+    "taint": 0,
+    "camera": {
+      "path": "work/display-reliability/porch-blanking/cycles.mkv",
+      "sha256": "1f2ce25d4f6fa3e6430f87ada0bc81b42cf660e3c7ce9e38e27ef28c84a28db8"
+    },
+    "camera_state": {
+      "path": "work/display-reliability/porch-blanking/cycles.mkv.capture.json",
+      "sha256": "715bfef2f626fee3b33da9c3722577a3bfade9accf119539361582f2ded0580d"
+    },
+    "contact": {
+      "path": "work/display-reliability/porch-blanking/cycles-contact.jpg",
+      "sha256": "699bc71955a341ec71242c4c6e6555618fdd8032303059a02046d164a7b51eaf"
+    },
+    "visual_inspection": "Two dark intervals, Settings return and changed rows; post-wake native reset/rebuild and completed-frame/drain checks logged."
+  },
+  "archive": {
+    "path": "work/display-reliability/porch-blanking/archive-verification.json",
+    "sha256": "8f1f9cb919a084dec8904e903947b7088be34ae7d70f350e5d1c69b3dfc50cd7"
+  },
+  "limits": [
+    "The opt-in path is now exercised, but it does not improve pacing and remains disabled by default.",
+    "Sample logging adds overhead to a short opportunity; trace order is not optical FPS or a new independent DMA safety proof.",
+    "These are ordinary guarded diagnostic builds; no new automatic suspend result is claimed.",
+    "The reason MCTL retains the prior address for the first TE is not yet proven. Restarting LDI after retirement drain is a candidate, not an established cause."
+  ],
+  "next_action": "Implement a separately guarded handoff retaining stopped LDI after the successful retirement drain, so the next buffer can be programmed before restarting LDI. Preserve current-buffer pinning, native active checks, off/on park ownership and new-frame retirement proof.",
+  "packaged_changed_sources_match": true,
+  "reference_return": {
+    "path": "work/display-reliability/porch-blanking/reference-return.txt",
+    "sha256": "ce104e259eee5a4da0ef7662a685c5465fc6b93c2820c6ec4e33acc9ed908627",
+    "boot_id": "68d2e7a1-4273-4ce4-8146-188504806e99",
+    "uid": 0,
+    "boot_completed": 1,
+    "full_kernel_ramdisk_hashes_match": true,
+    "battery_capacity_percent": 100,
+    "battery_temperature_celsius": 35.0
+  }
+}

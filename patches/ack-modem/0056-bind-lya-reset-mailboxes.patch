@@ -1,0 +1,89 @@
+diff --git a/drivers/hisi/modem/drv/reset/reset_balong.c b/drivers/hisi/modem/drv/reset/reset_balong.c
+--- a/drivers/hisi/modem/drv/reset/reset_balong.c
++++ b/drivers/hisi/modem/drv/reset/reset_balong.c
+@@ -54,7 +54,7 @@
+ #include <linux/delay.h>
+ #include <linux/of.h>
+ #include <linux/of_address.h>
+-#include <linux/hisi/hisi_rproc.h>
++#include <linux/soc/hisilicon/lya-usb-voltage.h>
+ #include <linux/hisi/hifidrvinterface.h>
+ #include <product_config.h>
+ #include <adrv.h>
+@@ -80,7 +80,6 @@
+ static void __iomem *scbakdata13;
+ static atomic_t reset_init_started = ATOMIC_INIT(0);
+ static modem_reset_e modem_reset_fail_id = MODEM_RESET_DRV_ERR;
+-#define LPM3_RRPOC_ID HISI_RPROC_LPM3_MBX16
+ #define MODEM_POWER_TIMEOUT  (35000)
+ 
+ struct modem_reset_ctrl g_modem_reset_ctrl = {0};
+@@ -303,38 +302,31 @@
+ 	return ret;
+ }
+ 
+-#if defined(CONFIG_HISI_RPROC)
+ s32 send_sync_msg_to_mcore(u32 reset_info, u32 *ack_val)
+ {
+-	s32 ret = 0;
+-	/*如果是modem处于复位状态，则调用AP侧IPC*/
+-	/*ap receive mabx 0,send mbx 13*/
+-	rproc_msg_t tx_buffer[2] ;
+-	rproc_msg_t ack_buffer[2] ;
+-	/*发送标志，用于LPM3上接收时解析*/
+-	tx_buffer[0] = (0<<24|9<<16|3<<8);
+-	tx_buffer[1] = reset_info;
+-	ret = RPROC_SYNC_SEND(LPM3_RRPOC_ID, tx_buffer, 2, ack_buffer, 2);
+-	if (ret)
+-	{
+-		*ack_val = (u32)-1;
+-	}
+-	else
+-	{
+-		/* coverity[uninit_use] */
+-		*ack_val = (u32)ack_buffer[1];
+-	}
++	int ret;
++
++	if (!ack_val)
++		return -EINVAL;
++	ret = lya_modem_mailbox_xfer(LYA_MODEM_MAILBOX_LPM3, reset_info, ack_val);
++	if (ret)
++		*ack_val = U32_MAX;
+ 	return ret;
+ }
+ 
+-#else
+-s32 send_sync_msg_to_mcore(u32 reset_info, u32 *ack_val)
+-{
+-	reset_print_err("is stub\n");
+-	return 0;
+-}
+-
+-#endif
++int bsp_reset_core_notify(BSP_CORE_TYPE_E core, unsigned int command,
++			  unsigned int timeout, unsigned int *reply)
++{
++	int ret;
++
++	if (core != BSP_HIFI || command != ID_AP_HIFI_CCPU_RESET_REQ ||
++	    timeout != 5000 || !reply)
++		return BSP_RESET_NOTIFY_SEND_FAILED;
++	ret = lya_modem_mailbox_xfer(LYA_MODEM_MAILBOX_HIFI, command, reply);
++	if (ret == -ETIMEDOUT)
++		return BSP_RESET_NOTIFY_TIMEOUT;
++	return ret ? BSP_RESET_NOTIFY_SEND_FAILED : BSP_RESET_NOTIFY_REPLY_OK;
++}
+ 
+ static s32 send_msg_to_hifi(DRV_RESET_CB_MOMENT_E stage)
+ {
+@@ -440,6 +432,9 @@
+ 	s32 ret;
+ 	u32 ack_val = 0xff;
+ 
++	if (!lya_modem_mailbox_ready())
++		return -ENODEV;
++
+ 	ret = bsp_sync_reset(SYNC_MODULE_RESET);
+ 	if (ret) {
+ 		reset_print_err("could not clear CCPU reset acknowledgement: %d\n", ret);

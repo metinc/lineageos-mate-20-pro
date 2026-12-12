@@ -1,0 +1,59 @@
+{
+  "status": "retained_panel_sleep_resume_and_disable_fences_device_verified_cold_start_pending",
+  "boot_report": "reports/user-android17-261117163428565972.json",
+  "kernel_build_id": "5212cf6eb0da31df1f889af31731f2e5d7896cd8",
+  "kernel_sha256": "7bb42407359325aeaca28d5c3433881f12a66a7662cf82fe9e3c5efeef4041c5",
+  "boot_id": "b28ec441-f668-46a3-a3bb-e74260a37008",
+  "build_jobs": 24,
+  "build_manifest": {
+    "path": "work/lya-wifi-private-build/user-261117163428565972-manifest.json",
+    "sha256": "2e0df36801d4f2520f9615781298c106373cfbac0442ad693e1be364d908d2a0"
+  },
+  "evidence": {
+    "panel-sleep-initial.txt": {
+      "path": "work/display-reliability/panel-sleep-initial.txt",
+      "sha256": "81282376eb933914384215a9e6ce12a3a72285a068a9642ddf0da732a433dc18"
+    },
+    "panel-sleep-cycle.txt": {
+      "path": "work/display-reliability/panel-sleep-cycle.txt",
+      "sha256": "71ac2a2e6c4aae69b53a480d2ad37a04678a0a0544b0caea5bd1d369e2c9353f"
+    },
+    "panel-sleep-cycle.mkv": {
+      "path": "work/display-reliability/panel-sleep-cycle.mkv",
+      "sha256": "83ae436d31756bc34d80d6ccb5591390536e7c36629e6da1b14d0ca2ad2aac19"
+    },
+    "panel-sleep-cycle.mkv.capture.json": {
+      "path": "work/display-reliability/panel-sleep-cycle.mkv.capture.json",
+      "sha256": "2cb26f24aaf29fe55000daa76a572b62b53ef7a2995e434dc287eadedfd36dd7"
+    },
+    "panel-sleep-native.txt": {
+      "path": "work/display-reliability/panel-sleep-native.txt",
+      "sha256": "7edf78b451420cc284c33a6176bd247f62b81b4a525f736380078aca6d228c6c"
+    },
+    "reference_return": {
+      "path": "work/display-reliability/panel-sleep-reference-return.txt",
+      "sha256": "1cd07587dcc161079a628b63966e53589b341da5bcacaa8113e63081fc23cbb7"
+    }
+  },
+  "native_probe_build_report": "reports/ack-gpu-scanout-power-test-build.json",
+  "observations": [
+    "Captured Android sleep/wake and Settings scroll: visible lock screen, dark interval, Settings and different rows after scrolling. Frames inspected.",
+    "SurfaceFlinger PID5244 before and after Android power cycle; kernel taint0. Kernel logged BOE asleep and resumed.",
+    "Native Panfrost test passed two disable/resume cycles: current display fence pending before disable, both UI buffers reusable after parking/disable, successful GPU rendering/readback while asleep, new current fence pending after resume and retired after replacement.",
+    "The selected vendor image stayed block-read-only; composer fix and release-sync property were applied at runtime.",
+    "Returned to reference Android: root, boot completion, both full partition hashes and100%,35.0C battery verified."
+  ],
+  "implementation": [
+    "Immutable driver-owned black framebuffer remains allocated across sleep. A normal ordered direct update and NoC drain retire the UI predecessor before DCS sleep commands.",
+    "Installed BOE R66451 command stream runs on retained Kirin980 DSI0; full stream validated before MMIO, bounded FIFO waits, exact packet packing and delays.",
+    "Resume initializes panel command registers while LDI remains stopped, restores installed default brightness0x666, restores LDI, then refreshes retained park before programming UI.",
+    "Repeated disable is idempotent; uncertain programming/transfer failures stop updates and retain buffers."
+  ],
+  "limitations": [
+    "Enabled only with LYA_BOE_SLEEP=1 until baseline integration is complete.",
+    "Rails, reset, PHY and DSC host remain retained; native cold start is unfinished.",
+    "Brightness uses the installed default after resume; Android backlight integration is unfinished.",
+    "Same-buffer resubmission, matched permanent vendor integration and suspend/resume acceptance remain open.",
+    "An earlier low-exposure recording had diagonal bands of unresolved optical/display origin; this video does not settle all corruption acceptance."
+  ]
+}

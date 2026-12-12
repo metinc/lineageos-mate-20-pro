@@ -1,0 +1,43 @@
+diff --git a/src/com/android/settings/connecteddevice/usb/UsbBackend.java b/src/com/android/settings/connecteddevice/usb/UsbBackend.java
+index 88067cc..de83ebe 100644
+--- a/src/com/android/settings/connecteddevice/usb/UsbBackend.java
++++ b/src/com/android/settings/connecteddevice/usb/UsbBackend.java
+@@ -316,7 +316,7 @@ public class UsbBackend {
+         final int N = ports.size();
+         for (int i = 0; i < N; i++) {
+             UsbPortStatus status = ports.get(i).getStatus();
+-            if (status.isConnected()) {
++            if (status != null && status.isConnected()) {
+                 mPort = ports.get(i);
+                 mPortStatus = status;
+                 break;
+diff --git a/tests/robotests/src/com/android/settings/connecteddevice/usb/UsbBackendTest.java b/tests/robotests/src/com/android/settings/connecteddevice/usb/UsbBackendTest.java
+index 822a0ec..520734c 100644
+--- a/tests/robotests/src/com/android/settings/connecteddevice/usb/UsbBackendTest.java
++++ b/tests/robotests/src/com/android/settings/connecteddevice/usb/UsbBackendTest.java
+@@ -18,6 +18,8 @@ package com.android.settings.connecteddevice.usb;
+ 
+ import static android.hardware.usb.UsbPortStatus.DATA_ROLE_DEVICE;
+ import static android.hardware.usb.UsbPortStatus.DATA_ROLE_HOST;
++import static android.hardware.usb.UsbPortStatus.DATA_ROLE_NONE;
++import static android.hardware.usb.UsbPortStatus.POWER_ROLE_NONE;
+ import static android.hardware.usb.UsbPortStatus.POWER_ROLE_SINK;
+ import static android.hardware.usb.UsbPortStatus.POWER_ROLE_SOURCE;
+ 
+@@ -82,6 +84,16 @@ public class UsbBackendTest {
+         when(mUsbPort.getStatus()).thenReturn(mUsbPortStatus);
+     }
+ 
++    @Test
++    public void getPortRoles_portDisappearsBeforeStatus_returnsNoRoles() {
++        when(mUsbPort.getStatus()).thenReturn(null);
++
++        final UsbBackend usbBackend = new UsbBackend(mContext, mUserManager);
++
++        assertThat(usbBackend.getDataRole()).isEqualTo(DATA_ROLE_NONE);
++        assertThat(usbBackend.getPowerRole()).isEqualTo(POWER_ROLE_NONE);
++    }
++
+     @Test
+     public void setDataRole_allRolesSupported_shouldSetDataRole() {
+         final UsbBackend usbBackend = new UsbBackend(mContext, mUserManager);

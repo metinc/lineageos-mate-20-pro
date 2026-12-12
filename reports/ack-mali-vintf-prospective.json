@@ -1,0 +1,25 @@
+{
+  "status": "prospective_metadata_compatible_not_built_or_device_tested",
+  "previous_vendor_image_sha256": "12d0e31d08415eb53d0773539615919fa9f7dccd2c7fa087b9a4a75c893244e2",
+  "hypothetical_changes": [
+    "Add device manifest with target-level 202604 and SELinux version 202604.",
+    "Remove the deprecated android.hardware.cas@1.2-service manifest fragment."
+  ],
+  "results": [
+    "Manifest alone is incompatible because of deprecated CAS.",
+    "Removing CAS with missing SELinux version remains incompatible.",
+    "Manifest with SELinux 202604 and without CAS yields COMPATIBLE."
+  ],
+  "evidence": {
+    "work/ack-mali-vintf-prospective/precheck-manifest.stdout": "3d4748c4e3c5315f6b0345b10f3ea5dd8fd03c95a48c00e7b71e2d22a239b9c8",
+    "work/ack-mali-vintf-prospective/precheck-manifest.stderr": "86a67ee5d8aff8badd2a262d261a1f2f21823cb9302ff884d019b9f42e453d35",
+    "work/ack-mali-vintf-prospective/precheck-no-cas.stdout": "7b646c067be1397c296811864e1af2cfa8501e1ba76d4cd278c22a14327a7fd4",
+    "work/ack-mali-vintf-prospective/precheck-no-cas.stderr": "1edd2a53ea30b322986c9b106c2180dc15aa0fffd7091738a99e027471806261",
+    "work/ack-mali-vintf-prospective/precheck-sepolicy.stdout": "a2f573f1b7c2f8977ff3b5f8c122c680c965168729664be1b1963313202dc6dd",
+    "work/ack-mali-vintf-prospective/precheck-sepolicy.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "limitations": [
+    "The comparison modified extracted host metadata only; it did not validate the rebuilt image.",
+    "The kernel and runtime HAL behavior were not checked."
+  ]
+}

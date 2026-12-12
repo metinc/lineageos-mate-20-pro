@@ -1,0 +1,59 @@
+{
+  "status": "phy_omission_fixed_and_hardware_verified",
+  "created_utc": "2026-11-08T18:31:42.370094+00:00",
+  "candidate_boot_id": "a361e7d4-f2c1-4afd-83cb-7cee8c01a209",
+  "candidate_log": "work/kernel-ufs-native/persisted-a361e7d4-f2c1-4afd-83cb-7cee8c01a209/boot-logs/late-dmesg.txt",
+  "candidate_log_sha256": "3fa957cdae5ed80699851677d84315f9cac4b2c95f4a517eb2ec5a71612bfe1e",
+  "stock_log": "work/kernel-ufs-native/restored-20261108T182331Z/boot-logs/dmesg.txt",
+  "stock_log_sha256": "59b071af2ee1a4586d02585807e10f9ebb50911b7bba16020bd5d61812f17797",
+  "events": [
+    {
+      "kernel_seconds": 37.018402,
+      "event": "Modem firmware verification fails",
+      "result": "0xffffff15",
+      "tee_origin": 4,
+      "line": 8314
+    },
+    {
+      "kernel_seconds": 97.865112,
+      "event": "balong_modem0 requests modem reset 10",
+      "line": 29189
+    },
+    {
+      "kernel_seconds": 101.251861,
+      "event": "Final retry fails with same firmware verification error",
+      "line": 29781
+    },
+    {
+      "kernel_seconds": 101.260101,
+      "event": "RDR 0x82000006: modem self-reset fail; requests AP reset",
+      "line": 29834
+    },
+    {
+      "kernel_seconds": 101.752,
+      "event": "Global reset"
+    }
+  ],
+  "source_defect": "Public loader omits DSP image entries and load_image(DSP,0,0), which are present in the working stock module and hardware boot logs.",
+  "stock_dsp": {
+    "path": "/vendor/modem/modem_fw/sec_phy.bin",
+    "image_id": 1,
+    "address": "0x29b00000",
+    "region_bytes": 8388608,
+    "load_call_instruction_address": "0x24d50",
+    "successful_verify_kernel_seconds": 23.114196
+  },
+  "exclusions": [
+    "Main modem address/size and load offsets agree with stock.",
+    "The absent China certificate and absent cold patches are also reported by the successful stock boot."
+  ],
+  "patch": "patches/kernel/0025-modem-restore-phy-firmware-load.patch",
+  "test_report": "reports/kernel-modem-phy-host-tests.json",
+  "underlying_verifier_error_meaning": "The numeric -235 reason is not decoded. Restoring only the missing PHY table entries and load/error-handling step makes both signed firmware verifications succeed and eliminates the observed 102-second reset in this test.",
+  "secure_verification_unchanged": true,
+  "successful_boot_id": "5fc6c618-fb71-4ddc-bf05-d278f30b5bb6",
+  "hardware_evidence_report": "reports/kernel-modem-phy-device-test.json",
+  "successful_phy_verification_seconds": 36.791259,
+  "successful_modem_verification_seconds": 37.316497,
+  "observed_no_reboot_through_seconds": 310.03
+}

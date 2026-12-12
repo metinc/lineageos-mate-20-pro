@@ -1,0 +1,254 @@
+--- a/src/compiler/nir/nir.h
++++ b/src/compiler/nir/nir.h
+@@ -7119,6 +7119,7 @@
+ bool nir_opt_loop(nir_shader *shader);
+ 
+ bool nir_opt_loop_unroll(nir_shader *shader);
++bool nir_opt_loop_unroll_group_alu(nir_shader *shader);
+ 
+ typedef enum {
+    nir_move_const_undef =              BITFIELD_BIT(0),
+--- a/src/compiler/nir/nir_opt_loop_unroll.c
++++ b/src/compiler/nir/nir_opt_loop_unroll.c
+@@ -930,14 +930,100 @@
+    return false;
+ }
+ 
++/*
++ * Group several iterations of a counted ALU loop, keeping its single exit
++ * test. Peel any remainder from the entry, where loop analysis establishes
++ * that the exit test cannot succeed.
++ */
++static bool
++group_counted_alu_loop(nir_loop *loop)
++{
++   const unsigned group_size = 4;
++   if (!loop->info->exact_trip_count_known ||
++       loop->info->max_trip_count < group_size * 2 ||
++       loop->info->instr_cost > 64 ||
++       !list_is_singular(&loop->info->loop_terminator_list))
++      return false;
++
++   nir_loop_terminator *term = loop->info->limiting_terminator;
++   nir_block *header = nir_loop_first_block(loop);
++   nir_block *body = nir_loop_last_block(loop);
++   nir_block *break_block, *continue_block;
++   get_first_blocks_in_terminator(term, &break_block, &continue_block);
++
++   if (nir_cf_node_next(&header->cf_node) != &term->nif->cf_node ||
++       nir_cf_node_next(&term->nif->cf_node) != &body->cf_node ||
++       continue_block != term->continue_from_block ||
++       !exec_list_is_empty(&continue_block->instr_list) ||
++       break_block != term->break_block ||
++       !nir_is_trivial_loop_if(term->nif, break_block))
++      return false;
++
++   nir_block *blocks[] = { header, body };
++   for (unsigned i = 0; i < ARRAY_SIZE(blocks); i++) {
++      nir_foreach_instr(instr, blocks[i]) {
++         switch (instr->type) {
++         case nir_instr_type_alu:
++         case nir_instr_type_load_const:
++         case nir_instr_type_phi:
++         case nir_instr_type_undef:
++            break;
++         default:
++            return false;
++         }
++      }
++   }
++
++   loop_prepare_for_unroll(loop);
++
++   /* Phi lowering can put backedge stores in the continue branch. */
++   nir_cf_list continue_list;
++   nir_cf_extract(&continue_list, nir_before_block(continue_block),
++                  nir_after_block(continue_block));
++   nir_cf_reinsert(&continue_list, nir_after_cf_node(&term->nif->cf_node));
++
++   nir_cf_list header_list, body_list;
++   nir_cf_extract(&header_list, nir_before_block(header),
++                  nir_before_cf_node(&term->nif->cf_node));
++   nir_cf_extract(&body_list, nir_after_cf_node(&term->nif->cf_node),
++                  nir_after_block(nir_loop_last_block(loop)));
++
++   struct hash_table *remap = _mesa_pointer_hash_table_create(NULL);
++   unsigned peel = loop->info->max_trip_count % group_size;
++   for (unsigned i = 0; i < peel; i++) {
++      nir_cf_list_clone_and_reinsert(&header_list, loop->cf_node.parent,
++                                    nir_before_cf_node(&loop->cf_node), remap);
++      nir_cf_list_clone_and_reinsert(&body_list, loop->cf_node.parent,
++                                    nir_before_cf_node(&loop->cf_node), remap);
++   }
++   _mesa_hash_table_clear(remap, NULL);
++
++   nir_cf_list_clone_and_reinsert(&body_list, &loop->cf_node,
++                                 nir_after_cf_list(&loop->body), remap);
++
++   for (unsigned i = 1; i < group_size; i++) {
++      nir_cf_list_clone_and_reinsert(&header_list, &loop->cf_node,
++                                    nir_after_cf_list(&loop->body), remap);
++      nir_cf_list_clone_and_reinsert(&body_list, &loop->cf_node,
++                                    nir_after_cf_list(&loop->body), remap);
++   }
++
++   nir_cf_reinsert(&header_list, nir_before_cf_node(&term->nif->cf_node));
++   nir_cf_delete(&body_list);
++   _mesa_hash_table_destroy(remap, NULL);
++
++   loop->control = nir_loop_control_dont_unroll;
++   return true;
++}
++
+ static bool
+ process_loops(nir_function_impl *impl, nir_cf_node *cf_node, bool *has_nested_loop_out,
+-              bool *unrolled_this_block);
++              bool *unrolled_this_block, bool group_alu);
+ 
+ static bool
+ process_loops_in_block(nir_function_impl *impl,
+                        struct exec_list *block,
+-                       bool *has_nested_loop_out)
++                       bool *has_nested_loop_out, bool group_alu)
+ {
+    /* We try to unroll as many loops in one pass as possible.
+     * E.g. we can safely unroll both loops in this block:
+@@ -969,7 +1055,7 @@
+ 
+    foreach_list_typed(nir_cf_node, nested_node, node, block) {
+       if (process_loops(impl, nested_node,
+-                        has_nested_loop_out, &unrolled_this_block)) {
++                        has_nested_loop_out, &unrolled_this_block, group_alu)) {
+          progress = true;
+ 
+          /* If current node is unrolled we could not safely continue
+@@ -988,7 +1074,7 @@
+ 
+ static bool
+ process_loops(nir_function_impl *impl, nir_cf_node *cf_node, bool *has_nested_loop_out,
+-              bool *unrolled_this_block)
++              bool *unrolled_this_block, bool group_alu)
+ {
+    bool progress = false;
+    bool has_nested_loop = false;
+@@ -1000,15 +1086,15 @@
+    case nir_cf_node_if: {
+       nir_if *if_stmt = nir_cf_node_as_if(cf_node);
+       progress |= process_loops_in_block(impl, &if_stmt->then_list,
+-                                         has_nested_loop_out);
++                                         has_nested_loop_out, group_alu);
+       progress |= process_loops_in_block(impl, &if_stmt->else_list,
+-                                         has_nested_loop_out);
++                                         has_nested_loop_out, group_alu);
+       return progress;
+    }
+    case nir_cf_node_loop: {
+       loop = nir_cf_node_as_loop(cf_node);
+       assert(!nir_loop_has_continue_construct(loop));
+-      progress |= process_loops_in_block(impl, &loop->body, &has_nested_loop);
++      progress |= process_loops_in_block(impl, &loop->body, &has_nested_loop, group_alu);
+ 
+       break;
+    }
+@@ -1113,8 +1199,11 @@
+           (!breaks_after_first_iteration && has_nested_loop))
+          goto exit;
+ 
+-      if (!check_unrolling_restrictions(impl->function->shader, loop))
++      if (!check_unrolling_restrictions(impl->function->shader, loop)) {
++         if (group_alu)
++            progress |= group_counted_alu_loop(loop);
+          goto exit;
++      }
+ 
+       if (loop->info->exact_trip_count_known) {
+          simple_unroll(loop);
+@@ -1167,7 +1256,7 @@
+ static bool
+ nir_opt_loop_unroll_impl(nir_function_impl *impl,
+                          nir_variable_mode indirect_mask,
+-                         bool force_unroll_sampler_indirect)
++                         bool force_unroll_sampler_indirect, bool group_alu)
+ {
+    bool progress = false;
+    nir_metadata_require(impl, nir_metadata_loop_analysis, indirect_mask,
+@@ -1176,7 +1265,7 @@
+ 
+    bool has_nested_loop = false;
+    progress |= process_loops_in_block(impl, &impl->body,
+-                                      &has_nested_loop);
++                                      &has_nested_loop, group_alu);
+ 
+    if (progress) {
+       nir_progress(true, impl, nir_metadata_none);
+@@ -1192,8 +1281,8 @@
+  * indirect_mask specifies which type of indirectly accessed variables
+  * should force loop unrolling.
+  */
+-bool
+-nir_opt_loop_unroll(nir_shader *shader)
++static bool
++opt_loop_unroll(nir_shader *shader, bool group_alu)
+ {
+    bool progress = false;
+ 
+@@ -1201,7 +1290,19 @@
+    nir_variable_mode indirect_mask = shader->options->force_indirect_unrolling;
+    nir_foreach_function_impl(impl, shader) {
+       progress |= nir_opt_loop_unroll_impl(impl, indirect_mask,
+-                                           force_unroll_sampler_indirect);
++                                           force_unroll_sampler_indirect, group_alu);
+    }
+    return progress;
+ }
++
++bool
++nir_opt_loop_unroll(nir_shader *shader)
++{
++   return opt_loop_unroll(shader, false);
++}
++
++bool
++nir_opt_loop_unroll_group_alu(nir_shader *shader)
++{
++   return opt_loop_unroll(shader, true);
++}
+--- a/src/panfrost/compiler/bifrost/bifrost_nir.c
++++ b/src/panfrost/compiler/bifrost/bifrost_nir.c
+@@ -297,7 +297,10 @@
+             nir_opt_if_optimize_phi_true_false | nir_opt_if_avoid_64bit_phis);
+ 
+       NIR_PASS(progress, nir, nir_opt_phi_to_bool);
+-      NIR_PASS(progress, nir, nir_opt_loop_unroll);
++      if (arch == 7 && nir->info.stage == MESA_SHADER_FRAGMENT)
++         NIR_PASS(progress, nir, nir_opt_loop_unroll_group_alu);
++      else
++         NIR_PASS(progress, nir, nir_opt_loop_unroll);
+       NIR_PASS(progress, nir, nir_opt_remove_phis);
+       NIR_PASS(progress, nir, nir_opt_undef);
+    } while (progress);
+--- a/src/compiler/nir/tests/loop_unroll_tests.cpp
++++ b/src/compiler/nir/tests/loop_unroll_tests.cpp
+@@ -244,6 +244,22 @@
+    nir_validate_shader(bld->shader, NULL);
+ }
+ 
++TEST_F(nir_loop_unroll_test, group_exact_alu_loop_with_remainder)
++{
++   nir_def *init = nir_imm_int(&bld, 0);
++   nir_def *limit = nir_imm_int(&bld, 63);
++   nir_def *step = nir_imm_int(&bld, 1);
++   loop_unroll_test_helper(&bld, init, limit, step, &nir_ige, &nir_iadd, false);
++
++   ASSERT_TRUE(nir_opt_loop_unroll_group_alu(bld.shader));
++   nir_validate_shader(bld.shader, "grouped counted loop");
++   EXPECT_EQ(1, count_loops());
++
++   /* Three entry iterations and four loop iterations all advance the phi. */
++   EXPECT_EQ(7, count_used_instr(nir_op_iadd));
++   EXPECT_FALSE(nir_opt_loop_unroll_group_alu(bld.shader));
++}
++
+ UNROLL_TEST_INSERT(iadd,     int,   0,     24,   4,
+                    ige,      iadd,  false, TRUE, 6, 0)
+ UNROLL_TEST_INSERT(iadd_rev, int,   0,     24,   4,

@@ -1,0 +1,5 @@
+service vendor.lya-fingerprint /vendor/bin/hw/lya-auth/android.hardware.biometrics.fingerprint-service.lya
+    class hal
+    user system
+    group system input
+    disabled

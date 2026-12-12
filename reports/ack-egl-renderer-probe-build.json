@@ -1,0 +1,32 @@
+{
+  "status": "android_egl_loader_probe_built_not_device_tested",
+  "source": "device/huawei/lya/ack/display/lya-egl-renderer-test.c",
+  "source_sha256": "c6c74162a193ff34a557c3f66267a082049a4430f4725382c4a3597ae7f58694",
+  "compiler_sha256": "15261046b6ea9504da0ae57b9d65ebc869ab1942aecb1af2819762b9b5251957",
+  "artifacts": {
+    "64": {
+      "path": "work/ack-egl-fallback-test/egl-test-64",
+      "sha256": "a303360ef4fe755b39e2df22c0ebf77a2f45617953058e648d74d750a04f46b4",
+      "needed": [
+        "libEGL.so",
+        "libGLESv2.so",
+        "libdl.so",
+        "libc.so"
+      ]
+    },
+    "32": {
+      "path": "work/ack-egl-fallback-test/egl-test-32",
+      "sha256": "3bb0c65272ac7161873b768dc39c7c80693ca5130d7be64f18d6e4ab1c7c43ed",
+      "needed": [
+        "libEGL.so",
+        "libGLESv2.so",
+        "libdl.so",
+        "libc.so"
+      ]
+    }
+  },
+  "limits": [
+    "Pbuffer clear/readback tests the renderer selection in this process, not SurfaceFlinger scanout.",
+    "Compilation is not hardware execution."
+  ]
+}

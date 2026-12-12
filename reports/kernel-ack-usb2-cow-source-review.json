@@ -1,0 +1,414 @@
+{
+  "schema_version": 1,
+  "status": "read_only_source_audit_complete_no_root_cause_proven",
+  "date": "2026-11-10",
+  "scope": "COW permission downgrade, fork flush and COW fault replacement; context-switch/ASID/PAN/HHEE reviewed independently by boot_contract_review. No source edits, kernel builds or device actions.",
+  "summary": "Both selected source paths protect private parent/child PTEs, flush parent ASID before releasing oldmm mmap write lock, and use clear-flush-install when replacing a COW page. No missing generic fork flush was found. Hardware stack PTEs and successful COW transitions remain unobserved, so the precise mechanism behind apparent child-to-parent stack contamination is unresolved.",
+  "inputs": {
+    "configs": {
+      "huawei49": {
+        "path": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/.config",
+        "sha256": "aee9f910330a5d15ada2c06642b7849b6391730dbecea05922c03ac1e4d4787d"
+      },
+      "ack618": {
+        "path": "artifacts/kernel-ack-usb-fault-test-65473d3c7521/kernel.config",
+        "sha256": "0c137fe3426c20765156f7020308baa28757c43952facc734e8a7a0fa8d90042"
+      }
+    },
+    "hardware_transcription": {
+      "path": "work/kernel-ack-6.18/usb2-fault-device/design-frames/transcription.json",
+      "sha256": "e4c36622e13fd3fce7011e9d1481bb98a76d517297b66cf93f538a94127c2809"
+    },
+    "reference_register_proof": {
+      "path": "reports/kernel-reference-capture-runtime.json",
+      "sha256": "6bc02e96f9df93a4da770e5d74c11316d8067a4e58121b4e029ceff089529602"
+    },
+    "fault_image_sha256": "65473d3c7521b348a94ca76b22c1518673fef8ec8133c7b50f52d6d791a17cd2"
+  },
+  "config_comparison": {
+    "CONFIG_ARM64_HW_AFDBM": {
+      "huawei49": "n",
+      "ack618": "n"
+    },
+    "CONFIG_ARM64_LSE_ATOMICS": {
+      "huawei49": "n",
+      "ack618": "y"
+    },
+    "CONFIG_ARM64_USE_LSE_ATOMICS": {
+      "huawei49": "absent / not selected in generated config",
+      "ack618": "y"
+    },
+    "CONFIG_UNMAP_KERNEL_AT_EL0": {
+      "huawei49": "n",
+      "ack618": "y"
+    },
+    "CONFIG_ARM64_SW_TTBR0_PAN": {
+      "huawei49": "n",
+      "ack618": "n"
+    },
+    "CONFIG_ARM64_PAN": {
+      "huawei49": "y",
+      "ack618": "y"
+    },
+    "CONFIG_ARM64_EPAN": {
+      "huawei49": "absent / not selected in generated config",
+      "ack618": "y"
+    },
+    "CONFIG_ARM64_CONTPTE": {
+      "huawei49": "absent / not selected in generated config",
+      "ack618": "absent / not selected in generated config"
+    },
+    "CONFIG_TRANSPARENT_HUGEPAGE": {
+      "huawei49": "n",
+      "ack618": "n"
+    },
+    "CONFIG_HUGETLBFS": {
+      "huawei49": "n",
+      "ack618": "n"
+    },
+    "CONFIG_SPECULATIVE_PAGE_FAULT": {
+      "huawei49": "y",
+      "ack618": "absent / not selected in generated config"
+    },
+    "CONFIG_PER_VMA_LOCK": {
+      "huawei49": "absent / not selected in generated config",
+      "ack618": "y"
+    },
+    "CONFIG_ARM64_ERRATUM_1024718": {
+      "huawei49": "y",
+      "ack618": "y"
+    },
+    "CONFIG_ARM64_ERRATUM_1530923": {
+      "huawei49": "absent / not selected in generated config",
+      "ack618": "y"
+    },
+    "CONFIG_ARM64_ERRATUM_2441007": {
+      "huawei49": "absent / not selected in generated config",
+      "ack618": "n"
+    },
+    "CONFIG_ARM64_ERRATUM_1286807": {
+      "huawei49": "absent / not selected in generated config",
+      "ack618": "n"
+    },
+    "CONFIG_ARM64_ERRATUM_4118414": {
+      "huawei49": "absent / not selected in generated config",
+      "ack618": "y"
+    },
+    "CONFIG_ARM64_WORKAROUND_REPEAT_TLBI": {
+      "huawei49": "absent / not selected in generated config",
+      "ack618": "y"
+    },
+    "CONFIG_ARM64_VA_BITS": {
+      "huawei49": "39",
+      "ack618": "39"
+    },
+    "CONFIG_ARM64_4K_PAGES": {
+      "huawei49": "y",
+      "ack618": "y"
+    },
+    "CONFIG_NR_CPUS": {
+      "huawei49": "8",
+      "ack618": "8"
+    },
+    "CONFIG_SMP": {
+      "huawei49": "y",
+      "ack618": "y"
+    },
+    "CONFIG_CMDLINE": {
+      "huawei49": "\"\"",
+      "ack618": "\"loglevel=8 ignore_loglevel initcall_debug keep_bootcon nokaslr maxcpus=1 clk_ignore_unused pd_ignore_unused sysctl.debug.exception-trace=1\""
+    },
+    "CONFIG_CMDLINE_FORCE": {
+      "huawei49": "absent / not selected in generated config",
+      "ack618": "y"
+    }
+  },
+  "source_files": {
+    "huawei49": [
+      {
+        "path": "work/kernel-reference-capture/kernel/source/mm/memory.c",
+        "sha256": "3a603069ee8babc1ceb2436aa18b2d5161f2de55281ed5e54220143e4ecc4486"
+      },
+      {
+        "path": "work/kernel-reference-capture/kernel/source/arch/arm64/include/asm/pgtable.h",
+        "sha256": "dbaa3f2bf5b92e32af4a99d198072a5ed329da4f5514c9da801106b1d824a203"
+      },
+      {
+        "path": "work/kernel-reference-capture/kernel/source/arch/arm64/include/asm/pgtable-prot.h",
+        "sha256": "344c0fde6be9e8a545dab8540da3fcb2ddf6e4075dc837e21a1c6e661bc3521b"
+      },
+      {
+        "path": "work/kernel-reference-capture/kernel/source/arch/arm64/include/asm/pgtable-hwdef.h",
+        "sha256": "9e4bcca1fb47378b16b76896dd6bcda5706d65896450a3a8cdf75e47e1847ecf"
+      },
+      {
+        "path": "work/kernel-reference-capture/kernel/source/arch/arm64/include/asm/tlbflush.h",
+        "sha256": "eefb4077a582bc8336ddf481919506196119b17b5c47e221837838fc03f5e914"
+      },
+      {
+        "path": "work/kernel-reference-capture/kernel/source/mm/pgtable-generic.c",
+        "sha256": "cb1ea062a6d412723fb050727a23e05cbd8f5b8105ce16552335926d27c63fe0"
+      },
+      {
+        "path": "work/kernel-reference-capture/kernel/source/arch/arm64/Kconfig",
+        "sha256": "4baaa6d6eda39e1c333c27ad0f795f21401da6b805e21938fb5f4d1e9615810e"
+      },
+      {
+        "path": "work/kernel-reference-capture/kernel/source/arch/arm64/kernel/cpu_errata.c",
+        "sha256": "6a9ad5dd988ab225d5741ae019b4164eacb416d60cd856ec7d5c362ba9db087f"
+      },
+      {
+        "path": "work/kernel-reference-capture/kernel/source/kernel/fork.c",
+        "sha256": "593bb18007fae3733edda46adaebd7114f65957e7ecb164dc7f0bdbafa9ab523"
+      },
+      {
+        "path": "work/kernel-reference-capture/kernel/source/include/asm-generic/pgtable.h",
+        "sha256": "e1c6411019c8d70f60937e2ae04ea6fa0bf4b7e932554e76761fed03e16e2b85"
+      }
+    ],
+    "ack618": [
+      {
+        "path": "work/kernel-ack-6.18/lya-kernel/mm/memory.c",
+        "sha256": "d4f91f6577efd775eae491aa334bf6e403c430a096a384573887482ba321f3a4",
+        "byte_identical_to_pristine_ack": true
+      },
+      {
+        "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/pgtable.h",
+        "sha256": "b13bebf61e8be968ebfee6fbd7f376d12d61b02801d5fd03a6246eaf30bf9fb8",
+        "byte_identical_to_pristine_ack": true
+      },
+      {
+        "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/pgtable-prot.h",
+        "sha256": "b72a236a901133b14b075158fadb7af26d83a89522a96ce710eae2c698538cbb",
+        "byte_identical_to_pristine_ack": true
+      },
+      {
+        "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/pgtable-hwdef.h",
+        "sha256": "be65029b264f29bda183e491b73620eeb5b4a4272f86c40c0e121d69346fd388",
+        "byte_identical_to_pristine_ack": true
+      },
+      {
+        "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/tlbflush.h",
+        "sha256": "ca570334df4d143b2a02e1212bdd27af35cdc6df1046e65de9f80d052063e866",
+        "byte_identical_to_pristine_ack": true
+      },
+      {
+        "path": "work/kernel-ack-6.18/lya-kernel/mm/pgtable-generic.c",
+        "sha256": "4809d91de764b6890906ebd8a390ec629af73050a6ad9605b307919fdfa657c5",
+        "byte_identical_to_pristine_ack": true
+      },
+      {
+        "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/Kconfig",
+        "sha256": "396b3116882029b735e74cf27ea80d9266e3663e5a419f94a04becbbb00cdc2b",
+        "byte_identical_to_pristine_ack": false
+      },
+      {
+        "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/kernel/cpu_errata.c",
+        "sha256": "b665927a9c93713ee139311a354400cc9b9418e2c5651d81afe6c4868634adc4",
+        "byte_identical_to_pristine_ack": true
+      },
+      {
+        "path": "work/kernel-ack-6.18/lya-kernel/mm/mmap.c",
+        "sha256": "654e104805d294bff9cfe1526a4060c36efea2e0918302c5112e1fbb2dfaada7",
+        "byte_identical_to_pristine_ack": true
+      },
+      {
+        "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/cmpxchg.h",
+        "sha256": "2718862d4e958d748d0ec35c54aa5d2b354856b9edd25eda6b62965853489d21",
+        "byte_identical_to_pristine_ack": true
+      },
+      {
+        "path": "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/lse.h",
+        "sha256": "481f803648190669b8d7aeeff8e2aa03edd474805bb550f6034dcb389cefd7cf",
+        "byte_identical_to_pristine_ack": true
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "ordinary_4k_pte_path",
+      "fact": "Both generated configs disable HW_AFDBM, transparent huge pages and hugetlbfs. ACK CONTPTE depends on THP and is absent; plain-PTE write-protection functions therefore apply. Both use 4KiB pages and 39-bit VA. ACK trial forces maxcpus=1; working49 config has empty CMDLINE, so this report does not infer its runtime CPU count.",
+      "sources": [
+        {
+          "tree": "ack618",
+          "file": "arch/arm64/Kconfig",
+          "lines": "2425-2428"
+        },
+        {
+          "tree": "ack618",
+          "file": "arch/arm64/include/asm/pgtable.h",
+          "lines": "1941-1960"
+        }
+      ]
+    },
+    {
+      "id": "same_pte_encoding",
+      "fact": "Both define PTE_WRITE as PTE_DBM bit51 and software PTE_DIRTY as bit55. Old pte_wrprotect only clears PTE_WRITE, then old set_pte_at sets hardware PTE_RDONLY unless dirty+writable. Modern pte_wrprotect directly sets hardware RO and preserves dirty representation while clearing WRITE. Neither changes UXN in these routines.",
+      "sources": [
+        {
+          "tree": "huawei49",
+          "file": "arch/arm64/include/asm/pgtable-prot.h",
+          "lines": "28-29"
+        },
+        {
+          "tree": "huawei49",
+          "file": "arch/arm64/include/asm/pgtable.h",
+          "lines": "132-135,230-239"
+        },
+        {
+          "tree": "ack618",
+          "file": "arch/arm64/include/asm/pgtable-prot.h",
+          "lines": "16-18"
+        },
+        {
+          "tree": "ack618",
+          "file": "arch/arm64/include/asm/pgtable.h",
+          "lines": "317-329"
+        }
+      ]
+    },
+    {
+      "id": "write_protection_update_delta",
+      "fact": "With HW_AFDBM disabled, old arch-specific LL/SC ptep_set_wrprotect is excluded, selecting asm-generic read + set_pte_at and an ordinary PTE store. Modern protection uses cmpxchg_relaxed retry loop unconditionally. ACK compiles LSE alternatives while old config disables LSE; actual modern instruction selection depends on ARM64_HAS_LSE_ATOMICS runtime capability. This is a concrete implementation delta, not evidence that atomics caused the fault.",
+      "sources": [
+        {
+          "tree": "huawei49",
+          "file": "arch/arm64/include/asm/pgtable.h",
+          "lines": "193-208,591-704"
+        },
+        {
+          "tree": "huawei49",
+          "file": "include/asm-generic/pgtable.h",
+          "lines": "186-192"
+        },
+        {
+          "tree": "ack618",
+          "file": "arch/arm64/include/asm/pgtable.h",
+          "lines": "1449-1479"
+        },
+        {
+          "tree": "ack618",
+          "file": "arch/arm64/include/asm/cmpxchg.h",
+          "lines": "185-189"
+        },
+        {
+          "tree": "ack618",
+          "file": "arch/arm64/include/asm/lse.h",
+          "lines": "14-28"
+        }
+      ]
+    },
+    {
+      "id": "fork_private_protection_and_flush",
+      "fact": "Old copy_one_pte write-protects every COW mapping. Modern __copy_present_ptes does so when the PTE software WRITE bit is set; already-readonly PTEs need no repeated downgrade. Both copy_page_range variants retain private-anonymous mappings and bracket the downgrade with MMU notifier invalidation. Both dup_mmap paths call flush_tlb_mm(oldmm) before dropping oldmm mmap write lock.",
+      "sources": [
+        {
+          "tree": "huawei49",
+          "file": "mm/memory.c",
+          "lines": "939-964,1086-1149"
+        },
+        {
+          "tree": "huawei49",
+          "file": "kernel/fork.c",
+          "lines": "703-733"
+        },
+        {
+          "tree": "ack618",
+          "file": "mm/memory.c",
+          "lines": "1087-1107,1470-1555"
+        },
+        {
+          "tree": "ack618",
+          "file": "mm/mmap.c",
+          "lines": "1853-1854,1891-1894"
+        }
+      ]
+    },
+    {
+      "id": "fork_flush_core_equivalent",
+      "fact": "Both flush_tlb_mm use DSB ISHST, ASIDE1IS with ASID in bits63:48, optional user-ASID invalidation when runtime KPTI is active, and completion DSB ISH. ACK wraps completion with optional repeat-TLBI/SME workarounds and a secondary-TLB notifier. No required pre-store barrier or completion barrier was removed in the reviewed path. Runtime ASID/context selection remains a separate question.",
+      "sources": [
+        {
+          "tree": "huawei49",
+          "file": "arch/arm64/include/asm/tlbflush.h",
+          "lines": "46-49,106-114"
+        },
+        {
+          "tree": "ack618",
+          "file": "arch/arm64/include/asm/tlbflush.h",
+          "lines": "209-226,340-350"
+        }
+      ]
+    },
+    {
+      "id": "cow_replacement_core_equivalent",
+      "fact": "Both wp_page_copy implementations copy a page, recheck the original PTE under its lock, clear and flush the old mapping before installing the new PTE, update MMU cache state, then remove old-page rmap. Modern folio and PageAnonExclusive reuse accounting differs substantially from old page/mapcount handling; no specific faulty reuse decision is established by source inspection.",
+      "sources": [
+        {
+          "tree": "huawei49",
+          "file": "mm/memory.c",
+          "lines": "2539-2548,2562-2644"
+        },
+        {
+          "tree": "ack618",
+          "file": "mm/memory.c",
+          "lines": "3684-3692,3721-3786,4054-4148"
+        },
+        {
+          "tree": "huawei49",
+          "file": "mm/pgtable-generic.c",
+          "lines": "73-81"
+        },
+        {
+          "tree": "ack618",
+          "file": "mm/pgtable-generic.c",
+          "lines": "96-104"
+        }
+      ]
+    },
+    {
+      "id": "a55_tlbi_erratum_scope",
+      "fact": "Captured boot CPU MIDR 0x411fd050 is Cortex-A55 r1p0. ACK compiles the repeat-TLBI framework but disables A55 erratum2441007, which is the A55 match in that capability list. The local Kconfig describes a very rare cross-CPU BBM/access race; this does not directly explain a repeatable trial with maxcpus=1. A76 erratum1286807 is also disabled; secondary A76 CPUs are not brought online in this trial. No erratum toggle is proposed as an established fix.",
+      "sources": [
+        {
+          "tree": "ack618",
+          "file": "arch/arm64/Kconfig",
+          "lines": "740-771"
+        },
+        {
+          "tree": "ack618",
+          "file": "arch/arm64/kernel/cpu_errata.c",
+          "lines": "312-367"
+        }
+      ]
+    }
+  ],
+  "hardware_observation_limits": [
+    "Captured PTE 0x00c00001016aefc3 belongs to fault target data VA0x204000, not the stack. It is user-readable, hardware-readonly, DBM/WRITE0 and UXN1. Correct NX denial at this data address is observed; it does not prove stack PTE protection or correct COW isolation.",
+    "The child watchdog saves inherited x22=0/x21=0x204000 at virtual addresses matching parent saved FP/LR, and parent later has exactly those values. This strongly motivates address-space/COW isolation tracing but remains an inference rather than direct page-translation evidence.",
+    "No stack PFN, parent/child software ASIDs, successful stack write-fault record or post-COW page identity was captured. QEMU passage does not establish identical hardware TLB/context behavior.",
+    "Generated KPTI/PAN/LSE/TLB feature settings are not equivalent to runtime feature enablement; the separate context/ASID audit owns that question."
+  ],
+  "minimal_next_proof": {
+    "goal": "Capture the first global-PID1 fork stack page and its first parent/child write-fault transitions without changing MMU policy.",
+    "target": "The page containing pre-clone user SP and saved parent FP/LR at SP-0x20 and SP-0x18; use runtime SP, never hardcode last boot ASLR addresses.",
+    "bounded_records": [
+      "After copying this stack PTE and before child wake: parent/child mm identity, PGD physical, software ASID, VA, raw PTE and PFN. Expected normal fork snapshot: shared PFN, hardware RO1 and software WRITE0 in both.",
+      "Before and after existing fork flush: current PID, selected oldmm ASID and completion marker; sample registers only if needed to correlate with independent context audit.",
+      "First parent/child write fault for this VA: original PTE/PFN, whether do_wp_page selected exclusive reuse or copy, new PTE/PFN and return status. Distinguish an absent data-abort from an incorrect COW outcome.",
+      "Fatal endpoint: both relevant stack PTEs if safely obtainable and current translation registers, avoiding arbitrary user-stack reads."
+    ],
+    "interpretation": {
+      "stack_not_readonly_after_fork": "Investigate copy/protection path and actual PTE stores.",
+      "readonly_stack_but_store_without_write_fault": "Investigate stale or wrong effective translation/ASID/context rather than a missing COW allocator action.",
+      "separate_cow_pfns_but_cross_process_values": "Investigate effective address-space selection, page copy and visibility; raw PTEs alone cannot certify active translation.",
+      "incorrect_shared_reuse": "Investigate actual anon-exclusive and ref/mapcount decision with captured state."
+    },
+    "instrumentation_constraints": "Fixed small record bound. Snapshot while already holding the relevant PTE locks, then print after release; use trylocks for optional fatal snapshots, and skip rather than block. Do not introduce PTE/TLBI/register writes or broad logs of every demand fault. Parent decides exact implementation."
+  },
+  "source_integrity_note": "All reviewed ACK COW/PTE/TLBI implementation files are byte-identical to pristine ACK. The sole compared-file difference is appended LYA options at the end of arch/arm64/Kconfig; reviewed generic feature/erratum definitions are unchanged.",
+  "source_evidence": {
+    "path": "work/kernel-ack-6.18/usb2-fault/cow-tlb-source-review.json",
+    "sha256": "6f00d428b170ebd4869be7b902b212a3c45735a57076a25eaef14406d0f39fb8"
+  }
+}

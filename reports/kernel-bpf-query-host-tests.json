@@ -1,0 +1,55 @@
+{
+  "status": "cgroup_query_host_checks_passed",
+  "stdout": "CGROUP_QUERY_HOST_PASSED checks=6676 matrix_cases=384 usercopy_faults=3 guard_cases=6\n",
+  "mutation_tests": [
+    {
+      "name": "ignore_effective",
+      "detected": true,
+      "stderr": "FAIL line=123 check=690"
+    },
+    {
+      "name": "leak_inherited_flags",
+      "detected": true,
+      "stderr": "FAIL line=123 check=283"
+    },
+    {
+      "name": "omit_cgroup_put",
+      "detected": true,
+      "stderr": "FAIL line=128 check=16"
+    },
+    {
+      "name": "omit_permission",
+      "detected": true,
+      "stderr": "FAIL line=144 check=6654"
+    },
+    {
+      "name": "ignore_id_usercopy",
+      "detected": true,
+      "stderr": "FAIL line=133 check=6643"
+    }
+  ],
+  "source_sha256": {
+    "kernel/bpf/cgroup.c": "d3a3a49082f118f7364a099266e76e54f95a568c32de10a373c35abc370caa54",
+    "kernel/cgroup.c": "aeb0cf44e086991e8c55165b405808cc4a2897cd951dacd30d1b196f448083e8",
+    "kernel/bpf/syscall.c": "64c500e0685076466fd3c1f34f4b8d7a1f090ea1f310edb4783066c92b1bf05d",
+    "include/uapi/linux/bpf.h": "b0a868078859a5beaf2d928df7da7476e73a69fc46bac38b92ebef755c2de8c9",
+    "include/linux/bpf-cgroup.h": "75723c9eb5978c707b79e586dbeefc36e74ca7f60b2952263bcc847e6755b924"
+  },
+  "test_sha256": {
+    "patches/kernel-features/verify_bpf_cgroup_query.py": "80cf8358cdbfa201c4629f4c72331b230fdeb39f2a5a42cfc34a85449591f76a",
+    "patches/kernel-features/tests/cgroup_query_cases.c": "a306a5fcc1f9c5c66efc1339dbd880862e2f53347f0b84dacd31dc5546384e83"
+  },
+  "preserved_actual_functions": [
+    "cgroup_bpf_put",
+    "cgroup_bpf_inherit",
+    "__cgroup_bpf_update",
+    "__cgroup_bpf_run_filter",
+    "cgroup_bpf_update",
+    "bpf_prog_attach",
+    "bpf_prog_detach"
+  ],
+  "limitations": [
+    "Mutex/refcount/usercopy primitives are controlled stubs; concurrency, actual user memory and cgroup lifecycle require device evidence.",
+    "Only existing ingress/egress single-program attachments; no multi-attach or new hook types."
+  ]
+}

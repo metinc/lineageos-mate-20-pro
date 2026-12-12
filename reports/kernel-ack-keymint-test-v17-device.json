@@ -1,0 +1,65 @@
+{
+  "status": "native_usb_and_fuse_verified_graphics_handoff_not_attempted",
+  "before_boot_id": "38cf782e-ab5b-427b-b6e8-bdcb1e3769c5",
+  "battery_capacity": 100,
+  "battery_temperature": 230,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "a0ca08f0d4fa7c02e17fe2af37cb2e11d374841a6250cbd97764c7075f75c836",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-75a774526cf7/kernel.img",
+  "kernel_sha256": "75a774526cf7fcbc768a77591185e9ab1c2e80470597e262aa44ae4d5f3a75fc",
+  "kernel_build_id": "67e4f10db178c4ce5c731a270d64fb65935fcdfd",
+  "system_image": {
+    "path": "artifacts/android17-ack-graphics-system-e4f7892e4241/system.img",
+    "sha256": "e4f7892e424111db71b0df5fc0dead3af681363a8513bc1dd32373e0ee9c320b",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "771f0a2f3bdbe506de1971b44f2bad8e599c53c93272a9f32dbeb49c2d9756ba",
+  "graphics_vendor_image": {
+    "path": "artifacts/android17-ack-graphics-vendor-b9797f1537ee/vendor.img",
+    "sha256": "b9797f1537ee040165f4d91330e15b2d5e58edffc36f3751483f3e037b1449c1",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-12T20:14:45.421462+00:00",
+  "flash_returncode": 0,
+  "flash_output": "38cf782e-ab5b-427b-b6e8-bdcb1e3769c5\n100\n230\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.208 secs (120989538 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "d23096cc-ab79-4037-bade-3caad18155ef",
+  "live_build_id_verified": true,
+  "live_dtb_verified": true,
+  "kernel_tainted": 0,
+  "root_usb_verified": true,
+  "reference_restored_and_ramdisk_unchanged": true,
+  "fuse_registered_on_device": true,
+  "android17_handoff_tested": false,
+  "android17_ui_verified": false,
+  "full_image_native_hash_cancelled_due_to_low_read_throughput": true,
+  "frozen_inputs_index": "work/kernel-ack-6.18/keymint-test-v17-device/inputs-at-test/snapshot-index.json",
+  "reference_return_verified": true,
+  "reference_boot_id_after": "633c7475-3d4f-4610-b95f-df1f42bca45b",
+  "frozen_inputs_index_sha256": "53e32b224c50c88629ab54afbb3d160ccd1bbdcc3062d57d717f1def45681c89",
+  "runtime_evidence": {
+    "work/kernel-ack-6.18/keymint-test-v17-device/restore-before-handoff.txt": {
+      "sha256": "ac2185c0a94adca9c17a7b3083c4f7fc2aff2156c0d71ed0b2101e6407f457b5",
+      "bytes": 445
+    },
+    "work/kernel-ack-6.18/keymint-test-v17-device/identity.txt": {
+      "sha256": "e6ae4974993901bbfa0b5dc2d4d5fd7d760df1915276635665efdf87c24f0f54",
+      "bytes": 83
+    },
+    "work/kernel-ack-6.18/keymint-test-v17-device/native-return.txt": {
+      "sha256": "70c3f38dcb4adbeaa752cb4652a7b119ab0a7d39f01e6da3f729a4cf78b5c824",
+      "bytes": 34
+    },
+    "work/kernel-ack-6.18/keymint-test-v17-device/native-boot.mkv": {
+      "sha256": "d6e3094790d869df166281826c241c967ee29c26eb1663d3eb3ef49f058508d4",
+      "bytes": 307678612
+    },
+    "work/kernel-ack-6.18/keymint-test-v17-device/image-hash-progress.txt": {
+      "sha256": "5ca2c398c24ba1b1dd5fa7832f8cdc1cd6275a07cef374749ea4818532368942",
+      "bytes": 1145
+    }
+  }
+}

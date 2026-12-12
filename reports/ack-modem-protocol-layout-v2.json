@@ -1,0 +1,967 @@
+{
+  "status": "record_layout_observations_match_with_gaps",
+  "before_build": "work/ack-modem-all-v10",
+  "after_build": "work/ack-modem-all-v18",
+  "before_commands_sha256": "48b1db7142b4e97920c165c4d8e1f04f67d09dd07e9310a12c94c6a4cff46a53",
+  "after_commands_sha256": "4c40b48bf55af39ccbec506249414877c13134f4d8ea1b530a43e4999a4f881e",
+  "verifier_sha256": "e595a77742abe4ccbb778dbb17912540d3e620f6b5a3c545cedb23fb087c03a3",
+  "patches": {
+    "patches/ack-modem/0008-balance-protocol-header-packing.patch": "96470b10582500c6402c134fa27faac22ecf900e14bfabdc3caf6e0b7f15f2f3",
+    "patches/ack-modem/0009-balance-remaining-protocol-scopes.patch": "c81af48583d001649b78fa26a00cc3532744ca733450eaf0ff27c8b76b65d5bd"
+  },
+  "headers": {
+    "drivers/hisi/modem/drv/rfile/rfile_balong.h": {
+      "before_sha256": "dd377d051134481abfd93bedd2041e0c178df00619f8257cb8e93599287b496e",
+      "after_sha256": "e53f73f474081226bbc9c44cc31f2214dc9f62752789738bf37ebf4005b54f29"
+    },
+    "drivers/hisi/modem/include/nv/common/pam/nv_id_pam.h": {
+      "before_sha256": "c3b577a53ce8f170479afcf9e9b9919910658e0c6409455c01e3d27886ffa592",
+      "after_sha256": "b4381369055316a33e7de9e4cd2ff29dfef2f36b32deb83b6cc0471552062951"
+    },
+    "drivers/hisi/modem/include/nv/common/pam/nv_stru_pam.h": {
+      "before_sha256": "700f2b5ff1554a8cfe6c5e44421e3bb998e103bcebe719865a2236d055b551dc",
+      "after_sha256": "0df53f3e3b32abc1d9be086f83a360db8c4fd98e494f0eb87ad4409dfc01dbb1"
+    },
+    "drivers/hisi/modem/include/nv/common/tl_as/nv_stru_lps.h": {
+      "before_sha256": "7aff231d2930adac97f12acb1edfd7e3ba6759004071999a253ec36296d2786e",
+      "after_sha256": "3b5c9413748df50834cb5a61e8b05e10acfa67bec97d43e871a4aa6ca6af819f"
+    },
+    "drivers/hisi/modem/include/nv/common/tl_as/nv_stru_rrc.h": {
+      "before_sha256": "19c2c46245eecbd8b52eba3755cc3792014e35af6b5f28dc7a980f750b5ff182",
+      "after_sha256": "2b3b5571088cc4a8399a9a78ab50dc6295e10cb6c671032b49de78e9563f3957"
+    },
+    "drivers/hisi/modem/include/oam/comm/om/PsLogdef.h": {
+      "before_sha256": "42a7af905c1c497ea3a2ad8956a1acc72ec1a9ad0210d6be277a8a21efcb1128",
+      "after_sha256": "20676b8b57c94552c8d677029552d27b1d2d1447d22598851826c0225c4533a3"
+    },
+    "drivers/hisi/modem/include/oam/comm/om/omerrorlog.h": {
+      "before_sha256": "1d26cd4581a4c3a3b5a681b5b07803416aa985039a0f5f938a24cd04cc9f51bd",
+      "after_sha256": "20abf20359f67b8341079023796f17d27245640a1afa49afae49c6855c983ce6"
+    },
+    "drivers/hisi/modem/include/oam/gu/comm/osa/v_msg.h": {
+      "before_sha256": "60ba8d40672b85594b7058b63605fcdf7a00b8f1659ab4560455e203d137729d",
+      "after_sha256": "ff25c25b7fa9bb719506031d714e35af70cb2c27ee6f02d20a20c2b43f6dd25e"
+    },
+    "drivers/hisi/modem/include/oam/gu/comm/si/sitypedef.h": {
+      "before_sha256": "16e6104effaf7e9279a503410be52c02c2855ed11a9e170472dbbe2116aa5985",
+      "after_sha256": "9efda4f97218a8a348d9a707d50e408ca47312d1eef74cd583876d6c18abd5ff"
+    },
+    "drivers/hisi/modem/include/oam/gu/comm/usimm/UsimPsInterface.h": {
+      "before_sha256": "c7694e0810fd302415bcfbd4b8637b2a255d530802c2326e1b143f23b1d18052",
+      "after_sha256": "d156a2dafab42d1acc7c6a66581a766180954c8d6b77a206ce4cdeba1755ef6d"
+    },
+    "drivers/hisi/modem/include/oam/gu/comm/usimm/UsimPsInterface_comm.h": {
+      "before_sha256": "d889e390f3fc385cbedec3747cbbca2e275ff0ea7f85fbfa786e2f6fca82904c",
+      "after_sha256": "8884fd952a4e1176b8a04c9a65a13c0604c3926dfa447cbf78dfdc9cd968c75b"
+    },
+    "drivers/hisi/modem/include/oam/lt/common/diag_bbp_ds.h": {
+      "before_sha256": "ee3dc18d83dfa7ce84d4839c17a780097283cb102264cd44b5ef0ff47dff4789",
+      "after_sha256": "15cb253969f03176db5282efcb61bce346aca7987d0ab0084b04eac3e8efed6f"
+    },
+    "drivers/hisi/modem/include/ps/gups/acore/IMMmem_PS.h": {
+      "before_sha256": "fdb1db2b7e3b0addc8c1a60f4d641816ad12b6cebd4effb1fa3c4d407adb1a9e",
+      "after_sha256": "4f970ac67109f02bdaf4c45d8f1935c1e1292ed417a10a982a6afbc6f7f36f5d"
+    },
+    "drivers/hisi/modem/include/ps/gups/acore/ImmInterface.h": {
+      "before_sha256": "622756ffab21f17a8c99b2fc8d0b263fadcf9b23e895163fd9180b37aea08cc1",
+      "after_sha256": "143aafe5d4fbddc67a659b81f3cf72ed123f5aa66bc9dcb14f988d177b99fba4"
+    },
+    "drivers/hisi/modem/include/ps/gups/acore/LinuxInterface.h": {
+      "before_sha256": "824b04f678fac36f394fe49636e1301d6723cf578674142b7d1b78a274f2d90e",
+      "after_sha256": "7ede1afe9f76bef3041eb9c884ec8beec5b25255de01157b7a13d37948fdcc19"
+    },
+    "drivers/hisi/modem/include/ps/gups/common/BastetInterface.h": {
+      "before_sha256": "a858e665c921d65badd9a32a3b8d913496aa46215fe0158ae41c4aaae6cb1fc7",
+      "after_sha256": "b90b4fbba45fe0e55c1a0784953f6f7ece0f3ba3ac7394031cbc50268b5a7b16"
+    },
+    "drivers/hisi/modem/include/ps/gups/common/FcInterface.h": {
+      "before_sha256": "70b82dc92c03c1f6a733d4e2d7a7e8bb9099ca0e8148368550c1b135103bb8da",
+      "after_sha256": "2b42f9d0b7a51c77a85b1195cf0049650186aeef5060f50faa9d218eebc9257f"
+    },
+    "drivers/hisi/modem/include/ps/gups/common/PsLogFilterInterface.h": {
+      "before_sha256": "64063d3df82ae6348a7ac6e1636b86377e00d70f78a5348bec2be59155fe1233",
+      "after_sha256": "98b7a80250ab375d0977702ba60d4acbfbf52cd71cded4fca7599bef8b7ff547"
+    },
+    "drivers/hisi/modem/include/ps/gups/common/TtfLinkInterface.h": {
+      "before_sha256": "c03ad1c0bf8cf26cebff0e252356bb48dc92156263c209854bc3946f728e5916",
+      "after_sha256": "59fd4ab2873ff34482c63feea60a766f5943d37ae81795ea754c4de86967d7c1"
+    },
+    "drivers/hisi/modem/include/ps/gups/common/pppa_pppc_at_type.h": {
+      "before_sha256": "f94e297a0f8a7b6abff6f74e84a0b2faa7f06ba5db949aca8d212c77809c611d",
+      "after_sha256": "39154dad647783c337679251935aef584ffe3746f8edf3f5ffbc597f07fef3ac"
+    },
+    "drivers/hisi/modem/include/ps/tlps/common/AppRrcInterface.h": {
+      "before_sha256": "5e2500b5e3adee082e06514ec467e3d01723674e648ff842f7056f2914cb17a1",
+      "after_sha256": "844deea9ee1199c1578fc56bd885784693089d741a0b46d47cf37904ee44514f"
+    },
+    "drivers/hisi/modem/include/ps/tlps/common/ImsaWifiInterface.h": {
+      "before_sha256": "c775ee98c8f4a669f9cf8f800d29c062dc62c1da9b39604d9c2336801ad4874b",
+      "after_sha256": "0f83ab32d836feb8481d70ff7ba971e1c6861968a888d87701db63ed12c47b4f"
+    },
+    "drivers/hisi/modem/include/ps/tlps/common/LPSCommon.h": {
+      "before_sha256": "ef588878ac709c2eebebbb4128dce0245c8afb3fd25a78eec2e8273b122bed5d",
+      "after_sha256": "35bce283379143676eb05c3382998936d084f83bffe161c926ae69c2da08f5f5"
+    },
+    "drivers/hisi/modem/include/ps/tlps/common/PsCommonDef.h": {
+      "before_sha256": "011605c6661c78ef49e942b6f8524832732ed29250bc881520a78d1179ce9ec9",
+      "after_sha256": "7b5460e203e4e7689d3a22c89f43f9958da2430ba03382e7df9107a9dc648e39"
+    },
+    "drivers/hisi/modem/include/ps/tlps/common/PsLib.h": {
+      "before_sha256": "5ef1c89514993b7f8967d1960466b66fb0d09b0353f0ea38d1abc05bd6da8098",
+      "after_sha256": "6706925ba63e0d4fa2ba140709eeedbc4efcefdad5df1f9dd41f07174c65260b"
+    },
+    "drivers/hisi/modem/include/ps/tlps/common/PsTypeDef.h": {
+      "before_sha256": "1113726ed02f17c3b6414a56e91df26c618e49661c5b0377b9aa3a0c7385cef3",
+      "after_sha256": "728db0ab882015ccdc6aa43cd21d3367737d552fd3d4fdea0aec901d067245fc"
+    },
+    "drivers/hisi/modem/include/ps/tlps/common/TTFComm.h": {
+      "before_sha256": "081b3b55dc976ea37c49b46b7e57c50cfcf149714cb0212b54162a9a12e4987f",
+      "after_sha256": "3114b5c983abc69166145091627a04ec3cac6dc1b36a5c082910c977d63db572"
+    },
+    "drivers/hisi/modem/include/taf/acore/AdsDeviceInterface.h": {
+      "before_sha256": "b5a9bddd627d2ded074567a43a912e1668b3d72e6cd9cf520fd2a85586be5286",
+      "after_sha256": "316f393683b91cf0bc1c1d9b7dba18b6ffa85a57878314fb7b5cdfac6682ce98"
+    },
+    "drivers/hisi/modem/include/taf/acore/AdsNdisInterface.h": {
+      "before_sha256": "4880b6a04cbfc6037f5a6645e02b33c042b63cc6a54dc0c6a5cc86e2ca246406",
+      "after_sha256": "9cfb7f2ceab3e54b666b17b76169c03cf50109fc52667a87c042c55dcae8e983"
+    },
+    "drivers/hisi/modem/include/taf/acore/BastetRnicInterface.h": {
+      "before_sha256": "70c0d85efe84439a12cfdc3419838f276af547bc92bfbd7c26d9f715b7d6cb4f",
+      "after_sha256": "daf3808089fd9b85b76bc5a235280b2f4f7dae9396da4277a06505a76c47bfcc"
+    },
+    "drivers/hisi/modem/include/taf/common/AdsNdInterface.h": {
+      "before_sha256": "4574fea079e0ff0588c434592a79496e1d2e5940bf2cb190689ac743dd1b5e0f",
+      "after_sha256": "92bdeeea233d878d664edef45ad30b981f554e3f61a70792c8c5957e7f4e4507"
+    },
+    "drivers/hisi/modem/include/taf/common/AtMtInterface.h": {
+      "before_sha256": "e8b583463ac5c3b55abd2d0f9e66cde759cc782601ea14605021dadd83426650",
+      "after_sha256": "c5438760c9b097f1faca212e34872009746bef2afe80db8f7d990ec147495719"
+    },
+    "drivers/hisi/modem/include/taf/common/AtRabmInterface.h": {
+      "before_sha256": "01bef283e9fbed7ee344264ae9ab637120445d3ef4f2fcb7ee78a532a483daea",
+      "after_sha256": "3f7de3e5319b099887385261255424cc928517974ed16cf6ea58930374fc2027"
+    },
+    "drivers/hisi/modem/include/taf/common/CdsAdsInterface.h": {
+      "before_sha256": "0638c5cc55f0fb89991126a93d351b436191e07f181f86fc061194a2f89d282a",
+      "after_sha256": "6fb368acd89817655d26aeefad0123cfd7557de4ce511533e05978888a0de996"
+    },
+    "drivers/hisi/modem/include/taf/common/MnCallApi.h": {
+      "before_sha256": "98ae571ef781094db20bdf9e0de713f73d0a34c29f18e38a92fc44f010d2dcac",
+      "after_sha256": "ed7358f5e8f56558825bea6d056c6b3c704148333520a7d6a088abfb2d9268b2"
+    },
+    "drivers/hisi/modem/include/taf/common/MnCommApi.h": {
+      "before_sha256": "2c10073469a9fb813b8f397ed1263f41b71f70e814dbb3fc3cc5ba60702e4176",
+      "after_sha256": "cb3ab44aaaae686484c3ecd2dfdf992ec71b37be15dc434a75b4b44c9c7adb38"
+    },
+    "drivers/hisi/modem/include/taf/common/MnMsgApi.h": {
+      "before_sha256": "38af161d4988faf01c69383194ef6755296768f0414b8c91d31f4e0a9c825921",
+      "after_sha256": "6c6176d7b54ef03d9f62c2e8731e006957bb9d42c93823559ef5d290bcd4c809"
+    },
+    "drivers/hisi/modem/include/taf/common/MtaCommInterface.h": {
+      "before_sha256": "b0a904fb3d824aca8ddbfea26d06a727c79731572ab4f36da19d2280e7bd268b",
+      "after_sha256": "df1ef9c05960d94ab7db3d4fc38abd2c6b981ff29a2d9f47d04ebc98c18a633a"
+    },
+    "drivers/hisi/modem/include/taf/common/NasCommPacketSer.h": {
+      "before_sha256": "ca360d06df9383d8e97a55f3fbc29747b4eeb77948fa467531354abbb1fd4c8f",
+      "after_sha256": "cb7d61772ac1bd1d33e6a36324f4ad6b0b7fd3a30bd7e58ce0ce2b5c1e035acc"
+    },
+    "drivers/hisi/modem/include/taf/common/RnicCdsInterface.h": {
+      "before_sha256": "b5c24512ad0b27d4f067461f23be33141f96dd84732d395322ffaf3efbfc44b8",
+      "after_sha256": "915aec54659f137b75b0304e9ed2b33dad6a7a9762de3be246d0d342575604f1"
+    },
+    "drivers/hisi/modem/include/taf/common/TafApi.h": {
+      "before_sha256": "f48f8c9fcee5977e01700a57461922342868a0eb525a04ff2551db72713730db",
+      "after_sha256": "925a3894afe811e5f13dc763fa925562de469831baaf22505fa523d85d756f61"
+    },
+    "drivers/hisi/modem/include/taf/common/TafAppSsa.h": {
+      "before_sha256": "7a0a68cf6bc0443c251f8b8c70a8bc0e0d92884607f13c6517f5ee87940f631e",
+      "after_sha256": "1b65f0f3abe61c5c2856dece12bf38cbb99173ef6783879f997a6cb7dce5ffee"
+    },
+    "drivers/hisi/modem/include/taf/common/TafAppXsmsInterface.h": {
+      "before_sha256": "6b1776547b52dd94c79b79ef7ac28bd9ad6e2f024fec1a4898baf01309c59bc9",
+      "after_sha256": "ec6b44b6123151667830f057797b7ab3b946f8787ce3e478e03c80cfa05135dd"
+    },
+    "drivers/hisi/modem/include/taf/common/TafDiagComm.h": {
+      "before_sha256": "787be95cddaa1612df0d9f956b63cb7ef7b6d29eda4addf32d9d4b25fc04dc11",
+      "after_sha256": "9dfab666ffaa4e9664e14d518b44348277287a40e689d27b4a44979ab4e8a49f"
+    },
+    "drivers/hisi/modem/include/taf/common/TafDrvAgent.h": {
+      "before_sha256": "07ad6984ed3adc4228d8f5f1d13c22f0a19724a37ea937308388714ac59667dd",
+      "after_sha256": "2bae11bb2e2dadfab8c6b19f1fd74239142cfd1538ffc067ec4de4ea872470ea"
+    },
+    "drivers/hisi/modem/include/taf/common/TafMtcApi.h": {
+      "before_sha256": "4283dfa2818ea0b95384a28e7e44db7e162ad0017cbb88e1ba133f12845f316d",
+      "after_sha256": "681b937e4fb176b4a8ff4873c810f86a0821ada9322010585f3e6f5858397e67"
+    },
+    "drivers/hisi/modem/include/taf/common/TafPsApi.h": {
+      "before_sha256": "61447685e7fb38555d15d0ff90c9a24ef6a29456cb65ffe97908720f14711eef",
+      "after_sha256": "36455827f5e01cdfcf89df46ae4eb5559cba97e9e08b325f66ab2cb2d2df07fd"
+    },
+    "drivers/hisi/modem/include/taf/common/Taf_Tafm_Remote.h": {
+      "before_sha256": "316724a70c049eecdcab897e702ff9ec9c54c6de8cb78d0d0b9eafab0c0f7980",
+      "after_sha256": "bad2576ddc2c87e0bbf762d04d875dcd473e953cc6ee64d84ac7761ee29bc722"
+    },
+    "drivers/hisi/modem/config/errlog/errlog_cfg.h": {
+      "before_sha256": "892643dbdb143160067c5d2833a1b86256d513d77be6e7b7240e0379d13c430c",
+      "after_sha256": "19b99eedcc3bec469fb21902cf682303cadca3ad45c21ef228830fb208965555"
+    },
+    "drivers/hisi/modem/config/errlog/errlog_faultiddef.h": {
+      "before_sha256": "ba0b328ae8044e2af6957c40c7e20ae1429e9f26e142f15d8fd7b621d6b63290",
+      "after_sha256": "03928c4c3ee6a73c3e453f7795e59381d29c21615243b70d6742a5ba653eb494"
+    },
+    "drivers/hisi/modem/oam/inc/gu/acore/cbtcpm/CbtCpm.h": {
+      "before_sha256": "3a2899a2b3004c9e4624272923f387d48f227c3b444fca101d8d9b58a7ef70af",
+      "after_sha256": "48a0e8645cfe4d395794f64761e6488dcda90da28777bd36307588f6f939d986"
+    },
+    "drivers/hisi/modem/oam/inc/gu/acore/cbtppm/CbtPpm.h": {
+      "before_sha256": "868aea0c11ffc065ab3cee4c7b47a95f67f98ad6eca76edc78395dffb1b7071c",
+      "after_sha256": "efd243df4f7a9025074f82df41edf2c522702d0d8baf6e03cc93053446e614cc"
+    },
+    "drivers/hisi/modem/oam/inc/gu/acore/cbtscm/OmHdlcInterface.h": {
+      "before_sha256": "70173a4a143fc1d23b937e98affc57c9429cf3e9a1e54efd4dcb00ae8d9e07b0",
+      "after_sha256": "7c372fe6521f168b40d4bd611808e8ad17344eef9eb39128fb37921514305c0b"
+    },
+    "drivers/hisi/modem/oam/inc/gu/comm/om/PamOamSpecTaskDef.h": {
+      "before_sha256": "436846175410599701bd4adb0fe05a4082a10e43170d034d00feef626194e9a0",
+      "after_sha256": "40cea55a2f70d4fbd1451895528c783f35846bb4d4e319886c9ec359104508a2"
+    },
+    "drivers/hisi/modem/oam/inc/lt/acore/diag/diag_cfg.h": {
+      "before_sha256": "c441bd214077bb1580d09d49ac420b0f3f750a5f5f9d0b1bcd6fc16e16856131",
+      "after_sha256": "9ebad79b86a6e649661c7d8282828c69e77912ffe47bb8d2b1cb7842617de7d3"
+    },
+    "drivers/hisi/modem/oam/inc/lt/comm/diag/diag_common_comm.h": {
+      "before_sha256": "7fd1f262916901c8d3d4825dd614fd27694f91e15a23e5bad8d7c2e6a227be4d",
+      "after_sha256": "2911222f495a4b8854bdc624f81881075b3ee4ab5ae5f7a669fc371faeadfa36"
+    },
+    "drivers/hisi/modem/oam/inc/lt/comm/diag/diag_debug.h": {
+      "before_sha256": "36e249a1f78f1da138bdcb3e9ec8f53f1858f3d7246994eece2e458aed0feccf",
+      "after_sha256": "cb7a98cf3e392c6c3ee167e1b797322638bec6a8ea4dd5916d9bbed287a53be7"
+    },
+    "drivers/hisi/modem/ps/comm/comm/common/LINK/Inc/TTFUtil.h": {
+      "before_sha256": "acc932a3bc7519903b16128d2c0098df9a7b7b7822a60560bf5b45a87a7f6b16",
+      "after_sha256": "dd2886d32e21c11b76fee11e21cd3893dfcdf951ca388d2b54b15f1b6a872237"
+    },
+    "drivers/hisi/modem/ps/comm/comm/common/LOGFILTER/Inc/PsLogFilterComm.h": {
+      "before_sha256": "fcd8fec08c156e92943b2b168ffa04179a9fff653e001646395fbb18ce91f05f",
+      "after_sha256": "79687bca158f9f54abd8775ce5a1c539c2b6b09376fb64751a60133ec796a16a"
+    },
+    "drivers/hisi/modem/ps/comm/comm/common/PPP/Inc/pppc_pppa_interface.h": {
+      "before_sha256": "6a125a322edfadaa35f0c558a70f3249044e464162a75c5574720414bf0bf7bd",
+      "after_sha256": "85bff6aeea449784ba6dbe598b4f9f42b29c88fc27cfd1ef73f695b9898dd1ef"
+    },
+    "drivers/hisi/modem/tafnew/acore/ads/inc/AdsIntraMsg.h": {
+      "before_sha256": "eec27accc4b2630145e3613ff6e4a38d2e1196906687c7a2e14eb8dcb38200e3",
+      "after_sha256": "20b24d4adf473faa094067af449e3d58ea8b2fe6cdabc03b035a8e69290f9046"
+    },
+    "drivers/hisi/modem/tafnew/acore/ads/inc/AdsTimerMgmt.h": {
+      "before_sha256": "e83b7490538302c255d0ed50fd7386c67f91722a4b0e5c803870c7c7d0c2cafb",
+      "after_sha256": "c528e0718519c32d061f02b65eee047d75f5f24e55a5e62f55bd17cadaf76f29"
+    },
+    "drivers/hisi/modem/tafnew/acore/at/inc/AtCheckFunc.h": {
+      "before_sha256": "8fbb4b4d2292767281be57932bfc297b8c02f7f40bb6dc7cfe475565a39961f0",
+      "after_sha256": "ee6bc58a5fc565da224082accaf6b206896691e01260aaa4d3e0a20563f1d734"
+    },
+    "drivers/hisi/modem/tafnew/acore/at/inc/AtCmdAgpsProc.h": {
+      "before_sha256": "f049d932a136e995ef06a7700ff357bbb8735a1b931642d68cbbc4e10ce2abcf",
+      "after_sha256": "6cc095d3fa2382bb0047963bf3f3eea6aee189d0c986e6022157a5308deb1cd3"
+    },
+    "drivers/hisi/modem/tafnew/acore/at/inc/AtCmdCallProc.h": {
+      "before_sha256": "50e57539f8d19b29532ecbb6e7f063a97b1e5b567d0b4794f63f88ddb65c2719",
+      "after_sha256": "98dcaf1d19a812493f2c626b49d99317910bbc4cb3c6b9242d3592eb5cedd433"
+    },
+    "drivers/hisi/modem/tafnew/acore/at/inc/AtCmdCssProc.h": {
+      "before_sha256": "8431738b02ba5b5d346c992bb76f275fd211b43c2039c777031f9757088abb35",
+      "after_sha256": "dbe8f80c85a67136ddf4f8e442f70a4913b9395fcb0c5a0f4483300124bdc5d1"
+    },
+    "drivers/hisi/modem/tafnew/acore/at/inc/AtCmdImsProc.h": {
+      "before_sha256": "5425102c627efa9f146cc0324661445cd17a003d3529749abb0d33d897421818",
+      "after_sha256": "67951e462d08882d0965c3fa600ac0361436150bc11f49111ff44260917eddf2"
+    },
+    "drivers/hisi/modem/tafnew/acore/bastet/inc/BastetInit.h": {
+      "before_sha256": "bab6dcb86f4ece14e82e7474ad27701d967fa10d8406d98791c6bc1d2fea4c6f",
+      "after_sha256": "d7bcf2e5bbc5bcb240c18ec251fd5d437afe7c474424f806980f519de15d592d"
+    },
+    "drivers/hisi/modem/tafnew/acore/csd/inc/CsdCtx.h": {
+      "before_sha256": "e6fc2d20d52d6cb3a15bdffed1f24ec9543d49d43d562442f1c380d14bcc7251",
+      "after_sha256": "29d6760ad46b13f35aa1c480c8ba7ab6c444c044e2f09a857d4b9d675b42fa1a"
+    },
+    "drivers/hisi/modem/tafnew/acore/csd/inc/CsdDebug.h": {
+      "before_sha256": "5c00deb6f8c3efe58dd1a79c73ea5f1afda75ebb818baaf9c287ca3e827546c2",
+      "after_sha256": "4ea8b9b98825635a50dd16a84288a550db2ce537ce4b71f4fc91ab3603b99b79"
+    },
+    "drivers/hisi/modem/tafnew/acore/csd/inc/CsdDownLink.h": {
+      "before_sha256": "e5943d110553245aa0d71359b2c4749dd9f84e7bcdb3cb85117cbef07653e379",
+      "after_sha256": "a3ff4d000b3b97bc5422f819b5ce53f79878b899857ecd317e2fc245cb25f982"
+    },
+    "drivers/hisi/modem/tafnew/acore/csd/inc/CsdUpLink.h": {
+      "before_sha256": "82d58345aaf34fdc91c168955851c4b37f9927d376f6b5c4c28ce9fb6b90fc09",
+      "after_sha256": "3a71578d7bda2902cfee8a59ca6197e59a8cf4f95a6150156880973ac083fe81"
+    },
+    "drivers/hisi/modem/tafnew/acore/inc/AtCsdInterface.h": {
+      "before_sha256": "666f972ee8138ddfed00385fe8422cf1e4187c823b576182497deb7dd15fc7e0",
+      "after_sha256": "b68f77142a04013adb1d22705bea0cf8bd8358b45421eb6c4e1570ed116e1e35"
+    },
+    "drivers/hisi/modem/tafnew/acore/inc/AtRnicInterface.h": {
+      "before_sha256": "7510df4564b80fe76e0fc49307fac47b64d10c4faea5d996f2ace5aad9991597",
+      "after_sha256": "aecd6f33b10341a9ef9ee2c099c24dd884c1aa4a719a1fd3ec0d5aa60f4055bd"
+    },
+    "drivers/hisi/modem/tafnew/acore/log/inc/TafAcoreLogPrivacy.h": {
+      "before_sha256": "c0d07280430331cc08f87f6ebdfd1a8f4fe7f38c8accf07ffeff45a6ccd6c66c",
+      "after_sha256": "790234fe6294fd72bd87ec357a16d6004232a61246ff12f1573e50415d45ed86"
+    },
+    "drivers/hisi/modem/tafnew/acore/rnic/manager/inc/RnicIfaceOndemand.h": {
+      "before_sha256": "be5ed2a58932e0f4202d96bfed0e8579b26dd169e73151003de3600b2f5a20d7",
+      "after_sha256": "4f4a855d346c931b126e2ef14804d6401671f4a4032645f7970a07165c30a789"
+    },
+    "drivers/hisi/modem/tafnew/acore/rnic/manager/inc/RnicIntraMsg.h": {
+      "before_sha256": "a5061181c9f1a3fac6141e4df8a807c85590c42f49ad67907b95884bda6a8c3e",
+      "after_sha256": "855378237443557e10ec3f611bb193447db74257b2a0736b65367adfc043fc70"
+    },
+    "drivers/hisi/modem/tafnew/acore/rnic/manager/inc/RnicLog.h": {
+      "before_sha256": "4987dee32400bb570f0d3d94a568383b81331dd436fb2b30597815c412ef3f1a",
+      "after_sha256": "2c4529afafc1c62bd362a36d4a083c0af480c9363af438aa7ed18eab09e84061"
+    },
+    "drivers/hisi/modem/tafnew/acore/rnic/manager/inc/RnicMsgProc.h": {
+      "before_sha256": "c55a946e91f914da62f62efcfb29b2ef9153e86862a1629de9032eb4790611dd",
+      "after_sha256": "d6bd4261b570bcba1e92de1d63c13fcafedb6ef9cc3a4f8246437ab5fa01b762"
+    },
+    "drivers/hisi/modem/tafnew/acore/rnic/manager/inc/RnicTimerMgmt.h": {
+      "before_sha256": "8e1dbabfb49e074fa128bacb7683db503a2b1ada30477ce1da2b358bd7b962fd",
+      "after_sha256": "2ba41336494e00ea37e9c960698c4ab7fa861e024a724a5572a0d4e2fea728ee"
+    },
+    "drivers/hisi/modem/tafnew/acore/tafagent/inc/TafAgentCtx.h": {
+      "before_sha256": "01c487068f4b6ae115c7b2f82b691d96f5a9296ee5a87ef478ea73ffd5c44cf3",
+      "after_sha256": "f84b111d3753e0b8c4c5ef97048bd62633fe3870253544f17d35dd2f3de4cfa5"
+    },
+    "drivers/hisi/modem/tafnew/common/inc/ApsL4aInterface.h": {
+      "before_sha256": "ea1704dcfd40e691b1239c16248da0e4b9093112c8f815a00cf88ccf686a71f9",
+      "after_sha256": "23589de8ca08f54c120ebfb5596af402184e0b20328f23935540efddd7f6d73d"
+    },
+    "drivers/hisi/modem/tafnew/common/inc/AtCtx.h": {
+      "before_sha256": "2a853e952cdd7e71165712babf9976fc3bf2a89fae09f111083ee6b8f91dd7a8",
+      "after_sha256": "c0e14781bb1914e7e969d090cdd1f04f43115e43a206dde4b67cd0f75d813570"
+    },
+    "drivers/hisi/modem/tafnew/common/inc/AtParse.h": {
+      "before_sha256": "cf1da8824983d1652c2d1d2a7b2ac2b2b1d366b92e2394a921607da9211b7df6",
+      "after_sha256": "e35a90c7de37717e3bf0cdf5aa1ef377bba0a88792000365fa8e41cf69bb90c0"
+    },
+    "drivers/hisi/modem/tafnew/common/inc/AtParseCmd.h": {
+      "before_sha256": "d1fa0c2f6b036b4bfde90710965941784c7e510e72d1745d7cb98c489054d642",
+      "after_sha256": "db47a029d75ebb9e332ba14e2043bf7a87d797b685a664408de50c7fa9a98c45"
+    },
+    "drivers/hisi/modem/tafnew/common/inc/TafSsaApi.h": {
+      "before_sha256": "f55d492c38392beb18850ac1043629fb6c194a85f1398b4142ad540af6655f09",
+      "after_sha256": "e826f9c273ed665ec77c0b380b7fe731fb531471a02295b160830738bb18422c"
+    },
+    "drivers/hisi/modem/tafnew/common/lib/inc/GuNasLogFilter.h": {
+      "before_sha256": "98c0d0edd92afc36a42ec95784e3d21da47796ee05fda49d99ede65ef2ff26f8",
+      "after_sha256": "7028b5777d2721933eac6658333b9357d2f4f2ab191948127c959eb352e26beb"
+    },
+    "drivers/hisi/modem/tafnew/common/lib/inc/TafLogPrivacyMatch.h": {
+      "before_sha256": "5a8b8df87ca55a7b68e451d5827287cce93202238efec0634764782a58486e30",
+      "after_sha256": "3c9cad73490c7c954dfd0cf118b00ad3424036bcb0d40665d5aac3a9ab70920e"
+    },
+    "drivers/hisi/modem/tafnew/common/lib/inc/TafStdlib.h": {
+      "before_sha256": "6b2d59fe57e4e79da80d5348d70013bc3e04cd5c61937c78801a23d963274b93",
+      "after_sha256": "fd06f23b7ca6a67be01febff46df11693900176f64435993880347fee2a6cb5d"
+    },
+    "drivers/hisi/modem/include/oam/lt/common/msp_diag_comm.h": {
+      "before_sha256": "2ceff6f390fdeee2dec7a2949a892b5ea6232851a91e516b4cdb48020bb31c24",
+      "after_sha256": "6db6ed586f9643abe0e3619a43fee16afcb9f91420d6676b00a53c4be7168bc9"
+    },
+    "drivers/hisi/modem/include/taf/common/hi_list.h": {
+      "before_sha256": "5c931ec2ff41a823678aeb8517c35f53c8f3804f80de515a826a096e3480ffe1",
+      "after_sha256": "93b5d8880d8da4e79102407eecafc88e8e1b814f8fb4f2443fffc81e6ae70179"
+    },
+    "drivers/hisi/modem/config/errlog/cas_errlog_cfg.h": {
+      "before_sha256": "8e3c0954c18363ab32750a02e96cbe4c2160b47268603c703e6a9e479e2339f9",
+      "after_sha256": "d9481eceaeb3fc546b054130eda13fc0cc15a979be38f1ac07dd66b4a3a0dc60"
+    },
+    "drivers/hisi/modem/config/errlog/csdr_errlog_cfg.h": {
+      "before_sha256": "9cc8cfd8763a0a16eb55d162f03ca86826317f215381cc679690cea841d291ad",
+      "after_sha256": "c98e9ec29a13e437ae0d07b5a5b915d5fe1f65f8f211602994faf68d82591514"
+    },
+    "drivers/hisi/modem/config/errlog/nas_errlog_cfg.h": {
+      "before_sha256": "45fc220db8bf94acbaf0d926b08d5ce4c46b00e3a6d8883a5c1332984730ce82",
+      "after_sha256": "dd7aa3a2db5d4baef4cd98fa1093812dd40a24214fd11786f490d496862ff5c5"
+    },
+    "drivers/hisi/modem/include/nv/common/guc_as/nv_stru_cas.h": {
+      "before_sha256": "95c75ca30d3b3c42c9efd2a3dfbb1d4c95d455f6728d7f7aa6f58a4f28718ff2",
+      "after_sha256": "cd70e8244507079698933b94800679a8ea33414762ae5b593d0d6853f4e63d2d"
+    },
+    "drivers/hisi/modem/include/nv/common/guc_as/nv_stru_gas.h": {
+      "before_sha256": "450844e1dea84fa27bd703e50cd92b0c3274dff98d8eed96726b1ade3526dd00",
+      "after_sha256": "6abd9de63f53c978bc82ba24864b9980fcd36193d5b264f76e1405ca7d08ec98"
+    },
+    "drivers/hisi/modem/include/nv/common/guc_as/nv_stru_was.h": {
+      "before_sha256": "7d14ebc89292efa76f18c409f8babbf12821ad330fa3cd108745642b176e1c2e",
+      "after_sha256": "9fc78b3289c9543b3c53e239dc4c2f911c7af57dfda5e6db59ca6363e94edbec"
+    },
+    "drivers/hisi/modem/include/oam/comm/nvim/NVIM_Interface.h": {
+      "before_sha256": "c57a996e87c20852188bd1c605670600ad71085ef5f6709860620b09442921be",
+      "after_sha256": "83856a4103957fb8a9489104aa6f3973adfaea0e68eb5e8f446a5197fc394e76"
+    },
+    "drivers/hisi/modem/include/oam/comm/om/errorlog.h": {
+      "before_sha256": "bf86522ecdb3798b0f6f57f98c39999d8860395c93c420369b75136a6ca06e74",
+      "after_sha256": "31a9b031fa6644e971dc0d185faa754670185a9c6804709c077b95fb75623311"
+    },
+    "drivers/hisi/modem/include/oam/gu/acore/cbtcpm/CbtCpmInterface.h": {
+      "before_sha256": "11c06c8363f557014ded0dca6391f23a87a5295c1ebfdf7ba160429110190b57",
+      "after_sha256": "6e893967c1f0b14f357512b7c1b718830f9124cc0d532eda5023964dbc54f0aa"
+    },
+    "drivers/hisi/modem/include/oam/gu/comm/om/OmApi.h": {
+      "before_sha256": "00899822b70107da2b5a324e78f16695aa728625ad51c954d7b29709ef33038b",
+      "after_sha256": "e316570f88e0a26f90dea3727fe72c71d1f096f2cace5879182d86bb81876ee9"
+    },
+    "drivers/hisi/modem/include/oam/gu/comm/si/siapppb.h": {
+      "before_sha256": "71a33e665e6902f6ab0c38c45700eefeb107b0b129122e1b63f843f63ccce33a",
+      "after_sha256": "9ee0097c154d0cffc58f9c6fb090d5a01c5e95019c6260d91600443fdd27fb98"
+    },
+    "drivers/hisi/modem/include/oam/gu/comm/si/siapppih.h": {
+      "before_sha256": "576ecbc71ba6fa84809677c89b2471d2878c0c2e52cbd2f7d32968a69c1df2af",
+      "after_sha256": "1208b0dbe01ae15ec023e4f9746fce9c9d471711e0b9db57c507a8bc98620aaf"
+    },
+    "drivers/hisi/modem/include/oam/gu/comm/si/siappstk.h": {
+      "before_sha256": "42d16f881a10aebc2343cdd1813cf14b66f58d9cdf044605ab4766b393553ce1",
+      "after_sha256": "e3870d6949c9679c880e18a060e53574ae584c0263776af2a4f78141695df44d"
+    },
+    "drivers/hisi/modem/include/ps/gups/acore/ACpuLoadInterface.h": {
+      "before_sha256": "14189a051498fec6d60e48f4f081a4c9851b02a402a9914874787c5498a7195a",
+      "after_sha256": "f698179e3dac89b86b2f1294edb839dd2bfac69bb4fca9a8686371721f3dab34"
+    },
+    "drivers/hisi/modem/include/ps/gups/acore/IpsMntn.h": {
+      "before_sha256": "e4e3485a54ad910e6721b4018d40cd2d958ccf1c3e8bcfde157e5b593bae68bc",
+      "after_sha256": "0f76c96fbf57bcbe73658367912f851745c7f1df613d49cfe5f990f68d41c5a7"
+    },
+    "drivers/hisi/modem/include/ps/gups/acore/NFExtInterface.h": {
+      "before_sha256": "e3cc2245466ee50ab4eb4a7182e4e6657a9f21bcc4f53f6dc434b2727afe684a",
+      "after_sha256": "28348d4ae820928a166c10701ce72ae625598cd03758e9851a89778c521aee74"
+    },
+    "drivers/hisi/modem/include/ps/gups/acore/PppInterface.h": {
+      "before_sha256": "b857ccf072bb150ba090f2a04a8459ef23d81e3f34b24c0d59579f3ab1a9791c",
+      "after_sha256": "90a4f9829c8e7c360995a0128a79ff2896123d5bad19f3c785b8e3757f89aa9e"
+    },
+    "drivers/hisi/modem/include/ps/gups/common/DiccInterface.h": {
+      "before_sha256": "ea1630e9b8d293721a68e62666bc1e7a0d9a87abdaaa805e1046fe7781f96707",
+      "after_sha256": "c027e8e85369bdbd5ed8d9994dfe3ae72e1af97a4496f3174f9033728de3b087"
+    },
+    "drivers/hisi/modem/include/ps/gups/common/FcCdsInterface.h": {
+      "before_sha256": "acd5fc9b176d9933d4c33866be68ed28706b0fe17db5f10f8be304731af0669c",
+      "after_sha256": "4784cd990184a2f51ddf82a8b5ceed7e2a2c20ffd837f127466b67bf50fca99f"
+    },
+    "drivers/hisi/modem/include/ps/gups/common/FcCstInterface.h": {
+      "before_sha256": "b517da9601a2c39efdc875391199b242c221b7121db31db460c0e37a46662688",
+      "after_sha256": "6f94f621d500b342987f5fae198e150590e4eba5229f34484abeb2502c4186a4"
+    },
+    "drivers/hisi/modem/include/ps/gups/common/TTFLink.h": {
+      "before_sha256": "81135205697e1715e69fcd2554ab11c194cedb24aebadc8701f33eba857316a2",
+      "after_sha256": "dfbb3cb8aa48ca5d72365a7e661f933fbce9c3f7bb52c01adcab9f468ac9774e"
+    },
+    "drivers/hisi/modem/include/ps/gups/common/TtfOamInterface.h": {
+      "before_sha256": "c40d7395b118174ed630ea09266a35e3330652446458d30c8afa42059ebb56b7",
+      "after_sha256": "e9d188255645516e034ce38f98300df8ae2a8d10e963bd79664996b873e19a5c"
+    },
+    "drivers/hisi/modem/include/ps/tlps/acore/AtNdisInterface.h": {
+      "before_sha256": "7fe470c941ae5671e586f1b1d531c7da8c017774d70f8a1fc99760bc63d1cad2",
+      "after_sha256": "037a658adb59dff29dfad8b32bd0466eaee1aa7fc20ceb74e0dc9f602e79dae9"
+    },
+    "drivers/hisi/modem/include/ps/tlps/common/AppEsmInterface.h": {
+      "before_sha256": "6a69fa6798abc8087decefebc19f3c70dc4c2f9c214b02955ff12ac89ef617fa",
+      "after_sha256": "89820bcc79d467ad180ec3bcf86ada0d4e087c4d60bdebe1ec6e687f9549c7c9"
+    },
+    "drivers/hisi/modem/include/ps/tlps/common/AppL2Interface.h": {
+      "before_sha256": "06596b96e7191c95d90fdef8b66d3c5d7bab0249044a09db699031768d803e24",
+      "after_sha256": "e15bd790f7e6da1daff6aa02d2caf7a0aa567e81d167d3777e7e66b7bc766c78"
+    },
+    "drivers/hisi/modem/include/ps/tlps/common/AppMmInterface.h": {
+      "before_sha256": "35e32dda2993b3e6690e71101a6c8fb10aefeab51b5c59238546f04caa52040f",
+      "after_sha256": "c7612466a4461e9dd68f631d2b5729300d6a81709cacf5d2eb1b0883206eccc9"
+    },
+    "drivers/hisi/modem/include/ps/tlps/common/AppNasComm.h": {
+      "before_sha256": "dbea18650dffe0e2360ddf906014d4694897950eb64c252148d800d7c4185267",
+      "after_sha256": "c63c08c6a6d2c6e92739bc0858934b59db3db99f4d0786af4e65bfe424d30148"
+    },
+    "drivers/hisi/modem/include/ps/tlps/common/AppRrcLteCommonInterface.h": {
+      "before_sha256": "5cfeff063d0442a41613b59f89109ac2f36b3afc3e0796028d9e3fe36e17ccfa",
+      "after_sha256": "0b1aa2e664d21ea61376533b30f1fccc57f946789a66f604829e0da3e5deaafb"
+    },
+    "drivers/hisi/modem/include/ps/tlps/common/CssAtInterface.h": {
+      "before_sha256": "e0abfa921813d8fd3d016bb5cdd062e942e8159c3da3e0a84a3c658267c7076b",
+      "after_sha256": "1523283f52b1b9d3cb04771c53f7f0b0e40cf93ae799f664225f974cc39c0f56"
+    },
+    "drivers/hisi/modem/include/ps/tlps/common/LcsCommInterface.h": {
+      "before_sha256": "4d830f06aae2bbc2ebdc643a3a05b667e7d7b812c6909c735a2ad00416cab8d5",
+      "after_sha256": "cdb9559492526e893517cc383ae5be717b5ff720caea18891ffb2e5f3ddc17db"
+    },
+    "drivers/hisi/modem/include/taf/acore/AdsFcInterface.h": {
+      "before_sha256": "0324dc33a506d97731c38e961a0b92d77dbaa933a4660dfd81b0e249bdb4bde4",
+      "after_sha256": "7accaf7be0c04f1e1fc9ca5fe3cd0949f88f5be1a13286a247f29fc9f6132913"
+    },
+    "drivers/hisi/modem/include/taf/acore/AtPppInterface.h": {
+      "before_sha256": "13d5321000d062e8554b7f6b97469b438b3dc6f57d314cc4fbb66717bfef5dca",
+      "after_sha256": "9221b1640ed474c932ed78927f9ff2f596f2574aaf5b0006390c6dfbd5f59e4e"
+    },
+    "drivers/hisi/modem/include/taf/acore/TafAgentOamInterface.h": {
+      "before_sha256": "6d11cb76151ed4b733018885dd2c892cb4535bef407e19e30828c5791c9ddbb0",
+      "after_sha256": "57f43e4cfe85bcd8820e2b3fbb1009d9bd16cd527d7f09a95589374b57c5fff1"
+    },
+    "drivers/hisi/modem/include/taf/common/AdsDhcpInterface.h": {
+      "before_sha256": "9d015691d116eeede5d01889792d58b757ed505b220390134da0b9019e1902f2",
+      "after_sha256": "a782bfe7e6689432df0d8a835c2fb2e8e34f2fdf977fb95967f9d13d584b4056"
+    },
+    "drivers/hisi/modem/include/taf/common/AppVcApi.h": {
+      "before_sha256": "5b924ae6bc47b5365ce75b05eda3d68859f856a7874e8f36cbe28faf70539c5d",
+      "after_sha256": "2b5a8422256d6ffde83a2998f9739f1d387ceac80b0e1b645371dfe095ffb00b"
+    },
+    "drivers/hisi/modem/include/taf/common/AtCsimagent.h": {
+      "before_sha256": "415cb15845604a248b007f167a02734470c7221e2855515a799c6495e01ec178",
+      "after_sha256": "e60f47746d68cad810a825e1538cbdb75f54d3c178c240e8125b1771d0367c2f"
+    },
+    "drivers/hisi/modem/include/taf/common/AtImsaInterface.h": {
+      "before_sha256": "e8d361ebfd45858cc3adbd1a29f553ac119f1ff249b2d44ee20919692d982ad3",
+      "after_sha256": "7633f318eecdf484bebd47b23b3516d65084e5a857d26112df9782477733e982"
+    },
+    "drivers/hisi/modem/include/taf/common/AtMtaInterface.h": {
+      "before_sha256": "c9e7cc561c5f780e170d07c129c126f0d2d07938941984152b17b1627cdc1d68",
+      "after_sha256": "5c623ddedc7137ec3a0bb2c9724dabbdd88f574897ecf39273f502259a79016e"
+    },
+    "drivers/hisi/modem/include/taf/common/AtOamInterface.h": {
+      "before_sha256": "35af5e41d789e7577a5c0fbe43a438beeaa4de1e44c35b55389c65e0cb0139c8",
+      "after_sha256": "b524682a153f805131eb88ff3982b46402350faa1ccf74504b7bf45b92b12b8e"
+    },
+    "drivers/hisi/modem/include/taf/common/AtPhyInterface.h": {
+      "before_sha256": "f0eb1cb8b29d8f949e89cfd7b6e6a0e6152b1d526908ab11684e757408579f37",
+      "after_sha256": "1edf58ad90045480c1a516040393251186a582eeaf5458bdeb45cc505f2e2690"
+    },
+    "drivers/hisi/modem/include/taf/common/AtXpdsInterface.h": {
+      "before_sha256": "8e51ea900f4e27f2612d96da855a6e2b2ca0c21796d8677ab1a38b8f00271e32",
+      "after_sha256": "e517dc664ecbdf314b657cd78d22d52761f3a81eb0f96864e65988b72176dff9"
+    },
+    "drivers/hisi/modem/include/taf/common/ImsaRnicInterface.h": {
+      "before_sha256": "7490aa96a77a276982f7e381e9aa9bed6d0780598e428570f365021a256f71d7",
+      "after_sha256": "372bbf13fc4f7ae3427c420f7c53f4ec97b7a29f8ba44d14a1b1742634734a39"
+    },
+    "drivers/hisi/modem/include/taf/common/NasOmInterface.h": {
+      "before_sha256": "c7621f0c187a7495eacf60f3fcca5aa6f2e724abf40a7558cf2e37d0f17112e4",
+      "after_sha256": "99ee11e2a7a7d2ee3ea6cda5e6f4c755513669098dddea9704585a6ed4ec679b"
+    },
+    "drivers/hisi/modem/include/taf/common/TafAppMma.h": {
+      "before_sha256": "eb7b45a3c8f7306b1da97a5fb8d1963623f7cac869190a2eaf6b99ef66e640de",
+      "after_sha256": "17395bd6b75dba35898988c52ecb046ea8a836e2b12ef4ceac808c0f9223a751"
+    },
+    "drivers/hisi/modem/include/taf/common/TafAppPpp.h": {
+      "before_sha256": "bda3fad67a26179d3d81cfc781a169bfed760276e5c46b7415ceac0211e282c8",
+      "after_sha256": "03693f164c1c0a8cf51ae65b145cc442de76677c32a518329135abb7859128f9"
+    },
+    "drivers/hisi/modem/include/taf/common/TafAppRabm.h": {
+      "before_sha256": "bc3d95a4b65bccce586000b4b74267afbce581ee503c95aec23cb1e36714879a",
+      "after_sha256": "10ec6b448411e6c88529996e3378d0292b7ac232acdfd4743a6b5414b8b317ea"
+    },
+    "drivers/hisi/modem/include/taf/common/TafCallComm.h": {
+      "before_sha256": "7cc6fdb1cb29e51081770bb335d3346889ccc515707e00fe39acff2e01fb9b1d",
+      "after_sha256": "b636b5981b6ac5e3b8ba26eec7cac75516487d7ba3e669885793161c3493668d"
+    },
+    "drivers/hisi/modem/include/taf/common/TafCcmApi.h": {
+      "before_sha256": "1d3a69f1d34c8b9bb6b1efc78c18a862d59257283b36b27e48decc4609a2795e",
+      "after_sha256": "31bc05b10914648a5178bccdc9966f1bcabc03ec44a56280ee0872670ff3daa3"
+    },
+    "drivers/hisi/modem/include/taf/common/TafOamInterface.h": {
+      "before_sha256": "b9aa9a10f681a6061b8dc9e74cf19416684cc0a30ea7dc2189917ce97785ab71",
+      "after_sha256": "202717f6dd345dc821ce3a5908f0bdc0dc28ad8f7c3261e8da10601580ac3755"
+    },
+    "drivers/hisi/modem/include/taf/common/TafPsTypeDef.h": {
+      "before_sha256": "d71c93b861be1a78f2b8c5b40754368d22ad193626bdd08338d225eb5d0ac80b",
+      "after_sha256": "6d625aec64edba6538228f6284454b5aa6fb29fad023905dd5e795049c05324d"
+    },
+    "drivers/hisi/modem/include/taf/common/Taf_MmiStrParse.h": {
+      "before_sha256": "4a224f27ad269df9cae9ef8a994a814438c947507f72edd299fc7de965355a5e",
+      "after_sha256": "87d8b10865a50044bbbbacd0a2ed43cfa5fcbd8c76e2030b1bd0c800184965fc"
+    },
+    "drivers/hisi/modem/include/taf/common/TtfMemAtInterface.h": {
+      "before_sha256": "fcc5a1e1875d5cd4b196d8575c7587b95c794739a293e26988a9ccfe91f4f13c",
+      "after_sha256": "c25f1e340a10860e1238fe3a7a42ebffc0851185b0c79f6941ddfbb2063cc69a"
+    },
+    "drivers/hisi/modem/include/taf/common/ads_mip_pif.h": {
+      "before_sha256": "f7da3300470101ea8a7e4c9c385365cd4cf2843217ea170b9e6fd6f99ae3a37b",
+      "after_sha256": "c29f0fe1aa842615ff30d61819b812afc14567eee1e982b4bfd3c2d107602051"
+    },
+    "drivers/hisi/modem/config/errlog/cproc_errlog_cfg.h": {
+      "before_sha256": "35399af77d22e5becaaded6661f510c395693d2d404a08ae6837afba6d8b3a03",
+      "after_sha256": "4d6c1db9163f3208e05a222420f9411a4b34dc2647b0b7cbd51ec7ad04cee606"
+    },
+    "drivers/hisi/modem/config/errlog/cttf_errlog_cfg.h": {
+      "before_sha256": "09d123068d6f1bb5ab1ba82b5b862d8dc10d0e6248fce4bb59eae1dfb91aee9f",
+      "after_sha256": "f219d3e1734cc9beacb95608985ae90a71331d4d5d62eae949cd5dce4770ee1f"
+    },
+    "drivers/hisi/modem/oam/inc/gu/acore/si/SiAcoreApi.h": {
+      "before_sha256": "d8abfd218696eb68b297e87755a2c08608a887a7f66be0429421eee24f9a2f33",
+      "after_sha256": "6300208c8bcba79f987739c4421a311af6fa4fb27d7ba113495247db1fb097b9"
+    },
+    "drivers/hisi/modem/oam/inc/gu/comm/si/si_pb.h": {
+      "before_sha256": "5640efba778a32837f8904707d68bfe12aa73c63218dcb63a6e83dc1941ff2ad",
+      "after_sha256": "49b9c479893ffb648f1d74d6659094b2fcc473b87ec13b5a8a7d0afcf9c161ab"
+    },
+    "drivers/hisi/modem/oam/inc/gu/comm/si/si_pih.h": {
+      "before_sha256": "e8c8224888bf069a770aa6697249a45eefe6c6383e975b1d79dcc60c921398c1",
+      "after_sha256": "c9bb1c0297d02118c0bb74b39ec381118efdead1a50d271b4ff46440ba90b821"
+    },
+    "drivers/hisi/modem/oam/inc/gu/comm/si/si_stk.h": {
+      "before_sha256": "ca1f311239cfbb9785492d81baf56acaa9e0e516a8967507a56239340dd98c33",
+      "after_sha256": "00bc6479171cf6fb07ebc1632e4d93e7e4ca27dbef738d493fa5dd5c6cf7b59e"
+    },
+    "drivers/hisi/modem/oam/inc/lt/acore/diag/diag_fs_proc.h": {
+      "before_sha256": "306bfaa9b4ab2403124ced7977b5d7331ed633db7521ebf5f199b14d259ba5c9",
+      "after_sha256": "0122b999804173d7a1836283505a58f29c41a7a10880254a4072608b02228e0f"
+    },
+    "drivers/hisi/modem/ps/comm/comm/acore/FLOWCTRL/Inc/AtFcInterface.h": {
+      "before_sha256": "ab9519cf1f067c79bad3e7fdc7021f7d66eea4b6263c0e18e77dcea38f45d499",
+      "after_sha256": "f9e309df0c23ba66e827c798823c3304b514dc2f8de7048f4e617315b887df2f"
+    },
+    "drivers/hisi/modem/ps/comm/comm/acore/FLOWCTRL/Inc/FcACore.h": {
+      "before_sha256": "a7558ea2b638710812d2bef1ab100544a70b7410d3229d07e7a8e3a4f78716ee",
+      "after_sha256": "034971ef67353a7b71b2ea9d9f16ca5fdc5f243eca38a9e071f5cabb7532385a"
+    },
+    "drivers/hisi/modem/ps/comm/comm/acore/FLOWCTRL/Inc/FcACoreCReset.h": {
+      "before_sha256": "5fd27ba19cbe7a294e178b4dd85b3227e2900f5fbc88365eca6f89958905ac80",
+      "after_sha256": "68f36485b61c744a301a5db704c1de496891da7da6a59b78ae4333efcd660060"
+    },
+    "drivers/hisi/modem/ps/comm/comm/acore/IMM/Inc/IMMmemZC.h": {
+      "before_sha256": "bbdfb5100ca075b50d80c5035e2f192b888370cecff62ed04718a5b789a09a3a",
+      "after_sha256": "93362ae310bc85b5eff3246c96683fb8147523a18a70633b510059cb5b21d22b"
+    },
+    "drivers/hisi/modem/ps/comm/comm/acore/LOGFILTER/Inc/PsAcpuLogFilter.h": {
+      "before_sha256": "c0af368f4c35a8f6e979daf09159e7304fa38abb33f87fcfceba6505ccb717a6",
+      "after_sha256": "683388a1ef571787e9e51779c22ffa26ccb2f9d63f5d98dd5c83f17edaf3956f"
+    },
+    "drivers/hisi/modem/ps/comm/comm/acore/ND/NDSERVER/Inc/IpNdServer.h": {
+      "before_sha256": "4db0790be4a581e95ee3db8aae161ffca8226c400304bff31ce1e130e1cd8636",
+      "after_sha256": "6a503b531978f0704140bd2a83550c9d8949fe30ea2ccc6a4726e99330170fa0"
+    },
+    "drivers/hisi/modem/ps/comm/comm/acore/NDIS/Inc/Ipv4DhcpServer.h": {
+      "before_sha256": "a445ce679762dccedb641754e459d71cbe9f3bb026668d71a15cbadad91f903f",
+      "after_sha256": "e3684879477cb94c4e544d2f10434190705b4c2ef12bf536ef08c54ffc609dc2"
+    },
+    "drivers/hisi/modem/ps/comm/comm/acore/NDIS/Inc/NdisDrv.h": {
+      "before_sha256": "e8d8b17f9443f775ad48634c0b2f3a8191ac4fd80cec34b306c2d79c8700007d",
+      "after_sha256": "12fc4c4be0994d3de3207c92f95ab9cd631cf5e406a31a1d64d9c29278275887"
+    },
+    "drivers/hisi/modem/ps/comm/comm/acore/NDIS/Inc/PsNdis.h": {
+      "before_sha256": "297f8cf4ae7465138cfb19e19543c8a7070bffe6bfdc99aa2812ad6b783a56a2",
+      "after_sha256": "e1d6107c9cb23f4acd836168e1be2c2ec93a46cb5ab7b0c1a26f38c7e8271a22"
+    },
+    "drivers/hisi/modem/ps/comm/comm/acore/PPP/Inc/hdlc_interface.h": {
+      "before_sha256": "86a958d7fe61df13dde5d9aa7c8166dd7a2ec4b8c2e1ea1039d269ff6c4e787b",
+      "after_sha256": "fc729808a07eb711d4d2b8b06def6b7f105d5b9136ab4e304e385703da837cfe"
+    },
+    "drivers/hisi/modem/ps/comm/comm/acore/PPP/Inc/ppp_atcmd.h": {
+      "before_sha256": "facbdc7f12c1d86409c0153622933d85613d5852a11f3008205dcd731eb07e8a",
+      "after_sha256": "97743d3b003a3663aeed57757d238fdd68156f1e201e5bed3d0f5cbc716b3be3"
+    },
+    "drivers/hisi/modem/ps/comm/comm/acore/PPP/Inc/ppp_input.h": {
+      "before_sha256": "01f49dc8ccbe07c1d8e6985e2021d12823e53bc870a6f691266695001a36a1e5",
+      "after_sha256": "06a853caab02732ac9f25a803b30e8c52d612853cc11a28773e1dbb7d3aacbc1"
+    },
+    "drivers/hisi/modem/ps/comm/comm/acore/PPP/Inc/ppp_internal_msg.h": {
+      "before_sha256": "8551d721780f2b0785b3927ea04d363fd2974a0c98dae6df5ab48dc5c1eb63c7",
+      "after_sha256": "17d940bc5cae5f4f52c3dfe213b8a16e737dbeddef660e6de667aadc70ae291f"
+    },
+    "drivers/hisi/modem/ps/comm/comm/acore/PPP/Inc/ppp_public.h": {
+      "before_sha256": "2d4f1f6a9cfdf1afaac22b98ecdee440bb7a379d124bc7f5b194a94d457be6a9",
+      "after_sha256": "06b01957ea355649d27f7a66578092e2ac90d3277f27da5f65e5360e06645a00"
+    },
+    "drivers/hisi/modem/ps/comm/comm/acore/VOICE_AGENT/Inc/Voice_agent_Main.h": {
+      "before_sha256": "fa508938108017e7dc7a9d9a61b3f8c8922064c9d0c17ec7b6af5a65e737a234",
+      "after_sha256": "3b3fccc3ee9e0834fe44e20628a8b4f6d8871f5903bea8286d95deb4303c45a5"
+    },
+    "drivers/hisi/modem/ps/comm/comm/acore/VOICE_AGENT/Inc/Voice_agent_msg_proc.h": {
+      "before_sha256": "957b2ba5a5eccd35eb00f076b862242518fc370920b65bd6c28623478900c113",
+      "after_sha256": "f269132c9980c857735b5c4c9721ee64773710aca9d700e182c6ef5f64d98101"
+    },
+    "drivers/hisi/modem/ps/comm/comm/acore/VOICE_AGENT/Inc/Voice_agent_nv.h": {
+      "before_sha256": "566cb65c5cce2b6031bc89bac36e5c1b31b2230504185772b170f6fd8b93bb37",
+      "after_sha256": "1d9fa4427be83848be79ecd160bc4960e0c4a32f3cd3d06a22c86ee9fe797542"
+    },
+    "drivers/hisi/modem/ps/comm/comm/acore/VOICE_AGENT/Inc/Voice_agent_om.h": {
+      "before_sha256": "7711225dbbedbaa94e81d5f7e97bf2f3aab80b4cff8aed9dee1b283a76e3e450",
+      "after_sha256": "630acf160ef3717d5966b9e79c677818247c2862f23fd0becabe1aaec14e54ba"
+    },
+    "drivers/hisi/modem/ps/comm/comm/acore/VOICE_AGENT/Inc/Voice_agent_public.h": {
+      "before_sha256": "28a03d51502051660cb200ce9e5b6d226e121d47df3b1d916998c98e34844d9f",
+      "after_sha256": "06cc98052920147668073c9d172f3c94e314a8deb7c597db6ef19674daa7b869"
+    },
+    "drivers/hisi/modem/ps/comm/comm/common/FLOWCTRL/Inc/Fc.h": {
+      "before_sha256": "dec4fcb7358ac5008effc68c9a2fa24038089b2e1423375f7ceca91930509790",
+      "after_sha256": "bac33eb03e977710bd7ab4f9468fd06238702c7bb4a8302473ef385d4b79831b"
+    },
+    "drivers/hisi/modem/ps/comm/comm/common/FLOWCTRL/Inc/FcIntraMsg.h": {
+      "before_sha256": "cfa5dd253d21d3e51c6934c71bbfc173aafff3233e7ad1d0e68831514155b5e4",
+      "after_sha256": "0a2e3decfd867306a2932ea7fa94cec12aceaa8aeee20a59c70c545764a4da9a"
+    },
+    "drivers/hisi/modem/ps/comm/comm/common/IP/Inc/TtfIpComm.h": {
+      "before_sha256": "4f0cd6d9aae9d6e7ec3b58d372b8439c48e4bf5992edbd2d9b1be3d951717639",
+      "after_sha256": "1511645b64be984ab3789189c52ffac38bd87d491562e45b4103328754cc47f3"
+    },
+    "drivers/hisi/modem/ps/comm/comm/common/ND/IPCOMM/Inc/IpComm.h": {
+      "before_sha256": "055d1b9f9c529377dff4c897a9d13ade0631962e1e506c0b1c6d9458371c4797",
+      "after_sha256": "e1d20ffe5fb784612ebac77dbbb3c860df6c4acaa70538db8fbf05a5f606c8f0"
+    },
+    "drivers/hisi/modem/ps/comm/comm/common/ND/IPCOMM/Inc/IpIpmGlobal.h": {
+      "before_sha256": "74bc9d539498ea536072cc0a4b1d3f1eda6bdcfb715904662fb820993fecd967",
+      "after_sha256": "9a5d83d1178c4b7f675cd19a6ebae3f2684dfb6caf07d4e93659eaebd994800c"
+    },
+    "drivers/hisi/modem/ps/comm/comm/common/PPP/Inc/ppp_comm_def.h": {
+      "before_sha256": "76f1187e7fd0cc6f0c7d88fc7db83aa34a170d598083ea2e8a38ec5da38e37ec",
+      "after_sha256": "c665f4c7a325fc544b7645b7a9ac0f7637db6846fafb0e0dd75888f395115593"
+    },
+    "drivers/hisi/modem/ps/comm/comm/common/PPP/Inc/ppp_convert.h": {
+      "before_sha256": "c1c0ae2a3704f064b1efc3e60adf0bfdff096c254766cb6f019a203bbe1a12b9",
+      "after_sha256": "a0f2fe7479fde28a20869e0f425c48d2784e13a81c5fcc3c6d49b93f2dc232ff"
+    },
+    "drivers/hisi/modem/ps/comm/comm/common/PPP/Inc/ppp_decode.h": {
+      "before_sha256": "8c123bb7fca3e11f1a3408399e9a804ea2e5629d9aa462af3be25e54e4eb89ae",
+      "after_sha256": "99ea514775599d93f6ae82f710554ea60330876899d13bbbe24f238dfe707e4a"
+    },
+    "drivers/hisi/modem/ps/comm/comm/common/PPP/Inc/ppp_encode.h": {
+      "before_sha256": "3f7d4748336f2eb016cb69abaeaaff7018b0b3a9d859a879e5abae88fb08703c",
+      "after_sha256": "5eddaf4e6b79c077ebdeb4de6f559c4802c4ab539ff5abf1bdada06a8888f115"
+    },
+    "drivers/hisi/modem/ps/comm/comm/common/PPP/Inc/ppp_fcs.h": {
+      "before_sha256": "632ce962e5dc3cfddb99770ac2e7fe2ade013f633da57e0ff776d7be4da5b30c",
+      "after_sha256": "cda534de1a929b7b4e8d254d4933f2fdd9dfd236245d3807ad651c7574430763"
+    },
+    "drivers/hisi/modem/ps/comm/comm/common/PPP/Inc/ppp_rand.h": {
+      "before_sha256": "6149293cc5e51a22e8f1d4cac5790a944fcfa135db83f79cf801e80b9a5293f8",
+      "after_sha256": "7d1ad14c2a78c766342a4873c9d11bca0651022bd3170366225e14bee50b1a76"
+    },
+    "drivers/hisi/modem/ps/comm/comm/common/STL/Inc/LUPQueue.h": {
+      "before_sha256": "b0c2d49fe1859e124966a8d68160661037bb50d55acc030eb5aa69071195c07a",
+      "after_sha256": "a9e4af9b6f115bba24437772d3126bf18e224c731c428dfb64ba9151c963d05a"
+    },
+    "drivers/hisi/modem/tafnew/acore/ads/inc/AdsCtx.h": {
+      "before_sha256": "a1d5d63e19b99160f6d504d51905366a4593ad54c6b4dc5e19f37dc87368e8fc",
+      "after_sha256": "af7acefdeea45e7838a450aa6c067b33350a35fa8c006f8dbddf30a98ba996c0"
+    },
+    "drivers/hisi/modem/tafnew/acore/ads/inc/AdsDebug.h": {
+      "before_sha256": "f66d7972a7a417cf3b19828c7a060f8d3a1d4d75f219dd82cfaad7b3269dfdf0",
+      "after_sha256": "dca4bf3aecd81fe9fc131f0028c5a6f37aab5026c500487ed22ceb9c8b8b89c6"
+    },
+    "drivers/hisi/modem/tafnew/acore/ads/inc/AdsDownLink.h": {
+      "before_sha256": "00f3974e0ee199e4b570ae09d3089e632099b75e52d17209a2e19addae46eaaf",
+      "after_sha256": "6244b1688427a4fdf86a698bc7e6e14dd4bd12f7e1ef1c9ca49517d3e617e0ff"
+    },
+    "drivers/hisi/modem/tafnew/acore/ads/inc/AdsFilter.h": {
+      "before_sha256": "cfabf4a330d0f17fdc816d51b39493313936e977c5c7d5bc82bd7fcd82fa9d86",
+      "after_sha256": "192bf5fb3f1bc5bf76f3e22ad0858804c615b2c2c342adf120366b48ebfb6e5e"
+    },
+    "drivers/hisi/modem/tafnew/acore/ads/inc/AdsInit.h": {
+      "before_sha256": "b381b32e8f53e27b53154d6145dd3fe0484919f9183113caf47362e1e7aa86a9",
+      "after_sha256": "876b0aad8b6cd8f3a73c03e3529ecfac99dac1df16c87849421451eb79447139"
+    },
+    "drivers/hisi/modem/tafnew/acore/ads/inc/AdsLog.h": {
+      "before_sha256": "cfea66b4c504af45bcb12e461b102eb6871ba750cf6a2a76de70e30e215ed741",
+      "after_sha256": "98c77e7c679ba4d5118414b55d4b4725f708642fabac0901674e31fddebca30f"
+    },
+    "drivers/hisi/modem/tafnew/acore/ads/inc/AdsMntn.h": {
+      "before_sha256": "0e0eb515f19df951a9a5d385896d8c1f58ae153c799c4f6327ac66f9fa13d125",
+      "after_sha256": "9cc1556d34c92527dcfc011a3b18ab8131e860062eca608fb80a0db077e59613"
+    },
+    "drivers/hisi/modem/tafnew/acore/ads/inc/AdsTcpIpTypeDef.h": {
+      "before_sha256": "2509674248efa3733463337750536869497a5ee43d5d07bfb750a06e4e52e89e",
+      "after_sha256": "e57e115dcacba65e7d1f5d3698b40d13867d90036c98cdf53914f66182424581"
+    },
+    "drivers/hisi/modem/tafnew/acore/ads/inc/AdsUpLink.h": {
+      "before_sha256": "18272b2fedd864c7b5eef062b235adc489f75f547e0df6686ab344aa113a8923",
+      "after_sha256": "4b1a083a5d8355bb56ec047dad55a3a0a1c688a5180bdf58a446f46ab0f622a5"
+    },
+    "drivers/hisi/modem/tafnew/acore/ads/inc/TafDiagComm.h": {
+      "before_sha256": "b863cee5a82c7f47027dbfdf0ef9858d0733327149cda46c9f9c27db0c0f99bc",
+      "after_sha256": "8d2bcb2eaed1969f485538815aa486e44997b0a756f8eba904e7c824c58d80b2"
+    },
+    "drivers/hisi/modem/tafnew/acore/at/inc/AtCmdCagpsProc.h": {
+      "before_sha256": "d765ea534be774dcf55c22436491decadf5f8f5a89d492b688cb29e01d6a50ab",
+      "after_sha256": "e8da1c4b2455c49bf7722b852dc8ad4598c39af536eb3b62bc873710d81e1f60"
+    },
+    "drivers/hisi/modem/tafnew/acore/at/inc/AtCmdFtmProc.h": {
+      "before_sha256": "dcb80b63b21e6c514e937828a6763205eb59582cf5d2a0b5937b5f9d60ffe7f9",
+      "after_sha256": "5120db25dc5f37c27e7733742cae093795840cbefc5db5ffc9cde430c5438599"
+    },
+    "drivers/hisi/modem/tafnew/acore/at/inc/AtCmdMiscProc.h": {
+      "before_sha256": "296600e7d813620da9e753b13fbadeaac596986d185357a0b572a1b5b5f05789",
+      "after_sha256": "4ba0f7d4a7b01783b943344d72db66bcb3ce262dc9edb5dbeebb7e8854304922"
+    },
+    "drivers/hisi/modem/tafnew/acore/at/inc/AtCmdPacketProc.h": {
+      "before_sha256": "9d0395d17d8b7d9007eaa0b7f6728886ac19599d97f291241634f2b32a5c15dc",
+      "after_sha256": "40bb28cfcfcb0cad535f6e3c15ee7ff6fe69950253671ac83fcf73e3ba0cba37"
+    },
+    "drivers/hisi/modem/tafnew/acore/at/inc/AtCmdSimProc.h": {
+      "before_sha256": "b07687c4999b770819b9db390255ed8bb91ac93e286b31c50d97952c69bfad1e",
+      "after_sha256": "ed182cada81b69bcd3c2fdd5786d3ec5e736510d41e49567cf44bee7a5cd2f82"
+    },
+    "drivers/hisi/modem/tafnew/acore/at/inc/AtCmdSmsProc.h": {
+      "before_sha256": "e1004362edea38d5ebe771481f08122f692fe8a5f9cb004d31fd56cda1b756bf",
+      "after_sha256": "b09323e62d114b8c4cc0384de21a57923b3d3f6f84abe3759cc41e2b0afad004"
+    },
+    "drivers/hisi/modem/tafnew/acore/at/inc/AtCmdSupsProc.h": {
+      "before_sha256": "a239143bd202a1fb6ce929bc2aec6d51b59eec579cbe5f1c7cf884bb929a4d46",
+      "after_sha256": "edb4565631f18e3b35a6b8202314861809798e50fb3aabbf7abfa0f498562f0b"
+    },
+    "drivers/hisi/modem/tafnew/acore/at/inc/AtCombinecmd.h": {
+      "before_sha256": "507e18da16c1172b94e9c723115c69f015cff93d23b05fdf0050a3f540edacad",
+      "after_sha256": "0006db1cbaa153716a23022d1d6df47ac715ce4e187599db3fd7a24ea90cf960"
+    },
+    "drivers/hisi/modem/tafnew/acore/at/inc/AtDataProc.h": {
+      "before_sha256": "29c8adf47011697c8f8b233535a2d850c0632d0ff9f2d63012f32f3d3fef771b",
+      "after_sha256": "12a229c3b56576d7a6f73520a5d2b244a9749ef98750ad0f4803ea7dd0c27e7f"
+    },
+    "drivers/hisi/modem/tafnew/acore/at/inc/AtEventReport.h": {
+      "before_sha256": "24a341a9ecda232fcd6e612694919f4f1fc49ddbcd2039450045f1a6fa8f9d27",
+      "after_sha256": "c1fa4bea5d2bd7ad7537fecee4c4a423c6bc60c51a019c2a5368da488fdf5f46"
+    },
+    "drivers/hisi/modem/tafnew/acore/at/inc/AtInit.h": {
+      "before_sha256": "7e561b59b75fd95f4b053bc9b2ed9bcd1791d15d065787b73a26937ec1f01b2a",
+      "after_sha256": "08dc265ea676afab5836df61b1fe46561537231489cb7e00e7e19bf0bf2bad40"
+    },
+    "drivers/hisi/modem/tafnew/acore/at/inc/AtInputProc.h": {
+      "before_sha256": "a0d07a954d44ce0b3755afd9335a696f6686500eef3bde2635958f6320721124",
+      "after_sha256": "f27230d6553b69c767542a78e13168ae93bfa5be7993f2fa6a78ad71168853ae"
+    },
+    "drivers/hisi/modem/tafnew/acore/at/inc/AtMsgPrint.h": {
+      "before_sha256": "87c55b8a007861e1bca7ee3fdc7077d85c6a8f7894c52d5aed1a9b32f9ee3a80",
+      "after_sha256": "c80705a0a28090740e0a4c53903dc9d49ba0991f86e9944202b7d36f556b25b5"
+    },
+    "drivers/hisi/modem/tafnew/acore/at/inc/AtMtCommFun.h": {
+      "before_sha256": "30e6b3712ca1e08ffc8e19fb9905614881db87a9677341601e1b22fe25dbaabb",
+      "after_sha256": "a055794bd5cf98106589bbacc32e9e2cc592c8e0da60db421d7c8fd6cb9b70c5"
+    },
+    "drivers/hisi/modem/tafnew/acore/at/inc/AtMtMsgProc.h": {
+      "before_sha256": "e85b8ed36826497e1389b5a609a50bfc5e06166845a3c83d38932108dfe7cf30",
+      "after_sha256": "31dbf9271635eb4e39c2be29d47d3481d9e87fea7e87fd22953953553d2cb846"
+    },
+    "drivers/hisi/modem/tafnew/acore/at/inc/AtParseCore.h": {
+      "before_sha256": "cf2b0f51d1765d6c59b005a173ba86f3363112fad9740bffb5506dbe70001bb1",
+      "after_sha256": "459a626933ec760267c02205d1c7773d349e1d9072247d95d76ba62a1cfe7da4"
+    },
+    "drivers/hisi/modem/tafnew/acore/at/inc/AtTestParaCmd.h": {
+      "before_sha256": "ae38c7abe4be596d7aa7af38128d37a19db26e286e0705c43fa8152bd91ad92a",
+      "after_sha256": "cd19c61dd5741f80f644c4eecd250b3f09c56945ca3fc5b5cf7feecea25bd95d"
+    },
+    "drivers/hisi/modem/tafnew/acore/at/inc/AtUsbComItf.h": {
+      "before_sha256": "789fa12a07b5f6172668160e83cd0ea06303e98bdda4f054bcf8b7492c5ea7e2",
+      "after_sha256": "8ade232b43a6d7c5a7a1e018a7d90999b554df322a6f86b7e96fcbca139f4ce7"
+    },
+    "drivers/hisi/modem/tafnew/acore/csd/inc/CsdCstInterface.h": {
+      "before_sha256": "a9a2663bb601069c003bfbdf6ef65d08f4b1077577416b2fa95479b0a05a8faf",
+      "after_sha256": "e672b56120615fbf938a729d7cf3cb9654dfe6990442a4710020defa3fba1747"
+    },
+    "drivers/hisi/modem/tafnew/acore/csd/inc/CsdInit.h": {
+      "before_sha256": "1376f89dca71112197323cdde4feb3d91820976742a44f67ebcd8064224d5847",
+      "after_sha256": "46f152e039358eef86065b42c811f74ae2dd7f3c02b79fa8f8420d128d2735d2"
+    },
+    "drivers/hisi/modem/tafnew/acore/csd/inc/CsdLog.h": {
+      "before_sha256": "57d702799654157611674614a0ddc825e1c4b2e4e65d85b96302cf150a35c94d",
+      "after_sha256": "c6b833b977d889bba0112d44133da2471825c9b631020b23bf725d087d2330ef"
+    },
+    "drivers/hisi/modem/tafnew/acore/inc/AtCmdMsgProc.h": {
+      "before_sha256": "068aede7b6865acaeee4331db40c43a2e5b1703e1c44e4ea94d72b07228658c8",
+      "after_sha256": "43d1a0754848c1a2e6d1171b0a76f42579bca09fd972614758f17f15152b8e1b"
+    },
+    "drivers/hisi/modem/tafnew/acore/inc/AtDeviceCmd.h": {
+      "before_sha256": "0f7c450211d3cd3ff239338b721a959a81c1c4f31c707a05b12745911d240cd2",
+      "after_sha256": "415aaa0c765a56629bf6e64fc86fec6ed39b7c1cb4f9cd234e0a72059d3d4ea4"
+    },
+    "drivers/hisi/modem/tafnew/acore/rnic/manager/inc/RnicCtx.h": {
+      "before_sha256": "cae94a06dcb3a69f8933175e958ccda10caf6aca5f7e35dd54fb6519d9893eb7",
+      "after_sha256": "5772a56cf0f0a014d9f1d8478eb77ff1dea483491c0b5c81d16042da05fa0d11"
+    },
+    "drivers/hisi/modem/tafnew/acore/rnic/manager/inc/RnicEntity.h": {
+      "before_sha256": "93a12e7036ff09f4fa24d6ffa7a71e327a067ea0ddfaf602cd143961dfd155a7",
+      "after_sha256": "d0ea36abc9fe52045f6faaa503006aa7c751433cc05d6f0659d1be3860fd8402"
+    },
+    "drivers/hisi/modem/tafnew/acore/rnic/manager/inc/RnicIfaceCfg.h": {
+      "before_sha256": "05044e53f5818559a00180f9a35288a60db020f3eb54c25a4c40f630f9f38216",
+      "after_sha256": "c6dd177ace8a24754a470ecef0f6d685b39622b82ec20852fecd91de4cdee36e"
+    },
+    "drivers/hisi/modem/tafnew/acore/rnic/manager/inc/RnicMntn.h": {
+      "before_sha256": "e2c7443557aa9992950e2f0ae3b6d486e401733edb38084a26517c0d9e8db286",
+      "after_sha256": "2a5439f3703f4d0804e564e686044b68b62c22d93f37bae9163bf350a56e5d02"
+    },
+    "drivers/hisi/modem/tafnew/acore/tafagent/inc/TafAgent.h": {
+      "before_sha256": "5262d5cda92a093b1d2de2957516a8228e1fd84b1327b6b6ed5d1e364f77869a",
+      "after_sha256": "3efa91c7ca24b864ab8c851e1c8bc008f6615981ff5f8439ec59eb625cf76290"
+    },
+    "drivers/hisi/modem/tafnew/acore/tafagent/inc/TafAgentLog.h": {
+      "before_sha256": "660b1c6dff61f8472b3d27d15f1a32c807a00406d9a57d692c85d4f96cdc3919",
+      "after_sha256": "309312d17e71ba62dcfbf368737b52c95a88f8f8107033ec8c54b5a5244b663d"
+    },
+    "drivers/hisi/modem/tafnew/common/inc/ATCmdProc.h": {
+      "before_sha256": "e049059146450f024ec0e0ee4bd33cdedce783177cc4096e82005cc2ce29c87c",
+      "after_sha256": "b29c6a76ae4b4a43e2ece37bfb4a7790528fa4f5f85cbbee442431abd31f8535"
+    },
+    "drivers/hisi/modem/tafnew/common/inc/AcpuReset.h": {
+      "before_sha256": "8e797186552b32141fccc25b4bf58d307444c69ba01263e6561c882db91f077b",
+      "after_sha256": "de78f2ea9c188280d175f20a145eb42fcc922e330d1d6259ec5950673b33439c"
+    },
+    "drivers/hisi/modem/tafnew/common/inc/AdsInterface.h": {
+      "before_sha256": "d8d223edd66ad274560e393c80238497e9a9200abd8e025fa5279db3d63ccd26",
+      "after_sha256": "1c424b1d47d241d7de26732ff4c4f174cc62d92f3ff69a5922104395fb612098"
+    },
+    "drivers/hisi/modem/tafnew/common/inc/AtCtxPacket.h": {
+      "before_sha256": "90fbf7f925e54c4fe174bf26bef4e69bbbb9dc4f27d973e2e19b6baf45d5fd43",
+      "after_sha256": "8d020748bd52f8dba63cec63e49da3eb4e13833a083b5636a358f02a96f24b61"
+    },
+    "drivers/hisi/modem/tafnew/common/inc/AtSndMsg.h": {
+      "before_sha256": "b0f7cc902c256c8a430a2516e4bc73150184fedb67866e20200e5134c706e52d",
+      "after_sha256": "4fb20e868432c98abf143d14931b1fff57c20bfe7dfefc87b9ea6ac051400073"
+    },
+    "drivers/hisi/modem/tafnew/common/inc/AtTafAgentInterface.h": {
+      "before_sha256": "c81af53b7ee1407303188254f0163a1cfb231f26a99400de606ea8e9e335ad84",
+      "after_sha256": "423101eb940503575100a1a08dc153be1f4d1c10862506c296bd43f55da2a8ef"
+    },
+    "drivers/hisi/modem/tafnew/common/inc/TafAgentInterface.h": {
+      "before_sha256": "64b0a1813d44595f4a7be4b56a1bb8bc8e50745b05e0fc51f117b83c1363ed28",
+      "after_sha256": "eb6597a8a91fad2c152c60ece86efd56cb1b2a86e545beea7b63573ed5e1494b"
+    },
+    "drivers/hisi/modem/tafnew/common/inc/TafAppCall.h": {
+      "before_sha256": "404a05bf59ea851d794428544ccedd4f10972f2887fc1c064b252d9fb82c571d",
+      "after_sha256": "9f564224b7ef83ab812b04fc4e52e1128986d2b8aa398645f2af84b00492893b"
+    },
+    "drivers/hisi/modem/tafnew/common/lib/inc/MnMsgTs.h": {
+      "before_sha256": "09a62cb3f53ee26742afa3799ed76c6a2060655b5265adcc3ec88f35eb6f01ea",
+      "after_sha256": "1b4d626d980e5cfacf4a0495bb4f45f161d31ba6806c37999b3a99a09b1a5667"
+    },
+    "drivers/hisi/modem/tafnew/common/lib/inc/mnmsgcbencdec.h": {
+      "before_sha256": "4d963de0ded3c3acb60cb2c1fa8461f244d91c22e6830d79bfbe749ebfec3a64",
+      "after_sha256": "0266c1b057953c6b9d793b4116fa52f5c24d2d3d7d0379d677976661a633277e"
+    }
+  },
+  "translation_units": 336,
+  "record_observations_before": 902231,
+  "record_observations_after": 902231,
+  "different_units": [],
+  "partial_units": [
+    "drivers/hisi/modem/drv/loadm/modem_cold_patch.c",
+    "drivers/hisi/modem/drv/ocp/pmic_ocp.c",
+    "drivers/hisi/modem/drv/sim_hotplug/hisi_sim_hotplug_spmi.c",
+    "drivers/hisi/modem/oam/lt/acore/diag/diag_msgbbp.c",
+    "drivers/hisi/modem/tafnew/acore/at/src/AtCmdSimProc.c",
+    "drivers/hisi/modem/tafnew/acore/at/src/AtEventReport.c",
+    "drivers/hisi/modem/tafnew/acore/at/src/AtExtendPrivateCmd.c",
+    "drivers/hisi/modem/tafnew/acore/at/src/AtSetParaCmd.c",
+    "drivers/hisi/modem/tafnew/acore/at/src/at_lte_eventreport.c"
+  ],
+  "unobserved_headers": [],
+  "headers_without_complete_unit_observation": [
+    "drivers/hisi/modem/include/taf/common/TafAppRabm.h",
+    "drivers/hisi/modem/tafnew/acore/at/inc/AtCmdSimProc.h"
+  ],
+  "results": "work/ack-protocol-layout-v7/results.json",
+  "results_sha256": "ac0bfc8b293fd8e98bd7a97a3a82778ebfbc4eb68489904be062e5e64b312182",
+  "normalization": "Only the staging root in source locations is normalized; types, fields, offsets, lines, sizes and alignments remain exact.",
+  "limitations": [
+    "Existing semantic errors remain visible; record observation does not imply a successful object or modem build.",
+    "Fatal errors, crashes or selected-header errors make an observation partial and are listed explicitly.",
+    "pragma-pack errors are downgraded only in this observation tool, never in the production compile check.",
+    "Selected Kirin980 configuration only; no complete modem link, firmware exchange or cellular device acceptance."
+  ]
+}

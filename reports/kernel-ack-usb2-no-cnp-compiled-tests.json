@@ -1,0 +1,379 @@
+{
+  "status": "passed_no_cnp_compiled_sequence",
+  "scope": "exact_candidate_elf_no_cnp",
+  "source_hashes": {
+    "arch/arm64/mm/Makefile": "cc1c19b46d246481dd80080dedc8aa5f4636957e5d67c2eecc95a0b7877a843f",
+    "arch/arm64/mm/context.c": "b5bc5c16d9a0c1bdf4bd1fc1e40cb8cd9b6b98c2c00c83feb4196f142d791ace",
+    "arch/arm64/mm/fault.c": "e0d1efb3ce8cfb8ff471c0e907899d4a248f91b5244ab0227b5859236536d009",
+    "arch/arm64/mm/lya-mm-isolation.c": "923d76a7d9b3d3ef63e7d4a508794c1a0f51de519421e1014aa8b49b80624b0b",
+    "include/linux/lya-mm-isolation.h": "ee4c246997af5b2b244871f9a5765c3303456c63d9c9fdbd8660b3e8f4a2ffcc",
+    "kernel/fork.c": "907c3da20cf3f7561fefac8c331cff8b46cf6dfb195094641278cad3724b08df",
+    "mm/memory.c": "6c596b65a5a3e56204f2880f04300dd32bd7c7cd825a88250d2cbecc479e0625",
+    "mm/mmap.c": "0ebf2404a5547f5bb80ddf097a61d6e86592f90385c1b0b56da0e87319c14c1e"
+  },
+  "inherited_host_proof": {
+    "report": "reports/kernel-ack-usb2-mm-order-context-tests.json",
+    "report_sha256": "2f22e86f2549de1bedc9acfe14bdbcc004b973c78b2504d9926d5d2db9033ddc"
+  },
+  "no_device_actions": true,
+  "test_sources": {
+    "work/kernel-ack-6.18/usb2-no-cnp/compiled-tests/verify_compiled.py": "89c0f6b50c36d9ab6294da65202c1b4a2a0ccb8051284858420029650d86b7c3"
+  },
+  "compiled": {
+    "Image": {
+      "path": "work/kernel-ack-6.18/bazel-bin/devices/huawei/lya/lya_usb2_no_cnp/Image",
+      "sha256": "41e43f6df5fb3eaa46144b7f84dfa55fb788642c660ab405c716a06b101ec1c1"
+    },
+    "vmlinux": {
+      "path": "work/kernel-ack-6.18/bazel-bin/devices/huawei/lya/lya_usb2_no_cnp/vmlinux",
+      "sha256": "2cd7b07e5bdea74db41f7f85149cc45b362cc8ba8aa63a2bbf4e41b854f2064d"
+    },
+    "config": {
+      "path": "work/kernel-ack-6.18/bazel-bin/devices/huawei/lya/lya_usb2_no_cnp_config/out_dir/.config",
+      "sha256": "aa18c5327cb5899e4a8c1383076002cfb63ce9fd3e30d5357c1d10c649a027e0"
+    },
+    "disassembly": {
+      "path": "work/kernel-ack-6.18/usb2-no-cnp/compiled-tests/cpu_do_switch_mm.txt",
+      "sha256": "1acf4247e2efe8fd702c85d4464991cf8405a1dde48dbeb129def20fd7f8f008"
+    },
+    "build_log": {
+      "path": "work/kernel-ack-6.18/usb2-no-cnp-build.log",
+      "sha256": "0e2d95ca8b5e3d805ca780148106ef462e98debee69fca07e17ed5b8b61a25f9"
+    },
+    "actual_sequence": [
+      "TTBR0",
+      "ISB",
+      "TTBR1",
+      "ISB",
+      "TTBR0",
+      "ISB"
+    ],
+    "legacy_guard_enabled": true,
+    "source_bound": true,
+    "cnp_disabled": true,
+    "cnp_insertion_absent": true,
+    "observers_preserved": true,
+    "ttbr0_pgd_and_ttbr1_asid_preserved": true,
+    "instruction_rows": [
+      {
+        "address": "ffffffc08003b7dc",
+        "word": "d503233f",
+        "mnemonic": "paciasp",
+        "operands": ""
+      },
+      {
+        "address": "ffffffc08003b7e0",
+        "word": "f800865e",
+        "mnemonic": "str",
+        "operands": "x30, [x18], #0x8"
+      },
+      {
+        "address": "ffffffc08003b7e4",
+        "word": "a9bd7bfd",
+        "mnemonic": "stp",
+        "operands": "x29, x30, [sp, #-0x30]!"
+      },
+      {
+        "address": "ffffffc08003b7e8",
+        "word": "f9000bf5",
+        "mnemonic": "str",
+        "operands": "x21, [sp, #0x10]"
+      },
+      {
+        "address": "ffffffc08003b7ec",
+        "word": "a9024ff4",
+        "mnemonic": "stp",
+        "operands": "x20, x19, [sp, #0x20]"
+      },
+      {
+        "address": "ffffffc08003b7f0",
+        "word": "910003fd",
+        "mnemonic": "mov",
+        "operands": "x29, sp"
+      },
+      {
+        "address": "ffffffc08003b7f4",
+        "word": "d5382035",
+        "mnemonic": "mrs",
+        "operands": "x21, TTBR1_EL1"
+      },
+      {
+        "address": "ffffffc08003b7f8",
+        "word": "f9422428",
+        "mnemonic": "ldr",
+        "operands": "x8, [x1, #0x448]"
+      },
+      {
+        "address": "ffffffc08003b7fc",
+        "word": "aa0003f4",
+        "mnemonic": "mov",
+        "operands": "x20, x0"
+      },
+      {
+        "address": "ffffffc08003b800",
+        "word": "f9422422",
+        "mnemonic": "ldr",
+        "operands": "x2, [x1, #0x448]"
+      },
+      {
+        "address": "ffffffc08003b804",
+        "word": "aa0103f3",
+        "mnemonic": "mov",
+        "operands": "x19, x1"
+      },
+      {
+        "address": "ffffffc08003b808",
+        "word": "aa0103e0",
+        "mnemonic": "mov",
+        "operands": "x0, x1"
+      },
+      {
+        "address": "ffffffc08003b80c",
+        "word": "b3503d15",
+        "mnemonic": "bfi",
+        "operands": "x21, x8, #48, #16"
+      },
+      {
+        "address": "ffffffc08003b810",
+        "word": "aa1403e1",
+        "mnemonic": "mov",
+        "operands": "x1, x20"
+      },
+      {
+        "address": "ffffffc08003b814",
+        "word": "aa1403e3",
+        "mnemonic": "mov",
+        "operands": "x3, x20"
+      },
+      {
+        "address": "ffffffc08003b818",
+        "word": "528000c7",
+        "mnemonic": "mov",
+        "operands": "w7, #0x6        // =6"
+      },
+      {
+        "address": "ffffffc08003b81c",
+        "word": "d5382005",
+        "mnemonic": "mrs",
+        "operands": "x5, TTBR0_EL1"
+      },
+      {
+        "address": "ffffffc08003b820",
+        "word": "d5382026",
+        "mnemonic": "mrs",
+        "operands": "x6, TTBR1_EL1"
+      },
+      {
+        "address": "ffffffc08003b824",
+        "word": "aa1503e4",
+        "mnemonic": "mov",
+        "operands": "x4, x21"
+      },
+      {
+        "address": "ffffffc08003b828",
+        "word": "940007ce",
+        "mnemonic": "bl",
+        "operands": "0xffffffc08003d760 <lya_mm_iso_switch>"
+      },
+      {
+        "address": "ffffffc08003b82c",
+        "word": "d0002da8",
+        "mnemonic": "adrp",
+        "operands": "x8, 0xffffffc0805f1000 <kimage_voffset>"
+      },
+      {
+        "address": "ffffffc08003b830",
+        "word": "90002e89",
+        "mnemonic": "adrp",
+        "operands": "x9, 0xffffffc08060b000 <reserved_pg_dir>"
+      },
+      {
+        "address": "ffffffc08003b834",
+        "word": "91000129",
+        "mnemonic": "add",
+        "operands": "x9, x9, #0x0"
+      },
+      {
+        "address": "ffffffc08003b838",
+        "word": "f9400108",
+        "mnemonic": "ldr",
+        "operands": "x8, [x8]"
+      },
+      {
+        "address": "ffffffc08003b83c",
+        "word": "aa1303e0",
+        "mnemonic": "mov",
+        "operands": "x0, x19"
+      },
+      {
+        "address": "ffffffc08003b840",
+        "word": "aa1403e1",
+        "mnemonic": "mov",
+        "operands": "x1, x20"
+      },
+      {
+        "address": "ffffffc08003b844",
+        "word": "aa1403e3",
+        "mnemonic": "mov",
+        "operands": "x3, x20"
+      },
+      {
+        "address": "ffffffc08003b848",
+        "word": "aa1503e4",
+        "mnemonic": "mov",
+        "operands": "x4, x21"
+      },
+      {
+        "address": "ffffffc08003b84c",
+        "word": "528000e7",
+        "mnemonic": "mov",
+        "operands": "w7, #0x7        // =7"
+      },
+      {
+        "address": "ffffffc08003b850",
+        "word": "cb080128",
+        "mnemonic": "sub",
+        "operands": "x8, x9, x8"
+      },
+      {
+        "address": "ffffffc08003b854",
+        "word": "d5182008",
+        "mnemonic": "msr",
+        "operands": "TTBR0_EL1, x8"
+      },
+      {
+        "address": "ffffffc08003b858",
+        "word": "d5033fdf",
+        "mnemonic": "isb",
+        "operands": ""
+      },
+      {
+        "address": "ffffffc08003b85c",
+        "word": "d5182035",
+        "mnemonic": "msr",
+        "operands": "TTBR1_EL1, x21"
+      },
+      {
+        "address": "ffffffc08003b860",
+        "word": "d5033fdf",
+        "mnemonic": "isb",
+        "operands": ""
+      },
+      {
+        "address": "ffffffc08003b864",
+        "word": "d5182014",
+        "mnemonic": "msr",
+        "operands": "TTBR0_EL1, x20"
+      },
+      {
+        "address": "ffffffc08003b868",
+        "word": "d5033fdf",
+        "mnemonic": "isb",
+        "operands": ""
+      },
+      {
+        "address": "ffffffc08003b86c",
+        "word": "d503201f",
+        "mnemonic": "nop",
+        "operands": ""
+      },
+      {
+        "address": "ffffffc08003b870",
+        "word": "d503201f",
+        "mnemonic": "nop",
+        "operands": ""
+      },
+      {
+        "address": "ffffffc08003b874",
+        "word": "d503201f",
+        "mnemonic": "nop",
+        "operands": ""
+      },
+      {
+        "address": "ffffffc08003b878",
+        "word": "f9422662",
+        "mnemonic": "ldr",
+        "operands": "x2, [x19, #0x448]"
+      },
+      {
+        "address": "ffffffc08003b87c",
+        "word": "d5382005",
+        "mnemonic": "mrs",
+        "operands": "x5, TTBR0_EL1"
+      },
+      {
+        "address": "ffffffc08003b880",
+        "word": "d5382026",
+        "mnemonic": "mrs",
+        "operands": "x6, TTBR1_EL1"
+      },
+      {
+        "address": "ffffffc08003b884",
+        "word": "940007b7",
+        "mnemonic": "bl",
+        "operands": "0xffffffc08003d760 <lya_mm_iso_switch>"
+      },
+      {
+        "address": "ffffffc08003b888",
+        "word": "a9424ff4",
+        "mnemonic": "ldp",
+        "operands": "x20, x19, [sp, #0x20]"
+      },
+      {
+        "address": "ffffffc08003b88c",
+        "word": "f9400bf5",
+        "mnemonic": "ldr",
+        "operands": "x21, [sp, #0x10]"
+      },
+      {
+        "address": "ffffffc08003b890",
+        "word": "a8c37bfd",
+        "mnemonic": "ldp",
+        "operands": "x29, x30, [sp], #0x30"
+      },
+      {
+        "address": "ffffffc08003b894",
+        "word": "f85f8e5e",
+        "mnemonic": "ldr",
+        "operands": "x30, [x18, #-0x8]!"
+      },
+      {
+        "address": "ffffffc08003b898",
+        "word": "d50323bf",
+        "mnemonic": "autiasp",
+        "operands": ""
+      },
+      {
+        "address": "ffffffc08003b89c",
+        "word": "d65f03c0",
+        "mnemonic": "ret",
+        "operands": ""
+      }
+    ],
+    "configuration_delta_only_cnp": true,
+    "cnp_capability_callback_absent": true,
+    "resume_cnp_enable_call_absent": true,
+    "resume_disassembly": {
+      "path": "work/kernel-ack-6.18/usb2-no-cnp/compiled-tests/__cpu_suspend_exit.txt",
+      "sha256": "d60b7f38ac405f3a13e5e4fb4689e4ca268ddf737e6af82541a42fbda61b6807"
+    },
+    "cnp_symbols": {
+      "path": "work/kernel-ack-6.18/usb2-no-cnp/compiled-tests/cnp-symbol-comparison.txt",
+      "sha256": "8c4d85a2980b65a408fccfd9e3e2d27deefd92c48c73ff58f297d250cca24d62"
+    },
+    "cnp_guard_sources": {
+      "arch/arm64/include/asm/cpucaps.h": "9b38f004988f80b9280aed7345266f61a68b1b394de39737edc09d0dd6f4a217",
+      "arch/arm64/include/asm/alternative-macros.h": "58a10ad5cac59d6b47d6a8387ff20aad2844d65a705121df6391a851702c62d9",
+      "arch/arm64/include/asm/cpufeature.h": "76598f7645b9241a85fedd7d837a2ea1f2df7cdda3d9c2e6d54ca672867829ce",
+      "arch/arm64/include/asm/mmu_context.h": "f636996df82d060f597c41981a2e27903588aa977f9835ad660d83c548d8e0ff",
+      "arch/arm64/kernel/cpufeature.c": "6554aa4188aab76eb85dc9fdfee47472056bb85bd9410c6322a75930e36b613f",
+      "arch/arm64/kernel/suspend.c": "2344fbaae094fbebecae26a674f71fe623c90fa58aa82e395e2ce92fd028e46e"
+    }
+  },
+  "limits": [
+    "No host fixture or guest execution is performed by this static proof. Historical 12-case/446-assertion tests cover both CnP values and both ordering guards; they retain their original configuration scope.",
+    "The unchanged source computes TTBR1 by preserving existing non-ASID bits. This proof shows kernel CnP activation is disabled, not that arbitrary incoming firmware register bits are forcibly cleared.",
+    "Actual observed TTBR0/TTBR1 CnP and ASID readbacks require the separate fresh isolated-system proof and physical trial. The candidate board Image is not claimed to have booted in QEMU.",
+    "Full source-manifest, unchanged DT/runtime and artifact packaging gates remain separate preparation requirements."
+  ]
+}

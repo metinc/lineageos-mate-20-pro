@@ -1,0 +1,58 @@
+diff --git a/cros_gralloc/cros_gralloc_driver.cc b/cros_gralloc/cros_gralloc_driver.cc
+index 706dee9..0cc884d 100644
+--- a/cros_gralloc/cros_gralloc_driver.cc
++++ b/cros_gralloc/cros_gralloc_driver.cc
+@@ -7,6 +7,7 @@
+ #include "cros_gralloc_driver.h"
+ 
+ #include <cstdlib>
++#include <cstring>
+ #include <cutils/properties.h>
+ #include <fcntl.h>
+ #include <hardware/gralloc.h>
+@@ -116,6 +117,35 @@ static struct driver *init_try_node(int idx, char const *str)
+ 	return drv;
+ }
+ 
++/* Select the KMS allocator explicitly when a GPU render node is also present.
++ * The property is opt-in: other products retain the upstream probing order.
++ * Do not silently fall back to a GPU node when the requested display is absent.
++ */
++static struct driver *init_try_named_card(const char *driver_name)
++{
++	for (uint32_t i = DRM_CARD_NODE_START; i < DRM_CARD_NODE_START + DRM_NUM_NODES; i++) {
++		char *node;
++		if (asprintf(&node, "%s/card%u", DRM_DIR_NAME, i) < 0)
++			return nullptr;
++		int fd = open(node, O_RDWR | O_CLOEXEC);
++		free(node);
++		if (fd < 0)
++			continue;
++		drmVersionPtr version = drmGetVersion(fd);
++		bool match = version && version->name && !strcmp(version->name, driver_name);
++		if (version)
++			drmFreeVersion(version);
++		if (match) {
++			struct driver *drv = drv_create(fd, NULL);
++			if (drv)
++				return drv;
++		}
++		close(fd);
++	}
++	ALOGE("No usable DRM card for requested driver '%s'", driver_name);
++	return nullptr;
++}
++
+ static struct driver *init_try_nodes()
+ {
+ 	/*
+@@ -126,6 +156,9 @@ static struct driver *init_try_nodes()
+ 	 */
+ 
+ 	struct driver *drv;
++	char named_driver[PROPERTY_VALUE_MAX];
++	if (property_get("vendor.minigbm.drm_driver", named_driver, "") > 0)
++		return init_try_named_card(named_driver);
+ 	char const *render_nodes_fmt = "%s/renderD%d";
+ 	char const *card_nodes_fmt = "%s/card%d";
+ 	uint32_t num_nodes = DRM_NUM_NODES;

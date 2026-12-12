@@ -1,0 +1,60 @@
+From: Mate20Pro local port
+Subject: [PATCH] usb: hisi: preserve tested VREGBYPASS clear during PHY init
+
+Reference base: Coconutat/android_kernel_huawei_kirin980
+e8787d9a77f81aa0a4a65e7b6ff18b12322b553d
+
+Translate the isolated register policy already tested in the user's
+EMUI 9.1.0.358 binary kernel. The call remains after the USB supply is
+enabled and before the controller and PHY are released. The existing
+clear-bit helper preserves all other register bits.
+
+This source patch has been apply-checked, not compiled or hardware-tested.
+It does not carry the binary image's diagnostic PHY logger. See
+docs/kernel-port.md for provenance and the independent kernel build gate.
+
+diff --git a/drivers/usb/dwc3/hisi/dwc3-mar.c b/drivers/usb/dwc3/hisi/dwc3-mar.c
+--- a/drivers/usb/dwc3/hisi/dwc3-mar.c
++++ b/drivers/usb/dwc3/hisi/dwc3-mar.c
+@@ -1220,13 +1220,12 @@
+ 	usb_dbg("-\n");
+ }
+ 
+-static void config_usbphy_power(void __iomem *sctrl_base)
+-{
+-	volatile uint32_t scdeepsleeped;
+-
+-	scdeepsleeped = (uint32_t)readl(SCTRL_SCDEEPSLEEPED + sctrl_base);
+-	if ((scdeepsleeped & (1 << 7)) != 0)
+-		usb3_sc_misc_reg_setbit(12, 0x60c);
++static void config_usbphy_power(void)
++{
++	/* Preserve the verified LYA USB repair: clear VREGBYPASS after
++	 * the 3.3 V supply is enabled and before controller/PHY release.
++	 */
++	usb3_sc_misc_reg_clrbit(12, 0x60c);
+ }
+ 
+ static int mar_usb3phy_init(struct hisi_dwc3_device *hisi_dwc3)
+@@ -1234,12 +1233,10 @@
+ 	int ret;
+ 	static int flag = 0;
+ 	void __iomem *pericfg_base;
+-	void __iomem *sctrl_base;
+ 
+ 	usb_dbg("+\n");
+ 
+ 	pericfg_base = hisi_dwc3->pericfg_reg_base;/*lint !e529 */
+-	sctrl_base = hisi_dwc3->sctrl_reg_base;
+ 
+ 	if (!hisi_dwc3_is_powerdown()) {
+ 		usb_dbg("already release, just return!\n");
+@@ -1249,7 +1246,7 @@
+ 	usb_dbg(":DP_AUX_LDO_CTRL_USB enable\n");
+ 	usb3_phy_33v_enable(hisi_dwc3);
+ 
+-	config_usbphy_power(sctrl_base);
++	config_usbphy_power();
+ 
+ 	ret = dwc3_misc_ctrl_get(MICS_CTRL_USB);
+ 	if (ret) {

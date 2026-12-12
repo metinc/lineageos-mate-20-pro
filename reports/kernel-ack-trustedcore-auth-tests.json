@@ -1,0 +1,32 @@
+{
+  "status": "wire_crc_and_scrambling_port_passed_host_sanitizers_and_arm64_compile",
+  "fixtures": 256,
+  "rejected_single_bit_corruptions": 6720,
+  "rejected_wrong_checksum_keys": 256,
+  "sanitized_host_returncode": 0,
+  "arm64_compile_returncode": 0,
+  "inputs": {
+    "scripts/verify_ack_trustedcore_auth.py": "84d70d104dcce72fb900a6e4c2b96dad4b10a6e0506b3eea3363c412287489c8",
+    "work/kernel/source-restored/drivers/hisi/tzdriver/security_auth_enhance.c": "70c08470fa38a91c156350c31b906fe9712243ee34b3d4e86af58dbe068cc67d",
+    "work/kernel/source-restored/drivers/hisi/tzdriver/teek_ns_client.h": "42c66d200c586f21b04d1b8814da5daf88c464cb8a9bd38ae0d99d9fa770cdeb",
+    "device/huawei/lya/ack/tee/lya-trustedcore-auth.h": "a31cbbcb6c772c6527e76c0f00e46272633b010ea8c030595242f7d29973ebcd",
+    "device/huawei/lya/ack/tee/lya-trustedcore-abi.h": "24f472423a5b745510c259b5efe9ebfb72df3bd6bb23bb0a09adff912cb310e6",
+    "scripts/tests/ack-trustedcore-auth-test.c": "47d58435a9e0e3209defc9b2200e6f259581840171ca1ea6cb7be8bfeb4f39c4",
+    "work/kernel-ack-6.18/tee-port/auth/fixtures.bin": "ac06c8bbc9a5a1acb44e5649a05e42763c206e04c5127b32fe03bb48afe05055",
+    "work/kernel-ack-6.18/tee-port/auth/legacy-auth.h": "5fb3a11cd8b18d25abcbc19b08b7a1e1c1acbb4db002b6ef2f1593cd3fc98250",
+    "work/kernel-ack-6.18/tee-port/auth/include/linux/crc32.h": "d2235f89963f255cc94f68c2f9f32f98ffc4d2d4d50bd2a642f373dc4e574b78",
+    "work/kernel-ack-6.18/bazel-bin/devices/huawei/lya/ufs/lya_android_init_config/out_dir/.config": "ed3958d2cee60cb7ce7de94f992e024f6b42d2ee835f8adbb72311c654865665",
+    "work/kernel-ack-6.18/display-kernel/include/linux/crc32.h": "1e9d1d38fecd017f477975f5da59a6ae6c81e9b55274c33dc1f39302ac6ce9ca",
+    "work/kernel-ack-6.18/prebuilts/clang/host/linux-x86/clang-r584948c/bin/clang": "15261046b6ea9504da0ae57b9d65ebc869ab1942aecb1af2819762b9b5251957",
+    "work/kernel-ack-6.18/tee-port/auth/kernel-probe.o": "4f3c93d9f9a35a429156146ba9cb48133a54ebd9b3d77d353b175b9e88a17d3a",
+    "reports/kernel-ack-trustedcore-abi-tests.json": "e009a8549c083b2310cec3245241bde977572d8c79b3600274d3c8e16f8aca12"
+  },
+  "hardware_tested": false,
+  "firmware_calls_made": false,
+  "limits": [
+    "Only the wire CRC and operation/PID scrambling primitives are ported.",
+    "Session discovery, token/timestamp validation, crypto exchange, CFC, shared queues and TEE agents remain unimplemented.",
+    "Host CRC uses an independent scalar backend checked against synthetic zlib fixtures; native compilation uses ACK crc32_le.",
+    "No full kernel integration, firmware interoperability, Keymaster or Android boot claim."
+  ]
+}

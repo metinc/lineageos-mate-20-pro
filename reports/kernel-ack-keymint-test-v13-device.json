@@ -1,0 +1,633 @@
+{
+  "status": "android17_netbpfload_passed_netd_getsockopt_selftest_aborted",
+  "before_boot_id": "4ef686e3-76a8-419b-b901-0c67dafe17c1",
+  "battery_capacity": 79,
+  "battery_temperature": 250,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "3b4674a9d7af97b22c81acdf5d9f287db75fdba8e50c9e3c0a956bf915262a1e",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-0af02389bdce/kernel.img",
+  "kernel_sha256": "0af02389bdce2e9c87dade888f4d2126e3d850c2a0b14b1d15c81350d974b82d",
+  "kernel_build_id": "3d4861b330d8231531171a0015833925b8dbeb49",
+  "system_image": {
+    "path": "artifacts/android17-keymint-software-test-317e780c7ef2/system.img",
+    "sha256": "317e780c7ef200cef5d67834a83d1382fa46bb2e32c0bd3c4fe54c7bb8937384",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "186b0bbc4d3b81e4df4b495a696ef806853433b22d83ace7b882f1fca5c53323",
+  "flash_started_utc": "2026-11-12T16:51:48.374589+00:00",
+  "flash_returncode": 0,
+  "flash_output": "4ef686e3-76a8-419b-b901-0c67dafe17c1\n79\n250\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.143 secs (175984783 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "a72aa46b-638a-47b9-81d3-4f70543888cb",
+  "live_build_id_verified": true,
+  "live_dtb_verified": true,
+  "kernel_tainted": 0,
+  "root_usb_verified": true,
+  "mount_test_returncode": 0,
+  "mount_test_sha256": "215632aecde35c89b03d8bdd3d6a3c3b5eec96e3c23b45c323c6f1661e68295c",
+  "readonly_mounts_verified": true,
+  "reference_restored_and_ramdisk_unchanged": true,
+  "hhee_early_token_query_status": 0,
+  "early_token_dmesg_sha256": "f22f12869ba3638a16e150f66034edae3689e2e4d1c49da5f35ba87694460b6f",
+  "bpf_probe_report": "reports/kernel-ack-bpf-hhee-v13-device.json",
+  "bpf_probe_report_sha256": "e30eaf430ad0c5d30dfef8fdd7db500c976e8318206a2fd22bd707b88ed118ee",
+  "native_bpf_jit_execution_verified": true,
+  "simultaneous_jit_executions_verified": 64,
+  "socket_filter_exec_inheritance_verified": true,
+  "handoff_requested_utc": "2026-11-12T17:01:37.650138+00:00",
+  "handoff_request_returncode": 0,
+  "handoff_request_output": "",
+  "android17_sdk": 37,
+  "android17_pid1_verified": true,
+  "android17_selinux": "Enforcing",
+  "android17_usb_shell_verified": true,
+  "android_netbpfload_verified": true,
+  "android_netbpfload_programs": [
+    {
+      "path": "/sys/fs/bpf/tethering/prog_offload_schedcls_tether_downstream6_ether",
+      "id": 51,
+      "jit_bytes": 2172,
+      "translated_bytes": 3384
+    },
+    {
+      "path": "/sys/fs/bpf/tethering/prog_offload_schedcls_tether_upstream6_ether",
+      "id": 52,
+      "jit_bytes": 2268,
+      "translated_bytes": 3536
+    },
+    {
+      "path": "/sys/fs/bpf/tethering/prog_offload_schedcls_tether_downstream6_rawip",
+      "id": 53,
+      "jit_bytes": 2308,
+      "translated_bytes": 3472
+    },
+    {
+      "path": "/sys/fs/bpf/tethering/prog_offload_schedcls_tether_upstream6_rawip",
+      "id": 54,
+      "jit_bytes": 2412,
+      "translated_bytes": 3632
+    },
+    {
+      "path": "/sys/fs/bpf/tethering/prog_offload_schedcls_tether_downstream4_rawip",
+      "id": 55,
+      "jit_bytes": 4796,
+      "translated_bytes": 7664
+    },
+    {
+      "path": "/sys/fs/bpf/tethering/prog_offload_schedcls_tether_upstream4_rawip",
+      "id": 56,
+      "jit_bytes": 4796,
+      "translated_bytes": 7648
+    },
+    {
+      "path": "/sys/fs/bpf/tethering/prog_offload_schedcls_tether_downstream4_ether",
+      "id": 57,
+      "jit_bytes": 4348,
+      "translated_bytes": 7144
+    },
+    {
+      "path": "/sys/fs/bpf/tethering/prog_offload_schedcls_tether_upstream4_ether",
+      "id": 58,
+      "jit_bytes": 4348,
+      "translated_bytes": 7128
+    },
+    {
+      "path": "/sys/fs/bpf/net_shared/prog_clatd_schedcls_ingress6_clat_ether",
+      "id": 63,
+      "jit_bytes": 1900,
+      "translated_bytes": 3032
+    },
+    {
+      "path": "/sys/fs/bpf/net_shared/prog_clatd_schedcls_ingress6_clat_rawip",
+      "id": 64,
+      "jit_bytes": 1500,
+      "translated_bytes": 2344
+    },
+    {
+      "path": "/sys/fs/bpf/net_shared/prog_clatd_schedcls_egress4_clat_rawip",
+      "id": 65,
+      "jit_bytes": 1316,
+      "translated_bytes": 2080
+    },
+    {
+      "path": "/sys/fs/bpf/net_shared/prog_dscpPolicy_schedcls_set_dscp_ether",
+      "id": 67,
+      "jit_bytes": 2456,
+      "translated_bytes": 4072
+    },
+    {
+      "path": "/sys/fs/bpf/netd_shared/prog_netd_ingress_stats",
+      "id": 69,
+      "jit_bytes": 6556,
+      "translated_bytes": 10608
+    },
+    {
+      "path": "/sys/fs/bpf/netd_shared/prog_netd_egress_stats",
+      "id": 70,
+      "jit_bytes": 9300,
+      "translated_bytes": 14800
+    },
+    {
+      "path": "/sys/fs/bpf/netd_shared/prog_netd_skfilter_egress_xtbpf",
+      "id": 71,
+      "jit_bytes": 548,
+      "translated_bytes": 648
+    },
+    {
+      "path": "/sys/fs/bpf/netd_shared/prog_netd_skfilter_ingress_xtbpf",
+      "id": 72,
+      "jit_bytes": 436,
+      "translated_bytes": 496
+    },
+    {
+      "path": "/sys/fs/bpf/netd_shared/prog_netd_schedact_ingress_account",
+      "id": 73,
+      "jit_bytes": 444,
+      "translated_bytes": 512
+    },
+    {
+      "path": "/sys/fs/bpf/netd_shared/prog_netd_skfilter_allowlist_xtbpf",
+      "id": 74,
+      "jit_bytes": 252,
+      "translated_bytes": 240
+    },
+    {
+      "path": "/sys/fs/bpf/netd_shared/prog_netd_skfilter_denylist_xtbpf",
+      "id": 75,
+      "jit_bytes": 180,
+      "translated_bytes": 144
+    },
+    {
+      "path": "/sys/fs/bpf/netd_shared/prog_netd_cgroupsock_inet_create",
+      "id": 76,
+      "jit_bytes": 812,
+      "translated_bytes": 1128
+    },
+    {
+      "path": "/sys/fs/bpf/netd_shared/prog_netd_cgroupsockrelease_inet_release",
+      "id": 77,
+      "jit_bytes": 140,
+      "translated_bytes": 80
+    },
+    {
+      "path": "/sys/fs/bpf/netd_shared/prog_netd_bind4_inet4_bind",
+      "id": 78,
+      "jit_bytes": 780,
+      "translated_bytes": 928
+    },
+    {
+      "path": "/sys/fs/bpf/netd_shared/prog_netd_bind6_inet6_bind",
+      "id": 79,
+      "jit_bytes": 780,
+      "translated_bytes": 928
+    },
+    {
+      "path": "/sys/fs/bpf/netd_shared/prog_netd_connect4_inet4_connect",
+      "id": 80,
+      "jit_bytes": 68,
+      "translated_bytes": 16
+    },
+    {
+      "path": "/sys/fs/bpf/netd_shared/prog_netd_connect6_inet6_connect",
+      "id": 81,
+      "jit_bytes": 68,
+      "translated_bytes": 16
+    },
+    {
+      "path": "/sys/fs/bpf/netd_shared/prog_netd_recvmsg4_udp4_recvmsg",
+      "id": 82,
+      "jit_bytes": 68,
+      "translated_bytes": 16
+    },
+    {
+      "path": "/sys/fs/bpf/netd_shared/prog_netd_recvmsg6_udp6_recvmsg",
+      "id": 83,
+      "jit_bytes": 68,
+      "translated_bytes": 16
+    },
+    {
+      "path": "/sys/fs/bpf/netd_shared/prog_netd_sendmsg4_udp4_sendmsg",
+      "id": 84,
+      "jit_bytes": 68,
+      "translated_bytes": 16
+    },
+    {
+      "path": "/sys/fs/bpf/netd_shared/prog_netd_sendmsg6_udp6_sendmsg",
+      "id": 85,
+      "jit_bytes": 68,
+      "translated_bytes": 16
+    },
+    {
+      "path": "/sys/fs/bpf/netd_shared/prog_netd_getsockopt_prog",
+      "id": 86,
+      "jit_bytes": 276,
+      "translated_bytes": 336
+    },
+    {
+      "path": "/sys/fs/bpf/netd_shared/prog_netd_setsockopt_prog",
+      "id": 87,
+      "jit_bytes": 124,
+      "translated_bytes": 96
+    }
+  ],
+  "netd_failure_function": "android::net::getsockoptTest()",
+  "android_shutdown_reason": "reboot,netd1shot-fail",
+  "surfaceflinger_started": false,
+  "zygote_started": false,
+  "reference_return_verified": true,
+  "reference_boot_id_after": "63993536-0b5f-4287-9546-7cef2c41165d",
+  "reference_return_utc": "2026-11-12T17:11:11.186927+00:00",
+  "evidence_files": {
+    "work/kernel-ack-6.18/keymint-test-v13-device/android-handoff-current.jpg": {
+      "sha256": "c4f1866d41b09f6a8b3ae1833ceb0b9bac7d8b1d442c70d6a1458f0c8fcc8f2b",
+      "bytes": 557691
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/android-handoff.mkv.helper.log": {
+      "sha256": "5898f99e84558cf761691ecd8aef7627c21b9847c0c87e9fc5428d1b86bbfadd",
+      "bytes": 463
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/android-handoff.mkv.supervisor.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/android-logcat-stream.txt": {
+      "sha256": "1a02c6b24a37ced2408509589d89ef3c9e0daf136a53c9da7be26d046f418d90",
+      "bytes": 586513
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/android-observer-supervisor.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/android-observer-worker.log": {
+      "sha256": "374d0f469b1c048544646e0758696514c3da9c7994fced92f7670356522d7110",
+      "bytes": 1136
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/android-segment-2.mkv.helper.log": {
+      "sha256": "9af0ab5115be13eb5083d780cf3746e8eea06a9a0b5e27b76fdad8c6cfaa7150",
+      "bytes": 364
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/android-segment-2.mkv.supervisor.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/android-segment-3.mkv.helper.log": {
+      "sha256": "a1ae068b28473155c76e74684f822fe09ab5637d97933f088a2f003af70b100e",
+      "bytes": 364
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/android-segment-3.mkv.supervisor.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/android-segment-4.mkv.helper.log": {
+      "sha256": "f8a73f59c0cf630a370a10ba4ff04f80591684ebf232eec3a91cfe0671883928",
+      "bytes": 364
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/android-segment-4.mkv.supervisor.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/android-services-before-loader.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/bpf-native-dmesg.txt": {
+      "sha256": "6fa8fb566d68eaaafc1816a4b033f63702ba3c79b95749464fdfab9d4a83edf5",
+      "bytes": 121753
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/bpf-native.txt": {
+      "sha256": "9a0978820504a7d01206f14d47c6b837edd4b4addde0612c3f27eef66886cd63",
+      "bytes": 497
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/bpf-probe-host.log": {
+      "sha256": "76aaebc74184a10c01f54034d1a697be320b897e244173a9850e206d0bb3bc71",
+      "bytes": 846
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/bpf-probe.sh": {
+      "sha256": "4113c0a6afca5044240ca06a48a707805bf6444d8a8464c4ed7b85220530be33",
+      "bytes": 1321
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/camera-segments-supervisor.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/camera-segments-worker.log": {
+      "sha256": "b9ac9287938592c0edcc9c598f893b99d915db240b19bd71bbca40e829718ef7",
+      "bytes": 1116
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/capture-segments.py": {
+      "sha256": "7e7fcfcc81ee79dd0670e70c003bcec7f0ad07ad7ad14152f26dc99a58ee125e",
+      "bytes": 1526
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/check-image.sh": {
+      "sha256": "215632aecde35c89b03d8bdd3d6a3c3b5eec96e3c23b45c323c6f1661e68295c",
+      "bytes": 8477
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/dmesg-after-mounts.txt": {
+      "sha256": "1aa03d513cd6a2d0318b8e88f52be2b0cfef92ce9daca1f87781ce5e3ea191eb",
+      "bytes": 93152
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/early-token-dmesg.txt": {
+      "sha256": "f22f12869ba3638a16e150f66034edae3689e2e4d1c49da5f35ba87694460b6f",
+      "bytes": 90007
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/flash-host.log": {
+      "sha256": "35f95ddfec703b8dc342ec424a6b385d2cbfb168f0b1f0be789874c25d41338b",
+      "bytes": 412
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/flash.sh": {
+      "sha256": "ea29578e330ff24cb2da28f7e8f3a6311d8231bad2a93248b2f88fa52ea06886",
+      "bytes": 1450
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/handoff-host.log": {
+      "sha256": "201e630080640e904b6e5c72d38e62489c4f408984e988a71ae03e123e169750",
+      "bytes": 197
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/handoff-last-adb-00.txt": {
+      "sha256": "a3464ada5ff24e7ae6ccfebe45232c9704dd1f9ec9070f25d447ae190a0caa5e",
+      "bytes": 122510
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/handoff-last-adb-01.txt": {
+      "sha256": "a9c0d06a78e3eee0f7c234d70918f3285355e0f23d8f6e593aac5483aa9d08af",
+      "bytes": 122639
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/handoff-last-adb-02.txt": {
+      "sha256": "fec860a90a57688edc3a96123ff5e5ab14f00ac4df33596e4878ab6f0c84291c",
+      "bytes": 122768
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/handoff-last-adb-03.txt": {
+      "sha256": "245f21cd9e81e2e8d69cf18a34348130a404eb72125224ef944c204d38fce1c2",
+      "bytes": 122897
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/handoff-last-adb-04.txt": {
+      "sha256": "90dd4bf6b257999b17e7ed22505a9260b55a161f4f540fa942205a985f1c6e0f",
+      "bytes": 123026
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/handoff-last-adb-05.txt": {
+      "sha256": "3faa875ece009582efa66802946be5ae4e130a938d460a54c4f1290a66b48d73",
+      "bytes": 123155
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/handoff-last-adb-06.txt": {
+      "sha256": "279176816b24b793b10d9e57db6f7c407a632033b8feee32abb7b3b65830cce4",
+      "bytes": 123284
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/handoff-last-adb-07.txt": {
+      "sha256": "4e2096d22b74498e68557f64ad0b6b1f6bbb49e0b7235e1845262dd16c9b7d09",
+      "bytes": 123413
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/handoff-last-adb-08.txt": {
+      "sha256": "49a9f470bb402f2493c9b3a1c931f4d3e6953458c0c2cab703a04e71aaea391c",
+      "bytes": 123542
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/handoff-last-adb-09.txt": {
+      "sha256": "0eac7ce488bda0348c745b3b62bcba8c4a8b59957b3df23284d337dca8c3693f",
+      "bytes": 123671
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/handoff-last-adb-10.txt": {
+      "sha256": "c5fe9755a8028783923735455a9942df740dbf1c7f38a1babeb2134fc671f784",
+      "bytes": 123800
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/handoff-last-adb-11.txt": {
+      "sha256": "56bd08626e8b5dfd59850f428e31ec0d870688ed4cf457ebda4318117b230a76",
+      "bytes": 123929
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/handoff-last-adb-12.txt": {
+      "sha256": "40d16be77aa61ac866261834481e1e1a15df7a795cccf552b4b67efe69edc926",
+      "bytes": 124058
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/handoff-last-adb-13.txt": {
+      "sha256": "b197a7451ebaeb415429d116c4fe6f5533a72ff86a6705d10f8d9cedc931df6b",
+      "bytes": 124187
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/handoff-last-adb-14.txt": {
+      "sha256": "3d28460aff286f9e80b9cd7a6cf9d6d73a61fcac7984fe898c1473ba7ba68bad",
+      "bytes": 124316
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/handoff-last-adb-15.txt": {
+      "sha256": "f4d1ab140ddf90fff08d06ee3abd482039c8103a15b08d91e6a417e17975265a",
+      "bytes": 124445
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/handoff-last-adb-16.txt": {
+      "sha256": "36205a019aeb87912d7b0c964c4f44447716d3b4084df28fdffc319af1d3e108",
+      "bytes": 124574
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/handoff-last-adb-17.txt": {
+      "sha256": "4364e9da3fe277ab179a8c3c2310d47203728b5660fce6e0306b37228e18c110",
+      "bytes": 124703
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/handoff-last-adb-18.txt": {
+      "sha256": "d853a51883234913d89cb6912d8bead38a88773741c2d69ac20d9d29519dce5b",
+      "bytes": 124832
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/handoff-last-adb-19.txt": {
+      "sha256": "746c73d0fe9c017d18e9627cdf246158a59cafd53b3df39c68c7b29eb15c28a8",
+      "bytes": 124961
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/identity.txt": {
+      "sha256": "345169b2c376662ca54f29c9ac5a66d98a0d734490b8f2cd791883c802905c99",
+      "bytes": 83
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-00-kernel-buffer.txt": {
+      "sha256": "a3108383c9911ae3505315850c47bd174d3e397fcc4ec29f2a5f8bcc1f725016",
+      "bytes": 261145
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-00-logcat.txt": {
+      "sha256": "669bc505620956d388284645fe0053f5145ffbef9479a2a794c55e62236bf5b1",
+      "bytes": 318565
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-00-mounts-memory.txt": {
+      "sha256": "905ac28e2bbb659905b7fc6bb4a820a3f624396a7506a3a5458d700b3af9015f",
+      "bytes": 6377
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-00-state.txt": {
+      "sha256": "dac63c5f437b18417da86e64947b1a9d2474c386581d30ae673230bb37088468",
+      "bytes": 14766
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-01-kernel-buffer.txt": {
+      "sha256": "58e57acd2aef8d10c32b113b3da21a0c971fca0d5a1076ac4d5e1796e00fd7f9",
+      "bytes": 290279
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-01-logcat.txt": {
+      "sha256": "03eaf4eb3ce230fb44ec4f8c5a0dab18027eb83dd2a2a4d859c084fb79bd1f30",
+      "bytes": 364883
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-01-mounts-memory.txt": {
+      "sha256": "1ffada0f9508eb97a45d75ebea5da6cef1d3bd0e76118716eba83ab267aaf903",
+      "bytes": 7113
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-01-state.txt": {
+      "sha256": "b0ec8191b8ff398f42108a8bf7c72f0af8f657c7d234172fd70706f2371bdcb4",
+      "bytes": 14777
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-02-kernel-buffer.txt": {
+      "sha256": "b97aff055c0eb17ef7c814a92f01fdb9968be6e5f258fcf984c71b70c5bbcb95",
+      "bytes": 293487
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-02-logcat.txt": {
+      "sha256": "dd4c90a1ae3cb93b9374f07c89e22ec78f2ea134fd922802b3ae17bf239b544f",
+      "bytes": 372338
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-02-mounts-memory.txt": {
+      "sha256": "298bdb00a00c1d5479e149d92fd68e429dde397fe41b006e704f82cbaf435b14",
+      "bytes": 7113
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-02-state.txt": {
+      "sha256": "c412bde3429add82e80eaa535cdb545151071741bd13d598b70de70d9e2ff684",
+      "bytes": 14786
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-03-kernel-buffer.txt": {
+      "sha256": "22d3aecb2623ed4225d266c86d651d2d6f3589eeeb668c1dbdbf6e2527844857",
+      "bytes": 295819
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-03-logcat.txt": {
+      "sha256": "d657cc18c1b56a2434637877d11a3a4629fbc4b032dea2221099df01413ca3d5",
+      "bytes": 378802
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-03-mounts-memory.txt": {
+      "sha256": "4e05bc9f141b08389488d297f5bf8effca32d246f022d4a0aea843fd4cc1e741",
+      "bytes": 7113
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-03-state.txt": {
+      "sha256": "a78934bd8f6194ab9d033917c9200523a72c425e82c8e612d977bd89dd815055",
+      "bytes": 14786
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-04-kernel-buffer.txt": {
+      "sha256": "db8dc3894db633bd7bdd5b6b011c0380a621c04f0601c1398e50d7265baf0df5",
+      "bytes": 298463
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-04-logcat.txt": {
+      "sha256": "6f8b3df3e86ee95d2cbd400d2cbb9bdcee5640e35dc7cc632e603b44391f163b",
+      "bytes": 385693
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-04-mounts-memory.txt": {
+      "sha256": "69978f12578c66529e715394a2d7ded56b6e9d7bd32f091ea2e3de98fcf78d6c",
+      "bytes": 7113
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-04-state.txt": {
+      "sha256": "21ed2fb06b4d9d992aa928168e47a5f1333132260f080603b69636f19fb9d322",
+      "bytes": 14786
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-05-kernel-buffer.txt": {
+      "sha256": "c3595a3672c005e434293c9bb7ffe545644cac33feec19d00b6c10be6e04adc1",
+      "bytes": 301679
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-05-logcat.txt": {
+      "sha256": "575fb2401682149d86a74bf089bf653814b5043920cab349cf0f08a177b64073",
+      "bytes": 393040
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-05-mounts-memory.txt": {
+      "sha256": "659fa82e8676e0a12a29a616d561428a3848b34119da376bf233101741ab7328",
+      "bytes": 7113
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-05-state.txt": {
+      "sha256": "e388c7ec295fd7b9c8f1ec64c312ca0ffb89ff0592707b118c750cfa31428362",
+      "bytes": 14777
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-06-kernel-buffer.txt": {
+      "sha256": "d49887d9268b75ea26496063dbb947678198fb9ce4b6128ce048c7586e8cfe2a",
+      "bytes": 304358
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-06-logcat.txt": {
+      "sha256": "c4ccd47ec4bbe584a92c3fccf2fb51b332ec9ba569a56ed4eb89f5ff05b77ad9",
+      "bytes": 399851
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-06-mounts-memory.txt": {
+      "sha256": "8736bd43648219abab7d32da16715edbfc8e708974e0b5f0b62ca315e3638e45",
+      "bytes": 7113
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-06-state.txt": {
+      "sha256": "1ea38f42d9ee20378ef07e510e9b3f8687346af799ecfab4bbb4c718a0659490",
+      "bytes": 14771
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-07-kernel-buffer.txt": {
+      "sha256": "48ea94170c7217f2e4820ca01a1bb55d3c0ff4a5e6e342d8e16a0efead4c2eaf",
+      "bytes": 306392
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-07-logcat.txt": {
+      "sha256": "817b2aa1a71cb3f0e6361e5d7b8add2f2bf70d43c0267d12e1d1a7c6e8cbbd73",
+      "bytes": 406132
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-07-mounts-memory.txt": {
+      "sha256": "e0654a0132bd5fee393a35fa53beaaafccb48a12936c1b9fe9e9f8c88cebd3fc",
+      "bytes": 7113
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-07-state.txt": {
+      "sha256": "26d8ad9545cd637f082e2ddfdd1cdfc66b799b893f4ef2047b85e88732292471",
+      "bytes": 14771
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-08-kernel-buffer.txt": {
+      "sha256": "e568165327681e18683c6ca16eca397b28d58667d26aac45ce02801e88c36ff2",
+      "bytes": 338510
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-08-logcat.txt": {
+      "sha256": "359ceab32cc1ac652f4e03930e98b9ea93ad6dc3b8714b1fe239f37b969928a8",
+      "bytes": 517700
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-08-mounts-memory.txt": {
+      "sha256": "251f681e56fc72a12e34279fc67dd6fb7995310a60ea1531d6a4247517e20e33",
+      "bytes": 7277
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/late-08-state.txt": {
+      "sha256": "cf5b0d4f284f6e5312bded4585435e13e4f8cd6c873fdc8b734f24c04e256873",
+      "bytes": 23687
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/live.dtb": {
+      "sha256": "97d1d0cd2f094fde07059c9652b9b5def6f151b7c885be6a170a49d2efce2a98",
+      "bytes": 8254
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/monitor-worker.py": {
+      "sha256": "7fb8375157f7684fc6037fac86fa96b34d0db667c26f2e23fb1b28cb90fd9055",
+      "bytes": 1203
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/notes.bin": {
+      "sha256": "6a86fe78486c22fa41ff3385fddd8047ebe9ea6bc8aa5d82cc670e398011d81d",
+      "bytes": 84
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/observe-late.py": {
+      "sha256": "dd836c49ce668f753556efb012b6e6924bcb45f930bdd6ba2bab46bac4348f7d",
+      "bytes": 3717
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/readonly-mounts.txt": {
+      "sha256": "c41c4f6b839e018de97e2ddfd9a5af2634bef5f69d02ca971fa6ada0fe521871",
+      "bytes": 3602
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/reboot.log": {
+      "sha256": "ce8bafb38615aeb5d44ebbabe78ec14ac35a5de87bdc5ad5ea82a72656024ce4",
+      "bytes": 4
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/reference-return-verified.txt": {
+      "sha256": "3faa1bc6e58027c863f9d0dbc0848e82c7b20b864793750caa873e919ce9d0e4",
+      "bytes": 276
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/restore-before-handoff.log": {
+      "sha256": "86c0c71eaa81360fbe306c7fb03e9216f81d211600d6ef4246101902d3321724",
+      "bytes": 350
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/restore-before-handoff.sh": {
+      "sha256": "f459a2558b228e2ee8798b5f1b3d840daedbb343f069b1d0b70fdecdcc86c0b6",
+      "bytes": 1943
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/run-bpf-probe.py": {
+      "sha256": "b7891faf605a3e8117946dec3240f3282e02b2a1ef0f714aba71ed38bfda439f",
+      "bytes": 3922
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/run-handoff.py": {
+      "sha256": "8c297d72d4cfca3eb211f7a74c4ca84b2fc7516d65efde6f6f4d7e402d5fd3ad",
+      "bytes": 1350
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/verify-startup.log": {
+      "sha256": "b2cc70f6cf2494062d229bfe140789077f2558af749c07f7f5d40b1e9ad997c4",
+      "bytes": 3638
+    },
+    "work/kernel-ack-6.18/keymint-test-v13-device/verify-startup.py": {
+      "sha256": "4797a31a30b92a09dfc7e4b7c38c218e393ddaeff9b148c7528bdf26a8318a0c",
+      "bytes": 2519
+    }
+  },
+  "netd_failure_frame_offset": 376,
+  "netd_failure_call_site": "first 8-byte SO_ANDROID_DROP_REASON getsockopt returned nonzero; errno not recorded",
+  "netd_failure_callsite_pc": "0x93b8",
+  "netd_library_build_id": "79d61b479b74aa68f47ca16c211a8610"
+}

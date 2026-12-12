@@ -1,0 +1,3 @@
+# Platform init releases the boot wake lock after the matched services start.
+on property:ro.boot.lya_system_pm=1 && property:sys.boot_completed=1 && property:init.svc.surfaceflinger=running && property:init.svc.system_suspend=running && property:sys.usb.configfs=1 && property:sys.usb.controller=ff100000.dwc3 && property:vendor.hwc.drm.lya_release_sync=1
+    write /sys/power/wake_unlock lya-signed-boot

@@ -1,0 +1,74 @@
+{
+  "status": "native_gpu_test_passed_android_handoff_usb_absent_reference_returned",
+  "before_boot_id": "4da74554-8c71-47e7-9190-dcb602354248",
+  "battery_capacity": 100,
+  "battery_temperature": 300,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "834a644f81efbb2e9e19b75c5c66423f5486f2766b76929cea1557c2ae031a97",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-d181680e3ac7/kernel.img",
+  "kernel_sha256": "d181680e3ac76049cb06c3e4978bf1c0a6a068e5913f14f78797cacc7fa84b1e",
+  "kernel_build_id": "49b522e21b708ce71c8e8ce57b85c0eda2615adb",
+  "system_image": {
+    "path": "work/ack-mali-three-buffer-v1/system.img",
+    "sha256": "b26e25a1d3f8b564369a7bcb7dd68e22563d294d8341fe43bfe1c0f3dc9cf7a5",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "b24b1310581e56bf20c3de6f2ac3ace2f73f953db53df9d1d7f26d579f0df1c7",
+  "graphics_vendor_image": {
+    "path": "work/ack-mali-vendor-v5/vendor.img",
+    "sha256": "106c2fdcee9903095d60864d89419a47fed9f88a80a92a88568d8072c8c9c7c4",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-15T12:38:26.665675+00:00",
+  "flash_returncode": 0,
+  "flash_output": "4da74554-8c71-47e7-9190-dcb602354248\n100\n300\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.193 secs (130392870 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "9a494137-6b4e-4e84-8d80-667864ca001c",
+  "native_build_id_verified": true,
+  "reference_partitions_readback_verified": true,
+  "gpu_diagnostic_watchdog_armed": true,
+  "gpu_test": {
+    "path": "work/kernel-ack-6.18/keymint-test-v125-device/gpu-test.txt",
+    "sha256": "db56c323472c62913eaf0ec59c9509c16a80a6a8b0b916113f07bce8fae71294"
+  },
+  "native_trace": {
+    "path": "work/kernel-ack-6.18/keymint-test-v125-device/trace.txt",
+    "sha256": "dfde85aeb1e436586a81e9a7483d3a81a015a8ac1fbcfe0074bcb327b9fa7f8a"
+  },
+  "ldi_before": {
+    "path": "work/kernel-ack-6.18/keymint-test-v125-device/ldi-before.json",
+    "sha256": "d76df0ca25f71456962d00a3823171111c212310c2e8a6f9250937703868e3b6"
+  },
+  "ldi_after": {
+    "path": "work/kernel-ack-6.18/keymint-test-v125-device/ldi-after.json",
+    "sha256": "2df936b1daf3a27aae2490959025205d6498bccaf65b532e240658f5adb41f47"
+  },
+  "android_handoff_requested": true,
+  "android_boot_verified": false,
+  "physical_dma_retirement_proven": false,
+  "android_adb_observed": false,
+  "android_profile_applied": false,
+  "android_return_watchdog_ready_logged": true,
+  "handoff_dmesg": {
+    "path": "work/kernel-ack-6.18/keymint-test-v125-device/handoff-dmesg.txt",
+    "sha256": "998e21c5963c55480a6b7322a72f36664f1e400e5890e00fa1eb7ecb7254c32d"
+  },
+  "post_handoff_camera": {
+    "path": "work/kernel-ack-6.18/keymint-test-v125-device/post-handoff-camera.jpg",
+    "sha256": "ccfbf90d79d4b9b93d35badc264c3268d8405d1153d8ab49e7c5c2a449cf0d69"
+  },
+  "reference_android_boot_completed": true,
+  "reference_return_boot_id": "93377ba5-91d3-4717-b82f-5c75dab4c7dd",
+  "reference_root_verified": true,
+  "reference_battery_percent": 100,
+  "reference_battery_temperature_tenths_c": 300,
+  "reference_partitions_readback_verified_after_return": true,
+  "reference_pstore": {
+    "path": "work/kernel-ack-6.18/keymint-test-v125-device/reference-pstore.txt",
+    "sha256": "ef31eea672e4d01e7f084c0e898404c4469647da2eee12c3c1db73c03294ed1c",
+    "interpretation": "Reference Huawei boot log; no identified ACK handoff failure evidence."
+  }
+}

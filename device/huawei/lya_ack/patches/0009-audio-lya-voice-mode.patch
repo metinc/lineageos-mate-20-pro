@@ -1,0 +1,136 @@
+diff --git a/audio/aidl/default/include/core-impl/ModulePrimary.h b/audio/aidl/default/include/core-impl/ModulePrimary.h
+--- a/audio/aidl/default/include/core-impl/ModulePrimary.h
++++ b/audio/aidl/default/include/core-impl/ModulePrimary.h
+@@ -16,6 +16,10 @@
+ 
+ #pragma once
+ 
++#include <mutex>
++
++#include <android-base/unique_fd.h>
++
+ #include "core-impl/Module.h"
+ 
+ namespace aidl::android::hardware::audio::core {
+@@ -30,6 +34,8 @@
+ 
+   protected:
+     ndk::ScopedAStatus setMicMute(bool mute) override;
++    ndk::ScopedAStatus updateAudioMode(
++            ::aidl::android::media::audio::common::AudioMode mode) override;
+     ndk::ScopedAStatus getTelephony(std::shared_ptr<ITelephony>* _aidl_return) override;
+ 
+     ndk::ScopedAStatus calculateBufferSizeFrames(
+@@ -55,6 +61,9 @@
+ 
+   private:
+     ChildInterface<ITelephony> mTelephony;
++    std::mutex mLyaVoiceLock;
++    ::android::base::unique_fd mLyaVoiceFd;
++    bool mLyaCallMicMute = false;
+ };
+ 
+ }  // namespace aidl::android::hardware::audio::core
+diff --git a/audio/aidl/default/ModulePrimary.cpp b/audio/aidl/default/ModulePrimary.cpp
+--- a/audio/aidl/default/ModulePrimary.cpp
++++ b/audio/aidl/default/ModulePrimary.cpp
+@@ -22,6 +22,9 @@
+ 
+ #include "core-impl/Configuration.h"
+ #include "core-impl/ModulePrimary.h"
++
++#include <sys/socket.h>
++#include <sys/un.h>
+ #include "core-impl/StreamMmapStub.h"
+ #include "core-impl/StreamOffloadStub.h"
+ #include "core-impl/StreamPrimary.h"
+@@ -34,6 +37,7 @@
+ using aidl::android::hardware::audio::common::SourceMetadata;
+ using aidl::android::hardware::audio::core::StreamDescriptor;
+ using aidl::android::media::audio::common::AudioInputFlags;
++using aidl::android::media::audio::common::AudioMode;
+ using aidl::android::media::audio::common::AudioIoFlags;
+ using aidl::android::media::audio::common::AudioOffloadInfo;
+ using aidl::android::media::audio::common::AudioOutputFlags;
+@@ -47,6 +51,40 @@
+ 
+ namespace {
+ 
++int receiveVoiceStatus(int fd) {
++    int32_t status;
++    const ssize_t bytes = TEMP_FAILURE_RETRY(recv(fd, &status, sizeof(status), MSG_TRUNC));
++    if (bytes < 0) return -errno;
++    return bytes == sizeof(status) && status <= 0 ? status : -EIO;
++}
++
++int setVoiceMute(int fd, bool mute) {
++    const uint32_t request = mute;
++    const ssize_t bytes = TEMP_FAILURE_RETRY(send(fd, &request, sizeof(request), MSG_NOSIGNAL));
++    if (bytes < 0) return -errno;
++    if (bytes != sizeof(request)) return -EIO;
++    return receiveVoiceStatus(fd);
++}
++
++int connectVoiceBroker(::android::base::unique_fd* result) {
++    ::android::base::unique_fd fd(socket(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0));
++    if (!fd.ok()) return -errno;
++    const sockaddr_un address{.sun_family = AF_UNIX, .sun_path = "/dev/socket/lya-voice"};
++    const timeval timeout{.tv_sec = 3, .tv_usec = 0};
++    if (setsockopt(fd.get(), SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout)) ||
++        setsockopt(fd.get(), SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout)) ||
++        connect(fd.get(), reinterpret_cast<const sockaddr*>(&address), sizeof(address))) {
++        return -errno;
++    }
++    ucred cred;
++    socklen_t credSize = sizeof(cred);
++    if (getsockopt(fd.get(), SOL_SOCKET, SO_PEERCRED, &cred, &credSize)) return -errno;
++    if (credSize != sizeof(cred) || cred.uid != 0) return -EPERM;
++    const int status = receiveVoiceStatus(fd.get());
++    if (status == 0) *result = std::move(fd);
++    return status;
++}
++
+ std::unique_ptr<Module::Configuration> configureLyaInput(
+         std::unique_ptr<Module::Configuration> config) {
+     if (!isLyaAudio() || !config) return config;
+@@ -72,8 +110,38 @@
+     : Module(Type::DEFAULT, configureLyaInput(std::move(config))) {}
+ 
+ ndk::ScopedAStatus ModulePrimary::setMicMute(bool mute) {
+-    if (isLyaAudio()) StreamPrimary::setLyaMicMute(mute);
+-    return Module::setMicMute(mute);
++    auto result = Module::setMicMute(mute);
++    if (!result.isOk() || !isLyaAudio()) return result;
++    StreamPrimary::setLyaMicMute(mute);
++    std::lock_guard lock(mLyaVoiceLock);
++    mLyaCallMicMute = mute;
++    if (mLyaVoiceFd.ok()) {
++        const int status = setVoiceMute(mLyaVoiceFd.get(), mute);
++        if (status) {
++            mLyaVoiceFd.reset();
++            return ndk::ScopedAStatus::fromServiceSpecificError(status);
++        }
++    }
++    return result;
++}
++
++ndk::ScopedAStatus ModulePrimary::updateAudioMode(AudioMode mode) {
++    auto result = Module::updateAudioMode(mode);
++    if (!result.isOk() || !isLyaAudio()) return result;
++    std::lock_guard lock(mLyaVoiceLock);
++    if (mode != AudioMode::IN_CALL) {
++        mLyaVoiceFd.reset();
++        return result;
++    }
++    if (mLyaVoiceFd.ok()) return result;
++
++    int status = connectVoiceBroker(&mLyaVoiceFd);
++    if (status == -ENOENT) return result;  // Base profile has no voice device.
++    if (!status) status = setVoiceMute(mLyaVoiceFd.get(), mLyaCallMicMute);
++    if (!status) return result;
++    mLyaVoiceFd.reset();
++    LOG(ERROR) << __func__ << ": LYA voice route failed: " << status;
++    return ndk::ScopedAStatus::fromServiceSpecificError(status);
+ }
+ 
+ ndk::ScopedAStatus ModulePrimary::getTelephony(std::shared_ptr<ITelephony>* _aidl_return) {

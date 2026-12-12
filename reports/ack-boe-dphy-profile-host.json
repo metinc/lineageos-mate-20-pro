@@ -1,0 +1,159 @@
+{
+  "status": "host_verified_not_wired_to_hardware",
+  "source": "device/huawei/lya/ack/display/lya-boe-dphy-profile.h",
+  "source_sha256": "26a9416e235dd76f48694b45d321f9ef7c0367ae28d15dd158e54c3f5c6af6cc",
+  "test": "scripts/test_ack_boe_dphy_profile.py",
+  "test_sha256": "f662ba7ebb196505fe4a506871c89a9d44f9d7f1d05d0787e61c636ce3010dc3",
+  "references": {
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_mipi_dsi_v501.c": "0ecd8864c3a05c97a0e0b761a0dac62de6eae1c65f5b3779d8059649b50250e3",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_mipi_dsi_v501.c": "85dc7837fc1a9a3869f6da554cf90b959767cfc8ff8fa458667593c53623ce18"
+  },
+  "installed_inputs": {
+    "dtb": "work/root-recovery-20261111/ufs-reference/live.dtb",
+    "dtb_sha256": "b104acf970c633d53634bad116d8bde3bda5ec35835b0a86bd6bf35e863a1e9d",
+    "node": "/huawei,lcd_config/lcd_kit_laya_tugl_boe_r66451_6p39_1440plus_cmd",
+    "properties": {
+      "lcd-kit,panel-xres": [
+        1440
+      ],
+      "lcd-kit,panel-yres": [
+        3120
+      ],
+      "lcd-kit,panel-pxl-clk": [
+        320
+      ],
+      "lcd-kit,panel-pxl-clk-div": [
+        3
+      ],
+      "lcd-kit,panel-ifbc-type": [
+        9
+      ],
+      "lcd-kit,vesa-slice-width": [
+        719
+      ],
+      "lcd-kit,vesa-slice-height": [
+        29
+      ],
+      "lcd-kit,panel-esd-skip-mipi-check": [
+        1
+      ],
+      "lcd-kit,pxl-clk-to-pll2": [
+        0
+      ],
+      "lcd-kit,ldi-dpi0-overlap-size": [
+        0
+      ],
+      "lcd-kit,ldi-dpi1-overlap-size": [
+        0
+      ],
+      "lcd-kit,ldi-hsync-plr": [
+        0
+      ],
+      "lcd-kit,ldi-vsync-plr": [
+        0
+      ],
+      "lcd-kit,ldi-pixel-clk-plr": [
+        0
+      ],
+      "lcd-kit,ldi-data-en-plr": [
+        0
+      ],
+      "lcd-kit,ldi-dpi-a-overlap-size": [
+        0
+      ],
+      "lcd-kit,ldi-dpi-b-overlap-size": [
+        0
+      ],
+      "lcd-kit,mipi-dsi-upt-support": [
+        1
+      ],
+      "lcd-kit,mipi-lane-nums": [
+        3
+      ],
+      "lcd-kit,mipi-color-mode": [
+        5
+      ],
+      "lcd-kit,mipi-vc": [
+        0
+      ],
+      "lcd-kit,mipi-dsi-bit-clk": [
+        500
+      ],
+      "lcd-kit,mipi-burst-mode": [
+        0
+      ],
+      "lcd-kit,mipi-max-tx-esc-clk": [
+        10
+      ],
+      "lcd-kit,mipi-dsi-bit-clk-val1": [
+        480
+      ],
+      "lcd-kit,mipi-dsi-bit-clk-val2": [
+        500
+      ],
+      "lcd-kit,mipi-dsi-bit-clk-val3": [
+        0
+      ],
+      "lcd-kit,mipi-dsi-bit-clk-val4": [
+        0
+      ],
+      "lcd-kit,mipi-dsi-bit-clk-val5": [
+        0
+      ],
+      "lcd-kit,mipi-rg-vrefsel-vcm-adjust": [
+        0
+      ],
+      "lcd-kit,mipi-non-continue-enable": [
+        1
+      ],
+      "lcd-kit,mipi-clk-post-adjust": [
+        230
+      ],
+      "lcd-kit,mipi-lp11-flag": [
+        0
+      ],
+      "lcd-kit,mipi-phy-update": [
+        1
+      ],
+      "lcd-kit,mipi-clk-pre-adjust": [
+        0
+      ],
+      "lcd-kit,mipi-clk-t-lpx-adjust": [
+        4294967232
+      ],
+      "lcd-kit,mipi-data-t-lpx-adjust": [
+        4294967232
+      ],
+      "lcd-kit,mipi-phy-mode": [
+        0
+      ],
+      "lcd-kit,mipi-check-support": [
+        0
+      ],
+      "lcd-kit,panel-mipi-error-report-threshold": [
+        1
+      ]
+    }
+  },
+  "validation": "ACK_BOE_DPHY_PROFILE_HOST_PASS: compare every calculated PHY field with actual HarmonyOS4 get_dsi_dphy_ctrl and helper callbacks and working EMUI9 get_dsi_dphy_ctrl at both installed rates; reject unsupported rates and null output.",
+  "results": {
+    "480": {
+      "lane_byte_clock_hz": 120000000,
+      "pll_feedback_divider": 100,
+      "escape_divider": 6,
+      "phy_stop_wait": 72
+    },
+    "500": {
+      "lane_byte_clock_hz": 124800000,
+      "pll_feedback_divider": 104,
+      "escape_divider": 7,
+      "phy_stop_wait": 72
+    }
+  },
+  "scope": [
+    "Native pure calculation of PLL, lane timing, transitions and escape division with installed -64 LPX and230 clock-post adjustments.",
+    "No MMIO writes, PHY reset, clock ownership changes, kernel build or device success is claimed.",
+    "Existing unified baseline remains unchanged by this unconnected helper."
+  ],
+  "next": "Implement and verify the V501 PHY test-code/reset sequence and host configuration; finish reference root/boot/hashes/battery checks before any new flash."
+}

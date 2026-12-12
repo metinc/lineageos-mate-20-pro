@@ -1,0 +1,125 @@
+{
+  "status": "physical_wiphy_parent_and_pm_order_verified_connected_sleep_still_aborts",
+  "change": "Bind HI1103 wiphy to its actual PCI endpoint before registration; reject absent endpoint and release the unregistered wiphy.",
+  "source": {
+    "path": "scripts/prepare_ack_hi1105_port.py",
+    "sha256": "f9e9100bf80e367fc1a85671091c1260242e6615f991dae2f7300d5e2f7bd550"
+  },
+  "runner": {
+    "path": "scripts/ack_integrated_resume_test.sh",
+    "sha256": "c4f17bbb097540b7c4e7e0ee1b97e625e11298cb42bec824bf8200828ede8628"
+  },
+  "references": [
+    {
+      "path": "work/reference/huawei-lya-harmony4/wifi-reference/Code_Opensource/kernel/drivers/connectivity/hi11xx/hi1105/wifi/wal/wal_linux_cfg80211.c",
+      "sha256": "097e7b3e9e7ad04b5d4e64b5ee48a2ee65c0f3049d42793d41a718d2ab102e1d"
+    },
+    {
+      "path": "work/kernel/source/drivers/connectivity/hi11xx/hi1103/wifi/1103/wal/wal_linux_cfg80211.c",
+      "sha256": "4722d06a6cef40798a456894948fea34823e3893990fda9b850eb15e6d2d3dab"
+    },
+    {
+      "path": "work/kernel-ack-6.18/keymint-kernel/net/wireless/sysfs.c",
+      "sha256": "b3913f18d119ff07d62aa52f1414eab80c832f3eb52b170f5b2364208a03833b"
+    }
+  ],
+  "comparison": "Both Huawei registration paths omit set_wiphy_dev. ACK6.18 cfg80211 without configured WoWLAN disconnects during wiphy_suspend. An absent physical parent allowed this to run concurrently with PCI suspend; the new parent serializes the callbacks. No WoWLAN capability is advertised by this change.",
+  "validation": [
+    "Clean regeneration matched all575 staged vendor source files.",
+    "Unified24-job kernel build and full flash/readback succeeded.",
+    "Runtime wiphy sysfs parent is the actual0000:01:00.0 endpoint.",
+    "PM log verifies completed wiphy suspend before the PCI callback."
+  ],
+  "trials": [
+    {
+      "boot_id": "64b18f8d-178b-43c8-80fa-1e1aab8d1058",
+      "build_id": "ede114e10b2ecfbb607dff836165777b54da59d0",
+      "kernel_notes_sha256": "788ce1349db964b47634b1d00768b38fefde645a63c5ce2ceea1b012a7ec0536",
+      "launcher_report": {
+        "path": "reports/user-android17-261118124957005175.json",
+        "sha256": "afc1238ddc4f49fd4cf777545a483d39e943e154fd73de4b21fc8c4c62b331b0"
+      },
+      "outcome": "suspend_aborted_before_machine_sleep",
+      "host_pm": true,
+      "station_pm": false,
+      "evidence": [
+        {
+          "path": "work/display-reliability/connected-resume/connected-run.log",
+          "sha256": "f33c5308863fa22b775856152bdbefa14c6ffd04187711b177655d7befead7fc"
+        },
+        {
+          "path": "work/display-reliability/connected-resume/connected-evidence/dmesg.txt",
+          "sha256": "ef346692182bcb6dfea9e5f62735959ca51f88f973bb2359f1b4af37dcfbaef3"
+        },
+        {
+          "path": "work/display-reliability/connected-resume/connected-evidence/trace.txt",
+          "sha256": "2a6cce5a1d0e428af272575341f76acc616fdb5be6ccb82e996d652a3a651f51"
+        },
+        {
+          "path": "work/display-reliability/connected-resume/after-abort.txt",
+          "sha256": "a5140d2633a67390dc640ae2d0fa8bc312d71acac6242753eba9db78a4aa215a"
+        }
+      ]
+    },
+    {
+      "boot_id": "c882d333-bab1-44e6-80e2-baf36f69cc78",
+      "build_id": "ac223fdc136f6553837dc139ab1409fa157b7a3b",
+      "kernel_notes_sha256": "290f953032760fb3c06272bf60ed7d329621b5c418ac25cb95279691117f372d",
+      "launcher_report": {
+        "path": "reports/user-android17-261118125651069610.json",
+        "sha256": "df8040bd45c229716620dda4b5544664051e13a495a5a71f958481cedacb9bea"
+      },
+      "outcome": "suspend_aborted_before_machine_sleep",
+      "host_pm": true,
+      "station_pm": false,
+      "evidence": [
+        {
+          "path": "work/display-reliability/wiphy-parent/connected-run.log",
+          "sha256": "b4d30ce68e94b231a6fb99380a8d75bcf894b5c83f6ae7c671fcfe26b1c8d134"
+        },
+        {
+          "path": "work/display-reliability/wiphy-parent/connected-evidence/dmesg.txt",
+          "sha256": "8118d703260f98c5df8a1c0d44f945f562d00ecaecc1a54b27ea1da7e6574777"
+        },
+        {
+          "path": "work/display-reliability/wiphy-parent/connected-evidence/trace.txt",
+          "sha256": "1053dd7b8bc8d696b23aa0f0d8c958ae542413116fddd942980241f0303580da"
+        },
+        {
+          "path": "work/display-reliability/wiphy-parent/after-abort.txt",
+          "sha256": "c5f3dc4f4e91b00c330f6dfbd2c3709b198a234670a36de7362be331412c0f80"
+        }
+      ],
+      "kernel_image_sha256": "a40612744e800966474233d5a8536126c81075b54fa5476b0c127c3b41b0eb77",
+      "wiphy_parent_verified": "/sys/devices/platform/f4000000.pcie/pci0000:00/0000:00:00.0/0000:01:00.0",
+      "ordering_verified": {
+        "wiphy_suspend_begin": 129.219065,
+        "wiphy_suspend_end": 129.219942,
+        "vendor_pci_suspend_begin": 129.219963
+      },
+      "after_abort": {
+        "sf_pid": 3073,
+        "taint": 0,
+        "internet_ping_received": 2
+      }
+    }
+  ],
+  "limitations": [
+    "Connected trial still aborts on st_pm_wakelock active; no machine sleep occurred.",
+    "Transport wake lock remains active following cfg80211 teardown; checked quiescence remains to be implemented and verified.",
+    "Transport PM remains opt-in and station PM remains disabled. Normal USB/UFS PM guards remain.",
+    "No retained-association, connected-WLAN wake, normal automatic suspend or full display-goal completion claim."
+  ],
+  "reference_return": {
+    "boot_id": "8ad1f7a6-700a-4b7e-b654-32a38e965afa",
+    "root_uid": 0,
+    "boot_completed": 1,
+    "full_kernel_ramdisk_hashes_match": true,
+    "capacity_percent": 100,
+    "temperature_deci_c": 350,
+    "evidence": {
+      "path": "work/display-reliability/wiphy-parent/reference-return.txt",
+      "sha256": "0c608d00de0c3b557ebe96c59ffd5f988061279313b507914569b035b877c6d8"
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "status": "host_only_collector_feasibility_checked",
+  "input_sha256": {
+    "work/kernel-ack-6.18/keymint-test-v122/lya-keymint-test.cpio": "3cc92bb6b117fb1b6fda9f51772addbe51a3fc58568bfd990414d86dfb1c025a",
+    "artifacts/kernel-ack-keymint-test-b52fb7e5fc26/kernel.config": "a0d5282e462cb8616728f33d8f3449f7f5d306bc0e45b579907a2814c1d76ee4",
+    "work/android/external/toybox/toys/other/devmem.c": "eb0f04ab6bb58a42ea79db563aea6cd59e952a16a6890fcd483dd4b0b592f8a8",
+    "work/kernel-ack-6.18/common/lib/devmem_is_allowed.c": "a5e19868c38f2ada01a51de2aa5e20230c1df6895d00405009979b720688e268",
+    "work/kernel-ack-6.18/common/kernel/resource.c": "0e664974b81ad77e03993ad8551c371cb5b8ec0a3a55ccad3c05a09deab7b824"
+  },
+  "extracted_native_toybox_sha256": "0909c851f4515bcef4e7392c0f402ec4866bdf30dcfc605b24913f7ce77c9110",
+  "kernel_config": {
+    "CONFIG_DEVMEM": "y",
+    "CONFIG_STRICT_DEVMEM": "y",
+    "CONFIG_IO_STRICT_DEVMEM": "n"
+  },
+  "qemu_aarch64_test": {
+    "description": "Extracted V122 ARM64 toybox and libraries; read offset 0x24 from a host test file through devmem -f with WIDTH 4 and no DATA operand.",
+    "expected_stdout": "0x12345678",
+    "observed_stdout": "0x12345678",
+    "limitation": "This tests the packaged binary and syntax, not MMIO access."
+  },
+  "notes": [
+    "Kernel devmem access can still be denied for exclusive MMIO, command-line restrictions, missing capabilities or runtime policy.",
+    "The real phone and the selected LDI registers were not accessed in this check."
+  ]
+}

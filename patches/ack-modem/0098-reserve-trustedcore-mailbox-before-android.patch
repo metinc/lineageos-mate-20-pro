@@ -1,0 +1,40 @@
+--- a/drivers/hisi/tzdriver/core/mailbox_mempool.c
++++ b/drivers/hisi/tzdriver/core/mailbox_mempool.c
+@@ -15,6 +15,7 @@
+  * GNU General Public License for more details.
+  */
+ #include "mailbox_mempool.h"
++#include <linux/init.h>
+ #include <linux/list.h>
+ #include <linux/sizes.h>
+ #include <linux/mm.h>
+@@ -59,6 +60,18 @@
+ static struct mb_zone_t *g_m_zone;
+ static DEFINE_MUTEX(g_mb_lock);
+ static bool g_mailbox_quarantined;
++static struct page *g_mailbox_reserved;
++
++/* Reserve backing before Android fragments memory. Firmware registration and
++ * pool publication still occur only in the guarded client startup.
++ */
++static int __init reserve_mailbox_backing(void)
++{
++	g_mailbox_reserved = koadpt_alloc_pages(GFP_KERNEL | __GFP_ZERO,
++		get_order(MAILBOX_POOL_SIZE));
++	return g_mailbox_reserved ? 0 : -ENOMEM;
++}
++core_initcall(reserve_mailbox_backing);
+ 
+ bool mailbox_mempool_quarantined(void)
+ {
+@@ -597,7 +610,9 @@
+ 		return -ENOMEM;
+ 	}
+ 
+-	all_pages = koadpt_alloc_pages(GFP_KERNEL | __GFP_ZERO, max_order);
++	all_pages = xchg(&g_mailbox_reserved, NULL);
++	if (!all_pages)
++		all_pages = koadpt_alloc_pages(GFP_KERNEL | __GFP_ZERO, max_order);
+ 	if (!all_pages) {
+ 		tloge("fail to alloc mailbox mempool\n");
+ 		kfree(zone);

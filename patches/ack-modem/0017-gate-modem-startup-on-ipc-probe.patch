@@ -1,0 +1,441 @@
+--- a/drivers/hisi/modem/drv/ipc/ipc_balong.c
++++ b/drivers/hisi/modem/drv/ipc/ipc_balong.c
+@@ -50,4 +50,7 @@
+ #include <linux/version.h>
+ #include <linux/hwspinlock.h>
++#include <linux/interrupt.h>
++#include <linux/io.h>
++#include <linux/sizes.h>
+ #include <linux/printk.h>
+ #include <linux/platform_device.h>
+@@ -589,135 +592,147 @@
+ 
+ #ifdef CONFIG_IPC_MSG
+-static struct ipc_msg g_ipc_msg = {0};
+-static int ipc_msg_init(void)
+-{
+-    struct device_node *ptr_device_node = NULL;
+-    const char *compatible_name = "hisilicon,ipc_v230_app";
+-    int ret = 0;
+-
+-    ptr_device_node = of_find_compatible_node(NULL, NULL, compatible_name);/*lint !e838*/
+-    if (!ptr_device_node)
+-    {
+-        ipc_print_error( "ipc msg of find fail\n");
+-        return BSP_ERROR;
+-    }
+-
+-    g_ipc_msg.base_addr = of_iomap(ptr_device_node, 0);
+-    if (!g_ipc_msg.base_addr)
+-    {
+-        ipc_print_error( "ipc msg base fail\n");
+-        return BSP_ERROR;
+-    }
+-
+-    ret = of_property_read_u32(ptr_device_node, "src_id", &g_ipc_msg.src_id);/*lint !e838*/
+-    if(ret)
+-    {
+-        ipc_print_error( "ipc src_id fail\n");
+-        return BSP_ERROR;
+-    }
+-
+-    ret = of_property_read_u32(ptr_device_node, "recv_mbx_id", &g_ipc_msg.recv_mbx);
+-    if(ret)
+-    {
+-        ipc_print_error( "ipc recv_mbx_id fail\n");
+-        return BSP_ERROR;
+-    }
+-
+-    ipc_print_error("ipc msg init success\n");
+-    return BSP_OK;
++static struct ipc_msg g_ipc_msg;
++
++static int ipc_msg_init(struct device *dev)
++{
++	struct device_node *node;
++	struct resource res;
++	struct ipc_msg msg;
++	void __iomem *base;
++	int ret;
++
++	node = of_find_compatible_node(NULL, NULL, "hisilicon,ipc_v230_app");
++	if (!node)
++		return -ENODEV;
++
++	if (!of_device_is_available(node)) {
++		ret = -ENODEV;
++		goto out;
++	}
++	ret = of_address_to_resource(node, 0, &res);
++	if (ret)
++		goto out;
++	ret = of_property_read_u32(node, "src_id", &msg.src_id);
++	if (ret)
++		goto out;
++	ret = of_property_read_u32(node, "recv_mbx_id", &msg.recv_mbx);
++	if (ret)
++		goto out;
++
++	base = devm_ioremap_resource(dev, &res);
++	if (IS_ERR(base)) {
++		ret = PTR_ERR(base);
++		goto out;
++	}
++	msg.base_addr = (__force void *)base;
++	g_ipc_msg = msg;
++out:
++	of_node_put(node);
++	return ret;
++}
++
++static void ipc_msg_clear(void)
++{
++	g_ipc_msg = (struct ipc_msg){};
+ }
+ #else
+-static int ipc_msg_init(void)
+-{
+-    return BSP_OK;
++static int ipc_msg_init(struct device *dev)
++{
++	return 0;
++}
++
++static void ipc_msg_clear(void)
++{
+ }
+ #endif
+ 
+-static s32  bsp_ipc_probe(struct platform_device *dev)
+-{
+-	s32 ret = 0,i = 0; /*lint !e34 */
+-	u32 array_size=0;
+-	void *p_iomap_ret = NULL;
+-	struct device_node *node = NULL;
+-	int len = 0;
+-	int na = 0;
+-	int ns = 0;
+-	const __be32 *prop = NULL;
+-	phys_addr_t ipc_phy_base = 0;
+-	if (BSP_ERROR == ipc_msg_init())
+-	{
+-		ipc_print_error( "ipc msg init fail\n");
+-		return BSP_ERROR;
+-	}
++static int bsp_ipc_probe(struct platform_device *pdev)
++{
++	struct device *dev = &pdev->dev;
++	struct device_node *node;
++	struct resource res;
++	void __iomem *base;
++	int irq_int, irq_sem;
++	unsigned int i;
++	int ret;
+ 
+ 	node = of_find_compatible_node(NULL, NULL, "hisilicon,ipc_balong_app");
+ 	if (!node)
+-	{
+-		ipc_print_error( "ipc of find fail\n");
+-		return MDRV_ERROR;
+-	}
+-
+-	na = of_n_addr_cells(node);
+-	ns = of_n_size_cells(node);
+-
+-	prop = of_get_property(node, "reg", &len);
+-	if (!prop || len < (na + ns) * sizeof(*prop)) /*lint !e574 */
+-	{
+-		ipc_print_error( "ipc of_get_property reg fail\n");
+-		return MDRV_ERROR;
+-	}
+-
+-	ipc_phy_base = of_read_number(prop, na);
+-	ipc_base_addr_phy = ipc_phy_base;
++		return -ENODEV;
++
++	if (!of_device_is_available(node)) {
++		ret = -ENODEV;
++		goto put_node;
++	}
++	ret = of_address_to_resource(node, 0, &res);
++	if (ret)
++		goto put_node;
++	if (resource_type(&res) != IORESOURCE_MEM || res.end < res.start ||
++	    resource_size(&res) < SZ_4K) {
++		ret = -EINVAL;
++		goto put_node;
++	}
++
++	irq_int = of_irq_get(node, 0);
++	if (irq_int <= 0) {
++		ret = irq_int ? irq_int : -EINVAL;
++		goto put_node;
++	}
++	irq_sem = of_irq_get(node, 1);
++	if (irq_sem <= 0 || irq_sem == irq_int) {
++		ret = irq_sem < 0 ? irq_sem : -EINVAL;
++		goto put_node;
++	}
++	of_node_put(node);
++
++	base = devm_ioremap_resource(dev, &res);
++	if (IS_ERR(base))
++		return PTR_ERR(base);
++
++	ret = devm_request_irq(dev, irq_int, ipc_int_handler,
++			       IRQF_NO_SUSPEND | IRQF_NO_AUTOEN, "ipc_irq", dev);
++	if (ret)
++		return ret;
++	ret = devm_request_irq(dev, irq_sem, ipc_sem_int_handler,
++			       IRQF_NO_SUSPEND | IRQF_NO_AUTOEN, "ipc_sem", dev);
++	if (ret)
++		return ret;
++
++	ret = ipc_msg_init(dev);
++	if (ret)
++		return ret;
++
++	memset(&ipc_ctrl, 0, sizeof(ipc_ctrl));
++	spin_lock_init(&ipc_ctrl.lock);
++	for (i = 0; i < ARRAY_SIZE(ipcm_lock); i++)
++		spin_lock_init(&ipcm_lock[i]);
+ 
+ 	ipc_ctrl.core_num = IPC_CORE_ACORE;
+-
+-	/* 内存映射，获得基址 */
+-	p_iomap_ret = of_iomap(node, 0);
+-	if (NULL == p_iomap_ret)
+-	{
+-		ipc_print_error( "acore ipc iomap fail\n");
+-		return MDRV_ERROR;
+-	}
+-
+-	
+-	for(i = 0;i< INTSRC_NUM;i++ )
+-	{
+-		ipc_ctrl.sem_exist[i] = false;
+-	}
+-	array_size = sizeof(struct ipc_entry)*INTSRC_NUM;
+-	/* coverity[secure_coding] */
+-	memset_s((void*)(ipc_ctrl.ipc_int_table),array_size,0x0,array_size);
+-	ipc_ctrl.ipc_base = p_iomap_ret;
+-
+-	writel(0x0,(volatile void *)(ipc_ctrl.ipc_base + BSP_IPC_CPU_INT_MASK(ipc_ctrl.core_num)));
+-	writel(0x0,(volatile void *)(ipc_ctrl.ipc_base + BSP_IPC_SEM_INT_MASK(ipc_ctrl.core_num)));
+-	spin_lock_init(&ipc_ctrl.lock);
+-
+-	/* 获取中断号 */
+-	ipc_ctrl.irq_int_no = irq_of_parse_and_map(node, 0);
+-	ret = request_irq(ipc_ctrl.irq_int_no, ipc_int_handler, IRQF_NO_SUSPEND, "ipc_irq",(void*) NULL);
+-	if (ret )
+-	{
+-		ipc_print_error("ipc int handler error,init failed\n");
+-		return MDRV_ERROR;
+-	}
+-
+-	ipc_ctrl.irq_sem_no = irq_of_parse_and_map(node, 1);
+-	ret = request_irq(ipc_ctrl.irq_sem_no, ipc_sem_int_handler, IRQF_NO_SUSPEND, "ipc_sem",(void*) NULL);
+-	if (ret )
+-	{
+-		ipc_print_error("ipc sem handler error,init failed\n");
+-		return MDRV_ERROR;
+-	}
+-
++	ipc_ctrl.ipc_base = (__force void *)base;
++	ipc_ctrl.irq_int_no = irq_int;
++	ipc_ctrl.irq_sem_no = irq_sem;
++
++	/* Both handlers and their backing state exist before any IRQ can run. */
++	writel(0, base + BSP_IPC_CPU_INT_MASK(IPC_CORE_ACORE));
++	writel(0, base + BSP_IPC_SEM_INT_MASK(IPC_CORE_ACORE));
++	enable_irq(irq_int);
++	enable_irq(irq_sem);
+ 	register_syscore_ops(&ipc_dpm_ops);
+-	ipc_print_error("ipc probe success\n");
+-	return MDRV_OK;    /*lint !e438*/
+-}
+-static void bsp_ipc_remove(struct platform_device *dev)
+-{
+-	free_irq(ipc_ctrl.irq_sem_no,NULL);
+-	free_irq(ipc_ctrl.irq_int_no,NULL);
++	ipc_base_addr_phy = res.start;
++	return 0;
++
++put_node:
++	of_node_put(node);
++	return ret;
++}
++
++static void bsp_ipc_remove(struct platform_device *pdev)
++{
++	unregister_syscore_ops(&ipc_dpm_ops);
++	devm_free_irq(&pdev->dev, ipc_ctrl.irq_sem_no, &pdev->dev);
++	devm_free_irq(&pdev->dev, ipc_ctrl.irq_int_no, &pdev->dev);
++	ipc_base_addr_phy = 0;
++	ipc_ctrl.ipc_base = NULL;
++	ipc_msg_clear();
+ }
+ /*lint -restore +e550*/
+@@ -816,43 +831,57 @@
+ 	.probe = bsp_ipc_probe,
+ 	.remove = bsp_ipc_remove,
++	.prevent_deferred_probe = true,
+ 	.driver = {
+ 		.name = DRIVER_NAME,
+ 		.owner  = THIS_MODULE,
+ 		.pm     = BALONG_DEV_PM_OPS,
+-		.probe_type     = PROBE_FORCE_SYNCHRONOUS,
++		.probe_type = PROBE_FORCE_SYNCHRONOUS,
++		.suppress_bind_attrs = true,
+ 	},
+ };
+ 
+-static struct platform_device balong_ipc_device =
+-{
+-    .name = DRIVER_NAME,
+-    .id       = -1,
+-    .num_resources = 0,
+-};
+-int __init hi_ipc_init(void)
+-{
+-	s32 ret = 0;
+-
+-	ret = platform_device_register(&balong_ipc_device);
+-	if(ret)
+-	{
+-		ipc_print_error("Platform ipc device register is failed!\n");
+-        	return ret;
+-	}
++static struct platform_device *balong_ipc_device;
++
++int hi_ipc_init(void)
++{
++	struct platform_device *pdev;
++	bool bound;
++	int ret;
++
++	if (balong_ipc_device)
++		return -EALREADY;
++
++	pdev = platform_device_register_simple(DRIVER_NAME, PLATFORM_DEVID_NONE, NULL, 0);
++	if (IS_ERR(pdev))
++		return PTR_ERR(pdev);
++
+ 	ret = platform_driver_register(&balong_ipc_driver);
+ 	if (ret)
+-	{
+-		ipc_print_error("Platform ipc deriver register is failed!\n");
+-		platform_device_unregister(&balong_ipc_device);
+-		return ret;
+-	}
++		goto unregister_device;
++
++	device_lock(&pdev->dev);
++	bound = device_is_bound(&pdev->dev);
++	device_unlock(&pdev->dev);
++	if (!bound) {
++		platform_driver_unregister(&balong_ipc_driver);
++		ret = -ENODEV;
++		goto unregister_device;
++	}
++
++	balong_ipc_device = pdev;
++	return 0;
++
++unregister_device:
++	platform_device_unregister(pdev);
+ 	return ret;
+ }
+-static void  bsp_ipc_exit(void)
++
++#ifndef CONFIG_HISI_BALONG_MODEM_MODULE
++static void __exit bsp_ipc_exit(void)
+ {
+ 	platform_driver_unregister(&balong_ipc_driver);
+- 	platform_device_unregister(&balong_ipc_device);
+-}
+-
++	platform_device_unregister(balong_ipc_device);
++}
++#endif
+ 
+ void bsp_ipc_debug_show(void)
+--- a/drivers/hisi/modem/drv/common/include/bsp_sysctrl.h
++++ b/drivers/hisi/modem/drv/common/include/bsp_sysctrl.h
+@@ -119,4 +119,7 @@
+ #ifdef CONFIG_SYSCTRL
+ int sysctrl_init(void);
++#ifdef __KERNEL__
++void sysctrl_exit(void);
++#endif
+ #elif !defined(__KERNEL__)
+ static inline int sysctrl_init(void) {return 0;}
+--- a/drivers/hisi/modem/drv/sysctrl/sysctrl.c
++++ b/drivers/hisi/modem/drv/sysctrl/sysctrl.c
+@@ -154,4 +154,15 @@
+ }
+ 
++void sysctrl_exit(void)
++{
++	unsigned int count = sysctrl_count;
++
++	/* Aggregate modem initialization failed before starting consumers. */
++	WRITE_ONCE(sysctrl_count, 0);
++	while (count)
++		iounmap(sysctrl[--count].virt);
++}
++
++
+ /* 芯片不存在"不受上电复位控制的寄存器"，打桩处理 */
+ void system_status_init(void)
+--- a/drivers/hisi/modem/include/drv/acore/mdrv_module_init_soc_modem.h
++++ b/drivers/hisi/modem/include/drv/acore/mdrv_module_init_soc_modem.h
+@@ -62,5 +62,4 @@
+ extern int hi_timer_init(void);
+ extern int bsp_softtimer_init(void);
+-extern int hi_ipc_init(void);
+ extern int bsp_icc_init(void);
+ extern int socp_logbuffer_mmap(void);
+@@ -138,5 +137,4 @@
+     hi_timer_init,
+     bsp_softtimer_init,
+-    hi_ipc_init,
+     bsp_icc_init,
+     bsp_dump_mem_init,
+--- a/drivers/hisi/modem/drv/sysboot/sysboot_balong.c
++++ b/drivers/hisi/modem/drv/sysboot/sysboot_balong.c
+@@ -61,6 +61,7 @@
+ #include <bsp_s_memory.h>
+ #include <bsp_sysctrl.h>
++#include "../ipc/ipc_balong.h"
+ 
+-static int modem_memory_init(void)
++static int modem_prerequisites_init(void)
+ {
+     int ret;
+@@ -75,6 +76,17 @@
+     if (ret) {
+         pr_err("balong: system controller init failed: %d\n", ret);
+-        bsp_shared_mem_exit();
++        goto unmap_shared_memory;
+     }
++
++    ret = hi_ipc_init();
++    if (ret) {
++        pr_err("balong: IPC init failed: %d\n", ret);
++        sysctrl_exit();
++        goto unmap_shared_memory;
++    }
++    return 0;
++
++unmap_shared_memory:
++    bsp_shared_mem_exit();
+     return ret;
+ }
+@@ -91,5 +103,5 @@
+ 
+ #ifndef CONFIG_HISI_BALONG_EXTRA_MODEM
+-    *status = modem_memory_init();
++    *status = modem_prerequisites_init();
+     if (*status)
+         kthread_complete_and_exit(&modem_module_init_done_complete, *status);

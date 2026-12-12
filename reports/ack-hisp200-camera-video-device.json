@@ -1,0 +1,239 @@
+{
+  "serial": "LYA-ACK-ANDROID17",
+  "boot_id": "303ce3a1-8c00-48da-a674-8079073b11b0",
+  "kernel_build_id": "970960dfe2a4cc35e9c3cf9b4790462c584b5dcb",
+  "image_sha256": "49380282e3c76f095d432b7ad545977e2422ac446d6342baceec09d0a321b3ea",
+  "firmware_sha256": "596ae1c9dc09abc532fc52eb8187fa7d9a62b8021f0baabc59f614d313a048b3",
+  "tuning_sha256": "455839da26dbad7650908c0929aa194659fdc66bb4d4ab21c550bfc84920a34d",
+  "launcher_report": "reports/user-android17-261120212803743383.json",
+  "snapshot_restored": true,
+  "registers_before": {
+    "power": "0007fc20",
+    "votes": "00000415",
+    "pericrg_41c": "3e313e6a",
+    "sctrl_1bc": "003fe34f",
+    "pericrg_048": "0060e86b",
+    "pericrg_04c": "48612863",
+    "media1_008": "080dc040",
+    "media1_00c": "0b8dc040",
+    "media1_018": "00660002",
+    "media1_01c": "00666802",
+    "media1_038": "05ffff3f",
+    "media1_044": "0000000c",
+    "media1_060": "00004905",
+    "media1_06c": "0000088f",
+    "media1_070": "0000094f",
+    "media1_074": "00003e01",
+    "media1_078": "00000413",
+    "media1_084": "0000c388",
+    "media1_088": "00003cf2",
+    "media1_164": "07e0283f"
+  },
+  "registers_after": {
+    "power": "0007fc20",
+    "votes": "00000415",
+    "pericrg_41c": "3e313e6a",
+    "sctrl_1bc": "003fe34f",
+    "pericrg_048": "0060e86b",
+    "pericrg_04c": "48612863",
+    "media1_008": "080dc040",
+    "media1_00c": "0b8dc040",
+    "media1_018": "00660002",
+    "media1_01c": "00666802",
+    "media1_038": "05ffff3f",
+    "media1_044": "0000000c",
+    "media1_060": "00004905",
+    "media1_06c": "0000088f",
+    "media1_070": "0000094f",
+    "media1_074": "00003e01",
+    "media1_078": "00000413",
+    "media1_084": "0000c388",
+    "media1_088": "00003cf2",
+    "media1_164": "07e0283f"
+  },
+  "reset_release": [
+    "0",
+    "0x8000789f"
+  ],
+  "firmware_wait": [
+    "0",
+    "0x0",
+    "0xf7",
+    "1",
+    "0x0"
+  ],
+  "request_result": [
+    "-125",
+    "0",
+    "0"
+  ],
+  "shell_result": 0,
+  "kernel_log": [
+    "[   91.068261] lya-dss-power fff0a000.dss-power: IMX600 power-up ret=0 rails=0x3f clock_gates=0x500000/0x50000",
+    "[   91.068710] lya-dss-power fff0a000.dss-power: HISP200 firmware clock commands issued read=0x0",
+    "[   91.068731] lya-dss-power fff0a000.dss-power: HISP200 firmware reset release ret=0 remap=0x8000789f",
+    "[   91.076794] lya-dss-power fff0a000.dss-power: HISP200 firmware wait ret=0 bw=0x0 fw=0xf7 mailbox_count=1 last=0x0",
+    "[   91.078809] lya-dss-power fff0a000.dss-power: HISP200 camera command=0x102a reply ret=0 status=0 name= mailbox_count=1 source=2048",
+    "[   91.086752] lya-dss-power fff0a000.dss-power: HISP200 camera command=0x1007 reply ret=0 status=0 name= mailbox_count=1 source=2048",
+    "[   92.236723] lya-dss-power fff0a000.dss-power: HISP200 camera command=0x1001 reply ret=0 status=0 name=IMX600DUALHYBRID_LITEON mailbox_count=1 source=2048",
+    "[   92.240770] lya-dss-power fff0a000.dss-power: HISP200 camera command=0x1010 reply ret=0 status=0 name= mailbox_count=1 source=2048",
+    "[   92.242772] lya-dss-power fff0a000.dss-power: HISP200 camera command=0x1046 reply ret=0 status=0 name= mailbox_count=1 source=2048",
+    "[   92.243104] lya-dss-power fff0a000.dss-power: HISP200 camera command=0x1010 reply ret=0 status=0 name= mailbox_count=1 source=2048",
+    "[   92.342051] lya-dss-power fff0a000.dss-power: HISP200 camera command=0x1003 reply ret=0 status=0 name= mailbox_count=1 source=2048",
+    "[   92.342085] lya-dss-power fff0a000.dss-power: HISP200 rear usecase sensor output=3648x2736",
+    "[   92.496792] lya-dss-power fff0a000.dss-power: HISP200 preview wait ret=0 on=1/0 frame=1/0 mailbox_count=3 source=2048",
+    "[   93.406788] lya-dss-power fff0a000.dss-power: HISP200 camera command=0x101c reply ret=0 status=0 name= mailbox_count=1 source=2048",
+    "[   93.406801] lya-dss-power fff0a000.dss-power: HISP200 preview layout address=0x8d8000 dimensions=1440x1080 stride=1440 format=6 valid=1",
+    "[   93.416984] lya-dss-power fff0a000.dss-power: HISP200 camera command=0x1002 reply ret=0 status=0 name= mailbox_count=1 source=2048",
+    "[   93.470866] lya-dss-power fff0a000.dss-power: HISP200 firmware trace reset before=05fff73f after=05ffff3f expected=05ffff3f",
+    "[   93.470881] lya-dss-power fff0a000.dss-power: HISP200 sensor I2C leaf before=0b8dd240 after=0b8dd040 ret=0",
+    "[   93.470898] lya-dss-power fff0a000.dss-power: HISP200 power pulse CPU gate status before=0b8dd040 after=0b8dc040 ret=0",
+    "[   93.470912] lya-dss-power fff0a000.dss-power: HISP200 power pulse clockdep=0x0007fc21 core=0x0107fc21 top=0x0387fc21 final=0x0007fc20 ret=-125 restore=0",
+    "[   93.470916] lya-dss-power fff0a000.dss-power: HISP200 power pulse stage=firmware monitor=1e7f8212/1e7fea12 tcxo=0060e86b/48612863 leaves=086dfa60/0bedfa60 shutdown_leaves=0b8dd240",
+    "[   93.487140] lya-dss-power fff0a000.dss-power: IMX600 power-down restore=0",
+    "[   93.487888] lya-dss-power fff0a000.dss-power: IMX600 power pulse ret=-125 restore_failed=0",
+    "[   93.489872] lya-dss-power fff0a000.dss-power: HISP200 firmware log flush=1 header=56 write=250770 exception=0x0",
+    "[   93.521400] lya-dss-power fff0a000.dss-power: HISP200 firmware request ret=-125 restore_fault=0 retained=0"
+  ],
+  "capability_kick": null,
+  "capability_wait": null,
+  "sensor": null,
+  "camera_commands": [
+    [
+      "0x102a",
+      "0",
+      "0",
+      "",
+      "1"
+    ],
+    [
+      "0x1007",
+      "0",
+      "0",
+      "",
+      "1"
+    ],
+    [
+      "0x1001",
+      "0",
+      "0",
+      "IMX600DUALHYBRID_LITEON",
+      "1"
+    ],
+    [
+      "0x1010",
+      "0",
+      "0",
+      "",
+      "1"
+    ],
+    [
+      "0x1046",
+      "0",
+      "0",
+      "",
+      "1"
+    ],
+    [
+      "0x1010",
+      "0",
+      "0",
+      "",
+      "1"
+    ],
+    [
+      "0x1003",
+      "0",
+      "0",
+      "",
+      "1"
+    ],
+    [
+      "0x101c",
+      "0",
+      "0",
+      "",
+      "1"
+    ],
+    [
+      "0x1002",
+      "0",
+      "0",
+      "",
+      "1"
+    ]
+  ],
+  "usecase_sensor_output": [
+    3648,
+    2736
+  ],
+  "firmware_log_sha256": "b687ca2f888e2320c3600ce535ce46e1f968c60e04159728510614a2fc1cbe27",
+  "firmware_log_bytes": 262144,
+  "firmware_log_nonzero": 146606,
+  "frames": [
+    [
+      0,
+      2332800,
+      91982182
+    ],
+    [
+      1,
+      2332800,
+      92082539
+    ],
+    [
+      2,
+      2332800,
+      92149869
+    ],
+    [
+      3,
+      2332800,
+      92251850
+    ],
+    [
+      4,
+      2332800,
+      92318040
+    ],
+    [
+      5,
+      2332800,
+      92386057
+    ],
+    [
+      6,
+      2332800,
+      92451841
+    ],
+    [
+      7,
+      2332800,
+      92553319
+    ],
+    [
+      8,
+      2332800,
+      92621342
+    ],
+    [
+      9,
+      2332800,
+      92688013
+    ],
+    [
+      10,
+      2332800,
+      92754043
+    ],
+    [
+      11,
+      2332800,
+      92822151
+    ]
+  ],
+  "images": {
+    "0": "f2218974d28c27a7a549f9598d900005d354f18cb268a015ea2705fbe81f3303",
+    "11": "1be575a8500ea7634775fe21b1625d11c767f694661d3d5341160692a3f4e24d"
+  }
+}

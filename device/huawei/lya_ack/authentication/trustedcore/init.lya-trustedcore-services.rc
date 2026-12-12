@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: Apache-2.0
+on late-fs && property:sys.lya.trustedcore.storage_ready=1
+    chmod 0700 /sec_storage
+    mkdir /data/vendor 0771 root root
+    mkdir /data/vendor/sec_storage_data 0700 system system
+    mkdir /data/vendor/sec_storage_data_users 0700 system system
+    restorecon /data/vendor/sec_storage_data
+    restorecon /data/vendor/sec_storage_data_users
+    start teecd
+    start libteec-2-0
+    start teeauth
+    start vendor.keymaster-3-0
+    start vendor.lya-keymint
+    start vendor.lya-gatekeeper
+
+on boot && property:sys.lya.trustedcore.storage_ready=1
+    start vendor.lya-fingerprint
+
+service teecd /vendor/bin/teecd
+    class early_hal
+    user root
+    group root system readproc
+    disabled
+
+service libteec-2-0 /vendor/bin/lya-libteec/vendor.huawei.hardware.libteec@2.0-service
+    class early_hal
+    user system
+    group system readproc
+    disabled
+
+service teeauth /system/bin/lya-tee-auth/tee_auth_daemon
+    class early_hal
+    user root
+    group root system readproc
+    socket tui_daemon stream 0660 root system
+    socket tee-multi-user stream 0660 root system
+    disabled
+
+service vendor.keymaster-3-0 /vendor/bin/hw/android.hardware.keymaster@3.0-service
+    class early_hal
+    user system
+    group system drmrpc
+    interface android.hardware.keymaster@3.0::IKeymasterDevice default
+    disabled
+
+service vendor.lya-gatekeeper /vendor/bin/hw/android.hardware.gatekeeper@1.0-service
+    class hal
+    user system
+    group system
+    interface android.hardware.gatekeeper@1.0::IGatekeeper default
+    disabled

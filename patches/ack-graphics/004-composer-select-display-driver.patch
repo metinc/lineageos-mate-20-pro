@@ -1,0 +1,79 @@
+diff --git a/drm/ResourceManager.cpp b/drm/ResourceManager.cpp
+index defec12..13a0a6b 100644
+--- a/drm/ResourceManager.cpp
++++ b/drm/ResourceManager.cpp
+@@ -17,9 +17,14 @@
+ #include "ResourceManager.h"
+ 
+ #include <android-base/strings.h>
++#include <cutils/properties.h>
++#include <fcntl.h>
+ #include <sys/stat.h>
++#include <unistd.h>
++#include <xf86drm.h>
+ 
+ #include <ctime>
++#include <cstring>
+ #include <sstream>
+ 
+ #include "backend/BackendManager.h"
+@@ -33,6 +38,20 @@
+ 
+ namespace android::drm_hwcomposer {
+ 
++static bool MatchesDrmDriver(const std::string &path, const char *wanted) {
++  if (!wanted[0])
++    return true;
++  int fd = open(path.c_str(), O_RDWR | O_CLOEXEC);
++  if (fd < 0)
++    return false;
++  drmVersionPtr version = drmGetVersion(fd);
++  bool matches = version && version->name && strcmp(version->name, wanted) == 0;
++  if (version)
++    drmFreeVersion(version);
++  close(fd);
++  return matches;
++}
++
+ ResourceManager::ResourceManager(
+     PipelineToFrontendBindingInterface *p2f_bind_interface)
+     : frontend_interface_(p2f_bind_interface) {
+@@ -55,23 +74,35 @@ void ResourceManager::Init() {
+   // Could be a valid path or it can have at the end of it the wildcard %
+   // which means that it will try open all devices until an error is met.
+   std::string path_pattern = Properties::GetDevicePath();
++  char wanted_driver[PROPERTY_VALUE_MAX];
++  property_get("vendor.hwc.drm.driver", wanted_driver, "");
+   if (path_pattern.empty()) {
+     path_pattern = "/dev/dri/card%";
+   }
+   if (path_pattern.back() != '%') {
+-    auto dev = DrmDevice::CreateInstance(path_pattern, this, 0);
++    auto dev = MatchesDrmDriver(path_pattern, wanted_driver)
++                   ? DrmDevice::CreateInstance(path_pattern, this, 0)
++                   : nullptr;
+     if (dev) {
+       drms_.emplace_back(std::move(dev));
+     }
+   } else {
+     path_pattern.resize(path_pattern.size() - 1);
+     for (int idx = 0;; ++idx) {
++      if (wanted_driver[0] && idx >= 64)
++        break;
+       std::ostringstream path;
+       path << path_pattern << idx;
+ 
+       struct stat buf {};
+-      if (stat(path.str().c_str(), &buf) != 0)
+-        break;
++      if (stat(path.str().c_str(), &buf) != 0) {
++        if (!wanted_driver[0])
++          break;
++        continue;
++      }
++
++      if (!MatchesDrmDriver(path.str(), wanted_driver))
++        continue;
+ 
+       auto dev = DrmDevice::CreateInstance(path.str(), this, idx);
+       if (dev) {

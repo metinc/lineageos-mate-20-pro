@@ -1,0 +1,34 @@
+// SPDX-License-Identifier: Apache-2.0
+package { default_applicable_licenses: ["Android-Apache-2.0"] }
+// Explicit build targets only. Never inherited by either normal LYA product.
+// AOSP's real v4 SOFTWARE implementation; no claim of a TEE or latest-HAL support.
+cc_binary {
+    name: "lya-ack-keymint-software-test",
+    system_ext_specific: true,
+    relative_install_path: "hw",
+    srcs: ["service.cpp"],
+    defaults: ["keymint_cpp_impl_hal_aidl_ndk_shared"],
+    cflags: ["-Wall", "-Wextra", "-Werror"],
+    shared_libs: [
+        "android.hardware.security.rkp-V3-ndk",
+        "android.hardware.security.sharedsecret-V1-ndk",
+        "android.hardware.security.secureclock-V1-ndk",
+        "libbase", "libbinder_ndk", "libcppbor", "libcrypto",
+        "libkeymaster_portable", "libkeymint", "liblog",
+        "libpuresoftkeymasterdevice", "libutils",
+    ],
+}
+prebuilt_etc {
+    name: "lya-ack-keymint-software-test.rc",
+    src: "init.lya-ack-keymint-test.rc",
+    filename_from_src: true,
+    system_ext_specific: true,
+    sub_dir: "init",
+}
+prebuilt_etc {
+    name: "lya-ack-keymint-software-test.xml",
+    src: "manifest.lya-ack-keymint-test.xml",
+    filename_from_src: true,
+    system_ext_specific: true,
+    sub_dir: "vintf/manifest",
+}

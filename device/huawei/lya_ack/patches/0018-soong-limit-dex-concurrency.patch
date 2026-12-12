@@ -1,0 +1,48 @@
+diff --git a/java/dex.go b/java/dex.go
+--- a/java/dex.go
++++ b/java/dex.go
+@@ -313,8 +313,12 @@
+ 	}, "outDir", "d8Flags", "d8Deps", "zipFlags", "mergeZipsFlags", "builtOut", "outDepfile",
+ )
+ 
++// D8 and R8 can each reserve a multi-gigabyte Java heap.
++var dexHighmemPool = blueprint.NewBuiltinPool("highmem_pool")
++
+ var d8Inc, d8IncRE = pctx.MultiCommandRemoteStaticRules("d8Inc",
+ 	blueprint.RuleParams{
++		Pool: dexHighmemPool,
+ 		Command: `mkdir -p "$outDir" "$outDir/packages" && ` +
+ 			`. ${config.UsePartialCompileFile} && ` +
+ 			`${config.IncrementalDexInputCmd} ` +
+@@ -369,6 +373,7 @@
+ 
+ var d8IncR8, d8IncR8RE = pctx.MultiCommandRemoteStaticRules("d8Incr8",
+ 	blueprint.RuleParams{
++		Pool: dexHighmemPool,
+ 		Command: `mkdir -p "$outDir" "$outDir/packages" && ` +
+ 			`rm -rf "$outDict" "$outConfig" "${outUsageDir}" "${outDepfile}" && ` +
+ 			`mkdir -p $$(dirname ${outUsage}) && ` +
+@@ -441,6 +446,7 @@
+ 
+ var d8, d8RE = pctx.MultiCommandRemoteStaticRules("d8",
+ 	blueprint.RuleParams{
++		Pool: dexHighmemPool,
+ 		Command: `rm -rf "$outDir" && mkdir -p "$outDir" && ` +
+ 			`$d8Template${config.D8Cmd} ${config.D8Flags} $d8Flags --output $outDir --no-dex-input-jar $in && ` +
+ 			`$zipTemplate${config.SoongZipCmd} $zipFlags -o $outDir/classes.dex.jar -C $outDir -f "$outDir/classes*.dex" && ` +
+@@ -483,6 +489,7 @@
+ 
+ var d8r8, d8r8RE = pctx.MultiCommandRemoteStaticRules("d8r8",
+ 	blueprint.RuleParams{
++		Pool: dexHighmemPool,
+ 		Command: `rm -rf "$outDir" && mkdir -p "$outDir" && ` +
+ 			`rm -f "$outDict" && rm -f "$outConfig" && rm -rf "${outUsageDir}" && ` +
+ 			`mkdir -p $$(dirname ${outUsage}) && ` +
+@@ -547,6 +554,7 @@
+ 
+ var r8, r8RE = pctx.MultiCommandRemoteStaticRules("r8",
+ 	blueprint.RuleParams{
++		Pool: dexHighmemPool,
+ 		Command: `rm -rf "$outDir" && mkdir -p "$outDir" && ` +
+ 			`rm -f "$outDict" && rm -f "$outConfig" && rm -rf "${outUsageDir}" && ` +
+ 			`mkdir -p $$(dirname ${outUsage}) && ` +

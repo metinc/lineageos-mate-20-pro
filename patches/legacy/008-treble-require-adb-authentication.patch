@@ -1,0 +1,24 @@
+From: Mate20Pro Linux port
+Subject: [PATCH] Require ADB authentication in the Huawei development build
+
+diff --git a/base.mk b/base.mk
+--- a/base.mk
++++ b/base.mk
+@@ -33,7 +33,7 @@
+     ro.build.version.all_codenames=$(PLATFORM_VERSION_ALL_CODENAMES) \
+     ro.build.version.release=$(PLATFORM_VERSION) \
+     ro.build.version.security_patch=$(PLATFORM_SECURITY_PATCH) \
+-    ro.adb.secure=0 \
++    ro.adb.secure=1 \
+     ro.logd.auditd=true \
+     ro.logd.kernel=true \
+ 
+diff --git a/system.prop b/system.prop
+--- a/system.prop
++++ b/system.prop
+@@ -1,4 +1,4 @@
+-ro.adb.secure=0
++ro.adb.secure=1
+ #Some devices have sdcardfs kernel panicing on 8.0
+ #Disable for everyone for the moment
+ ro.sys.sdcardfs=0

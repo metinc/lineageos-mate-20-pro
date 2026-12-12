@@ -1,0 +1,141 @@
+--- a/arch/arm64/kernel/head.S
++++ b/arch/arm64/kernel/head.S
+@@ -88,8 +88,12 @@
+ 	 *  x21        primary_entry() .. start_kernel()        FDT pointer passed at boot in x0
+ 	 */
+ #include "lya-entry-text.h"
++#include "lya-ack-boot-capture.h"
+ 
+ SYM_CODE_START(primary_entry)
++#ifdef CONFIG_HUAWEI_LYA_DIAG
++	lya_bc_snapshot LYA_BC_ENTRY, LYA_BC_ENTRY, lya_ack_sctlr_write, lya_ack_entry
++#endif
+ 	lya_entry_checkpoint 0, "ACK 01: KERNEL ENTRY"
+ 	bl	record_mmu_state
+ 	lya_entry_checkpoint 1, "ACK 02: MMU STATE READ"
+@@ -113,6 +117,18 @@
+ 	adrp    x0, __pi_init_idmap_pg_dir
+ 	adr_l	x2, dcache_inval_poc
+ 	blr	x2
++#ifdef CONFIG_HUAWEI_LYA_DIAG
++	/* Publish the MMU-off mapping flag separately from the table pages.
++	 * Never discard cached writes in an unexpected cache-on entry.
++	 */
++	mrs	x3, sctlr_el1
++	tbnz	x3, #2, .Llya_flag_cache_done
++	dmb	sy
++	adr_l	x3, __pi_lya_diag_idmap_ready
++	dc	ivac, x3
++	dsb	sy
++.Llya_flag_cache_done:
++#endif
+ 	b	1f
+ 
+ 	/*
+@@ -147,6 +163,9 @@
+ 	lya_entry_checkpoint 2, "ACK 03: IDMAP TABLE READY"
+ 	mov	x0, x19
+ 	bl	init_kernel_el			// w0=cpu_boot_mode
++#ifdef CONFIG_HUAWEI_LYA_DIAG
++	lya_bc_snapshot LYA_BC_POST_EL, LYA_BC_POST_EL, lya_ack_sctlr_write, lya_ack_post_el
++#endif
+ 	mov	x20, x0
+ 	lya_entry_checkpoint 3, "ACK 04: EXCEPTION LEVEL READY"
+ 
+@@ -249,6 +268,10 @@
+  *   x0 = __pa(KERNEL_START)
+  */
+ SYM_FUNC_START_LOCAL(__primary_switched)
++#ifdef CONFIG_HUAWEI_LYA_DIAG
++	lya_bc_snapshot LYA_BC_FIRST_VIRTUAL, LYA_BC_FIRST_VIRTUAL, lya_ack_sctlr_write, lya_ack_virtual, 0
++	_lya_bc_mmuon_finish
++#endif
+ 	adr_l	x4, init_task
+ 	init_cpu_task x4, x5, x6
+ 
+@@ -306,8 +329,17 @@
+ SYM_INNER_LABEL(init_el1, SYM_L_LOCAL)
+ 	mov_q	x0, INIT_SCTLR_EL1_MMU_OFF
+ 	pre_disable_mmu_workaround
++#ifdef CONFIG_HUAWEI_LYA_DIAG
++	.global lya_ack_initial_sctlr_write
++lya_ack_initial_sctlr_write:
++#endif
+ 	msr	sctlr_el1, x0
+ 	isb
++#ifdef CONFIG_HUAWEI_LYA_DIAG
++	b	lya_ack_initial_write_begin
++	.global lya_ack_initial_sctlr_continue
++lya_ack_initial_sctlr_continue:
++#endif
+ 	mov_q	x0, INIT_PSTATE_EL1
+ 	msr	spsr_el1, x0
+ 	msr	elr_el1, lr
+@@ -509,16 +541,25 @@
+ 	ldp	x29, x30, [sp], #16
+ #endif
+ 
++#ifdef CONFIG_HUAWEI_LYA_DIAG
++	b	lya_ack_pre_begin
++	.global lya_ack_sctlr_write
++lya_ack_sctlr_write:
++#endif
+ 	set_sctlr_el1	x0
+ #ifdef CONFIG_HUAWEI_LYA_DIAG
+ 	/* A returned MSR is not proof that firmware accepted its value. */
+ 	mrs	x4, sctlr_el1
+ 	tbnz	x4, #0, .Llya_mmu_enabled
++	b	lya_ack_rejected_begin
++	.global lya_ack_mmu_rejected_continue
++lya_ack_mmu_rejected_continue:
+ 	stp	x29, x30, [sp, #-16]!
+ 	bl	lya_diag_mmu_registers
+ 	ldp	x29, x30, [sp], #16
+ 	lya_entry_checkpoint 31, "ACK: MMU ENABLE WAS NOT ACCEPTED"
+ 	bl	lya_diag_firmware_events
++	bl	lya_boot_capture_carousel
+ SYM_INNER_LABEL(lya_diag_mmu_rejected_halt, SYM_L_GLOBAL)
+ 	wfe
+ 	b	lya_diag_mmu_rejected_halt
+@@ -588,3 +629,21 @@
+ 	adrp	x0, KERNEL_START		// __pa(KERNEL_START)
+ 	br	x8
+ SYM_FUNC_END(__primary_switch)
++
++#ifdef CONFIG_HUAWEI_LYA_DIAG
++	/* Shared MMU/EL entry can execute after free_initmem(). Keep both the
++	 * detours and literal pools permanent, and use B to preserve live LR.
++	 */
++	.pushsection .text, "ax"
++	lya_bc_snapshot LYA_ACK_POST_INITIAL_SCTLR, LYA_ACK_POST_INITIAL_SCTLR, lya_ack_initial_sctlr_write, lya_ack_initial_write
++	b	lya_ack_initial_sctlr_continue
++	.ltorg
++	lya_bc_snapshot LYA_BC_PRE_ENABLE, LYA_BC_PRE_ENABLE, lya_ack_sctlr_write, lya_ack_pre
++	b	lya_ack_sctlr_write
++	.ltorg
++	lya_bc_snapshot LYA_BC_REJECTED, LYA_BC_REJECTED, lya_ack_sctlr_write, lya_ack_rejected
++	b	lya_ack_mmu_rejected_continue
++	.ltorg
++	.popsection
++	lya_bc_storage .data
++#endif
+--- a/arch/arm64/kernel/Makefile
++++ b/arch/arm64/kernel/Makefile
+@@ -89,3 +89,5 @@
+ obj-$(CONFIG_HUAWEI_LYA_DIAG) += lya_screen_console.o
+ obj-$(CONFIG_HUAWEI_LYA_DIAG) += lya-entry-text.o
+ obj-$(CONFIG_HUAWEI_LYA_DIAG) += lya-mmu-diag.o lya-firmware-events.o
++
++obj-$(CONFIG_HUAWEI_LYA_DIAG) += lya-boot-capture-pages.o
+--- a/arch/arm64/kernel/pi/map_range.c
++++ b/arch/arm64/kernel/pi/map_range.c
+@@ -90,7 +90,8 @@
+ 
+ #ifdef CONFIG_HUAWEI_LYA_DIAG
+ #include "lya-idmap.h"
+-u64 lya_diag_idmap_ready __initdata = 0;
++/* Read by the permanent mapped renderer; survive BSS and free_initmem. */
++u64 lya_diag_idmap_ready __section(".data") = 0;
+ #endif
+ 
+ asmlinkage phys_addr_t __init create_init_idmap(pgd_t *pg_dir, ptdesc_t clrmask)

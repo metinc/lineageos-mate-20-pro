@@ -1,0 +1,304 @@
+--- a/drivers/hisi/tzdriver/auth/security_auth_enhance.c
++++ b/drivers/hisi/tzdriver/auth/security_auth_enhance.c
+@@ -30,6 +30,7 @@
+ #include "tc_client_driver.h"
+ #include "mailbox_mempool.h"
+ #include "smc_smp.h"
++#include "lya-trustedcore-exchange.h"
+ #include "session_manager.h"
+ 
+ #if !defined(UINT64_MAX)
+@@ -41,7 +42,6 @@
+ #define GLOBAL_CMD_ID_MT_UPDATE         0x2DCD /* MT_IPDATE cmd_id 11725 */
+ #define TEEC_PENDING2_AGENT             0xFFFF2001
+ #define INVALID_TZMP_UID                0xffffffff
+-#define ALIGN_BIT                       0x3
+ 
+ #define SCRAMBLING_KEY_LEN      4
+ #define TIMESTAMP_BUFFER_INDEX  32
+@@ -72,7 +72,6 @@
+ 	} \
+ }
+ 
+-struct session_crypto_info *g_session_root_key;
+ 
+ #define align_up(x, align) (((x) + ((align) - 1)) & ~((align) - 1))
+ 
+@@ -87,7 +86,6 @@
+ struct get_secure_info_params {
+ 	struct tc_ns_dev_file *dev_file;
+ 	struct tc_ns_client_context *context;
+-	struct tc_ns_session *session;
+ };
+ 
+ static bool is_token_empty(const uint8_t *token, uint32_t token_len)
+@@ -400,15 +398,6 @@
+ 		return -EFAULT;
+ 
+ 	return 0;
+-}
+-
+-static int generate_challenge_word(uint8_t *challenge_word, uint32_t size)
+-{
+-	if (!challenge_word) {
+-		tloge("Parameter is null pointer\n");
+-		return -EINVAL;
+-	}
+-	return generate_random_data(challenge_word, size);
+ }
+ 
+ bool is_opensession_by_index(uint8_t flags, uint32_t cmd_id, int index)
+@@ -1162,47 +1151,6 @@
+ 	}
+ }
+ 
+-static int alloc_secure_params(uint32_t secure_aligned_size,
+-	uint32_t params_size, struct session_secure_params **ree_secure_params,
+-	struct session_secure_params **tee_secure_params)
+-{
+-	if (!secure_aligned_size) {
+-		tloge("secure_aligned_size is invalid\n");
+-		return -ENOMEM;
+-	}
+-	*ree_secure_params = mailbox_alloc(params_size, 0);
+-	if (!*ree_secure_params) {
+-		tloge("Malloc REE session secure parameters buffer failed\n");
+-		return -ENOMEM;
+-	}
+-	*tee_secure_params = kzalloc(secure_aligned_size, GFP_KERNEL);
+-	if (ZERO_OR_NULL_PTR((unsigned long)(uintptr_t)(*tee_secure_params))) {
+-		tloge("Malloc TEE session secure parameters buffer failed\n");
+-		mailbox_free(*ree_secure_params);
+-		return -ENOMEM;
+-	}
+-	return 0;
+-}
+-
+-static int init_for_alloc_secure_params(
+-	struct get_secure_info_params *params_in,
+-	uint32_t *secure_aligned_size, uint32_t *params_size)
+-{
+-	int ret;
+-
+-	ret = generate_challenge_word(
+-		(uint8_t *)&params_in->session->secure_info.challenge_word,
+-		sizeof(params_in->session->secure_info.challenge_word));
+-	if (ret) {
+-		tloge("Generate challenge word failed, ret = %d\n", ret);
+-		return ret;
+-	}
+-	*secure_aligned_size =
+-		align_up(sizeof(struct session_secure_params), CIPHER_BLOCK_BYTESIZE);
+-	*params_size = *secure_aligned_size + IV_BYTESIZE;
+-	return 0;
+-}
+-
+ static int send_smc_cmd_for_secure_params(
+ 	const struct get_secure_info_params *params_in,
+ 	struct session_secure_params *ree_secure_params)
+@@ -1215,9 +1163,6 @@
+ 
+ 	kuid = current_uid();
+ 	uid = kuid.val;
+-	/* Transfer chanllenge word to secure world */
+-	ree_secure_params->payload.ree2tee.challenge_word =
+-		params_in->session->secure_info.challenge_word;
+ 	smc_cmd.global_cmd = true;
+ 	if (memcpy_s(smc_cmd.uuid, sizeof(smc_cmd.uuid),
+ 		params_in->context->uuid, UUID_LEN)) {
+@@ -1244,169 +1189,46 @@
+ 	ret = tc_ns_submit_mailbox_command(&smc_cmd, mb_pack, TC_NS_MAILBOX_ONCE);
+ 	mailbox_free(mb_pack);
+ 	if (ret) {
+-		ree_secure_params->payload.ree2tee.challenge_word = 0;
+ 		tloge("tc ns smc returns error, ret = %d\n", smc_cmd.ret_val);
+ 		return -EPERM;
+ 	}
+ 	return 0;
+ }
+ 
+-static bool is_valid_encryption_head(const struct encryption_head *head,
+-	const uint8_t *data, uint32_t len)
+-{
+-	if (!head || !data || !len) {
+-		tloge("In parameters check failed\n");
+-		return false;
+-	}
+-	if (strncmp(head->magic, MAGIC_STRING, sizeof(MAGIC_STRING))) {
+-		tloge("Magic string is invalid\n");
+-		return false;
+-	}
+-	if (head->payload_len != len) {
+-		tloge("Payload length is invalid\n");
+-		return false;
+-	}
+-	return true;
+-}
+-
+-static int update_secure_params_from_tee(
+-	struct get_secure_info_params *params_in,
+-	struct session_secure_params *ree_secure_params,
+-	struct session_secure_params *tee_secure_params,
+-	uint32_t secure_aligned_size,
+-	uint32_t params_size)
+-{
+-	int ret;
+-	uint8_t *enc_secure_params = NULL;
+-	/* Get encrypted session secure parameters from secure world */
+-	enc_secure_params = (uint8_t *)ree_secure_params;
+-	ret = crypto_session_aescbc_key256(enc_secure_params, params_size,
+-		(uint8_t *)tee_secure_params, secure_aligned_size,
+-		g_session_root_key->key, NULL, DECRYPT);
+-	if (ret) {
+-		tloge("Decrypted session secure parameters failed, ret = %d\n", ret);
+-		return ret;
+-	}
+-	/* Analyze encryption head */
+-	if (!is_valid_encryption_head(&tee_secure_params->head,
+-		(uint8_t *)&tee_secure_params->payload,
+-		sizeof(tee_secure_params->payload)))
+-		return -EFAULT;
+-
+-	/* Store session secure parameters */
+-	ret = memcpy_s((void *)params_in->session->secure_info.scrambling,
+-		sizeof(params_in->session->secure_info.scrambling),
+-		(void *)tee_secure_params->payload.tee2ree.scrambling,
+-		sizeof(tee_secure_params->payload.tee2ree.scrambling));
+-	if (ret) {
+-		tloge("Memcpy scrambling data failed, ret = %d\n", ret);
+-		return ret;
+-	}
+-	ret = memcpy_s((void *)&params_in->session->secure_info.crypto_info,
+-		sizeof(params_in->session->secure_info.crypto_info),
+-		(void *)&tee_secure_params->payload.tee2ree.crypto_info,
+-		sizeof(tee_secure_params->payload.tee2ree.crypto_info));
+-	if (ret) {
+-		tloge("Memcpy session crypto information failed, ret = %d\n", ret);
+-		return ret;
+-	}
+-	return 0;
+-}
+-
+ int get_session_secure_params(struct tc_ns_dev_file *dev_file,
+ 	struct tc_ns_client_context *context, struct tc_ns_session *session)
+ {
++	struct lya_tc_session checked = {0};
++	struct get_secure_info_params params_in = { dev_file, context };
++	struct session_secure_params *wire;
+ 	int ret;
+-	uint32_t params_size;
+-	uint32_t secure_aligned_size;
+-	struct session_secure_params *ree_secure_params = NULL;
+-	struct session_secure_params *tee_secure_params = NULL;
+-	bool check_value = false;
+-	struct get_secure_info_params params_in = { dev_file, context, session };
+-
+-	check_value = (!dev_file || !context || !session);
+-	if (check_value) {
+-		tloge("Parameter is null pointer\n");
+-		return -EINVAL;
+-	}
+-	ret = init_for_alloc_secure_params(&params_in,
+-		&secure_aligned_size, &params_size);
+-	if (ret)
+-		return ret;
+-	ret = alloc_secure_params(secure_aligned_size,
+-		params_size, &ree_secure_params, &tee_secure_params);
+-	if (ret)
+-		return ret;
+-	ret = send_smc_cmd_for_secure_params(&params_in, ree_secure_params);
++
++	if (!dev_file || !context || !session)
++		return -EINVAL;
++	static_assert(sizeof(session->secure_info.scrambling) == sizeof(checked.info.scrambling));
++	static_assert(sizeof(session->secure_info.crypto_info) == sizeof(checked.info.crypto_info));
++	wire = mailbox_alloc(LYA_TC_SESSION_WIRE_BYTES, MB_FLAG_ZERO);
++	if (!wire)
++		return -ENOMEM;
++
++	ret = lya_tc_exchange_prepare_session(&checked, wire, LYA_TC_SESSION_WIRE_BYTES);
+ 	if (ret)
+ 		goto free;
+-
+-	ret = update_secure_params_from_tee(&params_in, ree_secure_params,
+-		tee_secure_params, secure_aligned_size, params_size);
+-	if (memset_s((void *)tee_secure_params, secure_aligned_size,
+-		0, secure_aligned_size))
+-		tloge("Clean the secure parameters buffer failed\n");
++	ret = send_smc_cmd_for_secure_params(&params_in, wire);
++	if (ret)
++		goto free;
++	ret = lya_tc_exchange_complete_session(&checked, wire, LYA_TC_SESSION_WIRE_BYTES);
++	if (ret)
++		goto free;
++	session->secure_info.challenge_word = checked.info.challenge_word;
++	memcpy(session->secure_info.scrambling, checked.info.scrambling,
++		sizeof(session->secure_info.scrambling));
++	memcpy(&session->secure_info.crypto_info, &checked.info.crypto_info,
++		sizeof(session->secure_info.crypto_info));
+ free:
+-	mailbox_free(ree_secure_params);
+-	ree_secure_params = NULL;
+-	kfree(tee_secure_params);
+-	tee_secure_params = NULL;
++	lya_tc_session_clear(&checked);
++	mailbox_free(wire);
+ 	if (ret)
+ 		clean_session_secure_information(session);
+ 	return ret;
+ }
+-
+-void free_root_key(void)
+-{
+-	if (IS_ERR_OR_NULL(g_session_root_key))
+-		return;
+-
+-	if (memset_s((void *)g_session_root_key, sizeof(*g_session_root_key),
+-		0, sizeof(*g_session_root_key)))
+-		tloge("memset mem failed\n");
+-	kfree(g_session_root_key);
+-	g_session_root_key = NULL;
+-}
+-
+-int get_session_root_key(void)
+-{
+-	int ret;
+-	uint32_t *buffer = NULL;
+-	struct tc_ns_smc_queue *cmd_data = NULL;
+-
+-	cmd_data = get_cmd_data_buffer();
+-	if (!cmd_data) {
+-		tloge("cmd data buffer is null\n");
+-		return -EFAULT;
+-	}
+-
+-	buffer = (uint32_t *)(cmd_data->in);
+-	if (!buffer || ((uintptr_t)buffer & ALIGN_BIT)) {
+-		tloge("Session root key must be 4bytes aligned\n");
+-		return -EFAULT;
+-	}
+-
+-	g_session_root_key = kzalloc(sizeof(*g_session_root_key),
+-		GFP_KERNEL);
+-	if (ZERO_OR_NULL_PTR((unsigned long)(uintptr_t)g_session_root_key)) {
+-		tloge("No memory to store session root key\n");
+-		return -ENOMEM;
+-	}
+-
+-	if (memcpy_s(g_session_root_key, sizeof(*g_session_root_key),
+-		(void *)(buffer + 1), sizeof(*g_session_root_key))) {
+-		tloge("Copy session root key from TEE failed\n");
+-		ret = -EFAULT;
+-		goto free_mem;
+-	}
+-	if (memset_s((void *)(cmd_data->in), sizeof(cmd_data->in),
+-		0, sizeof(cmd_data->in))) {
+-		tloge("Clean the command buffer failed\n");
+-		ret = -EFAULT;
+-		goto free_mem;
+-	}
+-	return 0;
+-free_mem:
+-	free_root_key();
+-	return ret;
+-}

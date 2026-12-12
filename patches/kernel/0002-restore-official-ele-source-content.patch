@@ -1,0 +1,5251 @@
+From: Mate20Pro local baseline audit
+Subject: [PATCH] restore published ELE source content removed from research import
+
+Source: official Huawei ELE_PIE_EMUI9.1.0 Code_Opensource.tar.gz
+Archive SHA256: a68b103c020c5302157adadb589b99f839abe78b0e58061ddeaefda1a21ca26b
+Compare against Coconutat e8787d9a77f81aa0a4a65e7b6ff18b12322b553d.
+
+Restore omitted Huawei security sources/Kconfig inclusions and the codec DIEID
+function. This is a provenance restoration for diagnostic builds, not an
+Android17 compatibility patch or proof of exact LYA9.1.0.358 ABI. It does not
+supply the missing CFI plugin or cfi_report.c. Upstream line endings are
+normalized to LF for source files. No private signing key is included.
+
+diff --git a/drivers/hisi/hi64xx/hi64xx_utils.c b/drivers/hisi/hi64xx/hi64xx_utils.c
+--- a/drivers/hisi/hi64xx/hi64xx_utils.c
++++ b/drivers/hisi/hi64xx/hi64xx_utils.c
+@@ -64,7 +64,6 @@
+ }
+ EXPORT_SYMBOL(hi64xx_utils_deinit);
+ 
+-/*
+ int hisi_codec_get_dieid(char *dieid, unsigned int len)
+ {
+ 	if (cdc_type == HI64XX_CODEC_TYPE_6405) {
+@@ -72,7 +71,6 @@
+ 	}
+ 	return -1;
+ }
+-*/
+ 
+ MODULE_DESCRIPTION("hi64xx util");
+ MODULE_AUTHOR("liujinhong <liujinhong@hisilicon.com>");
+diff --git a/security/Kconfig b/security/Kconfig
+--- a/security/Kconfig
++++ b/security/Kconfig
+@@ -237,5 +237,14 @@
+         help
+           Protects the security huulks from further modifications, after init.
+ 
++source security/mdpp_selftest/Kconfig
++source security/hwselinux/Kconfig
++source security/kernel_harden/Kconfig
++source security/check_root/Kconfig
++source security/hw_root_scan/Kconfig
++source security/check_double_free/Kconfig
++source security/hkip_atkinfo/Kconfig
++source security/kernel_stp/Kconfig
++source security/hwaa/Kconfig
+ endmenu
+ 
+diff --git a/security/Makefile b/security/Makefile
+--- a/security/Makefile
++++ b/security/Makefile
+@@ -9,6 +9,7 @@
+ subdir-$(CONFIG_SECURITY_APPARMOR)	+= apparmor
+ subdir-$(CONFIG_SECURITY_YAMA)		+= yama
+ subdir-$(CONFIG_SECURITY_LOADPIN)	+= loadpin
++subdir-$(CONFIG_HKIP_ATKINFO)		+= hkip_atkinfo
+ 
+ # always enable default capabilities
+ obj-y					+= commoncap.o
+@@ -25,11 +26,19 @@
+ obj-$(CONFIG_SECURITY_YAMA)		+= yama/
+ obj-$(CONFIG_SECURITY_LOADPIN)		+= loadpin/
+ obj-$(CONFIG_CGROUP_DEVICE)		+= device_cgroup.o
+-
++obj-$(CONFIG_HKIP_ATKINFO)		+= hkip_atkinfo/
+ 
+ # Object integrity file lists
+ subdir-$(CONFIG_INTEGRITY)		+= integrity
+ obj-$(CONFIG_INTEGRITY)			+= integrity/
+ 
+ # HW Object
++subdir-$(CONFIG_HUAWEI_SELINUX_DSM)	+= hwselinux
++obj-$(CONFIG_HUAWEI_SELINUX_DSM)	+= hwselinux/
++obj-$(CONFIG_HUAWEI_PROC_CHECK_ROOT)    += check_root/
++obj-$(CONFIG_HUAWEI_CRYPTO_TEST_MDPP) += mdpp_selftest/
++obj-$(CONFIG_HW_ROOT_SCAN) += hw_root_scan/
++obj-$(CONFIG_HW_DOUBLE_FREE_DYNAMIC_CHECK) += check_double_free/
++obj-$(CONFIG_HW_KERNEL_STP) += kernel_stp/
++obj-$(CONFIG_HWAA) += hwaa/
+ include security/kernel_harden/Makefile
+diff --git a/security/check_double_free/Kconfig b/security/check_double_free/Kconfig
+new file mode 100644
+--- /dev/null
++++ b/security/check_double_free/Kconfig
+@@ -0,0 +1,7 @@
++config HW_DOUBLE_FREE_DYNAMIC_CHECK
++	bool "hw double free dynamic check"
++	default n
++	help
++	support double free check function.
++	upload the call stack information to.
++	hisecd when double free happen.
+diff --git a/security/check_double_free/Makefile b/security/check_double_free/Makefile
+new file mode 100644
+--- /dev/null
++++ b/security/check_double_free/Makefile
+@@ -0,0 +1 @@
++obj-$(CONFIG_HW_DOUBLE_FREE_DYNAMIC_CHECK)  += upload_double_free.o
+diff --git a/security/check_double_free/upload_double_free.c b/security/check_double_free/upload_double_free.c
+new file mode 100644
+--- /dev/null
++++ b/security/check_double_free/upload_double_free.c
+@@ -0,0 +1,100 @@
++/*
++ * upload_double_free.c
++ *
++ * the upload_double_free.c provide interface to
++ *
++ * upload stack trace when double free happen
++ *
++ * Copyright (c) 2012-2019, Huawei Tech. Co., Ltd. All rights reserved.
++ *
++ * This software is licensed under the terms of the GNU General Public
++ * License version 2, as published by the Free Software Foundation, and
++ * may be copied, distributed, and modified under those terms.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
++ * GNU General Public License for more details.
++ *
++ */
++#include <linux/init.h>
++#include <linux/kernel.h>
++#include <linux/slab.h>
++#include <linux/types.h>
++#include <linux/printk.h>
++#include <linux/string.h>
++#include <linux/fs.h>
++#include <linux/security.h>
++#include <linux/slub_def.h>
++#include <chipset_common/security/hw_kernel_stp_interface.h>
++#include <linux/module.h>
++#define MAX_MESSAGE_LENGTH 512
++#define DOUBLE_FREE_STACK_DEPTH 10
++
++struct double_free_upload_work {
++	struct work_struct worker;
++	char data[MAX_MESSAGE_LENGTH];
++};
++/*
++ * when found double free
++ * slub caceh maybe in wrong status
++ * thus function 'upload_double_free_log' should not use kalloc
++ * so we use static g_work_node otherwise using kalloc
++ */
++static struct double_free_upload_work g_work_node;
++static void double_free_work_handle(struct work_struct *work)
++{
++	struct stp_item item;
++	struct double_free_upload_work *work_node = container_of(
++		work, struct double_free_upload_work, worker);
++
++	item.id = item_info[DOUBLE_FREE].id;
++	item.status = STP_RISK;
++	item.credible = STP_CREDIBLE;
++	item.version = 0;
++
++	(void)strncpy(item.name,
++		item_info[DOUBLE_FREE].name, STP_ITEM_NAME_LEN - 1);
++	if (kernel_stp_upload(item, work_node->data))
++		pr_err("stp double free upload fail\n");
++}
++
++void upload_double_free_log(struct kmem_cache *s, char *add_info)
++{
++	int ret;
++	unsigned long entries[DOUBLE_FREE_STACK_DEPTH] = {0};
++	struct stack_trace trace;
++
++	if ((s == NULL) || (add_info == NULL))
++		return;
++	/* If context is in irq ,we can NOT do log upload etc.*/
++	if (in_irq() || in_softirq() || irqs_disabled())
++		return;
++	(void)memset(&g_work_node,
++		0, sizeof(struct double_free_upload_work));
++	trace.nr_entries = 0;
++	trace.max_entries = DOUBLE_FREE_STACK_DEPTH;
++	trace.entries = &entries[0];
++	trace.skip = 0;
++
++	save_stack_trace(&trace);
++
++	ret = snprintf(g_work_node.data, MAX_MESSAGE_LENGTH,
++		"add_info:%s, kmem_cache_name:%s, pid:%d, pcomm:%.20s, tgid:%d, tgcomm:%.20s, stack:\n",
++		add_info, s->name, current->pid,
++		current->comm, current->tgid,
++		current->group_leader->comm);
++	if (ret >= MAX_MESSAGE_LENGTH) {
++		g_work_node.data[MAX_MESSAGE_LENGTH - 1] = 0;
++		goto out;
++	}
++	ret += snprint_stack_trace(
++		g_work_node.data + ret, MAX_MESSAGE_LENGTH - ret, &trace, 0);
++out:
++	INIT_WORK(&g_work_node.worker, double_free_work_handle);
++	queue_work(system_long_wq, &g_work_node.worker);
++}
++
++MODULE_LICENSE("GPL v2");
++MODULE_DESCRIPTION("upload stack trace when double free happen");
++MODULE_AUTHOR("Huawei Technologies Co., Ltd.");
+diff --git a/security/check_root/Kconfig b/security/check_root/Kconfig
+new file mode 100644
+--- /dev/null
++++ b/security/check_root/Kconfig
+@@ -0,0 +1,6 @@
++config HUAWEI_PROC_CHECK_ROOT
++	bool "/proc/check_root support"
++	default n
++	help
++	support check_root setid function.
++
+diff --git a/security/check_root/Makefile b/security/check_root/Makefile
+new file mode 100644
+--- /dev/null
++++ b/security/check_root/Makefile
+@@ -0,0 +1 @@
++obj-$(CONFIG_HUAWEI_PROC_CHECK_ROOT)    += check_root.o
+diff --git a/security/check_root/check_root.c b/security/check_root/check_root.c
+new file mode 100644
+--- /dev/null
++++ b/security/check_root/check_root.c
+@@ -0,0 +1,230 @@
++/*
++ * check_root proc and stp trace log save
++ *
++ * Copyright (c) 2001-2017, Huawei Tech. Co., Ltd., Zhebo Zhang <zhangzhebo at huawei.com>
++ * Copyright (C) 2018 Huawei Tech. Co., Ltd., Ningyu Wang <wangningyu at huawei.com>
++ *
++ */
++
++#include <linux/fs.h>
++#include <linux/syscalls.h>
++#include <linux/time.h>
++#include <linux/uaccess.h>
++#include <linux/rtc.h>
++#include <linux/statfs.h>
++#include <linux/vmalloc.h>
++#include <linux/stacktrace.h>
++#include <linux/init.h>
++#include <linux/module.h>
++#include <linux/kernel.h>
++#include<chipset_common/security/check_root.h>
++
++#define ANDROID_THIRD_PART_APK_UID 10000
++#define AID_SHELL		   2000
++#define STP_LOG_DIR  "/log/stp"
++#define STP_LOG_PATH_LEN  64
++#define STP_LOG_DIR_MODE  0775
++#define STP_LOG_FILE_MODE  0664
++#define STP_LOG_SIZE  1024
++#define STP_STACK_DEPTH  10
++
++static struct checkroot_ref_cnt checkroot_ref;
++
++uint get_setids_state(void)
++{
++	unsigned int ids = 0;
++
++	if (checkroot_ref.setuid)
++		ids |= CHECKROOT_SETUID_FLAG;
++	if (checkroot_ref.setgid)
++		ids |= CHECKROOT_SETGID_FLAG;
++	if (checkroot_ref.setresuid)
++		ids |= CHECKROOT_SETRESUID_FLAG;
++	if (checkroot_ref.setresgid)
++		ids |= CHECKROOT_SETRESGID_FLAG;
++
++	return ids;
++}
++
++/* uncomment this for force stop setXid */
++/* #define CONFIG_CHECKROOT_FORCE_STOP */
++
++static int checkroot_risk_id(int curr_id, int flag)
++{
++	const struct cred *now;
++
++	now = current_cred();
++
++	if (curr_id < ANDROID_THIRD_PART_APK_UID && curr_id != AID_SHELL) {
++		return 0;
++	}
++	pr_emerg("check_root: Uid %d, Gid %d, try to Privilege Escalate\n",
++			now->uid.val, now->gid.val);
++
++#ifdef CONFIG_CHECKROOT_FORCE_STOP
++	if (curr_id >= ANDROID_THIRD_PART_APK_UID) {
++		force_sig(SIGKILL, current);
++		return -1;
++	}
++#endif
++	if (flag & CHECKROOT_SETUID_FLAG) {
++		checkroot_ref.setuid++;
++	}
++	if (flag & CHECKROOT_SETGID_FLAG) {
++		checkroot_ref.setgid++;
++	}
++	if (flag & CHECKROOT_SETRESUID_FLAG) {
++		checkroot_ref.setresuid++;
++	}
++	if (flag & CHECKROOT_SETRESGID_FLAG) {
++		checkroot_ref.setresgid++;
++	}
++	return 0;
++}
++
++int checkroot_setuid(uid_t uid)
++{
++	return checkroot_risk_id((int)uid, CHECKROOT_SETUID_FLAG);
++}
++
++int checkroot_setgid(gid_t gid)
++{
++	return checkroot_risk_id((int)gid, CHECKROOT_SETGID_FLAG);
++}
++
++int checkroot_setresuid(uid_t uid)
++{
++	return checkroot_risk_id((int)uid, CHECKROOT_SETRESUID_FLAG);
++}
++
++int checkroot_setresgid(gid_t gid)
++{
++	return checkroot_risk_id((int)gid, CHECKROOT_SETRESGID_FLAG);
++}
++
++static int __init proc_checkroot_init(void)
++{
++	(void)memset(&checkroot_ref, 0, sizeof(checkroot_ref));
++	return 0;
++}
++
++static void __exit proc_checkroot_exit(void)
++{
++	return;
++}
++
++static char* get_current_asctime(void)
++{
++	struct timeval tv = {0};
++	unsigned long long rtc_time;
++	struct rtc_time tm;
++	static char asctime[32];
++
++	/*1.get rtc timer*/
++	do_gettimeofday(&tv);
++	rtc_time = (unsigned long long)tv.tv_sec;
++
++	/*2.convert rtc to asctime*/
++	memset((void *)asctime, 0, sizeof(asctime));
++	memset((void *)&tm, 0, sizeof(struct rtc_time));
++	rtc_time_to_tm(rtc_time, &tm);
++	snprintf(asctime, sizeof(asctime) - 1, "%04d%02d%02d%02d%02d%02d",
++			tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday,
++			tm.tm_hour, tm.tm_min, tm.tm_sec);
++
++	return asctime;
++}
++
++static void stp_print_trace_info(char *buf, size_t len, const char *name)
++{
++	int ret;
++	unsigned long entries[STP_STACK_DEPTH];
++	struct stack_trace trace = {
++		.nr_entries = 0,
++		.entries = entries,
++		.max_entries = STP_STACK_DEPTH,
++		.skip = 0
++	};
++
++	if (!buf || !len) {
++		return;
++	}
++
++	ret = snprintf(buf, len,
++			"{\"name\":\"%s\",\"detail\":\"time:%s,pid:%d,pcomm:%.20s,tgid:%d,tgcomm:%.20s,stack:",
++			name, get_current_asctime(), current->pid, current->comm,
++			current->tgid, current->group_leader->comm);
++	if (ret >= len) {
++		goto out;
++	}
++
++	save_stack_trace(&trace);
++	ret += snprint_stack_trace(buf + ret, len - ret, &trace, 0);
++	if (ret >= len) {
++		goto out;
++	}
++	snprintf(buf + ret, len - ret, "\"}\n");
++
++out:
++	buf[len - 1] = '\0';
++	return;
++}
++
++void stp_save_trace_log(const char *name)
++{
++	mm_segment_t old_fs;
++	int fd = -1;
++	char *buf = NULL;
++	char path[STP_LOG_PATH_LEN] = {0};
++	size_t len, written;
++
++	/* judge irq is comment out for all calls of stp_save_trace_log should be
++	followed by BUG or VENDOR_EXCEPTION */
++	/* if (in_irq() || in_softirq() || irqs_disabled())
++	{
++		return;
++	} */
++
++	old_fs = get_fs();
++	set_fs(KERNEL_DS);
++
++	if (sys_access(STP_LOG_DIR, 0) != 0) {
++		if (sys_mkdir(STP_LOG_DIR, STP_LOG_DIR_MODE) < 0) {
++			pr_err("create stp log dir failed!\n");
++			goto out;
++		}
++	}
++
++	(void)snprintf(path, sizeof(path) - 1, "%s/%s.log", STP_LOG_DIR, name);
++	fd = sys_open(path, O_CREAT | O_WRONLY | O_APPEND, STP_LOG_FILE_MODE);
++	if (fd < 0) {
++		pr_err("open file %s failed! fd = %d\n", path, fd);
++		goto out;
++	}
++
++	buf = (char *)vmalloc(STP_LOG_SIZE);
++	if (!buf) {
++		pr_err("vmalloc stp log buffer failed\n");
++		goto nomem;
++	}
++
++	stp_print_trace_info(buf, STP_LOG_SIZE, name);
++	pr_err("stp trace log: %s", buf);
++	len = strlen((char *)buf);
++	written = sys_write(fd, buf, len);
++	if (written != len) {
++		pr_err("write %s log failed! %ld/%ld\n", name, written, len);
++	}
++
++	vfree(buf);
++	sys_sync();
++
++nomem:
++	sys_close(fd);
++
++out:
++	set_fs(old_fs);
++}
++
++module_init(proc_checkroot_init);
++module_exit(proc_checkroot_exit);
+diff --git a/security/hkip_atkinfo/Kconfig b/security/hkip_atkinfo/Kconfig
+new file mode 100644
+--- /dev/null
++++ b/security/hkip_atkinfo/Kconfig
+@@ -0,0 +1,13 @@
++config HKIP_ATKINFO
++	bool "Upload HKIP attack information"
++	depends on HISI_HHEE
++	default n
++	help
++	Upload the attack information reported by HKIP to Huawei server.
++
++config HKIP_ATKINFO_DEBUGFS
++	bool "Upload HKIP attack information debugfs"
++	depends on HKIP_ATKINFO
++	default n
++	help
++	The debugfs interface for the feature of uploading the attack information.
+diff --git a/security/hkip_atkinfo/Makefile b/security/hkip_atkinfo/Makefile
+new file mode 100644
+--- /dev/null
++++ b/security/hkip_atkinfo/Makefile
+@@ -0,0 +1,2 @@
++obj-$(CONFIG_HKIP_ATKINFO) += hkip_atkinfo.o
++obj-$(CONFIG_HKIP_ATKINFO_DEBUGFS) += hkip_atkinfo_debugfs.o
+diff --git a/security/hkip_atkinfo/hkip_atkinfo.c b/security/hkip_atkinfo/hkip_atkinfo.c
+new file mode 100644
+--- /dev/null
++++ b/security/hkip_atkinfo/hkip_atkinfo.c
+@@ -0,0 +1,383 @@
++/*
++* Huawei HKIP driver to upload attack process information.
++*
++* Copyright (c) 2017 Huawei.
++*
++* Authors:
++* Zhou weilai <zhouweilai@huawei.com>
++*
++* This program is free software; you can redistribute it and/or modify
++* it under the terms of the GNU General Public License version 2 as
++* published by the Free Software Foundation.
++*/
++
++#include <linux/delay.h>
++#include <linux/module.h>
++#include <linux/kernel.h>
++#include <linux/errno.h>
++#include <linux/err.h>
++#include <linux/platform_device.h>
++#include <linux/mutex.h>
++#include <linux/of.h>
++#include <linux/kthread.h>
++#include <linux/interrupt.h>
++#include <linux/arm-smccc.h>
++#include <linux/compiler.h>
++#include <linux/hisi/hisi_hhee.h>
++#include <asm/compiler.h>
++#include <asm/io.h>
++#include "hkip_atkinfo.h"
++#include <chipset_common/security/hw_kernel_stp_interface.h>
++
++static struct hkip_atkinfo *g_atkinfo;
++unsigned int disable_upload = 0;
++
++#define	MODULE_NAME			"hkip-atkinfo"
++#define	MAX_UPLOAD_TIMES		3
++#define HKIP_ATKINFO_ENABLE		1
++#define HKIP_ATKINFO_DISABLE	0
++
++static int msg_channel_callback(unsigned int len, void *buf)
++{
++	if (!disable_upload)
++		queue_delayed_work(g_atkinfo->wq_atkinfo, &g_atkinfo->atkinfo_work, 0);
++
++	return 0;
++}
++
++static int verify_event_hdr(struct hhee_event_header *hdr)
++{
++	if (hdr->magic != HHEE_EVENT_MAGIC)
++		return -EINVAL;
++
++	if (hdr->buffer_size != hdr->footer_offset + PAGE_SIZE)
++		return -EINVAL;
++
++	return 0;
++}
++
++static int upload_events_kill_atkprocess(struct hkip_atkinfo *atkinfo)
++{
++	struct hhee_event_header *hdr = atkinfo->header;
++	struct hhee_event_footer *ftr = atkinfo->footer;
++	struct hhee_event *ets = hdr->events;
++	uint64_t start = ftr->read_offset;
++	uint64_t end = hdr->write_offset;
++	uint64_t i;
++	int ret = 0;
++	struct stp_item item;
++	char att_info[MAX_UPLOAD_INFO_LEN + 1] = {0};
++
++	(void)memset(&item, 0, sizeof(item));
++	if (start >= end) {
++		pr_err("%s: Stop to upload, Wrong offset(%llu,%llu)!!!\n", MODULE_NAME, start, end);
++		/*if write_offset overflow, will reset read_offset*/
++		if (start > end)
++			ftr->read_offset = hdr->write_offset;
++
++		return -EINVAL;
++	}
++
++	if (end > start + MAX_UPLOAD_TIMES) {
++		/*if the number of uploaded events is more than 3, we just upload 3 events.*/
++		end  = start + MAX_UPLOAD_TIMES;
++
++		pr_warn("%s: the number of uploaded events is more than 3!!!\n", MODULE_NAME);
++	}
++
++	pr_info("%s: uploading the attack events(%llu,%llu)\n", MODULE_NAME, start, end);
++
++	item.id = item_info[HKIP].id;
++	item.status = STP_RISK;
++	item.credible = STP_CREDIBLE;
++	item.version = 0;
++	(void)strncpy(item.name, item_info[HKIP].name, STP_ITEM_NAME_LEN - 1);
++
++	for (i = start; i < end; i++) {
++		uint32_t j;
++
++		if (!hdr->buffer_capacity) {
++			ret = -EINVAL;
++			goto error_obj;
++		}
++		j = i % hdr->buffer_capacity;
++
++		if ((HHEE_EV_MW_START < ets[j].type && ets[j].type < HHEE_EV_MW_END) ||
++			(HHEE_EV_SR_START < ets[j].type && ets[j].type < HHEE_EV_SR_END)) {
++			(void)memcpy(att_info, (char *) &ets[j].type, sizeof(ets[0].type));
++			ret = kernel_stp_upload(item, att_info);
++			if (ret != 0) {
++				pr_err("stp %s mod_sign upload fail", att_info);
++			}
++			else {
++				pr_err("stp %s mod_sign upload suc", att_info);
++			}
++
++			/*modify read_offset once finished to upload events */
++			ftr->read_offset++;
++
++			pr_info("%s: uploaded the event[%d](type:%d/pid(%d)) successfully!\n",
++					MODULE_NAME, j, ets[j].type, ets[j].ctx_id);
++		} else {
++			pr_err("%s: get a wrong type event!\n", MODULE_NAME);
++
++			ret = -EINVAL;
++			goto error_obj;
++		}
++	}
++
++error_obj:
++	return ret;
++}
++
++/*
++ * A worker to upload the events reported from HKIP
++ */
++static void upload_atkinfo_worker(struct work_struct *work)
++{
++	int ret;
++	struct hkip_atkinfo *atkinfo = container_of(work,
++								struct hkip_atkinfo,
++								atkinfo_work.work);
++
++	if (verify_event_hdr(atkinfo->header)) {
++		pr_err("%s: it's a wrong atk event from hkip\n", MODULE_NAME);
++		return;
++	}
++
++	pr_info("%s: got a attack event from HKIP!\n", MODULE_NAME);
++
++	mutex_lock(&atkinfo->atkinfo_mtx);
++
++	dsb(ish);
++
++	ret = upload_events_kill_atkprocess(atkinfo);
++	if (ret) {
++		pr_err("%s: fail to upload the events!\n", MODULE_NAME);
++		mutex_unlock(&atkinfo->atkinfo_mtx);
++
++		return;
++	}
++
++	mutex_unlock(&atkinfo->atkinfo_mtx);
++}
++
++/*
++ * This function will reset hkip counter each 24hours.
++ */
++static inline void clear_hkip_monitorlog_reset_counters(void)
++{
++	struct arm_smccc_res res;
++	arm_smccc_hvc((unsigned long)HHEE_MONITORLOG_RESET_COUNTERS,
++			0ul, 0ul, 0ul, 0ul, 0ul, 0ul, 0ul, &res);
++}
++
++static void clear_hkip_counter_timer(unsigned long data)
++{
++	struct hkip_atkinfo *atkinfo = (struct hkip_atkinfo *)data;
++
++	if (!data)
++		return;
++
++	pr_info("%s: reset hkip counter.\n", MODULE_NAME);
++	clear_hkip_monitorlog_reset_counters();
++
++	mod_timer(&atkinfo->timer, jiffies + msecs_to_jiffies((const unsigned int)atkinfo->cycle_time));
++}
++
++/*
++ * Check if has unprocessed events when boot up device.
++ */
++static void upload_unread_events(struct hkip_atkinfo *atkinfo)
++{
++	struct hhee_event_header *hdr = atkinfo->header;
++	struct hhee_event_footer *ftr = atkinfo->footer;
++
++	if (verify_event_hdr(hdr)) {
++		pr_err("%s: it's a wrong atk event from hkip\n", MODULE_NAME);
++		return;
++	}
++
++	mutex_lock(&atkinfo->atkinfo_mtx);
++
++	if (hdr->write_offset > ftr->read_offset) {
++		pr_info("%s: Found unread hkip events(%llu,%llu)\n",
++				MODULE_NAME, hdr->write_offset, ftr->read_offset);
++		queue_delayed_work(atkinfo->wq_atkinfo, &atkinfo->atkinfo_work, msecs_to_jiffies(8000));
++	}
++
++	mutex_unlock(&atkinfo->atkinfo_mtx);
++}
++
++int hkip_atkinfo_check_enable(void)
++{
++	unsigned int dts_enable = 0;
++	int ret;
++	struct device_node *np = of_find_compatible_node(NULL, NULL, "hisi,hkip-atkinfo");
++
++	if (np && of_find_property(np, "hkip_atkinfo_enable", NULL)) {
++		ret = of_property_read_u32(np, "hkip_atkinfo_enable", &dts_enable);
++		if (ret) {
++			pr_err("%s: failed to find node hkip_atkinfo_enable!", MODULE_NAME);
++			return HKIP_ATKINFO_DISABLE;
++		}
++
++		if (HKIP_ATKINFO_ENABLE != dts_enable) {
++			pr_err("%s: disable, dts_enable is %d\n", MODULE_NAME, dts_enable);
++			return HKIP_ATKINFO_DISABLE;
++		}
++	} else {
++		pr_err("%s: no hkip-atkinfo node found!\n", MODULE_NAME);
++		return HKIP_ATKINFO_DISABLE;
++	}
++
++	return HKIP_ATKINFO_ENABLE;
++}
++
++static inline void hkip_hhee_monitorlog_info(struct arm_smccc_res* res)
++{
++	arm_smccc_hvc((unsigned long)HHEE_MONITORLOG_INFO,
++			0ul, 0ul, 0ul, 0ul, 0ul, 0ul, 0ul, res);
++}
++
++static int hkip_atkinfo_probe(struct platform_device *pdev)
++{
++	int ret = 0;
++	struct hkip_atkinfo *atkinfo;
++	struct arm_smccc_res res;
++	void __iomem *base;
++
++	if (HKIP_ATKINFO_DISABLE == hkip_atkinfo_check_enable() ||
++			HHEE_DISABLE == hhee_check_enable())
++		return 0;
++
++	atkinfo = devm_kzalloc(&pdev->dev, sizeof(struct hkip_atkinfo), GFP_KERNEL);
++	if (!atkinfo) {
++		pr_err("%s: Fail to alloc memory!\n", MODULE_NAME);
++		return -ENOMEM;
++	}
++
++	hkip_hhee_monitorlog_info(&res);
++	if (!res.a0 || !res.a1 || (res.a1 & (PAGE_SIZE - 1))) {
++		pr_err("%s: get a wrong event buffer parameter!\n", MODULE_NAME);
++		ret = -EINVAL;
++		goto err0;
++	}
++
++	base = ioremap_cache(res.a0, res.a1);
++	if (base == NULL) {
++		pr_err("%s: failed to ioremap event buffer\n", MODULE_NAME);
++		ret = -ENXIO;
++		goto err0;
++	}
++
++	pr_info("%s: ioremap base(0x%lx), size(0x%lx)\n", MODULE_NAME, res.a0, res.a1);
++
++	atkinfo->header = (struct hhee_event_header *)base;
++	/* footer is at the beginning of the last full page */
++	atkinfo->header->footer_offset = res.a1 - PAGE_SIZE;
++	atkinfo->footer = (struct hhee_event_footer *)(base + atkinfo->header->footer_offset);
++
++	atkinfo->wq_atkinfo = create_singlethread_workqueue(MODULE_NAME);
++	if (atkinfo->wq_atkinfo == NULL) {
++		pr_err("%s: create workqueue fail!\n", MODULE_NAME);
++		ret = -EINVAL;
++
++		goto err;
++	}
++
++	INIT_DELAYED_WORK(&atkinfo->atkinfo_work, upload_atkinfo_worker);
++	mutex_init(&atkinfo->atkinfo_mtx);
++
++	ret = hhee_msg_register_handler(HHEE_MSG_ID_HKIP, msg_channel_callback);
++	if (ret) {
++		pr_err("%s: open HKIP message channel error\n", MODULE_NAME);
++		goto err;
++	}
++
++	upload_unread_events(atkinfo);
++
++	ret = of_property_read_u32_index(pdev->dev.of_node, "cycle-time", 0, &atkinfo->cycle_time);
++	if (ret) {
++		pr_err("%s: can't get the value of cycle-time from dts!\n", MODULE_NAME);
++		ret = -EINVAL;
++
++		goto err;
++	}
++
++	init_timer(&atkinfo->timer);
++	atkinfo->timer.function = clear_hkip_counter_timer;
++	atkinfo->timer.expires = msecs_to_jiffies((const unsigned int)atkinfo->cycle_time);
++	atkinfo->timer.data = (unsigned long)atkinfo;
++	add_timer(&atkinfo->timer);
++
++	platform_set_drvdata(pdev, atkinfo);
++	g_atkinfo = atkinfo;
++
++	ret = atkinfo_create_debugfs(atkinfo);
++	if (ret) {
++		pr_err("%s: fail to create debugfs\n", MODULE_NAME);
++
++		ret = -EINVAL;
++		goto err;
++	}
++
++	return 0;
++
++err:
++	iounmap(base);
++err0:
++	devm_kfree(&pdev->dev, atkinfo);
++	/*lint -save -e593*/
++	return ret;
++	/*lint -restore*/
++}
++
++static int hkip_atkinfo_remove(struct platform_device *pdev)
++{
++	struct hkip_atkinfo *atkinfo = platform_get_drvdata(pdev);
++
++	cancel_delayed_work_sync(&atkinfo->atkinfo_work);
++
++	(void)del_timer(&atkinfo->timer);
++
++	iounmap((void __iomem *)atkinfo->header);
++
++	return 0;
++}
++
++static const struct of_device_id hkip_atkinfo_of_table[] = {
++       {.compatible = "hisi,hkip-atkinfo"},
++       { },
++};
++
++static struct platform_driver hkip_atkinfo_driver = {
++	.probe	= hkip_atkinfo_probe,
++	.remove	= hkip_atkinfo_remove,
++	.driver	= {
++		.name		= MODULE_NAME,
++		.of_match_table = of_match_ptr(hkip_atkinfo_of_table),
++	},
++};
++
++static int __init hkip_atkinfo_init(void)
++{
++	int ret;
++
++	ret = platform_driver_register(&hkip_atkinfo_driver);
++	if (ret)
++		pr_err("%s: register hkip atkinfo driver fail\n", MODULE_NAME);
++
++	return ret;
++}
++
++static void __exit hkip_atkinfo_exit(void)
++{
++	platform_driver_unregister(&hkip_atkinfo_driver);
++}
++
++late_initcall(hkip_atkinfo_init);
++module_exit(hkip_atkinfo_exit);
++
++MODULE_DESCRIPTION("HKIP ATKINFO UPLOAD Driver");
++MODULE_LICENSE("GPL v2");
+diff --git a/security/hkip_atkinfo/hkip_atkinfo.h b/security/hkip_atkinfo/hkip_atkinfo.h
+new file mode 100644
+--- /dev/null
++++ b/security/hkip_atkinfo/hkip_atkinfo.h
+@@ -0,0 +1,83 @@
++#ifndef _HKIP_ATKINFO_H_
++#define _HKIP_ATKINFO_H_
++
++#define HHEE_EVENT_MAGIC			(0x6851895ba852fb79)
++
++#define MAX_UPLOAD_INFO_LEN 64
++
++struct hkip_atkinfo {
++    struct hhee_event_header *header;
++    struct hhee_event_footer *footer;
++    struct workqueue_struct *wq_atkinfo;
++    struct delayed_work atkinfo_work;
++    struct mutex atkinfo_mtx;
++    struct timer_list timer;
++	/*make sure hkip don't upload attack logs no more 3 times each 24hours */
++    unsigned int cycle_time;
++};
++
++/* Event types */
++enum hhee_event_type {
++        HHEE_EV_UNSET /* Unused event buffer */,
++        HHEE_EV_BOOT /* Hypervisor boot message */,
++
++        /* System register violation */
++        HHEE_EV_SR_START = 0x100-1,
++        /* Attempt to disable stage 1 address translation */
++        HHEE_EV_MMU_DISABLE = 0x100,
++        /* Attempt to replace stage 1 top level address translation page table */
++        HHEE_EV_MMU_REPLACE,
++        /* Reserved for: Attempt to disable WXN */
++        HHEE_EV_WXN_DISABLE,
++        HHEE_EV_SR_END,
++
++        /* Memory write violation */
++        /* Attempt to overwrite kernel code */
++        HHEE_EV_MW_START = 0x201-1,
++        HHEE_EV_OS_TEXT_OVERWRITE = 0x201,
++        HHEE_EV_MW_END
++};
++
++/* Event format */
++struct hhee_event {
++	uint16_t type; /* Event type */
++	uint16_t seq_no;
++	uint32_t flags; /* Reserved for flags, write zero, read ignore */
++
++	uint64_t link; /* Exception return address (ELR_EL2) */
++	uint64_t virt_addr; /* Virtual address (FAR_EL2) */
++	uint64_t rsvd1; /* Reserved for IPA, undefined */
++	uint32_t syndrome; /* Exception syndrome (ESR_EL2) */
++	uint32_t ctx_id; /* Context ID (CONTEXTIDR_EL1) */
++	uint64_t tid_system; /* Kernel mode thread ID (TPIDR_EL1) */
++	uint64_t tid_shared; /* Thread ID (TPIDRRO_EL0) */
++	uint64_t tid_user; /* User space thread ID (TPIDR_EL0) */
++
++	uint32_t task_id __aligned(128);
++
++	char description[256] __aligned(256); /* Human-readable description */
++};
++
++struct hhee_event_header {
++	uint64_t magic __aligned(PAGE_SIZE); /* HHEE_EVENT_HEAD magic constant */
++	uint64_t write_offset; /* Total number of messages ever written */
++	uint64_t buffer_size; /* Size in bytes of entire buffer area(including header and footer) */
++	uint64_t buffer_capacity; /* Capacity in messages of the circual buffer */
++    uint64_t buffer_offset; /* Offset in bytes from &magic to &events[0] */
++    uint64_t footer_offset; /* Offset in bytes of base address of struct hhee_event_footer */
++	struct hhee_event events[] __aligned(sizeof (struct hhee_event));
++};
++
++struct hhee_event_footer {
++	uint64_t read_offset __aligned(PAGE_SIZE);
++};
++
++#ifdef CONFIG_HKIP_ATKINFO_DEBUGFS
++extern int __init atkinfo_create_debugfs(struct hkip_atkinfo *atkinfo);
++#else
++static inline int atkinfo_create_debugfs(struct hkip_atkinfo *atkinfo)
++{
++	return 0;
++}
++#endif
++#endif
+diff --git a/security/hkip_atkinfo/hkip_atkinfo_debugfs.c b/security/hkip_atkinfo/hkip_atkinfo_debugfs.c
+new file mode 100644
+--- /dev/null
++++ b/security/hkip_atkinfo/hkip_atkinfo_debugfs.c
+@@ -0,0 +1,249 @@
++/*
++* Huawei debugfs interface for HKIP upload atkinfo.
++*
++* Copyright (c) 2017 Huawei.
++*
++* Authors:
++* Zhou weilai <zhouweilai@huawei.com>
++*
++* This program is free software; you can redistribute it and/or modify
++* it under the terms of the GNU General Public License version 2 as
++* published by the Free Software Foundation.
++*/
++
++#include <linux/delay.h>
++#include <linux/module.h>
++#include <linux/kernel.h>
++#include <linux/errno.h>
++#include <linux/err.h>
++#include <linux/debugfs.h>
++#include <linux/uaccess.h>
++#include "hkip_atkinfo.h"
++
++extern unsigned int disable_upload;
++
++#define	MAX_BUF		16
++#define	MAX_SHOW_ITEMS		256
++#define DEBUGFS_R_FOPS(name)  \
++		static int attr_##name##_open(struct inode *inode, struct file *file) \
++		{   \
++			return single_open(file, attr_##name##_show, inode->i_private);   \
++		}   \
++	\
++		static const struct file_operations debugfs_##name##_fops = { \
++			.owner = THIS_MODULE,   \
++			.open = attr_##name##_open,   \
++			.read = seq_read,   \
++			.llseek = seq_lseek,	\
++			.release = single_release,  \
++		}
++
++#define DEBUGFS_RW_FOPS(name)  \
++		static int attr_##name##_open(struct inode *inode, struct file *file) \
++		{   \
++			return single_open(file, attr_##name##_show, inode->i_private);   \
++		}   \
++	\
++		static const struct file_operations debugfs_##name##_fops = { \
++			.owner = THIS_MODULE,   \
++			.open = attr_##name##_open,   \
++			.read = seq_read,   \
++			.llseek = seq_lseek,	\
++			.release = single_release,  \
++			.write = attr_##name##_write,   \
++		}
++
++static inline const char *type_id_to_string(uint16_t type_id)
++{
++	switch(type_id) {
++		case HHEE_EV_MMU_DISABLE:
++			return "mmu";
++		case HHEE_EV_MMU_REPLACE:
++			return "ttbr1";
++		case HHEE_EV_WXN_DISABLE:
++			return "wxn";
++		case HHEE_EV_OS_TEXT_OVERWRITE:
++			return "kernel_text";
++		default :
++			return "wrong_type";
++	}
++}
++
++static int attr_header_show(struct seq_file *m, void *private)
++{
++	struct hhee_event_header *hdr = m->private;
++	seq_printf(m, "MAGIC:0x%llx, writeoffset:%llu, size:%llu, capacity:%llu, buffer_offset:%llu, footer_offset:%llu\n",
++			hdr->magic, hdr->write_offset, hdr->buffer_size, hdr->buffer_capacity, hdr->buffer_offset, hdr->footer_offset);
++
++	return 0;
++}
++
++static int attr_footer_show(struct seq_file *m, void *private)
++{
++	struct hhee_event_footer *footer = m->private;
++	seq_printf(m, "readoffset:%llu\n", footer->read_offset);
++
++	return 0;
++}
++
++static int attr_events_show(struct seq_file *m, void *private)
++{
++	struct hhee_event_header *hdr = m->private;
++	struct hhee_event *et = hdr->events;
++	uint64_t start, end;
++	uint64_t count = 0;
++	uint64_t i;
++
++	start = (hdr->write_offset < hdr->buffer_capacity) ?
++						0 : (hdr->write_offset - hdr->buffer_capacity);
++	end = hdr->write_offset;
++
++	for (i = start; i < end; i++, count++) {
++		if (count >= MAX_SHOW_ITEMS) {
++			pr_warn("the number of uploaded events is more than 3!!!\n");
++			break;
++		}
++		uint32_t j;
++
++		if (!hdr->buffer_capacity)
++			return -EINVAL;
++
++		j = i % hdr->buffer_capacity;
++
++		seq_printf(m, "event[%d]:type=%s, pid=%u, Msg=\"%s\"\n",
++			j, type_id_to_string(et[j].type), et[j].ctx_id, et[j].description);
++
++		seq_printf(m, "\tlink=%llx virt_addr=0x%llx rsvd1=%llx sysdrome=%u\n"
++				"\ttid_system=0x%llx tid_shared=0x%llx tid_user=0x%llx\n", \
++					et[j].link, et[j].virt_addr, et[j].rsvd1, \
++					et[j].syndrome, et[j].tid_system, \
++					et[j].tid_shared, et[j].tid_user);
++	}
++
++	return 0;
++}
++
++static int attr_cycle_times_show(struct seq_file *m, void *private)
++{
++	struct hkip_atkinfo *atkinfo = m->private;
++
++	seq_printf(m, "%u ms\n", atkinfo->cycle_time);
++
++	return 0;
++}
++
++static ssize_t attr_cycle_times_write(struct file *file, const char __user *ubuf,
++					size_t len, loff_t *offp)
++{
++	struct seq_file *m = file->private_data;
++	struct hkip_atkinfo *atkinfo = m->private;
++	int ret;
++
++	ret = kstrtou32_from_user(ubuf, len, 0, &atkinfo->cycle_time);
++	if (ret)
++		return ret;
++
++	mod_timer(&atkinfo->timer, jiffies + msecs_to_jiffies((const unsigned int)atkinfo->cycle_time));
++
++	return len;
++}
++
++static int attr_logupload_switch_show(struct seq_file *m, void *private)
++{
++	if (disable_upload == 0)
++		seq_printf(m, "on\n");
++	else if (disable_upload == 1)
++		seq_printf(m, "off\n");
++	else
++		seq_printf(m, "error!\n");
++
++	return 0;
++}
++
++static ssize_t attr_logupload_switch_write(struct file *file, const char __user *ubuf,
++					size_t len, loff_t *offp)
++{
++	char buf[MAX_BUF];
++	size_t cnt = len;
++
++	if (cnt > sizeof(buf) - 1)
++		return -EINVAL;
++
++	if (copy_from_user(buf, ubuf, cnt))
++		return -EINVAL;
++
++	while (cnt > 0 && (buf[cnt-1] == ' ' ||
++						buf[cnt-1] == '\n'))
++		cnt--;
++
++	buf[cnt] = '\0';
++
++	if (!strncmp(buf, "on", cnt))
++		disable_upload = 0;
++	else if (!strncmp(buf, "off", cnt))
++		disable_upload = 1;
++	else
++		return -EINVAL;
++
++	return len;
++}
++
++static int attr_attack_show(struct seq_file *m, void *private)
++{
++	seq_printf(m, "ttbr1\n");
++
++	return 0;
++}
++
++static ssize_t attr_attack_write(struct file *file, const char __user *ubuf,
++					size_t len, loff_t *offp)
++{
++	char buf[MAX_BUF];
++	uint64_t value = ~0ULL;
++	size_t cnt = len;
++
++	if (cnt > sizeof(buf) - 1)
++		return -EINVAL;
++
++	if (copy_from_user(buf, ubuf, cnt))
++		return -EINVAL;
++
++	while (cnt > 0 && (buf[cnt-1] == ' ' ||
++						buf[cnt-1] == '\n'))
++		cnt--;
++
++	buf[cnt] = '\0';
++
++	pr_info("hkip_atkinfo : attack process %d(%s)\n",current->pid, current->comm);
++
++	if (!strncmp(buf, "ttbr1", cnt)) {
++		write_sysreg(value, ttbr1_el1);
++		msleep(50);
++	} else
++		return -EINVAL;
++
++	return len;
++}
++
++DEBUGFS_R_FOPS(header);
++DEBUGFS_R_FOPS(footer);
++DEBUGFS_R_FOPS(events);
++DEBUGFS_RW_FOPS(attack);
++DEBUGFS_RW_FOPS(logupload_switch);
++DEBUGFS_RW_FOPS(cycle_times);
++
++int __init atkinfo_create_debugfs(struct hkip_atkinfo *atkinfo)
++{
++	struct dentry *d = debugfs_create_dir("hkip_atkinfo", NULL);
++	if (!d)
++		return -ENXIO;
++
++	debugfs_create_file("header", S_IRUGO, d, atkinfo->header, &debugfs_header_fops);
++	debugfs_create_file("footer", S_IRUGO, d, atkinfo->footer, &debugfs_footer_fops);
++	debugfs_create_file("events", S_IRUGO, d, atkinfo->header, &debugfs_events_fops);
++	debugfs_create_file("attack", S_IRUGO, d, atkinfo, &debugfs_attack_fops);
++	debugfs_create_file("logupload_switch", S_IRUGO, d, NULL, &debugfs_logupload_switch_fops);
++	debugfs_create_file("cycle_times", S_IRUGO, d, atkinfo, &debugfs_cycle_times_fops);
++
++	return 0;
++}
+diff --git a/security/hw_root_scan/Kconfig b/security/hw_root_scan/Kconfig
+new file mode 100644
+--- /dev/null
++++ b/security/hw_root_scan/Kconfig
+@@ -0,0 +1,29 @@
++#
++# Copyright (c) Huawei Technologies Co., Ltd. 2016-2018. All rights reserved.
++# Description: Huawei root scanner configuration
++# Author:likun <quentin.lee@huawei.com>
++# Create: 2016-06-18
++#
++
++menu "Huawei root scanner"
++
++config HW_ROOT_SCAN
++	tristate "enables Huawei root scanner"
++	default n
++	help
++	  This option enables support for Huawei root scanner in kernel space.
++	  Huawei root scanner will check if the device is got rooting or not
++	  base on five items, kernel code integrity, system call table
++	  integrity, SeLinux status, SeLinux hooks status, and root processes.
++
++config HW_ROOT_SCAN_ENG_DEBUG
++	bool "Huawei root scanner for engineering mode debug"
++	depends on HW_ROOT_SCAN
++	default n
++	help
++	  This option should only be enabled for engineering mode & debug test.
++	  In engineering mode, root scanner will be turnoff(default) after init,
++	  tester can use supported interface to turn it on, and do debug test.
++
++endmenu
++#a blank line must be existed
+diff --git a/security/hw_root_scan/Makefile b/security/hw_root_scan/Makefile
+new file mode 100644
+--- /dev/null
++++ b/security/hw_root_scan/Makefile
+@@ -0,0 +1,15 @@
++#
++# Copyright (c) Huawei Technologies Co., Ltd. 2016-2018. All rights reserved.
++# Description: Makefile for the Huawei root scanner.
++# Author: likun <quentin.lee@huawei.com>
++# Create: 2016-06-18
++#
++
++obj-$(CONFIG_HW_ROOT_SCAN) += hw_rscan_utils.o
++obj-$(CONFIG_HW_ROOT_SCAN) += kcode.o
++obj-$(CONFIG_HW_ROOT_SCAN) += rproc.o
++obj-$(CONFIG_HW_ROOT_SCAN) += sescan.o
++obj-$(CONFIG_HW_ROOT_SCAN) += setids.o
++obj-$(CONFIG_HW_ROOT_SCAN) += hw_rscan_scanner.o
++obj-$(CONFIG_HW_ROOT_SCAN) += hw_rscan_module.o
++ccflags-$(CONFIG_HW_ROOT_SCAN) += -Idrivers/hisi/tzdriver/ca_antiroot
+diff --git a/security/hw_root_scan/hw_rscan_module.c b/security/hw_root_scan/hw_rscan_module.c
+new file mode 100644
+--- /dev/null
++++ b/security/hw_root_scan/hw_rscan_module.c
+@@ -0,0 +1,66 @@
++/*
++ * Copyright (c) Huawei Technologies Co., Ltd. 2016-2018. All rights reserved.
++ * Description: the hw_rscan_module.c for root scanner kernel space init and
++ *              deinit
++ * Author: likun <quentin.lee@huawei.com>
++ *         likan <likan82@huawei.com>
++ * Create: 2016-06-18
++ */
++
++#include <linux/init.h>
++#include <linux/kernel.h>
++#include <linux/module.h>
++#include <linux/moduleparam.h>
++#include <linux/slab.h>
++#include <linux/types.h>
++#include <linux/workqueue.h>
++#include <chipset_common/security/hw_kernel_stp_interface.h>
++#include "./include/hw_rscan_utils.h"
++#include "./include/hw_rscan_scanner.h"
++
++static int __init rscan_module_init(void);
++static void __exit rscan_module_exit(void);
++static const char *TAG = "hw_rscan_module";
++static void rscan_init_do_work(struct work_struct *data);
++static DECLARE_WORK(rscan_init, rscan_init_do_work);
++
++static void rscan_init_do_work(struct work_struct *data)
++{
++	int result;
++
++	RSLogDebug(TAG, "rscan work init.");
++
++	do {
++		/* init dynamic scanner */
++		result = rscan_dynamic_init();
++		if (result != 0) {
++			RSLogError(TAG, "dynamic scanner init failed: %d", result);
++			break;
++		}
++
++		/* register to stp */
++		(void)kernel_stp_scanner_register(stp_rscan_trigger);
++	} while (0);
++
++	RSLogTrace(TAG, "+++root scan init end, result:%d", result);
++}
++
++static int __init rscan_module_init(void)
++{
++	if (queue_work(system_wq, &rscan_init) == 0) {
++		RSLogError(TAG, "add rscan_init failed!");
++	}
++
++	return 0;
++}
++
++static void __exit rscan_module_exit(void)
++{
++	return;
++}
++
++late_initcall(rscan_module_init);   /* lint -save -e528 */
++module_exit(rscan_module_exit);     /* lint -save -e528 */
++
++MODULE_AUTHOR("likun <quentin.lee@huawei.com>");
++MODULE_DESCRIPTION("Huawei root scanner");
+diff --git a/security/hw_root_scan/hw_rscan_scanner.c b/security/hw_root_scan/hw_rscan_scanner.c
+new file mode 100644
+--- /dev/null
++++ b/security/hw_root_scan/hw_rscan_scanner.c
+@@ -0,0 +1,1149 @@
++/*
++ * Copyright (c) Huawei Technologies Co., Ltd. 2016-2018. All rights reserved.
++ * Description: the hw_rscan_scanner.c for kernel space root scan
++ * Author: likun <quentin.lee@huawei.com>
++ *         likan <likan82@huawei.com>
++ * Create: 2016-06-18
++ */
++
++#include <chipset_common/security/hw_kernel_stp_interface.h>
++#include "./include/hw_rscan_scanner.h"
++#include "./include/hw_rscan_utils.h"
++#include "./include/hw_rscan_whitelist.h"
++
++#define VAR_NOT_USED(variable)  do { (void)(variable); } while (0)
++#define KCODE_OFFSET 0
++#define SYSCALL_OFFSET 1
++#define SEHOOKS_OFFSET 2
++#define SESTATUS_OFFSET 3
++
++static DEFINE_MUTEX(scanner_lock);      /* lint -save -e64 -e785 -e708 -e570 */
++static DEFINE_MUTEX(whitelist_lock);    /* lint -save -e64 -e785 -e708 -e570 */
++static const char *TAG = "hw_rscan_scanner";
++static const char *DEFAULT_PROC = "/init";
++static char *g_whitelist_proc = RPROC_WHITE_LIST_STR;
++static int g_rs_data_init = RSCAN_UNINIT;
++static int g_root_scan_hot_fix;
++
++static struct item_bits itembits[MAX_NUM_OF_ITEM] = {
++	// kcode
++	{
++		RS_KCODE,
++		KERNELCODEBIT,
++		D_RSOPID_KCODE,
++	},
++	// syscall
++	{
++		RS_SYS_CALL,
++		SYSTEMCALLBIT,
++		D_RSOPID_SYS_CALL,
++	},
++	// selinux
++	{
++		RS_SE_STATUS,
++		SESTATUSBIT,
++		D_RSOPID_SE_STATUS,
++	},
++	// se_hook
++	{
++		RS_SE_HOOKS,
++		SEHOOKBIT,
++		D_RSOPID_SE_HOOKS,
++	},
++	// root_proc
++	{
++		RS_RRPOCS,
++		ROOTPROCBIT,
++		D_RSOPID_RRPOCS,
++	},
++	// set_id
++	{
++		RS_SETID,
++		SETIDBIT,
++		D_RSOPID_SETID,
++	},
++};
++
++struct rscan_skip_flags g_rscan_skip_flag = {
++	.skip_kcode = NOT_SKIP,
++	.skip_syscall = NOT_SKIP,
++	.skip_se_hooks = NOT_SKIP,
++	.skip_se_status = NOT_SKIP,
++	.skip_rprocs = NOT_SKIP,
++	.skip_setid = NOT_SKIP,
++};
++
++static struct rscan_result_dynamic g_rscan_clean_scan_result;
++#ifdef CONFIG_HW_ROOT_SCAN_ENG_DEBUG
++static int g_r_p_flag;
++static int g_test_count;
++static struct rscan_result_dynamic g_rscan_orig_result;
++#define FAULT_PRIVATE_LENTH 500
++struct fault_private {
++	size_t len;
++	char buf[FAULT_PRIVATE_LENTH];
++};
++#endif
++
++static int rscan_trigger_by_stp(char *upload_rootproc)
++{
++	int scan_err_code = 0;
++	int root_masks;
++	int dynamic_ops;
++	int root_proc_length;
++	struct rscan_result_dynamic *scan_result_buf;
++
++	scan_result_buf = vmalloc(sizeof(struct rscan_result_dynamic));
++	if (scan_result_buf == NULL) {
++		RSLogError(TAG, "no enough space for scan_result_buf");
++		return -ENOSPC;
++	}
++	memset(scan_result_buf, 0, sizeof(struct rscan_result_dynamic));
++
++	dynamic_ops = RSOPID_ALL;
++	mutex_lock(&scanner_lock);
++	root_masks = rscan_dynamic(dynamic_ops, scan_result_buf, &scan_err_code);
++	mutex_unlock(&scanner_lock);
++	if (root_masks != 0) {
++		RSLogDebug(TAG, "root status trigger by stp is %d.",
++			root_masks);
++	}
++
++	if ((upload_rootproc != NULL) &&
++		(strlen(scan_result_buf->rprocs) > 0)) {
++		root_proc_length = strnlen(scan_result_buf->rprocs,
++					sizeof(scan_result_buf->rprocs));
++		if (root_proc_length >= RPROC_VALUE_LEN_MAX) {
++			root_proc_length = RPROC_VALUE_LEN_MAX - 1;
++			scan_result_buf->rprocs[root_proc_length] = '\0';
++		}
++		strncpy(upload_rootproc, scan_result_buf->rprocs,
++				RPROC_VALUE_LEN_MAX);
++	}
++
++	vfree(scan_result_buf);
++
++	return root_masks;
++}
++
++static int get_credible_of_item(int item_ree_status, int item_tee_status)
++{
++	if ((item_ree_status == 0) && (item_tee_status == 1)) {
++		return STP_REFERENCE;
++	} else {
++		return STP_CREDIBLE;
++	}
++}
++
++static int need_to_upload(unsigned int masks, unsigned int mask,
++			int ree_status, int tee_status, int flag)
++{
++	if (flag == 1) {
++		return 1;
++	}
++
++	if ((masks & mask) && ((ree_status != 0) || (tee_status != 0))) {
++		return 1;
++	}
++
++	return 0;
++}
++
++/* flag = 0, just upload the abnormal items; flag = 1, upload all items */
++static void upload_to_stp(int ree_status, int tee_status,
++			char *rootproc, unsigned int mask, int flag)
++{
++	int item_status;
++	int item_version = 0;
++	int item_credible;
++	int item_tee_status;
++	int need_upload;
++	int i;
++
++	struct stp_item_info *stp_item_info = NULL;
++	struct stp_item item = { 0 };
++
++	for (i = 0; i < MAX_NUM_OF_ITEM; i++) {
++		item_status = check_status(ree_status,
++					itembits[i].item_ree_bit);
++		item_tee_status = check_status(tee_status,
++					itembits[i].item_tee_bit);
++		need_upload = need_to_upload(mask, itembits[i].item_ree_mask,
++					item_status, item_tee_status, flag);
++		if (need_upload == 0) {
++			continue;
++		}
++		stp_item_info = get_item_info_by_idx(i);
++		if (stp_item_info == NULL) {
++			RSLogError(TAG, "idx is %d, get item info by index failed", i);
++			return;
++		}
++
++		item_credible = get_credible_of_item(item_status, item_tee_status);
++		if ((i == ROOT_PROCS) || (i == SE_HOOK)) {
++			item_credible = STP_REFERENCE;
++		}
++
++		if (i == KCODE) {
++			if ((item_credible == STP_REFERENCE) &&
++					(g_root_scan_hot_fix != 0)) {
++				item_credible = STP_CREDIBLE;
++			}
++		}
++
++		item.id = stp_item_info->id;
++		item.status = item_status;
++		item.credible = item_credible;
++		item.version = item_version;
++
++		if (strlen(stp_item_info->name) >= STP_ITEM_NAME_LEN) {
++			RSLogError(TAG, "the length of the item name [%s] has exceeded the max allowed value",
++				stp_item_info->name);
++			return;
++		}
++		strncpy(item.name, stp_item_info->name, STP_ITEM_NAME_LEN - 1);
++		item.name[STP_ITEM_NAME_LEN - 1] = '\0';
++
++		if (i == ROOT_PROCS) {
++			(void)kernel_stp_upload(item, rootproc);
++		} else {
++			(void)kernel_stp_upload(item, NULL);
++		}
++	}
++
++	return;
++}
++
++int stp_rscan_trigger(void)
++{
++	int ree_status;
++	int tee_status;
++	char *upload_rootproc;
++
++	upload_rootproc = kzalloc(RPROC_VALUE_LEN_MAX, GFP_KERNEL);
++	if (upload_rootproc == NULL) {
++		RSLogError(TAG, "failed to alloc upload_rootproc");
++		return -ENOSPC;
++	}
++
++	ree_status = rscan_trigger_by_stp(upload_rootproc);
++	tee_status = get_tee_status();
++
++	/* 1 is flag, 1 mean upload all items */
++	upload_to_stp(ree_status, tee_status, upload_rootproc, RSOPID_ALL, 1);
++
++	kfree(upload_rootproc);
++
++	return 0;
++}
++
++static int rscan_dynamic_raw_unlock(uint op_mask,
++				struct rscan_result_dynamic *result)
++{
++	int ret = 0;
++	int error_code = 0;
++
++#ifdef CONFIG_HW_ROOT_SCAN_ENG_DEBUG
++	if (g_r_p_flag == 1) {
++		if (g_rscan_skip_flag.skip_kcode == SKIP) {
++			RSLogDebug(TAG, "skip kcode scan.");
++		}
++		if (g_rscan_skip_flag.skip_syscall == SKIP) {
++			RSLogDebug(TAG, "skip syscall scan.");
++		}
++		if (g_rscan_skip_flag.skip_se_hooks == SKIP) {
++			RSLogDebug(TAG, "skip se hooks scan.");
++		}
++		if (g_rscan_skip_flag.skip_se_status == SKIP) {
++			RSLogDebug(TAG, "skip se status scan.");
++		}
++		if (g_rscan_skip_flag.skip_setid == SKIP) {
++			RSLogDebug(TAG, "skip setid scan.");
++		}
++	}
++#endif
++
++	if (op_mask & D_RSOPID_KCODE) {
++		ret = kcode_scan(result->kcode);
++		if (ret != 0) {
++			error_code |= D_RSOPID_KCODE;
++			RSLogError(TAG, "kcode_scan failed");
++		}
++	}
++
++	if (op_mask & D_RSOPID_SYS_CALL) {
++		ret = kcode_syscall_scan(result->syscalls);
++		if (ret != 0) {
++			error_code |= D_RSOPID_SYS_CALL;
++			RSLogError(TAG, "kcode system call scan failed");
++		}
++	}
++
++	if (op_mask & D_RSOPID_SE_HOOKS) {
++		ret = sescan_hookhash(result->sehooks);
++		if (ret != 0) {
++			error_code |= D_RSOPID_SE_HOOKS;
++			RSLogError(TAG, "sescan_hookhash scan failed");
++		}
++	}
++
++	if (op_mask & D_RSOPID_SE_STATUS) {
++		result->seenforcing = get_selinux_enforcing();
++	}
++
++	if (op_mask & D_RSOPID_RRPOCS) {
++#ifdef CONFIG_RSCAN_SKIP_RPROCS
++		strncpy(result->rprocs, "/init", sizeof(result->rprocs));
++#else
++		ret = get_root_procs(result->rprocs, sizeof(result->rprocs));
++		if (ret == 0) {
++			error_code |= D_RSOPID_RRPOCS;
++			RSLogError(TAG, "root processes scan failed!");
++		}
++#endif
++	}
++
++	if (op_mask & D_RSOPID_SETID) {
++		result->setid = get_setids();
++	}
++
++	return error_code;
++}
++
++/* return: mask of abnormal scans items result */
++int rscan_dynamic(uint op_mask, struct rscan_result_dynamic *result,
++		int *error_code)
++{
++	int bad_mask = 0;
++
++	if ((result == NULL) || (error_code == NULL)) {
++		RSLogError(TAG, "input parameters error!");
++		return -EINVAL;
++	}
++
++	*error_code = rscan_dynamic_raw_unlock(op_mask, result);
++	if (*error_code != 0) {
++		RSLogWarning(TAG, "some item of root scan failed");
++	}
++
++	if ((op_mask & D_RSOPID_KCODE) &&
++		(g_rscan_skip_flag.skip_kcode == NOT_SKIP) &&
++		(memcmp(result->kcode, g_rscan_clean_scan_result.kcode,
++					sizeof(result->kcode)) != 0)) {
++		bad_mask |= D_RSOPID_KCODE;
++		RSLogDebug(TAG, "kernel code is abnormal");
++	}
++
++	if ((op_mask & D_RSOPID_SYS_CALL) &&
++		(g_rscan_skip_flag.skip_syscall == NOT_SKIP) &&
++		(memcmp(result->syscalls, g_rscan_clean_scan_result.syscalls,
++			sizeof(result->syscalls)) != 0)) {
++		bad_mask |= D_RSOPID_SYS_CALL;
++		RSLogDebug(TAG, "kernel system call is abnormal");
++	}
++
++	if ((op_mask & D_RSOPID_SE_HOOKS) &&
++		(g_rscan_skip_flag.skip_se_hooks == NOT_SKIP) &&
++		(memcmp(result->sehooks, g_rscan_clean_scan_result.sehooks,
++			sizeof(result->sehooks)) != 0)) {
++		bad_mask |= D_RSOPID_SE_HOOKS;
++		RSLogDebug(TAG, "SeLinux hooks is abnormal");
++	}
++
++	if ((op_mask & D_RSOPID_SE_STATUS) &&
++			(g_rscan_skip_flag.skip_se_status == NOT_SKIP) &&
++			(result->seenforcing !=
++			 g_rscan_clean_scan_result.seenforcing)) {
++		bad_mask |= D_RSOPID_SE_STATUS;
++		RSLogDebug(TAG, "SeLinux enforcing status is abnormal");
++	}
++
++	if ((op_mask & D_RSOPID_RRPOCS) &&
++			(g_rscan_skip_flag.skip_rprocs == NOT_SKIP)) {
++		rprocs_strip_whitelist(result->rprocs,
++				(ssize_t)sizeof(result->rprocs));
++		if (result->rprocs[0]) {
++			bad_mask |= D_RSOPID_RRPOCS;
++			RSLogDebug(TAG, "root processes are abnormal");
++		}
++	}
++
++	if ((op_mask & D_RSOPID_SETID) &&
++			(g_rscan_skip_flag.skip_se_status == NOT_SKIP) &&
++			(result->setid != g_rscan_clean_scan_result.setid)) {
++		bad_mask |= D_RSOPID_SETID;
++		RSLogDebug(TAG, "SeLinux enforcing status is abnormal");
++	}
++
++	RSLogTrace(TAG, "root scan finished.");
++	return bad_mask;
++}
++
++/* just get the measurement, return the error mask */
++int rscan_dynamic_raw(uint op_mask, struct rscan_result_dynamic *result)
++{
++	int error_code;
++
++	if (result == NULL) {
++		RSLogError(TAG, "input parameter is invalid");
++		return -EINVAL;
++	}
++
++	mutex_lock(&scanner_lock);
++	error_code = rscan_dynamic_raw_unlock(op_mask, result);
++	mutex_unlock(&scanner_lock);
++
++	return error_code;
++}
++
++/* call by CA to send dynamic measurement and upload abnormal item */
++int rscan_dynamic_raw_and_upload(uint op_mask,
++				struct rscan_result_dynamic *result)
++{
++	int ree_status;
++	int tee_status;
++	int error_code = 0;
++
++	if (result == NULL) {
++		RSLogError(TAG, "input parameter is invalid");
++		return -EINVAL;
++	}
++
++	mutex_lock(&scanner_lock);
++	ree_status = rscan_dynamic(op_mask, result, &error_code);
++	mutex_unlock(&scanner_lock);
++
++	tee_status = get_tee_status();
++
++	/* 0 in upload_to_stp mean just upload abnormal items */
++	if ((ree_status != 0) || (tee_status != 0)) {
++		upload_to_stp(ree_status, tee_status, NULL, op_mask, 0);
++	}
++
++	return error_code;
++}
++
++#ifdef CONFIG_ARCH_MSM
++int get_battery_status(int *is_charging, int *percentage)
++{
++	union power_supply_propval status;
++	union power_supply_propval capacity;
++	struct power_supply *psy = power_supply_get_by_name(BATTERY_NAME);
++
++	if (psy == NULL) {
++		return -EINVAL;
++	}
++
++	if (is_charging &&
++		!psy->get_property(psy, POWER_SUPPLY_PROP_STATUS, &status)) {
++		*is_charging = (status.intval == POWER_SUPPLY_STATUS_CHARGING) ||
++				(status.intval == POWER_SUPPLY_STATUS_FULL);
++	}
++
++	if (percentage &&
++		!psy->get_property(psy, POWER_SUPPLY_PROP_CAPACITY, &capacity)) {
++		*percentage = capacity.intval;
++	}
++
++	return 0;
++}
++#else
++int get_battery_status(int *is_charging, int *percentage)
++{
++	union power_supply_propval status;
++	union power_supply_propval capacity;
++	struct power_supply *psy;
++
++	if ((is_charging == NULL) || (percentage == NULL)) {
++		RSLogError(TAG, "input parameters invalid");
++		return -EINVAL;
++	}
++
++	psy = power_supply_get_by_name(BATTERY_NAME);
++	if (psy == NULL) {
++		return -1;
++	}
++
++	/* is_charging never be NULL because of input parameters check */
++	if (!power_supply_get_property(psy, POWER_SUPPLY_PROP_STATUS, &status)) {
++		*is_charging = (status.intval == POWER_SUPPLY_STATUS_CHARGING) ||
++				(status.intval == POWER_SUPPLY_STATUS_FULL);
++	}
++
++	/* percentage never be NULL because of input parameters check */
++	if (!power_supply_get_property(psy, POWER_SUPPLY_PROP_CAPACITY, &capacity)) {
++		*percentage = capacity.intval;
++	}
++
++	return 0;
++}
++#endif
++
++int rscan_get_status(struct rscan_status *status)
++{
++	int is_charging = 0;
++	int percentage = 0;
++	int result = 0;
++	struct timeval tv;
++
++	if (status == NULL) {
++		RSLogError(TAG, "input parameter is invalid");
++		return -1;
++	}
++
++	status->cpuload = 0;
++
++	if (get_battery_status(&is_charging, &percentage) == 0) {
++		status->battery  = (uint32_t)percentage;
++		status->charging = (uint32_t)is_charging;
++	} else {
++		RSLogWarning(TAG, "rootscan: get_battery_status failed");
++		status->battery  = 0;
++		status->charging = 0;
++		result = 1;
++	}
++
++	do_gettimeofday(&tv);
++	status->time = (uint32_t)tv.tv_sec;
++	status->timezone = (uint32_t)sys_tz.tz_minuteswest;
++
++	return result;
++}
++
++int load_rproc_whitelist(char *whitelist, size_t len)
++{
++	size_t min_len = strlen(g_whitelist_proc);
++
++	if (whitelist == NULL) {
++		RSLogError(TAG, "input parameter is invalid");
++		return -EINVAL;
++	}
++
++	if (min_len >= len) {
++		RSLogWarning(TAG, "The g_whitelist_proc lenth is too long");
++		return -1;
++	} else if (min_len <= 0) {
++		RSLogWarning(TAG, "g_whitelist_proc is null");
++		return -1;
++	} else {
++		strncpy(whitelist, g_whitelist_proc, min_len);
++		whitelist[min_len] = '\0';
++	}
++
++	return 0;
++}
++
++int rscan_init_data(void)
++{
++	int ret;
++
++	/* initialize g_rscan_clean_scan_result */
++	memset(&g_rscan_clean_scan_result, 0, sizeof(struct rscan_result_dynamic));
++
++	/* 1:selinux closed  0:selinux opened */
++	g_rscan_clean_scan_result.seenforcing = 1;
++	g_rscan_clean_scan_result.setid = get_setids();
++
++	ret = load_rproc_whitelist(g_rscan_clean_scan_result.rprocs,
++				sizeof(g_rscan_clean_scan_result.rprocs));
++	if ((ret != 0) || (!init_rprocs_whitelist(g_rscan_clean_scan_result.rprocs))) {
++		RSLogError(TAG, "load root whitelist failed, rproc will skip");
++		strncpy(g_rscan_clean_scan_result.rprocs, DEFAULT_PROC,
++			strlen(DEFAULT_PROC));
++		g_rscan_skip_flag.skip_rprocs = SKIP;
++	}
++
++	ret = rscan_dynamic_raw(D_RSOPID_KCODE |
++				D_RSOPID_SYS_CALL |
++				D_RSOPID_SE_HOOKS,
++				&g_rscan_clean_scan_result);
++	if (ret != 0) {
++		if (ret & D_RSOPID_KCODE) {
++			RSLogError(TAG, "rscan D_RSOPID_KCODE init failed");
++			g_rscan_skip_flag.skip_kcode = SKIP;
++		}
++
++		if (ret & D_RSOPID_SYS_CALL) {
++			RSLogError(TAG, "rscan D_RSOPID_SYS_CALL init failed");
++			g_rscan_skip_flag.skip_syscall = SKIP;
++		}
++
++		if (ret & D_RSOPID_SE_HOOKS) {
++			RSLogError(TAG, "rscan D_RSOPID_SE_HOOKS init failed");
++			g_rscan_skip_flag.skip_se_hooks = SKIP;
++		}
++	}
++
++	g_rs_data_init = RSCAN_INIT;
++	return 0;
++}
++
++int rscan_trigger(void)
++{
++	int result = stp_rscan_trigger();
++
++	RSLogTrace(TAG, "scan and upload finished. result: %d", result);
++	return result;
++}
++
++static int dynamic_call(unsigned int mask)
++{
++	int root_status = rscan_dynamic_raw_unlock(mask,
++						&g_rscan_clean_scan_result);
++
++	RSLogDebug(TAG, "set %d scan resume", mask);
++
++	if (root_status != 0) {
++		return root_status;
++	}
++
++	if (mask & D_RSOPID_KCODE) {
++		g_rscan_skip_flag.skip_kcode = NOT_SKIP;
++	}
++
++	if (mask & D_RSOPID_SYS_CALL) {
++		g_rscan_skip_flag.skip_syscall = NOT_SKIP;
++	}
++
++	if (mask & D_RSOPID_SE_HOOKS) {
++		g_rscan_skip_flag.skip_se_hooks = NOT_SKIP;
++	}
++
++	if (mask & D_RSOPID_SE_STATUS) {
++		g_rscan_skip_flag.skip_se_status = NOT_SKIP;
++	}
++
++	return root_status;
++}
++
++/* @reserved is reserved parameters for external module */
++static int __root_scan_pause(unsigned int op_mask, void *reserved)
++{
++	VAR_NOT_USED(reserved);
++
++	g_rscan_skip_flag.skip_kcode     = SKIP &
++			((op_mask & D_RSOPID_KCODE) >> KCODE_OFFSET);
++	g_rscan_skip_flag.skip_syscall   = SKIP &
++			((op_mask & D_RSOPID_SYS_CALL) >> SYSCALL_OFFSET);
++	g_rscan_skip_flag.skip_se_hooks  = SKIP & ((op_mask &
++			D_RSOPID_SE_HOOKS) >> SEHOOKS_OFFSET);
++	g_rscan_skip_flag.skip_se_status = SKIP &
++			((op_mask & D_RSOPID_SE_STATUS) >> SESTATUS_OFFSET);
++
++	RSLogDebug(TAG, "set scan pause, pause mask %d", op_mask);
++
++#ifdef CONFIG_HW_ROOT_SCAN_ENG_DEBUG
++	g_r_p_flag = 1;
++#endif
++
++	return 0;
++}
++
++/* @reserved is reserved parameters for external module */
++static int __root_scan_resume(unsigned int op_mask, void *reserved)
++{
++	unsigned int resume_mask = 0;
++
++	VAR_NOT_USED(reserved);
++#ifdef CONFIG_HW_ROOT_SCAN_ENG_DEBUG
++	g_r_p_flag = 0;
++#endif
++
++	if ((op_mask & D_RSOPID_KCODE) &&
++			(g_rscan_skip_flag.skip_kcode == SKIP)) {
++		resume_mask |= D_RSOPID_KCODE;
++	}
++
++	if ((op_mask & D_RSOPID_SYS_CALL) &&
++			(g_rscan_skip_flag.skip_syscall == SKIP)) {
++		resume_mask |= D_RSOPID_SYS_CALL;
++	}
++
++	if ((op_mask & D_RSOPID_SE_HOOKS) &&
++			(g_rscan_skip_flag.skip_se_hooks == SKIP)) {
++		resume_mask |= D_RSOPID_SE_HOOKS;
++	}
++
++	if ((op_mask & D_RSOPID_SE_STATUS) &&
++			(g_rscan_skip_flag.skip_se_status == SKIP)) {
++		resume_mask |= D_RSOPID_SE_STATUS;
++	}
++
++	return dynamic_call(resume_mask);
++}
++
++/* @reserved is reserved parameters for external module */
++int root_scan_pause(unsigned int op_mask, void *reserved)
++{
++	int scan_err_code = 0;
++	int result = 0;
++	int root_status;
++	int dynamic_ops;
++	struct rscan_result_dynamic *scan_result_buf;
++	struct timeval tv;
++
++	VAR_NOT_USED(reserved);
++
++	do_gettimeofday(&tv);
++	RSLogTrace(TAG, "pause item:%d, time:%ld:%ld",
++		op_mask, tv.tv_sec, tv.tv_usec);
++
++	mutex_lock(&scanner_lock);
++	scan_result_buf = vmalloc(sizeof(struct rscan_result_dynamic));
++	if (scan_result_buf == NULL) {
++		RSLogError(TAG, "no enough space for scan_result_buf");
++		mutex_unlock(&scanner_lock);
++		return -ENOSPC;
++	}
++	memset(scan_result_buf, 0, sizeof(struct rscan_result_dynamic));
++
++	/* do scan before pause rootscan */
++	dynamic_ops = D_RSOPID_KCODE | D_RSOPID_SYS_CALL |
++			D_RSOPID_SE_HOOKS | D_RSOPID_SE_STATUS;
++	root_status = rscan_dynamic(dynamic_ops, scan_result_buf, &scan_err_code);
++	if (root_status == 0) {
++		RSLogTrace(TAG, "environment clean ,pause root scan go");
++		result = __root_scan_pause(op_mask, reserved);
++	} else {
++		RSLogTrace(TAG, "already rooted, skip pause.");
++		result = root_status;
++	}
++	mutex_unlock(&scanner_lock);
++
++	/* scan_result_buf never evaluates to NULL */
++	vfree(scan_result_buf);
++
++	return result;
++}
++
++/* @reserved is reserved parameters for external module */
++int root_scan_resume(unsigned int op_mask, void *reserved)
++{
++	struct timeval tv;
++	int result;
++
++	VAR_NOT_USED(reserved);
++
++	g_root_scan_hot_fix = 1;    /* have been done HotFix */
++
++	do_gettimeofday(&tv);
++	RSLogTrace(TAG, "resume item:%d, time:%ld:%ld",
++		op_mask, tv.tv_sec, tv.tv_usec);
++
++	mutex_lock(&scanner_lock);
++	result = __root_scan_resume(op_mask, reserved);
++	mutex_unlock(&scanner_lock);
++	return result;
++}
++
++#ifdef CONFIG_HW_ROOT_SCAN_ENG_DEBUG
++static ssize_t copy_private_data_to_user(struct file *file,
++				char __user *buf, size_t count, loff_t *offp)
++{
++	struct fault_private *priv = file->private_data;
++	size_t tocopy = 0;
++
++	if (priv == NULL) {
++		RSLogError(TAG, "priv is NULL");
++		return -ENOMEM;
++	}
++
++	if (*offp < priv->len) {
++		tocopy = ((priv->len - *offp) < count) ? (priv->len - *offp) : count;
++
++		if (copy_to_user(buf, priv->buf + *offp, tocopy)) {
++			RSLogError(TAG, "copy_to_user failed");
++			return -ENOMEM;
++		}
++
++		*offp += tocopy;
++	}
++	return tocopy;
++}
++
++static int open_private_file(struct file *file, char *strBuf)
++{
++	struct fault_private *priv;
++
++	WARN_ON(file->private_data);
++	priv = vmalloc(sizeof(struct fault_private));
++	if (priv == NULL) {
++		return -ENOMEM;
++	}
++	file->private_data = priv;
++	memset(priv, 0, sizeof(struct fault_private));
++	priv->len = strlen(strBuf);
++	if (priv->len >= FAULT_PRIVATE_LENTH) {
++		return -EINVAL;
++	}
++
++	strncpy(priv->buf, strBuf, priv->len);
++
++	return 0;
++}
++
++static int kcode_open(struct inode *inode, struct file *file)
++{
++	int ret = open_private_file(file, "kernel code scan testing\n");
++
++	RSLogDebug(TAG, "root scan kernel code result:%d", ret);
++	return ret;
++}
++
++static ssize_t kcode_read(struct file *file, char __user *buf,
++			size_t count, loff_t *offp)
++{
++	memset(g_rscan_clean_scan_result.kcode, 0,
++		sizeof(g_rscan_clean_scan_result.kcode));
++	RSLogDebug(TAG, "rootscan: dead_code injected\n");
++	return copy_private_data_to_user(file, buf, count, offp);
++}
++
++static int kcode_release(struct inode *inode, struct file *file)
++{
++	vfree(file->private_data);
++	file->private_data = NULL;
++	RSLogDebug(TAG, "xxx. kcode_release succ!");
++	return 0;
++}
++
++static int rs_pause_test_open(struct inode *inode, struct file *file)
++{
++	return 0;
++}
++
++static ssize_t rs_pause_test_read(struct file *file, char __user *buf,
++				size_t count, loff_t *offp)
++{
++	int test = 0;
++	int pause_result = root_scan_pause(D_RSOPID_KCODE | D_RSOPID_SYS_CALL |
++				D_RSOPID_SE_HOOKS | D_RSOPID_SE_STATUS, &test);
++	g_test_count++;
++	RSLogDebug(TAG, "root scan test, rs_pause_test, count:%d, result:%d",
++			g_test_count, pause_result);
++
++	return 0;
++}
++
++static int rs_pause_test_release(struct inode *inode, struct file *file)
++{
++	vfree(file->private_data);
++	file->private_data = NULL;
++	RSLogDebug(TAG, "xxx. pause release succ!");
++	return 0;
++}
++
++static int rs_resume_test_open(struct inode *inode, struct file *file)
++{
++	return 0;
++}
++
++static ssize_t rs_resume_test_read(struct file *file, char __user *buf,
++				size_t count, loff_t *offp)
++{
++	int test = 0;
++	int resume_result = root_scan_resume((D_RSOPID_KCODE |
++					D_RSOPID_SYS_CALL |
++					D_RSOPID_SE_HOOKS |
++					D_RSOPID_SE_STATUS), &test);
++	g_test_count++;
++	RSLogDebug(TAG, "root scan test, rs_resume_test, count%d, result:%d",
++		g_test_count, resume_result);
++
++	return 0;
++}
++
++static int rs_resume_test_release(struct inode *inode, struct file *file)
++{
++	vfree(file->private_data);
++	file->private_data = NULL;
++	RSLogDebug(TAG, "xxx. resume release succ!");
++	return 0;
++}
++
++/* revert kcode test items */
++static int rev_kcode_open(struct inode *inode, struct file *file)
++{
++	int ret = open_private_file(file, "revert kernel code scan testing\n");
++
++	RSLogDebug(TAG, "root scan revert kernel code result:%d", ret);
++	return ret;
++}
++
++static ssize_t rev_kcode_read(struct file *file, char __user *buf,
++			size_t count, loff_t *offp)
++{
++	memcpy(g_rscan_clean_scan_result.kcode,
++		g_rscan_orig_result.kcode, sizeof(g_rscan_orig_result.kcode));
++
++	RSLogDebug(TAG, "revert rootscan: dead_code reverted\n");
++	return copy_private_data_to_user(file, buf, count, offp);
++}
++
++static int rev_kcode_release(struct inode *inode, struct file *file)
++{
++	vfree(file->private_data);
++	file->private_data = NULL;
++	RSLogDebug(TAG, "3. rev_sehooks_release succ!");
++	return 0;
++}
++
++static int se_enforcing_open(struct inode *inode, struct file *file)
++{
++	int ret = open_private_file(file, "se_enforcing scan testing\n");
++
++	RSLogDebug(TAG, "root scan se_enforcing result:%d", ret);
++	return ret;
++}
++
++static ssize_t se_enforcing_read(struct file *file, char __user *buf,
++				size_t count, loff_t *offp)
++{
++	g_rscan_clean_scan_result.seenforcing = 0;
++	RSLogDebug(TAG, "root scan test, se_enforcing broken");
++	return copy_private_data_to_user(file, buf, count, offp);
++}
++
++static int se_enforcing_release(struct inode *inode, struct file *file)
++{
++	vfree(file->private_data);
++	file->private_data = NULL;
++	RSLogDebug(TAG, "8. se enforcing release succ!");
++	return 0;
++}
++
++static int syscall_open(struct inode *inode, struct file *file)
++{
++	int ret = open_private_file(file, "system call scan testing\n");
++
++	RSLogDebug(TAG, "root scan system call result:%d", ret);
++	return ret;
++}
++static ssize_t syscall_read(struct file *file, char __user *buf,
++			size_t count, loff_t *offp)
++{
++	memset(g_rscan_clean_scan_result.syscalls, 0,
++		sizeof(g_rscan_clean_scan_result.syscalls));
++	RSLogDebug(TAG, "rootscan: syscall injected\n");
++	return copy_private_data_to_user(file, buf, count, offp);
++}
++
++static int syscall_release(struct inode *inode, struct file *file)
++{
++	struct fault_private *priv = file->private_data;
++
++	if (priv == NULL) {
++		return 0;
++	}
++
++	vfree(file->private_data);
++	file->private_data = NULL;
++	RSLogDebug(TAG, "7. syscall_release succ!");
++	return 0;
++}
++
++/* set selinux hooks to all 0, for test */
++static int sehooks_open(struct inode *inode, struct file *file)
++{
++	int ret = open_private_file(file, "se_hooks scan testing\n");
++
++	RSLogDebug(TAG, "root scan se_hooks result:%d", ret);
++	return ret;
++}
++
++static ssize_t sehooks_read(struct file *file, char __user *buf,
++			size_t count, loff_t *offp)
++{
++	memset(g_rscan_clean_scan_result.sehooks, 0,
++		sizeof(g_rscan_clean_scan_result.sehooks));
++	RSLogDebug(TAG, "rootscan: sec->sem_semctl injected");
++	return copy_private_data_to_user(file, buf, count, offp);
++}
++
++static int sehooks_release(struct inode *inode, struct file *file)
++{
++	vfree(file->private_data);
++	file->private_data = NULL;
++	RSLogDebug(TAG, "5. sehooks_release succ!");
++	return 0;
++}
++
++/* revert syscall test items */
++static int rev_syscall_open(struct inode *inode, struct file *file)
++{
++	int ret = open_private_file(file, "revert system call scan testing\n");
++
++	RSLogDebug(TAG, "root scan revert system call result:%d", ret);
++	return ret;
++}
++static ssize_t rev_syscall_read(struct file *file, char __user *buf,
++				size_t count, loff_t *offp)
++{
++	memcpy(g_rscan_clean_scan_result.syscalls,
++		g_rscan_orig_result.syscalls, sizeof(g_rscan_orig_result.syscalls));
++
++	RSLogDebug(TAG, "revert rootscan: syscall reverted");
++	return copy_private_data_to_user(file, buf, count, offp);
++}
++
++static int rev_syscall_release(struct inode *inode, struct file *file)
++{
++	struct fault_private *priv = file->private_data;
++
++	if (priv == NULL) {
++		return 0;
++	}
++
++	vfree(file->private_data);
++	file->private_data = NULL;
++	RSLogDebug(TAG, "4. rev_syscall_release succ!");
++	return 0;
++}
++
++/* revert selinux test items make selinux hooks data original */
++static int rev_sehooks_open(struct inode *inode, struct file *file)
++{
++	int ret = open_private_file(file, "revert se_hooks scan testing\n");
++
++	RSLogDebug(TAG, "root scan revert se_hooks result:%d", ret);
++	return ret;
++}
++
++static ssize_t rev_sehooks_read(struct file *file, char __user *buf,
++				size_t count, loff_t *offp)
++{
++	memcpy(g_rscan_clean_scan_result.sehooks,
++		g_rscan_orig_result.sehooks, sizeof(g_rscan_orig_result.sehooks));
++
++	RSLogDebug(TAG, "revert root scan test, sehooks reverted");
++	return copy_private_data_to_user(file, buf, count, offp);
++}
++
++static int rev_sehooks_release(struct inode *inode, struct file *file)
++{
++	vfree(file->private_data);
++	file->private_data = NULL;
++	RSLogDebug(TAG, "2. rev_sehooks_release succ!");
++	return 0;
++}
++
++/* revert selinux status test items */
++static int rev_se_enforcing_open(struct inode *inode, struct file *file)
++{
++	int ret = open_private_file(file, "revert se_enforcing scan testing\n");
++
++	RSLogDebug(TAG, "root scan revert se_enforcing result:%d", ret);
++	return ret;
++}
++
++static ssize_t rev_se_enforcing_read(struct file *file, char __user *buf,
++				size_t count, loff_t *offp)
++{
++	g_rscan_clean_scan_result.seenforcing = 1;
++	RSLogDebug(TAG, "revert root scan test, se_enforcing reverted");
++	return copy_private_data_to_user(file, buf, count, offp);
++}
++
++static int rev_se_enforcing_release(struct inode *inode, struct file *file)
++{
++	vfree(file->private_data);
++	file->private_data = NULL;
++	RSLogDebug(TAG, "1. rev_se_enforcing_release succ!");
++	return 0;
++}
++
++static const struct file_operations rs_pause_test_fops = {
++	.owner = THIS_MODULE,
++	.open  = rs_pause_test_open,
++	.read  = rs_pause_test_read,
++	.release = rs_pause_test_release,
++};
++
++static const struct file_operations rs_resume_test_fops = {
++	.owner = THIS_MODULE,
++	.open  = rs_resume_test_open,
++	.read  = rs_resume_test_read,
++	.release = rs_resume_test_release,
++};
++
++static const struct file_operations kcode_fops = {
++	.owner = THIS_MODULE,
++	.open  = kcode_open,
++	.read  = kcode_read,
++	.release = kcode_release,
++};
++
++static const struct file_operations rev_kcode_fops = {
++	.owner = THIS_MODULE,
++	.open  = rev_kcode_open,
++	.read  = rev_kcode_read,
++	.release = rev_kcode_release,
++};
++
++static const struct file_operations se_enforcing_fops = {
++	.owner = THIS_MODULE,
++	.open  = se_enforcing_open,
++	.read  = se_enforcing_read,
++	.release = se_enforcing_release,
++};
++
++static const struct file_operations syscall_fops = {
++	.owner = THIS_MODULE,
++	.open  = syscall_open,
++	.read  = syscall_read,
++	.release = syscall_release,
++};
++
++static const struct file_operations sehooks_fops = {
++	.owner = THIS_MODULE,
++	.open  = sehooks_open,
++	.read  = sehooks_read,
++	.release = sehooks_release,
++};
++
++static const struct file_operations rev_syscall_fops = {
++	.owner = THIS_MODULE,
++	.open  = rev_syscall_open,
++	.read  = rev_syscall_read,
++	.release = rev_syscall_release,
++};
++
++static const struct file_operations rev_sehooks_fops = {
++	.owner = THIS_MODULE,
++	.open  = rev_sehooks_open,
++	.read  = rev_sehooks_read,
++	.release = rev_sehooks_release,
++};
++
++static const struct file_operations rev_se_enforcing_fops = {
++	.owner = THIS_MODULE,
++	.open  = rev_se_enforcing_open,
++	.read  = rev_se_enforcing_read,
++	.release = rev_se_enforcing_release,
++};
++#endif
++
++int rscan_dynamic_init(void)
++{
++	if (rscan_init_data() != 0) {
++		RSLogError(TAG, "rootscan: rscan init data failed");
++		return RSCAN_ERR_SCANNER_INIT;
++	}
++#ifdef CONFIG_HW_ROOT_SCAN_ENG_DEBUG
++	g_rscan_orig_result = g_rscan_clean_scan_result;
++	/* 0777 is the permissions format of file, Read, write and excute */
++	proc_create("rs_pause_test",  0777, NULL, &rs_pause_test_fops);
++	proc_create("rs_resume_test", 0777, NULL, &rs_resume_test_fops);
++
++	proc_create("rev_sehooks",      0777, NULL, &rev_sehooks_fops);
++	proc_create("rev_kcode",        0777, NULL, &rev_kcode_fops);
++	proc_create("rev_syscall",      0777, NULL, &rev_syscall_fops);
++	proc_create("rev_se_enforcing", 0777, NULL, &rev_se_enforcing_fops);
++
++	proc_create("rs_se_enforcing", 0777, NULL, &se_enforcing_fops);
++	proc_create("rs_sehooks",      0777, NULL, &sehooks_fops);
++	proc_create("rs_kcode",        0777, NULL, &kcode_fops);
++	proc_create("rs_syscall",      0777, NULL, &syscall_fops);
++#endif
++	return 0;
++}
+diff --git a/security/hw_root_scan/hw_rscan_utils.c b/security/hw_root_scan/hw_rscan_utils.c
+new file mode 100644
+--- /dev/null
++++ b/security/hw_root_scan/hw_rscan_utils.c
+@@ -0,0 +1,18 @@
++/*
++ * Copyright (c) Huawei Technologies Co., Ltd. 2016-2018. All rights reserved.
++ * Description: the hw_rscan_utils.c - get current run mode, eng or user
++ * Author: likun <quentin.lee@huawei.com>
++ *         likan <likan82@huawei.com>
++ * Create: 2016-06-18
++ */
++
++#include "./include/hw_rscan_utils.h"
++
++int get_ro_secure(void)
++{
++#ifdef CONFIG_HW_ROOT_SCAN_ENG_DEBUG
++	return RO_SECURE;
++#else
++	return RO_NORMAL;
++#endif
++}
+diff --git a/security/hw_root_scan/include/hw_rscan_interface.h b/security/hw_root_scan/include/hw_rscan_interface.h
+new file mode 100644
+--- /dev/null
++++ b/security/hw_root_scan/include/hw_rscan_interface.h
+@@ -0,0 +1,131 @@
++/*
++ * Copyright (c) Huawei Technologies Co., Ltd. 2016-2018. All rights reserved.
++ * Description: the hw_rscan_interface.h for TEE root scan using
++ * Author: likun <quentin.lee@huawei.com>
++ * Create: 2016-06-18
++ */
++
++#ifndef _HW_RSCAN_INTERFACE_H_
++#define _HW_RSCAN_INTERFACE_H_
++#include <chipset_common/security/root_scan.h>
++#ifndef HASH_DIGEST_SIZE
++#define HASH_DIGEST_SIZE 32  /* here use sha256 */
++#endif
++
++#define MAX_RPROC_SIZE 10240 /* 10k */
++
++/* check all items */
++#define RSOPID_ALL (0xFFFFFFFF)
++
++enum skip_value {
++	NOT_SKIP = 0,
++	SKIP = 1,
++};
++
++struct rscan_skip_flags {
++	int skip_kcode;
++	int skip_syscall;
++	int skip_se_hooks;
++	int skip_se_status;
++	int skip_rprocs;
++	int skip_setid;
++};
++
++struct rscan_result_dynamic {
++	uint8_t kcode[HASH_DIGEST_SIZE];        /* kernel code hash */
++	uint8_t syscalls[HASH_DIGEST_SIZE];     /* system call table hash */
++	uint8_t sehooks[HASH_DIGEST_SIZE];      /* struct security_operations hash */
++	int seenforcing;                        /* SE-Linux state */
++	char rprocs[MAX_RPROC_SIZE];            /* root processes */
++	int setid;                              /* get setids */
++};
++
++struct rscan_status {
++	uint32_t cpuload;       /* CPU usage: 0~100 */
++	uint32_t battery;       /* Remaining battery: 0~100 */
++	uint32_t charging;      /* Is it charging? 0~1 */
++
++	/* Current time in UNIX Epoch time. same as the time() systemcall */
++	uint32_t time;
++
++	/*
++	 * Timezone in minutes.
++	 * see tz_minuteswest in gettimeofday().
++	 * e.g. Beijing +8 is -480
++	 */
++	uint32_t timezone;
++};
++
++enum HW_RSCAN_ERR_CODE {
++	RSCAN_SUCC = 0x0,                       /* succeed */
++	RSCAN_ERR_SECURE_MODE = 0xFFFF0001,     /* env not ready for secure mode */
++	RSCAN_ERR_NULL_POINTER = 0xFFFF0002,    /* null pointer error */
++	RSCAN_ERR_KOBJ_ADD = 0xFFFF0003,        /* creat kobject failed */
++	RSCAN_ERR_KSET_ADD = 0xFFFF0004,        /* creat kset failed */
++	RSCAN_ERR_SCANNER_INIT = 0xFFFF0005,    /* scanner init failed */
++	RSCAN_ERR_KOBJECT_EVENT = 0xFFFF0006,   /* err in kobject_uevent */
++
++	RSCAN_ERR_GENARIC = 0xFFFFF000,         /* genaric error */
++};
++
++/*
++ * get_ro_secure - for TEE and kernel space to
++ *  aquire the current status of complie
++ * Description: get ro.secure property, 0 stand for running in engneering mode
++ * other value stand for normal mode
++ * @return: running statu, return 0 with engneering mode.
++ * Otherwise return none zero value
++ */
++int get_ro_secure(void);
++
++/*
++ * rscan_dynamic_raw - for TEE calling
++ * Description: root scan by dynamic features, with raw result
++ * @ops_mask, bit masks for caller to set different items
++ *         for scanner. The lowest bit is for kernel code check, then the
++ *         30th bit for system call verify, and so on.
++ * @result, used for return results for each scanner item
++ *          that correspond to ops_mask. In this function, result keep its
++ *          original statu. For example, rproc contains whitelist.
++ */
++int rscan_dynamic_raw(uint op_mask, struct rscan_result_dynamic *result);
++
++/*
++ * rscan_dynamic_raw_and_upload - for TEE calling
++ * Description: root scan by dynamic features, with raw result, upload to the
++ *              stp and return the status
++ * @ops_mask, bit masks for caller to set different items
++ *         for scanner. The lowest bit is for kernel code check, then the
++ *         30th bit for system call verify, and so on.
++ * @result, used for return results for each scanner item
++ *          that correspond to ops_mask. In this function, result keep its
++ *          original statu. For example, rproc contains whitelist.
++ */
++int rscan_dynamic_raw_and_upload(uint op_mask, struct rscan_result_dynamic *result);
++
++/*
++ * rscan_get_status - get the device current status, such as battery, charging
++ * Description: get the current status of the device
++ * @status, buffer for getting device status in
++ * @return: Result of loading.
++ *     0, get device correctly.
++ *     -1, parameter invalid.
++ *     1,  get current battery status failed.
++ *         in this case, battery and charging would be 0.
++ */
++int rscan_get_status(struct rscan_status *status);
++
++/*
++ * load_rproc_whitelist - for both TEE and kernel to load rproc whitelist
++ * Description: read running root procs from kernel
++ * @whitelist, buffer for loading whitelist in
++ * @len, length of buffer whitelist. This parameter must be precise,
++ *          otherwise this function will be failed.
++ * @return:
++ *     Result of loading.
++ *     0, load whitelist correctly.
++ *     -1, generic error
++ */
++int load_rproc_whitelist(char *whitelist, size_t len);
++
++#endif
+diff --git a/security/hw_root_scan/include/hw_rscan_scanner.h b/security/hw_root_scan/include/hw_rscan_scanner.h
+new file mode 100644
+--- /dev/null
++++ b/security/hw_root_scan/include/hw_rscan_scanner.h
+@@ -0,0 +1,108 @@
++/*
++ * Copyright (c) Huawei Technologies Co., Ltd. 2016-2018. All rights reserved.
++ * Description: the hw_rscan_module.c for root scanner kernel space init and deinit
++ * Author: Yongzheng Wu <Wu.Yongzheng@huawei.com>
++ *         likun <quentin.lee@huawei.com>
++ *         likan <likan82@huawei.com>
++ * Create: 2016-06-18
++ */
++
++#ifndef _HW_RSCAN_DYNAMIC_H_
++#define _HW_RSCAN_DYNAMIC_H_
++
++#include <chipset_common/security/root_scan.h>
++#include <linux/fs.h>           /* for reading "/vendor/etc/rootscan.conf" */
++#include <linux/kernel.h>
++#include <linux/mutex.h>
++#include <linux/power_supply.h>
++#include <linux/proc_fs.h>
++#include <linux/slab.h>
++#include <linux/string.h>
++#include <linux/time.h>
++#include <linux/types.h>
++#include <linux/uaccess.h>      /* for reading "/vendor/etc/rootscan.conf" */
++#include "kcode.h"
++#include "rproc.h"
++#include "sescan.h"
++#include "setids.h"
++#include "hw_rscan_interface.h"
++#include "hw_rscan_utils.h"
++
++#ifdef CONFIG_TEE_ANTIROOT_CLIENT
++#include "rootagent.h"
++#else
++enum tee_rs_mask {
++	ROOTSTATE_BIT   = 0,            /* 0    on */
++	/* read from fastboot */
++	OEMINFO_BIT,                    /* 1    on */
++	FBLOCK_YELLOW_BIT,              /* 2    on */
++	FBLOCK_RED_BIT,                 /* 3    on */
++	FBLOCK_ORANGE_BIT,              /* 4    on */
++                                        /* 5    off */
++	/* dy scan result */
++	KERNELCODEBIT   = 6,            /* 6    on */
++	SYSTEMCALLBIT,                  /* 7    on */
++	ROOTPROCBIT,                    /* 8    on */
++	SESTATUSBIT,                    /* 9    on */
++	SEHOOKBIT       = 10,           /* 10   on */
++	SEPOLICYBIT,                    /* 11   off */
++	PROCINTERBIT,                   /* 12   off */
++	FRAMINTERBIT,                   /* 13   off */
++	INAPPINTERBIT,                  /* 14   off */
++	NOOPBIT        = 15,            /* 15   on */
++	ITIMEOUTBIT,                    /* 16   on */
++	EIMABIT,                        /* 17   on */
++	SETIDBIT,                       /* 18   on */
++	CHECKFAILBIT,                   /* 19   on */
++};
++
++static inline uint32_t get_tee_status(void)
++{
++	return 0;
++}
++#endif
++
++#define BATTERY_NAME "Battery"
++
++enum ree_rs_mask {
++	RS_KCODE = 0,
++	RS_SYS_CALL,
++	RS_SE_HOOKS,
++	RS_SE_STATUS,
++	RS_RRPOCS,
++	RS_SETID,
++};
++
++#define check_status(status, type)    (((status) >> (type)) & (0x1))
++
++struct item_bits {
++	int item_ree_bit;
++	int item_tee_bit;
++	unsigned int item_ree_mask;
++};
++
++#define              MAX_NUM_OF_ITEM          6
++
++int rscan_dynamic_init(void);
++
++/*
++ * rscan_dynamic - for kernel space root scan
++ * Description: root scan by dynamic features, with result processed
++ * @ops_mask, bit masks for caller to set different items
++ *         for scanner. The lowest bit is for kernel code check, then the
++ *         30th bit for system call verify, and so on.
++ * @result, used for return results for each scanner item
++ *          that correspond to ops_mask. In this function, result have been
++ *          processed. For example, rproc had filtered whitelist.
++ * @error_code, scan process result.
++ * @return:
++ *     Overall root status, return 0 if the device keep unrooted.
++ *     Otherwise return an interger that each of its bit corresponds
++ *     to its bitmasks
++ */
++int rscan_dynamic(uint op_mask, struct rscan_result_dynamic *result,
++		int *error_code);
++
++int stp_rscan_trigger(void);
++
++#endif
+diff --git a/security/hw_root_scan/include/hw_rscan_utils.h b/security/hw_root_scan/include/hw_rscan_utils.h
+new file mode 100644
+--- /dev/null
++++ b/security/hw_root_scan/include/hw_rscan_utils.h
+@@ -0,0 +1,87 @@
++/*
++ * Copyright (c) Huawei Technologies Co., Ltd. 2016-2018. All rights reserved.
++ * Description: the hw_rscan_utils.h - get current run mode, eng or user
++ * Author: likun <quentin.lee@huawei.com>
++ *         likan <likan82@huawei.com>
++ * Create: 2016-06-18
++ */
++
++#ifndef _HW_RSCAN_UTILS_H_
++#define _HW_RSCAN_UTILS_H_
++
++#include <asm/segment.h>
++#include <linux/buffer_head.h>
++#include <linux/errno.h>
++#include <linux/fs.h>
++#include <linux/kobject.h>
++#include <linux/ratelimit.h>
++#include <linux/types.h>
++#include <linux/uaccess.h>
++#include <linux/vmalloc.h>
++#include "hw_rscan_interface.h"
++
++#define EOF (-1)
++#define LINE_LEN_SHORT (200)
++
++/*
++ * the length of list of rproc is limited to 840 byte,
++ * otherwise, upload contents will be empty
++ */
++#define RPROC_VALUE_LEN_MAX  840
++
++#define RSCAN_UNINIT    0
++#define RSCAN_INIT      1
++
++#define RO_SECURE       0
++#define RO_NORMAL       1
++
++/*
++ * A convenient interface for error log print, Root Scan Log Error.
++ * and the print rate is limited
++ * used like below,
++ * RSLogError("hw_rscan_utils", "xxx %s xxx", yyy)
++ */
++#define RSCAN_ERROR "[Error]"
++#define RSLogError(tag, fmt, args...) \
++	pr_err_ratelimited("%s[%s][%s] " fmt "\n", RSCAN_ERROR,\
++						tag, __func__, ##args)
++
++/*
++ * A convenient interface for warning log print, Root Scan Log warning.
++ * and the print rate is limited
++ * used like below,
++ * RSLogWarning("hw_rscan_utils", "xxx %s xxx", yyy)
++ */
++#define RSCAN_WARNING "[WARNING]"
++#define RSLogWarning(tag, fmt, args...) \
++	pr_warn_ratelimited("%s[%s][%s] " fmt "\n", RSCAN_WARNING,\
++						tag, __func__, ##args)
++
++/*
++ * A convenient interface for trace log print, Root Scan Log trace.
++ * and the print rate is limited
++ * used like below,
++ * RSLogTrace("hw_rscan_utils", "xxx %s xxx", yyy)
++ */
++#define RSCAN_TRACE "[TRACE]"
++#define RSLogTrace(tag, fmt, args...) \
++	pr_info_ratelimited("%s[%s][%s] " fmt "\n", RSCAN_TRACE,\
++						tag, __func__, ##args)
++
++#ifdef CONFIG_HW_ROOT_SCAN_ENG_DEBUG
++/*
++ * A convenient interface for debug log print, Root Scan Log debug.
++ * and the print rate is limited
++ * used like below,
++ * RSLogDebug("hw_rscan_utils", "xxx %s xxx", yyy)
++ */
++#define RSCAN_DEBUG "[DEBUG]"
++#define RSLogDebug(tag, fmt, args...) \
++	printk_ratelimited(KERN_DEBUG "%s[%s][%s] " fmt "\n", RSCAN_DEBUG,\
++							tag, __func__, ##args)
++#else
++#define RSLogDebug(tag, fmt, args...) no_printk(fmt, ##args)
++#endif
++
++#endif
++
+diff --git a/security/hw_root_scan/include/hw_rscan_whitelist.h b/security/hw_root_scan/include/hw_rscan_whitelist.h
+new file mode 100644
+--- /dev/null
++++ b/security/hw_root_scan/include/hw_rscan_whitelist.h
+@@ -0,0 +1,60 @@
++/*
++ * Copyright (c) Huawei Technologies Co., Ltd. 2018-2018. All rights reserved.
++ * Description: the hw_rscan_whitelist.h for set default root procs
++ * Author: ducuixia <ducuixia@huawei.com>
++ * Create: 2018-01-19
++ */
++
++#ifndef _HW_RSCAN_WHITELIST_H_
++#define _HW_RSCAN_WHITELIST_H_
++#define RPROC_WHITE_LIST_STR                                                  \
++	"/init:/sbin/charger:/sbin/cust_init:/sbin/hdbd:"                     \
++	"/sbin/hwservicemanager:/sbin/hw_ueventd:/sbin/ueventd:"              \
++	"/sbin/logctl_service:/sbin/oeminfo_nvm_server:/sbin/xlogcat-early:"  \
++	"/system/bin/app_process:/system/bin/app_process32:"                  \
++	"/system/bin/app_process64:/system/bin/atrace:/system/bin/bastetd:"   \
++	"/system/bin/bootstat:/system/bin/bugreport:/system/bin/debuggerd:"   \
++	"/system/bin/debuggerd64:/system/bin/dubaid:/system/bin/dumpsys:"     \
++	"/system/bin/emcomd:/system/bin/factory_log_service:"                 \
++	"/system/bin/filebackup:/system/bin/gzip:/system/bin/hdbd:"           \
++	"/system/bin/healthd:/system/bin/hiview:/system/bin/hwnffserver:"     \
++	"/system/bin/hwpged:/system/bin/hwpged_m:/system/bin/imonitor:"       \
++	"/system/bin/installd:/system/bin/install-recovery.sh:"               \
++	"/system/bin/ip:/system/bin/ip6tables:/system/bin/iptables:"          \
++	"/system/bin/limit_current:/system/bin/lmkd:/system/bin/logcat:"      \
++	"/system/bin/logd:/system/bin/netd:/system/bin/NORMAL:"               \
++	"/system/bin/racoon:/system/bin/screencap:/system/bin/screenrecord:"  \
++	"/system/bin/sh:/system/bin/shs:/system/bin/statusd:"                 \
++	"/system/bin/storaged:/system/bin/system_teecd:"                      \
++	"/system/bin/thermalserviced:/system/bin/toolbox:/system/bin/toybox:" \
++	"/system/bin/tui_daemon:/system/bin/uncrypt:"                         \
++	"/system/bin/update_engine:/system/bin/vdc:/system/bin/vold:"         \
++	"/system/bin/xlogcat:/vendor/bin/aptouch_daemon:"                     \
++	"/vendor/bin/atcmdserver:/vendor/bin/blkid:/vendor/bin/dhcp6s:"       \
++	"/vendor/bin/exfatfsck:/vendor/bin/fmd:/vendor/bin/fsck_msdos:"       \
++	"/vendor/bin/gpsdaemon:/vendor/bin/hinetmanager:"                     \
++	"/vendor/bin/hw/android.hardware.usb@1.0-service:"                    \
++	"/vendor/bin/hw/rild:"                                                \
++	"/vendor/bin/hw/vendor.huawei.hardware.hwfs@1.0-service:"             \
++	"/vendor/bin/iked:/vendor/bin/irqbalance:"                            \
++	"/vendor/bin/modemlogcat_lte:/vendor/bin/oeminfo_nvm_server:"         \
++	"/vendor/bin/radvd:/vendor/bin/smithloader:"                          \
++	"/vendor/bin/storage_info:/vendor/bin/teecd:/vendor/bin/unrmd:"       \
++	"/vendor/vin/ntfs/3g:/eng/init:"                                      \
++	"/vendor/bin/hw/vendor.huawei.hardware.hwhiview@1.0-service:"         \
++	"/vendor/bin/isplogcat:/vendor/bin/tlogcat:"                          \
++	"/sbin/teecd:/system/bin/check_longpress:/system/bin/cust_init:"      \
++	"/system/bin/do_ddrtest:/system/bin/dumpstate:"                       \
++	"/system/bin/goldeneye:/system/bin/hw_cdmamodem_service:"             \
++	"/system/bin/logserver:/system/bin/mobicache:/system/bin/pmom_cat:"   \
++	"/system/bin/powerlogd:/system/bin/sample:/system/bin/usbd:"          \
++	"/system/vendor/bin/aptouch_daemon:/system/vendor/bin/cs-set:"        \
++	"/system/vendor/bin/hilogcat:/system/vendor/bin/hinetmanager:"        \
++	"/system/vendor/bin/hiscoutmanager:/system/vendor/bin/iked:"          \
++	"/system/vendor/bin/imonitor:/system/vendor/bin/shs:"                 \
++	"/vendor/bin/diagserver:/vendor/bin/fcs:/vendor/bin/gcovd:"           \
++	"/vendor/bin/hwemerffu:/vendor/bin/modemchr:"                         \
++	"/vendor/bin/modemlogcat_via:/vendor/bin/statusd:"                    \
++	"/system/bin/tee_auth_daemon"
++#endif
++
+diff --git a/security/hw_root_scan/include/kcode.h b/security/hw_root_scan/include/kcode.h
+new file mode 100644
+--- /dev/null
++++ b/security/hw_root_scan/include/kcode.h
+@@ -0,0 +1,29 @@
++/*
++ * Copyright (c) Huawei Technologies Co., Ltd. 2016-2018. All rights reserved.
++ * Description: the kcode.h for kernel code integrity checking
++ * Author: likun <quentin.lee@huawei.com>
++ *         likan <likan82@huawei.com>
++ * Create: 2016-06-18
++ */
++
++#ifndef _KCODE_H_
++#define _KCODE_H_
++
++#include <asm-generic/sections.h>
++#include <asm/syscall.h>
++#include <linux/crypto.h>
++#include <linux/kernel.h>
++#include <linux/scatterlist.h>
++#include <linux/string.h>
++#include <linux/types.h>
++#include <linux/version.h>
++#include <crypto/hash.h>
++#include <crypto/hash_info.h>
++#include "./include/hw_rscan_utils.h"
++
++int kcode_scan(uint8_t *hash);
++size_t kcode_get_size(void);
++void kcode_copy(char *buffer);
++int kcode_syscall_scan(uint8_t *hash);
++
++#endif
+diff --git a/security/hw_root_scan/include/rproc.h b/security/hw_root_scan/include/rproc.h
+new file mode 100644
+--- /dev/null
++++ b/security/hw_root_scan/include/rproc.h
+@@ -0,0 +1,20 @@
++/*
++ * Copyright (c) Huawei Technologies Co., Ltd. 2016-2018. All rights reserved.
++ * Description: the rproc.h for root processes list checking
++ * Author: Yongzheng Wu <Wu.Yongzheng@huawei.com>
++ *         likun <quentin.lee@huawei.com>
++ *         likan <likan82@huawei.com>
++ * Create: 2016-06-18
++ */
++
++#ifndef _RPROC_H_
++#define _RPROC_H_
++
++void rprocs_strip_whitelist(char *rprocs, ssize_t rprocs_len);
++int get_root_procs(char *out, size_t outlen);
++bool init_rprocs_whitelist(const char *whitelist);
++
++void rproc_init(void);
++void rproc_deinit(void);
++
++#endif
+diff --git a/security/hw_root_scan/include/sescan.h b/security/hw_root_scan/include/sescan.h
+new file mode 100644
+--- /dev/null
++++ b/security/hw_root_scan/include/sescan.h
+@@ -0,0 +1,35 @@
++/*
++ * Copyright (c) Huawei Technologies Co., Ltd. 2016-2018. All rights reserved.
++ * Description: the sescan.h for selinux status checking
++ * Author: Yongzheng Wu <Wu.Yongzheng@huawei.com>
++ *         likun <quentin.lee@huawei.com>
++ *         likan <likan82@huawei.com>
++ * Create: 2016-06-18
++ */
++
++#ifndef _SESCAN_H_
++#define _SESCAN_H_
++
++#include <asm-generic/sections.h>
++#include <linux/crypto.h>
++#include <linux/kallsyms.h>
++#include <linux/kernel.h>
++#include <linux/scatterlist.h>
++#include <linux/security.h>
++#include <linux/string.h>
++#include <linux/version.h>
++#include <crypto/hash.h>
++#include <crypto/hash_info.h>
++#include "./include/hw_rscan_utils.h"
++
++/* selinux_enforcing is kernel variable */
++#ifdef CONFIG_SECURITY_SELINUX_DEVELOP
++extern int selinux_enforcing;
++#else
++#define selinux_enforcing 1
++#endif
++
++int get_selinux_enforcing(void);
++int sescan_hookhash(uint8_t *hash);
++
++#endif
+diff --git a/security/hw_root_scan/include/setids.h b/security/hw_root_scan/include/setids.h
+new file mode 100644
+--- /dev/null
++++ b/security/hw_root_scan/include/setids.h
+@@ -0,0 +1,15 @@
++/*
++ * Copyright (c) Huawei Technologies Co., Ltd. 2018-2018. All rights reserved.
++ * Description: the setids.h declaration get_setids
++ * Author: lipengfei <lipengfei@huawei.com>
++ * Create: 2018-03-13
++ */
++
++#ifndef _SETIDS_
++#define _SETIDS_
++
++#include <chipset_common/security/check_root.h>
++
++uint get_setids(void);
++
++#endif
+diff --git a/security/hw_root_scan/kcode.c b/security/hw_root_scan/kcode.c
+new file mode 100644
+--- /dev/null
++++ b/security/hw_root_scan/kcode.c
+@@ -0,0 +1,159 @@
++/*
++ * Copyright (c) Huawei Technologies Co., Ltd. 2016-2018. All rights reserved.
++ * Description: the kcode.c for kernel code integrity checking
++ * Author: Yongzheng Wu <Wu.Yongzheng@huawei.com>
++ *         likun <quentin.lee@huawei.com>
++ *         likan <likan82@huawei.com>
++ * Create: 2016-06-18
++ */
++
++#include "./include/kcode.h"
++
++#ifdef CONFIG_HW_ROOT_SCAN_ENG_DEBUG
++#define MAX_CODE_SIZE (50000000)
++#else
++#define MAX_CODE_SIZE (30000000)
++#endif
++
++static const char *TAG = "kcode";
++
++static const struct memrange {
++	char *start;
++	char *end;
++} ranges[] = {
++	{_stext, _etext},
++	{NULL, NULL}
++};
++
++static size_t g_memrange_size;
++
++/* Do sanity check on _stext, __v7_setup_stack, _etext.
++ * The size of android-msm-hammerhead-3.4-lollipop-release is 14583504.
++ * We think it's good as long as the size is less than 30M.
++ */
++static int kcode_verify_ranges(void)
++{
++	const struct memrange *range;
++	char *ptr = NULL;
++
++	g_memrange_size = 0;
++	for (range = ranges; range->start != NULL; range++) {
++		if (range->end <= range->start) {
++			RSLogError(TAG, "range error 1, start=%pK, end=%pK",
++				range->start, range->end);
++			return 1;
++		}
++
++		/* kernel code is aligned with 4 bytes */
++		if (((unsigned int)((range->end - range->start) - 1) > MAX_CODE_SIZE) ||
++					((uintptr_t)range->start % 4) ||
++					((uintptr_t)range->end % 4)) {
++			RSLogError(TAG, "range error 2, start=%pK, end=%pK",
++				range->start, range->end);
++			return 1;
++		}
++
++		if ((ptr != NULL) && (range->start <= ptr)) {
++			RSLogError(TAG, "range error 3, prev=%pK, start=%pK",
++				ptr, range->start);
++			return 1;
++		}
++		ptr = range->end;
++		g_memrange_size += (unsigned int)(range->end - range->start);
++	}
++
++	if (g_memrange_size > MAX_CODE_SIZE) {
++		RSLogError(TAG, "range error 4, g_memrange_size=%zu",
++			g_memrange_size);
++		return 1;
++	}
++	return 0;
++}
++
++int kcode_scan(uint8_t *hash)
++{
++	int i;
++	int err;
++	struct crypto_shash *tfm = crypto_alloc_shash("sha256", 0, 0);
++
++	SHASH_DESC_ON_STACK(shash, tfm);
++
++	if (IS_ERR(tfm)) {
++		RSLogError(TAG, "crypto_alloc_hash(sha256) error %ld",
++			PTR_ERR(tfm));
++		return -ENOMEM;
++	}
++
++	if (g_memrange_size == 0) {
++		if (kcode_verify_ranges()) {
++			crypto_free_shash(tfm);
++			return -ENOMEM;
++		}
++	}
++
++	shash->tfm = tfm;
++	shash->flags = 0;
++
++	err = crypto_shash_init(shash);
++	if (err < 0) {
++		RSLogError(TAG, "crypto_shash_init() error %d", err);
++		crypto_free_shash(tfm);
++		return err;
++	}
++
++	for (i = 0; ranges[i].start != NULL; i++) {
++		crypto_shash_update(shash, (char *)ranges[i].start,
++			(unsigned int)(ranges[i].end - ranges[i].start));
++	}
++
++	err = crypto_shash_final(shash, (u8 *)hash);
++	RSLogDebug(TAG, "kscan result %d", err);
++	crypto_free_shash(tfm);
++	return err;
++}
++
++size_t kcode_get_size(void)
++{
++	return (size_t)(_etext - _stext);
++}
++
++void kcode_copy(char *buffer)
++{
++	memcpy(buffer, _stext, (ulong)(_etext - _stext));
++}
++
++int kcode_syscall_scan(uint8_t *hash)
++{
++	size_t size;
++	void *ptr = (void *)sys_call_table;
++	int err;
++	struct crypto_shash *tfm = crypto_alloc_shash("sha256", 0, 0);
++
++	SHASH_DESC_ON_STACK(shash, tfm);
++
++	if (IS_ERR(tfm)) {
++		RSLogError(TAG, "crypto_alloc_hash(sha256) error %ld",
++				PTR_ERR(tfm));
++		return -ENOMEM;
++	}
++
++	shash->tfm = tfm;
++	shash->flags = 0;
++
++	err = crypto_shash_init(shash);
++	if (err < 0) {
++		RSLogError(TAG, "crypto_shash_init error %d", err);
++		crypto_free_shash(tfm);
++		return err;
++	}
++
++	/* define NR_syscalls as 326 */
++	size = NR_syscalls * sizeof(void *);
++
++	crypto_shash_update(shash, (char *)ptr, (unsigned int)size);
++	err = crypto_shash_final(shash, (u8 *)hash);
++	RSLogDebug(TAG, "syscallscan result %d", err);
++
++	crypto_free_shash(tfm);
++	return err;
++}
+diff --git a/security/hw_root_scan/rproc.c b/security/hw_root_scan/rproc.c
+new file mode 100644
+--- /dev/null
++++ b/security/hw_root_scan/rproc.c
+@@ -0,0 +1,401 @@
++/*
++ * Copyright (c) Huawei Technologies Co., Ltd. 2016-2018. All rights reserved.
++ * Description: the rproc.c for root processes list checking
++ * Author: Yongzheng Wu <Wu.Yongzheng@huawei.com>
++ *         likun <quentin.lee@huawei.com>
++ *         likan <likan82@huawei.com>
++ * Create: 2016-06-18
++ */
++
++#include <linux/dcache.h>
++#include <linux/file.h>
++#include <linux/fs.h>
++#include <linux/kernel.h>
++#include <linux/mm.h>
++#include <linux/oom.h> /* for find_lock_task_mm */
++#include <linux/sched.h>
++#include <linux/slab.h>
++#include <linux/sort.h>
++#include <linux/string.h>
++#include <linux/version.h>
++#include "./include/hw_rscan_utils.h"
++
++#define MAX_PROC_NUM 128 /* 128 root processes should be enough for anybody */
++
++static const char *TAG = "rproc";
++
++/*
++ * return number of tokens
++ * Note, paths will be modified, just like strtok
++ */
++static int paths_explode(char *paths, char **const tokens)
++{
++	int ntoken = 0;
++	int i = 0;
++
++	tokens[ntoken++] = paths;
++	while ((paths + i) && *(paths + i)) {
++		if (paths[i] == ':') {
++			paths[i] = '\0';
++			if (ntoken >= MAX_PROC_NUM) {
++				RSLogError(TAG, "paths_explode overflow");
++				break;
++			}
++
++			if ((paths + i + 1) && *(paths + i + 1)) {
++				tokens[ntoken++] = paths + i + 1;
++			} else {
++				RSLogError(TAG, "white list formate abnormal");
++				break;
++			}
++		}
++		i++;
++	}
++
++	return ntoken;
++}
++
++static void paths_implode(char *paths,  char **const tokens, int ntoken)
++{
++	int ti;
++
++	if (ntoken == 0) {
++		paths[0] = '\0';
++		return;
++	}
++
++	for (ti = 0; ti < ntoken; ti++) {
++		paths += sprintf(paths, ti == 0 ? "%s" : ":%s", tokens[ti]);
++	}
++}
++
++static int tokens_cmp(const void *p1, const void *p2)
++{
++	char * const *i1 = p1;
++	char * const *i2 = p2;
++
++	return strcmp(*i1, *i2);
++}
++
++static char *g_whitelist_proc[MAX_PROC_NUM] = { NULL };
++static int g_whitelist_count;
++static char *g_whitelist_proc_buf;
++
++bool is_dup_token(char **const tokens, int index)
++{
++	/* we should delete empty token */
++	if (tokens[index][0]  == '\0') {
++		return true;
++	}
++
++	/* the current token is same with the last, so it's dup token */
++	if ((index > 0) && (strcmp(tokens[index - 1], tokens[index]) == 0)) {
++		return true;
++	}
++
++	return false;
++}
++
++/*
++ * "::sbin/c:sbin/a:sbin/b::sbin/a"  ->   [sbin/a][sbin/b][sbin/c]
++ */
++static bool format_rprocs(char **const tokens, int *ntoken, char *whitelist)
++{
++	int cur;
++	int token_count;
++
++	if ((tokens == NULL) || (whitelist == NULL) || (ntoken == NULL)) {
++		return false;
++	}
++
++	token_count = paths_explode(whitelist, tokens);
++
++	sort(tokens, (ulong)token_count, sizeof(char *), tokens_cmp, NULL);
++
++	/* delete dup */
++	for (cur = 0; cur < token_count; cur++) {
++		if (is_dup_token(tokens, cur)) {
++			int next = cur + 1;
++
++			if (next < token_count) {
++				memmove(tokens + cur, tokens + next,
++				(ulong)((token_count - next) * sizeof(char *)));
++			}
++			cur--;
++			token_count--;
++		}
++	}
++	(*ntoken) = token_count;
++
++	return true;
++}
++
++bool init_rprocs_whitelist(const char *whitelist)
++{
++	if (g_whitelist_proc_buf == NULL) {
++
++		/* never freed */
++		g_whitelist_proc_buf = (char *)__get_free_page(GFP_KERNEL);
++
++		if (g_whitelist_proc_buf != NULL) {
++			strncpy(g_whitelist_proc_buf, whitelist, PAGE_SIZE);
++		} else {
++			return false;
++		}
++	}
++	return format_rprocs(g_whitelist_proc, &g_whitelist_count,
++			g_whitelist_proc_buf);
++}
++
++bool find_proc_in_init_list(const char *proc_name)
++{
++	/* use dichotomization */
++	int begin = 0;
++	int end = g_whitelist_count - 1;
++
++	if (proc_name == NULL) {
++		return false;
++	}
++
++	while (begin <= end) {
++		int pos = (begin + end) / 2;
++		int ret = strcmp(proc_name, g_whitelist_proc[pos]);
++
++		if (ret == 0) {
++			return true;
++		} else if (ret < 0) {
++			/* proc_name < current */
++			end = pos - 1;
++		} else {
++			/* proc_name > current */
++			begin = pos + 1;
++		}
++	}
++	return false;
++}
++
++/*
++ * "::sbin/c:sbin/a:sbin/b::sbin/a"  ->   "sbin/a:sbin/b:sbin/c"
++ */
++void _rprocs_strip_whitelist(char **const tokens, char **final_tokens,
++					char *rprocs, ssize_t rprocs_len)
++{
++	int ntoken = 0;
++	int final_ntoken = 0;
++	int i;
++	char *tmp;
++
++	if ((tokens == NULL) || (final_tokens == NULL) ||
++		(rprocs == NULL) || (rprocs_len > MAX_RPROC_SIZE)) {
++		RSLogError(TAG, "strip white list failed, input value invalid");
++		return;
++	}
++
++	tmp = vmalloc((ulong)rprocs_len);
++	if (tmp == NULL) {
++		RSLogError(TAG, "rprocs_strip_whitelist failed, out of memory");
++		return;
++	}
++	memcpy(tmp, rprocs, rprocs_len);
++
++	if (!format_rprocs(tokens, &ntoken, tmp))
++		RSLogError(TAG, "strip white list failed, format_rprocs error");
++
++	/* strip whitelist */
++	for (i = 0; i < ntoken; i++) {
++		if (!find_proc_in_init_list(tokens[i])) {
++			final_tokens[final_ntoken++] = tokens[i];
++		}
++	}
++
++	/* reconstruct */
++	paths_implode(rprocs, final_tokens, final_ntoken);
++	vfree(tmp);
++}
++
++/*
++ * remove tokens that are in rprocs_whitelist, also sort and remove duplicates
++ * Example:
++ * input: "a:d:a:c:d:b"
++ * rprocs_whitelist: "a:c"
++ * output: "b:d"
++ */
++void rprocs_strip_whitelist(char *rprocs, ssize_t rprocs_len)
++{
++	char **tokens;
++	char **final_tokens;
++
++	tokens = kmalloc((ulong)MAX_PROC_NUM * sizeof(char *), GFP_KERNEL);
++	if (tokens == NULL) {
++		RSLogError(TAG, "no enough memory for allocation");
++		return;
++	}
++
++	final_tokens = kmalloc((ulong)MAX_PROC_NUM * sizeof(char *),
++			GFP_KERNEL);
++	if (final_tokens == NULL) {
++		RSLogError(TAG, "no enough memory for allocation");
++		kfree(tokens);
++		return;
++	}
++
++	_rprocs_strip_whitelist(tokens, final_tokens, rprocs, rprocs_len);
++
++	kfree(tokens);
++	kfree(final_tokens);
++}
++
++/* For pre-4.1 kernel, calling get_mm_exe_file causes kernel crash, because
++ * we are holding task_lock and get_mm_exe_file calls down_read() which calls
++ * might_sleep(). We reimplement get_mm_exe_file and use down_read_trylock()
++ * instead of down_read().
++ * Since kernel 4.1, get_mm_exe_file() start to use RCU instead of semaphore.
++ *  We are safe to call it.
++ * The exact commit is 90f31d0ea88880f780574f3d0bb1a227c4c66ca3.
++*/
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 1, 0)
++#define my_get_mm_exe_file(mm) get_mm_exe_file(mm)
++#else
++static struct file *my_get_mm_exe_file(struct mm_struct *mm)
++{
++	struct file *exe_file;
++
++	if (!down_read_trylock(&mm->mmap_sem)) {
++		return NULL;
++	}
++	exe_file = mm->exe_file;
++	if (exe_file != NULL) {
++		get_file(exe_file);
++	}
++	up_read(&mm->mmap_sem);
++	return exe_file;
++}
++#endif
++
++/*
++ * get the path of the process' execute file.
++ * refer to fs/proc/base.c proc_exe_link() and do_proc_readlink()
++ * return length of the path string.
++ * return -1 if outlen is not enough
++ * return 0 on other failure
++ */
++static int get_task_exe(struct mm_struct *mm, pid_t pid, char *out,
++					int outlen, char *dbuf, int dbuflen)
++{
++	struct file *exe_file;
++	char *pathname;
++	char *blank_spaces;
++	size_t len;
++
++	if ((mm == NULL) || (out == NULL) || (dbuf == NULL)) {
++		RSLogError(TAG, "input parameter invalid");
++		return -EINVAL;
++	}
++	if (&mm->mmap_sem == NULL) {
++		return -EINVAL;
++	}
++	exe_file = my_get_mm_exe_file(mm);
++
++	if (exe_file == NULL) {
++		RSLogError(TAG, "get mm exe file %d failed", pid);
++		return 0;
++	}
++	pathname = d_path(&exe_file->f_path, dbuf, dbuflen);
++	fput(exe_file);
++	if (pathname == NULL || IS_ERR(pathname)) {
++		RSLogError(TAG, "get task exe d_path %d failed", pid);
++		return 0;
++	}
++
++	blank_spaces = strchr(pathname, ' ');
++	if (blank_spaces != NULL) { /* handle "/path/file (deleted)" */
++		blank_spaces[0] = '\0';
++	}
++
++	len = strlen(pathname);
++	if (len >= SIZE_MAX) {
++		RSLogError(TAG, "value of len larger than SIZE_MAX");
++		return 0;
++	}
++
++	if (outlen < len) {
++		RSLogWarning(TAG, "get task exe path too long \"%s\" > %d",
++			pathname, outlen);
++		return -1;
++	}
++
++	memcpy(out, pathname, len);
++
++	return len;
++}
++
++int get_root_procs(char *out, size_t outlen)
++{
++	char *tmp;
++	struct task_struct *task = NULL;
++	int pos = 0;
++
++	if (out == NULL || outlen <= 0) {
++		RSLogError(TAG, "input parameter invalid");
++		return -EINVAL;
++	}
++
++	tmp = (char *)__get_free_page(GFP_KERNEL);
++	if (tmp == NULL) {
++		RSLogError(TAG, "get free page failed");
++		return -EINVAL;
++	}
++
++	read_lock(&tasklist_lock);
++	for_each_process(task) { /* lint -save -e550 */
++		int len;
++		struct task_struct *t;
++
++		/*
++		 * last char must be '\0',
++		 * so the invalid space for the process name must -1
++		 */
++		if (pos >= outlen - 1) {
++			break;
++		}
++
++		if ((task->flags & PF_KTHREAD) || (task->mm == NULL) ||
++				(from_kuid_munged(&init_user_ns,
++				task->cred->euid) != 0)) {
++			continue;
++		}
++
++		/* follow mm/oom_kill.c:dump_tasks */
++		t = find_lock_task_mm(task);
++		if ((t == NULL) || (t->mm == NULL)) {
++			continue;
++		}
++
++		len = get_task_exe(t->mm, t->pid, out + pos, outlen - pos - 1,
++				tmp, PAGE_SIZE);
++		task_unlock(t);
++
++		if (len < 0) {
++			break;
++		}
++
++		if (len == 0) {
++			continue;
++		}
++
++		pos += len;
++
++		/* add split char */
++		out[pos++] = ':';
++	}
++	read_unlock(&tasklist_lock);
++	free_page((unsigned long)tmp);
++
++	/* replace last split char to '\0' */
++	if (pos > 0) {
++		pos--;
++		out[pos] = '\0';
++	}
++
++	return pos;
++}
+diff --git a/security/hw_root_scan/sescan.c b/security/hw_root_scan/sescan.c
+new file mode 100644
+--- /dev/null
++++ b/security/hw_root_scan/sescan.c
+@@ -0,0 +1,298 @@
++/*
++ * Copyright (c) Huawei Technologies Co., Ltd. 2016-2018. All rights reserved.
++ * Description: the sescan.c for selinux status checking
++ * Author: Yongzheng Wu <Wu.Yongzheng@huawei.com>
++ *         likun <quentin.lee@huawei.com>
++ *         likan <likan82@huawei.com>
++ * Create: 2016-06-18
++ */
++
++#include "./include/sescan.h"
++
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 2, 0)
++#include <linux/lsm_hooks.h>
++#endif
++
++static const char *TAG = "sescan";
++
++int get_selinux_enforcing(void)
++{
++	return selinux_enforcing;
++}
++
++int sescan_hookhash(uint8_t *hash)
++{
++	int err;
++	struct crypto_shash *tfm = crypto_alloc_shash("sha256", 0, 0);
++
++	SHASH_DESC_ON_STACK(shash, tfm);
++
++	if (IS_ERR(tfm)) {
++		RSLogError(TAG, "crypto_alloc_hash(sha256) error %ld",
++			PTR_ERR(tfm));
++		return -ENOMEM;
++	}
++
++	shash->tfm = tfm;
++	shash->flags = 0;
++
++	err = crypto_shash_init(shash);
++	if (err < 0) {
++		RSLogError(TAG, "crypto_shash_init error: %d", err);
++		crypto_free_shash(tfm);
++		return err;
++	}
++
++#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 2, 0)
++	struct security_operations **security_ops;
++
++	security_ops = kallsyms_lookup_name("security_ops");
++	if (security_ops == NULL) {
++		RSLogError(TAG, "get symbol security_ops addres failed");
++		return -EFAULT;
++	}
++
++	crypto_shash_update(shash,(char *) *security_ops,
++			sizeof(struct security_operations));
++#else
++// reference security/security.c: call_void_hook
++#define DO_ONE_HEAD(FUNC) do { \
++		struct security_hook_list *P; \
++		list_for_each_entry(P, &security_hook_heads.FUNC, list) { \
++			crypto_shash_update(shash, (char *)&(P->hook.FUNC), \
++					sizeof(P->hook.FUNC)); \
++		} \
++	} while (0)
++	// reference initialization in security_hook_heads in security/security.c
++	DO_ONE_HEAD(binder_set_context_mgr);
++	DO_ONE_HEAD(binder_transaction);
++	DO_ONE_HEAD(binder_transfer_binder);
++	DO_ONE_HEAD(binder_transfer_file);
++	DO_ONE_HEAD(ptrace_access_check);
++	DO_ONE_HEAD(ptrace_traceme);
++	DO_ONE_HEAD(capget);
++	DO_ONE_HEAD(capset);
++	DO_ONE_HEAD(capable);
++	DO_ONE_HEAD(quotactl);
++	DO_ONE_HEAD(quota_on);
++	DO_ONE_HEAD(syslog);
++	DO_ONE_HEAD(settime);
++	DO_ONE_HEAD(vm_enough_memory);
++	DO_ONE_HEAD(bprm_set_creds);
++	DO_ONE_HEAD(bprm_check_security);
++	DO_ONE_HEAD(bprm_committing_creds);
++	DO_ONE_HEAD(bprm_committed_creds);
++	DO_ONE_HEAD(sb_alloc_security);
++	DO_ONE_HEAD(sb_free_security);
++	DO_ONE_HEAD(sb_copy_data);
++	DO_ONE_HEAD(sb_remount);
++	DO_ONE_HEAD(sb_kern_mount);
++	DO_ONE_HEAD(sb_show_options);
++	DO_ONE_HEAD(sb_statfs);
++	DO_ONE_HEAD(sb_mount);
++	DO_ONE_HEAD(sb_umount);
++	DO_ONE_HEAD(sb_pivotroot);
++	DO_ONE_HEAD(sb_set_mnt_opts);
++	DO_ONE_HEAD(sb_clone_mnt_opts);
++	DO_ONE_HEAD(sb_parse_opts_str);
++	DO_ONE_HEAD(dentry_init_security);
++#ifdef CONFIG_SECURITY_PATH
++	DO_ONE_HEAD(path_unlink);
++	DO_ONE_HEAD(path_mkdir);
++	DO_ONE_HEAD(path_rmdir);
++	DO_ONE_HEAD(path_mknod);
++	DO_ONE_HEAD(path_truncate);
++	DO_ONE_HEAD(path_symlink);
++	DO_ONE_HEAD(path_link);
++	DO_ONE_HEAD(path_rename);
++	DO_ONE_HEAD(path_chmod);
++	DO_ONE_HEAD(path_chown);
++	DO_ONE_HEAD(path_chroot);
++#endif
++	DO_ONE_HEAD(inode_alloc_security);
++	DO_ONE_HEAD(inode_free_security);
++	DO_ONE_HEAD(inode_init_security);
++	DO_ONE_HEAD(inode_create);
++	DO_ONE_HEAD(inode_link);
++	DO_ONE_HEAD(inode_unlink);
++	DO_ONE_HEAD(inode_symlink);
++	DO_ONE_HEAD(inode_mkdir);
++	DO_ONE_HEAD(inode_rmdir);
++	DO_ONE_HEAD(inode_mknod);
++	DO_ONE_HEAD(inode_rename);
++	DO_ONE_HEAD(inode_readlink);
++	DO_ONE_HEAD(inode_follow_link);
++	DO_ONE_HEAD(inode_permission);
++	DO_ONE_HEAD(inode_setattr);
++	DO_ONE_HEAD(inode_getattr);
++	DO_ONE_HEAD(inode_setxattr);
++	DO_ONE_HEAD(inode_post_setxattr);
++	DO_ONE_HEAD(inode_getxattr);
++	DO_ONE_HEAD(inode_listxattr);
++	DO_ONE_HEAD(inode_removexattr);
++	DO_ONE_HEAD(inode_need_killpriv);
++	DO_ONE_HEAD(inode_killpriv);
++	DO_ONE_HEAD(inode_getsecurity);
++	DO_ONE_HEAD(inode_setsecurity);
++	DO_ONE_HEAD(inode_listsecurity);
++	DO_ONE_HEAD(inode_getsecid);
++	DO_ONE_HEAD(file_permission);
++	DO_ONE_HEAD(file_alloc_security);
++	DO_ONE_HEAD(file_free_security);
++	DO_ONE_HEAD(file_ioctl);
++	DO_ONE_HEAD(mmap_addr);
++	DO_ONE_HEAD(mmap_file);
++	DO_ONE_HEAD(file_mprotect);
++	DO_ONE_HEAD(file_lock);
++	DO_ONE_HEAD(file_fcntl);
++	DO_ONE_HEAD(file_set_fowner);
++	DO_ONE_HEAD(file_send_sigiotask);
++	DO_ONE_HEAD(file_receive);
++	DO_ONE_HEAD(file_open);
++	DO_ONE_HEAD(task_free);
++	DO_ONE_HEAD(cred_alloc_blank);
++	DO_ONE_HEAD(cred_free);
++	DO_ONE_HEAD(cred_prepare);
++	DO_ONE_HEAD(cred_transfer);
++	DO_ONE_HEAD(kernel_act_as);
++	DO_ONE_HEAD(kernel_create_files_as);
++
++#if (LINUX_VERSION_CODE < KERNEL_VERSION(4, 9, 0))
++	DO_ONE_HEAD(kernel_fw_from_file);
++	DO_ONE_HEAD(kernel_module_request);
++	DO_ONE_HEAD(kernel_module_from_file);
++#endif
++
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 14, 0))
++	DO_ONE_HEAD(task_alloc);
++	DO_ONE_HEAD(task_prlimit);
++#ifdef CONFIG_SECURITY_INFINIBAND
++	DO_ONE_HEAD(ib_pkey_access);
++	DO_ONE_HEAD(ib_endport_manage_subnet);
++	DO_ONE_HEAD(ib_alloc_security);
++	DO_ONE_HEAD(ib_free_security);
++#endif /* CONFIG_SECURITY_INFINIBAND */
++
++#else
++	DO_ONE_HEAD(bprm_secureexec);
++	DO_ONE_HEAD(task_create);
++	DO_ONE_HEAD(task_wait);
++#endif
++
++	DO_ONE_HEAD(task_fix_setuid);
++	DO_ONE_HEAD(task_setpgid);
++	DO_ONE_HEAD(task_getpgid);
++	DO_ONE_HEAD(task_getsid);
++	DO_ONE_HEAD(task_getsecid);
++	DO_ONE_HEAD(task_setnice);
++	DO_ONE_HEAD(task_setioprio);
++	DO_ONE_HEAD(task_getioprio);
++	DO_ONE_HEAD(task_setrlimit);
++	DO_ONE_HEAD(task_setscheduler);
++	DO_ONE_HEAD(task_getscheduler);
++	DO_ONE_HEAD(task_movememory);
++	DO_ONE_HEAD(task_kill);
++	DO_ONE_HEAD(task_prctl);
++	DO_ONE_HEAD(task_to_inode);
++	DO_ONE_HEAD(ipc_permission);
++	DO_ONE_HEAD(ipc_getsecid);
++	DO_ONE_HEAD(msg_msg_alloc_security);
++	DO_ONE_HEAD(msg_msg_free_security);
++	DO_ONE_HEAD(msg_queue_alloc_security);
++	DO_ONE_HEAD(msg_queue_free_security);
++	DO_ONE_HEAD(msg_queue_associate);
++	DO_ONE_HEAD(msg_queue_msgctl);
++	DO_ONE_HEAD(msg_queue_msgsnd);
++	DO_ONE_HEAD(msg_queue_msgrcv);
++	DO_ONE_HEAD(shm_alloc_security);
++	DO_ONE_HEAD(shm_free_security);
++	DO_ONE_HEAD(shm_associate);
++	DO_ONE_HEAD(shm_shmctl);
++	DO_ONE_HEAD(shm_shmat);
++	DO_ONE_HEAD(sem_alloc_security);
++	DO_ONE_HEAD(sem_free_security);
++	DO_ONE_HEAD(sem_associate);
++	DO_ONE_HEAD(sem_semctl);
++	DO_ONE_HEAD(sem_semop);
++	DO_ONE_HEAD(netlink_send);
++	DO_ONE_HEAD(d_instantiate);
++	DO_ONE_HEAD(getprocattr);
++	DO_ONE_HEAD(setprocattr);
++	DO_ONE_HEAD(ismaclabel);
++	DO_ONE_HEAD(secid_to_secctx);
++	DO_ONE_HEAD(secctx_to_secid);
++	DO_ONE_HEAD(release_secctx);
++	DO_ONE_HEAD(inode_notifysecctx);
++	DO_ONE_HEAD(inode_setsecctx);
++	DO_ONE_HEAD(inode_getsecctx);
++#ifdef CONFIG_SECURITY_NETWORK
++	DO_ONE_HEAD(unix_stream_connect);
++	DO_ONE_HEAD(unix_may_send);
++	DO_ONE_HEAD(socket_create);
++	DO_ONE_HEAD(socket_post_create);
++	DO_ONE_HEAD(socket_bind);
++	DO_ONE_HEAD(socket_connect);
++	DO_ONE_HEAD(socket_listen);
++	DO_ONE_HEAD(socket_accept);
++	DO_ONE_HEAD(socket_sendmsg);
++	DO_ONE_HEAD(socket_recvmsg);
++	DO_ONE_HEAD(socket_getsockname);
++	DO_ONE_HEAD(socket_getpeername);
++	DO_ONE_HEAD(socket_getsockopt);
++	DO_ONE_HEAD(socket_setsockopt);
++	DO_ONE_HEAD(socket_shutdown);
++	DO_ONE_HEAD(socket_sock_rcv_skb);
++	DO_ONE_HEAD(socket_getpeersec_stream);
++	DO_ONE_HEAD(socket_getpeersec_dgram);
++	DO_ONE_HEAD(sk_alloc_security);
++	DO_ONE_HEAD(sk_free_security);
++	DO_ONE_HEAD(sk_clone_security);
++	DO_ONE_HEAD(sk_getsecid);
++	DO_ONE_HEAD(sock_graft);
++	DO_ONE_HEAD(inet_conn_request);
++	DO_ONE_HEAD(inet_csk_clone);
++	DO_ONE_HEAD(inet_conn_established);
++	DO_ONE_HEAD(secmark_relabel_packet);
++	DO_ONE_HEAD(secmark_refcount_inc);
++	DO_ONE_HEAD(secmark_refcount_dec);
++	DO_ONE_HEAD(req_classify_flow);
++	DO_ONE_HEAD(tun_dev_alloc_security);
++	DO_ONE_HEAD(tun_dev_free_security);
++	DO_ONE_HEAD(tun_dev_create);
++	DO_ONE_HEAD(tun_dev_attach_queue);
++	DO_ONE_HEAD(tun_dev_attach);
++	DO_ONE_HEAD(tun_dev_open);
++#endif  /* CONFIG_SECURITY_NETWORK */
++#ifdef CONFIG_SECURITY_NETWORK_XFRM
++	DO_ONE_HEAD(xfrm_policy_alloc_security);
++	DO_ONE_HEAD(xfrm_policy_clone_security);
++	DO_ONE_HEAD(xfrm_policy_free_security);
++	DO_ONE_HEAD(xfrm_policy_delete_security);
++	DO_ONE_HEAD(xfrm_state_alloc);
++	DO_ONE_HEAD(xfrm_state_alloc_acquire);
++	DO_ONE_HEAD(xfrm_state_free_security);
++	DO_ONE_HEAD(xfrm_state_delete_security);
++	DO_ONE_HEAD(xfrm_policy_lookup);
++	DO_ONE_HEAD(xfrm_state_pol_flow_match);
++	DO_ONE_HEAD(xfrm_decode_session);
++#endif  /* CONFIG_SECURITY_NETWORK_XFRM */
++#ifdef CONFIG_KEYS
++	DO_ONE_HEAD(key_alloc);
++	DO_ONE_HEAD(key_free);
++	DO_ONE_HEAD(key_permission);
++	DO_ONE_HEAD(key_getsecurity);
++#endif  /* CONFIG_KEYS */
++#ifdef CONFIG_AUDIT
++	DO_ONE_HEAD(audit_rule_init);
++	DO_ONE_HEAD(audit_rule_known);
++	DO_ONE_HEAD(audit_rule_match);
++	DO_ONE_HEAD(audit_rule_free);
++#endif /* CONFIG_AUDIT */
++#endif /* LINUX_VERSION_CODE */
++	err = crypto_shash_final(shash, (u8 *)hash);
++	RSLogDebug(TAG, "sescan result %d", err);
++
++	crypto_free_shash(tfm);
++	return err;
++}
++
+diff --git a/security/hw_root_scan/setids.c b/security/hw_root_scan/setids.c
+new file mode 100644
+--- /dev/null
++++ b/security/hw_root_scan/setids.c
+@@ -0,0 +1,14 @@
++/*
++ * Copyright (c) Huawei Technologies Co., Ltd. 2018-2018. All rights reserved.
++ * Description: the setids.c for implement get_setids
++ * Author: lipengfei <lipengfei@huawei.com>
++ * Create: 2018-03-13
++ */
++
++#include "./include/setids.h"
++
++uint get_setids(void)
++{
++	return get_setids_state();
++}
++
+diff --git a/security/hwaa/Kconfig b/security/hwaa/Kconfig
+new file mode 100644
+--- /dev/null
++++ b/security/hwaa/Kconfig
+@@ -0,0 +1,12 @@
++config HWAA
++	bool "application authentication"
++	default y
++	help
++		Say yes here to support application authentication.
++
++config HWAA_ENG_DEBUG
++	bool "application authentication for eng debug"
++	default n
++	help
++		Say yes here to support application authentication eng debug.
++
+diff --git a/security/hwaa/Makefile b/security/hwaa/Makefile
+new file mode 100644
+--- /dev/null
++++ b/security/hwaa/Makefile
+@@ -0,0 +1 @@
++obj-$(CONFIG_HWAA) += hwaa_proc_hooks.o hwaa_fs_hooks.o
+diff --git a/security/hwaa/hwaa_fs_hooks.c b/security/hwaa/hwaa_fs_hooks.c
+new file mode 100644
+--- /dev/null
++++ b/security/hwaa/hwaa_fs_hooks.c
+@@ -0,0 +1,148 @@
++
++#include "huawei_platform/hwaa/hwaa_fs_hooks.h"
++#include <linux/spinlock.h>
++#include <linux/slab.h>
++#include <linux/fs.h>
++#include <linux/fscrypt_common.h>
++#include <linux/rwsem.h>
++#include <uapi/linux/stat.h>
++#include "huawei_platform/hwaa/hwaa_limits.h"
++
++#ifdef CONFIG_HWAA
++static DECLARE_RWSEM(g_fs_callbacks_lock);
++
++static hwaa_result_t default_create_fek(pid_t pid, uid_t uid, s32 gid,
++	const s8 *fsname, struct dentry *dent, umode_t mode,
++	u8 **encoded_wfek, u32 *encoded_len, u8 **fek,
++	u32 *fek_len, gfp_t kmem_flag)
++{
++	return -HWAA_ERR_NO_FS_CALLBACKS;
++}
++
++static hwaa_result_t default_get_fek(pid_t pid, uid_t uid, const u8 *encoded_wfek,
++	u32 encoded_len, u8 **fek, u32 *fek_len, gfp_t kmem_flag)
++{
++	return -HWAA_ERR_NO_FS_CALLBACKS;
++}
++
++static hwaa_result_t default_hwaa_has_access(pid_t pid, uid_t uid,
++	const s8 *encoded_wfek, u32 encoded_len)
++{
++	return -HWAA_ERR_NO_FS_CALLBACKS;
++}
++
++static struct hwaa_fs_callbacks_t g_fs_callbacks = {
++	.create_fek = default_create_fek,
++	.get_fek = default_get_fek,
++	.hwaa_has_access = default_hwaa_has_access,
++};
++
++hwaa_result_t hwaa_create_fek(struct inode *inode, struct dentry *dentry,
++	u8 **encoded_wfek, u32 *encoded_len, u8 **fek,
++	u32 *fek_len, gfp_t kmem_flag)
++{
++	hwaa_result_t res;
++	pid_t pid;
++	uid_t uid;
++	gid_t gid;
++	const s8 *fsname;
++	umode_t mode;
++	const struct cred *cred;
++
++	if (!inode || !dentry || !encoded_wfek || !encoded_len ||
++	    !fek || !fek_len)
++		return -HWAA_ERR_INVALID_ARGS;
++
++	fsname = inode->i_sb->s_type->name;
++	mode = inode->i_mode;
++	pid = task_tgid_nr(current);
++	cred = get_current_cred();
++	uid = cred->uid.val;
++	gid = cred->gid.val;
++	put_cred(cred);
++	down_read(&g_fs_callbacks_lock);
++	res = g_fs_callbacks.create_fek(pid, uid, gid, fsname, dentry, mode,
++		encoded_wfek, encoded_len, fek, fek_len, kmem_flag);
++	up_read(&g_fs_callbacks_lock);
++
++	return res;
++}
++
++hwaa_result_t hwaa_get_fek(struct inode *inode, const u8 *encoded_wfek,
++	u32 encoded_len, u8 **fek, u32 *fek_len, gfp_t kmem_flag)
++{
++	hwaa_result_t res;
++	uid_t uid;
++	pid_t pid;
++	const struct cred *cred;
++
++	if (!inode || !encoded_wfek || encoded_len != HWAA_ENCODED_WFEK_SIZE ||
++	    !fek || !fek_len) {
++		res = -HWAA_ERR_INVALID_ARGS;
++		goto out;
++	}
++
++	pid = task_tgid_nr(current);
++	cred = get_current_cred();
++	uid = cred->uid.val;
++	put_cred(cred);
++
++	down_read(&g_fs_callbacks_lock);
++	res = g_fs_callbacks.get_fek(pid, uid, encoded_wfek, encoded_len, fek,
++		fek_len, kmem_flag);
++	up_read(&g_fs_callbacks_lock);
++
++out:
++	return res;
++}
++
++hwaa_result_t hwaa_has_access(const s8 *encoded_wfek, u32 encoded_len)
++{
++	hwaa_result_t res;
++	pid_t pid;
++	uid_t uid;
++	const struct cred *cred;
++
++	if (!encoded_wfek || (encoded_len != HWAA_ENCODED_WFEK_SIZE))
++		return -HWAA_ERR_INVALID_ARGS;
++
++	pid = task_tgid_nr(current);
++	cred = get_current_cred();
++	uid = cred->uid.val;
++	put_cred(cred);
++
++	down_read(&g_fs_callbacks_lock);
++	res = g_fs_callbacks.hwaa_has_access(pid, uid, encoded_wfek, encoded_len);
++	up_read(&g_fs_callbacks_lock);
++
++	return res;
++}
++
++void hwaa_register_fs_callbacks(struct hwaa_fs_callbacks_t *callbacks)
++{
++	down_write(&g_fs_callbacks_lock);
++	if (callbacks) {
++		if (callbacks->create_fek)
++			g_fs_callbacks.create_fek = callbacks->create_fek;
++		if (callbacks->get_fek)
++			g_fs_callbacks.get_fek = callbacks->get_fek;
++		if (callbacks->hwaa_has_access)
++			g_fs_callbacks.hwaa_has_access =
++				callbacks->hwaa_has_access;
++	}
++	up_write(&g_fs_callbacks_lock);
++}
++EXPORT_SYMBOL(hwaa_register_fs_callbacks);
++
++void hwaa_unregister_fs_callbacks(void)
++{
++	down_write(&g_fs_callbacks_lock);
++	g_fs_callbacks.create_fek = default_create_fek;
++	g_fs_callbacks.get_fek = default_get_fek;
++	g_fs_callbacks.hwaa_has_access = default_hwaa_has_access;
++	up_write(&g_fs_callbacks_lock);
++}
++EXPORT_SYMBOL(hwaa_unregister_fs_callbacks);
++
++#endif
++
+diff --git a/security/hwaa/hwaa_proc_hooks.c b/security/hwaa/hwaa_proc_hooks.c
+new file mode 100644
+--- /dev/null
++++ b/security/hwaa/hwaa_proc_hooks.c
+@@ -0,0 +1,115 @@
++
++#include "huawei_platform/hwaa/hwaa_proc_hooks.h"
++#include <linux/spinlock.h>
++#include <linux/slab.h>
++#include <linux/types.h>
++#include <linux/rwsem.h>
++
++
++static DECLARE_RWSEM(g_proc_callbacks_lock);
++
++static s32 default_pre_execve(struct task_struct *tsk, const s8 *exe_path)
++{
++	return -EINVAL;
++}
++
++static void default_post_execve(pid_t pid)
++{
++
++}
++
++static void default_on_task_forked(struct task_struct *tsk)
++{
++
++}
++
++static void default_on_task_exit(struct task_struct *tsk)
++{
++
++}
++
++static void default_on_caps_setuid(struct task_struct *tsk,
++	struct cred *new_cred)
++{
++
++}
++
++static struct hwaa_proc_callbacks_t g_proc_callbacks = {
++	.pre_execve = default_pre_execve,
++	.post_execve = default_post_execve,
++	.on_task_forked = default_on_task_forked,
++	.on_task_exit = default_on_task_exit,
++	.on_caps_setuid = default_on_caps_setuid
++};
++
++s32 hwaa_proc_pre_execve(struct task_struct *tsk, const s8 *exe_path)
++{
++	s32 ret;
++	down_read(&g_proc_callbacks_lock);
++	ret = g_proc_callbacks.pre_execve(tsk, exe_path);
++	up_read(&g_proc_callbacks_lock);
++	return ret;
++}
++
++void hwaa_proc_post_execve(pid_t pid)
++{
++	down_read(&g_proc_callbacks_lock);
++	g_proc_callbacks.post_execve(pid);
++	up_read(&g_proc_callbacks_lock);
++}
++
++void hwaa_proc_on_task_forked(struct task_struct *tsk)
++{
++	down_read(&g_proc_callbacks_lock);
++	g_proc_callbacks.on_task_forked(tsk);
++	up_read(&g_proc_callbacks_lock);
++}
++
++void hwaa_proc_on_task_exit(struct task_struct *tsk)
++{
++	down_read(&g_proc_callbacks_lock);
++	g_proc_callbacks.on_task_exit(tsk);
++	up_read(&g_proc_callbacks_lock);
++}
++
++void hwaa_proc_on_caps_setuid(struct task_struct *tsk, struct cred *new_cred)
++{
++	down_read(&g_proc_callbacks_lock);
++	g_proc_callbacks.on_caps_setuid(tsk, new_cred);
++	up_read(&g_proc_callbacks_lock);
++}
++
++void hwaa_register_proc_callbacks(struct hwaa_proc_callbacks_t *callbacks)
++{
++	down_write(&g_proc_callbacks_lock);
++	if (callbacks) {
++		if (callbacks->pre_execve)
++			g_proc_callbacks.pre_execve = callbacks->pre_execve;
++		if (callbacks->post_execve)
++			g_proc_callbacks.post_execve = callbacks->post_execve;
++		if (callbacks->on_task_forked) {
++			g_proc_callbacks.on_task_forked =
++				callbacks->on_task_forked;
++		}
++		if (callbacks->on_task_exit)
++			g_proc_callbacks.on_task_exit = callbacks->on_task_exit;
++		if (callbacks->on_caps_setuid) {
++			g_proc_callbacks.on_caps_setuid =
++				callbacks->on_caps_setuid;
++		}
++	}
++	up_write(&g_proc_callbacks_lock);
++}
++EXPORT_SYMBOL(hwaa_register_proc_callbacks);
++
++void hwaa_unregister_proc_callbacks(void)
++{
++	down_write(&g_proc_callbacks_lock);
++	g_proc_callbacks.pre_execve = default_pre_execve;
++	g_proc_callbacks.post_execve = default_post_execve;
++	g_proc_callbacks.on_task_forked = default_on_task_forked;
++	g_proc_callbacks.on_task_exit = default_on_task_exit;
++	g_proc_callbacks.on_caps_setuid = default_on_caps_setuid;
++	up_write(&g_proc_callbacks_lock);
++}
++EXPORT_SYMBOL(hwaa_unregister_proc_callbacks);
+diff --git a/security/hwselinux/Kconfig b/security/hwselinux/Kconfig
+new file mode 100644
+--- /dev/null
++++ b/security/hwselinux/Kconfig
+@@ -0,0 +1,9 @@
++#
++# huawei selinux dsm configuration
++#
++
++config HUAWEI_SELINUX_DSM
++        bool "Listen selinux avc denied err"
++        default n
++        help
++           use huawei dsm log radar
+\ No newline at end of file
+diff --git a/security/hwselinux/Makefile b/security/hwselinux/Makefile
+new file mode 100644
+--- /dev/null
++++ b/security/hwselinux/Makefile
+@@ -0,0 +1,7 @@
++# Makefile for the Huawei selinux dsm drivers.
++#
++# Each configuration option enables a list of files.
++
++obj-$(CONFIG_HUAWEI_SELINUX_DSM)  += hwselinux_dsm.o
++
++ccflags-y := -Isecurity/selinux -Isecurity/selinux/include
+diff --git a/security/hwselinux/hwselinux_dsm.c b/security/hwselinux/hwselinux_dsm.c
+new file mode 100644
+--- /dev/null
++++ b/security/hwselinux/hwselinux_dsm.c
+@@ -0,0 +1,20 @@
++#include <linux/audit.h>
++#include <linux/lsm_audit.h>
++#include <log/log_usertype.h>
++
++extern bool runmode_is_factory(void);
++
++void selinux_dsm_process(struct audit_buffer *ab, void *a, u32 denied)
++{
++	if (!ab || !a) {
++		return;
++	}
++#ifdef CONFIG_LOG_EXCEPTION
++	if (!runmode_is_factory()) {
++		unsigned int log_type = get_logusertype_flag();
++		if ((log_type == BETA_USER) || (log_type == OVERSEA_USER)) {
++			audit_log_format(ab, " dsm=1");
++		}
++	}
++#endif
++}
+diff --git a/security/kernel_stp/Kconfig b/security/kernel_stp/Kconfig
+new file mode 100644
+--- /dev/null
++++ b/security/kernel_stp/Kconfig
+@@ -0,0 +1,27 @@
++#
++# Copyright (c) Huawei Technologies Co., Ltd. 2018-2018. All rights reserved.
++# Description: Huawei kernel mdpp selftest configuration
++# Author: sunhongqing <sunhongqing@huawei.com>
++# Cryptographic API Configuration
++# Create: 2018-03-31
++#
++
++menu "Huawei KERNEL STP"
++
++config HW_KERNEL_STP
++	tristate "enables Huawei KERNEL STP"
++	default n
++	help
++	  This option enables support for Huawei kernel stp in kernel space.
++	  Huawei kernel stp is a security threat perception module at kernel.
++	  each source of threat can report the risk info to native throught the kernel stp
++
++config HW_KERNEL_STP_ENG_DEBUG
++	bool "Huawei KERNEL STP for engineering mode debug"
++	depends on HW_KERNEL_STP
++	default n
++	help
++	  This option should only be enabled for engineering mode & debug test.
++	  In engineering mode, more debug info can be print for tester.
++
++endmenu
+diff --git a/security/kernel_stp/Makefile b/security/kernel_stp/Makefile
+new file mode 100644
+--- /dev/null
++++ b/security/kernel_stp/Makefile
+@@ -0,0 +1,9 @@
++#
++# Copyright (c) Huawei Technologies Co., Ltd. 2018-2018. All rights reserved.
++# Description: Makefile for the KERNEL STP
++# Author: sunhongqing <sunhongqing@huawei.com>
++# Create: 2018-03-31
++#
++
++obj-$(CONFIG_HW_KERNEL_STP) += hw_kernel_stp_module.o hw_kernel_stp_proc.o     \
++			hw_kernel_stp_scanner.o hw_kernel_stp_uploader.o
+diff --git a/security/kernel_stp/hw_kernel_stp_module.c b/security/kernel_stp/hw_kernel_stp_module.c
+new file mode 100644
+--- /dev/null
++++ b/security/kernel_stp/hw_kernel_stp_module.c
+@@ -0,0 +1,107 @@
++/*
++ * Copyright (c) Huawei Technologies Co., Ltd. 2018-2018. All rights reserved.
++ * Description: the hw_kernel_stp_module.c for kernel stp module init and deinit
++ * Author: sunhongqing <sunhongqing@huawei.com>
++ * Create: 2018-03-31
++ */
++
++#include <linux/init.h>
++#include <linux/kernel.h>
++#include <linux/module.h>
++#include "hw_kernel_stp_utils.h"
++#include "hw_kernel_stp_proc.h"
++#include "hw_kernel_stp_scanner.h"
++#include "hw_kernel_stp_uploader.h"
++
++static const char *TAG = "kernel_stp_module";
++
++struct kernel_stp_module_work {
++	struct workqueue_struct *kernel_stp_wq;
++	struct work_struct kernel_stp_work;
++};
++
++static struct kernel_stp_module_work g_kernel_stp_work_data;
++
++static void kernel_stp_work_init(struct work_struct *data)
++{
++	int result;
++
++	KSTPLogTrace(TAG, "kernel stp work init.");
++
++	do {
++		/* init kernel stp proc */
++		result = kernel_stp_proc_init();
++		if (result != 0) {
++			KSTPLogError(TAG, "kernel_stp_proc init failed.");
++			break;
++		}
++
++		/* init kernel stp scanner */
++		result = kernel_stp_scanner_init();
++		if (result != 0) {
++			KSTPLogError(TAG, "kernel_stp_scanner init failed.");
++			break;
++		}
++
++		/* init kernel stp uploader */
++		result = kernel_stp_uploader_init();
++		if (result != 0) {
++			KSTPLogError(TAG, "kernel_stp_uploader init failed.");
++			break;
++		}
++	} while (0);
++
++	if (result != 0) {
++		if (g_kernel_stp_work_data.kernel_stp_wq != NULL) {
++			destroy_workqueue(g_kernel_stp_work_data.kernel_stp_wq);
++			g_kernel_stp_work_data.kernel_stp_wq = NULL;
++		}
++
++		kernel_stp_proc_exit();
++		kernel_stp_scanner_exit();
++		kernel_stp_uploader_exit();
++
++		KSTPLogError(TAG, "kernel stp module init failed.");
++		return;
++	}
++
++	KSTPLogTrace(TAG, "kernel stp module init success.");
++}
++
++static int __init kernel_stp_module_init(void)
++{
++	g_kernel_stp_work_data.kernel_stp_wq =
++			create_singlethread_workqueue("HW_KERNEL_STP_MODULE");
++
++	if (g_kernel_stp_work_data.kernel_stp_wq == NULL) {
++		KSTPLogError(TAG, "kernel stp module wq error, no mem");
++		return -ENOMEM;
++	}
++
++	INIT_WORK(&(g_kernel_stp_work_data.kernel_stp_work),
++		kernel_stp_work_init);
++	queue_work(g_kernel_stp_work_data.kernel_stp_wq,
++			&(g_kernel_stp_work_data.kernel_stp_work));
++
++	return 0;
++}
++
++static void __exit kernel_stp_module_exit(void)
++{
++	if (g_kernel_stp_work_data.kernel_stp_wq != NULL) {
++		destroy_workqueue(g_kernel_stp_work_data.kernel_stp_wq);
++		g_kernel_stp_work_data.kernel_stp_wq = NULL;
++	}
++
++	kernel_stp_proc_exit();
++	kernel_stp_scanner_exit();
++	kernel_stp_uploader_exit();
++
++	return;
++}
++
++module_init(kernel_stp_module_init);
++module_exit(kernel_stp_module_exit);
++
++MODULE_AUTHOR("sunhongqing <sunhongqing@huawei.com>");
++MODULE_DESCRIPTION("Huawei kernel stp");
+diff --git a/security/kernel_stp/hw_kernel_stp_proc.c b/security/kernel_stp/hw_kernel_stp_proc.c
+new file mode 100644
+--- /dev/null
++++ b/security/kernel_stp/hw_kernel_stp_proc.c
+@@ -0,0 +1,116 @@
++/*
++ * Copyright (c) Huawei Technologies Co., Ltd. 2018-2018. All rights reserved.
++ * Description: the hw_kernel_stp_proc.c for proc file create and destroy
++ * Author: sunhongqing <sunhongqing@huawei.com>
++ * Create: 2018-03-31
++ */
++
++#include "hw_kernel_stp_proc.h"
++#ifdef CONFIG_HW_SLUB_DF
++#include <linux/slub_def.h> /* for harden double-free check */
++#endif
++
++static const char *TAG = "kernel_stp_proc";
++static struct proc_dir_entry *g_proc_entry;
++
++static const umode_t FILE_CREAT_RO_MODE = 0220;
++static const kgid_t SYSTEM_GID = KGIDT_INIT((gid_t)1000);
++
++static inline ssize_t kernel_stp_trigger(unsigned int param)
++{
++	if (param == KERNEL_STP_TRIGGER_MARK) {
++		KSTPLogTrace(TAG, "kernel stp trigger scanner success");
++		kernel_stp_scanner();
++		return 0;
++	}
++	KSTPLogError(TAG, "kernel stp trigger scanner fail");
++	return -EINVAL;
++}
++
++static ssize_t kernel_stp_proc_write(struct file *file, const char __user *buffer,
++				size_t count, loff_t *pos)
++{
++	char str[KERNEL_STP_PROC_MAX_LEN + 1] = { 0 };
++	int ret = count;
++	STP_PROC_TYPE data = {
++		.val = 0
++	};
++
++	if ((count <= 0) || (count > KERNEL_STP_PROC_MAX_LEN) ||
++		copy_from_user(str, buffer, count)) {
++		KSTPLogError(TAG, "copy data from user failed");
++		return -EFAULT;
++	}
++
++	if (kstrtoull(str, KERNEL_STP_PROC_HEX_BASE, &data.val)) {
++		return -EINVAL;
++	}
++	KSTPLogTrace(TAG, "stp proc feature %u, param %u",
++				data.s.feat, data.s.para);
++
++	switch (data.s.feat) {
++	case KERNEL_STP_SCAN:
++		ret = kernel_stp_trigger(data.s.para);
++		break;
++	case HARDEN_DBLFREE_CHECK:
++#ifdef CONFIG_HW_SLUB_DF
++		ret = set_harden_double_free_status(data.s.para);
++#endif
++		break;
++	default:
++		ret = -EINVAL;
++		break;
++	}
++
++	if (ret < 0) {
++		KSTPLogError(TAG, "stp proc process error, %d", ret);
++		return ret;
++	}
++	return count;
++}
++
++/*
++ * the function is called by kerenl function
++ * single_open(struct file *, int (*)(struct seq_file *, void *), void *)
++ */
++static int kernel_stp_proc_show(struct seq_file *m, void *v)
++{
++	seq_printf(m, "%d", 0);
++	return 0;
++}
++
++static int kernel_stp_proc_open(struct inode *inode, struct file *file)
++{
++	return single_open(file, kernel_stp_proc_show, NULL);
++}
++
++static const struct file_operations kernel_stp_proc_fops = {
++	.owner          = THIS_MODULE,
++	.open           = kernel_stp_proc_open,
++	.read           = seq_read,
++	.write          = kernel_stp_proc_write,
++	.llseek         = seq_lseek,
++};
++
++int kernel_stp_proc_init(void)
++{
++	g_proc_entry = proc_create("kernel_stp", FILE_CREAT_RO_MODE, NULL,
++				&kernel_stp_proc_fops);
++
++	if (g_proc_entry == NULL) {
++		KSTPLogError(TAG, "g_proc_entry create is failed");
++		return -ENOMEM;
++	}
++
++	/* set proc file gid to system gid */
++	proc_set_user(g_proc_entry, GLOBAL_ROOT_UID, SYSTEM_GID);
++
++	KSTPLogTrace(TAG, "g_proc_entry init success");
++	return 0;
++}
++
++void kernel_stp_proc_exit(void)
++{
++	remove_proc_entry("kernel_stp", NULL);
++	KSTPLogTrace(TAG, "g_proc_entry cleanup success");
++}
+diff --git a/security/kernel_stp/hw_kernel_stp_proc.h b/security/kernel_stp/hw_kernel_stp_proc.h
+new file mode 100644
+--- /dev/null
++++ b/security/kernel_stp/hw_kernel_stp_proc.h
+@@ -0,0 +1,31 @@
++/*
++ * Copyright (c) Huawei Technologies Co., Ltd. 2018-2018. All rights reserved.
++ * Description: the hw_kernel_stp_proc.h for proc file create and destroy
++ * Author: sunhongqing <sunhongqing@huawei.com>
++ * Create: 2018-03-31
++ */
++
++#ifndef _HW_KERNEL_STP_PROC_H_
++#define _HW_KERNEL_STP_PROC_H_
++
++#include <linux/fs.h>
++#include <linux/kernel.h>
++#include <linux/proc_fs.h>
++#include <linux/seq_file.h>
++#include <linux/slab.h>
++#include <linux/string.h>
++#include <linux/uaccess.h>
++#include <linux/vmalloc.h>
++#include <linux/uidgid.h>
++#include "hw_kernel_stp_utils.h"
++#include "hw_kernel_stp_scanner.h"
++
++#define KERNEL_STP_TRIGGER_MARK 0xffffffff
++#define KERNEL_STP_PROC_MAX_LEN 16
++#define KERNEL_STP_PROC_HEX_BASE 16
++
++int kernel_stp_proc_init(void);
++void kernel_stp_proc_exit(void);
++
++#endif
++
+diff --git a/security/kernel_stp/hw_kernel_stp_scanner.c b/security/kernel_stp/hw_kernel_stp_scanner.c
+new file mode 100644
+--- /dev/null
++++ b/security/kernel_stp/hw_kernel_stp_scanner.c
+@@ -0,0 +1,136 @@
++/*
++ * Copyright (c) Huawei Technologies Co., Ltd. 2018-2018. All rights reserved.
++ * Description: the hw_kernel_stp_proc.c for proc file create and destroy
++ * Author: sunhongqing <sunhongqing@huawei.com>
++ * Create: 2018-03-31
++ */
++
++#include "hw_kernel_stp_scanner.h"
++
++static const char *TAG = "kernel_stp_scanner";
++
++struct kernel_stp_scanner_node g_stp_scanner_node;
++
++struct workqueue_struct *g_kernel_stp_scan_wq;
++
++static DEFINE_MUTEX(stp_scanner_list_lock);
++
++static int g_scanner_list_init = KSTP_SCAN_LIST_UNINIT;
++
++int kernel_stp_scanner_init(void)
++{
++	g_kernel_stp_scan_wq = create_singlethread_workqueue("HW_KERNEL_STP_SCANNER");
++	if (g_kernel_stp_scan_wq == NULL) {
++		KSTPLogError(TAG, "kernel stp scanner wq error, no mem");
++		return -ENOMEM;
++	}
++
++	if (g_scanner_list_init == KSTP_SCAN_LIST_UNINIT) {
++		INIT_LIST_HEAD(&g_stp_scanner_node.stp_scanner_list);
++		g_scanner_list_init = KSTP_SCAN_LIST_INIT;
++		KSTPLogTrace(TAG, "kernel stp scanner init success.");
++		return 0;
++	} else {
++		KSTPLogTrace(TAG, "kernel stp scanner has init success at register");
++		return 0;
++	}
++}
++
++int kernel_stp_scanner_register(stp_cb callbackfunc)
++{
++	struct kernel_stp_scanner_node *listnode;
++	struct kernel_stp_scanner_node *p = NULL;
++	int repeat_count = 0;
++
++	if (g_scanner_list_init == KSTP_SCAN_LIST_UNINIT) {
++		INIT_LIST_HEAD(&g_stp_scanner_node.stp_scanner_list);
++		g_scanner_list_init = KSTP_SCAN_LIST_INIT;
++		KSTPLogTrace(TAG, "kernel stp scanner init success at register.");
++	}
++
++	listnode = kzalloc(sizeof(struct kernel_stp_scanner_node),
++							GFP_KERNEL);
++	if (listnode == NULL) {
++		KSTPLogError(TAG, "listnode init failed");
++		return KSTP_ERRCODE;
++	}
++
++	listnode->callbackfunc = callbackfunc;
++
++	mutex_lock(&stp_scanner_list_lock);
++	list_for_each_entry(p, &g_stp_scanner_node.stp_scanner_list, stp_scanner_list) {
++		if (listnode->callbackfunc == p->callbackfunc) {
++			repeat_count++;
++			KSTPLogDebug(TAG, "callbackfunc has in scanner list,no need add again!");
++			break;
++		}
++	}
++	mutex_unlock(&stp_scanner_list_lock);
++
++	if (repeat_count == 0) {
++		mutex_lock(&stp_scanner_list_lock);
++		list_add_tail(&listnode->stp_scanner_list,
++			&g_stp_scanner_node.stp_scanner_list);
++		mutex_unlock(&stp_scanner_list_lock);
++
++		KSTPLogTrace(TAG, "kernel stp scanner list add node success.");
++	}
++
++	return 0;
++}
++
++static void kernel_stp_do_callback(struct work_struct *data)
++{
++	int ret;
++	struct kernel_stp_scan_work *work_node = container_of(data,
++					struct kernel_stp_scan_work, work);
++
++	ret = work_node->callbackfunc();
++	if (ret != 0) {
++		KSTPLogError(TAG, "kernel stp do callbackfunc failed!");
++	}
++	kfree(work_node);
++}
++
++void kernel_stp_scanner(void)
++{
++	struct kernel_stp_scanner_node *p = NULL;
++
++	mutex_lock(&stp_scanner_list_lock);
++	list_for_each_entry(p, &g_stp_scanner_node.stp_scanner_list, stp_scanner_list) {
++		struct kernel_stp_scan_work *work_node;
++
++		work_node = kzalloc(sizeof(struct kernel_stp_scan_work), GFP_KERNEL);
++		if (work_node == NULL) {
++			KSTPLogError(TAG, "work_node init failed");
++			continue;
++		}
++
++		work_node->callbackfunc = p->callbackfunc;
++
++		INIT_WORK(&work_node->work, kernel_stp_do_callback);
++		queue_work(g_kernel_stp_scan_wq, &work_node->work);
++	}
++	mutex_unlock(&stp_scanner_list_lock);
++}
++
++void kernel_stp_scanner_exit(void)
++{
++	struct kernel_stp_scanner_node *pos, *next;
++
++	if (g_kernel_stp_scan_wq != NULL) {
++		destroy_workqueue(g_kernel_stp_scan_wq);
++		g_kernel_stp_scan_wq = NULL;
++	}
++
++	mutex_lock(&stp_scanner_list_lock);
++	list_for_each_entry_safe(pos, next, &g_stp_scanner_node.stp_scanner_list,
++				stp_scanner_list) {
++		list_del(&pos->stp_scanner_list);
++		kfree(pos);
++		pos = NULL;
++	}
++	mutex_unlock(&stp_scanner_list_lock);
++
++	KSTPLogTrace(TAG, "stp_scanner_list cleanup success");
++}
+diff --git a/security/kernel_stp/hw_kernel_stp_scanner.h b/security/kernel_stp/hw_kernel_stp_scanner.h
+new file mode 100644
+--- /dev/null
++++ b/security/kernel_stp/hw_kernel_stp_scanner.h
+@@ -0,0 +1,40 @@
++/*
++ * Copyright (c) Huawei Technologies Co., Ltd. 2018-2018. All rights reserved.
++ * Description: the hw_kernel_stp_scanner.h for kernel stp trigger scan
++ * Author: sunhongqing <sunhongqing@huawei.com>
++ * Create: 2018-03-31
++ */
++
++#ifndef _HW_KERNEL_STP_SCANNER_H_
++#define _HW_KERNEL_STP_SCANNER_H_
++
++#include <linux/kernel.h>
++#include <linux/module.h>
++#include <linux/slab.h>
++#include <linux/list.h>
++#include <linux/types.h>
++#include <linux/mutex.h>
++#include "hw_kernel_stp_utils.h"
++#include <chipset_common/security/hw_kernel_stp_interface.h>
++
++#define KSTP_SCAN_LIST_INIT 1
++#define KSTP_SCAN_LIST_UNINIT 0
++
++struct kernel_stp_scanner_node {
++	struct list_head stp_scanner_list; /* kernel stp scanner list */
++	stp_cb callbackfunc; /* detection modules callbackfunc */
++};
++
++struct kernel_stp_scan_work {
++	stp_cb callbackfunc; /* detection modules callbackfunc */
++	struct work_struct work;
++};
++
++int kernel_stp_scanner_init(void);
++
++void kernel_stp_scanner(void);
++
++void kernel_stp_scanner_exit(void);
++
++#endif /* _HW_KERNEL_STP_SCANNER_H_ */
++
+diff --git a/security/kernel_stp/hw_kernel_stp_uploader.c b/security/kernel_stp/hw_kernel_stp_uploader.c
+new file mode 100644
+--- /dev/null
++++ b/security/kernel_stp/hw_kernel_stp_uploader.c
+@@ -0,0 +1,181 @@
++/*
++ * Copyright (c) Huawei Technologies Co., Ltd. 2018-2018. All rights reserved.
++ * Description: the hw_kernel_stp_uploader.c for kernel data uploading through uevent
++ * Author: sunhongqing <sunhongqing@huawei.com>
++ * Create: 2018-03-31
++ */
++
++#include "hw_kernel_stp_uploader.h"
++
++static const char *TAG = "kernel_stp_uploader";
++
++static struct kobject *g_kernel_stp_kobj;
++static struct kset *g_kernel_stp_kset;
++static DEFINE_MUTEX(upload_mutex);
++
++struct stp_item_info item_info[] = {
++	[KCODE]        = { STP_ID_KCODE, STP_NAME_KCODE },
++	[SYSCALL]      = { STP_ID_KCODE_SYSCALL, STP_NAME_KCODE_SYSCALL },
++	[SE_ENFROCING] = { STP_ID_SE_ENFROCING, STP_NAME_SE_ENFROCING },
++	[SE_HOOK]      = { STP_ID_SE_HOOK, STP_NAME_SE_HOOK },
++	[ROOT_PROCS]   = { STP_ID_ROOT_PROCS, STP_NAME_ROOT_PROCS },
++	[SETIDS]       = { STP_ID_SETIDS, STP_NAME_SETIDS },
++	[EIMA]         = { STP_ID_EIMA, STP_NAME_EIMA },
++	[MOD_SIGN]     = { STP_ID_MOD_SIGN, STP_NAME_MOD_SIGN },
++	[PTRACE]       = { STP_ID_PTRACE, STP_NAME_PTRACE },
++	[HKIP]         = { STP_ID_HKIP, STP_NAME_HKIP },
++	[CFI]          = { STP_ID_CFI, STP_NAME_CFI },
++	[ITRUSTEE]     = { STP_ID_ITRUSTEE, STP_NAME_ITRUSTEE },
++	[DOUBLE_FREE]  = { STP_ID_DOUBLE_FREE, STP_NAME_DOUBLE_FREE },
++};
++
++struct stp_item_info *get_item_info_by_idx(int idx)
++{
++	if (idx < STP_ITEM_MAX) {
++		return &item_info[idx];
++	} else {
++		return NULL;
++	}
++};
++
++int kernel_stp_uploader_init(void)
++{
++	const char *kernel_stp_kobj_name = "hw_kernel_stp_scanner";
++	const char *kernel_stp_kset_name = "hw_kernel_stp_kset";
++	int ret;
++
++	do {
++		g_kernel_stp_kobj = kobject_create_and_add(kernel_stp_kobj_name,
++							kernel_kobj);
++		if (g_kernel_stp_kobj == NULL) {
++			KSTPLogError(TAG, "creat kobject failed");
++			ret = KSTP_ERRCODE;
++			break;
++		}
++
++		g_kernel_stp_kset =  kset_create_and_add(kernel_stp_kset_name,
++							NULL, kernel_kobj);
++		if (g_kernel_stp_kset == NULL) {
++			KSTPLogError(TAG, "creat kset failed");
++			ret = KSTP_ERRCODE;
++			break;
++		}
++		g_kernel_stp_kobj->kset = g_kernel_stp_kset;
++
++		ret = kobject_uevent(g_kernel_stp_kobj, KOBJ_ADD);
++		if (ret != 0) {
++			KSTPLogError(TAG, "kobj_uevent add failed, result is %d", ret);
++			break;
++		}
++	} while (0);
++
++	if (ret != 0) {
++		kernel_stp_uploader_exit();
++
++		KSTPLogError(TAG, "kernel stp kobj init failed");
++		return ret;
++	}
++
++	KSTPLogTrace(TAG, "kernel_stp_kobj_init ok!");
++	return ret;
++}
++
++void kernel_stp_uploader_exit(void)
++{
++	if (g_kernel_stp_kobj != NULL) {
++		kobject_put(g_kernel_stp_kobj);
++		g_kernel_stp_kobj = NULL;
++	}
++
++	if (g_kernel_stp_kset != NULL) {
++		kset_unregister(g_kernel_stp_kset);
++		g_kernel_stp_kset = NULL;
++	}
++
++	KSTPLogTrace(TAG, "kernel_stp_kobj_deinit ok!");
++}
++
++int kernel_stp_upload_parse(struct stp_item result, char *addition_info,
++			char *upload_info)
++{
++	if (upload_info == NULL) {
++		KSTPLogError(TAG, "input arguments invalid");
++		return -EINVAL;
++	}
++	if (addition_info == NULL) {
++		snprintf(upload_info, STP_INFO_MAXLEN, "stpinfo=%u:%u:%u:%u:%s",
++			result.id, result.status, result.credible,
++			result.version, result.name);
++	} else {
++		snprintf(upload_info, STP_INFO_MAXLEN, "stpinfo=%u:%u:%u:%u:%s:%s",
++			result.id, result.status, result.credible,
++			result.version, result.name, addition_info);
++	}
++	return 0;
++}
++
++/* concatenate kernel_stp data of type int and type char array */
++static int kernel_stp_data_adapter(char **uevent_envp, char *result)
++{
++	int index = 0;
++
++	if ((uevent_envp == NULL) || (result == NULL)) {
++		KSTPLogError(TAG, "input arguments invalid");
++		return -EINVAL;
++	}
++
++	for (index = 0; index < KERNEL_STP_UEVENT_LEN - 1; index++) {
++		uevent_envp[index] = result;
++		KSTPLogDebug(TAG, "uevent_envp[%d] is %s",
++				index, uevent_envp[index]);
++	}
++
++	return 0;
++}
++
++int kernel_stp_upload(struct stp_item result, char *addition_info)
++{
++	int ret;
++	char *upload_info;
++	char *uevent_envp[KERNEL_STP_UEVENT_LEN] = { NULL };
++
++	if (g_kernel_stp_kobj == NULL) {
++		KSTPLogDebug(TAG, "kernel stp kobj no creat");
++		return KSTP_ERRCODE;
++	}
++
++	do {
++		upload_info = kzalloc(STP_INFO_MAXLEN, GFP_KERNEL);
++		if (upload_info == NULL) {
++			KSTPLogError(TAG, "failed to alloc upload_info");
++			return -EINVAL;
++		}
++
++		ret = kernel_stp_upload_parse(result, addition_info, upload_info);
++		if (ret != 0) {
++			KSTPLogError(TAG, "data parse failed, ret is %d", ret);
++			break;
++		}
++
++		ret = kernel_stp_data_adapter(uevent_envp, upload_info);
++		if (ret != 0) {
++			KSTPLogError(TAG, "data adpter failed, ret is %d", ret);
++			break;
++		}
++
++		ret = kobject_uevent_env(g_kernel_stp_kobj, KOBJ_CHANGE,
++					uevent_envp);
++		if (ret != 0) {
++			KSTPLogError(TAG, "kobj upload failed, ret is %d", ret);
++			break;
++		}
++
++		KSTPLogTrace(TAG, "event upload finished. result: %d", ret);
++	} while (0);
++
++	if (upload_info != NULL) {
++		kfree(upload_info);
++	}
++
++	return ret;
++}
+diff --git a/security/kernel_stp/hw_kernel_stp_uploader.h b/security/kernel_stp/hw_kernel_stp_uploader.h
+new file mode 100644
+--- /dev/null
++++ b/security/kernel_stp/hw_kernel_stp_uploader.h
+@@ -0,0 +1,22 @@
++/*
++ * Copyright (c) Huawei Technologies Co., Ltd. 2018-2018. All rights reserved.
++ * Description: the hw_kernel_stp_uploader.h for kernel data uploading through uevent
++ * Author: sunhongqing <sunhongqing@huawei.com>
++ * Create: 2018-03-31
++ */
++
++#ifndef _HW_KERNEL_STP_UPLOADER_H_
++#define _HW_KERNEL_STP_UPLOADER_H_
++
++#include <linux/kobject.h>
++#include <linux/slab.h>
++#include <chipset_common/security/hw_kernel_stp_interface.h>
++#include "hw_kernel_stp_utils.h"
++
++#define KERNEL_STP_UEVENT_LEN  2
++#define STP_INFO_MAXLEN   1024
++
++int kernel_stp_uploader_init(void);
++void kernel_stp_uploader_exit(void);
++#endif /* _HW_KERNEL_STP_UPLOADER_H_*/
++
+diff --git a/security/kernel_stp/hw_kernel_stp_utils.h b/security/kernel_stp/hw_kernel_stp_utils.h
+new file mode 100644
+--- /dev/null
++++ b/security/kernel_stp/hw_kernel_stp_utils.h
+@@ -0,0 +1,49 @@
++/*
++ * Copyright (c) Huawei Technologies Co., Ltd. 2018-2018. All rights reserved.
++ * Description: the hw_kernel_stp_utils.h for kernel stp
++ * Author: sunhongqing <sunhongqing@huawei.com>
++ * Create: 2018-03-31
++ */
++
++#ifndef _HW_KERNEL_STP_UTILS_H_
++#define _HW_KERNEL_STP_UTILS_H_
++
++#include <asm/segment.h>
++#include <linux/buffer_head.h>
++#include <linux/errno.h>
++#include <linux/fs.h>
++#include <linux/kobject.h>
++#include <linux/ratelimit.h>
++#include <linux/types.h>
++#include <linux/uaccess.h>
++#include <linux/vmalloc.h>
++
++#define KSTP_ERRCODE (-1)
++
++#define KSTP_ERROR "[Error]"
++#define KSTPLogError(tag, fmt, args...) \
++	pr_err_ratelimited("%s[%s][%s] " fmt "\n", KSTP_ERROR, \
++						tag, __func__, ##args)
++
++#define KSTP_WARNING "[Warning]"
++#define KSTPLogWarning(tag, fmt, args...) \
++	pr_warn_ratelimited("%s[%s][%s] " fmt "\n", KSTP_WARNING, \
++						tag, __func__, ##args)
++
++#define KSTP_TRACE "[Trace]"
++#define KSTPLogTrace(tag, fmt, args...) \
++	pr_info_ratelimited("%s[%s][%s] " fmt "\n", KSTP_TRACE, \
++						tag, __func__, ##args)
++
++#ifdef CONFIG_HW_KERNEL_STP_ENG_DEBUG
++
++#define KSTP_DEBUG "[Debug]"
++#define KSTPLogDebug(tag, fmt, args...) \
++	printk_ratelimited(KERN_DEBUG "%s[%s][%s] " fmt "\n", KSTP_DEBUG, \
++							tag, __func__, ##args)
++
++#else
++#define KSTPLogDebug(tag, fmt, args...) no_printk(fmt, ##args)
++#endif
++
++#endif /* _HW_KERNEL_STP_UTILS_H_ */
+diff --git a/security/mdpp_selftest/Kconfig b/security/mdpp_selftest/Kconfig
+new file mode 100644
+--- /dev/null
++++ b/security/mdpp_selftest/Kconfig
+@@ -0,0 +1,18 @@
++#
++# Copyright (c) Huawei Technologies Co., Ltd. 2017-2018. All rights reserved.
++# Description: Cryptographic API Configuration
++# Author: wangtienan <wangtienan@huawei.com>
++# Create: 2017-09-23
++#
++
++menu "Huawei kernel mdpp selftest"
++
++config HUAWEI_CRYPTO_TEST_MDPP
++	tristate "MDPP selftest module"
++	select CRYPTO_MANAGER
++	help
++	  Tests for a subset of crypto algo.
++
++endmenu
++#a blank line must be existed
++
+diff --git a/security/mdpp_selftest/Makefile b/security/mdpp_selftest/Makefile
+new file mode 100644
+--- /dev/null
++++ b/security/mdpp_selftest/Makefile
+@@ -0,0 +1,9 @@
++#
++# Copyright (c) Huawei Technologies Co., Ltd. 2017-2018. All rights reserved.
++# Description: Makefile for the Huawei kernel mdpp selftest.
++# Author: wangtienan <wangtienan@huawei.com>
++# Create: 2017-09-23
++#
++
++obj-$(CONFIG_HUAWEI_CRYPTO_TEST_MDPP) += tcrypt_mdpp_selftest.o
++
+diff --git a/security/mdpp_selftest/tcrypt_mdpp_selftest.c b/security/mdpp_selftest/tcrypt_mdpp_selftest.c
+new file mode 100644
+--- /dev/null
++++ b/security/mdpp_selftest/tcrypt_mdpp_selftest.c
+@@ -0,0 +1,162 @@
++/*
++ * Copyright (c) Huawei Technologies Co., Ltd. 2017-2018. All rights reserved.
++ * Description: the tcrypt_mdpp_selftest.c - execute kenel mdpp sleftest
++ * Author: wangtienan <wangtienan@huawei.com>
++ * Create: 2017-09-23
++ */
++
++#include <linux/kernel.h>
++#include <linux/module.h>
++#include <linux/crypto.h>
++#include <linux/mutex.h>
++#include <linux/miscdevice.h>
++#include <linux/fs.h>
++#include <linux/fcntl.h>
++#include <linux/ioctl.h>
++#include <linux/device.h>
++#include <huawei_platform/log/hw_log.h>
++
++/* ----ioctrl cmd macroes--------------------------------------------------- */
++#define TCRYPT_IOCTL_BASE 0xEE
++#define TCRYPT_START_SELFTEST _IO(TCRYPT_IOCTL_BASE, 1)
++#define TCRYPT_READ_RESULT _IOR(TCRYPT_IOCTL_BASE, 2, int)
++
++static ssize_t tcrypt_result_show(struct device *dev,
++				struct device_attribute *attr, char *buf);
++
++DEFINE_MUTEX(test_lock);
++static DEVICE_ATTR(tcrypt, 0440, tcrypt_result_show, NULL);
++static int g_latest_result = -1;
++#define HWLOG_TAG       tcrypt_selftest
++HWLOG_REGIST();
++
++static ssize_t tcrypt_result_show(struct device *pdev,
++				struct device_attribute *attr, char *buf)
++{
++	return snprintf(buf, PAGE_SIZE, "%d\n", g_latest_result);
++}
++
++/*
++ * crypto algs of kenel mdpp sleftest.
++ */
++static int do_alg_tests(void)
++{
++	int i;
++	const char *test_algos[] = {"cbc(aes)", "gcm(aes)", "xts(aes)"};
++
++	for (i = 0; i < ARRAY_SIZE(test_algos); i++) {
++		int ret;
++
++		ret = alg_test(test_algos[i], test_algos[i], 0, 0);
++		if (ret != 0) {
++			hwlog_err("%s alg self test failed in mdpp mode!\n",
++				test_algos[i]);
++			return -1;
++		} else {
++			hwlog_info("%s alg self test success\n", test_algos[i]);
++		}
++	}
++
++	return 0;
++}
++
++static long tcrypt_base_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
++{
++	int ret = 0;
++
++	mutex_lock(&test_lock);
++
++	switch (cmd) {
++	case TCRYPT_START_SELFTEST:
++		hwlog_info("tcrypt start selftest\n");
++		g_latest_result = do_alg_tests();
++		break;
++	case TCRYPT_READ_RESULT:
++		if (copy_to_user((int *)arg, &g_latest_result,
++				sizeof(g_latest_result))) {
++			ret = -EFAULT;
++		}
++		hwlog_info("tcrypt read selftest ret=%d result: %d\n",
++				ret, g_latest_result);
++		break;
++	default:
++		hwlog_err("Invalid CMD: 0x%x\n", cmd);
++		ret = -EFAULT;
++		break;
++	}
++
++	mutex_unlock(&test_lock);
++
++	return ret;
++}
++
++static long tcrypt_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
++{
++	return tcrypt_base_ioctl(file, cmd, arg);
++}
++
++static long tcrypt_compat_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
++{
++	return tcrypt_base_ioctl(file, cmd, (unsigned long)compat_ptr(arg));
++}
++
++static int tcrypt_open(struct inode *inode, struct file *file)
++{
++	return nonseekable_open(inode, file);
++}
++
++/* fops define */
++static const struct file_operations tcrypt_fops = {
++	.owner	 = THIS_MODULE,
++	.unlocked_ioctl = tcrypt_ioctl,
++	.open = tcrypt_open,
++#ifdef CONFIG_COMPAT
++	.compat_ioctl   = tcrypt_compat_ioctl,
++#endif
++};
++
++/* miscdev define */
++static struct miscdevice tcrypt_miscdev = {
++	.minor		= MISC_DYNAMIC_MINOR,
++	.name		= "tcrypt",
++	.fops		= &tcrypt_fops,
++};
++
++static int __init tcrypt_selftest_init(void)
++{
++	int ret = -1;
++
++	/* (1) register misc dev */
++	ret = misc_register(&tcrypt_miscdev);
++	if (ret != 0) {
++		hwlog_err("tcrypt_miscdev register failed, ret: %d.\n", ret);
++		return ret;
++	}
++
++	/* (2) create device */
++	ret = device_create_file(tcrypt_miscdev.this_device, &dev_attr_tcrypt);
++	if (ret != 0) {
++		hwlog_err("Failed to create device file for tcrypt\n");
++		return ret;
++	}
++
++	return 0;
++}
++
++/*
++ * If an init function is provided, an exit function must also be provided
++ * to allow module unload.
++ */
++static void __exit tcrypt_selftest_exit(void)
++{
++	misc_deregister(&tcrypt_miscdev);
++}
++
++device_initcall(tcrypt_selftest_init);
++module_exit(tcrypt_selftest_exit);
++
++MODULE_AUTHOR("HUAWEI Technologies Co., Ltd.");
++MODULE_DESCRIPTION("Tests for a subset of crypto algo");
++MODULE_VERSION("1.0");
++MODULE_LICENSE("GPL v2");
++

@@ -1,0 +1,64 @@
+// SPDX-License-Identifier: Apache-2.0
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+// AOSP's androidboot.apex.early_adbd activates the normal daemon before /data.
+// Bootstrap activation cannot decompress CAPEX files. Keep this one package
+// uncompressed in our debug product, preserving its code, manifest and keys.
+override_apex {
+    name: "com.android.adbd.lya_early",
+    base: "com.android.adbd",
+    overrides: ["com.android.adbd"],
+    compressible: false,
+}
+
+prebuilt_etc {
+    name: "lya_ack_init.rc",
+    filename: "init.lya-ack.rc",
+    src: select(soong_config_variable("lya_ack", "mali_diagnostic"), {
+        true: "diagnostic/init.lya-ack.rc",
+        default: "init.lya-ack.rc",
+    }),
+    sub_dir: "init/hw",
+}
+
+prebuilt_etc {
+    name: "lya_ack_platform.rc",
+    filename: "init.lya-ack-platform.rc",
+    src: select((
+        soong_config_variable("lya_ack", "mali_diagnostic"),
+        soong_config_variable("lya_ack", "persistent_data"),
+        soong_config_variable("lya_ack", "trustedcore"),
+    ), {
+        (true, true, true): "release/init.lya-ack-platform.rc",
+        (true, true, default): "diagnostic/init.lya-ack-persistent-platform.rc",
+        (true, default, default): "diagnostic/init.lya-ack-platform.rc",
+        (default, default, default): "init.lya-ack-platform.rc",
+    }),
+    sub_dir: "init/hw",
+}
+
+// ReadDefaultFstab needs the same actual mount description after SwitchRoot.
+prebuilt_etc {
+    name: "lya_ack_fstab",
+    filename: "fstab.lya",
+    src: select(soong_config_variable("lya_ack", "mali_diagnostic"), {
+        true: "diagnostic/fstab.lya",
+        default: "fstab.lya",
+    }),
+}
+
+prebuilt_etc {
+    name: "lya_ack_bootlog.rc",
+    filename: "init.lya-ack-bootlog.rc",
+    src: "init.lya-ack-bootlog.rc",
+    sub_dir: "init",
+}
+
+prebuilt_etc {
+    name: "lya_ack_usb.rc",
+    filename: "init.lya-ack-usb.rc",
+    src: "init.lya-ack-usb.rc",
+    sub_dir: "init",
+}

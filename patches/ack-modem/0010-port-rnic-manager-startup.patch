@@ -1,0 +1,413 @@
+--- a/drivers/hisi/modem/tafnew/acore/rnic/manager/inc/RnicCtx.h
++++ b/drivers/hisi/modem/tafnew/acore/rnic/manager/inc/RnicCtx.h
+@@ -51,6 +51,8 @@
+ /*****************************************************************************
+   1 其他头文件包含
+ *****************************************************************************/
++#pragma pack(push)
++#pragma pack()
+ #include "vos.h"
+ #include "PsLogdef.h"
+ #include "PsTypeDef.h"
+@@ -69,6 +71,7 @@
+ #include "AdsDeviceInterface.h"
+ #endif
+ #include <linux/pm_wakeup.h>
++#pragma pack(pop)
+ 
+ 
+ #ifdef __cplusplus
+@@ -465,6 +468,9 @@
+ }RNIC_FEATURE_CFG_STRU;
+ 
+ 
++/* Private AP state: retain native kernel alignment. */
++#pragma pack(push)
++#pragma pack()
+ typedef struct
+ {
+     VOS_UINT32                          bitOpIpv4Act : 1;
+@@ -518,8 +524,9 @@
+     VOS_UINT8                           aucRsv[3];
+     VOS_SEM                             hResetSem;                              /* 二进制信号量，用于复位处理 */
+     RNIC_TETHER_INFO_STRU               stTetherInfo;                           /* Tethering信息 */
+-    struct wakeup_source                stOnDemandDisconnWakeLock;
++    struct wakeup_source               *stOnDemandDisconnWakeLock;
+ }RNIC_CTX_STRU;
++#pragma pack(pop)
+ 
+ /*****************************************************************************
+   8 UNION定义
+@@ -535,7 +542,7 @@
+ /*****************************************************************************
+   10 函数声明
+ *****************************************************************************/
+-VOS_VOID RNIC_InitCtx(VOS_VOID);
++VOS_UINT32 RNIC_PidInit(enum VOS_INIT_PHASE_DEFINE enPhase);
+ VOS_VOID RNIC_InitPdnInfo(RNIC_PS_IFACE_INFO_STRU *pstPdnInfo);
+ VOS_VOID RNIC_InitNapiCfg(
+     RNIC_DEV_ID_ENUM_UINT8              enRmNetId,
+@@ -546,7 +553,6 @@
+ VOS_VOID RNIC_InitIpv6PdnInfo(RNIC_PS_IFACE_INFO_STRU *pstPdnInfo);
+ VOS_VOID RNIC_InitOnDemandDialInfo(VOS_VOID);
+ RNIC_IFACE_CTX_STRU* RNIC_GetNetCntxtByRmNetId(RNIC_DEV_ID_ENUM_UINT8 enRmNetId);
+-VOS_VOID RNIC_InitResetSem(VOS_VOID);
+ VOS_VOID RNIC_ReadNapiCfg(
+     TAF_NV_RNIC_NAPI_CFG_STRU          *pstNapiCfg,
+     TAF_NV_RNIC_NAPI_LB_CFG_STRU       *pstNapiLbCfg
+--- a/drivers/hisi/modem/tafnew/acore/rnic/manager/inc/RnicMntn.h
++++ b/drivers/hisi/modem/tafnew/acore/rnic/manager/inc/RnicMntn.h
+@@ -202,6 +202,13 @@
+     VOS_VOID                           *pData,
+     VOS_UINT32                          ulLen
+ );
++VOS_VOID RNIC_MNTN_ReportAllStatsInfo(VOS_VOID);
++VOS_VOID RNIC_ShowULProcStats(VOS_UINT8 ucRmNetId);
++VOS_VOID RNIC_ShowDLProcStats(VOS_UINT8 ucRmNetId);
++VOS_VOID RNIC_ShowPsIfaceInfo(VOS_UINT8 ucRmNetId);
++VOS_VOID RNIC_ShowNapiInfo(VOS_UINT8 ucRmNetId);
++VOS_VOID RNIC_ShowOndemandInfo(VOS_VOID);
++VOS_VOID RNIC_Help(VOS_VOID);
+ VOS_VOID RNIC_MNTN_ReportPktStats(VOS_UINT8 ucRmNetId);
+ VOS_VOID RNIC_MNTN_ReportNapiInfo(VOS_UINT8 ucRmNetId);
+ VOS_VOID RNIC_MNTN_TraceDialConnEvt(VOS_VOID);
+--- a/drivers/hisi/modem/tafnew/acore/rnic/manager/inc/RnicMsgProc.h
++++ b/drivers/hisi/modem/tafnew/acore/rnic/manager/inc/RnicMsgProc.h
+@@ -277,6 +277,8 @@
+     MsgBlock                           *pstMsg
+ );
+ 
++VOS_UINT32 RNIC_ProcMsg(MsgBlock *pstMsg);
++
+ #if (VOS_OS_VER == VOS_WIN32)
+ #pragma pack(pop)
+ #else
+--- a/drivers/hisi/modem/tafnew/acore/rnic/manager/src/RnicEntity.c
++++ b/drivers/hisi/modem/tafnew/acore/rnic/manager/src/RnicEntity.c
+@@ -153,7 +153,7 @@
+ 
+ #if ((FEATURE_ON == FEATURE_IMS) && (FEATURE_ON == FEATURE_DELAY_MODEM_INIT))
+ 
+-VOS_UINT32 RNIC_SendCdsImsDataReq(
++static VOS_UINT32 RNIC_SendCdsImsDataReq(
+     IMM_ZC_STRU                        *pstImmZc,
+     RNIC_IFACE_CTX_STRU                *pstIfaceCtx
+ )
+@@ -224,7 +224,7 @@
+ }
+ 
+ 
+-VOS_VOID RNIC_TrigImsDataProcEvent(RNIC_DEV_ID_ENUM_UINT8 enRmNetId)
++static VOS_VOID RNIC_TrigImsDataProcEvent(RNIC_DEV_ID_ENUM_UINT8 enRmNetId)
+ {
+     RNIC_IMS_DATA_PROC_IND_STRU         *pstSndMsg = VOS_NULL_PTR;
+ 
+--- a/drivers/hisi/modem/tafnew/acore/rnic/manager/src/RnicIfaceCfg.c
++++ b/drivers/hisi/modem/tafnew/acore/rnic/manager/src/RnicIfaceCfg.c
+@@ -92,7 +92,7 @@
+ }
+ 
+ 
+-VOS_VOID RNIC_IFACE_SetNapiLbCfg(
++static VOS_VOID RNIC_IFACE_SetNapiLbCfg(
+     RNIC_DEV_ID_ENUM_UINT8              enRmNetId
+ )
+ {
+@@ -112,7 +112,7 @@
+ }
+ 
+ 
+-VOS_VOID RNIC_IFACE_SetNapiLbLevel(
++static VOS_VOID RNIC_IFACE_SetNapiLbLevel(
+     RNIC_DEV_ID_ENUM_UINT8              enRmNetId,
+     VOS_UINT8                           ucLbLevel
+ )
+@@ -128,7 +128,7 @@
+ }
+ 
+ 
+-VOS_VOID RNIC_IFACE_SetNapiWeight(
++static VOS_VOID RNIC_IFACE_SetNapiWeight(
+     RNIC_DEV_ID_ENUM_UINT8              enRmNetId,
+     VOS_UINT8                           ucWeight
+ )
+@@ -143,7 +143,7 @@
+ }
+ 
+ 
+-VOS_VOID RNIC_IFACE_ResetNapiConfig(RNIC_DEV_ID_ENUM_UINT8 enRmNetId)
++static VOS_VOID RNIC_IFACE_ResetNapiConfig(RNIC_DEV_ID_ENUM_UINT8 enRmNetId)
+ {
+     VOS_UINT8                           ucMinWeight = RNIC_GET_NAPI_WEIGHT_LEVEL1(enRmNetId);
+ 
+@@ -171,7 +171,7 @@
+ }
+ 
+ 
+-VOS_UINT8 RNIC_IFACE_CalcNapiWeight(VOS_UINT8 ucRmNetId)
++static VOS_UINT8 RNIC_IFACE_CalcNapiWeight(VOS_UINT8 ucRmNetId)
+ {
+     VOS_UINT8                           ucWeight;
+     VOS_UINT32                          ulDlNapiRecvPktNum;
+@@ -248,14 +248,14 @@
+ 
+ #if (FEATURE_ON == FEATURE_DATA_SERVICE_NEW_PLATFORM)
+ 
+-VOS_VOID RNIC_IFACE_NapiSchedule(VOS_ULONG ulUsrData)
++static VOS_VOID RNIC_IFACE_NapiSchedule(VOS_ULONG ulUsrData)
+ {
+     rnic_rx_complete((VOS_UINT8)ulUsrData);
+     return;
+ }
+ 
+ 
+-VOS_INT RNIC_IFACE_RegRxHandler(RNIC_IFACE_CTX_STRU *pstIfaceCtx)
++static VOS_INT RNIC_IFACE_RegRxHandler(RNIC_IFACE_CTX_STRU *pstIfaceCtx)
+ {
+     struct ads_iface_rx_handler_s       stRxHandler;
+ 
+@@ -270,7 +270,7 @@
+ }
+ 
+ 
+-VOS_VOID RNIC_IFACE_SetNetDevUp(
++static VOS_VOID RNIC_IFACE_SetNetDevUp(
+     RNIC_IFACE_CTX_STRU                *pstIfaceCtx,
+     VOS_UINT8                           ucIpFamily
+ )
+@@ -299,7 +299,7 @@
+ }
+ 
+ 
+-VOS_VOID RNIC_IFACE_SetNetDevDown(
++static VOS_VOID RNIC_IFACE_SetNetDevDown(
+     RNIC_IFACE_CTX_STRU                *pstIfaceCtx,
+     VOS_UINT8                           ucIpFamily
+ )
+@@ -325,14 +325,14 @@
+ }
+ #else
+ 
+-VOS_VOID RNIC_IFACE_NapiSchedule(VOS_UINT32 ulUsrData)
++static VOS_VOID RNIC_IFACE_NapiSchedule(VOS_UINT32 ulUsrData)
+ {
+     rnic_rx_complete((VOS_UINT8)ulUsrData);
+     return;
+ }
+ 
+ 
+-VOS_INT RNIC_IFACE_RegRxHandler(
++static VOS_INT RNIC_IFACE_RegRxHandler(
+     RNIC_IFACE_CTX_STRU                *pstIfaceCtx,
+     VOS_UINT8                           ucIpFamilyMask
+ )
+@@ -372,7 +372,7 @@
+ }
+ 
+ 
+-VOS_VOID RNIC_IFACE_SetNetDevUp(
++static VOS_VOID RNIC_IFACE_SetNetDevUp(
+     RNIC_IFACE_CTX_STRU                *pstIfaceCtx,
+     VOS_UINT8                           ucIpFamily
+ )
+@@ -407,7 +407,7 @@
+ }
+ 
+ 
+-VOS_VOID RNIC_IFACE_SetNetDevDown(
++static VOS_VOID RNIC_IFACE_SetNetDevDown(
+     RNIC_IFACE_CTX_STRU                *pstIfaceCtx,
+     VOS_UINT8                           ucIpFamily
+ )
+--- a/drivers/hisi/modem/tafnew/acore/rnic/manager/src/RnicIfaceOndemand.c
++++ b/drivers/hisi/modem/tafnew/acore/rnic/manager/src/RnicIfaceOndemand.c
+@@ -150,7 +150,7 @@
+         if (VOS_OK == RNIC_IFACE_OndemandSendDialEvent(DEVICE_ID_WAN, RNIC_DAIL_EVENT_DOWN))
+         {
+             /* 上报断开拨号事件后投票不进入睡眠，在断开拨号成功时解除 */
+-            __pm_wakeup_event(&g_stRnicCtx.stOnDemandDisconnWakeLock, 5000);
++            __pm_wakeup_event(g_stRnicCtx.stOnDemandDisconnWakeLock, 5000);
+             RNIC_DBG_SEND_APP_DIALDOWN_SUCC_NUM(1);
+             RNIC_NORMAL_LOG(ACPU_PID_RNIC, "RNIC_IFACE_OndemandDisconnTimeoutProc: Send RNIC_DAIL_EVENT_DOWN Msg succ.");
+         }
+--- a/drivers/hisi/modem/tafnew/acore/rnic/manager/src/RnicMain.c
++++ b/drivers/hisi/modem/tafnew/acore/rnic/manager/src/RnicMain.c
+@@ -63,6 +63,7 @@
+ #include "rnic_ondemand_i.h"
+ #include "rnic_dev_i.h"
+ #include "AcpuReset.h"
++#include <linux/atomic.h>
+ #include "AtRnicInterface.h"
+ 
+ 
+@@ -81,7 +82,11 @@
+ RNIC_CTX_STRU                           g_stRnicCtx;
+ 
+ 
+-VOS_INT RNIC_CCpuResetCallback(
++/* Boot-lifetime ownership; retries must not clear queues or published callbacks. */
++static atomic_t rnic_init_attempted = ATOMIC_INIT(0);
++static VOS_UINT32 RNIC_InitResetSem(VOS_VOID);
++
++static VOS_INT RNIC_CCpuResetCallback(
+     DRV_RESET_CB_MOMENT_E               enParam,
+     VOS_INT                             iUserData
+ )
+@@ -137,7 +142,7 @@
+ }
+ 
+ 
+-VOS_VOID RNIC_InitCtx(VOS_VOID)
++static VOS_UINT32 RNIC_InitCtx(VOS_VOID)
+ {
+     RNIC_CTX_STRU                      *pstRnicCtx;
+     TAF_NV_RNIC_NAPI_CFG_STRU           stNapiCfg;
+@@ -149,6 +154,18 @@
+     TAF_MEM_SET_S(&stNapiLbCfg, sizeof(TAF_NV_RNIC_NAPI_LB_CFG_STRU), 0x00, sizeof(TAF_NV_RNIC_NAPI_LB_CFG_STRU));
+ 
+     pstRnicCtx = RNIC_GET_RNIC_CTX_ADR();
++    pstRnicCtx->stOnDemandDisconnWakeLock =
++        wakeup_source_register(NULL, "rnic_ondemand_dis_wake");
++    if (!pstRnicCtx->stOnDemandDisconnWakeLock)
++        return VOS_ERR;
++
++    if (VOS_OK != RNIC_InitResetSem())
++    {
++        wakeup_source_unregister(pstRnicCtx->stOnDemandDisconnWakeLock);
++        pstRnicCtx->stOnDemandDisconnWakeLock = NULL;
++        return VOS_ERR;
++    }
++
+ 
+     /* 读取NV中的NAPI配置 */
+     RNIC_ReadNapiCfg(&stNapiCfg, &stNapiLbCfg);
+@@ -174,12 +191,12 @@
+ #endif
+ 
+     /* 初始化复位信号量 */
+-    RNIC_InitResetSem();
++    /* Reset semaphore is ready before any consumer is published. */
+ 
+     /* 初始化Tethering信息 */
+     RNIC_InitTetherInfo();
+ 
+-    return;
++    return VOS_OK;
+ }
+ 
+ 
+@@ -264,7 +281,7 @@
+     RNIC_SET_PROC_IDLE_TIME(RNIC_DIAL_DEMA_IDLE_TIME);
+     RNIC_SET_PROC_EVENT_REPORT(RNIC_FORBID_EVENT_REPORT);
+ 
+-    wakeup_source_init(&g_stRnicCtx.stOnDemandDisconnWakeLock, "rnic_ondemand_dis_wake");
++    /* Reset dial settings without replacing the boot-lifetime wakeup source. */
+ 
+     return;
+ }
+@@ -295,7 +312,7 @@
+ }
+ 
+ 
+-VOS_VOID RNIC_InitResetSem(VOS_VOID)
++static VOS_UINT32 RNIC_InitResetSem(VOS_VOID)
+ {
+     g_stRnicCtx.hResetSem  = VOS_NULL_PTR;
+ 
+@@ -304,12 +321,12 @@
+     {
+         PS_PRINTF_WARNING("Create rnic acpu cnf sem failed!\n");
+ 
+-        return;
++        return VOS_ERR;
+     }
+ 
+     PS_PRINTF_INFO("Create rnic acpu cnf sem success!\n");
+ 
+-    return;
++    return VOS_OK;
+ }
+ 
+ 
+@@ -425,29 +442,25 @@
+     switch(enPhase)
+     {
+         case VOS_IP_LOAD_CONFIG:
++            if (atomic_cmpxchg(&rnic_init_attempted, 0, 1))
++                return VOS_ERR;
++
++            if (VOS_OK != RNIC_InitCtx())
++                return VOS_ERR;
+ 
+ #if (FEATURE_OFF == FEATURE_DELAY_MODEM_INIT)
+-            /* 创建网卡 */
+-            rnic_create_netdev();
+-
+-            /* 创建按需拨号相关proc节点 */
+-            rnic_create_ondemand_procfs();
+-#endif
+-            /* 初始化RNIC上下文信息 */
+-            RNIC_InitCtx();
+-
+-#if (FEATURE_OFF == FEATURE_DELAY_MODEM_INIT)
+-            /* 注册按需拨号节点操作回调 */
++            if (rnic_create_netdev())
++                return VOS_ERR;
++            if (rnic_create_ondemand_procfs())
++                return VOS_ERR;
+             RNIC_IFACE_RegOnDemandOpsCB();
+ #endif
+-            /* 注册设备Ready notify回调 */
++            /* Context ownership is complete before synchronous notification. */
++            if (mdrv_sysboot_register_reset_notify(NAS_RNIC_FUNC_PROC_NAME,
++                                                  RNIC_CCpuResetCallback, 0,
++                                                  ACPU_RESET_PRIORITY_RNIC))
++                return VOS_ERR;
+             RNIC_IFACE_RegDevNotifyCB();
+-
+-           /* 注册回调函数，用于C核单独复位的处理 */
+-            mdrv_sysboot_register_reset_notify(NAS_RNIC_FUNC_PROC_NAME,
+-                                     RNIC_CCpuResetCallback,
+-                                     0,
+-                                     ACPU_RESET_PRIORITY_RNIC);
+             break;
+ 
+         case VOS_IP_FARMALLOC:
+--- a/drivers/hisi/modem/tafnew/acore/rnic/manager/src/RnicMsgProc.c
++++ b/drivers/hisi/modem/tafnew/acore/rnic/manager/src/RnicMsgProc.c
+@@ -1114,7 +1114,7 @@
+ #endif /* FEATURE_ON == FEATURE_IMS */
+ 
+ 
+-RNIC_PROC_MSG_FUNC RNIC_GetProcMsgFunc(
++static RNIC_PROC_MSG_FUNC RNIC_GetProcMsgFunc(
+     VOS_UINT32                          ulMsgId,
+     VOS_UINT32                          ulSenderPid
+ )
+@@ -1141,7 +1141,7 @@
+ }
+ 
+ 
+-VOS_UINT32 RNIC_GetModem0Pid(
++static VOS_UINT32 RNIC_GetModem0Pid(
+     VOS_UINT32                          ulSenderPid
+ )
+ {
+@@ -1283,7 +1283,7 @@
+ }
+ 
+ 
+-VOS_VOID RNIC_FillNetManagerMsgReservedPortCfgInfo(
++static VOS_VOID RNIC_FillNetManagerMsgReservedPortCfgInfo(
+     NM_RESERVED_PORTS_CONFIG_STRU      *pDestReservedProtInfo,
+     IMSA_RNIC_IMS_PORT_INFO_STRU       *pSrcReservedProtInfo
+ )
+@@ -1301,7 +1301,7 @@
+ }
+ 
+ 
+-VOS_VOID RNIC_FillNetManagerMsgSipPortRangeInfo(
++static VOS_VOID RNIC_FillNetManagerMsgSipPortRangeInfo(
+     NM_SIP_PORTS_RANGE_STRU            *pDestSipProtRange,
+     IMSA_RNIC_SIP_PORT_RANGE_IND_STRU  *pSrcSipProtRange
+ )

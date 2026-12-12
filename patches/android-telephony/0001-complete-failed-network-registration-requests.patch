@@ -1,0 +1,16 @@
+diff --git a/src/java/com/android/internal/telephony/NetworkRegistrationManager.java b/src/java/com/android/internal/telephony/NetworkRegistrationManager.java
+index cc2e94d..92b752f 100644
+--- a/src/java/com/android/internal/telephony/NetworkRegistrationManager.java
++++ b/src/java/com/android/internal/telephony/NetworkRegistrationManager.java
+@@ -205,7 +205,10 @@ public class NetworkRegistrationManager extends Handler {
+             if (onCompleteMessage != null) {
+                 onCompleteMessage.arg1 = result;
+                 onCompleteMessage.obj = new AsyncResult(onCompleteMessage.obj,
+-                        new NetworkRegistrationInfo(info), null);
++                        info == null ? null : new NetworkRegistrationInfo(info),
++                        info == null ? new IllegalStateException(
++                                "Network registration request returned no state, result=" + result)
++                                : null);
+                 onCompleteMessage.sendToTarget();
+             } else {
+                 loge("onCompleteMessage is null");

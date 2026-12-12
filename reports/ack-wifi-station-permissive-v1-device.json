@@ -1,0 +1,29 @@
+{
+  "status": "native_boot_verified_android_handoff_requested_no_android_adb_before_reference_return",
+  "kernel_image_sha256": "c29c842924c743fe14342ecf781dad10a2f2af1a6b784a80ef4745448fc966c8",
+  "kernel_build_id": "3796e09f3c804d0039666070f1df3a00b0501c3c",
+  "native_boot_id": "69af2ce8-54e9-4d3c-83ce-6c504f950b36",
+  "battery_preflash_record_sha256": "c56f7acd5d3f25902ffd2fc3d05e429b89bff3c371de218257b86632cd7ea42f",
+  "reference_kernel_and_ramdisk_restored_and_readback_verified_before_handoff": true,
+  "gpu_probe_gate_armed": true,
+  "handoff_request_accepted_by_client": true,
+  "native_cmdline_contains_androidboot_selinux_permissive": true,
+  "android_adb_observed": false,
+  "observed_after_handoff": "reference Android lockscreen, reference adb reconnected",
+  "cause_of_return": "unknown; no actionable previous ACK crash evidence recovered from pstore",
+  "not_verified": [
+    "Android SELinux mode",
+    "station dump fix on device",
+    "audio policy on new boot"
+  ],
+  "evidence": "work/ack-wifi-station-permissive-v1-retry/",
+  "repeat_diagnostic": {
+    "native_boot_id": "1ece2836-797b-4426-b6aa-f85a97b8cfd6",
+    "reference_restored_and_verified": true,
+    "gpu_gate_armed": true,
+    "captured_kernel_log": "work/ack-wifi-station-permissive-v1-retry/handoff-dmesg.txt",
+    "last_observed": "image-file checks completed, inspection mounts unmounted and return watchdog armed for 2400 seconds; USB disconnected",
+    "post_transition": "reference Android booted; both recovery partition hashes reverified; battery 96%, 31.0 C",
+    "interpretation": "No rejection or hash mismatch observed before USB disconnected. Transition past disconnection and cause of reboot unobserved; no SELinux conclusion."
+  }
+}

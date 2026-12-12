@@ -1,0 +1,92 @@
+diff --git a/src/com/android/providers/downloads/DownloadJobService.java b/src/com/android/providers/downloads/DownloadJobService.java
+index 961b3be..c9b7ce6 100644
+--- a/src/com/android/providers/downloads/DownloadJobService.java
++++ b/src/com/android/providers/downloads/DownloadJobService.java
+@@ -68,6 +68,10 @@ public class DownloadJobService extends JobService {
+             return false;
+         }
+ 
++        if (info.mStatus == Downloads.Impl.STATUS_SUCCESS) {
++            return false;
++        }
++
+         if (Flags.ensureUijNotification() && params.isUserInitiatedJob()) {
+             // For User-Initiated Jobs, we must satisfy the "visual contract" immediately.
+             // We update the status to RUNNING now so the Notifier identifies this download
+@@ -116,7 +120,12 @@ public class DownloadJobService extends JobService {
+         final int id = params.getJobId();
+ 
+         synchronized (mActiveThreads) {
+-            mActiveThreads.remove(params.getJobId());
++            // A stopped worker may finish after a replacement starts for the same ID.
++            final DownloadThread active = mActiveThreads.get(id);
++            if (active != null && active != Thread.currentThread()) {
++                return;
++            }
++            mActiveThreads.remove(id);
+         }
+         if (needsReschedule) {
+             Helpers.scheduleJob(this, DownloadInfo.queryDownloadInfo(this, id));
+diff --git a/src/com/android/providers/downloads/DownloadThread.java b/src/com/android/providers/downloads/DownloadThread.java
+index 563a613..3723ec9 100644
+--- a/src/com/android/providers/downloads/DownloadThread.java
++++ b/src/com/android/providers/downloads/DownloadThread.java
+@@ -282,6 +282,7 @@ public class DownloadThread extends Thread {
+         // probably started again while racing with UpdateThread.
+         if (mInfo.queryDownloadStatus() == Downloads.Impl.STATUS_SUCCESS) {
+             logDebug("Already finished; skipping");
++            mJobService.jobFinishedInternal(mParams, false);
+             return;
+         }
+ 
+diff --git a/tests/src/com/android/providers/downloads/ThreadingTest.java b/tests/src/com/android/providers/downloads/ThreadingTest.java
+index 1b0737b..b646432 100644
+--- a/tests/src/com/android/providers/downloads/ThreadingTest.java
++++ b/tests/src/com/android/providers/downloads/ThreadingTest.java
+@@ -18,7 +18,17 @@ package com.android.providers.downloads;
+ 
+ import static java.net.HttpURLConnection.HTTP_OK;
+ 
++import static org.mockito.Mockito.doNothing;
++import static org.mockito.Mockito.mock;
++import static org.mockito.Mockito.spy;
++import static org.mockito.Mockito.verify;
++import static org.mockito.Mockito.when;
++
+ import android.app.DownloadManager;
++import android.app.job.JobParameters;
++import android.content.ContentUris;
++import android.content.ContentValues;
++import android.provider.Downloads;
+ import android.util.Pair;
+ 
+ import androidx.test.filters.LargeTest;
+@@ -47,6 +57,28 @@ public class ThreadingTest extends AbstractPublicApiTest {
+         super.tearDown();
+     }
+ 
++    public void testAlreadyCompletedDownloadFinishesJob() throws Exception {
++        final Download download = enqueueRequest(getRequest());
++        final ContentValues complete = new ContentValues();
++        complete.put(Downloads.Impl.COLUMN_STATUS, Downloads.Impl.STATUS_SUCCESS);
++        assertEquals(1, mResolver.update(ContentUris.withAppendedId(
++                Downloads.Impl.ALL_DOWNLOADS_CONTENT_URI, download.mId), complete, null, null));
++
++        final JobParameters params = mock(JobParameters.class);
++        when(params.getJobId()).thenReturn((int) download.mId);
++        assertFalse(getService().onStartJob(params));
++
++        // The row can also reach success between onStartJob and the worker's first query.
++        final DownloadInfo info = DownloadInfo.queryDownloadInfo(getService(), download.mId);
++        final DownloadJobService service = spy(getService());
++        doNothing().when(service).jobFinishedInternal(params, false);
++        final DownloadThread worker = new DownloadThread(service, params, info);
++        worker.start();
++        worker.join(5000);
++        assertFalse(worker.isAlive());
++        verify(service).jobFinishedInternal(params, false);
++    }
++
+     public void testFilenameRace() throws Exception {
+         final List<Pair<Download, String>> downloads = Lists.newArrayList();
+         final HashSet<String> expectedBodies = Sets.newHashSet();

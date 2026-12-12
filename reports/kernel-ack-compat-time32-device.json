@@ -1,0 +1,37 @@
+{
+  "status": "arm32_legacy_and_time64_futex_clock_device_probe_passed",
+  "boot_id": "3a0e415c-746e-43b7-bd1b-66b2c7fb9894",
+  "kernel_build_id": "ff2b5612da660e5c7d29f191933d4565d1fb5464",
+  "actual": [
+    -11,
+    0,
+    -11,
+    0,
+    0,
+    0
+  ],
+  "expected": [
+    -11,
+    0,
+    -11,
+    0,
+    0,
+    0
+  ],
+  "operations": [
+    "futex_time32_wait_mismatch",
+    "futex_time32_wake_no_waiters",
+    "futex_time64_wait_mismatch",
+    "futex_time64_wake_no_waiters",
+    "clock_gettime32_monotonic",
+    "clock_gettime64_monotonic"
+  ],
+  "inputs": {
+    "scripts/run_ack_compat_time_probe.py": "131aa599a96bac4ff345464a853e270f6e3a014f4f3c25b8b41b777213cda56f",
+    "work/ack-compat-time-probe/3a0e415c-746e-43b7-bd1b-66b2c7fb9894/device-report-at-probe.json": "62e30f67be233a870f86ef6ef4be28dcfbb893fabd875930583efa674db95d3b",
+    "reports/kernel-ack-compat-time-probe-build.json": "b34977ffad04f564e00d718f42a9b4fbee91f5b726a1629fd7450fc50aff3a49",
+    "work/ack-compat-time-probe/compat-time-probe": "6a1842d94a7d5297f5e8396473841ba069951a8e189395273f9d8483fa65da36",
+    "work/ack-compat-time-probe/3a0e415c-746e-43b7-bd1b-66b2c7fb9894/results.bin": "3717b6e2f700630896ce42bca2b4e9ded9eeb1ca4d84ba245f9b5b3cab784579",
+    "work/ack-compat-time-probe/3a0e415c-746e-43b7-bd1b-66b2c7fb9894/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

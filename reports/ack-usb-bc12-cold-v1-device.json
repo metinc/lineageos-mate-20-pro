@@ -1,0 +1,38 @@
+{
+  "status": "cold_bc12_data_source_observed_and_android_charge_limits_preserved",
+  "boot_id": "0c79ad36-69ca-4225-9ce7-353f895bf5fd",
+  "kernel_build_id": "39e157e456636b0cb14ec86c3cf65d90fcc6f9a3",
+  "kernel_sha256": "524934b189b8da5dabfed80377487a69c3bab8c1e9fd389a686e721079f9288b",
+  "observed_initial_source": "SDP",
+  "detection_kernel_seconds": 8.839817,
+  "records": [
+    [
+      "8.839817",
+      "1",
+      "0"
+    ]
+  ],
+  "presence_provider": "independent Hi6421V700 STATUS0 through existing Coul owner",
+  "diagnostic_only": true,
+  "source_allowance_raised_by_detector": false,
+  "cleanup_readback_required_before_enumeration": true,
+  "charger_sample": "valid=1 sequence=28 capacity=90 voltage_uv=4181361 current_out_ua=46709 average_out_ua=66960 temperature_decic=350 nominal_fcc_uah=4068000 remaining_uah=3497961 unusable_uah=48816 full_uah=3882825 status=3 health=1 online=1 phase=2 control_enabled=1 control_faulted=0 control_current_ma=400 monitor_awake=1",
+  "charger_configuration": "revision=0x0200 input_code=2 charge_enabled=1 charge_ma=400 voltage_mv=4400 termination_enabled=0 watchdog_code=2 hiz=0",
+  "taint": 0,
+  "limitations": [
+    "Boot-only observation; not runtime source acceptance.",
+    "No DCP charging, VDP_SRC lifetime or physical unplug/replug tested.",
+    "No claim of charging while suspended or visible UI behavior."
+  ],
+  "inputs": {
+    "scripts/verify_ack_bc12_device.py": "7cd28d8c928b5ed67654501da2a1ef3fab5a1ea32ed71022add0ae1fff6329e5",
+    "reports/user-android17-261119025342352664.json": "c2d694f55d3a36f8a935c43b2c2cb0497ae88083cdf74a6e11d8c9846e94d44b",
+    "work/lya-wifi-private-build/user-261119025342352664-manifest.json": "4b8eada87d3e9c949ae78f8f68f5fff3e25708e1588902eb010669a663ea5f2d"
+  },
+  "evidence": {
+    "work/ack-usb-bc12-v1/pmic-presence-verified/android-and-recovery.txt": "edcd76309c41079488f9dc988d900f977217530eca25006efba9c4624e03112e",
+    "work/ack-usb-bc12-v1/pmic-presence-verified/charger.txt": "e14152f88ba621b8beffc34ae913f28171e0c43bac22e142274ebcd7a27f8633",
+    "work/ack-usb-bc12-v1/pmic-presence-verified/dmesg.txt": "88346024c8d173e718a29777f8ea02a83da7b6f832419368f872249c340464dd",
+    "work/ack-usb-bc12-v1/pmic-presence-verified/kernel-notes.bin": "eea2b3d0994095e3eeba15eccd061e9cb4f18df9e5b6b3de60d75c0324d38e97"
+  }
+}

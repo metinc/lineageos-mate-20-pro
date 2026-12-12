@@ -1,0 +1,5 @@
+# Existing devtmpfs nodes must acquire Android labels before HAL startup.
+on early-init
+    restorecon_recursive /dev/dri
+    chown system graphics /dev/dri/card0
+    chmod 0660 /dev/dri/card0

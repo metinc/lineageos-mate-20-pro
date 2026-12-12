@@ -1,0 +1,285 @@
+{
+  "status": "corrected_independent_startup_contract_review_complete_system_test_separate",
+  "review_scope": "Independent source/ELF/UAPI review. No production source/kernel edits, kernel builds, or device actions. Only canonical report and isolated review evidence were written.",
+  "source_hashes": {
+    "device/huawei/lya/ack/runtime/early-init.c": "fd370d0c8d94f8014d0c98aaa2ba91556e855e42deca8014639adfc274fbc38a",
+    "device/huawei/lya/ack/runtime/test_early_init.py": "6d53c4473bb2a5ef9ac46589c735e070a62e1faabecf06ec9cf2d2c3b0668bed",
+    "device/huawei/lya/ack/runtime/test_startup_boot.py": "4257a6b868370769364bdd0bca2149e1c719aa3182e97733df074fadecaba2a8",
+    "scripts/prepare_ack_usb_startup_initramfs.py": "f6886c699b685d1b35173bbbcf41ce215b00ced170c1d9809ee194086a5dd133",
+    "scripts/ack_usb2_validation.py": "40107e74c1a7f4d6f10eae6218e7836de1270eeb95891f376630d7201536d5a0",
+    "scripts/prepare_ack_usb_startup_test.py": "85c97b9f5cec901aca90809703ebec8e84b6548e11e347596d0b8d8fd4327b8b",
+    "scripts/prepare_ack_usb2_test.py": "d079951d3d815778776e0c47b778e13ac5bdba8b724488e771f3427c8234defc",
+    "device/huawei/lya/ack/runtime/init.cpp": "ee07c1c366647aed371cf969b163b85a6fc020a1b5770b3fdf032211daa6585f",
+    "device/huawei/lya/ack/diag-init.c": "ab70b5a027059b5793a9d8453dd07c7834df2b84f701876d40ce09e8ca722a97",
+    "device/huawei/lya/ack/lya_usb2.fragment": "1a78ff9aa766fc803682731abfa2355ae0f220d4d03de078ba3fa32b97372bae",
+    "device/huawei/lya/ack/lya_usb2_startup.fragment": "6d0da43d234df84b441b6569372b9d119c648b1d8f5a7dfa6cbe0c15bb65d310",
+    "artifacts/kernel-ack-usb2-test-a0c9ef40a7eb/kernel.config": "0da3bffffc5db41f9c9d052b1328a342651283bdfe620335000a18006bb1f89e",
+    "artifacts/kernel-ack-screen-75bf78a85959/kernel.config": "4c5db6746a210abc21e0212fd1a525cc743be80f869c52c589ccfa25ca533ce3",
+    "work/kernel-ack-6.18/usb-userspace/early-init-tests/early-init": "f95158aa4f3d6c393e5f6414e3acae48b408deff4c02239ac0f00d44b6d97ce9",
+    "work/kernel-ack-6.18/usb-userspace/early-init-tests/report.json": "aaf9997ef01f3eef024b45cebc03254f16b8f1d62e25d6af3d384fdfc54a44f1",
+    "work/kernel-ack-6.18/lya-kernel/init/main.c": "07efd5caf2ca721818d4442ac132772e2b51771f1fafada05914bcd64ab14c83",
+    "work/kernel-ack-6.18/lya-kernel/fs/binfmt_elf.c": "166859bf82b432b92d25d1f032a223e8e32ae9f14202cdefa646e334c8ecea66",
+    "work/kernel-ack-6.18/lya-kernel/fs/exec.c": "f152983b3c95fc03468faefecf74ec9401161d0bf4019ed517a9e770c6884d2d",
+    "work/kernel-ack-6.18/lya-kernel/fs/proc/base.c": "905f46fada43e1330da257774dd104ad88c1e6fb06dbc2e9e8efad39b652ad5a",
+    "work/kernel-ack-6.18/lya-kernel/drivers/char/random.c": "891e174cb149eadf26f42453b1fefeb943a2146b18655cca738fbe4de3ed202f",
+    "work/kernel-ack-6.18/lya-kernel/arch/arm64/kernel/head.S": "691da62dc0817140dcd59c777698d3c42db21a04296abd978086b002f9592d4a",
+    "work/kernel-ack-6.18/lya-kernel/arch/arm64/mm/proc.S": "4baf740743e51448160911a9b512c35ad337869cfcc254759bbaac703ce111e8",
+    "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/processor.h": "bfb76b5edc4af81c735972f2d98e0d6398814addeb3d8bd01eed1ecb59a073b4",
+    "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/elf.h": "591276f0a727f97902f1e279fe044608fab17624290fe8d05e7f9c328592717f",
+    "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/sysreg.h": "3997fd0f0530f079650bd0b176edeca672251d5d7edfeca10f8113c6e2d589dd",
+    "work/kernel-ack-6.18/lya-kernel/arch/arm64/kernel/fpsimd.c": "910075f9dcaabc979e7458276c30cc68fc439dde890c638903cf58c8bf7d26c1",
+    "work/kernel-ack-6.18/lya-kernel/arch/arm64/kernel/process.c": "b24a3396cc5da9be26ff45452e4ecbbad54f68e2b368ef6f9807b0d7e00a4b06",
+    "reports/kernel-ack-usb2-startup-host-tests.json": "bda398928ae75ff07913ba0363462f3e0b54d7b96fcf55652902739dce1a3acf",
+    "work/kernel-ack-6.18/usb-userspace/early-init-tests/independent-uapi/report.json": "e1ab3eca0fb7f9aeb01a1fb87fae1007f1afd13d8c48116bf132c63a0b64e91f"
+  },
+  "current_hardware_baseline": {
+    "artifact": "artifacts/kernel-ack-usb2-test-a0c9ef40a7eb",
+    "known_good_static_userspace_artifact": "artifacts/kernel-ack-screen-75bf78a85959",
+    "architecture_config_sets_identical": true,
+    "startup_fragment_only_configuration_delta": {
+      "removed": [
+        "CONFIG_INITRAMFS_SOURCE=\"usr/lya-usb-initramfs.cpio\""
+      ],
+      "added": [
+        "CONFIG_INITRAMFS_SOURCE=\"usr/lya-usb-startup-initramfs.cpio\""
+      ]
+    }
+  },
+  "elf_review": {
+    "elf64_aarch64_little_endian": true,
+    "static_et_exec": true,
+    "entry": "0x202050",
+    "load_segments": [
+      {
+        "offset": "0x0",
+        "vaddr": "0x200000",
+        "filesz": 1248,
+        "memsz": 1248,
+        "flags": 4,
+        "alignment": 4096
+      },
+      {
+        "offset": "0x4e0",
+        "vaddr": "0x2014e0",
+        "filesz": 2944,
+        "memsz": 2944,
+        "flags": 5,
+        "alignment": 4096
+      },
+      {
+        "offset": "0x1060",
+        "vaddr": "0x203060",
+        "filesz": 64,
+        "memsz": 4000,
+        "flags": 6,
+        "alignment": 4096
+      },
+      {
+        "offset": "0x10a0",
+        "vaddr": "0x2040a0",
+        "filesz": 8,
+        "memsz": 8,
+        "flags": 6,
+        "alignment": 4096
+      }
+    ],
+    "no_writable_executable_segment": true,
+    "nonexecutable_stack": true,
+    "all_load_offsets_congruent_for_4k": true,
+    "undefined_named_symbols": [],
+    "relocation_sections": [],
+    "disassembled_instructions": 733,
+    "fp_simd_sve_register_operands": [],
+    "entry_instructions": [
+      "mov x29, xzr",
+      "mov x30, xzr",
+      "bl lya_early_main",
+      "b self"
+    ],
+    "first_main_stack_adjustment": "sub sp, sp, #0x40; retains16-byte alignment",
+    "first_three_syscalls_before_log": [
+      "getpid(172)",
+      "getuid(174)",
+      "openat(56, /dev/kmsg)"
+    ],
+    "disassembly_sha256": "cd1d79c9a3afe1422e249ef3741bac3d878b56c9c118412148382768757ed9eb"
+  },
+  "kernel_contract": {
+    "run_init_log_precedes_exec": {
+      "source": "work/kernel-ack-6.18/lya-kernel/init/main.c:1515",
+      "conclusion": "Run /init plus arguments/environment does not prove kernel_execve completion or first EL0 instruction."
+    },
+    "kernel_exec_remaining_work": {
+      "sources": [
+        "work/kernel-ack-6.18/lya-kernel/fs/exec.c:1895",
+        "work/kernel-ack-6.18/lya-kernel/fs/binfmt_elf.c:1251",
+        "work/kernel-ack-6.18/lya-kernel/fs/binfmt_elf.c:1287",
+        "work/kernel-ack-6.18/lya-kernel/fs/binfmt_elf.c:1375"
+      ],
+      "operations": [
+        "Executable/interpreter mapping",
+        "VDSO/auxiliary-vector and stack construction",
+        "finalize_exec",
+        "START_THREAD and return to EL0"
+      ],
+      "conclusion": "Kernel exec may still run or block after the last observed line; no specific block is established."
+    },
+    "entropy": {
+      "sources": [
+        "work/kernel-ack-6.18/lya-kernel/fs/binfmt_elf.c:222",
+        "work/kernel-ack-6.18/lya-kernel/drivers/char/random.c:1385"
+      ],
+      "conclusion": "AT_RANDOM uses get_random_bytes without readiness wait. In this exact kernel zero-byte GRND_NONBLOCK checks crng_ready first and returns EAGAIN or zero without entropy bytes."
+    },
+    "cpu_state": {
+      "sources": [
+        "work/kernel-ack-6.18/lya-kernel/arch/arm64/kernel/head.S:329",
+        "work/kernel-ack-6.18/lya-kernel/arch/arm64/mm/proc.S:481",
+        "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/processor.h:304"
+      ],
+      "conclusion": "Legacy initial-SCTLR preservation accepts only M/C off; final __cpu_setup uses ACK TCR/SCTLR and enables CPACR FPEN=3 for EL0/EL1. start_thread initializes EL0t and the kernel-supplied stack. No observed contract defect justifies another CPU-register change."
+    },
+    "mapping_difference": {
+      "sources": [
+        "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/elf.h:131",
+        "work/kernel-ack-6.18/lya-kernel/fs/binfmt_elf.c:1251"
+      ],
+      "old_static_entry": "0x210298",
+      "new_wrapper_entry": "0x202050",
+      "dynamic_interpreter": "/system/bin/linker64",
+      "dynamic_linker_file_entry": "0x4d000 before randomized load bias",
+      "conclusion": "A dynamic exec starts in linker64 at a randomized user VA, unlike the low-address static binary. Both ELF mapping contracts are valid. CONFIG_RANDOMIZE_BASE=n controls kernel randomization, not user ASLR. No unsupported firmware high-VA restriction is inferred."
+    },
+    "new_security_config": {
+      "enabled": [
+        "CONFIG_SECURITY",
+        "CONFIG_SECURITY_SELINUX",
+        "CONFIG_INTEGRITY"
+      ],
+      "disabled": [
+        "CONFIG_IMA",
+        "CONFIG_EVM"
+      ],
+      "conclusion": "Exec hooks differ from the prior minimal static-init configuration, but no hook denial or hang has been observed and the no-policy runtime already passed separate QEMU tests."
+    }
+  },
+  "wrapper_review": {
+    "no_abi_or_control_flow_blocker_found": true,
+    "preserves_pid1": true,
+    "no_mount_before_dynamic_exec": true,
+    "no_libc_tls_fp_requirement": true,
+    "fd_repair": "Logging descriptor is duplicated >=3; stdin same-fd path explicitly clears CLOEXEC; stdout/stderr inherit kmsg across exec.",
+    "clone_semantics": "clone(SIGCHLD,0,0,0,0) without CLONE_VM copies address space/stack, so the observer does not share a writable C stack with PID1.",
+    "observer_limits": "Sample size and retry counts are bounded, but /proc/1/syscall and stack may block on exec_update_lock despite O_NONBLOCK. Pre-read markers precede each sample. Missing later heartbeats do not alone prove global kernel failure.",
+    "observer_source": "work/kernel-ack-6.18/lya-kernel/fs/proc/base.c:457",
+    "first_marker_limit": "The first log follows getpid/getuid/openat(/dev/kmsg); silence cannot distinguish pre-EL0, initial stack access, or those first syscalls.",
+    "host_test_report": "work/kernel-ack-6.18/usb-userspace/early-init-tests/report.json",
+    "host_test_scope": "Owner report records34 actual-C mock cases/2539 ASan+UBSan assertions, ARM64-specific open/fcntl checks and QEMU-user refusal. Reviewed rather than rerun here. This review additionally compiles all30 UAPI constants and negative wrong-flag controls. Full QEMU-system startup/auth proof is separate.",
+    "child_log_description": "Observer independently opens /dev/kmsg and closes only its inherited reserved descriptor in its copied descriptor table. Parent/stdout/stderr are unchanged. Open failure is explicitly logged and falls back to the inherited log. Separate open avoids sharing devkmsg per-open rate limit with PID1."
+  },
+  "shared_validator_review": {
+    "ast_normalized_equivalence": {
+      "verify_host_reports": true,
+      "check_board": true,
+      "check_driver_tests": true
+    },
+    "check_reference": "Same original checks with parameterized directory and an additional expected boot-ID equality.",
+    "fixed_during_review": "Missing import json was reported and is now present.",
+    "no_weakened_original_checks_found": true
+  },
+  "new_packager_review": {
+    "exact_archive_entry_count": 57,
+    "baseline_archive_entries": 54,
+    "unchanged_baseline_except_init": true,
+    "relocated_supervisor_exact_metadata_and_bytes": true,
+    "wrapper_elf_gate": [
+      "AArch64 ELF64 little-endian ET_EXEC",
+      "No PT_INTERP/PT_DYNAMIC/PT_TLS",
+      "No W+X load",
+      "NX stack",
+      "Entry in initialized executable load"
+    ],
+    "new_startup_specific_flags_required": [
+      "startup_runtime_test",
+      "dtb_randomness_disabled",
+      "missing_console_confirmed",
+      "pid1_preserved",
+      "watchdog_observed",
+      "watchdog_complete",
+      "watchdog_reaped",
+      "no_proc_mount_before_exec",
+      "authentication_proof_complete"
+    ],
+    "new_order_and_lifecycle_gates": [
+      "Static entry marker precedes exec marker precedes dynamic PID1 marker",
+      "Missing initial-console warning present",
+      "Observer samples5/15/30/60 present",
+      "Observer complete and successful reaping present"
+    ],
+    "no_current_execution_bug_found": true,
+    "wrapper_host_proof_gate": {
+      "status": "passed_static_elf_and_sanitized_mock_and_qemu_user_refusal",
+      "source_and_test_script_hashes_bound": true,
+      "elf_sha256_matches_embedded_wrapper": true,
+      "minimum_mock_cases": 32,
+      "minimum_mock_assertions": 2379,
+      "required_sanitizers": [
+        "address",
+        "undefined"
+      ],
+      "qemu_user_refusal_syscalls": [
+        "getpid",
+        "exit_group"
+      ],
+      "current_passed_mock_cases": 34,
+      "current_passed_mock_assertions": 2539
+    },
+    "hardware_sources_identity_gate": "All65 expected source hashes equal prior hardware-tested input manifest; DT bytes equal prior embedded.dtb; complete embedded config equals prior config except CONFIG_INITRAMFS_SOURCE.",
+    "positive_process_read_gate": [
+      "wchan sample has positive byte count",
+      "syscall sample has positive byte count"
+    ]
+  },
+  "recommendation": "Keep hardware/kernel CPU-control sources unchanged. Complete full new-wrapper QEMU-system/authentication and kernel host checks, then use static entry/exec/observer markers to locate the physical startup boundary.",
+  "proof_limits": [
+    "This audit does not prove physical EL0, dynamic-loader, USB enumeration, authenticated ADB, or Android-framework success.",
+    "No new hardware or kernel control-register cause was established.",
+    "The full startup QEMU-system result and candidate identity must still be verified by their owning builders/packager.",
+    "The first review missed architecture-specific open flags and is retained as superseded evidence; only the corrected wrapper/hash is covered by current approval."
+  ],
+  "superseded_review": {
+    "path": "work/kernel-ack-6.18/usb-userspace/early-init-tests/superseded-contract-review-1a1df49f2c53.json",
+    "sha256": "1a1df49f2c5395560b52a963912beae795683ab4994188a85fb0b90b432a0604",
+    "reason": "QEMU-system test exposed ARM64 O_DIRECTORY/O_NOFOLLOW overrides absent from prior review; prior no-blocker conclusion does not apply to the corrected candidate.",
+    "applies_to_current_review": false
+  },
+  "prior_review_error": {
+    "acknowledged": true,
+    "missed": "ARM64-specific O_DIRECTORY/O_NOFOLLOW overrides; generic values were wrong.",
+    "detected_by": "Separate full QEMU-system test",
+    "correction": "Selected ARM64 UAPI now independently preprocessed for all30 numeric constants, plus LP64/sigset/time ABI checks; both prior wrong values are explicitly rejected by negative compilation.",
+    "historical_review": {
+      "path": "work/kernel-ack-6.18/usb-userspace/early-init-tests/superseded-contract-review-1a1df49f2c53.json",
+      "sha256": "1a1df49f2c5395560b52a963912beae795683ab4994188a85fb0b90b432a0604",
+      "reason": "QEMU-system test exposed ARM64 O_DIRECTORY/O_NOFOLLOW overrides absent from prior review; prior no-blocker conclusion does not apply to the corrected candidate.",
+      "applies_to_current_review": false
+    }
+  },
+  "independent_uapi_review": {
+    "path": "work/kernel-ack-6.18/usb-userspace/early-init-tests/independent-uapi/report.json",
+    "sha256": "e1ab3eca0fb7f9aeb01a1fb87fae1007f1afd13d8c48116bf132c63a0b64e91f",
+    "constant_count": 30,
+    "all_passed": true,
+    "negative_control": {
+      "status": "rejected_both_old_generic_flag_values",
+      "compiler_exit": 1,
+      "errors": [
+        "<stdin>:267:16: error: static assertion failed due to requirement 'LYA_O_DIRECTORY == 16384': O_DIRECTORY",
+        "<stdin>:268:16: error: static assertion failed due to requirement 'LYA_O_NOFOLLOW == 32768': O_NOFOLLOW"
+      ],
+      "fixture_sha256": "a24bb9391fe63b040fb335ea2c560c9992bdb65e5a15941e61265032da9870b9"
+    },
+    "annotation_handling": "__EXPORTED_HEADERS__ enabled; compiler.h guard predefined and __user/__force/__iomem erased, corresponding to userspace headers_install removal of compiler.h/annotations. Numeric ABI definitions are untouched.",
+    "source_sha256": "fd370d0c8d94f8014d0c98aaa2ba91556e855e42deca8014639adfc274fbc38a"
+  }
+}

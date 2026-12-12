@@ -1,0 +1,44 @@
+{
+  "status": "stock_pre_mmu_control_passed_both_markers_observed",
+  "staged_utc": "2026-11-08T13:10:44.166059+00:00",
+  "previous_boot_id": "513a0903-d067-4e00-9f43-96ef78ddd5ca",
+  "previous_kernel_sha256": "464ec8778cc6ea0736dafd82a38f1fc1096e56c544328b85b2ced91e61576bd6",
+  "candidate_sha256": "17b8bb566ea8e157824f2f4c45d9f9e8e539c7e14634196bf7b02360103c9806",
+  "staged_hash_verified": true,
+  "preparation_report": "reports/kernel-visual-pre-mmu-control.json",
+  "manual_fastboot_rollback_helper": "work/kernel-visual-diag/restore-pre-mmu-stock.py",
+  "required_ramdisk_sha256": "b3751029679dfcb4a09a5131eeaf269c67cc80408e25c6dd7e5c870425d29183",
+  "write_started_utc": "2026-11-08T13:10:44.209573+00:00",
+  "flash_output": "PRE_MMU_STOCK_KERNEL_WRITE_VERIFIED\n6144+0 records in\n6144+0 records out\n25165824 bytes transferred in 0.167 secs (150693556 bytes/sec)\n",
+  "flash_returncode": 0,
+  "reboot_returncode": 0,
+  "reboot_output": "",
+  "reboot_requested_utc": "2026-11-08T13:10:56.389881+00:00",
+  "control_boot_id": "c76e51c0-d308-4f4a-9208-6c7fcfa3131c",
+  "control_kernel": "4.9.148",
+  "android_boot_completed": true,
+  "selinux": "Enforcing",
+  "partition_and_module_hashes": {
+    "/dev/block/by-name/kernel": "17b8bb566ea8e157824f2f4c45d9f9e8e539c7e14634196bf7b02360103c9806",
+    "/dev/block/by-name/recovery_ramdisk": "b3751029679dfcb4a09a5131eeaf269c67cc80408e25c6dd7e5c870425d29183",
+    "/dev/block/by-name/modem_driver": "40590bb074bdb28f9152bb5712854c2dba17f55106ba5a412d0e334d27848d7d",
+    "/vendor/lib/modules/hisi_dummy_ko.ko": "4652e7b8f687b48ac0c194b59d69de1ccbc9ab7e8ac281b98a733f7b23cd262f",
+    "/vendor/lib/modules/sw.ko": "ed74ba00b649fe255bbdc0bbfedb8139d3eb96a618d582238eb5f4f14491f9e3",
+    "/vendor/modem/modem_driver/balong_modem.ko": "8a0c8ff94045c5356a9378a8708bcfa3eab443a5c17c7d156cd8760a442f88bd"
+  },
+  "entry_records": [
+    {
+      "file": "work/kernel-visual-diag/control-c76e51c0-d308-4f4a-9208-6c7fcfa3131c/boot-logs/early/sys-pstore-console-ramoops-0",
+      "text": "LYA_VISUAL_S2 status=U\nctrl=00000028 addr=37623800 stride=00000168\nx0=00000000 y0=00000000 x1=00000167 y1=00000c2f\nchctl=0000f001 secure=00000000\n"
+    }
+  ],
+  "control_evidence": "work/kernel-visual-diag/control-c76e51c0-d308-4f4a-9208-6c7fcfa3131c",
+  "verified_utc": "2026-11-08T13:12:21.666622+00:00",
+  "user_observation": {
+    "green_bar_seen": true,
+    "white_bar_seen": true,
+    "android_started": true,
+    "text": "Green and white bar appears. Android is starting.",
+    "received_utc": "2026-11-08T13:15:03.224412+00:00"
+  }
+}

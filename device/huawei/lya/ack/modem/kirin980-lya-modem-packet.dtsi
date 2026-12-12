@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: GPL-2.0-only
+
+&usb_clocks {
+	hisilicon,enable-modem-clocks;
+};
+
+/ {
+	hisi,ads {
+		compatible = "hisilicon,hisi-ads";
+	};
+};
+
+&{/modem-control} {
+	ipf@ff038000 {
+		compatible = "hisilicon,ipf_balong_app";
+		reg = <0 0xff038000 0 0x8000>;
+		interrupt-parent = <&gic>;
+		interrupts = <0 222 4>;
+		clocks = <&usb_clocks 10>;
+		clock-names = "ipf_clk";
+		rst_crg = <0xfff35000 0x84 0x88 0x8c 0x2000000>;
+	};
+
+	psam@ff040000 {
+		compatible = "hisilicon,psam_balong_app";
+		reg = <0 0xff040000 0 0x10000>;
+		interrupt-parent = <&gic>;
+		interrupts = <0 286 4>;
+		clocks = <&usb_clocks 11>;
+		clock-names = "psam_aclk";
+		idle_ctrl = <0xe8a09000 0xa4 1>;
+	};
+};

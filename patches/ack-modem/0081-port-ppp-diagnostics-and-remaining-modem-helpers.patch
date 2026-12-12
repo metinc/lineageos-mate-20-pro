@@ -1,0 +1,2554 @@
+--- a/drivers/hisi/modem/drv/adp/adp_wifi.c
++++ b/drivers/hisi/modem/drv/adp/adp_wifi.c
+@@ -48,6 +48,8 @@
+ 
+ 
+ /*lint --e{715,818} */
++unsigned short BSP_WifiCalDataLen(unsigned short usLen);
++
+ unsigned short BSP_WifiCalDataLen(unsigned short usLen)
+ {
+ 	return 0;
+@@ -61,6 +63,8 @@
+  输出参数  : 无
+  返回值    ：无
+ *****************************************************************************/
++ void WIFI_TEST_CMD(char * cmdStr);
++
+  void WIFI_TEST_CMD(char * cmdStr)
+ {
+ }
+@@ -74,6 +78,8 @@
+              18：表示接收模式
+  返回值    ：函数执行的状态结果值
+ *****************************************************************************/
++ int WIFI_GET_TCMD_MODE(void);
++
+  int WIFI_GET_TCMD_MODE(void)
+ {
+ 	return 16;
+@@ -87,6 +93,8 @@
+  返回值    ： 0: execute ok
+               1: execute failed
+ *****************************************************************************/
++ int WIFI_POWER_START(void);
++
+  int WIFI_POWER_START(void)
+ {
+ 	return 0;
+@@ -100,6 +108,8 @@
+  返回值    ： 0: execute ok
+               1: execute failed
+ *****************************************************************************/
++ int WIFI_POWER_SHUTDOWN(void);
++
+  int WIFI_POWER_SHUTDOWN(void)
+ {
+ 	return 0;
+@@ -114,6 +124,8 @@
+               1: wifi is in normal mode
+               2: wifi is in tcmd mode
+ *****************************************************************************/
++ int WIFI_GET_STATUS(void);
++
+  int WIFI_GET_STATUS(void)
+ {
+ 	return 1;
+@@ -126,6 +138,8 @@
+  输出参数  : totalPkt、goodPkt、badPkt
+  返回值    ：无
+ *****************************************************************************/
++ void WIFI_GET_RX_DETAIL_REPORT(int* totalPkt,int* goodPkt,int* badPkt);
++
+  void WIFI_GET_RX_DETAIL_REPORT(int* totalPkt,int* goodPkt,int* badPkt)
+ {
+ }
+@@ -137,6 +151,8 @@
+  输出参数  : ucastPkts、mcastPkts
+  返回值    ：无
+ *****************************************************************************/
++ void  WIFI_GET_RX_PACKET_REPORT(unsigned int *ucastPkts, unsigned int *mcastPkts);
++
+  void  WIFI_GET_RX_PACKET_REPORT(unsigned int *ucastPkts, unsigned int *mcastPkts)
+ {
+ }
+@@ -150,6 +166,8 @@
+              1:  (WIFI_ONLY_NOPA_MODE) WIFI chip is in no PA mode
+              -1: wifi chip is in abnormal mode
+ *****************************************************************************/
++ int WIFI_GET_PA_CUR_MODE(void);
++
+  int WIFI_GET_PA_CUR_MODE(void)
+ {
+ 	return 0;
+@@ -165,6 +183,8 @@
+              2:  (WIFI_PA_NOPA_MODE) WIFI suppport both PA &  no PA mode
+              -1: failed
+ *****************************************************************************/
++ int WIFI_GET_PA_MODE(void);
++
+  int WIFI_GET_PA_MODE(void)
+ {
+ 	return 0;
+@@ -180,6 +200,8 @@
+  返回值    ：0: success
+              -1: failed
+ *****************************************************************************/
++ int WIFI_SET_PA_MODE(int wifiPaMode);
++
+  int WIFI_SET_PA_MODE(int wifiPaMode)
+ {
+ 	return 0;
+@@ -192,6 +214,8 @@
+  输出参数  : 无
+  返 回 值  : 数据区的尾部预留的长度
+ *****************************************************************************/
++ unsigned int DRV_WIFI_DATA_RESERVED_TAIL(unsigned int len);
++
+  unsigned int DRV_WIFI_DATA_RESERVED_TAIL(unsigned int len)
+ {
+ 	return 0;
+@@ -204,6 +228,8 @@
+  输出参数  : 无
+  返 回 值  : BSP_OK/BSP_ERROR
+ *****************************************************************************/
++ unsigned long DRV_WIFI_SET_RX_FCTL(unsigned long para1, unsigned long para2);
++
+  unsigned long DRV_WIFI_SET_RX_FCTL(unsigned long para1, unsigned long para2)
+ {
+ 	return 0;
+@@ -217,6 +243,8 @@
+  返 回 值  : 1 : 有
+              0 : 无
+ *****************************************************************************/
++ unsigned long DRV_WIFI_CLR_RX_FCTL(unsigned long para1, unsigned long para2);
++
+  unsigned long DRV_WIFI_CLR_RX_FCTL(unsigned long para1, unsigned long para2)
+ {
+ 	return 0;
+@@ -230,6 +258,8 @@
+  返 回 值  : 1 : 有
+              0 : 无
+ *****************************************************************************/
++ unsigned long  DRV_AT_GET_USER_EXIST_FLAG(void);
++
+  unsigned long  DRV_AT_GET_USER_EXIST_FLAG(void)
+ {
+ 	return 1;
+--- a/drivers/hisi/modem/drv/adp/adp_cpufreq_balong.c
++++ b/drivers/hisi/modem/drv/adp/adp_cpufreq_balong.c
+@@ -64,7 +64,7 @@
+ /*
+  * 获取当前profile
+  */
+-int cpufreq_dfs_get_profile(void)
++static int cpufreq_dfs_get_profile(void)
+ {
+ 	return 0;
+ }
+@@ -73,7 +73,7 @@
+  * success: return BSP_OK
+  * fail:    return BSP_ERROR
+  */
+-int cpufreq_dfs_set_profile(int profile)
++static int cpufreq_dfs_set_profile(int profile)
+ {
+ 	return BSP_OK;
+ }
+@@ -91,7 +91,7 @@
+ /*
+  * 锁定调频 lock=0锁定;lock=1解锁
+  */
+-void cpufreq_dfs_lock(u32 lock)
++static void cpufreq_dfs_lock(u32 lock)
+ {
+ 	
+ }
+@@ -100,46 +100,62 @@
+  * 调试接口，设置频率 BSP_ERROR 设置失败;BSP_OK 设置成功
+  *
+  */
+-int cpufreq_dfs_target(int a9freq, int ddrfreq, int slowfreq)
++static int cpufreq_dfs_target(int a9freq, int ddrfreq, int slowfreq)
+ {
+ 	return BSP_OK;
+ }
++
++int cpufreq_dfs_current(int *a9freq, int *ddrfreq, int *slowfreq);
+ 
+ int cpufreq_dfs_current(int *a9freq, int *ddrfreq, int *slowfreq)
+ {
+ 	return BSP_OK;
+ }
+ 
++void cpufreq_update_frequency(void);
++
+ void cpufreq_update_frequency(void)
+ {
+ 	
+ }
++unsigned int cpufreq_calccpu_load_netif(void);
++
+ unsigned int cpufreq_calccpu_load_netif(void)
+ {
+ 	return BSP_OK;
+ }
+ /********************************new interface start ***********************************/
+ 
++int mdrv_pm_get_dfs_profile(void);
++
+ int mdrv_pm_get_dfs_profile(void)
+ {
+ 	return cpufreq_dfs_get_profile();
+ }
++
++int mdrv_pm_set_dfs_profile(int profile);
+ 
+ int mdrv_pm_set_dfs_profile(int profile)
+ {
+ 	return cpufreq_dfs_set_profile(profile);
+ }
+ 
++int mdrv_pm_set_dfs_baseprofile(int profile);
++
+ int mdrv_pm_set_dfs_baseprofile(int profile)
+ {
+ 	return cpufreq_dfs_set_baseprofile(profile);
+ }
++
++void mdrv_pm_lock_dfs(unsigned int lock);
+ 
+ void mdrv_pm_lock_dfs(unsigned int lock)
+ {
+ 	cpufreq_dfs_lock(lock);
+ }
+ 
++int mdrv_pm_set_dfs_target(int a9freq, int ddrfreq, int slowfreq);
++
+ int mdrv_pm_set_dfs_target(int a9freq, int ddrfreq, int slowfreq)
+ {
+ 	return	cpufreq_dfs_target(a9freq, ddrfreq, slowfreq);
+--- a/drivers/hisi/modem/drv/adp/adp_applog.c
++++ b/drivers/hisi/modem/drv/adp/adp_applog.c
+@@ -51,10 +51,14 @@
+ 
+ 
+ 
++int mdrv_applog_conn(void);
++
+ int mdrv_applog_conn(void)
+ {
+     return 0;
+ }
++
++unsigned int mdrv_applog_cfg(unsigned int enable,unsigned int level);
+ 
+ unsigned int mdrv_applog_cfg(unsigned int enable,unsigned int level)
+ {
+--- a/drivers/hisi/modem/drv/adp/adp_mmc.c
++++ b/drivers/hisi/modem/drv/adp/adp_mmc.c
+@@ -53,6 +53,8 @@
+ * 输出参数  : 无
+ * 返 回 值  : 0 : 失败；>0: 卡容量
+ *****************************************************************************/
++unsigned int mdrv_sd_get_capacity(void);
++
+ unsigned int mdrv_sd_get_capacity(void)
+ {
+ 	return 0;
+@@ -66,15 +68,23 @@
+ * 返 回 值  : 0 : 在位；-1: 不在位
+ *****************************************************************************/
+ 
++int mdrv_sd_get_status(void);
++
+ int mdrv_sd_get_status(void)
+ {
+ 	return 0;
+ }
+ 
++unsigned long mdrv_sd_get_opptstatus(void);
++
+ unsigned long mdrv_sd_get_opptstatus(void)
+ {
+ 	return 0;
+ }
++
++unsigned int mdrv_sd_at_process(unsigned int type,
++                unsigned int addr,  unsigned int data,
++                unsigned char *buf, unsigned int *err);
+ 
+ unsigned int mdrv_sd_at_process(unsigned int type,
+                 unsigned int addr,  unsigned int data,
+@@ -97,6 +107,8 @@
+ * 其它说明  : NA
+ *
+ *****************************************************************************/
++int mdrv_sd_sg_init_table(const void *buf,unsigned int buflen);
++
+ int mdrv_sd_sg_init_table(const void *buf,unsigned int buflen)
+ {
+     return 0;
+@@ -119,6 +131,9 @@
+ *
+ *****************************************************************************/
+ int mdrv_sd_multi_transfer(unsigned int dev_addr, unsigned int blocks,
++						   unsigned int blksz,int write);
++
++int mdrv_sd_multi_transfer(unsigned int dev_addr, unsigned int blocks,
+ 						   unsigned int blksz,int write)
+ {
+     return 0;
+--- a/drivers/hisi/modem/drv/bbp/bbp_balong.c
++++ b/drivers/hisi/modem/drv/bbp/bbp_balong.c
+@@ -17,7 +17,7 @@
+ u32 bbpom_cmd[]={0x1100,0x1001,0x1002,0x1003,0x1004,0x1005,0x1200,0x1400,0x1600,0x0,0x200,0x400,0x600,0x800,0xa00,0xc00,0xe00};
+ u32 bbpom_apscreg[]={0xac,0xb4,0xb8,0x168,0x16c,0x1b8,0x208,0x240,0x30c,0x324,0x360,0x530,0x534,0x538,0x53c,0x540};
+ 
+-void balong_bbp_get_om_info(int print_enable)
++static void balong_bbp_get_om_info(int print_enable)
+ {
+ #ifdef BBP_PCTRL_OM_BASE_ADDR
+     u32 i;
+@@ -65,10 +65,12 @@
+ #endif
+ }
+ 
+-void balong_bbp_dump_hook(void)
++static void balong_bbp_dump_hook(void)
+ {
+     balong_bbp_get_om_info(0);
+ }
++
++int __init balong_bbp_acore_init(void);
+ 
+ int __init balong_bbp_acore_init(void)
+ {
+--- a/drivers/hisi/modem/drv/dump/comm/dump_logs.c
++++ b/drivers/hisi/modem/drv/dump/comm/dump_logs.c
+@@ -73,6 +73,8 @@
+ {
+     return;
+ }
++void dump_save_log_notifier_init(void);
++
+ void dump_save_log_notifier_init(void)
+ {
+     return;
+--- a/drivers/hisi/modem/drv/dump/core/dump_core.c
++++ b/drivers/hisi/modem/drv/dump/core/dump_core.c
+@@ -112,6 +112,8 @@
+ * 修改记录  : 2016年1月4日17:05:33   lixiaofan  creat
+ *
+ *****************************************************************************/
++u32 dump_get_init_phase(void);
++
+ u32 dump_get_init_phase(void)
+ {
+     return g_dump_init_phase;
+@@ -130,7 +132,7 @@
+ * 修改记录  : 2016年1月4日17:05:33   lixiaofan  creat
+ *
+ *****************************************************************************/
+-void dump_set_init_phase(u32 phase)
++static void dump_set_init_phase(u32 phase)
+ {
+     g_dump_init_phase = phase;
+ }
+--- a/drivers/hisi/modem/drv/dump/core/dump_exc_handle.c
++++ b/drivers/hisi/modem/drv/dump/core/dump_exc_handle.c
+@@ -961,6 +961,8 @@
+ * 修改记录  : 2018年7月28日15:00:33   lixiaofan  creat
+ *
+ *****************************************************************************/
++void dump_save_rdr_callback_info(u32 modid, u32 etype, u64 coreid, char* logpath, pfn_cb_dump_done fndone);
++
+ void dump_save_rdr_callback_info(u32 modid, u32 etype, u64 coreid, char* logpath, pfn_cb_dump_done fndone)
+ {
+     rdr_exc_info_s* rdr_info = NULL;
+@@ -1028,11 +1030,15 @@
+         }
+     }
+ }
++void dump_clear_reset_fail_info(void);
++
+ void dump_clear_reset_fail_info(void)
+ {
+     /*coverity[secure_coding]*/
+     memset_s(&g_dump_mdm_reset_fail_record,sizeof(g_dump_mdm_reset_fail_record),0,sizeof(g_dump_mdm_reset_fail_record));
+ }
++s32 dump_check_reset_fail(u32 rdr_id);
++
+ s32 dump_check_reset_fail(u32 rdr_id)
+ {
+     return BSP_OK;
+@@ -1052,7 +1058,7 @@
+ *
+ *****************************************************************************/
+ 
+-void dump_reset_ctrl_int(void)
++static void dump_reset_ctrl_int(void)
+ {
+     /*coverity[secure_coding]*/
+     memset_s(&g_dump_mdm_reset_record,sizeof(g_dump_mdm_reset_record),0,sizeof(g_dump_mdm_reset_record));
+@@ -1073,7 +1079,7 @@
+ *
+ *****************************************************************************/
+ 
+-s32 dump_check_reset_freq(u32 rdr_id)
++static s32 dump_check_reset_freq(u32 rdr_id)
+ {
+     u32 diff = 0;
+     NV_DUMP_STRU* cfg = NULL;
+@@ -1134,7 +1140,7 @@
+ *
+ *****************************************************************************/
+ 
+-u32 dump_match_lrccpu_rdr_id(u32 mdmcp_mod_id)
++static u32 dump_match_lrccpu_rdr_id(u32 mdmcp_mod_id)
+ {
+     u32 i = 0;
+ #ifdef  BSP_CONFIG_PHONE_TYPE
+@@ -1167,7 +1173,7 @@
+ *
+ *****************************************************************************/
+ 
+-s32 dump_match_noc_rdr_id(u32 modid, u32 arg)
++static s32 dump_match_noc_rdr_id(u32 modid, u32 arg)
+ {
+     u32 rdr_id = RDR_MODEM_DRV_BUTT_MOD_ID;
+ 
+@@ -1206,7 +1212,7 @@
+ *
+ *****************************************************************************/
+ 
+-void dump_print_mdmcp_error(u32 rdr_id)
++static void dump_print_mdmcp_error(u32 rdr_id)
+ {
+     u32 i = 0;
+     for(i = 0; i < sizeof(g_dump_cp_desc)/sizeof(g_dump_cp_desc[0]);i++)
+@@ -1234,7 +1240,7 @@
+ *
+ *****************************************************************************/
+ 
+-s32 dump_match_mdmcp_rdr_id(dump_exception_info_s* dump_exception_info)
++static s32 dump_match_mdmcp_rdr_id(dump_exception_info_s* dump_exception_info)
+ {
+     u32 rdr_id = RDR_MODEM_DRV_BUTT_MOD_ID;
+     /*wdt和dlock错误*/
+@@ -1284,7 +1290,7 @@
+ * 修改记录  : 2018年7月28日15:00:33      creat
+ *
+ *****************************************************************************/
+-u32 dump_match_special_rdr_id(u32 modid)
++static u32 dump_match_special_rdr_id(u32 modid)
+ {
+     u32 rdr_mod_id = RDR_MODEM_DRV_BUTT_MOD_ID;
+     if(DUMP_PHONE == dump_get_product_type())
+@@ -1336,7 +1342,7 @@
+ *
+ *****************************************************************************/
+ 
+-s32 dump_match_mdmap_rdr_id(dump_exception_info_s* dump_exception_info)
++static s32 dump_match_mdmap_rdr_id(dump_exception_info_s* dump_exception_info)
+ {
+     u32 rdr_mod_id = RDR_MODEM_DRV_BUTT_MOD_ID;
+     rdr_mod_id = dump_match_special_rdr_id(dump_exception_info->mod_id);
+@@ -1370,7 +1376,7 @@
+ *
+ *****************************************************************************/
+ 
+-s32 dump_match_mdmnr_rdr_id(dump_exception_info_s* dump_exception_info)
++static s32 dump_match_mdmnr_rdr_id(dump_exception_info_s* dump_exception_info)
+ {
+     /*NR规划的错误码是直传的以0xB开头*/
+     return dump_exception_info->mod_id;
+@@ -1425,7 +1431,7 @@
+ *
+ *****************************************************************************/
+ 
+-void dump_show_excption_info(dump_exception_info_s* exception_info_s)
++static void dump_show_excption_info(dump_exception_info_s* exception_info_s)
+ {
+ }
+ 
+@@ -1539,7 +1545,7 @@
+ *
+ *****************************************************************************/
+ 
+-s32 dump_check_need_report_excption(u32 rdr_id)
++static s32 dump_check_need_report_excption(u32 rdr_id)
+ {
+      /*noc和dmss的错误，已经调用过了rdr_system_error，不需要再进行处理*/
+      if(rdr_id == RDR_MODEM_NOC_MOD_ID || rdr_id == RDR_MODEM_DMSS_MOD_ID)
+@@ -1587,7 +1593,7 @@
+ * 修改记录  : 2018年7月28日15:00:33      creat
+ *
+ *****************************************************************************/
+-void dump_wait_excption_handle_done(void)
++static void dump_wait_excption_handle_done(void)
+ {
+     s32 ret;
+     dump_ok("start to wait exception handler done\n");
+@@ -1652,7 +1658,7 @@
+ *
+ *****************************************************************************/
+ 
+-int dump_handle_excption_task(void *data)
++static int dump_handle_excption_task(void *data)
+ {
+     unsigned long flags;
+     dump_exception_info_s* curr_info_s = NULL;
+@@ -1831,7 +1837,7 @@
+ * 修改记录  : 2018年7月28日15:00:33      creat
+ *
+ *****************************************************************************/
+-void dump_mdm_callback(unsigned int modid, unsigned int etype, unsigned long long coreid, char* logpath, pfn_cb_dump_done fndone)
++static void dump_mdm_callback(unsigned int modid, unsigned int etype, unsigned long long coreid, char* logpath, pfn_cb_dump_done fndone)
+ {
+     u32 ret = BSP_OK;
+ 
+@@ -1860,7 +1866,7 @@
+ * 修改记录  : 2018年7月28日15:00:33      creat
+ *
+ *****************************************************************************/
+-void dump_mdm_reset(unsigned int modid, unsigned int etype, unsigned long long coreid)
++static void dump_mdm_reset(unsigned int modid, unsigned int etype, unsigned long long coreid)
+ {
+     dump_exception_info_s* current_exception = NULL;
+     s32 ret;
+--- a/drivers/hisi/modem/drv/dump/mdmcp/dump_cp_agent.c
++++ b/drivers/hisi/modem/drv/dump/mdmcp/dump_cp_agent.c
+@@ -96,7 +96,7 @@
+ * 修改记录  : 2016年1月4日17:05:33       creat
+ *
+ *****************************************************************************/
+-void dump_cp_agent_handle(u32 param)
++static void dump_cp_agent_handle(u32 param)
+ {
+     dump_exception_info_s exception_info_s = {0, DUMP_REASON_NORMAL};
+ 
+@@ -168,7 +168,7 @@
+ * 修改记录  : 2016年1月4日17:05:33       creat
+ *
+ *****************************************************************************/
+-void dump_cp_wdt_hook(void)
++static void dump_cp_wdt_hook(void)
+ {
+     dump_cp_wdt_dlock_handle(DRV_ERRNO_DUMP_CP_WDT, DUMP_REASON_WDT, 0, 0, 0);
+ }
+--- a/drivers/hisi/modem/drv/dump/mdmcp/dump_cp_core.c
++++ b/drivers/hisi/modem/drv/dump/mdmcp/dump_cp_core.c
+@@ -158,7 +158,7 @@
+ *
+ *****************************************************************************/
+ 
+-s32 dump_check_single_reset_by_nv(void)
++static s32 dump_check_single_reset_by_nv(void)
+ {
+ 
+     NV_DUMP_STRU* cfg = NULL;
+@@ -233,7 +233,7 @@
+ *****************************************************************************/
+ 
+ 
+-s32 dump_check_cp_reset(u32 modid)
++static s32 dump_check_cp_reset(u32 modid)
+ {
+     if(DUMP_PHONE != dump_get_product_type())
+     {
+--- a/drivers/hisi/modem/drv/dump/mdmcp/dump_sec_mem.c
++++ b/drivers/hisi/modem/drv/dump/mdmcp/dump_sec_mem.c
+@@ -84,6 +84,8 @@
+ #undef  THIS_MODU
+ #define THIS_MODU mod_dump
+ 
++int bsp_dump_sec_channel_free(DRV_RESET_CB_MOMENT_E eparam, s32 usrdata);
++
+ int bsp_dump_sec_channel_free(DRV_RESET_CB_MOMENT_E eparam, s32 usrdata)
+ {
+     return 0;
+--- a/drivers/hisi/modem/drv/efuse/efuse_balong_agent.c
++++ b/drivers/hisi/modem/drv/efuse/efuse_balong_agent.c
+@@ -89,7 +89,7 @@
+ 
+ EFUSE_DEBUG_INFO efuse_debug_info;
+ 
+-void efuse_handle_work(struct work_struct *work)
++static void efuse_handle_work(struct work_struct *work)
+ {
+     int length;
+     u32 channel_id = ICC_CHN_IFC << 16 | IFC_RECV_FUNC_EFUSE;
+@@ -144,7 +144,7 @@
+     efuse_debug_info.icc_send_stamp = bsp_get_slice_value();
+ }
+ 
+-int bsp_efuse_data_receive(u32 channel_id , u32 len, void* context)
++static int bsp_efuse_data_receive(u32 channel_id , u32 len, void* context)
+ {
+     int ret;
+     int length;
+@@ -163,6 +163,8 @@
+ 
+     return EFUSE_OK;
+ }
++
++int __init bsp_efuse_agent_init(void);
+ 
+ int __init bsp_efuse_agent_init(void)
+ {
+--- a/drivers/hisi/modem/drv/mbb_modem_stub/mbb_modem_stub.c
++++ b/drivers/hisi/modem/drv/mbb_modem_stub/mbb_modem_stub.c
+@@ -55,14 +55,20 @@
+ char (*mbb_judge_charger_in)(void) = 0;
+ void (*mbb_soft_power_off_operation)(void) = 0;
+ void *mbb_shutdown_judge_table_address = 0;
++unsigned int mbb_get_shutdown_table_size(void);
++
+ unsigned int mbb_get_shutdown_table_size(void)
+ {
+     return 0;
+ }
++void mbb_record_reboot_mode(const char *cmd);
++
+ void mbb_record_reboot_mode(const char *cmd)
+ {
+     return;
+ }
++int mbb_is_abnormal_mode(void);
++
+ int mbb_is_abnormal_mode(void)
+ {
+     return 0;
+--- a/drivers/hisi/modem/drv/mperf/s_mperf.c
++++ b/drivers/hisi/modem/drv/mperf/s_mperf.c
+@@ -170,6 +170,8 @@
+ 
+ static struct mperf_info  g_mperf_info = {0};
+ 
++int __init  bsp_mem_init_mperf_info(void);
++
+ int __init  bsp_mem_init_mperf_info(void)
+ {
+ 	s32 ret = 0;
+--- a/drivers/hisi/modem/drv/net_helper/ip_limit.c
++++ b/drivers/hisi/modem/drv/net_helper/ip_limit.c
+@@ -24,6 +24,8 @@
+ }
+ 
+ volatile unsigned int hlp_pkt_print = 0;
++void hlp_pr_set(unsigned int on);
++
+ void hlp_pr_set(unsigned int on)
+ {
+     hlp_pkt_print = on;
+@@ -68,6 +70,8 @@
+ 
+     return 0;
+ }
++
++int bsp_eth_limit(struct ip_limit_cfg* cfg, unsigned char* data);
+ 
+ int bsp_eth_limit(struct ip_limit_cfg* cfg, unsigned char* data)
+ {
+--- a/drivers/hisi/modem/drv/ocp/pmic_dcxo.c
++++ b/drivers/hisi/modem/drv/ocp/pmic_dcxo.c
+@@ -61,6 +61,8 @@
+ int pmu_dcxo_set(uint16_t dcxo_ctrim, uint16_t dcxo_c2_fix);
+ int pmu_dcxo_get(uint16_t *dcxo_ctrim, uint16_t *dcxo_c2_fix);
+ 
++int __init pmic_dcxo_init(void);
++
+ int __init pmic_dcxo_init(void)
+ {
+ 	u16 c1_value=0;
+--- a/drivers/hisi/modem/drv/thermal/thermal.c
++++ b/drivers/hisi/modem/drv/thermal/thermal.c
+@@ -11,6 +11,8 @@
+ #define THIS_MODU  mod_thermal
+ 
+ 
++int thermal_up_init(void);
++
+ int thermal_up_init(void)
+ {
+     return 0;
+--- a/drivers/hisi/modem/config/errlog/errlog_cfg.c
++++ b/drivers/hisi/modem/config/errlog/errlog_cfg.c
+@@ -1237,7 +1237,7 @@
+   1.日    期   : 2016年02月19日
+     修改内容   : ERR LOG FAULT ID关联项目新增
+ *****************************************************************************/
+-VOS_BOOL ErrLog_IsContainPID(
++static VOS_BOOL ErrLog_IsContainPID(
+     VOS_UINT32                         *PaulPidArray,
+     VOS_UINT32                          ulPidArrayLen,
+     VOS_UINT32                          ulDstPid
+--- a/drivers/hisi/modem/oam/gu/acore/om/pamappom.c
++++ b/drivers/hisi/modem/oam/gu/acore/om/pamappom.c
+@@ -84,6 +84,8 @@
+ 
+ 
+ 
++VOS_VOID OM_RecordInfoEnd(VOS_EXC_DUMP_MEM_NUM_ENUM_UINT32 enNumber);
++
+ VOS_VOID OM_RecordInfoEnd(VOS_EXC_DUMP_MEM_NUM_ENUM_UINT32 enNumber)
+ {
+     VOS_UINT32 *pulBuf;
+@@ -111,6 +113,8 @@
+     return;
+ }
+ 
++
++VOS_VOID OM_RecordInfoStart(VOS_EXC_DUMP_MEM_NUM_ENUM_UINT32 enNumber, VOS_UINT32 ulSendPid, VOS_UINT32 ulRcvPid, VOS_UINT32 ulMsgName);
+ 
+ VOS_VOID OM_RecordInfoStart(VOS_EXC_DUMP_MEM_NUM_ENUM_UINT32 enNumber, VOS_UINT32 ulSendPid, VOS_UINT32 ulRcvPid, VOS_UINT32 ulMsgName)
+ {
+@@ -145,6 +149,8 @@
+ }
+ 
+ 
++VOS_VOID OM_RecordMemInit(VOS_VOID);
++
+ VOS_VOID OM_RecordMemInit(VOS_VOID)
+ {
+    VOS_UINT32 i;
+@@ -168,12 +174,12 @@
+    return;
+ }
+ 
+-VOS_VOID PAMOM_AcpuTimerMsgProc(MsgBlock* pMsg)
+-{
+-    return;
+-}
+-
+-VOS_VOID PAMOM_QuereyPidInfo(VOS_VOID)
++static VOS_VOID PAMOM_AcpuTimerMsgProc(MsgBlock* pMsg)
++{
++    return;
++}
++
++static VOS_VOID PAMOM_QuereyPidInfo(VOS_VOID)
+ {
+     PAM_VOS_QUEREY_PID_INFO_REQ_STRU    *pstMsg;
+ 
+@@ -195,7 +201,7 @@
+ }
+ 
+ 
+-VOS_VOID PAMOM_QuereyPidInfoMsgProc(MsgBlock* pMsg)
++static VOS_VOID PAMOM_QuereyPidInfoMsgProc(MsgBlock* pMsg)
+ {
+     PAM_VOS_QUEREY_PID_INFO_REQ_STRU    *pstMsg;
+     PAM_VOS_QUEREY_PID_INFO_CNF_STRU    *pstCnfMsg;
+@@ -243,7 +249,7 @@
+ }
+ 
+ 
+-VOS_PID PAM_OM_GetI0UsimPid(
++static VOS_PID PAM_OM_GetI0UsimPid(
+     VOS_PID                             ulPid
+ )
+ {
+@@ -264,7 +270,7 @@
+ }
+ 
+ 
+-VOS_UINT32 PAM_OM_AcpuPihToAtMsgFilter(
++static VOS_UINT32 PAM_OM_AcpuPihToAtMsgFilter(
+     const VOS_VOID                      *pMsg
+ )
+ {
+@@ -283,7 +289,7 @@
+ }
+ 
+ 
+-VOS_UINT32 PAM_OM_AcpuPihToPCSCMsgFilter(
++static VOS_UINT32 PAM_OM_AcpuPihToPCSCMsgFilter(
+     const VOS_VOID                      *pMsg
+ )
+ {
+@@ -302,7 +308,7 @@
+ }
+ 
+ 
+-VOS_UINT32 PAM_OM_AcpuPihMsgFilter(
++static VOS_UINT32 PAM_OM_AcpuPihMsgFilter(
+     const VOS_VOID                      *pMsg
+ )
+ {
+@@ -330,7 +336,7 @@
+ }
+ 
+ 
+-VOS_UINT32 PAM_OM_AcpuStkToAtMsgFilter(
++static VOS_UINT32 PAM_OM_AcpuStkToAtMsgFilter(
+     const VOS_VOID                      *pMsg
+ )
+ {
+@@ -352,7 +358,7 @@
+ }
+ 
+ 
+-VOS_UINT32 PAM_OM_AcpuAtToPihMsgFilter(
++static VOS_UINT32 PAM_OM_AcpuAtToPihMsgFilter(
+     const VOS_VOID                      *pMsg
+ )
+ {
+@@ -387,7 +393,7 @@
+ }
+ 
+ 
+-VOS_UINT32 PAM_OM_AcpuAtToStkMsgFilter(
++static VOS_UINT32 PAM_OM_AcpuAtToStkMsgFilter(
+     const VOS_VOID                      *pMsg
+ )
+ {
+@@ -401,7 +407,7 @@
+ }
+ 
+ 
+-VOS_UINT32 PAM_OM_AcpuLayerMsgFilterOptProc(
++static VOS_UINT32 PAM_OM_AcpuLayerMsgFilterOptProc(
+     const VOS_VOID                      *pMsg
+ )
+ {
+@@ -454,7 +460,7 @@
+ }
+ 
+ 
+-VOS_VOID * PAM_OM_LayerMsgFilter(
++static VOS_VOID * PAM_OM_LayerMsgFilter(
+     struct MsgCB                       *pMsg
+ )
+ {
+@@ -473,7 +479,7 @@
+ }
+ 
+ 
+-VOS_VOID PAM_OM_LayerMsgReplaceCBReg(VOS_VOID)
++static VOS_VOID PAM_OM_LayerMsgReplaceCBReg(VOS_VOID)
+ {
+     PS_OM_LayerMsgReplaceCBReg(WUEPS_PID_AT, PAM_OM_LayerMsgFilter);
+     PS_OM_LayerMsgReplaceCBReg(I0_MAPS_PIH_PID, PAM_OM_LayerMsgFilter);
+@@ -495,7 +501,7 @@
+ 
+ 
+ 
+- VOS_VOID PAMOM_AcpuCcpuPamMsgProc(MsgBlock* pMsg)
++static  VOS_VOID PAMOM_AcpuCcpuPamMsgProc(MsgBlock* pMsg)
+  {
+     VOS_UINT16                          usPrimId;
+ 
+@@ -523,7 +529,7 @@
+ }
+ 
+ 
+-VOS_VOID PAMOM_AppMsgProc(MsgBlock* pMsg)
++static VOS_VOID PAMOM_AppMsgProc(MsgBlock* pMsg)
+ {
+     if (pMsg == VOS_NULL_PTR)
+     {
+@@ -547,7 +553,7 @@
+ }
+ 
+ 
+-VOS_UINT32 PAMOM_AcpuInit(VOS_VOID)
++static VOS_UINT32 PAMOM_AcpuInit(VOS_VOID)
+ {
+ 
+     PAM_OM_LayerMsgReplaceCBReg();
+@@ -560,7 +566,7 @@
+ }
+ 
+ 
+-VOS_UINT32 PAMOM_AppPidInit(enum VOS_INIT_PHASE_DEFINE ip)
++static VOS_UINT32 PAMOM_AppPidInit(enum VOS_INIT_PHASE_DEFINE ip)
+ {
+     switch( ip )
+     {
+@@ -614,6 +620,8 @@
+ 
+ #if (VOS_WIN32 != VOS_OS_VER)
+ 
++VOS_VOID OM_OSAEvent(VOS_TIMER_OM_EVENT_STRU *pData, VOS_UINT32 ulLength);
++
+ VOS_VOID OM_OSAEvent(VOS_TIMER_OM_EVENT_STRU *pData, VOS_UINT32 ulLength)
+ {
+     DIAG_EVENT_IND_STRU                 stEventInd;
+--- a/drivers/hisi/modem/oam/gu/acore/cbtscm/OmHdlc.c
++++ b/drivers/hisi/modem/oam/gu/acore/cbtscm/OmHdlc.c
+@@ -116,7 +116,7 @@
+ ******************************************************************************/
+ 
+ 
+-VOS_BOOL Om_HdlcEncapCheckPara(
++static VOS_BOOL Om_HdlcEncapCheckPara(
+     const VOS_UINT8                     *pucSrc,
+     VOS_UINT16                           usSrcLen,
+     VOS_UINT8                           *pucDest,
+@@ -147,7 +147,7 @@
+ }
+ 
+ 
+-VOS_BOOL Om_HdlcEncapCheckNeedEsc(VOS_UINT8 ucFcsChar)
++static VOS_BOOL Om_HdlcEncapCheckNeedEsc(VOS_UINT8 ucFcsChar)
+ {
+     if ((OM_HDLC_FRAME_FLAG == ucFcsChar) || (OM_HDLC_ESC == ucFcsChar))
+     {
+@@ -267,7 +267,7 @@
+ }
+ 
+ 
+-VOS_UINT16 OM_HdlcFcs( VOS_UINT8 *pucData, VOS_UINT32 ulDataLen )
++static VOS_UINT16 OM_HdlcFcs( VOS_UINT8 *pucData, VOS_UINT32 ulDataLen )
+ {
+     VOS_UINT16 usFcs = OM_HDLC_INIT_FCS;
+ 
+@@ -280,7 +280,7 @@
+ }
+ 
+ 
+-VOS_BOOL Om_HdlcDecapCheckPara(OM_HDLC_STRU *pstHdlc)
++static VOS_BOOL Om_HdlcDecapCheckPara(OM_HDLC_STRU *pstHdlc)
+ {
+     if (VOS_NULL_PTR == pstHdlc)
+     {
+@@ -298,7 +298,7 @@
+ }
+ 
+ 
+-VOS_BOOL Om_HdlcDecapCheckIntegrity(OM_HDLC_STRU *pstHdlc, VOS_UINT8 ucChar)
++static VOS_BOOL Om_HdlcDecapCheckIntegrity(OM_HDLC_STRU *pstHdlc, VOS_UINT8 ucChar)
+ {
+     /* 未找到帧头时，丢弃非OM_HDLC_FRAME_FLAG字符 */
+     if ((pstHdlc->ulMode & OM_HDLC_MODE_HUNT) && (OM_HDLC_FRAME_FLAG != ucChar))
+--- a/drivers/hisi/modem/oam/gu/comm/om/omringbuffer.c
++++ b/drivers/hisi/modem/oam/gu/comm/om/omringbuffer.c
+@@ -84,7 +84,7 @@
+ extern VOS_SPINLOCK             g_stVosStaticMemSpinLock;
+ 
+ 
+-void OM_RealMemCopy( const char *source, char *destination, int nbytes )
++static void OM_RealMemCopy( const char *source, char *destination, int nbytes )
+ {
+     char *dstend;
+     int *src;
+--- a/drivers/hisi/modem/oam/lt/acore/diag/diag_acore_common.c
++++ b/drivers/hisi/modem/oam/lt/acore/diag/diag_acore_common.c
+@@ -98,7 +98,7 @@
+ extern DIAG_TRANS_HEADER_STRU g_stBbpTransHead;
+ extern DIAG_TRANS_HEADER_STRU g_stPSTransHead;
+ 
+-struct wakeup_source diag_wakelock;
++static struct wakeup_source *diag_wakelock;
+ 
+ /*****************************************************************************
+   3 Function
+@@ -113,7 +113,7 @@
+  Output          : None
+  Return          : VOS_VOID
+ *****************************************************************************/
+-VOS_INT diag_ResetCcoreCB(DRV_RESET_CB_MOMENT_E enParam, int userdata)
++static VOS_INT diag_ResetCcoreCB(DRV_RESET_CB_MOMENT_E enParam, int userdata)
+ {
+     DRV_DIAG_TRANS_IND_STRU stResetMsg = {};
+     VOS_UINT32 ret = ERR_MSP_SUCCESS;
+@@ -162,7 +162,7 @@
+ }
+ 
+ 
+-VOS_UINT32 diag_AppAgentMsgProcInit(enum VOS_INIT_PHASE_DEFINE ip)
++static VOS_UINT32 diag_AppAgentMsgProcInit(enum VOS_INIT_PHASE_DEFINE ip)
+ {
+     VOS_UINT32 ret = ERR_MSP_SUCCESS;
+     VOS_CHAR * resetName = "DIAG";  /*C核单独复位的名字*/
+@@ -170,7 +170,10 @@
+ 
+     if(ip == VOS_IP_LOAD_CONFIG)
+     {
+-        wakeup_source_init(&diag_wakelock, "diag_wakelock");
++        if (!diag_wakelock)
++            diag_wakelock = wakeup_source_register(NULL, "diag_wakelock");
++        if (!diag_wakelock)
++            return VOS_ERR;
+         ret = (VOS_UINT32)mdrv_sysboot_register_reset_notify(resetName, (pdrv_reset_cbfun)diag_ResetCcoreCB, 0, resetLevel);
+         if(ret)
+         {
+@@ -216,7 +219,7 @@
+ 
+ 
+ 
+-VOS_VOID diag_DumpMsgInfo(VOS_UINT32 ulSenderPid, VOS_UINT32 ulMsgId, VOS_UINT32 ulSize)
++static VOS_VOID diag_DumpMsgInfo(VOS_UINT32 ulSenderPid, VOS_UINT32 ulMsgId, VOS_UINT32 ulSize)
+ {
+     VOS_UINT32 ulPtr = g_stDumpInfo.ulMsgCur;
+ 
+@@ -353,18 +356,18 @@
+     通过ulErrorLog的值判断是否进行errorlog的消息检查
+     后续函数扩展时需要注意
+ *****************************************************************************/
+-VOS_VOID diag_AppAgentMsgProc(MsgBlock* pMsgBlock)
++static VOS_VOID diag_AppAgentMsgProc(MsgBlock* pMsgBlock)
+ {
+     VOS_UINT32  ulErrorLog = ERR_MSP_CONTINUE; /* 见函数头中的注意事项的描述 */
+ 
+     /*入参判断*/
+-    if (NULL == pMsgBlock)
++    if (!pMsgBlock || !diag_wakelock)
+     {
+         return;
+     }
+ 
+     /*任务开始处理，不允许睡眠*/
+-    __pm_stay_awake(&diag_wakelock);
++    __pm_stay_awake(diag_wakelock);
+ 
+     diag_DumpMsgInfo(pMsgBlock->ulSenderPid, (*(VOS_UINT32*)pMsgBlock->aucValue), pMsgBlock->ulLength);
+ 
+@@ -411,7 +414,7 @@
+     }
+ 
+     /*任务开始结束，允许睡眠*/
+-    __pm_relax(&diag_wakelock);
++    __pm_relax(diag_wakelock);
+ 
+    return ;
+ }
+@@ -790,7 +793,7 @@
+ }
+ 
+ 
+-int diag_debug_open(struct inode *inode, struct file *filp)
++static int diag_debug_open(struct inode *inode, struct file *filp)
+ {
+ 	return 0;
+ }
+@@ -854,7 +857,7 @@
+     return ret;
+ }
+ 
+-long diag_debug_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
++static long diag_debug_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
+ {
+     return 0;
+ }
+@@ -922,7 +925,7 @@
+ }
+ 
+ 
+-VOS_VOID DIAG_DebugTransOn(VOS_UINT32 ulOn)
++static VOS_VOID DIAG_DebugTransOn(VOS_UINT32 ulOn)
+ {
+     if(0 == ulOn)
+     {
+--- a/drivers/hisi/modem/oam/lt/acore/diag/diag_cfg.c
++++ b/drivers/hisi/modem/oam/lt/acore/diag/diag_cfg.c
+@@ -600,7 +600,7 @@
+ 
+ 
+ 
+-VOS_UINT64 diag_GetFrameTime(VOS_VOID)
++static VOS_UINT64 diag_GetFrameTime(VOS_VOID)
+ {
+     VOS_UINT32 ultimelow = 0;
+     VOS_UINT32 ultimehigh= 0;
+@@ -653,6 +653,8 @@
+     return (VOS_UINT32)ret;
+ }
+ 
++VOS_VOID diag_OpenAllSwitch(VOS_VOID);
++
+ VOS_VOID diag_OpenAllSwitch(VOS_VOID)
+ {
+     VOS_UINT32 ulIndex = 0;
+--- a/drivers/hisi/modem/oam/lt/acore/diag/diag_msgapplog.c
++++ b/drivers/hisi/modem/oam/lt/acore/diag/diag_msgapplog.c
+@@ -123,7 +123,7 @@
+  History         :
+ 
+ *****************************************************************************/
+-VOS_UINT32 diag_AppLogMsgProc(DIAG_FRAME_INFO_STRU *pData)
++static VOS_UINT32 diag_AppLogMsgProc(DIAG_FRAME_INFO_STRU *pData)
+ {
+     VOS_UINT32 ulRet = ERR_MSP_INVALID_PARAMETER ;
+     VOS_UINT32 i = 0;
+--- a/drivers/hisi/modem/oam/lt/acore/diag/diag_msgbsp.c
++++ b/drivers/hisi/modem/oam/lt/acore/diag/diag_msgbsp.c
+@@ -106,13 +106,13 @@
+     return;
+ }
+ 
+-VOS_VOID diag_BspCmdListInit(VOS_VOID)
++static VOS_VOID diag_BspCmdListInit(VOS_VOID)
+ {
+     g_DiagHdsCmdNumA = DIAG_HDS_CMD_MAX;
+     mdrv_hds_get_cmdlist(g_DiagHdsCmdListA, &g_DiagHdsCmdNumA);
+ }
+ 
+-VOS_BOOL diag_BspIsAcoreCmd(VOS_UINT32 ulCmdId)
++static VOS_BOOL diag_BspIsAcoreCmd(VOS_UINT32 ulCmdId)
+ {
+     unsigned int i;
+ 
+@@ -131,7 +131,7 @@
+ }
+ 
+ 
+-VOS_BOOL diag_BspIsCcoreCmd(VOS_UINT32 ulCmdId)
++static VOS_BOOL diag_BspIsCcoreCmd(VOS_UINT32 ulCmdId)
+ {
+     unsigned int i;
+ 
+--- a/drivers/hisi/modem/oam/lt/acore/diag/diag_msgphy.c
++++ b/drivers/hisi/modem/oam/lt/acore/diag/diag_msgphy.c
+@@ -63,7 +63,7 @@
+ #define    THIS_FILE_ID        MSP_FILE_ID_DIAG_MSGDSP_C
+ 
+ 
+-VOS_UINT32 diag_GuDspTransProc(DIAG_FRAME_INFO_STRU *pData)
++static VOS_UINT32 diag_GuDspTransProc(DIAG_FRAME_INFO_STRU *pData)
+ {
+     VOS_UINT32 ulRet                    = ERR_MSP_SUCCESS;
+     DIAG_COMM_CNF_STRU stRttCnf         = {0};
+--- a/drivers/hisi/modem/oam/lt/acore/diag/diag_msgps.c
++++ b/drivers/hisi/modem/oam/lt/acore/diag/diag_msgps.c
+@@ -72,7 +72,7 @@
+ 
+ 
+ 
+-VOS_UINT32 diagPsTransProcEntry(DIAG_FRAME_INFO_STRU* pstReq)
++static VOS_UINT32 diagPsTransProcEntry(DIAG_FRAME_INFO_STRU* pstReq)
+ {
+     return diag_TransReqProcEntry(pstReq, &g_stPSTransHead);
+ }
+--- a/drivers/hisi/modem/ps/comm/comm/common/LOGFILTER/Src/PsLogFilterComm.c
++++ b/drivers/hisi/modem/ps/comm/comm/common/LOGFILTER/Src/PsLogFilterComm.c
+@@ -82,7 +82,7 @@
+ 
+ 
+ 
+-VOS_VOID* PS_OM_LocalCpuLayerMsgCommReplace
++static VOS_VOID* PS_OM_LocalCpuLayerMsgCommReplace
+ (
+     PS_OM_PER_PID_REG_CTRL_STRU    *pstLocalCpuPerPidCtrl,
+     VOS_VOID                                    *pMsg
+@@ -121,7 +121,7 @@
+ 
+ 
+ 
+-VOS_VOID* PS_OM_DiffCpuLayerMsgCommReplace
++static VOS_VOID* PS_OM_DiffCpuLayerMsgCommReplace
+ (
+     PS_OM_CPU_LAYER_MSG_FILTER_CTRL_STRU       *pstDiffCpuLayerMsgFilter,
+     MsgBlock                                   *pRevMsg
+@@ -211,7 +211,7 @@
+ 
+ 
+ 
+-VOS_UINT32 PS_OM_LayerMsgReplaceMemExpand
++static VOS_UINT32 PS_OM_LayerMsgReplaceMemExpand
+ (
+     VOS_UINT32                                  ulSendPid,
+     VOS_UINT16                                  usElementSize,
+@@ -253,7 +253,7 @@
+ }
+ 
+ 
+-VOS_UINT32 PS_OM_OnePidFilterFuncCommReg
++static VOS_UINT32 PS_OM_OnePidFilterFuncCommReg
+ (
+     VOS_UINT32                                  ulSendPid,
+     PS_OM_LAYER_MSG_REPLACE_CB                  pFunc,
+@@ -295,7 +295,7 @@
+ }
+ 
+ 
+-VOS_UINT32 PS_OM_LocalLayerMsgReplaceFuncCommReg
++static VOS_UINT32 PS_OM_LocalLayerMsgReplaceFuncCommReg
+ (
+     PS_OM_LAYER_MSG_REPLACE_CB                 pFunc,
+     PS_OM_LAYER_MSG_REPLACE_CTRL_STRU         *pstLayerMsgReplaceCtrl,
+@@ -340,7 +340,7 @@
+ 
+ 
+ 
+-VOS_UINT32 PS_OM_DiffCpuLayerMsgReplaceFuncCommReg
++static VOS_UINT32 PS_OM_DiffCpuLayerMsgReplaceFuncCommReg
+ (
+     PS_OM_LAYER_MSG_REPLACE_CB                  pFunc,
+     PS_OM_LAYER_MSG_REPLACE_CTRL_STRU          *pstLayerMsgReplaceCtrl,
+--- a/drivers/hisi/modem/ps/comm/comm/acore/LOGFILTER/Src/PsAcpuLogFilter.c
++++ b/drivers/hisi/modem/ps/comm/comm/acore/LOGFILTER/Src/PsAcpuLogFilter.c
+@@ -91,7 +91,7 @@
+ 
+ 
+ 
+-VOS_VOID* PS_OM_ACpuLayerMsgReplaceCB
++static VOS_VOID* PS_OM_ACpuLayerMsgReplaceCB
+ (
+     VOS_VOID                           *pMsg
+ )
+@@ -100,7 +100,7 @@
+ }
+ 
+ 
+-VOS_UINT32 PS_OM_ACpuLayerMsgReplaceMemFreeCB
++static VOS_UINT32 PS_OM_ACpuLayerMsgReplaceMemFreeCB
+ (
+     VOS_UINT32                          ulSendPid,
+     VOS_VOID                           *pAddr
+--- a/drivers/hisi/modem/ps/comm/comm/acore/PPP/Src/ppp_public.c
++++ b/drivers/hisi/modem/ps/comm/comm/acore/PPP/Src/ppp_public.c
+@@ -218,6 +218,8 @@
+ }
+ 
+ 
++VOS_UINT32 PPP_GenerateStatSum(VOS_VOID);
++
+ MODULE_EXPORTED VOS_UINT32 PPP_GenerateStatSum(VOS_VOID)
+ {
+ #if (FEATURE_ON == FEATURE_HARDWARE_HDLC_FUNC)
+--- a/drivers/hisi/modem/ps/comm/comm/acore/PPP/Src/hdlc_software.c
++++ b/drivers/hisi/modem/ps/comm/comm/acore/PPP/Src/hdlc_software.c
+@@ -73,7 +73,7 @@
+ VOS_BOOL                        g_PppIsIpMode = VOS_TRUE;
+ 
+ 
+-VOS_UINT32 PPP_HDLC_Encap(PPP_ID pppId, PPP_ZC_STRU *pstData, VOS_BOOL isPppMode)
++static VOS_UINT32 PPP_HDLC_Encap(PPP_ID pppId, PPP_ZC_STRU *pstData, VOS_BOOL isPppMode)
+ {
+     VOS_UINT16      proto;
+     VOS_UINT8      *head = PPP_ZC_GET_DATA_PTR(pstData);
+@@ -178,7 +178,7 @@
+     return delayProc;
+ }
+ 
+-VOS_UINT32 PPPA_DefMemAllocCB(VOS_UINT32 len, PppUplayerMem *buf)
++static VOS_UINT32 PPPA_DefMemAllocCB(VOS_UINT32 len, PppUplayerMem *buf)
+ {
+     PPP_ZC_STRU *mem = PPP_MemAlloc(len, PPP_ZC_UL_RESERVE_LEN);
+     if (mem == VOS_NULL_PTR) {
+@@ -190,7 +190,7 @@
+     return VOS_OK;
+ }
+ 
+-VOS_UINT32 PPPA_FrmMemAllocCB(VOS_UINT32 len, PppUplayerMem *buf)
++static VOS_UINT32 PPPA_FrmMemAllocCB(VOS_UINT32 len, PppUplayerMem *buf)
+ {
+     PPP_ZC_STRU *mem = PPP_MemAlloc(len, PPP_ZC_DL_RESERVE_LEN);
+     if (mem == VOS_NULL_PTR) {
+@@ -202,12 +202,12 @@
+     return VOS_OK;
+ }
+ 
+-VOS_VOID PPPA_DefMemFreeCB(PppUplayerMem *buf)
++static VOS_VOID PPPA_DefMemFreeCB(PppUplayerMem *buf)
+ {
+     PPP_MemFree((PPP_ZC_STRU*)buf->raw);
+ }
+ 
+-VOS_VOID PPPA_DefRsltProcCB(PppDecFrame *frm)
++static VOS_VOID PPPA_DefRsltProcCB(PppDecFrame *frm)
+ {
+     PPP_ZC_STRU     *mem = (PPP_ZC_STRU*)frm->buf.raw;
+ 
+--- a/drivers/hisi/modem/ps/comm/comm/acore/PPP/Src/ppp_atcmd.c
++++ b/drivers/hisi/modem/ps/comm/comm/acore/PPP/Src/ppp_atcmd.c
+@@ -187,6 +187,8 @@
+     return VOS_OK;
+ }
+ 
++VOS_UINT32 Ppp_ReleasePppReq ( PPP_ID usPppId);
++
+ VOS_UINT32 Ppp_ReleasePppReq ( PPP_ID usPppId)
+ {
+     if (PPPA_GetUsedFalg() != VOS_TRUE) {
+@@ -200,7 +202,7 @@
+     return VOS_OK;
+ }
+ 
+-VOS_UINT32 Ppp_ReleaseRawDataPppReq ( PPP_ID usPppId)
++static VOS_UINT32 Ppp_ReleaseRawDataPppReq ( PPP_ID usPppId)
+ {
+     if (PPPA_GetUsedFalg() != VOS_TRUE) {
+         return VOS_ERR;
+--- a/drivers/hisi/modem/ps/comm/comm/acore/PPP/Src/ppp_init.c
++++ b/drivers/hisi/modem/ps/comm/comm/acore/PPP/Src/ppp_init.c
+@@ -88,7 +88,7 @@
+ 
+ VOS_UINT8   g_logFilterCfg = VOS_TRUE;
+ 
+-VOS_VOID PPP_BindToCpu(VOS_VOID)
++static VOS_VOID PPP_BindToCpu(VOS_VOID)
+ {
+     struct cpumask          mask;
+ 
+@@ -107,7 +107,7 @@
+     }
+ }
+ 
+-VOS_VOID PPPA_ReadNv(VOS_VOID)
++static VOS_VOID PPPA_ReadNv(VOS_VOID)
+ {
+     VOS_UINT32                         ret;
+     NAS_NV_PRIVACY_FILTER_CFG_STRU     privacyFilterCfg = {0};
+@@ -128,12 +128,12 @@
+ }
+ 
+ 
+-VOS_UINT8 PPPA_GetPrivacyFilterCfg(VOS_VOID)
++static VOS_UINT8 PPPA_GetPrivacyFilterCfg(VOS_VOID)
+ {
+     return VOS_TRUE;
+ }
+ 
+-VOS_VOID* PPPA_FilterPppcPppaMsg(MsgBlock *msg)
++static VOS_VOID* PPPA_FilterPppcPppaMsg(MsgBlock *msg)
+ {
+     VOS_UINT32                          loop;
+     PPPC_PPPA_COMM_MSG_STRU            *commMsg = (PPPC_PPPA_COMM_MSG_STRU*)msg;
+@@ -165,7 +165,7 @@
+     return msg;
+ }
+ 
+-VOS_VOID* PPPA_FilterPppaPppcMsg(MsgBlock *msg)
++static VOS_VOID* PPPA_FilterPppaPppcMsg(MsgBlock *msg)
+ {
+     VOS_UINT32                          loop;
+     PPPC_PPPA_COMM_MSG_STRU            *commMsg = (PPPC_PPPA_COMM_MSG_STRU*)msg;
+@@ -197,14 +197,14 @@
+     return msg;
+ }
+ 
+-VOS_VOID PPPA_PppcLogFilterInit(VOS_VOID)
++static VOS_VOID PPPA_PppcLogFilterInit(VOS_VOID)
+ {
+     PS_OM_LayerMsgReplaceCBReg(PS_PID_APP_PPP, PPPA_FilterPppaPppcMsg);
+ 
+     PS_OM_LayerMsgReplaceCBReg(MSPS_PID_PPPC, PPPA_FilterPppcPppaMsg);
+ }
+ 
+-VOS_UINT32    APP_PPP_PidInit(enum VOS_INIT_PHASE_DEFINE InitPhase )
++static VOS_UINT32    APP_PPP_PidInit(enum VOS_INIT_PHASE_DEFINE InitPhase )
+ {
+     switch( InitPhase ) {
+         case   VOS_IP_LOAD_CONFIG:
+@@ -238,7 +238,7 @@
+     return VOS_OK;
+ }
+ 
+-VOS_VOID PppMsgTimerProc( struct MsgCB * pMsg )
++static VOS_VOID PppMsgTimerProc( struct MsgCB * pMsg )
+ {
+     REL_TIMER_MSG  *pPsMsg  = (REL_TIMER_MSG *)pMsg;
+ 
+@@ -249,7 +249,7 @@
+     }
+ }
+ 
+-VOS_VOID PPPA_RcvPppcNegoData(PPPC_PPPA_NEGO_DATA_STRU *negoData)
++static VOS_VOID PPPA_RcvPppcNegoData(PPPC_PPPA_NEGO_DATA_STRU *negoData)
+ {
+     PPP_ZC_STRU                        *mem = VOS_NULL_PTR;;
+     
+@@ -265,7 +265,7 @@
+     }
+ }
+ 
+-VOS_VOID PPPA_RcvPppcPdpActReq(PPPC_PPPA_PDP_ACTIVE_REQ *pMsg)
++static VOS_VOID PPPA_RcvPppcPdpActReq(PPPC_PPPA_PDP_ACTIVE_REQ *pMsg)
+ {
+     if (pMsg->ulLength != sizeof(PPPC_PPPA_PDP_ACTIVE_REQ)- VOS_MSG_HEAD_LENGTH) {
+         PPP_MNTN_LOG1(PS_PRINT_WARNING,"wrong ulLength!\n", pMsg->ulLength);
+@@ -275,7 +275,7 @@
+     At_RcvTeConfigInfoReq(PPPA_PPP_ID, &((pMsg)->config));
+ }
+ 
+-VOS_VOID PPPA_RcvPppcPppRelInd(PPPC_PPPA_COMM_MSG_STRU *pMsg)
++static VOS_VOID PPPA_RcvPppcPppRelInd(PPPC_PPPA_COMM_MSG_STRU *pMsg)
+ {
+     if (pMsg->ulLength != sizeof(PPPC_PPPA_COMM_MSG_STRU)- VOS_MSG_HEAD_LENGTH) {
+         PPP_MNTN_LOG1(PS_PRINT_WARNING,"wrong ulLength!\n", pMsg->ulLength);
+@@ -287,7 +287,7 @@
+     PPP_ReleaseHdlc(PPPA_PPP_ID);
+ }
+ 
+-VOS_VOID PPPA_RcvHdlcCfgInfo(PPPC_PPPA_HDLC_CFG_STRU *hdlcCfg)
++static VOS_VOID PPPA_RcvHdlcCfgInfo(PPPC_PPPA_HDLC_CFG_STRU *hdlcCfg)
+ {
+ #if (FEATURE_ON == FEATURE_HARDWARE_HDLC_FUNC)
+     HDLC_CFG_INFO_STRU saveCfg = {0};
+@@ -311,7 +311,7 @@
+ }
+ 
+ 
+-VOS_VOID PPPA_PppcMsgProc(struct MsgCB * pMsg)
++static VOS_VOID PPPA_PppcMsgProc(struct MsgCB * pMsg)
+ {
+     PPPC_PPPA_COMM_MSG_STRU            *commMsg = (PPPC_PPPA_COMM_MSG_STRU*)pMsg;
+ 
+@@ -333,7 +333,7 @@
+     }
+ }
+ 
+-VOS_VOID PPPA_PppaMsgProc(struct MsgCB* msg)
++static VOS_VOID PPPA_PppaMsgProc(struct MsgCB* msg)
+ {
+     PPP_InternalMsgHeader *ctrlOper = (PPP_InternalMsgHeader *)msg;
+ 
+@@ -346,7 +346,7 @@
+     }
+ }
+ 
+-VOS_VOID APP_PPP_MsgProc( struct MsgCB * pMsg )
++static VOS_VOID APP_PPP_MsgProc( struct MsgCB * pMsg )
+ {
+     if(pMsg == VOS_NULL_PTR) {
+         return;
+@@ -367,7 +367,7 @@
+     }
+ }
+ 
+-VOS_VOID APP_PPP_FidTask(VOS_UINT32 para1, VOS_UINT32 para2, VOS_UINT32 para3, VOS_UINT32 para4)
++static VOS_VOID APP_PPP_FidTask(VOS_UINT32 para1, VOS_UINT32 para2, VOS_UINT32 para3, VOS_UINT32 para4)
+ {
+     MsgBlock                           *pMsg          = VOS_NULL_PTR;
+     VOS_UINT32                          ulEvent       = 0;
+--- a/drivers/hisi/modem/ps/comm/comm/acore/PPP/Src/ppp_input.c
++++ b/drivers/hisi/modem/ps/comm/comm/acore/PPP/Src/ppp_input.c
+@@ -143,7 +143,7 @@
+ }
+ 
+ 
+-VOS_UINT32 PPP_GetRawDataByPassMode(VOS_VOID)
++static VOS_UINT32 PPP_GetRawDataByPassMode(VOS_VOID)
+ {
+     PPP_DATA_Q_CTRL_ST *dataQCtrl = PPPA_GET_DATAQ_CTRL();
+     
+@@ -157,6 +157,8 @@
+     dataQCtrl->rawDataByPass = ulRawDataByPassMode;
+ }
+ 
++VOS_UINT32 PPP_INPUT_GetDataCnt(VOS_VOID);
++
+ VOS_UINT32 PPP_INPUT_GetDataCnt(VOS_VOID)
+ {
+     PPP_DATA_Q_CTRL_ST *dataQCtrl = PPPA_GET_DATAQ_CTRL();
+@@ -165,7 +167,7 @@
+ }
+ 
+ 
+-VOS_VOID PPP_NotiFyProcData(PPP_DATA_Q_CTRL_ST *dataQCtrl)
++static VOS_VOID PPP_NotiFyProcData(PPP_DATA_Q_CTRL_ST *dataQCtrl)
+ {
+     VOS_ULONG           ulFlags     = 0UL;
+     
+@@ -182,7 +184,7 @@
+ }
+ 
+ 
+-VOS_UINT32 PPP_EnqueueData(PPP_ZC_STRU *pstImmZc, PPP_DATA_TYPE_ENUM_UINT8 enDataType, PPP_ID usPppId)
++static VOS_UINT32 PPP_EnqueueData(PPP_ZC_STRU *pstImmZc, PPP_DATA_TYPE_ENUM_UINT8 enDataType, PPP_ID usPppId)
+ {
+     PPP_DATA_Q_CTRL_ST *dataQCtrl   = PPPA_GET_DATAQ_CTRL();
+     PPP_ZC_QUEUE_STRU  *pstDataQ    = &(dataQCtrl->stDataQ);
+@@ -292,7 +294,7 @@
+ {
+     return g_pppUsed;
+ }
+-VOS_INT PPP_DlPacketProc(PPP_ID usPppId, IMM_ZC_STRU *pstImmZc)
++static VOS_INT PPP_DlPacketProc(PPP_ID usPppId, IMM_ZC_STRU *pstImmZc)
+ {
+     PPP_DATA_Q_STAT_ST *dataStat = PPPA_GET_STAT_ADDR();
+ 
+@@ -328,7 +330,7 @@
+     dataStat->ulDownlinkSndDataCnt++;
+ }
+ 
+-VOS_INT PPP_DlRawDataProc(PPP_ID usPppId, IMM_ZC_STRU *pstImmZc)
++static VOS_INT PPP_DlRawDataProc(PPP_ID usPppId, IMM_ZC_STRU *pstImmZc)
+ {
+     PPP_DATA_Q_STAT_ST *dataStat = PPPA_GET_STAT_ADDR();
+     
+@@ -485,7 +487,7 @@
+ 
+ #endif
+ 
+-VOS_VOID PPPA_SetNotifyFlag(VOS_UINT32 notifyFlag)
++static VOS_VOID PPPA_SetNotifyFlag(VOS_UINT32 notifyFlag)
+ {
+     VOS_ULONG           ulFlags     = 0UL;
+     PPP_DATA_Q_CTRL_ST *dataQCtrl   = PPPA_GET_DATAQ_CTRL();
+@@ -543,7 +545,7 @@
+ /* 目前为32K时钟，1s为32768个slice */
+ #define PPPA_SLICE_CNT_OF_ONE_SEC       32768
+ 
+-VOS_VOID PPPA_SendPppcNegoData(PPP_ZC_STRU *negoData, VOS_UINT16 proto)
++static VOS_VOID PPPA_SendPppcNegoData(PPP_ZC_STRU *negoData, VOS_UINT16 proto)
+ {
+     PPPC_PPPA_NEGO_DATA_STRU       *negoMsg = VOS_NULL_PTR;
+     VOS_UINT16                      msgLen = sizeof(PPPC_PPPA_NEGO_DATA_STRU) + PPP_ZC_GET_DATA_LEN(negoData);
+@@ -589,7 +591,7 @@
+ }
+ 
+ 
+-VOS_VOID PPP_FrameMntnInfo
++static VOS_VOID PPP_FrameMntnInfo
+ (
+     PPP_FRAME_MNTN_INFO_STRU *ptrPppMntnSt,
+     VOS_UINT16                usDataLen
+@@ -608,7 +610,7 @@
+     PPP_MNTN_TRACE_MSG(ptrPppMntnSt);
+ }
+ 
+-VOS_VOID PPP_TtfMemFrameMntnInfo
++static VOS_VOID PPP_TtfMemFrameMntnInfo
+ (
+     PPP_ZC_STRU *pstMem,
+     VOS_UINT16   usProto
+--- a/drivers/hisi/modem/ps/comm/comm/common/PPP/Src/ppp_rand.c
++++ b/drivers/hisi/modem/ps/comm/comm/common/PPP/Src/ppp_rand.c
+@@ -104,7 +104,7 @@
+    5 函数实现
+ ******************************************************************************/
+ 
+-VOS_UINT32 PPP_GenerateSeed
++static VOS_UINT32 PPP_GenerateSeed
+ (
+     VOS_UINT8                           aucSerial[],
+     VOS_UINT8                           ucSerialLen,
+@@ -146,7 +146,7 @@
+ }
+ 
+ 
+-VOS_VOID PPP_Get16ByteSerial
++static VOS_VOID PPP_Get16ByteSerial
+ (
+     VOS_UINT8                           aucSerial[]
+ )
+--- a/drivers/hisi/modem/ps/comm/comm/acore/NFEXT/IpsMntn.c
++++ b/drivers/hisi/modem/ps/comm/comm/acore/NFEXT/IpsMntn.c
+@@ -610,7 +610,7 @@
+ }
+ 
+ 
+-VOS_VOID IPS_MNTN_TraceSensitiveAdjustSwitch(IPS_MNTN_TRACE_CONFIG_REQ_STRU *pTraceCfg)
++static VOS_VOID IPS_MNTN_TraceSensitiveAdjustSwitch(IPS_MNTN_TRACE_CONFIG_REQ_STRU *pTraceCfg)
+ {
+     VOS_UINT8                           ucAdjustFlg = PS_FALSE;
+ 
+@@ -812,7 +812,7 @@
+ }
+ 
+ 
+-VOS_UINT32 IPS_MNTN_CheckNeedTraceIpInfo(const struct sk_buff *skb, TTF_MNTN_MSG_TYPE_ENUM_UINT16 enType)
++static VOS_UINT32 IPS_MNTN_CheckNeedTraceIpInfo(const struct sk_buff *skb, TTF_MNTN_MSG_TYPE_ENUM_UINT16 enType)
+ {
+     VOS_UINT32       ulRst;
+ 
+--- a/drivers/hisi/modem/tafnew/common/lib/src/MnMsgDecode.c
++++ b/drivers/hisi/modem/tafnew/common/lib/src/MnMsgDecode.c
+@@ -94,7 +94,7 @@
+ 
+ 
+ 
+-VOS_VOID *MN_MSG_AllocForLib(
++static VOS_VOID *MN_MSG_AllocForLib(
+     VOS_UINT32                          ulPid,
+     VOS_UINT32                          ulSize
+ )
+@@ -116,7 +116,7 @@
+ 
+ 
+ 
+-VOS_VOID MN_MSG_FreeForLib(
++static VOS_VOID MN_MSG_FreeForLib(
+     VOS_UINT32                          ulPid,
+     VOS_VOID                           *pAddr
+ )
+@@ -135,7 +135,7 @@
+ 
+ 
+ 
+-VOS_UINT32 MN_MSG_CheckUdl(
++static VOS_UINT32 MN_MSG_CheckUdl(
+     const MN_MSG_DCS_CODE_STRU         *pstDcsInfo,
+     VOS_UINT8                           ucUdl,
+     VOS_UINT32                          ulUserDataLen,
+@@ -188,7 +188,7 @@
+ 
+ 
+ 
+-VOS_UINT32 MN_MSG_CheckStaRptUdl(
++static VOS_UINT32 MN_MSG_CheckStaRptUdl(
+     const MN_MSG_DCS_CODE_STRU         *pstDcsInfo,
+     VOS_UINT8                           ucUdl,
+     VOS_UINT32                          ulUserDataLen
+@@ -320,7 +320,7 @@
+ 
+ 
+ 
+-VOS_UINT32  MSG_ConvertBcdNumberToAsciiWithCheckParaAvail(
++static VOS_UINT32  MSG_ConvertBcdNumberToAsciiWithCheckParaAvail(
+     const VOS_UINT8                    *pucBcdNumber,
+     VOS_UINT8                           ucBcdLen,
+     VOS_CHAR                           *pcAsciiNumber,
+@@ -374,7 +374,7 @@
+ }
+ 
+ 
+-VOS_UINT32  MSG_ConvertBcdNumberToAscii(
++static VOS_UINT32  MSG_ConvertBcdNumberToAscii(
+     const VOS_UINT8                    *pucBcdNumber,
+     VOS_UINT8                           ucBcdLen,
+     VOS_CHAR                           *pcAsciiNumber
+@@ -1147,6 +1147,12 @@
+ }
+ 
+ 
++VOS_UINT32 MN_MSG_Decode_UsimMsg(
++    VOS_UINT8                          *pucData,
++    VOS_UINT32                          ulLen,
++    MN_MSG_SUBMIT_LONG_STRU            *pstLongSubmit
++);
++
+ MODULE_EXPORTED VOS_UINT32 MN_MSG_Decode_UsimMsg(
+     VOS_UINT8                          *pucData,
+     VOS_UINT32                          ulLen,
+@@ -2232,7 +2238,7 @@
+         case 1:
+             /*Message Marked for Automatic Deletion Group*/
+             pstDcs->enMsgWaiting = MN_MSG_MSG_WAITING_AUTO_DELETE;
+-            /* fall through */
++            fallthrough;
+         case 0:
+ 
+             /*lint -e961*/
+@@ -2412,7 +2418,7 @@
+ }
+ 
+ 
+-MN_MSG_USER_HEADER_TYPE_STRU  *MSG_GetSpecIdUdhIe(
++static MN_MSG_USER_HEADER_TYPE_STRU  *MSG_GetSpecIdUdhIe(
+     VOS_UINT8                           ucNumofHeaders,                         /*number of user header*/
+     MN_MSG_USER_HEADER_TYPE_STRU        *pstUserDataHeader,
+     MN_MSG_UDH_TYPE_ENUM_U8             enHeaderID
+@@ -2454,6 +2460,12 @@
+     MN_MSG_DELIVER_STRU                 *pstSmsDeliverInfo,
+     MN_MSG_USER_HEADER_TYPE_STRU        *pstUserDataHeader,
+     MN_MSG_DELIVER_LONG_STRU            *pstLongDeliver
++);
++
++VOS_UINT32 MSG_FillMsgUdhEo(
++    MN_MSG_DELIVER_STRU                 *pstSmsDeliverInfo,
++    MN_MSG_USER_HEADER_TYPE_STRU        *pstUserDataHeader,
++    MN_MSG_DELIVER_LONG_STRU            *pstLongDeliver
+ )
+ {
+     MN_MSG_USER_HEADER_TYPE_STRU        *pstLongUserDataHeader;                 /*detail of user header*/
+@@ -2485,6 +2497,12 @@
+     return MN_ERR_NO_ERROR;
+ }
+ 
++
++VOS_UINT32 MSG_FillMsgUdhCc(
++    MN_MSG_DELIVER_STRU                 *pstSmsDeliverInfo,
++    MN_MSG_USER_HEADER_TYPE_STRU        *pstUserDataHeader,
++    MN_MSG_DELIVER_LONG_STRU            *pstLongDeliver
++);
+ 
+ VOS_UINT32 MSG_FillMsgUdhCc(
+     MN_MSG_DELIVER_STRU                 *pstSmsDeliverInfo,
+@@ -2525,6 +2543,14 @@
+ */
+ /* MSG_FillLongMsg MSG_FillLongMsgUdh */
+ 
++
++VOS_UINT32   MN_MSG_ParseConcatenateMsg(
++    VOS_UINT8                           ucNum,
++    const MN_MSG_RAW_TS_DATA_STRU       *pstRawData,
++    MN_MSG_CONCENTRATE_MSG_ATTR         *pstConcentrateMsgAttr,
++    MN_MSG_DELIVER_STRU                 *pstSmsDeliverInfo,
++    VOS_UINT8                           *pucQueueMsg
++);
+ 
+ VOS_UINT32   MN_MSG_ParseConcatenateMsg(
+     VOS_UINT8                           ucNum,
+@@ -2710,6 +2736,14 @@
+ }
+ 
+ 
++VOS_UINT32 MN_MSG_GetSubmitUserDataInfoForStk(
++    MN_MSG_SUBMIT_STRU                 *pstSmsSubmitInfo,
++    MN_MSG_RAW_TS_DATA_STRU            *pstTsRawData,
++    VOS_UINT8                          *pucUserDataLen,
++    VOS_UINT8                          *pucUdhl,
++    VOS_UINT32                          ulPos
++);
++
+ MODULE_EXPORTED VOS_UINT32 MN_MSG_GetSubmitUserDataInfoForStk(
+     MN_MSG_SUBMIT_STRU                 *pstSmsSubmitInfo,
+     MN_MSG_RAW_TS_DATA_STRU            *pstTsRawData,
+--- a/drivers/hisi/modem/tafnew/common/lib/src/MnMsgEncode.c
++++ b/drivers/hisi/modem/tafnew/common/lib/src/MnMsgEncode.c
+@@ -1690,7 +1690,7 @@
+         case MN_MSG_MSG_WAITING_AUTO_DELETE:
+             /*bit7 bit6*/
+             ucDcs = 0x40;
+-            /* fall through */
++            fallthrough;
+         case MN_MSG_MSG_WAITING_NONE:/*00xx 01xx*/
+             /* Bit 5  if set to 0, indicates the text is uncompressed */
+             MSG_SET_COMPRESSED(ucDcs, pstDcs->bCompressed);
+@@ -1821,7 +1821,7 @@
+ }
+ 
+ 
+-VOS_UINT32   MSG_RequireSegment(
++static VOS_UINT32   MSG_RequireSegment(
+     const MN_MSG_SUBMIT_LONG_STRU       *pstLongSubmit
+ )
+ {
+--- a/drivers/hisi/modem/tafnew/common/lib/src/MnMsgCbEncDec.c
++++ b/drivers/hisi/modem/tafnew/common/lib/src/MnMsgCbEncDec.c
+@@ -139,7 +139,7 @@
+ *****************************************************************************/
+ 
+ 
+-MN_MSG_CBLANG_ENUM_U8 MN_MSG_Iso639LangToDef(
++static MN_MSG_CBLANG_ENUM_U8 MN_MSG_Iso639LangToDef(
+     MN_MSG_ISO639_LANG_ENUM_U16         enIso639Lang
+ )
+ {
+--- a/drivers/hisi/modem/tafnew/common/lib/src/GuNasLogFilter.c
++++ b/drivers/hisi/modem/tafnew/common/lib/src/GuNasLogFilter.c
+@@ -313,7 +313,7 @@
+ #if (OSA_CPU_ACPU == VOS_OSA_CPU)
+ 
+ 
+-VOS_UINT32 GUNAS_ATCmdFilter(
++static VOS_UINT32 GUNAS_ATCmdFilter(
+     VOS_UINT8                          *pucATData,
+     VOS_UINT16                          usLen
+ )
+@@ -522,7 +522,7 @@
+ 
+ #if (OSA_CPU_ACPU == VOS_OSA_CPU)
+ 
+-VOS_VOID  *NAS_OM_LogFilterImsaAtMtStatesIndMsgAcpu(VOS_VOID *pMsg)
++static VOS_VOID  *NAS_OM_LogFilterImsaAtMtStatesIndMsgAcpu(VOS_VOID *pMsg)
+ {
+     IMSA_AT_MT_STATES_IND_STRU          *pstSrcImsaAtMsg = VOS_NULL_PTR;
+     IMSA_AT_MT_STATES_IND_STRU          *pstDstImsaAtMsg = VOS_NULL_PTR;
+@@ -550,7 +550,7 @@
+ }
+ 
+ 
+-VOS_VOID  *NAS_OM_LogFilterImsaAtVolteImpuCnfMsgAcpu(VOS_VOID *pMsg)
++static VOS_VOID  *NAS_OM_LogFilterImsaAtVolteImpuCnfMsgAcpu(VOS_VOID *pMsg)
+ {
+     IMSA_AT_VOLTEIMPU_QRY_CNF_STRU          *pstSrcImsaAtMsg = VOS_NULL_PTR;
+     IMSA_AT_VOLTEIMPU_QRY_CNF_STRU          *pstDstImsaAtMsg = VOS_NULL_PTR;
+@@ -616,7 +616,7 @@
+ }
+ 
+ 
+-VOS_VOID *NAS_OM_LogFilterImsaAtMsgAcpu(
++static VOS_VOID *NAS_OM_LogFilterImsaAtMsgAcpu(
+     struct MsgCB                       *pMsg
+ )
+ {
+--- a/drivers/hisi/modem/tafnew/common/lib/src/TafLogPrivacyMatch.c
++++ b/drivers/hisi/modem/tafnew/common/lib/src/TafLogPrivacyMatch.c
+@@ -81,7 +81,7 @@
+   3 函数实现
+ *****************************************************************************/
+ 
+-VOS_UINT32 TAF_AppMnCallBackCsCallIsNeedLogPrivacy(
++static VOS_UINT32 TAF_AppMnCallBackCsCallIsNeedLogPrivacy(
+     MN_CALL_EVENT_ENUM_U32              enEvtId
+ )
+ {
+@@ -3679,7 +3679,7 @@
+ 
+ 
+ 
+-VOS_UINT32 TAF_MSG_IsNeedPrivacyEventToApp(
++static VOS_UINT32 TAF_MSG_IsNeedPrivacyEventToApp(
+     VOS_UINT32                          ulEvent
+ )
+ {
+--- a/drivers/hisi/modem/tafnew/acore/at/src/AtCmdFtmProc.c
++++ b/drivers/hisi/modem/tafnew/acore/at/src/AtCmdFtmProc.c
+@@ -2017,7 +2017,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_CheckJDCfgGsmPara(VOS_VOID)
++static VOS_UINT32 AT_CheckJDCfgGsmPara(VOS_VOID)
+ {
+     MODEM_ID_ENUM_UINT16                enModemId;
+ 
+@@ -2053,7 +2053,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_CheckJDCfgWcdmaPara(VOS_VOID)
++static VOS_UINT32 AT_CheckJDCfgWcdmaPara(VOS_VOID)
+ {
+     MODEM_ID_ENUM_UINT16                enModemId;
+ 
+@@ -2101,7 +2101,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_CheckJDCfgLtePara(VOS_VOID)
++static VOS_UINT32 AT_CheckJDCfgLtePara(VOS_VOID)
+ {
+     MODEM_ID_ENUM_UINT16                enModemId;
+ 
+@@ -2149,7 +2149,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_CheckJDCfgPara(VOS_VOID)
++static VOS_UINT32 AT_CheckJDCfgPara(VOS_VOID)
+ {
+     VOS_UINT32                          ulRst = VOS_ERR;
+ 
+@@ -2182,7 +2182,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_ProcJDCfgPara(AT_MTA_SET_JAM_DETECT_REQ_STRU *pstAtCmd)
++static VOS_UINT32 AT_ProcJDCfgPara(AT_MTA_SET_JAM_DETECT_REQ_STRU *pstAtCmd)
+ {
+     /* 获取GUL制式下，干扰检测配置参数 */
+     pstAtCmd->ucMode = AT_MTA_JAM_DETECT_MODE_UPDATE;
+@@ -2963,7 +2963,7 @@
+ }
+ 
+ 
+-VOS_VOID AT_ConvertRssiLevel(VOS_INT16 sRssiValue, VOS_UINT8 *pucRssiLevel)
++static VOS_VOID AT_ConvertRssiLevel(VOS_INT16 sRssiValue, VOS_UINT8 *pucRssiLevel)
+ {
+     if(AT_HCSQ_VALUE_INVALID <= sRssiValue)
+     {
+--- a/drivers/hisi/modem/tafnew/acore/at/src/AtDeviceCmd.c
++++ b/drivers/hisi/modem/tafnew/acore/at/src/AtDeviceCmd.c
+@@ -878,7 +878,7 @@
+ }
+ 
+ 
+-VOS_INT32 AT_SetSecDbgState(VOS_VOID)
++static VOS_INT32 AT_SetSecDbgState(VOS_VOID)
+ {
+     VOS_INT32               usResult;
+ 
+@@ -1491,7 +1491,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_WriteWiWep(
++static VOS_UINT32 AT_WriteWiWep(
+     VOS_UINT32                          ulIndex,
+     VOS_UINT8                           aucWiWep[],
+     VOS_UINT16                          usWiWepLen,
+@@ -2250,7 +2250,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_ExistSpecificPortChange(
++static VOS_UINT32 AT_ExistSpecificPortChange(
+     VOS_UINT8                           ucPortType,
+     VOS_UINT8                           aucOldRewindPortStyle[],
+     VOS_UINT8                           aucNewRewindPortStyle[]
+@@ -2471,7 +2471,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_NVWRGetItemValue( VOS_UINT8 *pucPara,  VOS_UINT8 *pucValue,  VOS_UINT8 **pucParaDst)
++static VOS_UINT32 AT_NVWRGetItemValue( VOS_UINT8 *pucPara,  VOS_UINT8 *pucValue,  VOS_UINT8 **pucParaDst)
+ {
+     VOS_UINT32                          ulTmp = 0;
+     VOS_UINT8                          *pucStart = pucPara;
+@@ -2669,6 +2669,8 @@
+ }
+ 
+ 
++
++VOS_VOID AT_GetNvRdDebug(VOS_VOID);
+ 
+ VOS_VOID AT_GetNvRdDebug(VOS_VOID)
+ {
+--- a/drivers/hisi/modem/tafnew/acore/at/src/AtMntn.c
++++ b/drivers/hisi/modem/tafnew/acore/at/src/AtMntn.c
+@@ -763,6 +763,8 @@
+ #endif
+ 
+ 
++VOS_VOID AT_ShowModemDataStats(VOS_VOID);
++
+ VOS_VOID AT_ShowModemDataStats(VOS_VOID)
+ {
+     PS_PRINTF_INFO("MODEM UL DATA STATS                 \n");
+@@ -781,6 +783,8 @@
+     return;
+ }
+ 
++
++VOS_VOID AT_ShowPsEntityInfo(VOS_UINT8 ucCallId);
+ 
+ VOS_VOID AT_ShowPsEntityInfo(VOS_UINT8 ucCallId)
+ {
+@@ -857,6 +861,8 @@
+ }
+ 
+ 
++VOS_VOID AT_ShowPsFcIdState(VOS_UINT32 ulFcid);
++
+ VOS_VOID AT_ShowPsFcIdState(VOS_UINT32 ulFcid)
+ {
+     if (ulFcid >= FC_ID_BUTT)
+@@ -875,6 +881,8 @@
+ 
+ 
+ 
++VOS_VOID AT_ShowAllClientState(VOS_VOID);
++
+ VOS_VOID AT_ShowAllClientState(VOS_VOID)
+ {
+     VOS_UINT8                           i;
+@@ -893,6 +901,8 @@
+ }
+ 
+ 
++VOS_VOID AT_SetClientState(VOS_UINT8 ucIndex, VOS_UINT8 ucState);
++
+ VOS_VOID AT_SetClientState(VOS_UINT8 ucIndex, VOS_UINT8 ucState)
+ {
+     if ((ucIndex >= AT_MAX_CLIENT_NUM)||(ucState > AT_FW_CLIENT_STATUS_PEND))
+@@ -906,6 +916,8 @@
+ }
+ 
+ 
++VOS_VOID AT_SetClientMode(VOS_UINT8 ucIndex, VOS_UINT8 ucMode);
++
+ VOS_VOID AT_SetClientMode(VOS_UINT8 ucIndex, VOS_UINT8 ucMode)
+ {
+     if ((ucIndex >= AT_MAX_CLIENT_NUM)||(ucMode > AT_ONLINE_CMD_MODE))
+@@ -918,6 +930,8 @@
+     return;
+ }
+ 
++
++VOS_VOID AT_ShowUsedClient(VOS_VOID);
+ 
+ VOS_VOID AT_ShowUsedClient(VOS_VOID)
+ {
+@@ -962,6 +976,8 @@
+ 
+ #if (FEATURE_ON == FEATURE_IPV6)
+ 
++VOS_VOID AT_ShowIPv6IIDMgrInfo(VOS_VOID);
++
+ VOS_VOID AT_ShowIPv6IIDMgrInfo(VOS_VOID)
+ {
+ 
+@@ -998,6 +1014,8 @@
+ }
+ #endif
+ 
++
++VOS_VOID AT_Help(VOS_VOID);
+ 
+ VOS_VOID AT_Help(VOS_VOID)
+ {
+@@ -1021,6 +1039,8 @@
+ }
+ 
+ 
++VOS_VOID AT_ShowCurrentDataSys(VOS_UINT16 usModemId);
++
+ VOS_VOID AT_ShowCurrentDataSys(VOS_UINT16 usModemId)
+ {
+     TAF_PS_DATA_SYSTEM_STATUS_STRU     *pstDataSystemStatus = VOS_NULL_PTR;
+--- a/drivers/hisi/modem/tafnew/acore/at/src/AtMsgPrint.c
++++ b/drivers/hisi/modem/tafnew/acore/at/src/AtMsgPrint.c
+@@ -140,7 +140,7 @@
+ }
+ 
+ 
+-TAF_VOID AT_StubClearSpecificAutoRelyMsg(
++static TAF_VOID AT_StubClearSpecificAutoRelyMsg(
+     VOS_UINT8                           ucClientIndex,
+     TAF_UINT32                          ulBufferIndex
+ )
+@@ -329,7 +329,7 @@
+ }
+ 
+ 
+-TAF_UINT32 At_GetAbsoluteTime(
++static TAF_UINT32 At_GetAbsoluteTime(
+     TAF_UINT8                           *pucTimeStr,
+     TAF_UINT16                          usTimeStrLen,
+     MN_MSG_TIMESTAMP_STRU               *pstAbsoluteTime
+@@ -447,7 +447,7 @@
+ }
+ 
+ 
+-VOS_UINT32  AT_SetAbsoluteValidPeriod(
++static VOS_UINT32  AT_SetAbsoluteValidPeriod(
+     VOS_UINT8                           ucIndex,
+     TAF_UINT8                          *pucPara,
+     TAF_UINT16                          usParaLen,
+@@ -493,7 +493,7 @@
+ }
+ 
+ 
+-VOS_UINT32  AT_SetRelativeValidPeriod(
++static VOS_UINT32  AT_SetRelativeValidPeriod(
+     VOS_UINT8                           ucIndex,
+     TAF_UINT8                          *pucPara,
+     TAF_UINT16                          usParaLen,
+@@ -630,7 +630,7 @@
+ }
+ 
+ 
+-TAF_VOID At_GetMsgFoValue(
++static TAF_VOID At_GetMsgFoValue(
+     MN_MSG_TS_DATA_INFO_STRU            *pstTsDataInfo,
+     TAF_UINT8                           *pucFo
+ )
+@@ -854,7 +854,7 @@
+ 
+ 
+ 
+-VOS_UINT32 AT_BcdAddrToAscii(
++static VOS_UINT32 AT_BcdAddrToAscii(
+     MN_MSG_BCD_ADDR_STRU                *pstBcdAddr,
+     MN_MSG_ASCII_ADDR_STRU              *pstAsciiAddr
+ )
+@@ -970,7 +970,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_ChkSmsNumType(
++static VOS_UINT32 AT_ChkSmsNumType(
+     MN_MSG_TON_ENUM_U8                  enNumType
+ )
+ {
+@@ -978,7 +978,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_ChkSmsNumPlan(
++static VOS_UINT32 AT_ChkSmsNumPlan(
+     MN_MSG_NPI_ENUM_U8                  enNumPlan
+ )
+ {
+@@ -986,7 +986,7 @@
+ }
+ 
+ 
+-VOS_UINT32  AT_AsciiToBcdCode(
++static VOS_UINT32  AT_AsciiToBcdCode(
+     VOS_CHAR                            cAsciiCode,
+     VOS_UINT8                          *pucBcdCode
+ )
+@@ -1096,7 +1096,7 @@
+ }
+ 
+ 
+-VOS_UINT32  AT_BcdToAsciiCode(
++static VOS_UINT32  AT_BcdToAsciiCode(
+     VOS_UINT8                           ucBcdCode,
+     VOS_CHAR                            *pcAsciiCode
+ )
+@@ -1533,7 +1533,7 @@
+ }
+ 
+ 
+-TAF_VOID At_GetCpmsMemStatus(
++static TAF_VOID At_GetCpmsMemStatus(
+     VOS_UINT8                           ucIndex,
+     MN_MSG_MEM_STORE_ENUM_U8            enMemType,
+     TAF_UINT32                          *pulTotalRec,
+@@ -1615,7 +1615,7 @@
+ }
+ 
+ 
+-TAF_UINT8 *At_GetCpmsMemTypeStr(
++static TAF_UINT8 *At_GetCpmsMemTypeStr(
+     MN_MSG_MEM_STORE_ENUM_U8            enMemType
+ )
+ {
+@@ -1695,7 +1695,7 @@
+ }
+ 
+ 
+-TAF_VOID AT_PrintTimeZone(
++static TAF_VOID AT_PrintTimeZone(
+     TAF_INT8                            cTimezone,
+     TAF_UINT8                           *pucDst,
+     TAF_UINT16                          *pusLength
+--- a/drivers/hisi/modem/tafnew/acore/at/src/AtMtCommFun.c
++++ b/drivers/hisi/modem/tafnew/acore/at/src/AtMtCommFun.c
+@@ -281,7 +281,7 @@
+   3 旧设置函数实现
+ *****************************************************************************/
+ 
+-VOS_UINT32  At_CheckSupportFChanRat(VOS_VOID)
++static VOS_UINT32  At_CheckSupportFChanRat(VOS_VOID)
+ {
+     if ((AT_RAT_MODE_GSM != gastAtParaList[0].ulParaValue)
+      && (AT_RAT_MODE_EDGE != gastAtParaList[0].ulParaValue)
+@@ -299,7 +299,7 @@
+ }
+ 
+ 
+-VOS_UINT32  At_CheckWifiFChanPara(VOS_VOID)
++static VOS_UINT32  At_CheckWifiFChanPara(VOS_VOID)
+ {
+     if (((AT_RAT_MODE_WIFI == gastAtParaList[0].ulParaValue) && (AT_BAND_WIFI != gastAtParaList[1].ulParaValue))
+       ||((AT_BAND_WIFI == gastAtParaList[1].ulParaValue)&&(AT_RAT_MODE_WIFI != gastAtParaList[0].ulParaValue)))
+@@ -415,7 +415,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_SetWifiFwavePara(VOS_VOID)
++static VOS_UINT32 AT_SetWifiFwavePara(VOS_VOID)
+ {
+     VOS_CHAR                        acCmd[200] = {0};
+     
+@@ -537,7 +537,7 @@
+ }
+ 
+ 
+-VOS_UINT32 At_CheckFTxonPara(VOS_UINT8 ucSwitch)
++static VOS_UINT32 At_CheckFTxonPara(VOS_UINT8 ucSwitch)
+ {
+     if (ucSwitch > AT_DSP_RF_SWITCH_ON)
+     {
+@@ -717,7 +717,7 @@
+ }
+ 
+ 
+-VOS_UINT32  AT_ProcTSelRfWifiPara(VOS_VOID)
++static VOS_UINT32  AT_ProcTSelRfWifiPara(VOS_VOID)
+ {
+ 
+     if ( BSP_MODULE_SUPPORT == mdrv_misc_support_check(BSP_MODULE_TYPE_WIFI) )
+@@ -739,7 +739,7 @@
+ }
+ 
+ 
+-VOS_UINT32  AT_ProcTSelRfWDivPara(VOS_UINT8 ucIndex)
++static VOS_UINT32  AT_ProcTSelRfWDivPara(VOS_UINT8 ucIndex)
+ {
+     if (DRV_AGENT_DSP_RF_SWITCH_ON != g_stAtDevCmdCtrl.ucRxOnOff)
+     {
+@@ -759,7 +759,7 @@
+ }
+ 
+ 
+-VOS_UINT32  AT_ProcTSelRfWPriPara(VOS_UINT8 ucIndex)
++static VOS_UINT32  AT_ProcTSelRfWPriPara(VOS_UINT8 ucIndex)
+ {
+     if (DRV_AGENT_DSP_RF_SWITCH_ON != g_stAtDevCmdCtrl.ucRxOnOff)
+     {
+--- a/drivers/hisi/modem/tafnew/acore/at/src/AtMtMsgProc.c
++++ b/drivers/hisi/modem/tafnew/acore/at/src/AtMtMsgProc.c
+@@ -900,6 +900,8 @@
+ }
+ 
+ 
++VOS_VOID At_RfFpowdetTCnfProc(PHY_AT_POWER_DET_CNF_STRU *pstMsg);
++
+ VOS_VOID At_RfFpowdetTCnfProc(PHY_AT_POWER_DET_CNF_STRU *pstMsg)
+ {
+     VOS_UINT8                           ucIndex;
+@@ -968,6 +970,8 @@
+     return VOS_OK;
+ }
+ 
++
++VOS_VOID At_RfPllStatusCnfProc(PHY_AT_RF_PLL_STATUS_CNF_STRU *pstMsg);
+ 
+ VOS_VOID At_RfPllStatusCnfProc(PHY_AT_RF_PLL_STATUS_CNF_STRU *pstMsg)
+ {
+--- a/drivers/hisi/modem/tafnew/acore/tafapi/src/TafXsmsApi.c
++++ b/drivers/hisi/modem/tafnew/acore/tafapi/src/TafXsmsApi.c
+@@ -67,7 +67,7 @@
+ *****************************************************************************/
+ #if (FEATURE_ON == FEATURE_UE_MODE_CDMA)
+ 
+-VOS_UINT32 TAF_XSMS_GetReceiverPid(MN_CLIENT_ID_T  ClientId, VOS_UINT32 *pulReceiverPid)
++static VOS_UINT32 TAF_XSMS_GetReceiverPid(MN_CLIENT_ID_T  ClientId, VOS_UINT32 *pulReceiverPid)
+ {
+ #if ( MULTI_MODEM_NUMBER > 1 )
+     MODEM_ID_ENUM_UINT16    enModemID;
+--- a/drivers/hisi/modem/tafnew/acore/bastet/src/BastetInit.c
++++ b/drivers/hisi/modem/tafnew/acore/bastet/src/BastetInit.c
+@@ -91,7 +91,7 @@
+ }
+ 
+ 
+-VOS_VOID BASTET_CommProcMsg(MsgBlock* pMsg)
++static VOS_VOID BASTET_CommProcMsg(MsgBlock* pMsg)
+ {
+     if (VOS_NULL_PTR == pMsg)
+     {
+--- a/drivers/hisi/modem/tafnew/acore/bastet/src/BastetComm.c
++++ b/drivers/hisi/modem/tafnew/acore/bastet/src/BastetComm.c
+@@ -250,7 +250,7 @@
+ /*lint +e429*/
+ 
+ 
+-void bastet_comm_recv(MsgBlock *pMsg)
++static void bastet_comm_recv(MsgBlock *pMsg)
+ {
+     u32  len;
+     BST_ACOM_MSG_STRU  *pTmpMsg;
+@@ -634,6 +634,8 @@
+ extern void Emcom_Ind_Modem_Support(u8 ucState);
+ #endif
+ 
++int bastet_comm_write(u8 *msg, u32 len, u32 type);
++
+ int bastet_comm_write(u8 *msg, u32 len, u32 type)
+ {
+     BST_ACOM_MSG_STRU *pMsg = NULL;
+@@ -696,7 +698,7 @@
+ #endif
+ 
+ 
+-void bastet_comm_recv(MsgBlock *pMsg)
++static void bastet_comm_recv(MsgBlock *pMsg)
+ {
+     u32                 len;
+     BST_ACOM_MSG_STRU  *pTmpMsg;
+@@ -740,6 +742,8 @@
+ /*
+  * Get modem id and rab id.
+  */
++int get_modem_rab_id(struct bst_modem_rab_id *info);
++
+ int get_modem_rab_id(struct bst_modem_rab_id *info)
+ {
+     BST_RNIC_MODEM_INFO_STRU stModemInfo;
+@@ -769,7 +773,7 @@
+     return 0;
+ }
+ 
+-void bastet_comm_init(void)
++static void bastet_comm_init(void)
+ {
+     BASTET_CommRegRecvCallBack((RECV_MSG_PROC)bastet_comm_recv);
+ }
+--- a/drivers/hisi/modem/tafnew/acore/at/src/at_lte_ct_proc.c
++++ b/drivers/hisi/modem/tafnew/acore/at/src/at_lte_ct_proc.c
+@@ -243,7 +243,7 @@
+     ulRst = atSendFtmDataMsg(I0_MSP_SYS_FTM_PID, ID_MSG_FTM_RD_FPLLSTATUS_REQ,ucClientId, (VOS_VOID*)(&stFPLLSTATUSQryReq), sizeof(stFPLLSTATUSQryReq));
+     if(AT_SUCCESS == ulRst)
+     {
+-        gastAtClientTab[ucClientId].CmdCurrentOpt = AT_CMD_FPLLSTATUS_READ;
++        gastAtClientTab[ucClientId].CmdCurrentOpt = (AT_CMD_CURRENT_OPT_ENUM)AT_CMD_FPLLSTATUS_READ;
+         return AT_WAIT_ASYNC_RETURN;
+     }
+ 
+--- a/drivers/hisi/modem/tafnew/acore/at/src/at_lte_eventreport.c
++++ b/drivers/hisi/modem/tafnew/acore/at/src/at_lte_eventreport.c
+@@ -91,7 +91,7 @@
+  */
+ /*按照V1中的#define MSP_HAVE_AT_RSSI_REPORT修改的
+  */
+-VOS_UINT32 atCsqInfoIndProc(VOS_VOID *pMsgBlock)
++static VOS_UINT32 atCsqInfoIndProc(VOS_VOID *pMsgBlock)
+ {
+     L4A_CSQ_INFO_IND_STRU* pCsqInfo = NULL;
+     VOS_UINT16 usLength = 0;
+@@ -232,7 +232,7 @@
+     return g_ulAntennaLevel;
+ }
+ 
+-VOS_UINT32 at_CsqInfoProc(VOS_VOID *pMsgBlock,AT_ANLEVEL_INFO_CNF_STRU* pAnlevelAnqueryInfo)
++static VOS_UINT32 at_CsqInfoProc(VOS_VOID *pMsgBlock,AT_ANLEVEL_INFO_CNF_STRU* pAnlevelAnqueryInfo)
+ {
+     VOS_UINT32 ulResult = ERR_MSP_SUCCESS;
+     L4A_CSQ_INFO_IND_STRU* pCsqInfo = NULL;
+@@ -292,7 +292,7 @@
+     return ulResult;
+ }
+ 
+-VOS_UINT32 atAnlevelInfoIndProc(VOS_VOID *pMsgBlock)
++static VOS_UINT32 atAnlevelInfoIndProc(VOS_VOID *pMsgBlock)
+ {
+   VOS_UINT16 usLength = 0;
+   VOS_UINT32 ulResult =0;
+@@ -325,7 +325,7 @@
+   return AT_FW_CLIENT_STATUS_READY;
+ }
+ 
+-VOS_UINT32 atSetAnlevelCnfSameProc(VOS_VOID *pMsgBlock)
++static VOS_UINT32 atSetAnlevelCnfSameProc(VOS_VOID *pMsgBlock)
+ {
+     VOS_UINT16 usLength = 0;
+     VOS_UINT32 ulResult =0;
+@@ -388,7 +388,7 @@
+ 
+ /*这个函数跟AT命令表中的函数名字相同，是不是要重新改名字
+  */
+-VOS_UINT32 atSetCsqCnfSameProc(VOS_VOID *pMsgBlock)
++static VOS_UINT32 atSetCsqCnfSameProc(VOS_VOID *pMsgBlock)
+ {
+     L4A_CSQ_INFO_CNF_STRU * pstSetCsqCnf = NULL;
+     VOS_UINT8 ucRssiValue = 0;
+@@ -439,7 +439,7 @@
+     return AT_FW_CLIENT_STATUS_READY;
+ }
+ 
+-VOS_UINT32 atCerssiInfoIndProc(VOS_VOID *pMsgBlock)
++static VOS_UINT32 atCerssiInfoIndProc(VOS_VOID *pMsgBlock)
+ {
+     L4A_CSQ_INFO_IND_STRU * pCerssi = NULL;
+     VOS_UINT16 usLength = 0;
+@@ -456,7 +456,7 @@
+     return AT_FW_CLIENT_STATUS_READY;
+ }
+ 
+-VOS_UINT32 atCerssiInfoCnfProc(VOS_VOID *pMsgBlock)
++static VOS_UINT32 atCerssiInfoCnfProc(VOS_VOID *pMsgBlock)
+ {
+     L4A_CSQ_INFO_CNF_STRU * pCerssi = NULL;
+     VOS_UINT16 usLength = 0;
+@@ -515,14 +515,14 @@
+ /******************************************************************************
+  */
+ 
+-VOS_UINT32 atSysModeIndProc(VOS_VOID *pMsgBlock)
++static VOS_UINT32 atSysModeIndProc(VOS_VOID *pMsgBlock)
+ {
+     return AT_FW_CLIENT_STATUS_READY;
+ }
+ 
+ 
+ 
+-VOS_UINT32 atLwclashCnfProc(VOS_VOID *pMsgBlock)
++static VOS_UINT32 atLwclashCnfProc(VOS_VOID *pMsgBlock)
+ {
+     L4A_READ_LWCLASH_CNF_STRU *pstLwclash = NULL;
+     VOS_UINT16 usLength = 0;
+@@ -607,7 +607,7 @@
+ }
+ 
+ 
+-VOS_UINT32 atQryCellIdCnfProc(VOS_VOID *pMsgBlock)
++static VOS_UINT32 atQryCellIdCnfProc(VOS_VOID *pMsgBlock)
+ {
+     L4A_READ_CELL_ID_CNF_STRU *pstCnf = NULL;
+     VOS_UINT16 usLength = 0;
+@@ -631,7 +631,7 @@
+     return AT_FW_CLIENT_STATUS_READY;
+ }
+ 
+-VOS_UINT32 atQryCellInfoCnfProc(VOS_VOID *pMsgBlock)
++static VOS_UINT32 atQryCellInfoCnfProc(VOS_VOID *pMsgBlock)
+ {
+     L4A_READ_CELL_INFO_CNF_STRU        *pstcnf = VOS_NULL_PTR;
+     VOS_UINT32                          i;
+@@ -739,7 +739,7 @@
+ }
+ 
+ 
+-VOS_UINT32 atLwclashInd(VOS_VOID *pMsgBlock)
++static VOS_UINT32 atLwclashInd(VOS_VOID *pMsgBlock)
+ {
+     L4A_READ_LWCLASH_IND_STRU *pstLwclash = NULL;
+ 
+@@ -880,7 +880,7 @@
+ 
+ /******************************************************************************
+  */
+-AT_L4A_MSG_FUN_TABLE_STRU* atL4aGetCnfMsgFun(VOS_UINT32 ulMsgId)
++static AT_L4A_MSG_FUN_TABLE_STRU* atL4aGetCnfMsgFun(VOS_UINT32 ulMsgId)
+ {
+     VOS_UINT32 i = 0;
+     VOS_UINT32 ulTableLen = 0;
+@@ -925,7 +925,7 @@
+ 
+ /******************************************************************************
+  */
+-AT_L4A_MSG_FUN_TABLE_STRU* atL4aGetIndMsgFun(VOS_UINT32 ulMsgId)
++static AT_L4A_MSG_FUN_TABLE_STRU* atL4aGetIndMsgFun(VOS_UINT32 ulMsgId)
+ {
+     VOS_UINT32 i = 0;
+     VOS_UINT32 ulTableLen = 0;
+@@ -1072,7 +1072,7 @@
+  */
+ 
+ /*******************************************************************************/
+-AT_FTM_CNF_MSG_PROC_STRU* atGetFtmCnfMsgProc(VOS_UINT32 ulMsgId)
++static AT_FTM_CNF_MSG_PROC_STRU* atGetFtmCnfMsgProc(VOS_UINT32 ulMsgId)
+ {
+     VOS_UINT32 i = 0;
+     VOS_UINT32 ulTableLen = sizeof(g_astLteAtFtmCnfMsgTbl)/sizeof(g_astLteAtFtmCnfMsgTbl[0]);
+@@ -1089,7 +1089,7 @@
+ }
+ 
+ 
+-AT_FTM_IND_MSG_PROC_STRU* At_GetFtmIndMsgProc(VOS_UINT32 ulMsgId)
++static AT_FTM_IND_MSG_PROC_STRU* At_GetFtmIndMsgProc(VOS_UINT32 ulMsgId)
+ {
+ #if(FEATURE_OFF == FEATURE_UE_MODE_NR) 
+     VOS_UINT32                          i;
+@@ -1196,6 +1196,10 @@
+ 
+ VOS_UINT32    AT_ProcTempprtEventInd(
+     TEMP_PROTECT_EVENT_AT_IND_STRU     *pstMsg
++);
++
++VOS_UINT32    AT_ProcTempprtEventInd(
++    TEMP_PROTECT_EVENT_AT_IND_STRU     *pstMsg
+ )
+ {
+     VOS_UINT16                          usLength = 0;
+--- a/drivers/hisi/modem/tafnew/acore/at/src/at_lte_st_proc.c
++++ b/drivers/hisi/modem/tafnew/acore/at/src/at_lte_st_proc.c
+@@ -146,6 +146,8 @@
+  */
+ /*********************************************************************************
+  */
++VOS_UINT32 atSetSRXPOWPara(VOS_UINT8 ucClientId);
++
+ VOS_UINT32 atSetSRXPOWPara(VOS_UINT8 ucClientId)
+ {
+     FTM_SET_SRXPOW_REQ_STRU stSetReq = {0};
+@@ -195,6 +197,8 @@
+ 
+ }
+ 
++VOS_UINT32 atSetSRXPOWParaCnfProc(VOS_UINT8 ucClientId, VOS_VOID *pMsgBlock);
++
+ VOS_UINT32 atSetSRXPOWParaCnfProc(VOS_UINT8 ucClientId, VOS_VOID *pMsgBlock)
+ {
+ 	OS_MSG_STRU* pEvent = NULL;
+@@ -212,6 +216,8 @@
+ 
+ }
+ 
++VOS_UINT32 atQrySRXPOWPara(VOS_UINT8 ucClientId);
++
+ VOS_UINT32 atQrySRXPOWPara(VOS_UINT8 ucClientId)
+ {
+     FTM_RD_SRXPOW_REQ_STRU stQryReq = {0};
+@@ -229,6 +235,8 @@
+     return AT_ERROR;
+ 
+ }
++
++VOS_UINT32 atQrySRXPOWParaCnfProc(VOS_UINT8 ucClientId, VOS_VOID *pMsgBlock);
+ 
+ VOS_UINT32 atQrySRXPOWParaCnfProc(VOS_UINT8 ucClientId, VOS_VOID *pMsgBlock)
+ {
+--- a/drivers/hisi/modem/tafnew/acore/at/src/at_lte_upgrade_proc.c
++++ b/drivers/hisi/modem/tafnew/acore/at/src/at_lte_upgrade_proc.c
+@@ -74,13 +74,15 @@
+ VOS_UINT32 g_atNvBackupFlag = 0;
+ 
+ /*bootrom的版本查询*/
++VOS_UINT32 atQryBootRomVer(VOS_UINT8 ucClientId);
++
+ VOS_UINT32 atQryBootRomVer(VOS_UINT8 ucClientId)
+ {
+     return AT_ERROR;
+ }
+ 
+ #ifdef FEATURE_UPGRADE_TL
+-VOS_UINT32 At_GetNvRevertState(VOS_VOID)
++static VOS_UINT32 At_GetNvRevertState(VOS_VOID)
+ {
+     VOS_UINT32 ret = (VOS_UINT32)-1;
+     VOS_UINT16 resume_flag = 0;
+@@ -97,7 +99,7 @@
+     return 0;
+ }
+ 
+-VOS_UINT32 At_GetNvAuthorityVer(VOS_UINT32 * pdata)
++static VOS_UINT32 At_GetNvAuthorityVer(VOS_UINT32 * pdata)
+ {
+     VOS_UINT32 ulRst;
+ 
+@@ -118,7 +120,7 @@
+ 
+ 
+ 
+-VOS_UINT32 At_GetImei(VOS_CHAR szimei [ 16 ])
++static VOS_UINT32 At_GetImei(VOS_CHAR szimei [ 16 ])
+ {
+     VOS_UINT32  ret;
+     VOS_UINT32  uslen = 0;
+@@ -484,6 +486,8 @@
+ }
+ 
+ /* BEGIN: To_Be_Deleted_V7R2 */
++VOS_UINT32 atQryBootRomVerCnf(VOS_UINT8 ucClientId,VOS_VOID *pMsgBlock);
++
+ VOS_UINT32 atQryBootRomVerCnf(VOS_UINT8 ucClientId,VOS_VOID *pMsgBlock)
+ {
+     FTM_RD_BOOTROMVER_CNF_STRU *pstCnf = NULL;
+--- a/drivers/hisi/modem/tafnew/acore/at/src/at_comm_cmd.c
++++ b/drivers/hisi/modem/tafnew/acore/at/src/at_comm_cmd.c
+@@ -56,7 +56,7 @@
+ /*lint +e767 */
+ 
+ /* 为了简化不考虑出错 */
+-VOS_UINT8 Hec2ToVal(VOS_UINT8* str)
++static VOS_UINT8 Hec2ToVal(VOS_UINT8* str)
+ {
+     VOS_UINT8 ucMid = 0;
+     VOS_UINT8 ucVal = 0;
+@@ -88,7 +88,7 @@
+ }
+ 
+ /* 计算字符串的CRC */
+-VOS_UINT32 Calc_CRC32(VOS_UINT8 *Packet, VOS_UINT32 dwLength)
++static VOS_UINT32 Calc_CRC32(VOS_UINT8 *Packet, VOS_UINT32 dwLength)
+ {
+     static VOS_UINT32 CRC32_TABLE[256] = {
+         0x00000000, 0x04c11db7, 0x09823b6e, 0x0d4326d9, 0x130476dc, 0x17c56b6b, 0x1a864db2, 0x1e475005,
+--- a/drivers/hisi/modem/platform/common/kirin980/soc/soc_memmap_comm.h
++++ b/drivers/hisi/modem/platform/common/kirin980/soc/soc_memmap_comm.h
+@@ -14,7 +14,9 @@
+ #define SZ_96K (0x00018000)
+ #endif
+ #ifndef SZ_3M
+-#define SZ_3M (0x00300000)
++#ifndef SZ_3M
++#define SZ_3M 0x00300000
++#endif
+ #endif
+ #ifdef __KERNEL__
+ #include <linux/sizes.h>
+--- a/drivers/hisi/modem/tafnew/acore/at/inc/gen_common.h
++++ b/drivers/hisi/modem/tafnew/acore/at/inc/gen_common.h
+@@ -52,7 +52,7 @@
+ 
+ 
+ #include "gen_msg.h"
+-#include <string.h>
++#include <linux/string.h>
+ 
+ 
+ 
+--- a/drivers/hisi/modem/oam/inc/lt/acore/diag/diag_acore_common.h
++++ b/drivers/hisi/modem/oam/inc/lt/acore/diag/diag_acore_common.h
+@@ -130,7 +130,6 @@
+ /*****************************************************************************
+   7 Extern Global Variable
+ *****************************************************************************/
+-extern struct wakeup_source diag_wakelock;
+ 
+ /* 自旋锁，用来作编码源buff的临界资源保护 */
+ extern VOS_SPINLOCK             g_stScmIndSrcBuffSpinLock;

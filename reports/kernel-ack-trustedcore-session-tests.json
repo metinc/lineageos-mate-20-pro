@@ -1,0 +1,37 @@
+{
+  "status": "session_params_match_original_open_and_response_validation_host",
+  "output": "TRUSTEDCORE_SESSION_PASS original_open_cases=64 response_bit_cases=672 failure_cases=7",
+  "original_open_cases": 64,
+  "response_bit_cases": 672,
+  "failure_cases": 7,
+  "inputs": {
+    "scripts/verify_ack_trustedcore_session.py": "2345d0d36f4e1fbdef94ba263bda162baa1c6fbd1c094f067d0580a3ae61af03",
+    "work/kernel/source-restored/drivers/hisi/tzdriver/tc_client_driver.c": "5f2d7f30a6485ba46f70baeaafee71584f53f860f2848b5145cb7490848cdec6",
+    "work/kernel/source-restored/drivers/hisi/tzdriver/teek_ns_client.h": "42c66d200c586f21b04d1b8814da5daf88c464cb8a9bd38ae0d99d9fa770cdeb",
+    "work/kernel-ack-6.18/tee-port/session-tests/legacy-session.h": "70d07f147a3585d82aad326e5a7104c7a357575f651d4701866df5691613a1b6",
+    "reports/kernel-ack-trustedcore-crypto-tests.json": "e8b644eef183838f6e65e782af547f780332cd49df7a51c721fcc52908e6e84e",
+    "scripts/tests/ack-trustedcore-session-test.c": "8095cadfd6e17b00ed858c15a337228b410ca4ed1706fe717379b630d4ad5efc",
+    "scripts/tests/ack-trustedcore-crypto-test.c": "2bf714778692a8e32d80e1859475b99a8772b4ed93ad3bfa2950f212071570a1",
+    "device/huawei/lya/ack/tee/lya-trustedcore-session.c": "df951119209b167bb35397fbac71b825afc53b814bfd77aaee9ad447ee076b8a",
+    "device/huawei/lya/ack/tee/lya-trustedcore-crypto.c": "7c2317007cc0e1ce86773362f76f3498ff00f9fff4e440c028ed94f8acdb0d1d",
+    "device/huawei/lya/ack/tee/lya-trustedcore-session.h": "307cf5b21c932380129694bc76f4ae102684b4a91c3b75e9a0271227a769e703",
+    "device/huawei/lya/ack/tee/lya-trustedcore-bootstrap.h": "d5d169c9ab729c8eb27df9ff037652e99e94441cae0e03f34c7261ba9a7ff5e9",
+    "device/huawei/lya/ack/tee/lya-trustedcore-abi.h": "24f472423a5b745510c259b5efe9ebfb72df3bd6bb23bb0a09adff912cb310e6",
+    "work/kernel-ack-6.18/tee-port/session-tests/include/linux/types.h": "2cbc3ed857a117ebcbd85d5453f5c3d726a9be8094f7d4870b26dd8803858d43",
+    "work/kernel-ack-6.18/tee-port/session-tests/include/linux/crc32.h": "6357208a5e59526075bc6e326da1d63eac2d42ad638918f005778c508648fb50"
+  },
+  "sanitizers": [
+    "address",
+    "undefined",
+    "leak"
+  ],
+  "firmware_calls_made": false,
+  "hardware_tested": false,
+  "limits": [
+    "Only synthetic root/session material and an OpenSSL host AES primitive are used.",
+    "CRC is not a MAC. Firmware transport, CFC and per-command session/identity ownership are still mandatory.",
+    "Vendor reply does not echo challenge; the codec does not invent such a check.",
+    "Original response validation ignores two unused magic bytes and padding; production retains that behavior.",
+    "No command is sent, no TA is opened, and KEYS_READY does not authorize userspace."
+  ]
+}

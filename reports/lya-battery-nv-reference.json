@@ -1,0 +1,108 @@
+{
+  "status": "selected_battery_nv_records_read_via_reference_kernel_only",
+  "boot_id": "b228acbc-0b7d-4bb0-a2af-bf43e51fe73a",
+  "captured_utc": "2026-11-13T12:36:18.164857+00:00",
+  "arg_gate_rejected": true,
+  "nv_writes_requested": false,
+  "helper": {
+    "path": "work/touch-battery-port/nv-reader/coul-nv-read",
+    "sha256": "f8cb4b6d6a6db2e475308d92bd3552194312e021ca7b9408677fcd2520488387"
+  },
+  "records": [
+    {
+      "number": 316,
+      "name": "HICOUL",
+      "status": 0,
+      "valid_size": 104,
+      "fields": {
+        "charge_cycles_hundredths": 52,
+        "v_offset_a": 1001609,
+        "v_offset_b": -16798,
+        "c_offset_a": 980200,
+        "c_offset_b": 0,
+        "limit_fcc_uah": 3858962
+      },
+      "temperature_points_c": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "learned_fcc_mah": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "qmax_mah": 3181,
+      "report_full_fcc_real_uah": 0
+    },
+    {
+      "number": 317,
+      "name": "BATCALI",
+      "status": 0,
+      "valid_size": 104,
+      "fields": {
+        "v_offset_a": 1001609,
+        "v_offset_b": -16798,
+        "c_offset_a": 980200,
+        "c_offset_b": 0,
+        "c_chip_temp": 44
+      }
+    },
+    {
+      "number": 392,
+      "name": "HWCOUL",
+      "status": 0,
+      "valid_size": 104,
+      "charge_cycles_hundredths": 0,
+      "temperature_points_c": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "learned_fcc_mah": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "raw_sha256": "e2674e551d9dfef11ca66432a5ad3988935d8bb2ad78b0d5a37c28edf2f51f08",
+  "unrelated_nv_records_read": false,
+  "calibration_matches_independent_reference_sysfs": true,
+  "raw_path": "work/touch-battery-reference/battery-nv-records.bin",
+  "zero_learned_fcc_arrays_are_not_a_valid_learned_curve": true,
+  "units_note": "limit_fcc and report_full_fcc_real are uAh; real_fcc arrays and qmax are mAh.",
+  "interpretation_inputs": {
+    "scripts/inspect_lya_battery_nv.py": "e4a03679915685ae2346e74f56073c37366ca84e87580d6afb3b2d87a785a378",
+    "work/kernel-screen-log/kernel/source/drivers/power/hisi/coul/hisi_coul_core.h": "43bcac456fc4ca6db3a6d64cd773dabd772c4b6e2df616242a30804ba901b598",
+    "work/touch-battery-reference/coul-calibration.txt": "65424878e49189e630fc7638153841d32a236aad691ad5831a0bc2898997ed38"
+  }
+}

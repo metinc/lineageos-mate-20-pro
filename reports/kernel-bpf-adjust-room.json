@@ -1,0 +1,26 @@
+{
+  "status": "built_packaged_and_device_tested",
+  "phone_tested": true,
+  "flash_ready": true,
+  "build_report": "reports/kernel-bpf-adjust-room-build.json",
+  "module_report": "reports/kernel-bpf-adjust-room-modules.json",
+  "preparation_report": "reports/kernel-bpf-adjust-room-preparation.json",
+  "runtime_report": "reports/kernel-bpf-adjust-room-runtime.json",
+  "device_test_report": "reports/kernel-bpf-adjust-room-device-test.json",
+  "kernel_sha256": "519e7913fdf73183836f15f0cd0ae2e38f7b9d2c97b1d6576c434c98ef1ed32b",
+  "ramdisk_sha256": "bf9c0079b07f4f565123481bca516bf5357d3c80eade4fbb95848504cb6fcbfa",
+  "android17_networking_tested": false,
+  "lineage_flash_ready": false,
+  "host_test_report": "reports/kernel-bpf-adjust-room-host-tests.json",
+  "scope": "TC helper50 NET mode with even deltas, real packet/COW/GSO/checksum tests; no full Android17 loader proof",
+  "module_runtime_report": "reports/kernel-bpf-adjust-room-module-runtime.json",
+  "clat_elf_report": "work/kernel-bpf-adjust-room/clat-elf-candidate.json",
+  "clat_elf_status": "all_programs_admitted_with_jit_fallback",
+  "clat_chain_report": "reports/kernel-bpf-adjust-room-clat-chain-runtime.json",
+  "clat_chain_status": "clat_checksum_failure_reproduced",
+  "open_blockers": [
+    "CLAT CHECKSUM_COMPLETE sum mismatch in helper31/40 chain",
+    "ARM64 JIT lacks XADD; original CLAT programs use interpreter fallback",
+    "Full Android17 loader, socket/cgroup/map contract remains incomplete"
+  ]
+}

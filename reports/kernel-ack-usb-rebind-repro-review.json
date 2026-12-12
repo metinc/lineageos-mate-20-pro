@@ -1,0 +1,55 @@
+{
+  "status": "passed_reproducible_production_source_tests_with_preserved_initial_fixture_failure",
+  "scope": "host_and_genuine_dummy_hcd_qemu_only_no_physical_reconnect_claim",
+  "host": {
+    "path": "work/kernel-ack-6.18/usb-rebind-reproducible/host-tests/report.json",
+    "sha256": "a85f52df260514d923830a271df9f1605ba78e3b3dbd5482ad4a59c9c619b262"
+  },
+  "system": {
+    "path": "work/kernel-ack-6.18/usb-rebind-reproducible/system-report.json",
+    "sha256": "cc1f4e119298feb78dea03cebd95b627f0a5438d4ba12b88136cf085257bd5a8"
+  },
+  "production_rebuilds": [
+    {
+      "path": "work/kernel-ack-6.18/usb-rebind-reproducible/build/production/production-source-paths/report.json",
+      "sha256": "73af54abf1d932b5e02ce0d303e99b55e766a73edd8da9bcb28efc737da99cd6"
+    },
+    {
+      "path": "work/kernel-ack-6.18/usb-rebind-reproducible/build/production/frozen-source-paths/report.json",
+      "sha256": "b4d72551b3bb9cc123ff4fe2205d432e751583175efbb37fcd9903692c0fc9c8"
+    }
+  ],
+  "initial_fixture_failure": {
+    "report": {
+      "path": "work/kernel-ack-6.18/usb-rebind-reproducible/system-tests/20261110T191755Z/report.json",
+      "sha256": "125380997d9439e17eb3274825039c32162ec7c599c1dcac2bbd5d8c13f68674"
+    },
+    "reason": "Initial guest client used still-present usbfs address before adbd finished descriptor reopen; round5 bulk EPROTO after four complete authenticated sessions.",
+    "source_snapshots": {
+      "work/kernel-ack-6.18/usb-rebind-reproducible/system-tests/20261110T191755Z/source-at-test/README.txt": "f9370a35eaf47defc62913eb5944c383d7ecca053c389fce4739906a59583d30",
+      "work/kernel-ack-6.18/usb-rebind-reproducible/system-tests/20261110T191755Z/source-at-test/test_rebind_usbfs.cpp": "f50fbece54b9d599df876745299529cded3201a2efb94c0f4156aecc6625ec7a",
+      "work/kernel-ack-6.18/usb-rebind-reproducible/system-tests/20261110T191755Z/source-at-test/test_system.py": "415b881f9ef43f4432921df02fcbf2ba3d0feb699ddfa3f17b3caa288d64feae"
+    }
+  },
+  "test_fixture_correction": "Guest client observes each real kernel supervisor reconnect counter and then 10 stable configured/descriptor-ready/exact-UDC samples; production helper unchanged.",
+  "automatic_authentication_retries": 0,
+  "automatic_reset_retries": 0,
+  "successful_guest_reset_ioctls": 5,
+  "successful_fresh_authenticated_sessions": 6,
+  "physical_device_used": false,
+  "source_files": {
+    "device/huawei/lya/ack/runtime/rebind-tests/README.md": "d74971e53727b1c7d4089abc8901a7a7bb8a7ec48877c7ef7040e192b27ad142",
+    "device/huawei/lya/ack/runtime/rebind-tests/baseline-init.cpp": "ee07c1c366647aed371cf969b163b85a6fc020a1b5770b3fdf032211daa6585f",
+    "device/huawei/lya/ack/runtime/rebind-tests/build_dummy.py": "79a2aa34a74e1746119818d6aad936a300655d4a8d837eeb6c6d0f34412c0d37",
+    "device/huawei/lya/ack/runtime/rebind-tests/build_production.py": "da8381373f75f81adc91b9d1a5183a30487ab8a9c44a62a891d8f5fa2e417226",
+    "device/huawei/lya/ack/runtime/rebind-tests/test_host.py": "b9ea59429d825603ff37ae7fc5c2f40a7264495ebde8725e17e4e7aee2736ef1",
+    "device/huawei/lya/ack/runtime/rebind-tests/test_rebind.cpp": "e04f2823e08f05d9f8806d8c1bbad4602e4259e46a3f7168b63d8fd9ff3768a4",
+    "device/huawei/lya/ack/runtime/rebind-tests/test_rebind_usbfs.cpp": "f0f95e5ba132b95218df8e1fb0b054f8c37d8736c2480f108a275601f9d450ff",
+    "device/huawei/lya/ack/runtime/rebind-tests/test_system.py": "fc267174ed302ccb7a8d3b991476f0edb307018b0ffc9494e961181033641eeb"
+  },
+  "limits": [
+    "A verified dummy-HCD guest test does not establish real Kirin USB reconnect behavior.",
+    "Canonical per-run reports are preserved without relabeling historical prototype evidence.",
+    "The frozen-source-paths production rebuild requires the previously preserved prototype paths and verifies their source bytes first."
+  ]
+}

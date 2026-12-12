@@ -1,0 +1,21 @@
+on post-fs-data
+    # Use the framework AIDL input surface on this diagnostic codec stack.
+    setprop debug.stagefright.c2inputsurface -1
+    chown cameraserver camera /sys/class/leds/white:torch/torch_mode
+    chmod 0660 /sys/class/leds/white:torch/torch_mode
+    chown cameraserver camera /sys/class/leds/white:torch/flash_mode
+    chmod 0660 /sys/class/leds/white:torch/flash_mode
+    chown cameraserver camera /dev/video0
+    chmod 0660 /dev/video0
+    chown cameraserver camera /dev/video1
+    chmod 0660 /dev/video1
+    write /sys/module/firmware_class/parameters/path /vendor/firmware
+    start vendor.camera-provider-lya
+
+service vendor.camera-provider-lya /vendor/bin/hw/android.hardware.camera.provider-V4-service
+    class hal
+    user cameraserver
+    group camera
+    setenv LD_LIBRARY_PATH /vendor/lib64/lya-camera
+    interface aidl android.hardware.camera.provider.ICameraProvider/internal/0
+    disabled

@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: GPL-2.0-only
+load("//build/kernel/kleaf:kernel.bzl", "kernel_build")
+package(default_visibility = ["//visibility:public"])
+
+# Compile integration only: no CFC node, firmware registration or flash image.
+kernel_build(
+    name = "lya_tc_cfc_compile",
+    srcs = ["//tee-kernel:common_kernel_sources"],
+    outs = ["Image", "Image.gz", "System.map", "vmlinux"],
+    arch = "arm64",
+    check_defconfig = "match",
+    defconfig = "//devices/huawei/lya:lya_early_defconfig",
+    post_defconfig_fragments = [
+        "//devices/huawei/lya/ufs:lya_android_init_full.fragment",
+        "lya_tc_cfc_compile.fragment",
+    ],
+    make_goals = ["Image", "Image.gz"],
+    makefile = "//tee-kernel:Makefile",
+)
+
+# Explicit board resource/clock trial, preserving the previous target's DT.
+kernel_build(
+    name = "lya_tc_cfc_board",
+    srcs = ["//tee-kernel:common_kernel_sources"],
+    outs = ["Image", "Image.gz", "System.map", "vmlinux"],
+    arch = "arm64",
+    check_defconfig = "match",
+    defconfig = "//devices/huawei/lya:lya_early_defconfig",
+    post_defconfig_fragments = ["lya_tc_cfc_board.fragment"],
+    make_goals = ["Image", "Image.gz"],
+    makefile = "//tee-kernel:Makefile",
+)
+
+# Protocol integration only: no new board activation or firmware calls.
+kernel_build(
+    name = "lya_tc_bootstrap_compile",
+    srcs = ["//tee-kernel:common_kernel_sources"],
+    outs = ["Image", "Image.gz", "System.map", "vmlinux"],
+    arch = "arm64",
+    check_defconfig = "match",
+    defconfig = "//devices/huawei/lya:lya_early_defconfig",
+    post_defconfig_fragments = [
+        "//devices/huawei/lya/ufs:lya_android_init_full.fragment",
+        "lya_tc_bootstrap_compile.fragment",
+    ],
+    make_goals = ["Image", "Image.gz"],
+    makefile = "//tee-kernel:Makefile",
+)

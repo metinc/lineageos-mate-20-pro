@@ -1,0 +1,51 @@
+{
+  "status": "combined_android_diagnostic_boot_observed",
+  "boot_id": "6d5682c1-9072-4bee-a378-e31dd82f9a8e",
+  "kernel_build_id": "664de5e346c4130aec2958244f48be0972085bb2",
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-16T17:34:16.334340+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "0c3fbceeb85e18cfeee274836fa81e99de2ff0e9ca386683f41e6b221a23b913"
+    },
+    "evidence": {
+      "path": "work/lya-unified-battery-test/maintained-bringup-profile.txt",
+      "sha256": "63301453aa9f42da400c1dc94a07d5a51722ecb3cb066a017f24bb6289c57397"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "primary_drm_node": "/dev/dri/card0",
+    "display_node_selector_sha256": "dc619b93c0857880049c219c4426fb8168b32c524b85a0f2af863cc2c9fd78c1",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true,
+    "touch_ui_test_profile": null
+  },
+  "kernel_image_sha256": "93a469166b8b9848e3d028602e9f5149d8dbc0bbbc26389f30d43b4c51d42e4a",
+  "reference_kernel_and_ramdisk_readback_verified_before_handoff": true,
+  "boot_completed": true,
+  "battery_service": {
+    "present": true,
+    "capacity_percent": 100,
+    "temperature_deci_celsius": 320,
+    "usb_online": true,
+    "simulated_override": false
+  },
+  "wifi": {
+    "connected": true,
+    "validated_by_android": true,
+    "router_ping_success": true
+  },
+  "graphics": {
+    "surfaceflinger_gles": "Mesa Mali-G76 MC10 Panfrost",
+    "setup_screenshot_observed": true
+  },
+  "kernel_taint": 0,
+  "limitations": [
+    "Diagnostic Android data is RAM-backed; the setup assistant is not completed.",
+    "Short checks do not establish long-term stability, charging control, GPU buffer retirement, or normal persistent boot.",
+    "Build input hashes were not all frozen in a single manifest before this candidate was built."
+  ]
+}

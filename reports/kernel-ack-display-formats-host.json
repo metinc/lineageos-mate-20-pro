@@ -1,0 +1,30 @@
+{
+  "status": "actual_drm_blitter_android_rgb_sanitized_tests_passed",
+  "cases": 800,
+  "mutations_rejected": [
+    "missing_rb_exchange",
+    "missing_abgr_dispatch",
+    "missing_source_clip_offset"
+  ],
+  "hardware_tested": false,
+  "patched_driver_sha256": "bc0b28c0e8238156fc1c4af8321b9f378234dbea2f8c908c221a196627606aef",
+  "patched_core_sha256": "505132a2b2d3e6010336443e25e65493874a1977ce8b535fc298016389818510",
+  "result": "ACK_ANDROID_RGB_REAL_BLITTER_CASES=800",
+  "inputs": {
+    "scripts/test_ack_display_formats.py": "a16d200dbd903e5471db2ec390d5b3de76c7e93602506b53c117e9be7662cdc8",
+    "scripts/ack_display_formats.py": "3513ba4776ca4e55da2fadf033e98daeed78a9d1523ea40ca1b2c5a5a77ff456",
+    "scripts/test_ack_boot_display.py": "b2ff4b3f44f6c3b976d14381f19d45f5ba6958e8ef006325ef41f3ca97e63b45",
+    "scripts/tests/ack-display-formats-test.c": "33507a363f1aac501c047aae4c8e2fd2dce417ff78f3e60879b531c45514403b",
+    "device/huawei/lya/ack/display/lya-boot-display.c": "9912091637dc41a92be2121715c4c7ce395ee2c4fda23a26b1b6a34ee1fad3ff",
+    "work/kernel-ack-6.18/display-kernel/drivers/gpu/drm/drm_format_helper.c": "95ccdb514ecbcd8ed2d9cb25c5ce502d29f84e4ce3ab234c542bd019a21f6446",
+    "work/kernel-ack-6.18/display-kernel/drivers/gpu/drm/drm_format_internal.h": "99c81dd8f607d18411384e30bce3c5ce26d5788dd708eb9d737eb5b1638e9adc",
+    "work/kernel-ack-6.18/display-kernel/include/uapi/drm/drm_fourcc.h": "d521522ed871d67578e0eb9682541d49041e3dc3f5b1aafac6f3ba9e6cf9c566",
+    "work/kernel-ack-6.18/display-kernel/include/uapi/drm/drm.h": "c6227b9338cc4b5f4d68e166b4620d7534bf040d401a3a343a90cf5d6b162e36",
+    "work/kernel-ack-6.18/display-kernel/include/uapi/drm/drm_mode.h": "d05ebad55fc3d3639dca75d58fd7a149e2efdd5ef8aaaf3c8e673e779fd6b39b"
+  },
+  "limitations": [
+    "Kernel allocations and I/O-memory wrappers are host fixtures.",
+    "Other color-conversion branches abort if unexpectedly called.",
+    "ARM64 build, actual DRM buffers and Android scanout need separate verification."
+  ]
+}

@@ -1,0 +1,14 @@
+diff --git a/keymaster/3.0/default/Android.bp b/keymaster/3.0/default/Android.bp
+--- a/keymaster/3.0/default/Android.bp
++++ b/keymaster/3.0/default/Android.bp
+@@ -40,6 +40,10 @@
+ 
+ cc_binary {
+     name: "android.hardware.keymaster@3.0-service",
++    enabled: select(soong_config_variable("lya_ack", "trustedcore"), {
++        true: false,
++        default: true,
++    }),
+     relative_install_path: "hw",
+     proprietary: true,
+     init_rc: ["android.hardware.keymaster@3.0-service.rc"],

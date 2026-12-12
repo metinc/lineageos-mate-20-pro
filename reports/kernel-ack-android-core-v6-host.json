@@ -1,0 +1,16 @@
+{
+  "status": "direct_early_usb_and_bootlog_init_syntax_verified_not_device_tested",
+  "inputs": {
+    "device/huawei/lya/ack/android-init/init.lya-ack-usb.rc": "beadc5aaaf0e6eabd6f068f0f11a479d36745ee73e9ab82495c52f4d2b0dbc7f",
+    "work/out-gapps/host/linux-x86/bin/host_init_verifier": "71322c09ffdae590ce48c10104335d774a62194063adf5408866d94fc3238c54"
+  },
+  "checks": {
+    "host_init_verifier_returncode": 0,
+    "bootlog_started_before_adbd": true,
+    "explicit_start_ready_wait_and_bind": true
+  },
+  "hardware_tested": false,
+  "limits": [
+    "Host syntax and source order do not prove successful daemon startup, FunctionFS access, authentication or USB binding."
+  ]
+}

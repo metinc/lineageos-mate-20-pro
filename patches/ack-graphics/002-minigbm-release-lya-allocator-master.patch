@@ -1,0 +1,25 @@
+diff --git a/dumb_driver.c b/dumb_driver.c
+--- a/dumb_driver.c
++++ b/dumb_driver.c
+@@ -5,6 +5,7 @@
+  */
+ 
+ #include <errno.h>
++#include <xf86drm.h>
+ 
+ #include "drv_helpers.h"
+ #include "drv_priv.h"
+@@ -73,6 +74,13 @@
+  */
+ static int lya_dumb_init(struct driver *drv)
+ {
++	/* The allocator may open card0 before the composer. Keep buffer access
++	 * while releasing implicit KMS ownership, as minigbm_helpers does for
++	 * primary nodes. The composer must be able to become DRM master.
++	 */
++	if (drmIsMaster(drv->fd) && drmDropMaster(drv->fd))
++		return -errno;
++
+ 	static const uint32_t rgb[] = { DRM_FORMAT_ARGB8888, DRM_FORMAT_XRGB8888,
+ 				       DRM_FORMAT_ABGR8888, DRM_FORMAT_XBGR8888 };
+ 	static const uint32_t data[] = { DRM_FORMAT_R8 };

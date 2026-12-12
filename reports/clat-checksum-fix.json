@@ -1,0 +1,59 @@
+{
+  "status": "clat_checksum_fixed_device_tested_and_in_systemimages",
+  "created_utc": "2026-11-08T23:53:45.891580+00:00",
+  "source_sha256": "9011c5aeeb754ca2acddd55f7e175953728d5de2c4eb9c23ec0b18847012796f",
+  "host_report": "reports/clat-checksum-host-tests.json",
+  "runtime_report": "reports/clat-checksum-runtime.json",
+  "runtime_review": "reports/clat-checksum-runtime-review.json",
+  "bpf_build_report": "reports/clat-checksum-bpf-build.json",
+  "systemimage_report": "reports/clat-checksum-systemimages.json",
+  "source_state": "work/clat-checksum-fix/source-state.json",
+  "device_boot_id": "0b2e5d04-4968-4281-a7e0-04caaec2a0ac",
+  "installed_kernel_sha256": "519e7913fdf73183836f15f0cd0ae2e38f7b9d2c97b1d6576c434c98ef1ed32b",
+  "kernel_and_partitions_unchanged": true,
+  "direct_helper_cases": 82,
+  "actual_bpf_packet_executions": 342,
+  "actual_clat_jit_execution": false,
+  "images": {
+    "vanilla": {
+      "image": {
+        "path": "work/out-vanilla/target/product/lya/system.img",
+        "sha256": "45c27b6b4a7f669ce15dda105b24dbd214d4a6bd4100ad6bc492ce4ca700354a",
+        "bytes": 3741319168
+      },
+      "clat": {
+        "path": "work/bpf-built-image-40qdktq2/clatd.o",
+        "bytes": 46752,
+        "sha256": "9dc614201d9cc39048698752ab97ef893290ecf02ae13c804cccb16c8a52a8e3",
+        "program_definitions": 5,
+        "map_definitions": 2
+      },
+      "bpf_report": "reports/bpf-built-image-vanilla.json"
+    },
+    "gapps": {
+      "image": {
+        "path": "work/out-gapps/target/product/lya/system.img",
+        "sha256": "48b331dd868e0819e694e2f0ace7e22932689c703ed0c8ee301cd3d332be1e2e",
+        "bytes": 3741319168
+      },
+      "clat": {
+        "path": "work/bpf-built-image-3247kv2c/clatd.o",
+        "bytes": 46752,
+        "sha256": "9dc614201d9cc39048698752ab97ef893290ecf02ae13c804cccb16c8a52a8e3",
+        "program_definitions": 5,
+        "map_definitions": 2
+      },
+      "bpf_report": "reports/bpf-built-image-gapps.json"
+    }
+  },
+  "phone_flash_operations": 0,
+  "lineage_booted": false,
+  "google_signin_tested": false,
+  "lineage_flash_ready": false,
+  "next_step": "work/clat-checksum-fix/jit-next-step.json",
+  "remaining": [
+    "Legacy ARM64 JIT XADD support (current CLAT uses interpreter fallback).",
+    "Full Android17 BPF/map/socket/cgroup and loader contract.",
+    "LineageOS boot and hardware/services/Google sign-in."
+  ]
+}

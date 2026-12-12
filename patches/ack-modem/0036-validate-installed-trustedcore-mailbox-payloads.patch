@@ -1,0 +1,99 @@
+--- a/drivers/hisi/tzdriver/core/smc_smp.h
++++ b/drivers/hisi/tzdriver/core/smc_smp.h
+@@ -92,6 +92,8 @@
+ int tc_ns_submit_client_mailbox_command(struct tc_ns_smc_cmd *cmd,
+ 	struct mb_cmd_pack *pack, enum tc_ns_mailbox_submission submission,
+ 	const struct tc_ns_session *session);
++int tc_ns_submit_session_params_command(struct tc_ns_smc_cmd *cmd,
++	struct mb_cmd_pack *pack, const void *params);
+ int teeos_log_exception_archive(unsigned int eventid, const char *exceptioninfo);
+ void set_cmd_send_state(void);
+ int init_smc_svc_thread(void);
+--- a/drivers/hisi/tzdriver/core/installed_smc.c
++++ b/drivers/hisi/tzdriver/core/installed_smc.c
+@@ -9,9 +9,36 @@
+ static_assert(offsetof(struct mb_cmd_pack, operation) == 24);
+ static_assert(sizeof_field(struct mb_cmd_pack, uuid) == 17);
+ 
+-int tc_ns_submit_client_mailbox_command(struct tc_ns_smc_cmd *cmd,
++static phys_addr_t command_address(uint32_t low, uint32_t high)
++{
++	return ((phys_addr_t)high << 32) | low;
++}
++
++static bool command_payload_matches(const struct tc_ns_smc_cmd *cmd,
++	const struct mb_cmd_pack *pack, const void *session_params)
++{
++	phys_addr_t operation = command_address(cmd->operation_phys, cmd->operation_h_phys);
++	phys_addr_t login = command_address(cmd->login_data_phy, cmd->login_data_h_addr);
++	phys_addr_t params = command_address(cmd->params_phys, cmd->params_h_phys);
++
++	if (operation && operation != virt_to_phys(&pack->operation))
++		return false;
++	if (cmd->login_data_len > sizeof(pack->login_data) ||
++	    (!!login != !!cmd->login_data_len) ||
++	    (login && login != virt_to_phys(pack->login_data)))
++		return false;
++	if (session_params)
++		return cmd->global_cmd && cmd->cmd_id == GLOBAL_CMD_ID_GET_SESSION_SECURE_PARAMS &&
++			!operation && !login && params && params == virt_to_phys(session_params);
++	if (cmd->global_cmd && cmd->cmd_id == GLOBAL_CMD_ID_GET_SESSION_SECURE_PARAMS)
++		return false;
++	return !params || (cmd->global_cmd && cmd->cmd_id == GLOBAL_CMD_ID_OPEN_SESSION &&
++			   params == virt_to_phys(pack->secure_params));
++}
++
++static int submit_mailbox_command(struct tc_ns_smc_cmd *cmd,
+ 	struct mb_cmd_pack *pack, enum tc_ns_mailbox_submission submission,
+-	const struct tc_ns_session *session)
++	const struct tc_ns_session *session, const void *session_params)
+ {
+ 	struct lya_tc_command wire;
+ 	struct lya_tc_exchange_buffers buffers = {0};
+@@ -22,6 +49,12 @@
+ 		return TEEC_ERROR_BAD_PARAMETERS;
+ 	if (mailbox_mempool_quarantined())
+ 		goto communication_error;
++
++	if (!command_payload_matches(cmd, pack, session_params)) {
++		if (resume)
++			mailbox_mempool_quarantine();
++		goto communication_error;
++	}
+ 
+ 	/* Pending commands keep the same mailbox record until terminal reply. */
+ 	if (!resume) {
+@@ -85,8 +118,21 @@
+ 	return cmd->ret_val;
+ }
+ 
++int tc_ns_submit_client_mailbox_command(struct tc_ns_smc_cmd *cmd,
++	struct mb_cmd_pack *pack, enum tc_ns_mailbox_submission submission,
++	const struct tc_ns_session *session)
++{
++	return submit_mailbox_command(cmd, pack, submission, session, NULL);
++}
++
++int tc_ns_submit_session_params_command(struct tc_ns_smc_cmd *cmd,
++	struct mb_cmd_pack *pack, const void *params)
++{
++	return submit_mailbox_command(cmd, pack, TC_NS_MAILBOX_ONCE, NULL, params);
++}
++
+ int tc_ns_submit_mailbox_command(struct tc_ns_smc_cmd *cmd,
+ 	struct mb_cmd_pack *pack, enum tc_ns_mailbox_submission submission)
+ {
+-	return tc_ns_submit_client_mailbox_command(cmd, pack, submission, NULL);
++	return submit_mailbox_command(cmd, pack, submission, NULL, NULL);
+ }
+--- a/drivers/hisi/tzdriver/auth/security_auth_enhance.c
++++ b/drivers/hisi/tzdriver/auth/security_auth_enhance.c
+@@ -1143,7 +1143,7 @@
+ 	mb_pack = mailbox_alloc_cmd_pack();
+ 	if (!mb_pack)
+ 		return -ENOMEM;
+-	ret = tc_ns_submit_mailbox_command(&smc_cmd, mb_pack, TC_NS_MAILBOX_ONCE);
++	ret = tc_ns_submit_session_params_command(&smc_cmd, mb_pack, ree_secure_params);
+ 	mailbox_free(mb_pack);
+ 	if (ret) {
+ 		tloge("tc ns smc returns error, ret = %d\n", smc_cmd.ret_val);

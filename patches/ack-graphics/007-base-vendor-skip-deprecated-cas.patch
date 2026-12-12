@@ -1,0 +1,15 @@
+diff --git a/target/product/base_vendor.mk b/target/product/base_vendor.mk
+--- a/target/product/base_vendor.mk
++++ b/target/product/base_vendor.mk
+@@ -96,9 +96,11 @@ endif
+ 
+ # Base modules when shipping api level is less than or equal to 33
+ ifneq ($(TARGET_REQUIRES_HIDL_CAS_HAL),false)
++ifneq ($(TARGET_PRODUCT),lineage_lya_ack_mali_gapps)
+     PRODUCT_PACKAGES_SHIPPING_API_LEVEL_33 += \
+         android.hardware.cas@1.2-service \
+ 
+ endif
++endif
+ 
+ # Base modules when shipping api level is less than or equal to 29

@@ -1,0 +1,479 @@
+Subject: [PATCH] bpf: add object IDs and bounded metadata queries
+
+Port ID lifecycle and real program tags; expose the implemented 24-byte
+metadata prefixes with explicit length negotiation. Preserve old refcount
+limits and require live references for ID lookup. No instruction dumps.
+
+diff --git a/arch/arm64/net/bpf_jit_comp.c b/arch/arm64/net/bpf_jit_comp.c
+--- a/arch/arm64/net/bpf_jit_comp.c
++++ b/arch/arm64/net/bpf_jit_comp.c
+@@ -907,6 +907,7 @@
+ 	set_memory_ro((unsigned long)header, header->pages);
+ 	prog->bpf_func = (void *)ctx.image;
+ 	prog->jited = 1;
++	prog->aux->jited_len = image_size;
+ 
+ out_off:
+ 	kfree(ctx.offset);
+diff --git a/include/linux/bpf.h b/include/linux/bpf.h
+--- a/include/linux/bpf.h
++++ b/include/linux/bpf.h
+@@ -49,6 +49,7 @@
+ 	u32 max_entries;
+ 	u32 map_flags;
+ 	u32 pages;
++	u32 id;
+ 	bool unpriv_array;
+ 	/* 7 bytes hole */
+ 
+@@ -189,6 +190,9 @@
+ 
+ struct bpf_prog_aux {
+ 	atomic_t refcnt;
++	u32 id;
++	u8 tag[BPF_TAG_SIZE];
++	u32 jited_len;
+ 	u32 used_map_cnt;
+ 	u32 max_ctx_offset;
+ 	const struct bpf_verifier_ops *ops;
+diff --git a/include/uapi/linux/bpf.h b/include/uapi/linux/bpf.h
+--- a/include/uapi/linux/bpf.h
++++ b/include/uapi/linux/bpf.h
+@@ -81,6 +81,12 @@
+ 	BPF_OBJ_GET,
+ 	BPF_PROG_ATTACH,
+ 	BPF_PROG_DETACH,
++	/* Canonical command 10 (PROG_TEST_RUN) remains unsupported. */
++	BPF_PROG_GET_NEXT_ID = 11,
++	BPF_MAP_GET_NEXT_ID,
++	BPF_PROG_GET_FD_BY_ID,
++	BPF_MAP_GET_FD_BY_ID,
++	BPF_OBJ_GET_INFO_BY_FD,
+ };
+ 
+ enum bpf_map_type {
+@@ -137,6 +143,21 @@
+ #define BPF_F_RDONLY		(1U << 3)
+ #define BPF_F_WRONLY		(1U << 4)
+ 
++#define BPF_TAG_SIZE 8
++
++/* Implemented prefixes only.  info_len negotiates their 24-byte extent;
++ * names, instruction dumps, map-ID lists and BTF are not provided here.
++ */
++struct bpf_map_info {
++	__u32 type, id, key_size, value_size, max_entries, map_flags;
++} __attribute__((aligned(8)));
++
++struct bpf_prog_info {
++	__u32 type, id;
++	__u8 tag[BPF_TAG_SIZE];
++	__u32 jited_prog_len, xlated_prog_len;
++} __attribute__((aligned(8)));
++
+ union bpf_attr {
+ 	struct { /* anonymous struct used by BPF_MAP_CREATE command */
+ 		__u32	map_type;	/* one of enum bpf_map_type */
+@@ -179,6 +200,17 @@
+ 		__u32		attach_type;
+ 		__u32		attach_flags;
+ 	};
++	struct {
++		union { __u32 start_id, prog_id, map_id; };
++		__u32 next_id;
++		__u32 open_flags;
++	};
++
++	struct {
++		__u32 bpf_fd;
++		__u32 info_len;
++		__aligned_u64 info;
++	} info;
+ } __attribute__((aligned(8)));
+ 
+ /* integer value in 'imm' field of BPF_CALL instruction selects which helper
+diff --git a/kernel/bpf/syscall.c b/kernel/bpf/syscall.c
+--- a/kernel/bpf/syscall.c
++++ b/kernel/bpf/syscall.c
+@@ -18,6 +18,8 @@
+ #include <linux/file.h>
+ #include <linux/license.h>
+ #include <linux/filter.h>
++#include <linux/idr.h>
++#include <linux/cryptohash.h>
+ #include <linux/version.h>
+ 
+ #define BPF_OBJ_FLAG_MASK   (BPF_F_RDONLY | BPF_F_WRONLY)
+@@ -115,6 +117,85 @@
+ 	free_uid(user);
+ }
+ 
++/* BPF object-ID publication and removal follow the Linux 5.10 lifecycle. */
++static DEFINE_IDR(prog_idr);
++static DEFINE_SPINLOCK(prog_idr_lock);
++static DEFINE_IDR(map_idr);
++static DEFINE_SPINLOCK(map_idr_lock);
++
++static int bpf_object_alloc_id(struct idr *idr, spinlock_t *lock,
++			       void *object, u32 *object_id)
++{
++	int id;
++
++	idr_preload(GFP_KERNEL);
++	spin_lock_bh(lock);
++	id = idr_alloc_cyclic(idr, object, 1, INT_MAX, GFP_ATOMIC);
++	if (id > 0)
++		*object_id = id;
++	spin_unlock_bh(lock);
++	idr_preload_end();
++	if (WARN_ON_ONCE(!id))
++		return -ENOSPC;
++	return id > 0 ? 0 : id;
++}
++
++static void bpf_object_free_id(struct idr *idr, spinlock_t *lock, u32 *id)
++{
++	if (!*id)
++		return;
++	spin_lock_bh(lock);
++	idr_remove(idr, *id);
++	*id = 0;
++	spin_unlock_bh(lock);
++}
++
++/* Actual SHA-1 program tag, before verifier map-FD rewriting.  This is the
++ * stable Linux algorithm adapted to this tree's sha_init/sha_transform API.
++ */
++static int bpf_object_calc_tag(struct bpf_prog *prog)
++{
++	u32 digest[SHA_DIGEST_WORDS], workspace[SHA_WORKSPACE_WORDS];
++	u32 bytes = prog->len * sizeof(struct bpf_insn);
++	u32 size = round_up(bytes + 1 + sizeof(__be64), SHA_MESSAGE_BYTES);
++	struct bpf_insn *dst;
++	u8 *raw;
++	bool was_ld_map = false;
++	u32 i;
++
++	raw = vzalloc(size);
++	if (!raw)
++		return -ENOMEM;
++	dst = (void *)raw;
++	for (i = 0; i < prog->len; i++) {
++		dst[i] = prog->insnsi[i];
++		if (!was_ld_map &&
++		    dst[i].code == (BPF_LD | BPF_IMM | BPF_DW) &&
++		    dst[i].src_reg == BPF_PSEUDO_MAP_FD) {
++			was_ld_map = true;
++			dst[i].imm = 0;
++		} else if (was_ld_map && dst[i].code == 0 &&
++			   dst[i].dst_reg == 0 && dst[i].src_reg == 0 &&
++			   dst[i].off == 0) {
++			was_ld_map = false;
++			dst[i].imm = 0;
++		} else {
++			was_ld_map = false;
++		}
++	}
++	raw[bytes] = 0x80;
++	*(__be64 *)(raw + size - sizeof(__be64)) = cpu_to_be64((u64)bytes * 8);
++	sha_init(digest);
++	memset(workspace, 0, sizeof(workspace));
++	for (i = 0; i < size; i += SHA_MESSAGE_BYTES)
++		sha_transform(digest, (char *)raw + i, workspace);
++	for (i = 0; i < SHA_DIGEST_WORDS; i++)
++		digest[i] = (__force u32)cpu_to_be32(digest[i]);
++	memcpy(prog->aux->tag, digest, BPF_TAG_SIZE);
++	vfree(raw);
++	return 0;
++}
++
+ /* called from workqueue */
+ static void bpf_map_free_deferred(struct work_struct *work)
+ {
+@@ -140,6 +221,7 @@
+ void bpf_map_put(struct bpf_map *map)
+ {
+ 	if (atomic_dec_and_test(&map->refcnt)) {
++		bpf_object_free_id(&map_idr, &map_idr_lock, &map->id);
+ 		INIT_WORK(&map->work, bpf_map_free_deferred);
+ 		schedule_work(&map->work);
+ 	}
+@@ -271,10 +353,15 @@
+ 	if (err)
+ 		goto free_map_sec;
+ 
++	err = bpf_object_alloc_id(&map_idr, &map_idr_lock, map, &map->id);
++	if (err)
++		goto free_map;
++	/* Publication permits another task to open the ID immediately.  Failure
++	 * from here must release our reference, never directly free the map.
++	 */
+ 	err = bpf_map_new_fd(map, f_flags);
+ 	if (err < 0)
+-		/* failed to allocate fd */
+-		goto free_map;
++		bpf_map_put_with_uref(map);
+ 
+ 	return err;
+ 
+@@ -691,8 +778,10 @@
+ 
+ void bpf_prog_put(struct bpf_prog *prog)
+ {
+-	if (atomic_dec_and_test(&prog->aux->refcnt))
++	if (atomic_dec_and_test(&prog->aux->refcnt)) {
++		bpf_object_free_id(&prog_idr, &prog_idr_lock, &prog->aux->id);
+ 		call_rcu(&prog->aux->rcu, __bpf_prog_put_rcu);
++	}
+ }
+ EXPORT_SYMBOL_GPL(bpf_prog_put);
+ 
+@@ -845,6 +934,10 @@
+ 	if (err < 0)
+ 		goto free_prog;
+ 
++	err = bpf_object_calc_tag(prog);
++	if (err)
++		goto free_prog;
++
+ 	/* run eBPF verifier */
+ 	err = bpf_check(&prog, attr);
+ 	if (err < 0)
+@@ -855,10 +948,13 @@
+ 	if (err < 0)
+ 		goto free_used_maps;
+ 
++	err = bpf_object_alloc_id(&prog_idr, &prog_idr_lock, prog, &prog->aux->id);
++	if (err)
++		goto free_used_maps;
++	/* The ID is now public; a concurrent opener can hold a reference. */
+ 	err = bpf_prog_new_fd(prog);
+ 	if (err < 0)
+-		/* failed to allocate fd */
+-		goto free_used_maps;
++		bpf_prog_put(prog);
+ 
+ 	return err;
+ 
+@@ -972,6 +1068,199 @@
+ }
+ #endif /* CONFIG_CGROUP_BPF */
+ 
++/* A lookup under an IDR lock must never resurrect the final zero reference.
++ * Keep the old tree's reference limit; newer kernels use wider counters.
++ */
++static int bpf_object_inc_not_zero(atomic_t *refcnt)
++{
++	int old = atomic_read(refcnt);
++
++	for (;;) {
++		int seen;
++
++		if (!old)
++			return -ENOENT;
++		if (old < 0 || old >= BPF_MAX_REFCNT)
++			return -EBUSY;
++		seen = atomic_cmpxchg(refcnt, old, old + 1);
++		if (seen == old)
++			return 0;
++		old = seen;
++	}
++}
++
++#define BPF_OBJ_GET_NEXT_ID_LAST_FIELD next_id
++static int bpf_obj_get_next_id(const union bpf_attr *attr,
++			       union bpf_attr __user *uattr,
++			       struct idr *idr, spinlock_t *lock)
++{
++	int next_id;
++	int err = 0;
++
++	if (CHECK_ATTR(BPF_OBJ_GET_NEXT_ID) || attr->start_id >= INT_MAX)
++		return -EINVAL;
++	if (!capable(CAP_SYS_ADMIN))
++		return -EPERM;
++	next_id = attr->start_id + 1;
++	spin_lock_bh(lock);
++	if (!idr_get_next(idr, &next_id))
++		err = -ENOENT;
++	spin_unlock_bh(lock);
++	if (!err)
++		err = put_user(next_id, &uattr->next_id);
++	return err;
++}
++
++#define BPF_PROG_GET_FD_BY_ID_LAST_FIELD prog_id
++static int bpf_prog_get_fd_by_id(const union bpf_attr *attr)
++{
++	struct bpf_prog *prog;
++	int err;
++
++	if (CHECK_ATTR(BPF_PROG_GET_FD_BY_ID))
++		return -EINVAL;
++	if (!capable(CAP_SYS_ADMIN))
++		return -EPERM;
++	spin_lock_bh(&prog_idr_lock);
++	prog = idr_find(&prog_idr, attr->prog_id);
++	err = prog ? bpf_object_inc_not_zero(&prog->aux->refcnt) : -ENOENT;
++	spin_unlock_bh(&prog_idr_lock);
++	if (err)
++		return err;
++	err = bpf_prog_new_fd(prog);
++	if (err < 0)
++		bpf_prog_put(prog);
++	return err;
++}
++
++#define BPF_MAP_GET_FD_BY_ID_LAST_FIELD open_flags
++static int bpf_map_get_fd_by_id(const union bpf_attr *attr)
++{
++	struct bpf_map *map;
++	int flags, err;
++
++	if (CHECK_ATTR(BPF_MAP_GET_FD_BY_ID) ||
++	    attr->open_flags & ~BPF_OBJ_FLAG_MASK)
++		return -EINVAL;
++	if (!capable(CAP_SYS_ADMIN))
++		return -EPERM;
++	flags = bpf_get_file_flag(attr->open_flags);
++	if (flags < 0)
++		return flags;
++	spin_lock_bh(&map_idr_lock);
++	map = idr_find(&map_idr, attr->map_id);
++	err = map ? bpf_object_inc_not_zero(&map->refcnt) : -ENOENT;
++	if (!err)
++		atomic_inc(&map->usercnt);
++	spin_unlock_bh(&map_idr_lock);
++	if (err)
++		return err;
++	err = bpf_map_new_fd(map, flags);
++	if (err < 0)
++		bpf_map_put_with_uref(map);
++	return err;
++}
++
++/* Negotiate only the implemented metadata prefixes.  Unknown nonzero bytes
++ * request unsupported features and must not be silently accepted.
++ */
++static int bpf_object_check_info_tail(void __user *info, u32 length, u32 known)
++{
++	u32 i;
++	u8 value;
++	int err;
++
++	if (length > PAGE_SIZE)
++		return -E2BIG;
++	for (i = known; i < length; i++) {
++		err = get_user(value, (u8 __user *)info + i);
++		if (err)
++			return err;
++		if (value)
++			return -E2BIG;
++	}
++	return 0;
++}
++
++static int bpf_map_get_info_by_fd(struct bpf_map *map,
++				const union bpf_attr *attr,
++				union bpf_attr __user *uattr)
++{
++	struct bpf_map_info info = {};
++	void __user *user = u64_to_ptr(attr->info.info);
++	u32 length = attr->info.info_len;
++	int err;
++
++	err = bpf_object_check_info_tail(user, length, sizeof(info));
++	if (err)
++		return err;
++	length = min_t(u32, length, sizeof(info));
++	info.type = map->map_type;
++	info.id = map->id;
++	info.key_size = map->key_size;
++	info.value_size = map->value_size;
++	info.max_entries = map->max_entries;
++	info.map_flags = map->map_flags;
++	if (copy_to_user(user, &info, length))
++		return -EFAULT;
++	return put_user(length, &uattr->info.info_len);
++}
++
++static int bpf_prog_get_info_by_fd(struct bpf_prog *prog,
++				 const union bpf_attr *attr,
++				 union bpf_attr __user *uattr)
++{
++	struct bpf_prog_info info = {};
++	void __user *user = u64_to_ptr(attr->info.info);
++	u32 length = attr->info.info_len;
++	int err;
++
++	err = bpf_object_check_info_tail(user, length, sizeof(info));
++	if (err)
++		return err;
++	length = min_t(u32, length, sizeof(info));
++	if (copy_from_user(&info, user, length))
++		return -EFAULT;
++	/* These input lengths request instruction dumps.  This backport exposes
++	 * metadata only; no kernel instructions or pointers are copied out.
++	 */
++	if (info.jited_prog_len || info.xlated_prog_len)
++		return -EOPNOTSUPP;
++	memset(&info, 0, sizeof(info));
++	info.type = prog->type;
++	info.id = prog->aux->id;
++	memcpy(info.tag, prog->aux->tag, sizeof(info.tag));
++	if (capable(CAP_SYS_ADMIN)) {
++		info.jited_prog_len = prog->jited ? prog->aux->jited_len : 0;
++		info.xlated_prog_len = prog->len * sizeof(struct bpf_insn);
++	}
++	if (copy_to_user(user, &info, length))
++		return -EFAULT;
++	return put_user(length, &uattr->info.info_len);
++}
++
++#define BPF_OBJ_GET_INFO_BY_FD_LAST_FIELD info.info
++static int bpf_obj_get_info_by_fd(const union bpf_attr *attr,
++				 union bpf_attr __user *uattr)
++{
++	struct fd f;
++	int err;
++
++	if (CHECK_ATTR(BPF_OBJ_GET_INFO_BY_FD))
++		return -EINVAL;
++	f = fdget(attr->info.bpf_fd);
++	if (!f.file)
++		return -EBADFD;
++	if (f.file->f_op == &bpf_map_fops)
++		err = bpf_map_get_info_by_fd(f.file->private_data, attr, uattr);
++	else if (f.file->f_op == &bpf_prog_fops)
++		err = bpf_prog_get_info_by_fd(f.file->private_data, attr, uattr);
++	else
++		err = -EINVAL;
++	fdput(f);
++	return err;
++}
++
+ SYSCALL_DEFINE3(bpf, int, cmd, union bpf_attr __user *, uattr, unsigned int, size)
+ {
+ 	union bpf_attr attr = {};
+@@ -1036,6 +1325,21 @@
+ 	case BPF_PROG_LOAD:
+ 		err = bpf_prog_load(&attr);
+ 		break;
++	case BPF_PROG_GET_NEXT_ID:
++		err = bpf_obj_get_next_id(&attr, uattr, &prog_idr, &prog_idr_lock);
++		break;
++	case BPF_MAP_GET_NEXT_ID:
++		err = bpf_obj_get_next_id(&attr, uattr, &map_idr, &map_idr_lock);
++		break;
++	case BPF_PROG_GET_FD_BY_ID:
++		err = bpf_prog_get_fd_by_id(&attr);
++		break;
++	case BPF_MAP_GET_FD_BY_ID:
++		err = bpf_map_get_fd_by_id(&attr);
++		break;
++	case BPF_OBJ_GET_INFO_BY_FD:
++		err = bpf_obj_get_info_by_fd(&attr, uattr);
++		break;
+ 	case BPF_OBJ_PIN:
+ 		err = bpf_obj_pin(&attr);
+ 		break;

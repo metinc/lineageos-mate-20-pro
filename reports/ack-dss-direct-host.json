@@ -1,0 +1,17 @@
+{
+  "status": "proposed_direct_register_sequence_host_mock_tested_not_integrated_or_hardware_tested",
+  "inputs": {
+    "device/huawei/lya/ack/display/lya-dss-direct.h": "1dc955a2e88463b6bcb62277635a821d928fdd54c0e12367ecb5c3802f6bc807",
+    "device/huawei/lya/ack/display/lya-dss-format.h": "868099c1f5bcb22841cfa6f50a7213aa5edb0e3b5ebb47d68e1c5a1862abb61b",
+    "scripts/test_ack_dss_direct.py": "d41f005093833ef7470a7c355feee5f7c56e13734e6992026e1838d9a0731e83",
+    "work/kernel-screen-log/kernel/source/drivers/hisi/ap/platform/kirin980/soc_dss_interface.h": "c6462025bf21cdf6d2abc5b0d000cb36a567336f93b8e4d3a820555f3a02776d",
+    "work/reference/huawei-lya-harmony4/dfc-selected/Code_Opensource/kernel/drivers/hisi/ap/platform/kirin980/soc_dss_interface.h": "51eedcfdc744d98ffe71649a8f8555e7f38d7e39bd8ed5b37d09adb7c0c3a09e",
+    "device/huawei/lya/ack/display/lya-dss-direct.c": "d9f80bb7b3a89d982feac55a50c4b939671db72f73399a23448bb5d7af75c221"
+  },
+  "limits": [
+    "No live driver calls this code; no phone or MMIO access performed.",
+    "Producer fences, dma-buf contiguity and lifetime are caller obligations and not validated here.",
+    "IRQ completion, display buffer release, cache coherency and physical stream mapping remain unverified.",
+    "Huawei register order and alpha behavior require device evidence."
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "status": "actual_console_and_drm_guard_refresh_host_parity_passed",
+  "case_count": 1340,
+  "stdout": "ACTUAL_CONSOLE_DRM_PROTOCOL_PARITY_PASS 1340 cases\n",
+  "inputs": {
+    "work/kernel-ack-6.18/lya-kernel/arch/arm64/kernel/lya_screen_console.c": "54426c031d7822a6a06582a214af7698232601a89689713d23de486250d8db05",
+    "device/huawei/lya/ack/display/lya-boot-display.c": "9912091637dc41a92be2121715c4c7ce395ee2c4fda23a26b1b6a34ee1fad3ff",
+    "device/huawei/lya/ack/display/lya-boot-display-core.h": "bc996a8ce07835e91de2707a0605f7d4a918d7d663444f2be2a4b00e6138cff9",
+    "scripts/test_ack_boot_display.py": "b2ff4b3f44f6c3b976d14381f19d45f5ba6958e8ef006325ef41f3ca97e63b45",
+    "work/kernel-ack-6.18/display-port/host-tests/test.c": "0ed4399f6c726867c734de8fae2c018e5e222860d9e62ac114a9c4ee7c983711"
+  },
+  "hardware_tested": false,
+  "limits": [
+    "Actual console and DRM guard/refresh/update/disable/handoff bodies with mocked MMIO and DRM copy calls.",
+    "No DRM core allocation, modeset, pixel conversion, panel timing or hardware output exercised."
+  ]
+}

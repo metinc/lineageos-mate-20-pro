@@ -1,0 +1,21 @@
+{
+  "boot_id": "246c1a89-9876-4039-af39-dfc048375b05",
+  "kernel_build_id": "9b7e2b51533d13af8ea72cbca7f0604677b4a974",
+  "reference_report": "reports/user-android17-261117115324836035.json",
+  "result": "Management auth frames serialized with fc=b000, 61-byte skb, 55-byte HCC header reservation; HCC enqueue raw_ret=0. Direct 5-GHz authentication still fails with status 5251. Radio capture has 869 AP beacons and no other filtered management frames. Reference control captures successful authentication/association.",
+  "limits": "HCC enqueue acceptance does not prove PCIe submission, firmware receipt or radio transmission. First test attempt stopped on early framework status error; retry completed within the same boot. Partial wake lock used; unpinned network restored.",
+  "next": "Trace management HCC queue through PCIe submission/completion and firmware TX status; compare submitted bytes/channel with legacy host.",
+  "captures": {
+    "work/wifi-mgmt-trace-trial-20261117/automatic-reconnect.txt": "dd922d34f2c646a4aa33bbff5cad55ee423ea33f8f9d0822df327e5d2180c707",
+    "work/wifi-mgmt-trace-trial-20261117/radio-capture.log": "2f58f6acc8b39beb46bbfe0dfbbe49006ecf5e2fcf588510b6098df1485de1da",
+    "work/wifi-mgmt-trace-trial-20261117/initial.txt": "3dae0c0f4c6c1a36ef2aac5082f1de1bcaee627de101a35b19535c134333c260",
+    "work/wifi-mgmt-trace-trial-20261117/radio.pcap.adapter.txt": "e96025abecf37e2d4adeb4c791ee59a059d4aec1336b8cebe1bc0897ce402cc5",
+    "work/wifi-mgmt-trace-trial-20261117/trial.log": "0de7d58de67728c967523d12cb7d0756ffabffae39afdc95e56cfd038a79e46d",
+    "work/wifi-mgmt-trace-trial-20261117/trial.py": "42109701b91c16ce4ab2ea611669263d639cdbe101657afcdb31c5a57ad7f3c8",
+    "work/wifi-mgmt-trace-trial-20261117/trial-retry.log": "4593cbdc53e5a5f1562e4f5f315e02450de13bf911f6011eb213a3d7fb0492d6",
+    "work/wifi-mgmt-trace-trial-20261117/wifi-dump.txt": "9613973689d74afffeb90ee97a36b266ee34950b73e62267cddb4aab339fe336",
+    "work/wifi-mgmt-trace-trial-20261117/direct-5ghz.txt": "37a3e8afcce70af0c53fe0fa57955153d9ca4e98f0d5de30321f1158d5713491",
+    "work/wifi-mgmt-trace-trial-20261117/unpinned-final.txt": "ffc0077b45d1f4f2b43aa956578031486a9d0ad3c9be79bb5515542efa36d8f9",
+    "work/wifi-mgmt-trace-trial-20261117/radio.pcap": "1be7985a62329ec05261ca03d11b7853a58baed1322320188120da514c354b3e"
+  }
+}

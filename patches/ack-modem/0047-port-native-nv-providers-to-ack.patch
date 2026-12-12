@@ -1,0 +1,314 @@
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_partition_bakup.c b/drivers/hisi/modem/drv/sec_nvim/nv_partition_bakup.c
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_partition_bakup.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_partition_bakup.c
+@@ -187,7 +187,7 @@
+  输出参数  : 无
+  返 回 值  :
+ *****************************************************************************/
+-u32 nv_bak_recover(void)
++static u32 nv_bak_recover(void)
+ {
+     u32 ret;
+     FILE* fp = NULL;
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_factory_check.c b/drivers/hisi/modem/drv/sec_nvim/nv_factory_check.c
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_factory_check.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_factory_check.c
+@@ -62,7 +62,7 @@
+ #define THIS_MODU mod_nv
+ 
+ /* 计算字符串的CRC */
+-u32 nv_cal_crc32(u8 *Packet, u32 dwLength)
++static u32 nv_cal_crc32(u8 *Packet, u32 dwLength)
+ {
+     static u32 CRC32_TABLE[256] = {
+         0x00000000, 0x04c11db7, 0x09823b6e, 0x0d4326d9, 0x130476dc, 0x17c56b6b, 0x1a864db2, 0x1e475005,
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_partition_upgrade.c b/drivers/hisi/modem/drv/sec_nvim/nv_partition_upgrade.c
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_partition_upgrade.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_partition_upgrade.c
+@@ -15,7 +15,7 @@
+ 
+ #define NV_FILE_UPGRADE_FLAG    NV_FILE_UPDATA
+ 
+-u32 nv_cust_get_head_info(const s8 * file_name, nv_dload_head *dload_head)
++static u32 nv_cust_get_head_info(const s8 * file_name, nv_dload_head *dload_head)
+ {
+     u32 ret;
+     FILE *fp;
+@@ -39,7 +39,7 @@
+     return NV_OK;
+ }
+ 
+-u32 nv_cust_get_tail_info(const s8 * file_name, nv_dload_tail *dload_tail)
++static u32 nv_cust_get_tail_info(const s8 * file_name, nv_dload_tail *dload_tail)
+ {
+     u32 ret;
+     u32 offset;
+@@ -88,7 +88,7 @@
+     return NV_OK;
+ }
+ 
+-u32 nv_cust_set_tail_info(const s8 * file_name, nv_dload_tail *dload_tail)
++static u32 nv_cust_set_tail_info(const s8 * file_name, nv_dload_tail *dload_tail)
+ {
+     u32 ret;
+     u32 offset;
+@@ -137,7 +137,7 @@
+     return NV_OK;
+ }
+ 
+-u32 nv_cust_set_upgrade_flag(const s8 *file_name, bool flag)
++static u32 nv_cust_set_upgrade_flag(const s8 *file_name, bool flag)
+ {
+     u32 ret;
+ 
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_partition_img.c b/drivers/hisi/modem/drv/sec_nvim/nv_partition_img.c
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_partition_img.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_partition_img.c
+@@ -84,7 +84,7 @@
+  输出参数  : 无
+  返 回 值  : 白名单文件个数
+ *************************************************************************/
+-u32 nv_img_get_white_list_num(void)
++static u32 nv_img_get_white_list_num(void)
+ {
+     return NV_MAX;
+ }
+@@ -97,7 +97,7 @@
+  返 回 值  : NV_OK
+              NV_ERROR
+ *************************************************************************/
+-bool nv_img_is_white_file(const s8 * pfile)
++static bool nv_img_is_white_file(const s8 * pfile)
+ {
+     u32 index;
+     u32 file_num;
+@@ -131,7 +131,7 @@
+              BSP_ERR_NV_NO_FILE 失败，需要调用者复位系统
+ *****************************************************************************/
+ #define MAX_DIR_DEPTH 5
+-u32 nv_img_check_white_list(const s8 * source, u32 depth)
++static u32 nv_img_check_white_list(const s8 * source, u32 depth)
+ {
+     s32 ret;
+     u32 chk_ret = NV_OK;
+@@ -301,7 +301,7 @@
+     return OK;
+ }
+ 
+-u32 nv_img_set_flag(u32 flag)
++static u32 nv_img_set_flag(u32 flag)
+ {
+     u32 ret;
+     FILE* fp = NULL;
+@@ -324,7 +324,7 @@
+     return NV_OK;
+ }
+ 
+-u32 nv_img_chk_flag(void)
++static u32 nv_img_chk_flag(void)
+ {
+     u32 ret;
+     u32 flag;
+@@ -361,7 +361,7 @@
+ 
+ detail    :
+ ***************************************************************************/
+-u32 nv_write_rwfile(u8* path, u32 ftype)
++static u32 nv_write_rwfile(u8* path, u32 ftype)
+ {
+     u32 ret;
+     u32 length;
+@@ -414,7 +414,7 @@
+  返 回 值  : NV_OK
+              NV_ERROR
+ ***************************************************************************/
+-u32 nv_img_write_file(u8* path, u32 file_type)
++static u32 nv_img_write_file(u8* path, u32 file_type)
+ {
+     u32 ret;
+     u32 offset;
+@@ -685,7 +685,7 @@
+  输出参数  : 无
+  返 回 值  :
+ *****************************************************************************/
+-u32 nv_img_check_file(s8 * path)
++static u32 nv_img_check_file(s8 * path)
+ {
+     u32 ret;
+ 
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_partition_img.h b/drivers/hisi/modem/drv/sec_nvim/nv_partition_img.h
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_partition_img.h
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_partition_img.h
+@@ -100,6 +100,7 @@
+ u32 nv_img_boot_check(const s8 * pdir);
+ void nv_img_clear_check_result(void);
+ u32 nv_img_check_all_file(void);
++u32 nv_img_check_rdwr(void);
+ u32 nv_img_recover_from_bak(void);
+ u32 nv_img_reload(void);
+ u32 nv_img_mreset_load(void);
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_debug.h b/drivers/hisi/modem/drv/sec_nvim/nv_debug.h
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_debug.h
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_debug.h
+@@ -236,7 +236,9 @@
+ void nv_help(u32 type);
+ void nv_show_fastboot_err(void);
+ void nv_show_crc_status(void);
+-//u32  nv_show_item_info(u16 itemid);
++u32 nv_show_item_info(u16 itemid);
++u32 nv_debug_check_item_len(u32 start, u32 end);
++void nv_show_all_nv(void);
+ void nv_show_ref_info(u32 min, u32 max);
+ void nv_show_ddr_info(void);
+ u32  nv_check_item_len(u32 start, u32 end);
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_proc.c b/drivers/hisi/modem/drv/sec_nvim/nv_proc.c
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_proc.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_proc.c
+@@ -53,10 +53,11 @@
+ #include <osl_types.h>
+ #include "nv_ctrl.h"
+ #include "nv_partition_upgrade.h"
+-/*lint -save -e438 -e715*/
+-static ssize_t Modem_NvRead(struct file *file,char __user *buf, size_t len, loff_t *ppos)
++#include "nv_proc.h"
++#ifdef BSP_CONFIG_PHONE_TYPE
++static ssize_t Modem_NvRead(struct file *file, char __user *buf, size_t len, loff_t *ppos)
+ {
+-    return (ssize_t)len;
++    return 0;
+ }
+ static ssize_t Modem_NvWrite(struct file *file,const char __user *buf, size_t len, loff_t *ppos)
+ {
+@@ -65,19 +66,17 @@
+     ret = nv_upgrade_set_flag((bool)true);
+     if(ret)
+         return -EIO;
+-#ifdef BSP_CONFIG_PHONE_TYPE
+-    (void)nv_set_coldpatch_upgrade_flag((bool)true);
+-#endif
++    (void)nv_set_coldpatch_upgrade_flag(true);
+     nv_record("modify upgrade flag success !\n");
+     /*lint -save -e713*/
+     return len;
+     /*lint -restore*/
+ }
+-static const struct file_operations g_ModemNv ={
+-    .owner    = THIS_MODULE,/*lint !e64*/
+-    .read     = Modem_NvRead,
+-    .write    = Modem_NvWrite,
+-};/*lint !e785*/
++static const struct proc_ops g_ModemNv = {
++    .proc_read  = Modem_NvRead,
++    .proc_write = Modem_NvWrite,
++};
++#endif
+ 
+ int modemNv_ProcInit(void)
+ {
+@@ -89,7 +88,6 @@
+ #endif
+     return 0;
+ }
+-/*lint -restore*/
+ 
+ 
+ 
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_base.c b/drivers/hisi/modem/drv/sec_nvim/nv_base.c
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_base.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_base.c
+@@ -942,9 +942,9 @@
+ 
+     ret = bsp_nvm_kernel_init();
+ 
+-    ret |= modemNv_ProcInit();
+-
+-    return ret;
++    if (ret)
++        return ret;
++    return modemNv_ProcInit();
+ }
+ 
+ #define NV_SHUTDOWN_STATE   NV_BOOT_INIT_OK
+diff --git a/drivers/hisi/modem/drv/sec_nvim/nv_verify.c b/drivers/hisi/modem/drv/sec_nvim/nv_verify.c
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_verify.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_verify.c
+@@ -4,6 +4,7 @@
+ #include "nv_debug.h"
+ #include "nv_verify.h"
+ #include <crypto/hash.h>
++#include <linux/vmalloc.h>
+ #include "nv_ctrl.h"
+ 
+ #define THIS_MODU mod_nv
+@@ -16,55 +17,19 @@
+  输出参数  : 无
+  返 回 值  :
+ *************************************************************************/
+-u32 nv_hash_sha256_calc(const u8 *data, u32 len, u8 *hash)
++static int nv_hash_sha256_calc(const u8 *data, u32 len, u8 *hash)
+ {
+-    u32 ret = NV_OK;
+     struct crypto_shash *tfm;
+-    struct shash_desc *desc;
+-    size_t desc_size;
+-    int flag;
++    int ret;
+ 
+     tfm = crypto_alloc_shash("sha256", 0, 0);
+-    if((NULL == tfm) || (IS_ERR(tfm)))
+-    {
+-        nv_record("crypto_alloc_shash failed!\n");
+-        return NV_ERROR;
++    if (IS_ERR(tfm)) {
++        nv_record("crypto_alloc_shash failed: %ld\n", PTR_ERR(tfm));
++        return PTR_ERR(tfm);
+     }
+ 
+-    desc_size = crypto_shash_descsize(tfm) + sizeof(struct shash_desc);
+-    desc = (struct shash_desc *)vmalloc(desc_size);
+-    if(NULL == desc)
+-    {
+-        nv_record("vmalloc desc failed!\n");
+-        crypto_free_shash(tfm);
+-        return NV_ERROR;
+-    }
+-
+-    desc->tfm   = tfm;
+-    desc->flags = 0;
+-
+-    flag = crypto_shash_init(desc);
+-    if (flag < 0)
+-    {
+-        nv_record("crypto_shash_init failed!ret=0x%x\n", ret);
+-        goto error;
+-    }
+-
+-    ret = crypto_shash_digest(desc, data, len, hash);
+-    if (ret)
+-    {
+-        nv_record("crypto_shash_update failed!ret=0x%x \n", ret);
+-        goto error;
+-    }
+-
+-error:
+-    if (desc)
+-    {
+-        if (desc->tfm)
+-            crypto_free_shash(desc->tfm);
+-
+-        vfree(desc);
+-    }
++    ret = crypto_shash_tfm_digest(tfm, data, len, hash);
++    crypto_free_shash(tfm);
+     return ret;
+ }
+ /************************************************************************
+@@ -74,7 +39,7 @@
+  输出参数  : 无
+  返 回 值  :
+ *************************************************************************/
+-u32 nv_verify_sha256_data(u8 *data, u32 len, u8 *output, u32 outlen)
++static u32 nv_verify_sha256_data(u8 *data, u32 len, u8 *output, u32 outlen)
+ {
+     u32 i;
+     u32 ret = NV_OK;

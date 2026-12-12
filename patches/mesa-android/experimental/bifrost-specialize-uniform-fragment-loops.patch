@@ -1,0 +1,339 @@
+diff --git a/src/compiler/nir/nir_opt_loop.c b/src/compiler/nir/nir_opt_loop.c
+--- a/src/compiler/nir/nir_opt_loop.c
++++ b/src/compiler/nir/nir_opt_loop.c
+@@ -7,6 +7,7 @@
+ #include "nir.h"
+ #include "nir_control_flow.h"
+ #include "nir_loop_analyze.h"
++#include "util/u_debug.h"
+
+ static bool
+ is_block_empty(nir_block *block)
+@@ -410,7 +411,7 @@
+  *
+  */
+ static bool
+-opt_loop_peel_initial_break(nir_loop *loop)
++opt_loop_peel_initial_break(nir_loop *loop, bool rotate_float_loop)
+ {
+    nir_block *header_block = nir_loop_first_block(loop);
+    nir_block *prev_block = nir_cf_node_cf_tree_prev(&loop->cf_node);
+@@ -443,7 +444,19 @@
+    if (nir_block_ends_in_jump(nir_loop_last_block(loop)))
+       return false;
+
+-   if (!should_peel_initial_break(loop))
++   bool rotate = false;
++   if (rotate_float_loop && !loop->do_while &&
++       !(loop->control & nir_loop_control_unroll) &&
++       exec_list_is_singular(&last_then->instr_list) &&
++       nir_block_contains_work(nir_cf_node_cf_tree_next(if_node)) &&
++       nir_def_instr(nif->condition.ssa)->type == nir_instr_type_alu) {
++      nir_alu_instr *cmp = nir_def_as_alu(nif->condition.ssa);
++      rotate = (cmp->op == nir_op_flt || cmp->op == nir_op_fge ||
++                cmp->op == nir_op_flt_pan || cmp->op == nir_op_fge_pan) &&
++               nir_src_bit_size(cmp->src[0].src) == 32;
++   }
++
++   if (!rotate && !should_peel_initial_break(loop))
+       return false;
+
+    /* Even though this if statement has a jump on one side, we may still have
+@@ -740,7 +753,9 @@
+          assert(!nir_loop_has_continue_construct(loop));
+          progress |= opt_loop_cf_list(b, &loop->body, loop);
+          progress |= opt_loop_last_block(nir_loop_last_block(loop), true, false);
+-         progress |= opt_loop_peel_initial_break(loop);
++         bool rotate_float_loop = b->shader->info.stage == MESA_SHADER_FRAGMENT &&
++                                  debug_get_bool_option("PAN_TEST_ROTATE_FLOAT_LOOP", false);
++         progress |= opt_loop_peel_initial_break(loop, rotate_float_loop);
+          break;
+       }
+
+diff --git a/src/panfrost/compiler/bifrost/bifrost_nir.c b/src/panfrost/compiler/bifrost/bifrost_nir.c
+--- a/src/panfrost/compiler/bifrost/bifrost_nir.c
++++ b/src/panfrost/compiler/bifrost/bifrost_nir.c
+@@ -7,9 +7,11 @@
+
+ #include "compiler/glsl_types.h"
+ #include "compiler/nir/nir_builder.h"
++#include "compiler/nir/nir_control_flow.h"
+ #include "panfrost/compiler/pan_compiler.h"
+ #include "panfrost/compiler/pan_nir.h"
+ #include "util/perf/cpu_trace.h"
++#include "util/u_debug.h"
+
+ #include "panfrost/model/pan_model.h"
+ #include "valhall/valhall.h"
+@@ -1467,6 +1469,247 @@
+    ralloc_free(clone);
+ }
+
++DEBUG_GET_ONCE_BOOL_OPTION(pan_test_fragment_licm,
++                           "PAN_TEST_FRAGMENT_LICM", false)
++DEBUG_GET_ONCE_BOOL_OPTION(pan_test_fragment_licm_ubo,
++                           "PAN_TEST_FRAGMENT_LICM_UBO", false)
++
++static bool
++bi_licm_filter(nir_instr *instr, nir_loop *loop, bool dominates_exit)
++{
++   if (instr->type == nir_instr_type_alu)
++      return true;
++
++   if (debug_get_option_pan_test_fragment_licm_ubo() &&
++       instr->type == nir_instr_type_intrinsic) {
++      nir_intrinsic_instr *load = nir_instr_as_intrinsic(instr);
++      return load->intrinsic == nir_intrinsic_load_ubo &&
++             (dominates_exit || nir_instr_can_speculate(instr)) &&
++             nir_src_is_const(load->src[0]) && nir_src_is_const(load->src[1]);
++   }
++
++   return false;
++}
++
++DEBUG_GET_ONCE_BOOL_OPTION(pan_test_uniform_unswitch,
++                           "PAN_TEST_UNIFORM_UNSWITCH", false)
++
++DEBUG_GET_ONCE_BOOL_OPTION(pan_test_uniform_unswitch_three,
++                           "PAN_TEST_UNIFORM_UNSWITCH_THREE", false)
++
++static nir_def *
++bi_uniform_loop_condition(nir_loop *loop)
++{
++   if (!loop->do_while || nir_loop_has_continue_construct(loop))
++      return NULL;
++
++   unsigned count = 0;
++   nir_foreach_block_in_cf_node(block, &loop->cf_node) {
++      nir_foreach_instr(instr, block) {
++         if (++count > 128 || nir_block_ends_in_return_or_halt(block))
++            return NULL;
++      }
++   }
++
++   foreach_list_typed(nir_cf_node, node, node, &loop->body) {
++      if (node->type != nir_cf_node_if)
++         continue;
++
++      nir_if *nif = nir_cf_node_as_if(node);
++      nir_def *condition = nif->condition.ssa;
++      if (nir_def_block(condition) != nir_loop_predecessor_block(loop) ||
++          !nir_def_is_alu(condition))
++         continue;
++
++      nir_alu_instr *cmp = nir_def_as_alu(condition);
++      if ((cmp->op != nir_op_ieq_pan && cmp->op != nir_op_ine_pan) ||
++          !nir_src_is_const(cmp->src[1].src) ||
++          !nir_def_is_intrinsic(cmp->src[0].src.ssa))
++         continue;
++
++      nir_intrinsic_instr *load = nir_def_as_intrinsic(cmp->src[0].src.ssa);
++      if (load->intrinsic == nir_intrinsic_load_ubo &&
++          nir_src_is_const(load->src[0]) && nir_src_is_const(load->src[1]))
++         return condition;
++   }
++   return NULL;
++}
++
++static void
++bi_specialize_uniform_loop(nir_cf_list *list, nir_def *condition, nir_def *value)
++{
++   foreach_list_typed(nir_cf_node, loop_node, node, &list->list) {
++      if (loop_node->type != nir_cf_node_loop)
++         continue;
++
++      nir_loop *loop = nir_cf_node_as_loop(loop_node);
++      foreach_list_typed(nir_cf_node, node, node, &loop->body) {
++         if (node->type != nir_cf_node_if)
++            continue;
++
++         nir_if *nif = nir_cf_node_as_if(node);
++         if (nif->condition.ssa == condition)
++            nir_src_rewrite(&nif->condition, value);
++      }
++   }
++}
++
++static bool
++bi_use_in_loop(const nir_src *use, const nir_cf_node *loop)
++{
++   const nir_cf_node *node = nir_src_is_if(use)
++      ? &nir_src_use_if(use)->cf_node
++      : &nir_src_use_instr(use)->block->cf_node;
++
++   for (; node; node = node->parent) {
++      if (node == loop)
++         return true;
++   }
++   return false;
++}
++
++static nir_def *
++bi_related_uniform_comparison(nir_loop *loop, nir_def *condition,
++                              nir_def *exclude)
++{
++   if (!debug_get_option_pan_test_uniform_unswitch_three())
++      return NULL;
++
++   nir_alu_instr *first = nir_def_as_alu(condition);
++   if (first->op != nir_op_ieq_pan)
++      return NULL;
++
++   nir_block *preheader = nir_loop_predecessor_block(loop);
++   nir_foreach_instr(instr, preheader) {
++      if (instr->type != nir_instr_type_alu)
++         continue;
++
++      nir_alu_instr *cmp = nir_instr_as_alu(instr);
++      if (cmp == first || &cmp->def == exclude || cmp->op != nir_op_ieq_pan ||
++          cmp->src[0].src.ssa != first->src[0].src.ssa ||
++          cmp->src[0].swizzle[0] != first->src[0].swizzle[0] ||
++          !nir_src_is_const(cmp->src[1].src) ||
++          nir_alu_src_as_uint(cmp->src[1]) == nir_alu_src_as_uint(first->src[1]))
++         continue;
++
++      nir_foreach_use_including_if(use, &cmp->def) {
++         if (bi_use_in_loop(use, &loop->cf_node))
++            return &cmp->def;
++      }
++   }
++   return NULL;
++}
++
++static void
++bi_specialize_uniform_uses(nir_cf_list *list, nir_def *condition,
++                           nir_def *value)
++{
++   foreach_list_typed(nir_cf_node, loop_node, node, &list->list) {
++      if (loop_node->type != nir_cf_node_loop)
++         continue;
++
++      nir_foreach_use_including_if_safe(use, condition) {
++         if (bi_use_in_loop(use, loop_node))
++            nir_src_rewrite(use, value);
++      }
++   }
++}
++
++static bool
++bi_unswitch_uniform_loop(nir_shader *shader)
++{
++   nir_foreach_function_impl(impl, shader) {
++      nir_foreach_block(block, impl) {
++         nir_cf_node *parent = block->cf_node.parent;
++         if (parent->type != nir_cf_node_loop)
++            continue;
++
++         nir_loop *loop = nir_cf_node_as_loop(parent);
++         if (block != nir_loop_first_block(loop))
++            continue;
++
++         nir_def *condition = bi_uniform_loop_condition(loop);
++         if (!condition)
++            continue;
++
++         nir_def *second = bi_related_uniform_comparison(loop, condition, NULL);
++         nir_def *third = second
++            ? bi_related_uniform_comparison(loop, condition, second) : NULL;
++         nir_rematerialize_derefs_in_use_blocks_impl(impl);
++         nir_convert_loop_to_lcssa(loop);
++         nir_lower_phis_to_regs_block(block, false);
++         nir_lower_phis_to_regs_block(nir_loop_successor_block(loop), false);
++
++         nir_cf_list original, duplicate;
++         nir_builder b = nir_builder_create(impl);
++         b.cursor = nir_cf_extract(&original, nir_before_cf_node(parent),
++                                   nir_after_cf_node(parent));
++         nir_if *choose = nir_push_if(&b, condition);
++         nir_cf_list_clone(&duplicate, &original, &choose->cf_node, NULL);
++         nir_def *yes = nir_imm_intN_t(&b, -1, condition->bit_size);
++         bi_specialize_uniform_loop(&duplicate, condition, yes);
++         if (second) {
++            nir_def *not_second = nir_imm_intN_t(&b, 0, second->bit_size);
++            bi_specialize_uniform_uses(&duplicate, second, not_second);
++            if (third) {
++               nir_def *not_third = nir_imm_intN_t(&b, 0, third->bit_size);
++               bi_specialize_uniform_uses(&duplicate, third, not_third);
++            }
++         }
++         b.cursor = nir_cf_reinsert(&duplicate, b.cursor);
++
++         nir_push_else(&b, choose);
++         nir_def *no = nir_imm_intN_t(&b, 0, condition->bit_size);
++         bi_specialize_uniform_loop(&original, condition, no);
++         if (second) {
++            nir_if *choose_second = nir_push_if(&b, second);
++            nir_cf_list middle;
++            nir_cf_list_clone(&middle, &original, &choose_second->cf_node, NULL);
++            nir_def *yes_second = nir_imm_intN_t(&b, -1, second->bit_size);
++            bi_specialize_uniform_uses(&middle, second, yes_second);
++            if (third) {
++               nir_def *not_third = nir_imm_intN_t(&b, 0, third->bit_size);
++               bi_specialize_uniform_uses(&middle, third, not_third);
++            }
++            b.cursor = nir_cf_reinsert(&middle, b.cursor);
++
++            nir_push_else(&b, choose_second);
++            nir_def *no_second = nir_imm_intN_t(&b, 0, second->bit_size);
++            bi_specialize_uniform_uses(&original, second, no_second);
++            b.cursor = nir_cf_reinsert(&original, b.cursor);
++            nir_pop_if(&b, choose_second);
++         } else {
++            b.cursor = nir_cf_reinsert(&original, b.cursor);
++         }
++         nir_pop_if(&b, choose);
++
++         nir_progress(true, impl, nir_metadata_none);
++         nir_lower_reg_intrinsics_to_ssa_impl(impl);
++         return true;
++      }
++   }
++   return false;
++}
++
++static bool
++bi_fold_uniform_pan_select(nir_builder *b, nir_instr *instr, void *data)
++{
++   if (instr->type != nir_instr_type_alu)
++      return false;
++
++   nir_alu_instr *select = nir_instr_as_alu(instr);
++   if (select->op != nir_op_bcsel_pan || select->def.num_components != 1 ||
++       !nir_src_is_const(select->src[0].src))
++      return false;
++
++   unsigned selected = nir_alu_src_as_uint(select->src[0]) ? 1 : 2;
++   b->cursor = nir_before_instr(instr);
++   nir_def *value = nir_mov_alu(b, select->src[selected], 1);
++   nir_def_rewrite_uses(&select->def, value);
++   nir_instr_remove(instr);
++   return true;
++}
++
+ void
+ bifrost_compile_shader_nir(nir_shader *nir,
+                            const struct pan_compile_inputs *inputs,
+@@ -1488,6 +1731,23 @@
+
+    bi_optimize_late(nir, arch, info, inputs->restrict_if_conversion);
+
++   if (arch == 7 && nir->info.stage == MESA_SHADER_FRAGMENT &&
++       debug_get_option_pan_test_fragment_licm()) {
++      NIR_PASS(_, nir, nir_opt_licm, bi_licm_filter);
++      NIR_PASS(_, nir, nir_opt_cse);
++      if (debug_get_option_pan_test_uniform_unswitch()) {
++         bool changed = false;
++         NIR_PASS(changed, nir, bi_unswitch_uniform_loop);
++         if (changed) {
++            NIR_PASS(_, nir, nir_shader_instructions_pass, bi_fold_uniform_pan_select,
++                     nir_metadata_control_flow, NULL);
++            NIR_PASS(_, nir, nir_opt_dead_cf);
++            NIR_PASS(_, nir, nir_opt_copy_prop);
++            NIR_PASS(_, nir, nir_opt_dce);
++         }
++      }
++   }
++
+    /* Lower constants to scalar but then immediately fold so we get minimum-
+     * width vectors instead of scalars
+     */

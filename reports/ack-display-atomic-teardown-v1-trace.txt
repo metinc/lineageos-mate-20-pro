@@ -1,0 +1,27 @@
+[  900.160538] lya-dss: direct diagnostic programmed addr=78a00000 stride=5888 active_seq=4307
+[  900.160562] lya-boot-display e8650000.boot-display: [drm:drm_atomic_state_default_clear] Clearing atomic state 000000008d31915b
+[  900.160582] lya-boot-display e8650000.boot-display: [drm:__drm_atomic_state_free] Freeing atomic state 000000008d31915b
+[  900.160598] lya-boot-display e8650000.boot-display: [drm:drm_atomic_state_init] Allocated atomic state 00000000c7fdffd0
+[  900.160613] lya-boot-display e8650000.boot-display: [drm:drm_atomic_get_plane_state] Added [PLANE:33:plane-0] 0000000004d13d8a state to 00000000c7fdffd0
+[  900.160622] lya-boot-display e8650000.boot-display: [drm:drm_atomic_get_crtc_state] Added [CRTC:35:crtc-0] 000000004df3786d state to 00000000c7fdffd0
+[  900.160630] lya-boot-display e8650000.boot-display: [drm:drm_atomic_set_fb_for_plane] Set [NOFB] for [PLANE:33:plane-0] state 0000000004d13d8a
+[  900.160638] lya-boot-display e8650000.boot-display: [drm:drm_atomic_set_crtc_for_plane] Link [PLANE:33:plane-0] state 0000000004d13d8a to [NOCRTC]
+[  900.160646] lya-boot-display e8650000.boot-display: [drm:drm_atomic_set_mode_prop_for_crtc] Set [NOMODE] for [CRTC:35:crtc-0] state 000000004df3786d
+[  900.160655] lya-boot-display e8650000.boot-display: [drm:drm_atomic_get_connector_state] Added [CONNECTOR:37:DSI-1] 000000005f6a4e59 state to 00000000c7fdffd0
+[  900.160662] lya-boot-display e8650000.boot-display: [drm:drm_atomic_set_crtc_for_connector] Link [CONNECTOR:37:DSI-1] state 000000005f6a4e59 to [NOCRTC]
+[  900.160683] lya-boot-display e8650000.boot-display: [drm:drm_atomic_check_only] checking 00000000c7fdffd0
+[  900.160689] lya-boot-display e8650000.boot-display: [drm:drm_atomic_helper_check_modeset] [CRTC:35:crtc-0] mode changed
+[  900.160696] lya-boot-display e8650000.boot-display: [drm:drm_atomic_helper_check_modeset] [CRTC:35:crtc-0] enable changed
+[  900.160700] lya-boot-display e8650000.boot-display: [drm:drm_atomic_helper_check_modeset] [CRTC:35:crtc-0] active changed
+[  900.160706] lya-boot-display e8650000.boot-display: [drm:drm_atomic_helper_check_modeset] Updating routing for [CONNECTOR:37:DSI-1]
+[  900.160711] lya-boot-display e8650000.boot-display: [drm:drm_atomic_helper_check_modeset] Disabling [CONNECTOR:37:DSI-1]
+[  900.160716] lya-boot-display e8650000.boot-display: [drm:drm_atomic_helper_check_modeset] [CRTC:35:crtc-0] needs all connectors, enable: n, active: n
+[  900.160723] lya-boot-display e8650000.boot-display: [drm:drm_atomic_add_affected_connectors] Adding all current connectors for [CRTC:35:crtc-0] to 00000000c7fdffd0
+[  900.160729] lya-boot-display e8650000.boot-display: [drm:drm_atomic_add_affected_planes] Adding all current planes for [CRTC:35:crtc-0] to 00000000c7fdffd0
+[  900.160736] lya-boot-display e8650000.boot-display: [drm:drm_atomic_add_encoder_bridges] Adding all bridges for [encoder:36:None-36] to 00000000c7fdffd0
+[  900.160748] lya-boot-display e8650000.boot-display: [drm:drm_atomic_commit] committing 00000000c7fdffd0
+[  900.160757] lya-boot-display e8650000.boot-display: [drm:drm_atomic_helper_commit_encoder_bridge_disable] disabling [ENCODER:36:None-36]
+[  900.160763] lya-boot-display e8650000.boot-display: [drm:drm_atomic_helper_commit_encoder_bridge_post_disable] post-disabling bridges [ENCODER:36:None-36]
+[  900.160769] lya-boot-display e8650000.boot-display: [drm:drm_atomic_helper_commit_crtc_disable] disabling [CRTC:35:crtc-0]
+[  900.160805] lya-boot-display e8650000.boot-display: [drm:drm_atomic_state_default_clear] Clearing atomic state 00000000c7fdffd0
+[  900.160816] lya-boot-display e8650000.boot-display: [drm:__drm_atomic_state_free] Freeing atomic state 00000000c7fdffd0

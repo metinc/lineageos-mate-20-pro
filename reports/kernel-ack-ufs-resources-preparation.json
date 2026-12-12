@@ -1,0 +1,106 @@
+{
+  "status": "host_verified_resource_stage_not_hardware_tested",
+  "target": "lya_ufs_resources",
+  "coverage": {
+    "mmu_cases": 22,
+    "paged_framebuffers": 105,
+    "warm_resume_cases": 2,
+    "capture_checks": 112,
+    "renderer_failure_guards": 13,
+    "legacy_cpu_state_contract": true,
+    "permanent_lifetime_checked": true
+  },
+  "kernel": {
+    "path": "artifacts/kernel-ack-ufs-resources-63ba4fdc1777/kernel.img",
+    "sha256": "63ba4fdc177725b7230f7545d8e8680c3591597d3723a044074d4b7886e97bde",
+    "bytes": 25165824
+  },
+  "artifacts": {
+    "kernel.img": {
+      "path": "artifacts/kernel-ack-ufs-resources-63ba4fdc1777/kernel.img",
+      "sha256": "63ba4fdc177725b7230f7545d8e8680c3591597d3723a044074d4b7886e97bde",
+      "bytes": 25165824
+    },
+    "Image": {
+      "path": "artifacts/kernel-ack-ufs-resources-63ba4fdc1777/Image",
+      "sha256": "46f3f2ca589012d0c72f8d5b2e339928c627011770711aac41bd9ba61fa9373a",
+      "bytes": 22958088
+    },
+    "Image.gz": {
+      "path": "artifacts/kernel-ack-ufs-resources-63ba4fdc1777/Image.gz",
+      "sha256": "0a71c11f4fb267a6cdf9e92e506335a0ca6c27bf2a6d9379ab5ce7a58c00243a",
+      "bytes": 8189589
+    },
+    "embedded.dtb": {
+      "path": "artifacts/kernel-ack-ufs-resources-63ba4fdc1777/embedded.dtb",
+      "sha256": "98d8c26ac9f5e5c57a92802587ffeb924e8ffd090574bac4f1ba579b19dc6e9e",
+      "bytes": 7535
+    },
+    "kernel.config": {
+      "path": "artifacts/kernel-ack-ufs-resources-63ba4fdc1777/kernel.config",
+      "sha256": "bba63bbb76e008936e4ee24c15508d34528578306057667bcb6c7ad47898d5ce",
+      "bytes": 63028
+    },
+    "vmlinux": {
+      "path": "artifacts/kernel-ack-ufs-resources-63ba4fdc1777/vmlinux",
+      "sha256": "f6dd2d609ab4943d72ab10fa49da7959d2a3f69bbc004c6244b218ff2e60fd81",
+      "bytes": 106011608
+    },
+    "System.map": {
+      "path": "artifacts/kernel-ack-ufs-resources-63ba4fdc1777/System.map",
+      "sha256": "da1777d188d5027510cbc05cf9503505c59dbff6b3c6e8c49f3613ff0ae84b8f",
+      "bytes": 1274992
+    }
+  },
+  "test_reports": {
+    "idmap-host-tests": {
+      "path": "reports/kernel-ack-ufs-resources-idmap-host-tests.json",
+      "sha256": "b1641260402a2aeadc80bbbfd7dcfa4e75c44359d3b3c6f5ba9d8cb636f655a1",
+      "bytes": 1408
+    },
+    "boot-map-host-tests": {
+      "path": "reports/kernel-ack-ufs-resources-boot-map-host-tests.json",
+      "sha256": "6313534680dbbeed6ccc4f72adeba84dac77a6593ba975da37f490262bd153ed",
+      "bytes": 2054
+    },
+    "checkpoint-placement": {
+      "path": "reports/kernel-ack-ufs-resources-checkpoint-placement.json",
+      "sha256": "c7e89d9d2f82328cc77146e009f105a67bd8714241f85525bd752f228eb5702e",
+      "bytes": 666
+    },
+    "mmu-system-tests": {
+      "path": "reports/kernel-ack-ufs-resources-mmu-system-tests.json",
+      "sha256": "cb0ffc691de9157bb9fdd64ee056ce2c5b29eda938505a550349f84cd996997c",
+      "bytes": 654617
+    }
+  },
+  "supply_test": {
+    "path": "reports/kernel-ack-ufs-supply-tests.json",
+    "sha256": "804be7ce51016fb74900d50af7fc569e339d66aad8aa95208ab40c89895c7623",
+    "bytes": 821
+  },
+  "dt_lifetime_test": {
+    "path": "reports/kernel-ack-built-in-dt-lifetime-tests.json",
+    "sha256": "f91cd5ab039edb02eb04cd29e3ef2530ee9aa919a622c528cbcae4530b257dee",
+    "bytes": 959
+  },
+  "source_manifest": {
+    "path": "work/kernel-ack-6.18/ufs-port/kernel-inputs.json",
+    "sha256": "1b2e5bb1b793ab52f604fe2b743760fe0bbfd3df436c979758017396e98a2b5c",
+    "bytes": 12295
+  },
+  "source_inputs": {
+    "scripts/prepare_ack_ufs_resources.py": "7027fb0a882b56fd401ab6f484b91921f3b35a79f3a91ac84273abe548086b7e",
+    "scripts/prepare_ack_usb_observe_test.py": "5262742c2afaf6300e1af9af2adff178ea60bac4538026af99e5dfbd6e6c9360",
+    "scripts/ack_geometry.py": "8aa883a60967def9b2e49c9a908f11bd2fd6f1605129fbbff00eb8ac329c4032"
+  },
+  "spmi_writes_enabled": false,
+  "ufs_controller_instantiated": false,
+  "hardware_tested": false,
+  "fallback_kernel_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "limits": [
+    "Resource stage validates shared read-only supply adoption and USB continuation, not UFS access or Android graphics.",
+    "Firmware/HHEE and real PMIC/regulator hardware are absent in host/QEMU tests."
+  ]
+}

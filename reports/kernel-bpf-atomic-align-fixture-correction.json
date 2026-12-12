@@ -1,0 +1,19 @@
+{
+  "reason": "Last imm=1 fixture is rejected by the existing outer BPF_STX reserved-field guard before check_xadd. First 206 cases matched; the last was rejected as required but the expected diagnostic incorrectly named BPF_XADD. Correct the fixture diagnostic only; no kernel change.",
+  "kernel_sha256": "4792739fa8929806fc61f776bc85f1c9f05d7c07f12242958881d6d2d0859764",
+  "completed_matching_cases": 206,
+  "last_error": [
+    "FAIL specific verifier rejection actual=0x0000000000000000 expected=0x0000000000000001",
+    "BPF_STX uses reserved fields"
+  ],
+  "sysctls_restored": true,
+  "no_reboot": true,
+  "status": "fixture_diagnostic_corrected_without_kernel_change",
+  "preserved_files": {
+    "work/kernel-bpf-atomic-align/admission-first-diagnostic/bpf_atomic_alignment_probe.c": "afb9204ffdc64e351d1492a552d95c62d638c15713e2a0e726b11f8e321f9fd4",
+    "work/kernel-bpf-atomic-align/admission-first-diagnostic/explanation.json": "d09a014879501358f39f30497020d451a342a9cd2569f48cd6912c4b2b3b665b",
+    "work/kernel-bpf-atomic-align/admission-first-diagnostic/kernel-bpf-atomic-align-admission-probe.json": "bb935212ff526237bbb412dd7b4ca84edaf0989f5622b4e44ec0f8a152ddb8ab",
+    "work/kernel-bpf-atomic-align/admission-first-diagnostic/kernel-bpf-atomic-align-admission-runtime.json": "b2252e953ad044db3d6ec2c283fdc51955672ab5f69d5e7e05e55ead09c3aa4f"
+  },
+  "successful_repeat": "reports/kernel-bpf-atomic-align-admission-runtime.json"
+}

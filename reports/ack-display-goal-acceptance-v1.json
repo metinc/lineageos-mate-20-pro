@@ -1,0 +1,140 @@
+{
+  "status": "accepted",
+  "objective": "Make display updates and screen off/on reliable in Android 17 on the unified ACK 6.18 baseline. Implement correct buffer retirement, fencing and panel initialization so normal Android UI use works without stale frames, visual corruption, kernel faults or PC-assisted recovery.",
+  "acceptance_criterion": "UI transitions, scrolling, display off/on and short suspend/resume work without stale buffers, panics or PC intervention.",
+  "requirements": [
+    {
+      "requirement": "unified_android17_ack618_wifi_ufs_battery",
+      "status": "proven",
+      "evidence_scope": "Latest matched launcher/build identity, unified input manifest and actual storage/network/battery observations.",
+      "evidence": [
+        {
+          "path": "reports/ack-automatic-pm-startup-v1-device.json",
+          "sha256": "dc489854c9ec56b84287ca49530229f093586e1063d0ef40ab4775157c662a42"
+        },
+        {
+          "path": "work/lya-wifi-private-build/user-261118171239290095-manifest.json",
+          "sha256": "012435baa89d65cee2e805fe23db2b5b77c6fe6a5979a41a6f64fecd7284aa0f"
+        },
+        {
+          "path": "reports/ack-automatic-pm-early-guard-v1-device.json",
+          "sha256": "caa469ba603349415d6cf695fcd81c7cf54a9d1012c5e4d3de5b53194e642b15"
+        },
+        {
+          "path": "work/lya-wifi-private-build/user-261118172748311350-manifest.json",
+          "sha256": "030439b69c43bc0b2712eff6207ed241eb91e3baed78de099ef68f3f47f78133"
+        }
+      ]
+    },
+    {
+      "requirement": "correct_buffer_retirement",
+      "status": "proven",
+      "evidence_scope": "Matching new-address frame end and successful NoC drain precede predecessor read release; current read remains pinned, including queued GPU A/B/A.",
+      "evidence": [
+        {
+          "path": "reports/ack-dss-latched-present-integrated-v1-device.json",
+          "sha256": "e206e11994257681b990373642ba0bda3cdc4b53a0cd11a70ffd9a87d5bd5670"
+        },
+        {
+          "path": "reports/ack-dss-latched-present-default-v1-device.json",
+          "sha256": "a984b43bb5836970beb65c1a2343d287b7c975e89e92cb791877c6b60db65f0a"
+        },
+        {
+          "path": "work/display-reliability/automatic-pm-startup/fence-analysis.json",
+          "sha256": "0b365c41a1a5926e1950f5072dbce5d9127bf91282e42d66ba1c3ef51a2a82aa"
+        }
+      ]
+    },
+    {
+      "requirement": "correct_framework_and_drm_fencing",
+      "status": "proven",
+      "evidence_scope": "Matched SurfaceFlinger binary with16 pending DSS membership samples; release-sync stays enabled. Actual present/read signals are independent; event/ref success/failure/race cases passed.",
+      "evidence": [
+        {
+          "path": "reports/ack-display-client-release-v1-device.json",
+          "sha256": "57fe207bf89ec8f92f1007a83cfa340d5fa383a0cc2f22b6022f2ad3282471d9"
+        },
+        {
+          "path": "reports/ack-dss-latched-present-v1-device.json",
+          "sha256": "d6e81b091c25003e31033eb881b61daac257cd5a0b0d9a6dad506e2daaf3b3cd"
+        },
+        {
+          "path": "work/display-reliability/automatic-pm-startup/host-tests.txt",
+          "sha256": "d2c53df2b94a4089d97f322bebdf8b92725d80fe858140cc650b80610ecfb2fc"
+        },
+        {
+          "path": "work/display-reliability/automatic-pm-startup/fence-analysis.json",
+          "sha256": "0b365c41a1a5926e1950f5072dbce5d9127bf91282e42d66ba1c3ef51a2a82aa"
+        }
+      ]
+    },
+    {
+      "requirement": "native_panel_initialization_and_wake",
+      "status": "proven",
+      "evidence_scope": "Native power/ULPS/DSI/clock/pipeline reconstruction, D2 reset policy and post-frame/drain checks pass after real sleep. Physical power-key wake source matches the previously verified source.",
+      "evidence": [
+        {
+          "path": "reports/ack-boe-reset-buffer-v1-device.json",
+          "sha256": "e5d6f9306f961a7d49721724136068ce987b49501e4204629f4448316050c912"
+        },
+        {
+          "path": "reports/ack-pmic-powerkey-v1-device.json",
+          "sha256": "33ea3c35878101d858ab633a235bbcb19af7fe405233713376a367b1a51404a6"
+        },
+        {
+          "path": "reports/ack-automatic-pm-startup-v1-device.json",
+          "sha256": "dc489854c9ec56b84287ca49530229f093586e1063d0ef40ab4775157c662a42"
+        }
+      ]
+    },
+    {
+      "requirement": "normal_ui_transitions_scrolling_off_on",
+      "status": "proven",
+      "evidence_scope": "Camera-inspected launcher/Settings transitions, scrolling and two ordinary-profile off/on cycles; automatic startup adds276 verified pairs and two visible sleep/wake returns.",
+      "evidence": [
+        {
+          "path": "reports/ack-dss-latched-present-default-v1-device.json",
+          "sha256": "a984b43bb5836970beb65c1a2343d287b7c975e89e92cb791877c6b60db65f0a"
+        },
+        {
+          "path": "reports/ack-automatic-pm-startup-v1-device.json",
+          "sha256": "dc489854c9ec56b84287ca49530229f093586e1063d0ef40ab4775157c662a42"
+        },
+        {
+          "path": "reports/ack-automatic-pm-early-guard-v1-device.json",
+          "sha256": "caa469ba603349415d6cf695fcd81c7cf54a9d1012c5e4d3de5b53194e642b15"
+        }
+      ]
+    },
+    {
+      "requirement": "automatic_recovery_without_faults_or_pc_assistance",
+      "status": "proven",
+      "evidence_scope": "Two Android-SystemSuspend cycles, success2/fail0, stable SurfaceFlinger3066, taint0 and automatic USB/storage/network/UI recovery. A separate no-options default launch passed early off/on with the initial WLAN guard active, stable SurfaceFlinger3034, taint0, working traffic and no machine sleep/recovery. Display source inputs and kernel configuration match between both builds.",
+      "evidence": [
+        {
+          "path": "reports/ack-automatic-pm-startup-v1-device.json",
+          "sha256": "dc489854c9ec56b84287ca49530229f093586e1063d0ef40ab4775157c662a42"
+        },
+        {
+          "path": "work/display-reliability/automatic-pm-startup/host-tests.txt",
+          "sha256": "d2c53df2b94a4089d97f322bebdf8b92725d80fe858140cc650b80610ecfb2fc"
+        },
+        {
+          "path": "scripts/start_android17.py",
+          "sha256": "66b07cbe4cd5a48d405e51993a4eff2dd9996f8f02c72bc095a6119781c5e806"
+        },
+        {
+          "path": "reports/ack-automatic-pm-early-guard-v1-device.json",
+          "sha256": "caa469ba603349415d6cf695fcd81c7cf54a9d1012c5e4d3de5b53194e642b15"
+        }
+      ]
+    }
+  ],
+  "current_default_equivalence": "The no-options default launcher was built, booted and camera-verified through early off/on with automatic PM enabled. Its display source inputs and kernel configuration exactly match the accepted repeated real-sleep build; the normal launcher, not manual WLAN/PM re-arming, selected the active policy.",
+  "remaining_in_scope": [],
+  "practical_limits": [
+    "Bounded functional acceptance with camera and traced hardware/fence ordering, not an endurance guarantee or optical every-frame FPS proof.",
+    "Permissive SELinux, ART skip, matched diagnostic handoff and the return watchdog remain; this goal is not permanent ROM installation or security hardening.",
+    "Shared display dependencies stay pinned; full DSS domain release and shared-rate policy are separate power optimization work."
+  ]
+}

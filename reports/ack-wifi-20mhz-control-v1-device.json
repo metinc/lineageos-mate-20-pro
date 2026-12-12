@@ -1,0 +1,27 @@
+{
+  "boot_id": "611d5b4f-8086-41c4-ab2a-7231a81cbe7a",
+  "kernel_build_id": "735669beab6b8282e99b6b70e71d4d8a636efe19",
+  "result": "20-MHz join remains untested: mode setter accepted protocol=6 band=1 bandwidth=0, but the observed join had already serialized bw=1. After removing the saved network to avoid that race, no new join occurred in the observation interval and the framework had no scan results.",
+  "input_contract": "wal_hipriv_sys_write unconditionally replaces the last input byte with NUL; newline-terminate commands. Initial unterminated commands were rejected and did not test bandwidth.",
+  "restoration": "Accepted protocol=6 band=1 bandwidth=3 restore; WLAN disabled/enabled; original SSID recreated without BSSID pinning; partial wake lock released and held=false observed. Final captures remain disconnected.",
+  "limits": "Do not infer a 20-MHz authentication failure from a successful mode setter or from earlier bw=1 joins. Rejected-input capture and initial local logging exception are preserved separately; subsequent cleanup completed.",
+  "next": "Use a fresh controlled join with bandwidth pinned before channel programming and verify serialized bw=0, rather than repeating the racy runtime command. Investigate scan-state loss as part of the same firmware/host lifecycle mismatch.",
+  "captures": {
+    "work/wifi-20mhz-trial-20261117/rejected-input.pcap": "f911feccb9e1ac54d2a7ffaa552c0eab32d8d46c60a3c6b963f7138d8c3b2e8f",
+    "work/wifi-20mhz-trial-20261117/after-mode-and-restore.txt": "0e9186fb7ac066c4f9e39b7df8f849438ad93573cf74dda7965259424d52d6bd",
+    "work/wifi-20mhz-trial-20261117/wakelock-release.txt": "8f61478aa53b582657bf8f2172b8bd6030d2c18eccd5b5d3e3adae7edeacfdec",
+    "work/wifi-20mhz-trial-20261117/rejected-input.adapter.txt": "e96025abecf37e2d4adeb4c791ee59a059d4aec1336b8cebe1bc0897ce402cc5",
+    "work/wifi-20mhz-trial-20261117/mode-command.txt": "8591fb9dc22704ce5079c0ab72198d3ac93581c9b75627f6f28e05617d6d93d7",
+    "work/wifi-20mhz-valid-20261117/restored.txt": "560282dd4fc523817b8c3bf7b08306ecb1a5f20ddd2977ad5aa5e4d764d395d6",
+    "work/wifi-20mhz-valid-20261117/wakelock-release.txt": "8f61478aa53b582657bf8f2172b8bd6030d2c18eccd5b5d3e3adae7edeacfdec",
+    "work/wifi-20mhz-valid-20261117/radio.adapter.txt": "e96025abecf37e2d4adeb4c791ee59a059d4aec1336b8cebe1bc0897ce402cc5",
+    "work/wifi-20mhz-valid-20261117/mode-command.txt": "0c6b6b52e300fe5701f453203a1b59f1a15861c25dfad0952a5f132627c591bb",
+    "work/wifi-20mhz-valid-20261117/radio.pcap": "362654cd117c0426f125f97a3007dc452f07344fb7b48ceac37d61fba07a2f55",
+    "work/wifi-20mhz-valid-20261117/mode20.txt": "3544b9e51ec65195422e651b06d84892b27738dd6f56c99a3e5d198e13ec9c53",
+    "work/wifi-20mhz-cleanjoin-20261117/restored.txt": "2acc24a9f216c4f41b3068ff97b66b79107ba48fb8a0cc95aeb03fcb2cd7920f",
+    "work/wifi-20mhz-cleanjoin-20261117/wakelock-release.txt": "8f61478aa53b582657bf8f2172b8bd6030d2c18eccd5b5d3e3adae7edeacfdec",
+    "work/wifi-20mhz-cleanjoin-20261117/framework-after.txt": "b98fa0a6ec5ebf6c56d5c9854652858705112df24b4f34b431584f00082c7a2c",
+    "work/wifi-20mhz-cleanjoin-20261117/mode-command.txt": "785f91f0a684232a6543bc96f91d0cd77b065409e37efa9889cfec90716e32ad",
+    "work/wifi-20mhz-cleanjoin-20261117/mode20.txt": "c35617e03863ef26172d33776493e0360094ba90cb4cf03ae8d39bc3164254ef"
+  }
+}

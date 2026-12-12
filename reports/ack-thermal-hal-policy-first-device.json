@@ -1,0 +1,24 @@
+{
+  "boot_id": "ada6304e-7444-429f-b551-2b87b5962fa9",
+  "kernel_build_id": "653ab6240968a7665f9bef44cbdd57780d3cea7e",
+  "kernel_sha256": "16dd3f9d3926415da9a394a922436a320661793a01abb60fd5df058167359d2d",
+  "status": "normal_build_thermal_policy_rejected_missing_class_directory_label",
+  "framework_hal_ready": true,
+  "real_vendor_binder_query_passed": true,
+  "thermal_sensor_labels_verified": true,
+  "hal_selinux_denials": [
+    "[   66.050216] type=1400 audit(1795063750.711:170): avc:  denied  { read } for  comm=\"android.hardwar\" name=\"thermal\" dev=\"sysfs\" ino=1832 scontext=u:r:hal_thermal_default:s0 tcontext=u:object_r:sysfs:s0 tclass=dir permissive=1",
+    "[   66.067381] type=1400 audit(1795063750.711:171): avc:  denied  { read open } for  comm=\"android.hardwar\" path=\"/sys/class/thermal\" dev=\"sysfs\" ino=1832 scontext=u:r:hal_thermal_default:s0 tcontext=u:object_r:sysfs:s0 tclass=dir permissive=1"
+  ],
+  "whole_system_enforcing_tested": false,
+  "thermal_emulation_compiled": false,
+  "reason": "Sensor subtree label succeeds, but discovery reads /sys/class/thermal with generic sysfs type.",
+  "evidence": {
+    "work/ack-thermal-hal-integration-v3/normal-acceptance/binder-query.txt": "93ef372964e450e4229a529e4689004bc46f3d7a6bf0a82fcac85fe9f72fcec7",
+    "work/ack-thermal-hal-integration-v3/normal-acceptance/framework-before.txt": "86e4f4699d5e9f8f7fdda9ff0868368ba6d0ed4c8d5898a4189210a0c0945850",
+    "work/ack-thermal-hal-integration-v3/normal-acceptance/process.txt": "244f0598b36a39e1700b67d77131a9ab9e442148c021f4b923821a83f2ef833a",
+    "work/ack-thermal-hal-integration-v3/normal-acceptance/normal-health.txt": "4314157ab60d4a26c904a1934a6618535cda20f6cfaa50bed776c03720edba63",
+    "work/ack-thermal-hal-integration-v3/normal-acceptance/thermal-labels.txt": "b52608265cb48271a08bfb8ab56e1031013bbc43897e6a9de7b832fc312db9fd",
+    "work/ack-thermal-hal-integration-v3/normal-acceptance/dmesg.txt": "36d8bd58cd78eb89145c0341a9a89f40578978521d48b28572e75b4510c75793"
+  }
+}

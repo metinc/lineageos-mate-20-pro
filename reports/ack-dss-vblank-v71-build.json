@@ -1,0 +1,25 @@
+{
+  "status": "optional_te_drm_vblank_host_mock_tested_kernel_linked",
+  "image_sha256": "932fa686343af51e850ecf06a6f7b0aab82de241a97908f3fb5d0b62e4e69d61",
+  "inputs": {
+    "device/huawei/lya/ack/display/lya-dss-vblank.inc": "67a7e4d6dc140f91e1bc2b09c41860851178793df2eed3919130f49098ebb019",
+    "scripts/test_ack_dss_vblank.py": "ced975311124323f6607d8afd927a5730c3eccfefd66e40e3b906ec9d20bbbf7",
+    "scripts/prepare_ack_keymint_test_kernel.py": "48156f851921dd4a5bab97354020db951ba3f23e1a3a4045dabebfe8f436b7cf"
+  },
+  "hardware_tested": false,
+  "flashed": false,
+  "gpu_irq_cma_and_vblank_dt_enabled": false,
+  "watchdog_seconds": 2400,
+  "symbols": [
+    "lya_vblank_irq",
+    "lya_crtc_atomic_flush",
+    "lya_crtc_atomic_enable",
+    "lya_crtc_atomic_disable"
+  ],
+  "limitations": [
+    "No actual TE or pageflip timing has been observed on hardware.",
+    "Retained copy driver still performs CPU copy; TE is not proof of DMA-BUF release.",
+    "Vblank-off/disabled-event behavior can produce software completion.",
+    "Existing __primary_switched section mismatch build warnings."
+  ]
+}

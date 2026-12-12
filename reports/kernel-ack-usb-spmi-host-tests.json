@@ -1,0 +1,43 @@
+{
+  "status": "passed",
+  "assertions": 1360,
+  "implementation_sha256": "cb59d7a775e6bc6868bcd02d2a0a267cc3a9f7637c4e70e52baa70d8c78b5544",
+  "test_sha256": "094ed50ed81bfcedfa483cb24520f43084da5ef81020862d4cf806c427cad63b",
+  "ack_spmi_header_sha256": "3cfb8b85815ccefa5e158879370dddedf41911094af58dbc5d64b5e65a1124d5",
+  "sanitizers": [
+    "address",
+    "undefined"
+  ],
+  "scope": "Production transfer helper; mocked firmware only. No kernel/device/SMC execution.",
+  "command": [
+    "python3",
+    "device/huawei/lya/ack/usb/test-spmi-secure.py",
+    "--kernel",
+    "work/kernel-ack-6.18/lya-kernel"
+  ],
+  "files": {
+    "device/huawei/lya/ack/usb/hisi-spmi-secure.c": "bfcbc2aee1121667cb6b03afc119724bc8e750cdcb952a68095d71d9ce1f81d7",
+    "device/huawei/lya/ack/usb/hisi-spmi-secure-abi.h": "cb59d7a775e6bc6868bcd02d2a0a267cc3a9f7637c4e70e52baa70d8c78b5544",
+    "device/huawei/lya/ack/usb/hi6421v700-usb-regulator.c": "cc4e344f6979bdae61cad71481d16971146bda379940589085de8152098cbf4e",
+    "device/huawei/lya/ack/usb/spmi-secure-test.c": "094ed50ed81bfcedfa483cb24520f43084da5ef81020862d4cf806c427cad63b",
+    "device/huawei/lya/ack/usb/test-spmi-secure.py": "e7c802ff68d9c1ccf7de9c6a6bab354d15fb8f7475eb61e062234884d40f8da1",
+    "device/huawei/lya/ack/usb/secure-spmi-contract.txt": "2359b50d5d16512a0ebcc90eaf78b4cf5f7024305319d43658d690959e740548"
+  },
+  "contract_note": "device/huawei/lya/ack/usb/secure-spmi-contract.txt",
+  "source_abi_evidence": {
+    "legacy_source_root": "work/kernel-reference-capture/kernel/source",
+    "smc_registers_and_signed_low32_return": "drivers/spmi_hisi/hisi-spmi-core.c:328-347",
+    "read_transfer_and_serialization": "drivers/spmi_hisi/hisi-spmi-core.c:350-374",
+    "legacy_write_transfer": "drivers/spmi_hisi/hisi-spmi-core.c:377-401",
+    "pmic_byte_address_width": "drivers/mfd/hisi_pmic_spmi.c:82-129",
+    "pmic_rmw_linux_lock": "drivers/mfd/hisi_pmic_spmi.c:289-305",
+    "v700_ldo23_registers_table_delays": "arch/arm64/boot/dts/auto-generate/config/kirin980/hisi_6421v700_pmic_spmi.dtsi:204-221",
+    "fresh_live_dt": "work/kernel-ack-6.18/usb-bringup/reference-20261110/live-usb-fdt.json"
+  },
+  "limitations": [
+    "Mocked host transfer helper only; no SMC or device execution.",
+    "Regulator probing and active RMW are not tested by this fixture.",
+    "Firmware and other-processor ownership/atomicity for active PMIC RMW remains unverified.",
+    "LeakSanitizer disabled because workspace tracer prevents it; fixture performs no heap allocation."
+  ]
+}

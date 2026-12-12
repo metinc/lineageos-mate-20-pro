@@ -1,0 +1,39 @@
+{
+  "status": "speaker_playback_complete",
+  "boot_id": "fc870d35-3e91-4cce-825b-1f8a2ba27f79",
+  "kernel_build_id": "d66a6797f4abef15af76dcb4744208cdeed0ed25",
+  "mp3_sha256": "9eb2739446b47b937479965b6c1270b2341eb7d9506f0eb814f141e87e717549",
+  "pcm_sha256": "ac49703fd7fae5fdc850e2feac0c51b4ac5e403bfd306a78aceece280bf986f6",
+  "expected_frames": 10726923,
+  "elapsed_seconds": 224.152,
+  "returncode": 0,
+  "reported_audio_errors": [],
+  "native_digital_volume_percent": 80,
+  "source": "host MP3 decode to 48kHz stereo S16_LE; device hardware DMA playback",
+  "microphone_or_listening_confirmation": false,
+  "output": "SPEAKER_PLAYBACK_COMPLETE\n",
+  "kernel_sha256": "d203620d0c7cf58df231b321271e2b6e7f07c3cbc9387decd929e8423dc2c745",
+  "android_sdk": 37,
+  "kernel_taint": 0,
+  "observed_frames": 10726923,
+  "volume_control": "/sys/module/lya_speaker/parameters/volume_percent",
+  "volume_readback": "80.00",
+  "volume_semantics": "Native PCM amplitude at 80% of digital full scale; independent of Android media volume.",
+  "prior_user_feedback": "User reported no audible output during the previous fixed 6.25% run.",
+  "audibility_confirmed": false,
+  "acceptance": "Requested full-track replay completed at verified 80% native volume with exit0 and no reported audio/bus errors. No microphone or listening confirmation performed.",
+  "scope": "Unified ACK 6.18 with existing Wi-Fi, graphics, UFS and battery baseline; framework audio and broader testing deferred.",
+  "evidence": {
+    "work/ack-audio-speaker-v1/replay-volume80/playback.json": "76b1bd0010471354560963acb3eb61dc6502fa792eae98cec366aeda01efb11c",
+    "work/ack-audio-speaker-v1/replay-volume80/playback.txt": "2cb3673517ca43c77d90ea8b91423f8b6cf334b81073ba039cdbad0cf0fdb49d",
+    "work/ack-audio-speaker-v1/replay-volume80/dmesg-before.txt": "b80a3bf6565ad4adec719dbcc2471ec1fdf89ecef9093cb30fb09f365209b9d9",
+    "work/ack-audio-speaker-v1/replay-volume80/dmesg-after.txt": "39b336d31d619252aaaaaef07c5d0e89ca9eb5358782102edd06025f3deae5f4",
+    "work/ack-audio-speaker-v1/boot-reports/user-android17-261118215155730999.json": "381ed93a574cb3cc4567413cf43d01b45158e0877c57ffbcc0afc6782d5e83b1",
+    "work/lya-wifi-private-build/user-261118215155730999-manifest.json": "2ad41dc8dbb6bcd207b83e5d4d045512d1e2936c007f28a147f285ac30db2578",
+    "device/huawei/lya/ack/audio/lya-speaker.c": "c2806a4aea1128e264062711bd05d679597b30aad90798dc1a57ee6a076634a7",
+    "scripts/play_ack_speaker.py": "2c57b8baecf2ae33e42dabe10bf8923d30c9f07368a9b2089f19edb1e44fc7bb"
+  },
+  "completion_log": [
+    "[  324.929223] lya-speaker lya-speaker: speaker finished frames=10726923 bus_fault=0"
+  ]
+}

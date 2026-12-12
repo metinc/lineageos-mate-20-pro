@@ -1,0 +1,266 @@
+--- a/drivers/hisi/tzdriver/teek_ns_client.h
++++ b/drivers/hisi/tzdriver/teek_ns_client.h
+@@ -84,6 +84,7 @@
+ 
+ #define SERVICES_MAX_COUNT 32 /* service limit can opened on 1 fd */
+ struct tc_ns_dev_file {
++	struct smc_event_data *legacy_agent;
+ 	unsigned int dev_file_id;
+ 	struct mutex service_lock; /* for service_ref[], services[] */
+ 	uint8_t service_ref[SERVICES_MAX_COUNT]; /* a judge if set services[i]=NULL */
+--- a/drivers/hisi/tzdriver/agent.h
++++ b/drivers/hisi/tzdriver/agent.h
+@@ -47,6 +47,7 @@
+ 
+ /* for secure agent */
+ struct smc_event_data {
++	bool legacy;
+ 	unsigned int agent_id;
+ 	atomic_t agent_ready;
+ 	struct mutex work_lock;
+@@ -92,6 +93,11 @@
+ 		atomic_inc(&event_data->usage);
+ }
+ 
++unsigned int tc_ns_legacy_agent_id(unsigned long pgoff);
++int tc_ns_legacy_agent_mmap(struct tc_ns_dev_file *dev, struct vm_area_struct *vma,
++	unsigned int agent_id);
++int tc_ns_register_legacy_agent(struct tc_ns_dev_file *dev, unsigned int agent_id);
++void tc_ns_close_legacy_agent(struct tc_ns_dev_file *dev);
+ void put_agent_event(struct smc_event_data *event_data);
+ 
+ struct lya_tc_exchange_agent_io;
+--- a/drivers/hisi/tzdriver/core/agent.h
++++ b/drivers/hisi/tzdriver/core/agent.h
+@@ -47,6 +47,7 @@
+ 
+ /* for secure agent */
+ struct smc_event_data {
++	bool legacy;
+ 	unsigned int agent_id;
+ 	atomic_t agent_ready;
+ 	struct mutex work_lock;
+@@ -92,6 +93,11 @@
+ 		atomic_inc(&event_data->usage);
+ }
+ 
++unsigned int tc_ns_legacy_agent_id(unsigned long pgoff);
++int tc_ns_legacy_agent_mmap(struct tc_ns_dev_file *dev, struct vm_area_struct *vma,
++	unsigned int agent_id);
++int tc_ns_register_legacy_agent(struct tc_ns_dev_file *dev, unsigned int agent_id);
++void tc_ns_close_legacy_agent(struct tc_ns_dev_file *dev);
+ void put_agent_event(struct smc_event_data *event_data);
+ 
+ struct lya_tc_exchange_agent_io;
+--- a/drivers/hisi/tzdriver/core/agent.c
++++ b/drivers/hisi/tzdriver/core/agent.c
+@@ -810,16 +810,21 @@
+ 	return false;
+ }
+ 
+-static int agent_buffer_mmap(struct file *file, struct vm_area_struct *vma)
+-{
+-	struct smc_event_data *event_data = file->private_data;
+-
+-	if (vma->vm_pgoff || vma->vm_end - vma->vm_start != event_data->agent_buff_size)
++static int map_agent_buffer_vma(struct smc_event_data *event_data, struct vm_area_struct *vma)
++{
++	if (vma->vm_end - vma->vm_start != event_data->agent_buff_size)
+ 		return -EINVAL;
+ 	vm_flags_set(vma, VM_DONTCOPY | VM_DONTDUMP | VM_DONTEXPAND);
+ 	return remap_pfn_range(vma, vma->vm_start,
+ 		virt_to_phys(event_data->agent_buff_kernel) >> PAGE_SHIFT,
+ 		event_data->agent_buff_size, vma->vm_page_prot);
++}
++
++static int agent_buffer_mmap(struct file *file, struct vm_area_struct *vma)
++{
++	if (vma->vm_pgoff)
++		return -EINVAL;
++	return map_agent_buffer_vma(file->private_data, vma);
+ }
+ 
+ static int agent_buffer_release(struct inode *inode, struct file *file)
+@@ -1026,6 +1031,123 @@
+ 	ret = register_agent(dev_file, agent_id, buffer_size, buffer, user_agent);
+ 	mutex_unlock(&g_agent_registration_lock);
+ 	return ret;
++}
++
++/* EMUI 9 maps one mailbox page per agent before passing its ID to ioctl. */
++unsigned int tc_ns_legacy_agent_id(unsigned long pgoff)
++{
++	static const unsigned int agents[] = { 0, AGENT_FS_ID, AGENT_MISC_ID, AGENT_SOCKET_ID };
++
++	return pgoff < ARRAY_SIZE(agents) ? agents[pgoff] : 0;
++}
++
++static void legacy_agent_vma_open(struct vm_area_struct *vma)
++{
++	get_agent_event(vma->vm_private_data);
++}
++
++static void legacy_agent_vma_close(struct vm_area_struct *vma)
++{
++	put_agent_event(vma->vm_private_data);
++}
++
++static const struct vm_operations_struct legacy_agent_vm_ops = {
++	.open = legacy_agent_vma_open,
++	.close = legacy_agent_vma_close,
++};
++
++int tc_ns_legacy_agent_mmap(struct tc_ns_dev_file *dev, struct vm_area_struct *vma,
++	unsigned int agent_id)
++{
++	struct smc_event_data *event;
++	void *buffer;
++	int ret;
++
++	if (vma->vm_end - vma->vm_start != SZ_4K ||
++	    (vma->vm_flags & (VM_SHARED | VM_WRITE | VM_EXEC)) != (VM_SHARED | VM_WRITE))
++		return -EINVAL;
++	mutex_lock(&dev->shared_mem_lock);
++	if (dev->legacy_agent) {
++		ret = -EBUSY;
++		goto unlock;
++	}
++	event = find_event_control(agent_id);
++	if (event) {
++		if (!event->legacy || atomic_read(&event->agent_ready) != AGENT_CRASHED ||
++		    atomic_read(&event->usage) != 2) {
++			ret = -EBUSY;
++			goto put;
++		}
++	} else {
++		ret = create_new_agent_node(dev, &event, agent_id, &buffer, SZ_4K);
++		if (ret)
++			goto unlock;
++		event->legacy = true;
++	}
++	ret = map_agent_buffer_vma(event, vma);
++	if (ret)
++		goto put;
++	dev->legacy_agent = event;
++	vma->vm_private_data = event;
++	vma->vm_ops = &legacy_agent_vm_ops;
++	legacy_agent_vma_open(vma);
++	goto unlock;
++
++put:
++	put_agent_event(event);
++unlock:
++	mutex_unlock(&dev->shared_mem_lock);
++	return ret;
++}
++
++int tc_ns_register_legacy_agent(struct tc_ns_dev_file *dev, unsigned int agent_id)
++{
++	struct smc_event_data *event, *registered;
++	int ret = -EINVAL;
++
++	mutex_lock(&g_agent_registration_lock);
++	mutex_lock(&dev->shared_mem_lock);
++	event = dev->legacy_agent;
++	if (!event || event->agent_id != agent_id)
++		goto unlock;
++
++	registered = find_event_control(agent_id);
++	if (registered) {
++		ret = -EBUSY;
++		if (registered == event && atomic_read(&event->agent_ready) == AGENT_CRASHED) {
++			mutex_lock(&event->work_lock);
++			init_restart_agent_node(dev, event);
++			mutex_unlock(&event->work_lock);
++			ret = 0;
++		}
++		put_agent_event(registered);
++		goto unlock;
++	}
++
++	ret = register_agent_to_tee(agent_id, event->agent_buff_kernel, event->agent_buff_size);
++	if (!ret) {
++		get_agent_event(event);
++		add_event_node_to_list(event);
++	}
++
++unlock:
++	mutex_unlock(&dev->shared_mem_lock);
++	mutex_unlock(&g_agent_registration_lock);
++	return ret;
++}
++
++void tc_ns_close_legacy_agent(struct tc_ns_dev_file *dev)
++{
++	struct smc_event_data *event = dev->legacy_agent;
++
++	if (!event)
++		return;
++	if (event->registered && READ_ONCE(event->owner) == dev) {
++		send_event_response(event->agent_id);
++		WRITE_ONCE(event->owner, NULL);
++	}
++	dev->legacy_agent = NULL;
++	put_agent_event(event);
+ }
+ 
+ static int check_for_unregister_agent(unsigned int agent_id)
+--- a/drivers/hisi/tzdriver/tc_ns_client.h
++++ b/drivers/hisi/tzdriver/tc_ns_client.h
+@@ -138,6 +138,8 @@
+ 	_IOWR(TC_NS_CLIENT_IOC_MAGIC, 6, unsigned int)
+ #define TC_NS_CLIENT_IOCTL_REGISTER_AGENT \
+ 	_IOWR(TC_NS_CLIENT_IOC_MAGIC, 7, struct agent_ioctl_args)
++#define TC_NS_CLIENT_IOCTL_REGISTER_LEGACY_AGENT \
++	_IOWR(TC_NS_CLIENT_IOC_MAGIC, 7, unsigned int)
+ #define TC_NS_CLIENT_IOCTL_UNREGISTER_AGENT \
+ 	_IOWR(TC_NS_CLIENT_IOC_MAGIC, 8, unsigned int)
+ #define TC_NS_CLIENT_IOCTL_LOAD_APP_REQ \
+--- a/drivers/hisi/tzdriver/core/tc_client_driver.c
++++ b/drivers/hisi/tzdriver/core/tc_client_driver.c
+@@ -543,12 +543,17 @@
+ 	struct tc_ns_dev_file *dev_file = NULL;
+ 	struct tc_ns_shared_mem *shared_mem = NULL;
+ 	bool only_remap = false;
++	unsigned int legacy_id;
+ 
+ 	if (!filp || !vma || !filp->private_data) {
+ 		tloge("invalid args for tc mmap\n");
+ 		return -EINVAL;
+ 	}
+ 	dev_file = filp->private_data;
++
++	legacy_id = tc_ns_legacy_agent_id(vma->vm_pgoff);
++	if (legacy_id && g_teecd_task == current->group_leader && !tc_ns_get_uid())
++		return tc_ns_legacy_agent_mmap(dev_file, vma, legacy_id);
+ 
+ 	mutex_lock(&dev_file->shared_mem_lock);
+ 	shared_mem = find_sharedmem(vma, dev_file, &only_remap);
+@@ -653,6 +658,11 @@
+ 		break;
+ 	case TC_NS_CLIENT_IOCTL_SEND_EVENT_RESPONSE:
+ 		ret = tc_ns_send_event_response((unsigned int)arg);
++		break;
++	case TC_NS_CLIENT_IOCTL_REGISTER_LEGACY_AGENT:
++		if (g_teecd_task != current->group_leader || tc_ns_get_uid() || arg != (unsigned int)arg)
++			return -EACCES;
++		ret = tc_ns_register_legacy_agent(dev_file, (unsigned int)arg);
+ 		break;
+ 	case TC_NS_CLIENT_IOCTL_REGISTER_AGENT:
+ 		ret = ioctl_register_agent(dev_file, arg);
+@@ -784,6 +794,7 @@
+ 	case TC_NS_CLIENT_IOCTL_WAIT_EVENT:
+ 	case TC_NS_CLIENT_IOCTL_SEND_EVENT_RESPONSE:
+ 	case TC_NS_CLIENT_IOCTL_REGISTER_AGENT:
++	case TC_NS_CLIENT_IOCTL_REGISTER_LEGACY_AGENT:
+ 	case TC_NS_CLIENT_IOCTL_UNREGISTER_AGENT:
+ 	case TC_NS_CLIENT_IOCTL_SYC_SYS_TIME:
+ 	case TC_NS_CLIENT_IOCTL_SET_NATIVECA_IDENTITY:
+@@ -858,6 +869,7 @@
+ 		tui_send_event(TUI_POLL_CANCEL, &tui_param);
+ #endif
+ 
++	tc_ns_close_legacy_agent(dev);
+ 	if (g_teecd_task == current->group_leader && !tc_ns_get_uid()) {
+ 		/* for teecd close fd */
+ 		if ((g_teecd_task->flags & PF_EXITING) ||

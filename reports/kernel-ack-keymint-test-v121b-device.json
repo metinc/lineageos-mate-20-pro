@@ -1,0 +1,156 @@
+{
+  "status": "gpu_android_hwui_test_complete_reference_returned",
+  "before_boot_id": "ef6315e0-22d7-455f-a0e0-ad3600d962cc",
+  "battery_capacity": 100,
+  "battery_temperature": 310,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "21f7ff4fce6332ae48b37ae27babede3c6bb7be54d1961923c1eab54b80a45f2",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-e5b31de89af5/kernel.img",
+  "kernel_sha256": "e5b31de89af57c57c6bd8e4ccd3e4cee4089273d0d2f4e880968fe96a3656870",
+  "kernel_build_id": "0bfbf59b29d5aa9d744153a6ce55592ee1e863cd",
+  "system_image": {
+    "path": "work/ack-mali-three-buffer-v1/system.img",
+    "sha256": "b26e25a1d3f8b564369a7bcb7dd68e22563d294d8341fe43bfe1c0f3dc9cf7a5",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "b24b1310581e56bf20c3de6f2ac3ace2f73f953db53df9d1d7f26d579f0df1c7",
+  "graphics_vendor_image": {
+    "path": "work/ack-mali-vendor-v5/vendor.img",
+    "sha256": "106c2fdcee9903095d60864d89419a47fed9f88a80a92a88568d8072c8c9c7c4",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-14T19:12:21.773561+00:00",
+  "flash_returncode": 0,
+  "flash_output": "ef6315e0-22d7-455f-a0e0-ad3600d962cc\n100\n310\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.186 secs (135300129 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "cf137ed9-6b89-4c50-9960-cc9b41477755",
+  "reference_restored": true,
+  "watchdog_gate_armed": true,
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-14T19:15:30.377450+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "5fe88722d7bc7474d84b9081ca84f544d4256c8636567c80ece5a19fd2a4a286"
+    },
+    "evidence": {
+      "path": "work/kernel-ack-6.18/keymint-test-v121b-device/maintained-bringup-profile.txt",
+      "sha256": "56925930c36b76b18e704b4c0f60c4686812546f6d09b3562ce911c355c26ce6"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "primary_drm_node": "/dev/dri/card0",
+    "display_node_selector_sha256": "dc619b93c0857880049c219c4426fb8168b32c524b85a0f2af863cc2c9fd78c1",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true,
+    "touch_ui_test_profile": {
+      "requested": true,
+      "settings_provider_ready": true,
+      "all_actions_succeeded": true,
+      "legacy_app_attach_requested": false,
+      "actions": [
+        {
+          "action": "screen_timeout",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "stay_awake_on_power",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "disable_unported_bluetooth",
+          "returncode": 0,
+          "stdout": "Package com.android.bluetooth new state: disabled-user\npackage:com.android.bluetooth\n",
+          "stderr": ""
+        },
+        {
+          "action": "stop_play_store",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "disable_animations",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "action": "wake_display",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ],
+      "applied_utc": "2026-11-14T19:15:30.377279+00:00",
+      "evidence": {
+        "path": "work/kernel-ack-6.18/keymint-test-v121b-device/touch-ui-test-profile.json",
+        "sha256": "fe01932370f61fd3ff1799010b068757c79b31c9a080afaf4aa4efe6a2a831f1"
+      },
+      "helper": {
+        "path": "scripts/ack_touch_ui_profile.py",
+        "sha256": "91161bc7efd70b54539aea4ccc3f71a44e135dc58db94fe98108f1e48732ffc1"
+      },
+      "google_play_services_left_available": true,
+      "does_not_prove_responsive_ui": true
+    }
+  },
+  "android_test": {
+    "native_test": {
+      "path": "work/kernel-ack-6.18/keymint-test-v121b-device/native-test.txt",
+      "sha256": "bb71cf4e262f57d69a8691332fbcf5e7de7351b837e161d026634e17bd1ad9e3"
+    },
+    "native_result": "three Mali-rendered buffers recycled six times",
+    "surfaceflinger": {
+      "path": "work/kernel-ack-6.18/keymint-test-v121b-device/surfaceflinger.txt",
+      "sha256": "5eb29858797aeac8028c7f7f2f5bc00b59e2447fce3bf004df896c59b288dce3"
+    },
+    "renderer": "Mesa Mali-G76 MC10 (Panfrost)",
+    "output_buffers": 3,
+    "android_boot_completed": true,
+    "cpu_online": "0-7",
+    "post_scroll_taint": 0,
+    "hwui_profile_property": "visual_bars",
+    "camera_photo": {
+      "path": "work/kernel-ack-6.18/keymint-test-v121b-device/language-camera.jpg",
+      "sha256": "1a56a2f8581df14147f2e51c584151e831e6019e3ac911524b45cf659a7295e1"
+    },
+    "screenshot_after_synthetic_scroll": {
+      "path": "work/kernel-ack-6.18/keymint-test-v121b-device/language-synthetic.png",
+      "sha256": "06e5ee520c9f1d6533a2978afc24f7b57409aba44632b699d4e5cf35c76bf38e"
+    },
+    "kernel_log": {
+      "path": "work/kernel-ack-6.18/keymint-test-v121b-device/after-scroll-kernel.txt",
+      "sha256": "c9e6f027edd0e020e583678ada7cffd2efdeaf5b4e6e4fa514137a95b4b3bb1a"
+    },
+    "hwui_framestats": "reports/ack-hwui-v121b-scroll.json",
+    "physical_scroll_confirmed": false,
+    "limits": [
+      "A synthetic swipe moved the list; no physical touch confirmation was received during the sampling interval.",
+      "This short profiling sample includes diagnostic overlays and is not a controlled performance benchmark.",
+      "Data is volatile RAM-backed and DMA quiescence is not established."
+    ],
+    "camera_script": {
+      "path": "scripts/capture_phone_display.sh",
+      "sha256": "d5f1023461de4b97c88a28b1209a226d2b70dba73a2cd355827569d9bc7e7116"
+    }
+  },
+  "reference_return": {
+    "boot_id": "7df7c12f-04a6-467f-9f0a-e90f7599043c",
+    "android_boot_completed": true,
+    "root_verified": true,
+    "battery_capacity_percent": 100,
+    "battery_temperature_tenths_celsius": 310,
+    "kernel_partition_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+    "ramdisk_partition_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25"
+  }
+}

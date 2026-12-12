@@ -1,0 +1,111 @@
+--- a/drivers/hisi/tzdriver/core/smc_smp.h
++++ b/drivers/hisi/tzdriver/core/smc_smp.h
+@@ -88,15 +88,10 @@
+ };
+ int tc_ns_submit_mailbox_command(struct tc_ns_smc_cmd *cmd,
+ 	struct mb_cmd_pack *pack, enum tc_ns_mailbox_submission submission);
+-/* The installed transport owns command authentication, cache synchronization,
+- * reply validation, and the lifetime of all published payloads. On a verified
+- * response it returns zero and updates wire in place. Pending replies retain
+- * the same caller-owned pack. Return -EOWNERDEAD when firmware may still
+- * own published memory. Any other transport error means firmware never
+- * obtained the backing or has definitively released it.
+- */
+-int lya_tc_exchange_mailbox_command(struct lya_tc_command *wire,
+-	const struct mb_cmd_pack *pack, bool resume);
++struct tc_ns_session;
++int tc_ns_submit_client_mailbox_command(struct tc_ns_smc_cmd *cmd,
++	struct mb_cmd_pack *pack, enum tc_ns_mailbox_submission submission,
++	const struct tc_ns_session *session);
+ int teeos_log_exception_archive(unsigned int eventid, const char *exceptioninfo);
+ void set_cmd_send_state(void);
+ int init_smc_svc_thread(void);
+--- a/drivers/hisi/tzdriver/core/installed_smc.c
++++ b/drivers/hisi/tzdriver/core/installed_smc.c
+@@ -4,16 +4,17 @@
+ #include <asm/memory.h>
+ #include "mailbox_mempool.h"
+ #include "smc_smp.h"
+-#include "lya-trustedcore-abi.h"
++#include "lya-trustedcore-exchange.h"
+ 
+ static_assert(offsetof(struct mb_cmd_pack, operation) == 24);
+ static_assert(sizeof_field(struct mb_cmd_pack, uuid) == 17);
+ 
+-int tc_ns_submit_mailbox_command(struct tc_ns_smc_cmd *cmd,
+-	struct mb_cmd_pack *pack, enum tc_ns_mailbox_submission submission)
++int tc_ns_submit_client_mailbox_command(struct tc_ns_smc_cmd *cmd,
++	struct mb_cmd_pack *pack, enum tc_ns_mailbox_submission submission,
++	const struct tc_ns_session *session)
+ {
+ 	struct lya_tc_command wire;
+-	phys_addr_t uuid_phys;
++	struct lya_tc_exchange_buffers buffers = {0};
+ 	bool resume = submission == TC_NS_MAILBOX_RESUME;
+ 	int ret;
+ 
+@@ -27,10 +28,18 @@
+ 		pack->uuid[0] = cmd->global_cmd;
+ 		memcpy(pack->uuid + 1, cmd->uuid, sizeof(cmd->uuid));
+ 	}
+-	uuid_phys = virt_to_phys(pack->uuid);
++	static_assert(sizeof(pack->token) == LYA_TC_TOKEN_BYTES);
++	buffers.uuid = pack->uuid;
++	buffers.uuid_phys = virt_to_phys(pack->uuid);
++	if (cmd->token_phys || cmd->token_h_phys) {
++		buffers.token = pack->token;
++		buffers.token_phys = virt_to_phys(pack->token);
++	}
++	if (session && session->secure_info.challenge_word)
++		buffers.scrambling = session->secure_info.scrambling;
+ 	wire = (struct lya_tc_command) {
+-		.uuid_phys = lower_32_bits(uuid_phys),
+-		.uuid_h_phys = upper_32_bits(uuid_phys),
++		.uuid_phys = lower_32_bits(buffers.uuid_phys),
++		.uuid_h_phys = upper_32_bits(buffers.uuid_phys),
+ 		.cmd_id = cmd->cmd_id,
+ 		.dev_file_id = cmd->dev_file_id,
+ 		.context_id = cmd->context_id,
+@@ -55,7 +64,7 @@
+ 		.real_pid = cmd->ca_pid,
+ 		.started = cmd->started,
+ 	};
+-	ret = lya_tc_exchange_mailbox_command(&wire, pack, resume);
++	ret = lya_tc_exchange_mailbox_command(&wire, pack, &buffers, resume);
+ 	if (ret == -EOWNERDEAD ||
+ 	    (!ret && wire.ret_val == TEEC_PENDING && submission == TC_NS_MAILBOX_ONCE))
+ 		mailbox_mempool_quarantine();
+@@ -75,3 +84,9 @@
+ 	cmd->ret_val = TEEC_ERROR_COMMUNICATION;
+ 	return cmd->ret_val;
+ }
++
++int tc_ns_submit_mailbox_command(struct tc_ns_smc_cmd *cmd,
++	struct mb_cmd_pack *pack, enum tc_ns_mailbox_submission submission)
++{
++	return tc_ns_submit_client_mailbox_command(cmd, pack, submission, NULL);
++}
+--- a/drivers/hisi/tzdriver/core/gp_ops.c
++++ b/drivers/hisi/tzdriver/core/gp_ops.c
+@@ -1261,8 +1261,8 @@
+ 			return ret;
+ 		}
+ 
+-		*tee_ret = tc_ns_submit_mailbox_command(op_params->smc_cmd,
+-			op_params->mb_pack, TC_NS_MAILBOX_RESUME);
++		*tee_ret = tc_ns_submit_client_mailbox_command(op_params->smc_cmd,
++			op_params->mb_pack, TC_NS_MAILBOX_RESUME, call_params->sess);
+ 		if (*tee_ret == TEEC_ERROR_COMMUNICATION)
+ 			return -EIO;
+ 		ret = post_process_token(call_params, op_params);
+@@ -1327,8 +1327,8 @@
+ 	if (ret)
+ 		goto free_src;
+ 
+-	tee_ret = tc_ns_submit_mailbox_command(op_params.smc_cmd,
+-		op_params.mb_pack, TC_NS_MAILBOX_START);
++	tee_ret = tc_ns_submit_client_mailbox_command(op_params.smc_cmd,
++		op_params.mb_pack, TC_NS_MAILBOX_START, call_params->sess);
+ 	reset_session_id(call_params, &op_params, tee_ret);
+ 	if (tee_ret == TEEC_ERROR_COMMUNICATION) {
+ 		ret = -EIO;

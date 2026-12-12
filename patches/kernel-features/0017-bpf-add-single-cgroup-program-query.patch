@@ -1,0 +1,163 @@
+--- a/include/uapi/linux/bpf.h
++++ b/include/uapi/linux/bpf.h
+@@ -87,6 +87,7 @@
+ 	BPF_PROG_GET_FD_BY_ID,
+ 	BPF_MAP_GET_FD_BY_ID,
+ 	BPF_OBJ_GET_INFO_BY_FD,
++	BPF_PROG_QUERY,
+ };
+ 
+ enum bpf_map_type {
+@@ -129,6 +130,9 @@
+  * override effective bpf program that was inherited from this cgroup
+  */
+ #define BPF_F_ALLOW_OVERRIDE	(1U << 0)
++
++/* BPF_PROG_QUERY: include the inherited effective program. */
++#define BPF_F_QUERY_EFFECTIVE	(1U << 0)
+ 
+ #define BPF_PSEUDO_MAP_FD	1
+ 
+@@ -221,6 +225,15 @@
+ 		__u32 info_len;
+ 		__aligned_u64 info;
+ 	} info;
++
++	struct { /* BPF_PROG_QUERY: upstream 28-byte prefix. */
++		__u32 target_fd;
++		__u32 attach_type;
++		__u32 query_flags;
++		__u32 attach_flags;
++		__aligned_u64 prog_ids;
++		__u32 prog_cnt;
++	} query;
+ } __attribute__((aligned(8)));
+ 
+ /* integer value in 'imm' field of BPF_CALL instruction selects which helper
+--- a/include/linux/bpf-cgroup.h
++++ b/include/linux/bpf-cgroup.h
+@@ -34,6 +34,12 @@
+ /* Wrapper for __cgroup_bpf_update() protected by cgroup_mutex */
+ int cgroup_bpf_update(struct cgroup *cgrp, struct bpf_prog *prog,
+ 		      enum bpf_attach_type type, bool overridable);
++
++/* Query uses the same mutex as attachment and inheritance updates. */
++int __cgroup_bpf_query(struct cgroup *cgrp, const union bpf_attr *attr,
++		       union bpf_attr __user *uattr);
++int cgroup_bpf_query(struct cgroup *cgrp, const union bpf_attr *attr,
++		     union bpf_attr __user *uattr);
+ 
+ int __cgroup_bpf_run_filter(struct sock *sk,
+ 			    struct sk_buff *skb,
+--- a/kernel/bpf/cgroup.c
++++ b/kernel/bpf/cgroup.c
+@@ -14,6 +14,7 @@
+ #include <linux/slab.h>
+ #include <linux/bpf.h>
+ #include <linux/bpf-cgroup.h>
++#include <linux/uaccess.h>
+ #include <net/sock.h>
+ 
+ DEFINE_STATIC_KEY_FALSE(cgroup_bpf_enabled_key);
+@@ -152,6 +153,39 @@
+ 	return 0;
+ }
+ 
++/* Must be called with cgroup_mutex held, including the user copies.
++ * This tree supports one local/effective program per attachment type.
++ * Report local attachment flags even when querying an inherited program,
++ * matching the upstream query ABI. No reference escapes the locked query.
++ */
++int __cgroup_bpf_query(struct cgroup *cgrp, const union bpf_attr *attr,
++		       union bpf_attr __user *uattr)
++{
++	__u32 __user *prog_ids = u64_to_user_ptr(attr->query.prog_ids);
++	enum bpf_attach_type type = attr->query.attach_type;
++	struct bpf_prog *local = cgrp->bpf.prog[type];
++	struct bpf_prog *prog = local;
++	u32 flags = local && !cgrp->bpf.disallow_override[type] ?
++		BPF_F_ALLOW_OVERRIDE : 0;
++	u32 count, id;
++
++	if (attr->query.query_flags & BPF_F_QUERY_EFFECTIVE)
++		prog = rcu_dereference_protected(cgrp->bpf.effective[type],
++					      lockdep_is_held(&cgroup_mutex));
++	count = prog ? 1 : 0;
++	if (copy_to_user(&uattr->query.attach_flags, &flags, sizeof(flags)))
++		return -EFAULT;
++	if (copy_to_user(&uattr->query.prog_cnt, &count, sizeof(count)))
++		return -EFAULT;
++	if (!attr->query.prog_cnt || !prog_ids || !count)
++		return 0;
++
++	id = prog->aux->id;
++	if (copy_to_user(prog_ids, &id, sizeof(id)))
++		return -EFAULT;
++	return 0;
++}
++
+ /**
+  * __cgroup_bpf_run_filter() - Run a program for packet filtering
+  * @sk: The socket sending or receiving traffic
+--- a/kernel/cgroup.c
++++ b/kernel/cgroup.c
+@@ -6586,6 +6586,16 @@
+ 	mutex_unlock(&cgroup_mutex);
+ 	return ret;
+ }
++int cgroup_bpf_query(struct cgroup *cgrp, const union bpf_attr *attr,
++		     union bpf_attr __user *uattr)
++{
++	int ret;
++
++	mutex_lock(&cgroup_mutex);
++	ret = __cgroup_bpf_query(cgrp, attr, uattr);
++	mutex_unlock(&cgroup_mutex);
++	return ret;
++}
+ #endif /* CONFIG_CGROUP_BPF */
+ 
+ #ifdef CONFIG_CGROUP_DEBUG
+--- a/kernel/bpf/syscall.c
++++ b/kernel/bpf/syscall.c
+@@ -1091,6 +1091,30 @@
+ 
+ 	return ret;
+ }
++#define BPF_PROG_QUERY_LAST_FIELD query.prog_cnt
++
++static int bpf_prog_query(const union bpf_attr *attr,
++			  union bpf_attr __user *uattr)
++{
++	struct cgroup *cgrp;
++	int ret;
++
++	if (!capable(CAP_NET_ADMIN))
++		return -EPERM;
++	if (CHECK_ATTR(BPF_PROG_QUERY) ||
++	    attr->query.query_flags & ~BPF_F_QUERY_EFFECTIVE)
++		return -EINVAL;
++	if (attr->query.attach_type != BPF_CGROUP_INET_INGRESS &&
++	    attr->query.attach_type != BPF_CGROUP_INET_EGRESS)
++		return -EINVAL;
++
++	cgrp = cgroup_get_from_fd(attr->query.target_fd);
++	if (IS_ERR(cgrp))
++		return PTR_ERR(cgrp);
++	ret = cgroup_bpf_query(cgrp, attr, uattr);
++	cgroup_put(cgrp);
++	return ret;
++}
+ #endif /* CONFIG_CGROUP_BPF */
+ 
+ /* A lookup under an IDR lock must never resurrect the final zero reference.
+@@ -1407,6 +1431,9 @@
+ 	case BPF_PROG_DETACH:
+ 		err = bpf_prog_detach(&attr);
+ 		break;
++	case BPF_PROG_QUERY:
++		err = bpf_prog_query(&attr, uattr);
++		break;
+ #endif
+ 
+ 	default:

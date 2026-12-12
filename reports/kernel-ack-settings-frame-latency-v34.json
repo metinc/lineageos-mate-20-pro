@@ -1,0 +1,39 @@
+{
+  "status": "actual_settings_frame_delays_recorded_full_touch_dispatch_latency_not_measured",
+  "boot_id": "3c0c59a0-12a9-4dc2-bfb3-41e98e4ba967",
+  "metrics": {
+    "frames": 109,
+    "janky_frames": 106,
+    "median_ms": 1150,
+    "p90_ms": 2700,
+    "high_input_latency_counter": 0
+  },
+  "zero_input_latency_counter_is_not_end_to_end_latency_proof": true,
+  "software_renderer_no_hardware_gpu_claim": true,
+  "user_report": "Display size & text opened after about 10 seconds; black intermediate view; user suspects slow rendering rather than sensor delay",
+  "windows": {
+    "com.android.settings/com.android.settings.Settings$AccessibilitySettingsActivity": {
+      "recorded_frame_rows": 103,
+      "max_recorded_frame_duration_ms": 33877.831364,
+      "input_event_ids": [
+        217309020
+      ]
+    },
+    "com.android.settings/com.android.settings.SubSettings": {
+      "recorded_frame_rows": 6,
+      "max_recorded_frame_duration_ms": 15035.463511,
+      "input_event_ids": [],
+      "first_frame_phases_ms": {
+        "IntendedVsync to HandleInputStart": 6172.022887,
+        "HandleInputStart to DrawStart": 3054.822396,
+        "DrawStart to SyncQueued": 67.3,
+        "SyncQueued to SyncStart": 0.471875,
+        "IssueDrawCommandsStart to SwapBuffers": 242.057292,
+        "SwapBuffers to FrameCompleted": 5493.103124
+      }
+    }
+  },
+  "inputs": {
+    "work/kernel-ack-6.18/keymint-test-v34-device/settings-real-menu-framestats.txt": "ceed7275283f9af2a9325d0dca2ab165a567ed5114378f96123aabc5bcd45f9c"
+  }
+}

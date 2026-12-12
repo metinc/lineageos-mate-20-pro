@@ -1,0 +1,437 @@
+{
+  "status": "table_page_visually_transcribed_and_independently_checked",
+  "created_utc": "2026-11-10T08:53:05.809227+00:00",
+  "evidence": {
+    "video": "work/kernel-ack-6.18/paired-capture/boot.mkv",
+    "page_index": 6,
+    "page_label": "ACK CAPTURE 07/07 PRE ENABLE TABLE WALKS",
+    "frames_seconds": [
+      89,
+      89.6,
+      90
+    ],
+    "images": [
+      "work/kernel-ack-6.18/paired-capture/video-tables/frame-089.png",
+      "work/kernel-ack-6.18/paired-capture/video-tables/table-0896-crop.png",
+      "work/kernel-ack-6.18/paired-capture/video-tables/table-090-crop.png",
+      "work/kernel-ack-6.18/paired-capture/video-tables/chains-089-crop.png"
+    ],
+    "method": "Manual visual transcription of PNG frames; no inferred characters or OCR substitutions. Independent ELF/address calculations below are corroboration only. Existing warning text between renderer rows ignored.",
+    "confidence": "high for every recorded field; high-entry L3 address 0x4e8448 confirmed in both enlarged 89-second crop and unscaled 90-second crop",
+    "unreadable_fields": []
+  },
+  "raw_transcription": {
+    "pre_status": "0000000000000001",
+    "schema": "0000000000000001",
+    "count": "0000000000000003",
+    "image_lo": "0000000000080000",
+    "image_hi": "00000000009f0000",
+    "global_status": "0000000000000001",
+    "chains": [
+      {
+        "target": "sctlr_instruction",
+        "va": "0000000000477968",
+        "ttbr": "00000000004d0000",
+        "status": "0000000000010303",
+        "root_pa": "00000000004d0000",
+        "levels": [
+          {
+            "level": 0,
+            "address": "0000000000000000",
+            "word": "0000000000000000"
+          },
+          {
+            "level": 1,
+            "address": "00000000004d0000",
+            "word": "10000000004d1003"
+          },
+          {
+            "level": 2,
+            "address": "00000000004d1010",
+            "word": "10000000004d3003"
+          },
+          {
+            "level": 3,
+            "address": "00000000004d33b8",
+            "word": "00c0000000477783"
+          }
+        ]
+      },
+      {
+        "target": "high_entry",
+        "va": "ffffffc080489e74",
+        "ttbr": "00000000004e4000",
+        "status": "0000000000010303",
+        "root_pa": "00000000004e4000",
+        "levels": [
+          {
+            "level": 0,
+            "address": "0000000000000000",
+            "word": "0000000000000000"
+          },
+          {
+            "level": 1,
+            "address": "00000000004e4810",
+            "word": "10000000004e5003"
+          },
+          {
+            "level": 2,
+            "address": "00000000004e5010",
+            "word": "10000000004e8003"
+          },
+          {
+            "level": 3,
+            "address": "00000000004e8448",
+            "word": "00c0000000489783"
+          }
+        ]
+      },
+      {
+        "target": "vbar",
+        "va": "00000000000b4800",
+        "ttbr": "00000000004d0000",
+        "status": "0000000000010303",
+        "root_pa": "00000000004d0000",
+        "levels": [
+          {
+            "level": 0,
+            "address": "0000000000000000",
+            "word": "0000000000000000"
+          },
+          {
+            "level": 1,
+            "address": "00000000004d0000",
+            "word": "10000000004d1003"
+          },
+          {
+            "level": 2,
+            "address": "00000000004d1000",
+            "word": "10000000004d2003"
+          },
+          {
+            "level": 3,
+            "address": "00000000004d25a0",
+            "word": "00c00000000b4783"
+          }
+        ]
+      }
+    ]
+  },
+  "exact_artifact": {
+    "path": "artifacts/kernel-ack-screen-8f09cf4964ad",
+    "sha256": {
+      "Image": "6b81cb0f5a1754981ecda279d1da80d8c49a5e010a5875ccba0b5197d2d6aa8d",
+      "vmlinux": "6ebb059127f9ee75fdc1e2e67906305a94c88bcac75968bbb8aa716cbdb5c1de"
+    },
+    "linked_symbols": {
+      "_text": "ffffffc080000000",
+      "_end": "ffffffc080970000",
+      "lya_diag_vectors": "ffffffc080034800",
+      "lya_ack_sctlr_write": "ffffffc0803f7968",
+      "__primary_switched": "ffffffc080409e74",
+      "__pi_init_idmap_pg_dir": "ffffffc080450000",
+      "__pi_lya_boot_pg_dir": "ffffffc080464000"
+    },
+    "symbol_physical_addresses_at_observed_load": {
+      "_text": "0x80000",
+      "_end": "0x9f0000",
+      "lya_diag_vectors": "0xb4800",
+      "lya_ack_sctlr_write": "0x477968",
+      "__primary_switched": "0x489e74",
+      "__pi_init_idmap_pg_dir": "0x4d0000",
+      "__pi_lya_boot_pg_dir": "0x4e4000"
+    },
+    "image_file_bytes": 8658952,
+    "image_instruction_words_relative_to_msr": {
+      "-8": "a8c17bfd",
+      "-4": "17f0eb12",
+      "0": "d5181000",
+      "4": "d5033fdf",
+      "8": "d508751f"
+    },
+    "elf_msr_word": "d5181000",
+    "msr_image_matches_elf": true,
+    "observed_span_matches_elf_end": true,
+    "observed_ttbr0_matches_idmap_symbol": true,
+    "observed_ttbr1_matches_boot_directory_symbol": true,
+    "high_va_matches_linked_symbol_plus_physical_placement": true
+  },
+  "independent_walk_checks": [
+    {
+      "target": "sctlr_instruction",
+      "decoded_status": {
+        "start_level": 1,
+        "terminal_level": 3,
+        "code": 3,
+        "meaning": "page"
+      },
+      "descriptor_checks": [
+        {
+          "level": 1,
+          "whole_table_in_image": true,
+          "table_page_aligned": true,
+          "descriptor_address_matches_va_index": true,
+          "expected_address": "0x4d0000",
+          "valid": true,
+          "type_bits": 3,
+          "pxn_table": false,
+          "uxn_table": true
+        },
+        {
+          "level": 2,
+          "whole_table_in_image": true,
+          "table_page_aligned": true,
+          "descriptor_address_matches_va_index": true,
+          "expected_address": "0x4d1010",
+          "valid": true,
+          "type_bits": 3,
+          "pxn_table": false,
+          "uxn_table": true
+        },
+        {
+          "level": 3,
+          "whole_table_in_image": true,
+          "table_page_aligned": true,
+          "descriptor_address_matches_va_index": true,
+          "expected_address": "0x4d33b8",
+          "valid": true,
+          "type_bits": 3,
+          "pxn_table": null,
+          "uxn_table": null
+        }
+      ],
+      "translated_pa": "0x477968",
+      "expected_pa_from_exact_elf": "0x477968",
+      "target_matches_exact_elf": true,
+      "leaf_attributes": {
+        "attr_index": 0,
+        "ap": 2,
+        "shareability": 3,
+        "access_flag": true,
+        "pxn": false,
+        "uxn": true
+      }
+    },
+    {
+      "target": "high_entry",
+      "decoded_status": {
+        "start_level": 1,
+        "terminal_level": 3,
+        "code": 3,
+        "meaning": "page"
+      },
+      "descriptor_checks": [
+        {
+          "level": 1,
+          "whole_table_in_image": true,
+          "table_page_aligned": true,
+          "descriptor_address_matches_va_index": true,
+          "expected_address": "0x4e4810",
+          "valid": true,
+          "type_bits": 3,
+          "pxn_table": false,
+          "uxn_table": true
+        },
+        {
+          "level": 2,
+          "whole_table_in_image": true,
+          "table_page_aligned": true,
+          "descriptor_address_matches_va_index": true,
+          "expected_address": "0x4e5010",
+          "valid": true,
+          "type_bits": 3,
+          "pxn_table": false,
+          "uxn_table": true
+        },
+        {
+          "level": 3,
+          "whole_table_in_image": true,
+          "table_page_aligned": true,
+          "descriptor_address_matches_va_index": true,
+          "expected_address": "0x4e8448",
+          "valid": true,
+          "type_bits": 3,
+          "pxn_table": null,
+          "uxn_table": null
+        }
+      ],
+      "translated_pa": "0x489e74",
+      "expected_pa_from_exact_elf": "0x489e74",
+      "target_matches_exact_elf": true,
+      "leaf_attributes": {
+        "attr_index": 0,
+        "ap": 2,
+        "shareability": 3,
+        "access_flag": true,
+        "pxn": false,
+        "uxn": true
+      }
+    },
+    {
+      "target": "vbar",
+      "decoded_status": {
+        "start_level": 1,
+        "terminal_level": 3,
+        "code": 3,
+        "meaning": "page"
+      },
+      "descriptor_checks": [
+        {
+          "level": 1,
+          "whole_table_in_image": true,
+          "table_page_aligned": true,
+          "descriptor_address_matches_va_index": true,
+          "expected_address": "0x4d0000",
+          "valid": true,
+          "type_bits": 3,
+          "pxn_table": false,
+          "uxn_table": true
+        },
+        {
+          "level": 2,
+          "whole_table_in_image": true,
+          "table_page_aligned": true,
+          "descriptor_address_matches_va_index": true,
+          "expected_address": "0x4d1000",
+          "valid": true,
+          "type_bits": 3,
+          "pxn_table": false,
+          "uxn_table": true
+        },
+        {
+          "level": 3,
+          "whole_table_in_image": true,
+          "table_page_aligned": true,
+          "descriptor_address_matches_va_index": true,
+          "expected_address": "0x4d25a0",
+          "valid": true,
+          "type_bits": 3,
+          "pxn_table": null,
+          "uxn_table": null
+        }
+      ],
+      "translated_pa": "0xb4800",
+      "expected_pa_from_exact_elf": "0xb4800",
+      "target_matches_exact_elf": true,
+      "leaf_attributes": {
+        "attr_index": 0,
+        "ap": 2,
+        "shareability": 3,
+        "access_flag": true,
+        "pxn": false,
+        "uxn": true
+      }
+    }
+  ],
+  "working_reference": {
+    "path": "reports/kernel-reference-capture-runtime.json",
+    "sha256": "6bc02e96f9df93a4da770e5d74c11316d8067a4e58121b4e029ceff089529602",
+    "pre_enable": {
+      "schema": 1,
+      "image_span": [
+        "0x80000",
+        "0x3029000"
+      ],
+      "status": "ready",
+      "chains": [
+        {
+          "target": "sctlr_instruction",
+          "va": "0000000001419240",
+          "ttbr": "0000000003024000",
+          "status": "block",
+          "start_level": 1,
+          "terminal_level": 2,
+          "root_pa": "0x3024000",
+          "descriptors": [
+            {
+              "level": 1,
+              "address": "0x3024000",
+              "word": "0000000003025003"
+            },
+            {
+              "level": 2,
+              "address": "0x3025050",
+              "word": "0000000001400711"
+            }
+          ],
+          "leaf": {
+            "translated_pa": "0x1419240",
+            "attr_index": 4,
+            "mair_byte": "ff",
+            "ap": 0,
+            "shareability": 3,
+            "access_flag": true,
+            "pxn": false,
+            "uxn": false
+          }
+        },
+        {
+          "target": "high_entry",
+          "va": "ffffff8009e9043c",
+          "ttbr": "0000000003027000",
+          "status": "block",
+          "start_level": 1,
+          "terminal_level": 2,
+          "root_pa": "0x3027000",
+          "descriptors": [
+            {
+              "level": 1,
+              "address": "0x3027000",
+              "word": "0000000003028003"
+            },
+            {
+              "level": 2,
+              "address": "0x3028278",
+              "word": "0000000001e00711"
+            }
+          ],
+          "leaf": {
+            "translated_pa": "0x1e9043c",
+            "attr_index": 4,
+            "mair_byte": "ff",
+            "ap": 0,
+            "shareability": 3,
+            "access_flag": true,
+            "pxn": false,
+            "uxn": false
+          }
+        },
+        {
+          "target": "vbar",
+          "va": "0000000000000000",
+          "ttbr": "0000000003024000",
+          "status": "invalid",
+          "start_level": 1,
+          "terminal_level": 2,
+          "root_pa": "0x3024000",
+          "descriptors": [
+            {
+              "level": 1,
+              "address": "0x3024000",
+              "word": "0000000003025003"
+            },
+            {
+              "level": 2,
+              "address": "0x3025000",
+              "word": "0000000000000000"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "comparison": [
+    "All three ACK walks succeed through L3 4-KiB pages, with descriptor addresses and translated targets matching the exact ACK ELF. No missing or out-of-span table, wrong VA index, invalid descriptor, or wrong code target appears in these captures.",
+    "Working reference uses L2 2-MiB blocks for code/high entry; ACK uses L3 4-KiB pages. Both start at L1 for the captured 39-bit geometry.",
+    "ACK leaf words select AttrIndx0, AP2 (privileged read-only), SH3, AF1, PXN0 and UXN1. Intermediate descriptors have UXNTable1 and PXNTable0. Thus these sampled code paths are privileged executable.",
+    "Working reference leaves select AttrIndx4, AP0 (privileged read/write), SH3, AF1, PXN0 and UXN0. Reference MAIR byte4 is ff. ACK MAIR is not on this page and is not independently measured by this transcription.",
+    "Working reference pre-enable VBAR is zero/unmapped; ACK diagnostic VBAR points to a valid executable page at 0xb4800.",
+    "Differences in page size, access permissions, descriptor top bits, physical placement, or MAIR index are observed differences, not proof of the reason SCTLR.M fails. These table snapshots neither prove MMU activation nor establish the source of rejection."
+  ],
+  "limitations": [
+    "Only page 07/index6 was transcribed in this report.",
+    "Table contents are runtime-created; static Image/ELF checks validate symbol placement and instruction identity, not independent on-disk copies of live descriptors.",
+    "Only the three captured chains are covered, not the entire page tables.",
+    "Image file is shorter than the loaded kernel span because _end includes zero-initialized sections."
+  ]
+}

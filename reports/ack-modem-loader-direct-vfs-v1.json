@@ -1,0 +1,23 @@
+{
+  "status": "secure_loader_direct_vfs_arm64_built_and_host_tested",
+  "arm64_object_sha256": "bed89255a7be36a609d8c3e23099c054fb5081d20ef3e499d1d1215bdbac7caf",
+  "loader_source_sha256": "ae5fe741db3f1e3d04e47af535b3152b8da372cc272ba1332cfd28bb788f295e",
+  "dtb_alternate_config_arm64_object_sha256": "bed89255a7be36a609d8c3e23099c054fb5081d20ef3e499d1d1215bdbac7caf",
+  "loader_direct_file_check": {
+    "variant": "files",
+    "case": "read-only-and-signed",
+    "result": "Signed image selection and direct VFS read checks passed"
+  },
+  "loader_file_fixture_sha256": "2f4f7934ac0e79f1a7e3d6bbd707becd7207d86ccca6c2aeff2179943e999c8d",
+  "loader_host_cases": 79,
+  "loader_host_result_sha256": "9783bd4260f21d76ccf24c16954361231412858e257af828c92eae60bd182076",
+  "legacy_stat_access_imports": [],
+  "external_teek_calls": [
+    "TEEK_CloseSession",
+    "TEEK_FinalizeContext",
+    "TEEK_InitializeContext",
+    "TEEK_InvokeCommand",
+    "TEEK_OpenSession"
+  ],
+  "device_tested": false
+}

@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: Apache-2.0
+# Only an init-inherited debug output descriptor, with normal enforcing policy.
+# No open permission, no policy changes for Keystore/Vold, no permissive domain.
+userdebug_or_eng(`
+    allow logpersist kmsg_debug_device:chr_file { write getattr };
+    # mke2fs logs through the descriptor opened by init; no open permission.
+    allow e2fs kmsg_debug_device:chr_file { write getattr };
+    # The RAM formatter runs before full APEX activation, like early fsck.
+    use_bootstrap_libs(e2fs)
+')

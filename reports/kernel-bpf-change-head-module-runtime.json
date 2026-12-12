@@ -1,0 +1,39 @@
+{
+  "status": "ten_real_skb_cases_passed_and_module_unloaded",
+  "started_utc": "2026-11-08T22:44:42.960983+00:00",
+  "boot_id": "6dbe5e4b-81bb-497b-a4f8-54833d70bd69",
+  "kernel_sha256": "4ad25e60fa3ed4c06f4cdf825868b02be52c643a9db36b26f9d7eedc51a30e26",
+  "module_sha256": "a23416c38e08a8e78d98819a948466ea569b04ad4e75322d3dd227d084738c97",
+  "loader_sha256": "71d3f392a78db0b0eb7dba92f0290381398f6f9d0e9d3f9e109ec73b122422e3",
+  "before_taint": "512",
+  "limitations": [
+    "Owned real skbs and helper call through retained TC program ops; no network interface attachment or transmission.",
+    "GSO metadata and fragment lifetimes tested; no segmentation or NIC offload.",
+    "No device allocation-failure injection."
+  ],
+  "returncode": 0,
+  "stdout": "BPF_CHANGE_HEAD_MODULE_PROBE_BEGIN\nBPF_CHANGE_HEAD_MODULE_PROBE_PASSED cases=10 unloaded=1\n",
+  "stderr": "",
+  "kernel_messages": [
+    "[  126.775268] [pid:8228,cpu6,bpf-change-head]lya_skb_head_test: PASS case=rawip-mtu1500-plus14 old_len=1500 fragments=0 gso=0 cloned=0 add=14 result=0",
+    "[  126.775268] [pid:8228,cpu6,bpf-change-head]lya_skb_head_test: PASS case=cow-clone-plus14 old_len=1500 fragments=0 gso=0 cloned=1 add=14 result=0",
+    "[  126.775268] [pid:8228,cpu6,bpf-change-head]lya_skb_head_test: PASS case=nonlinear-fragment-plus14 old_len=1500 fragments=1 gso=0 cloned=0 add=14 result=0",
+    "[  126.775268] [pid:8228,cpu6,bpf-change-head]lya_skb_head_test: PASS case=cow-nonlinear-plus14 old_len=1500 fragments=1 gso=0 cloned=1 add=14 result=0",
+    "[  126.775299] [pid:8228,cpu6,bpf-change-head]lya_skb_head_test: PASS case=gso-large-payload-plus14 old_len=20520 fragments=5 gso=1 cloned=0 add=14 result=0",
+    "[  126.775299] [pid:8228,cpu6,bpf-change-head]lya_skb_head_test: PASS case=zero-head old_len=1500 fragments=0 gso=0 cloned=0 add=0 result=0",
+    "[  126.775299] [pid:8228,cpu6,bpf-change-head]lya_skb_head_test: PASS case=reject-flags old_len=1500 fragments=0 gso=0 cloned=0 add=14 result=-22",
+    "[  126.775299] [pid:8228,cpu6,bpf-change-head]lya_skb_head_test: PASS case=reject-u32-wrap old_len=1500 fragments=0 gso=0 cloned=0 add=4294965796 result=-22",
+    "[  126.775329] [pid:8228,cpu6,bpf-change-head]lya_skb_head_test: PASS case=reject-large-gso-head old_len=20520 fragments=5 gso=1 cloned=0 add=16065 result=-22",
+    "[  126.775329] [pid:8228,cpu6,bpf-change-head]lya_skb_head_test: PASS case=reject-large-nongso-total old_len=1500 fragments=0 gso=0 cloned=0 add=14565 result=-22",
+    "[  126.775329] [pid:8228,cpu6,bpf-change-head]lya_skb_head_test: COMPLETE passed_tests=10 helper=43 no_network_operations=1",
+    "[  126.775482] [pid:8228,cpu6,bpf-change-head]lya_skb_head_test: UNLOADED passed_tests=10"
+  ],
+  "module_unloaded": true,
+  "after_taint": "4608",
+  "finished_utc": "2026-11-08T22:44:43.777442+00:00",
+  "taint_change": {
+    "xor": 4096,
+    "kernel_definition": "include/linux/kernel.h: TAINT_OOT_MODULE=12",
+    "meaning": "Expected out-of-tree test-module flag; persists after unload until reboot."
+  }
+}

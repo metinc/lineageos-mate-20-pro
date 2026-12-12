@@ -1,0 +1,84 @@
+--- a/drivers/spmi/Kconfig
++++ b/drivers/spmi/Kconfig
+@@ -54,4 +54,11 @@
+ 	  This is required for communicating with Mediatek PMICs and
+ 	  other devices that have the SPMI interface.
+ 
++config HUAWEI_LYA_SECURE_SPMI
++	tristate "Kirin980 firmware-mediated SPMI controller"
++	depends on ARM64 && OF
++	help
++	  Use the measured Kirin980 secure byte-access firmware ABI.
++	  Bus writes are disabled unless explicitly enabled in the device tree.
++
+ endif
+--- a/drivers/spmi/Makefile
++++ b/drivers/spmi/Makefile
+@@ -8,3 +8,5 @@
+ obj-$(CONFIG_SPMI_HISI3670)	+= hisi-spmi-controller.o
+ obj-$(CONFIG_SPMI_MSM_PMIC_ARB)	+= spmi-pmic-arb.o
+ obj-$(CONFIG_SPMI_MTK_PMIF)	+= spmi-mtk-pmif.o
++
++obj-$(CONFIG_HUAWEI_LYA_SECURE_SPMI) += hisi-spmi-secure.o
+--- a/drivers/regulator/Kconfig
++++ b/drivers/regulator/Kconfig
+@@ -1818,4 +1818,12 @@
+ 	  boost regulator and IBB can be used as a negative boost regulator
+ 	  for LCD display panel.
+ 
++config REGULATOR_HI6421V700_USB
++	tristate "LYA Hi6421v700 USB LDO23 supply"
++	depends on SPMI && OF
++	select REGMAP_SPMI
++	help
++	  Support only the measured SID9 LDO23 register and voltage table.
++	  The first observation DT skips regulator registration entirely.
++
+ endif
+--- a/drivers/regulator/Makefile
++++ b/drivers/regulator/Makefile
+@@ -212,3 +212,5 @@
+ obj-$(CONFIG_REGULATOR_WM8994) += wm8994-regulator.o
+ 
+ ccflags-$(CONFIG_REGULATOR_DEBUG) += -DDEBUG
++
++obj-$(CONFIG_REGULATOR_HI6421V700_USB) += hi6421v700-usb-regulator.o
+--- a/drivers/soc/hisilicon/Kconfig
++++ b/drivers/soc/hisilicon/Kconfig
+@@ -21,4 +21,11 @@
+ 	  health status and port information of HCCS, or reducing system
+ 	  power consumption on Kunpeng SoC.
+ 
++config HUAWEI_LYA_USB_STATE_AUDIT
++	bool "Kirin980 USB dependency state observation"
++	depends on OF && HAS_IOMEM
++	help
++	  Read only a fixed set of measured clock/reset/PHY status registers.
++	  No clock provider, reset operation or PHY initialization is installed.
++
+ endmenu
+--- a/drivers/soc/hisilicon/Makefile
++++ b/drivers/soc/hisilicon/Makefile
+@@ -1,2 +1,4 @@
+ # SPDX-License-Identifier: GPL-2.0-only
+ obj-$(CONFIG_KUNPENG_HCCS)	+= kunpeng_hccs.o
++
++obj-$(CONFIG_HUAWEI_LYA_USB_STATE_AUDIT) += lya-usb-state-audit.o
+--- a/arch/arm64/boot/dts/hisilicon/Makefile
++++ b/arch/arm64/boot/dts/hisilicon/Makefile
+@@ -8,3 +8,5 @@
+ dtb-$(CONFIG_ARCH_HISI) += hip07-d05.dtb
+ 
+ dtb-$(CONFIG_HUAWEI_LYA_DIAG) += kirin980-lya-screen.dtb
++
++dtb-$(CONFIG_HUAWEI_LYA_SECURE_SPMI) += kirin980-lya-usb.dtb
+--- a/arch/arm64/Kconfig
++++ b/arch/arm64/Kconfig
+@@ -2571,6 +2571,7 @@
+ 
+ config BUILTIN_DTB_NAME
+ 	string
++	default "hisilicon/kirin980-lya-usb" if HUAWEI_LYA_USB_STATE_AUDIT
+ 	default "hisilicon/kirin980-lya-screen" if HUAWEI_LYA_DIAG
+ 
+ config HUAWEI_LYA_MMU_PROBE

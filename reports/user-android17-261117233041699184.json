@@ -1,0 +1,13 @@
+{
+  "boot_id": "28d591ef-cc2c-4bb4-91bb-27e09e3a2af8",
+  "kernel_build_id": "29397f132e5316130f3c43afceef647c4a8e195f",
+  "kernel_sha256": "3381988aff4c491a9fadb4dd782ef817ddb112acbdfdc1e6153c14b26e7786e2",
+  "status": "failed_panel_disable_shadow_readback_guard",
+  "kernel_tainted": 0,
+  "failure_evidence": {
+    "dmesg": "work/display-reliability/ldi/first-dmesg.txt",
+    "shadow_probe": "work/display-reliability/ldi/shadow-probe.txt",
+    "framework_log": "work/display-reliability/ldi/first-logcat.txt"
+  },
+  "finding": "LDI active reads hid the pending timing clear. Selector1 exposed the programmed zero; selector0 restored. False failure latched the display fault and framework restarted; helper returned the phone without physical assistance."
+}

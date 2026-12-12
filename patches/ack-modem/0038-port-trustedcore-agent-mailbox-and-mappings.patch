@@ -1,0 +1,294 @@
+--- a/drivers/hisi/tzdriver/core/agent.c
++++ b/drivers/hisi/tzdriver/core/agent.c
+@@ -15,6 +15,7 @@
+  * GNU General Public License for more details.
+  */
+ #include "agent.h"
++#include <linux/anon_inodes.h>
+ #include <linux/sched.h>
+ #include <linux/list.h>
+ #include <linux/mutex.h>
+@@ -31,7 +32,7 @@
+ #include <linux/mm.h>
+ #include <linux/mm_types.h>
+ #include <linux/sched/mm.h>
+-#include <asm/mman.h>
++#include <linux/mman.h>
+ #include <linux/signal.h>
+ #include <securec.h>
+ #include "teek_client_constants.h"
+@@ -118,19 +119,6 @@
+ 	return -EACCES;
+ }
+ 
+-static int check_mm_struct(struct mm_struct *mm)
+-{
+-	if (!mm)
+-		return -EINVAL;
+-
+-	if (!mm->exe_file) {
+-		mmput(mm);
+-		return -EINVAL;
+-	}
+-
+-	return 0;
+-}
+-
+ char *get_proc_dpath(char *path, int path_len)
+ {
+ 	char *dpath = NULL;
+@@ -152,8 +140,8 @@
+ 	}
+ 
+ 	mm = get_task_mm(current);
+-	if (check_mm_struct(mm)) {
+-		tloge("check mm_struct failed\n");
++	if (!mm) {
++		tloge("agent process has no mm\n");
+ 		return NULL;
+ 	}
+ 
+@@ -220,7 +208,7 @@
+ 	return 0;
+ }
+ 
+-int check_ext_agent_access(uint32_t agent_id)
++static int check_ext_agent_access(uint32_t agent_id)
+ {
+ 	int ret;
+ 	struct ca_info agent_ca = { {0}, 0, 0 };
+@@ -268,7 +256,7 @@
+ 	smc_cmd->operation_phys = virt_to_phys(&mb_pack->operation);
+ 	smc_cmd->operation_h_phys = virt_to_phys(&mb_pack->operation) >>
+ 		ADDR_TRANS_NUM;
+-	if (tc_ns_smc(smc_cmd)) {
++	if (tc_ns_submit_mailbox_command(smc_cmd, mb_pack, TC_NS_MAILBOX_ONCE)) {
+ 		ret = -EPERM;
+ 		tloge("set native hash failed\n");
+ 	}
+@@ -349,7 +337,7 @@
+ 	smc_cmd.operation_h_phys = virt_to_phys(&mb_pack->operation) >>
+ 		ADDR_TRANS_NUM;
+ 
+-	if (tc_ns_smc(&smc_cmd)) {
++	if (tc_ns_submit_mailbox_command(&smc_cmd, mb_pack, TC_NS_MAILBOX_ONCE)) {
+ 		ret = -EPERM;
+ 		tloge("late int failed\n");
+ 	}
+@@ -398,6 +386,14 @@
+ 	spin_unlock_irqrestore(&g_agent_control.lock, flags);
+ 
+ 	return tmp_data;
++}
++
++void put_agent_event(struct smc_event_data *event_data)
++{
++	if (event_data && atomic_dec_and_test(&event_data->usage)) {
++		mailbox_free(event_data->agent_buff_kernel);
++		kfree(event_data);
++	}
+ }
+ 
+ static void unmap_agent_buffer(struct smc_event_data *event_data)
+@@ -438,9 +434,6 @@
+ 	if (!find)
+ 		return;
+ 
+-	unmap_agent_buffer(event_data);
+-	mailbox_free(event_data->agent_buff_kernel);
+-	event_data->agent_buff_kernel = NULL;
+ 	put_agent_event(event_data);
+ }
+ 
+@@ -638,7 +631,7 @@
+ 	smc_cmd.err_origin = tmp_tc_ns_time.seconds;
+ 	smc_cmd.ret_val = (int)tmp_tc_ns_time.millis;
+ 
+-	if (tc_ns_smc(&smc_cmd)) {
++	if (tc_ns_submit_mailbox_command(&smc_cmd, mb_pack, TC_NS_MAILBOX_ONCE)) {
+ 		tloge("tee adjust time failed, return error\n");
+ 		ret = -EPERM;
+ 	}
+@@ -741,6 +734,7 @@
+ 		tloge("alloc event data failed\n");
+ 		return -ENOMEM;
+ 	}
++	atomic_set(&(*event_data)->usage, 1);
+ 	(*event_data)->agent_id = agent_id;
+ 	(*event_data)->ret_flag = 0;
+ 	(*event_data)->agent_buff_kernel = *agent_buff;
+@@ -767,40 +761,44 @@
+ 	return false;
+ }
+ 
+-static unsigned long agent_buffer_map(unsigned long buffer, uint32_t size)
+-{
+-	struct vm_area_struct *vma = NULL;
+-	unsigned long user_addr;
+-	int ret;
+-
+-	user_addr = vm_mmap(NULL, 0, size, PROT_READ | PROT_WRITE,
+-		MAP_SHARED | MAP_ANONYMOUS, 0);
+-	if (IS_ERR_VALUE((uintptr_t)user_addr)) {
+-		tloge("vm mmap failed\n");
+-		return user_addr;
+-	}
+-
+-	down_read(&current->mm->mmap_sem);
+-	vma = find_vma(current->mm, user_addr);
+-	if (!vma) {
+-		tloge("user_addr is not valid in vma");
+-		goto err_out;
+-	}
+-
+-	ret = remap_pfn_range(vma, user_addr, buffer >> PAGE_SHIFT, size,
+-		vma->vm_page_prot);
+-	if (ret) {
+-		tloge("remap agent buffer failed, err=%d", ret);
+-		goto err_out;
+-	}
+-
+-	up_read(&current->mm->mmap_sem);
+-	return user_addr;
+-err_out:
+-	up_read(&current->mm->mmap_sem);
+-	if (vm_munmap(user_addr, size))
+-		tloge("munmap failed\n");
+-	return -EFAULT;
++static int agent_buffer_mmap(struct file *file, struct vm_area_struct *vma)
++{
++	struct smc_event_data *event_data = file->private_data;
++
++	if (vma->vm_pgoff || vma->vm_end - vma->vm_start != event_data->agent_buff_size)
++		return -EINVAL;
++	vm_flags_set(vma, VM_DONTCOPY | VM_DONTDUMP | VM_DONTEXPAND);
++	return remap_pfn_range(vma, vma->vm_start,
++		virt_to_phys(event_data->agent_buff_kernel) >> PAGE_SHIFT,
++		event_data->agent_buff_size, vma->vm_page_prot);
++}
++
++static int agent_buffer_release(struct inode *inode, struct file *file)
++{
++	put_agent_event(file->private_data);
++	return 0;
++}
++
++static const struct file_operations agent_buffer_fops = {
++	.owner = THIS_MODULE,
++	.mmap = agent_buffer_mmap,
++	.release = agent_buffer_release,
++};
++
++static unsigned long agent_buffer_map(struct smc_event_data *event_data)
++{
++	struct file *file;
++	unsigned long ret;
++
++	get_agent_event(event_data);
++	file = anon_inode_getfile("tee-agent", &agent_buffer_fops, event_data, O_RDWR);
++	if (IS_ERR(file)) {
++		put_agent_event(event_data);
++		return PTR_ERR(file);
++	}
++	ret = vm_mmap(file, 0, event_data->agent_buff_size, PROT_READ | PROT_WRITE, MAP_SHARED, 0);
++	fput(file);
++	return ret;
+ }
+ 
+ static bool is_valid_agent(unsigned int agent_id,
+@@ -859,7 +857,6 @@
+ 
+ 	spin_lock_irqsave(&g_agent_control.lock, flags);
+ 	list_add_tail(&event_data->head, &g_agent_control.agent_list);
+-	atomic_set(&event_data->usage, 1);
+ 	spin_unlock_irqrestore(&g_agent_control.lock, flags);
+ }
+ 
+@@ -890,7 +887,7 @@
+ 		ADDR_TRANS_NUM;
+ 	smc_cmd.agent_id = agent_id;
+ 
+-	if (tc_ns_smc(&smc_cmd)) {
++	if (tc_ns_submit_mailbox_command(&smc_cmd, mb_pack, TC_NS_MAILBOX_ONCE)) {
+ 		ret = -EPERM;
+ 		tloge("register agent to tee failed\n");
+ 	}
+@@ -905,9 +902,7 @@
+ 	/* agent first start or restart, both need a remap */
+ 	if (user_agent) {
+ 		event_data->agent_buff_user =
+-			(void *)(uintptr_t)agent_buffer_map(
+-			virt_to_phys(event_data->agent_buff_kernel),
+-			event_data->agent_buff_size);
++			(void *)(uintptr_t)agent_buffer_map(event_data);
+ 		if (IS_ERR(event_data->agent_buff_user)) {
+ 			tloge("vm map agent buffer failed\n");
+ 			return -EFAULT;
+@@ -948,7 +943,8 @@
+ 			return ret;
+ 	}
+ 
+-	if (get_agent_buffer(event_data, user_agent, buffer))
++	ret = get_agent_buffer(event_data, user_agent, buffer);
++	if (ret)
+ 		goto release_rsrc;
+ 
+ 	/* find_flag is false means it's a new agent register */
+@@ -970,12 +966,8 @@
+ 
+ release_rsrc:
+ 	if (find_flag)
+-		put_agent_event(event_data); /* match get action */
+-	else
+-		kfree(event_data); /* here event_data can never be NULL */
+-
+-	if (agent_buff)
+-		mailbox_free(agent_buff);
++		atomic_set(&event_data->agent_ready, AGENT_CRASHED);
++	put_agent_event(event_data);
+ 	return ret;
+ }
+ 
+@@ -1065,7 +1057,7 @@
+ 	smc_cmd.agent_id = agent_id;
+ 	tlogd("unregistering agent 0x%x\n", agent_id);
+ 
+-	if (!tc_ns_smc(&smc_cmd)) {
++	if (!tc_ns_submit_mailbox_command(&smc_cmd, mb_pack, TC_NS_MAILBOX_ONCE)) {
+ 		free_event_control(agent_id);
+ 	} else {
+ 		ret = -EPERM;
+--- a/drivers/hisi/tzdriver/core/agent.h
++++ b/drivers/hisi/tzdriver/core/agent.h
+@@ -89,13 +89,7 @@
+ 		atomic_inc(&event_data->usage);
+ }
+ 
+-static inline void put_agent_event(struct smc_event_data *event_data)
+-{
+-	if (event_data) {
+-		if (atomic_dec_and_test(&event_data->usage))
+-			kfree(event_data);
+-	}
+-}
++void put_agent_event(struct smc_event_data *event_data);
+ 
+ void agent_init(void);
+ void agent_exit(void);
+--- a/drivers/hisi/tzdriver/agent.h
++++ b/drivers/hisi/tzdriver/agent.h
+@@ -89,13 +89,7 @@
+ 		atomic_inc(&event_data->usage);
+ }
+ 
+-static inline void put_agent_event(struct smc_event_data *event_data)
+-{
+-	if (event_data) {
+-		if (atomic_dec_and_test(&event_data->usage))
+-			kfree(event_data);
+-	}
+-}
++void put_agent_event(struct smc_event_data *event_data);
+ 
+ void agent_init(void);
+ void agent_exit(void);

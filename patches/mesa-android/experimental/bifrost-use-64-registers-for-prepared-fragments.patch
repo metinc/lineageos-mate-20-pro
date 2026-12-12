@@ -1,0 +1,19 @@
+diff --git a/src/panfrost/compiler/bifrost/bifrost_compile.c b/src/panfrost/compiler/bifrost/bifrost_compile.c
+--- a/src/panfrost/compiler/bifrost/bifrost_compile.c
++++ b/src/panfrost/compiler/bifrost/bifrost_compile.c
+@@ -4692,6 +4692,15 @@
+    } else {
+       info->preload = preload;
+       info->work_reg_count = ctx->info.work_reg_count;
++
++      /* The G76 replay of the prepared shader was faster with this
++       * allocation even though its instructions fit in the 32-register
++       * tier. Keep register assignment and instruction scheduling intact.
++       */
++      if (ctx->arch == 7 && ctx->stage == MESA_SHADER_FRAGMENT &&
++          !ctx->inputs->is_blend && info->fau.prepared_count &&
++          info->work_reg_count == 32)
++         info->work_reg_count = 64;
+
+       if (idvs == BI_IDVS_ALL) {
+          /* Varying shader is only enabled if we can have any kind of varying

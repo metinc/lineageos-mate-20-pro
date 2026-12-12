@@ -1,0 +1,22 @@
+{
+  "status": "additional_mmu_off_experiment_did_not_reproduce_device_dc_zva_fault",
+  "image_sha256": "effa5207ddf8708f14a144b6551dffcd950733ed7963e555b4f7740be7fcdc90",
+  "expected": {
+    "esr": "0x96000061",
+    "elr": "0x366d2c",
+    "instruction": "dc zva, x8"
+  },
+  "observed": {
+    "esr": "0x96000021",
+    "elr": "0x366ee4",
+    "far": "0x4ec481",
+    "instruction": "ldp x2, x3, [x0] in strlen"
+  },
+  "scope": "Additional GDB experiment replaces the requested SCTLR with its MMU-off value. Direct path and a later isolated memset entry both reached a different alignment fault. Does not establish a firmware mechanism or refute the photographed device exception. Excluded from passing MMU test suite; no kernel code change follows from this experiment.",
+  "evidence": {
+    "work/kernel-ack-6.18/mmu-system-tests/cortex-a55-el1-mmu_off_abort/config.json": "a819fefe97e5ea10cf778ae684e52b95095f014d25c7e762600921633ea97e14",
+    "work/kernel-ack-6.18/mmu-system-tests/cortex-a55-el1-mmu_off_abort/gdb.log": "490b05c77be1ee203c317f513a4e99047e3f2e6c1bb81ab3f4d8360cba3eaf1c",
+    "work/kernel-ack-6.18/mmu-system-tests/cortex-a55-el1-mmu_off_abort/verify_ack_mmu.py": "1d308b384a2204c56dc1d83060bf85e7990d76a40b68c8e48814c90bbc3d9631",
+    "work/kernel-ack-6.18/mmu-system-tests/cortex-a55-el1-mmu_off_abort/ack-mmu-gdb.py": "f2b9736f246fc18778e1a99935531d7f99d2890a155814dc4f6be9f22d7bd1dc"
+  }
+}

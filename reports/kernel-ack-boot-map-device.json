@@ -1,0 +1,93 @@
+{
+  "status": "hardware_mmu_enable_not_accepted_rollback_verified",
+  "utc": "2026-11-09T22:57:59.519793+00:00",
+  "image": "artifacts/kernel-ack-screen-20a22e54cfff/kernel.img",
+  "image_sha256": "20a22e54cfff7c9df8211a5e8f19e2d545413401331dbf1ac5a0269f2c97b3ee",
+  "full_partition_readback_verified": true,
+  "rollback_image": "artifacts/kernel-bpf-query-20261109/kernel.img",
+  "rollback_sha256": "bada79b05371660434529fad61ca825bc063bf6f71b449371d40d6b03bd32e5c",
+  "ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "boot_id_before": "28f5d55c-4633-47a6-8c93-095df2365627",
+  "restored": true,
+  "emulation_report": "reports/kernel-ack-mmu-system-tests.json",
+  "table_report": "reports/kernel-ack-boot-map-host-tests.json",
+  "flash_log": "work/kernel-ack-6.18/boot-map-flash.log",
+  "flash_log_sha256": "cc0b8efa28325483a6217ed6e9055a03e3c1fc4acfec891b9c1da0052974298b",
+  "reboot_utc": "2026-11-09T22:58:21.427469+00:00",
+  "camera_exposure": 10,
+  "battery_percent_before": 37,
+  "reboot_command_exit_code": 255,
+  "observations": {
+    "checkpoints_seen": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "pre_sctlr_requested": "0x34f5d91d",
+    "pre_sctlr_readback": "0x30500800",
+    "pre_tcr": "0x000000b2b5503510",
+    "pre_ttbr0": "0x4d0000",
+    "pre_ttbr1": "0x4e9000",
+    "pre_ttbr1_matches_provisional_root": true,
+    "pre_mair": "0x000000040044ffff",
+    "pre_vbar": "0x48a800",
+    "pre_mmfr0": "0x101122",
+    "terminal_message": "ACK: MMU ENABLE WAS NOT ACCEPTED",
+    "firmware_buffer": "0x114f1000",
+    "firmware_size": "0xf000",
+    "firmware_magic": "0x6851895ba852fb79",
+    "firmware_event_count": 0,
+    "firmware_offset": "0x200",
+    "firmware_footer": "0xe000",
+    "firmware_capacity": 111,
+    "firmware_terminal_message": "FIRMWARE EVENT BUFFER EMPTY",
+    "register_readout_method": "Manually transcribed from original camera frames; ambiguous lowercase e in TTBR1 confirmed using enlarged crop.",
+    "android_boot_observed": false
+  },
+  "interpretation": [
+    "Populating the high kernel map before the enable attempt did not restore MMU activation on this device.",
+    "The physical table address read back in TTBR1 matches the linked provisional root; the hardware table contents were not independently read back.",
+    "No cause is established by the empty firmware event buffer. The MMU rejection guard halts before continuing into PI initialization."
+  ],
+  "evidence": {
+    "boot-map-boot-01.mkv": {
+      "path": "work/kernel-ack-6.18/screen-verified/boot-map-boot-01.mkv",
+      "sha256": "ae3cc98cd5742d0023213ef6f9f98538b5d1d0ba27104a6ad0c983e84e3832ed"
+    },
+    "boot-map-40s.jpg": {
+      "path": "work/kernel-ack-6.18/screen-verified/boot-map-40s.jpg",
+      "sha256": "d5990a6155559e7903c180c87688786442b04ee46dd0052a83e92698ee9c7c37"
+    },
+    "boot-map-last.jpg": {
+      "path": "work/kernel-ack-6.18/screen-verified/boot-map-last.jpg",
+      "sha256": "8c3ab197260cab167652af22b92f27832e84f64c0f511ade649e40ef24b029f0"
+    }
+  },
+  "rollback_flash_utc": "2026-11-09T23:07:55.057999+00:00",
+  "rollback_flash_log": "work/kernel-ack-6.18/boot-map-rollback-flash.log",
+  "emulation_report_commit": "c844db2",
+  "table_report_commit": "c844db2",
+  "rollback_verified": {
+    "utc": "2026-11-09T23:09:39.961161+00:00",
+    "boot_id": "bdea8724-f27f-44d2-8c85-56c31d50b600",
+    "boot_completed": true,
+    "kernel": "4.9.148-lya-diag-20261108+",
+    "kernel_partition_sha256": "bada79b05371660434529fad61ca825bc063bf6f71b449371d40d6b03bd32e5c",
+    "ramdisk_partition_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+    "evidence_directory": "work/kernel-ack-6.18/boot-map-rollback-logs",
+    "manifest_sha256": "c8e390859927254ff7430a17118e4eb9ce02e545fb713b5b3bf6ce23d4748c6a"
+  },
+  "rollback_log_analysis": {
+    "pstore_bytes": 4084,
+    "complete_lines": 47,
+    "matching_current_boot_lines": 47,
+    "ack_markers_found": false
+  }
+}

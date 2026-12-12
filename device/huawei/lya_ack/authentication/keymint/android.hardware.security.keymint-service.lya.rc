@@ -1,0 +1,5 @@
+service vendor.lya-keymint /vendor/bin/hw/lya-auth/android.hardware.security.keymint-service.lya
+    class early_hal
+    user system
+    group system drmrpc
+    disabled

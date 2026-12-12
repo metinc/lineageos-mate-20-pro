@@ -1,0 +1,124 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* Add to the existing USB/UFS/display diagnostic tree. */
+/ {
+	lya_touch_apb: touch-apb-clock {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <20000000>;
+	};
+	lya_touch_resources: touch-resources {
+		compatible = "huawei,lya-touch-resources";
+		#clock-cells = <1>;
+		#reset-cells = <1>;
+		clocks = <&usb_clocks 5>, <&lya_touch_apb>;
+		clock-names = "pll0", "apb";
+		hisilicon,pericrg-syscon = <&usb_audit_crg>;
+		hisilicon,sctrl-syscon = <&usb_audit_sctrl>;
+	};
+	touch-power {
+		compatible = "huawei,lya-touch-power";
+		hisilicon,pmic = <&{/spmi/pmic@9}>;
+		huawei,enable-touch-power;
+		regulators {
+			lya_touch_vcc: ldo17 {
+				regulator-name = "lya-touch-vcc";
+				regulator-min-microvolt = <3300000>;
+				regulator-max-microvolt = <3300000>;
+				regulator-always-on;
+			};
+			lya_touch_iovdd: ldo29 {
+				regulator-name = "lya-touch-iovdd";
+				regulator-min-microvolt = <1850000>;
+				regulator-max-microvolt = <1850000>;
+				regulator-always-on;
+			};
+		};
+	};
+	/* Use only the verified two I2C mux registers and three pad registers. */
+	lya_touch_mux: pinctrl@fff11700 {
+		compatible = "pinctrl-single";
+		reg = <0 0xfff11700 0 8>;
+		pinctrl-single,register-width = <32>;
+		pinctrl-single,function-mask = <7>;
+		#pinctrl-cells = <1>;
+		lya_touch_i2c_mux: i2c7-pins {
+			pinctrl-single,pins = <0 2 4 2>;
+		};
+	};
+	lya_touch_pads: pinctrl@fff11f00 {
+		compatible = "pinconf-single";
+		reg = <0 0xfff11f00 0 0x14>;
+		pinctrl-single,register-width = <32>;
+		#pinctrl-cells = <1>;
+		lya_touch_i2c_pads: i2c7-pads {
+			pinctrl-single,pins = <0 0 4 0>;
+			pinctrl-single,bias-pulldown = <0 2 0 2>;
+			pinctrl-single,bias-pullup = <0 1 0 1>;
+			pinctrl-single,drive-strength = <0x30 0x70>;
+			pinctrl-single,slew-rate = <0 0x80>;
+		};
+		lya_touch_irq_pad: touch-irq-pad {
+			pinctrl-single,pins = <0x10 0>;
+			pinctrl-single,bias-pullup = <1 1 1 1>;
+			pinctrl-single,bias-pulldown = <0 2 0 2>;
+		};
+	};
+	lya_touch_reset_gpio: gpio@e8a0c000 {
+		compatible = "arm,pl061", "arm,primecell";
+		reg = <0 0xe8a0c000 0 0x1000>;
+		interrupts = <0 85 4>;
+		gpio-controller;
+		#gpio-cells = <2>;
+		interrupt-controller;
+		#interrupt-cells = <2>;
+		clocks = <&lya_touch_resources 1>;
+		clock-names = "apb_pclk";
+	};
+	lya_touch_irq_gpio: gpio@fff0f000 {
+		compatible = "arm,pl061", "arm,primecell";
+		reg = <0 0xfff0f000 0 0x1000>;
+		interrupts = <0 110 4>;
+		gpio-controller;
+		#gpio-cells = <2>;
+		interrupt-controller;
+		#interrupt-cells = <2>;
+		clocks = <&lya_touch_resources 2>;
+		clock-names = "apb_pclk";
+	};
+	i2c@fdf0b000 {
+		compatible = "snps,designware-i2c";
+		reg = <0 0xfdf0b000 0 0x1000>;
+		interrupts = <0 314 4>;
+		clocks = <&lya_touch_resources 0>, <&lya_touch_apb>;
+		clock-names = "i2c", "pclk";
+		resets = <&lya_touch_resources 0>;
+		clock-frequency = <400000>;
+		i2c-sda-hold-time-ns = <300>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&lya_touch_i2c_mux>, <&lya_touch_i2c_pads>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+		touchscreen@70 {
+			compatible = "syna,rmi4-i2c";
+			reg = <0x70>;
+			interrupt-parent = <&lya_touch_irq_gpio>;
+			interrupts = <4 8>;
+			reset-gpios = <&lya_touch_reset_gpio 7 1>;
+			hwlocks = <&usb_audit_pctrl 28>;
+			vdd-supply = <&lya_touch_vcc>;
+			vio-supply = <&lya_touch_iovdd>;
+			syna,startup-delay-ms = <100>;
+			pinctrl-names = "default";
+			pinctrl-0 = <&lya_touch_irq_pad>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			rmi4-f01@1 { reg = <1>; syna,nosleep-mode = <2>; };
+			rmi4-f12@12 {
+				reg = <0x12>;
+				syna,sensor-type = <1>;
+				touchscreen-size-x = <1440>;
+				touchscreen-size-y = <3120>;
+			};
+		};
+	};
+};

@@ -1,0 +1,107 @@
+--- a/drivers/hisi/tzdriver/core/agent.c
++++ b/drivers/hisi/tzdriver/core/agent.c
+@@ -24,6 +24,7 @@
+ #include <linux/module.h>
+ #include <linux/version.h>
+ #include <linux/sched/task.h>
++#include <linux/sched/signal.h>
+ #include <linux/atomic.h>
+ #include <linux/fs.h>
+ #include <linux/file.h>
+@@ -440,6 +441,20 @@
+ 		return;
+ 
+ 	put_agent_event(event_data);
++}
++
++static bool agent_abort_pending(void)
++{
++	unsigned long flags;
++	bool pending;
++
++	if (!lock_task_sighand(current, &flags))
++		return false;
++	pending = sigismember(&current->pending.signal, SIGKILL) ||
++		sigismember(&current->pending.signal, SIGUSR1) ||
++		sigismember(&current->signal->shared_pending.signal, SIGKILL);
++	unlock_task_sighand(current, &flags);
++	return pending;
+ }
+ 
+ static int wait_agent_response(struct smc_event_data *event_data)
+@@ -491,7 +506,7 @@
+ 				continue;
+ 			tloge("agent wait event is timeout\n");
+ 			/* if no kill signal, just resleep before agent wake */
+-			if (!sigkill_pending(current)) {
++			if (!agent_abort_pending()) {
+ 				answered = false;
+ 			} else {
+ 				tloge("CA is killed, no need to \
+--- a/drivers/hisi/tzdriver/core/tc_client_driver.c
++++ b/drivers/hisi/tzdriver/core/tc_client_driver.c
+@@ -940,17 +940,21 @@
+ MODULE_DEVICE_TABLE(of, g_tzdriver_platform_match);
+ 
+ 
++#ifdef CONFIG_HIBERNATION
+ const struct dev_pm_ops g_tzdriver_pm_ops = {
+ 	.freeze_noirq = tc_s4_pm_suspend,
+ 	.restore_noirq = tc_s4_pm_resume,
+ };
++#endif
+ 
+ static struct platform_driver g_tz_platform_driver = {
+ 	.driver = {
+ 		.name             = "trusted_core",
+ 		.owner            = THIS_MODULE,
+ 		.of_match_table = of_match_ptr(g_tzdriver_platform_match),
++#ifdef CONFIG_HIBERNATION
+ 		.pm = &g_tzdriver_pm_ops,
++#endif
+ 	},
+ 	.probe = tzdriver_probe,
+ };
+--- a/drivers/hisi/tzdriver/core/installed_smc.c
++++ b/drivers/hisi/tzdriver/core/installed_smc.c
+@@ -5,8 +5,11 @@
+ #include <linux/kthread.h>
+ #include <linux/sched/task.h>
+ #include <linux/string.h>
++#include <linux/workqueue.h>
+ #include <asm/memory.h>
+ #include "agent.h"
++#include "cmdmonitor.h"
++#include "tlogger.h"
+ #include "mailbox_mempool.h"
+ #include "smc_smp.h"
+ #include "lya-trustedcore-exchange.h"
+@@ -159,6 +162,28 @@
+ 	return submit_mailbox_command(cmd, pack, submission, NULL, NULL);
+ }
+ 
++void show_cmd_bitmap(void)
++{
++	lya_tc_exchange_log_queue();
++}
++
++static void installed_dump_work(struct work_struct *work)
++{
++	int ret = lya_tc_exchange_request_dump();
++
++	if (ret)
++		pr_warn_ratelimited("TrustedCore SIQ dump unavailable: %d\n", ret);
++	tz_log_write();
++	do_cmd_need_archivelog();
++}
++
++static DECLARE_WORK(installed_dump, installed_dump_work);
++
++void wakeup_tc_siq(void)
++{
++	schedule_work_on(0, &installed_dump);
++}
++
+ static int installed_service_thread(void *data)
+ {
+ 	struct mb_cmd_pack *pack = data;

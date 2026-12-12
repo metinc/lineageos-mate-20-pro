@@ -1,0 +1,3 @@
+on post-fs-data
+    write /dev/cpuctl/top-app/cpu.uclamp.min 20
+    write /dev/cpuctl/top-app/cpu.uclamp.latency_sensitive 1

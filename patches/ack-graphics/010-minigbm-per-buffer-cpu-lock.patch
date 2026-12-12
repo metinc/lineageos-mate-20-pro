@@ -1,0 +1,216 @@
+diff --git a/cros_gralloc/cros_gralloc_driver.h b/cros_gralloc/cros_gralloc_driver.h
+--- a/cros_gralloc/cros_gralloc_driver.h
++++ b/cros_gralloc/cros_gralloc_driver.h
+@@ -54,6 +54,8 @@
+ 	cros_gralloc_driver();
+ 	bool is_initialized();
+ 	cros_gralloc_buffer *get_buffer(cros_gralloc_handle_t hnd);
++	int32_t with_cpu_buffer(buffer_handle_t handle, bool check_usage,
++				const std::function<int32_t(cros_gralloc_buffer *)> &operation);
+ 	bool
+ 	get_resolved_format_and_use_flags(const struct cros_gralloc_buffer_descriptor *descriptor,
+ 					  uint32_t *out_format, uint64_t *out_use_flags);
+diff --git a/cros_gralloc/cros_gralloc_driver.cc b/cros_gralloc/cros_gralloc_driver.cc
+--- a/cros_gralloc/cros_gralloc_driver.cc
++++ b/cros_gralloc/cros_gralloc_driver.cc
+@@ -507,102 +507,67 @@
+ 	return 0;
+ }
+ 
++/* Keep the buffer alive while a CPU fence wait happens without the global
++ * allocator mutex. CPU access to one buffer is serialized by that buffer. */
++int32_t cros_gralloc_driver::with_cpu_buffer(
++    buffer_handle_t handle, bool check_usage,
++    const std::function<int32_t(cros_gralloc_buffer *)> &operation)
++{
++	cros_gralloc_buffer *buffer;
++	{
++		std::lock_guard<std::mutex> lock(mutex_);
++		auto hnd = cros_gralloc_convert_handle(handle);
++		if (!hnd)
++			return -EINVAL;
++		if (check_usage && !is_running_with_software_rendering_ &&
++		    !(hnd->usage & (GRALLOC_USAGE_SW_READ_MASK | GRALLOC_USAGE_SW_WRITE_MASK)))
++			return -EINVAL;
++		buffer = get_buffer(hnd);
++		if (!buffer)
++			return -EINVAL;
++		buffer->increase_refcount();
++	}
++	int32_t ret = operation(buffer);
++	{
++		std::lock_guard<std::mutex> lock(mutex_);
++		if (!buffer->decrease_refcount())
++			buffers_.erase(buffer->get_id());
++	}
++	return ret;
++}
++
+ int32_t cros_gralloc_driver::lock(buffer_handle_t handle, int32_t acquire_fence,
+-				  bool close_acquire_fence, const struct rectangle *rect,
+-				  uint32_t map_flags, uint8_t *addr[DRV_MAX_PLANES])
++                                  bool close_acquire_fence, const struct rectangle *rect,
++                                  uint32_t map_flags, uint8_t *addr[DRV_MAX_PLANES])
+ {
+ 	int32_t ret = cros_gralloc_sync_wait(acquire_fence, close_acquire_fence);
+ 	if (ret)
+ 		return ret;
+-
+-	std::lock_guard<std::mutex> lock(mutex_);
+-
+-	auto hnd = cros_gralloc_convert_handle(handle);
+-	if (!hnd) {
+-		ALOGE("Invalid handle.");
+-		return -EINVAL;
+-	}
+-
+-	if (!is_running_with_software_rendering_) {
+-		if ((hnd->usage & (GRALLOC_USAGE_SW_READ_MASK | GRALLOC_USAGE_SW_WRITE_MASK)) ==
+-		    0) {
+-			ALOGE("Attempted to lock() a buffer that was not allocated with a "
+-			      "BufferUsage::CPU_* usage.");
+-			return -EINVAL;
+-		}
+-	}
+-
+-	auto buffer = get_buffer(hnd);
+-	if (!buffer) {
+-		ALOGE("Invalid reference (lock() called on unregistered handle).");
+-		return -EINVAL;
+-	}
+-
+-	return buffer->lock(rect, map_flags, addr);
++	return with_cpu_buffer(handle, true, [&](cros_gralloc_buffer *buffer) {
++		return buffer->lock(rect, map_flags, addr);
++	});
+ }
+ 
+ int32_t cros_gralloc_driver::unlock(buffer_handle_t handle, int32_t *release_fence)
+ {
+-	std::lock_guard<std::mutex> lock(mutex_);
+-
+-	auto hnd = cros_gralloc_convert_handle(handle);
+-	if (!hnd) {
+-		ALOGE("Invalid handle.");
+-		return -EINVAL;
+-	}
+-
+-	auto buffer = get_buffer(hnd);
+-	if (!buffer) {
+-		ALOGE("Invalid reference (unlock() called on unregistered handle).");
+-		return -EINVAL;
+-	}
+-
+-	/*
+-	 * From the ANativeWindow::dequeueBuffer documentation:
+-	 *
+-	 * "A value of -1 indicates that the caller may access the buffer immediately without
+-	 * waiting on a fence."
+-	 */
+-	*release_fence = -1;
+-	return buffer->unlock();
++	return with_cpu_buffer(handle, false, [&](cros_gralloc_buffer *buffer) {
++		*release_fence = -1;
++		return buffer->unlock();
++	});
+ }
+ 
+ int32_t cros_gralloc_driver::invalidate(buffer_handle_t handle)
+ {
+-	std::lock_guard<std::mutex> lock(mutex_);
+-
+-	auto hnd = cros_gralloc_convert_handle(handle);
+-	if (!hnd) {
+-		ALOGE("Invalid handle.");
+-		return -EINVAL;
+-	}
+-
+-	auto buffer = get_buffer(hnd);
+-	if (!buffer) {
+-		ALOGE("Invalid reference (invalidate() called on unregistered handle).");
+-		return -EINVAL;
+-	}
+-
+-	return buffer->invalidate();
++	return with_cpu_buffer(handle, false, [](cros_gralloc_buffer *buffer) {
++		return buffer->invalidate();
++	});
+ }
+ 
+ int32_t cros_gralloc_driver::flush(buffer_handle_t handle)
+ {
+-	std::lock_guard<std::mutex> lock(mutex_);
+-
+-	auto hnd = cros_gralloc_convert_handle(handle);
+-	if (!hnd) {
+-		ALOGE("Invalid handle.");
+-		return -EINVAL;
+-	}
+-
+-	auto buffer = get_buffer(hnd);
+-	if (!buffer) {
+-		ALOGE("Invalid reference (flush() called on unregistered handle).");
+-		return -EINVAL;
+-	}
+-
+-	return buffer->flush();
++	return with_cpu_buffer(handle, false, [](cros_gralloc_buffer *buffer) {
++		return buffer->flush();
++	});
+ }
+ 
+ int32_t cros_gralloc_driver::get_backing_store(buffer_handle_t handle, uint64_t *out_store)
+diff --git a/cros_gralloc/cros_gralloc_buffer.h b/cros_gralloc/cros_gralloc_buffer.h
+--- a/cros_gralloc/cros_gralloc_buffer.h
++++ b/cros_gralloc/cros_gralloc_buffer.h
+@@ -8,6 +8,7 @@
+ #define CROS_GRALLOC_BUFFER_H
+ 
+ #include <memory>
++#include <mutex>
+ #include <optional>
+ 
+ #ifndef HAS_NO_AIDL_METADATA
+@@ -104,6 +105,7 @@
+ 
+ 	int32_t refcount_ = 1;
+ 	int32_t lockcount_ = 0;
++	std::mutex cpu_mutex_;
+ 
+ 	struct mapping *lock_data_[DRV_MAX_PLANES];
+ 
+diff --git a/cros_gralloc/cros_gralloc_buffer.cc b/cros_gralloc/cros_gralloc_buffer.cc
+--- a/cros_gralloc/cros_gralloc_buffer.cc
++++ b/cros_gralloc/cros_gralloc_buffer.cc
+@@ -353,6 +353,7 @@
+ int32_t cros_gralloc_buffer::lock(const struct rectangle *rect, uint32_t map_flags,
+ 				  uint8_t *addr[DRV_MAX_PLANES])
+ {
++	std::lock_guard<std::mutex> guard(cpu_mutex_);
+ 	void *vaddr = nullptr;
+ 
+ 	memset(addr, 0, DRV_MAX_PLANES * sizeof(*addr));
+@@ -393,6 +394,7 @@
+ 
+ int32_t cros_gralloc_buffer::unlock()
+ {
++	std::lock_guard<std::mutex> guard(cpu_mutex_);
+ 	if (lockcount_ <= 0) {
+ 		ALOGE("Buffer was not locked.");
+ 		return -EINVAL;
+@@ -418,6 +420,7 @@
+ 
+ int32_t cros_gralloc_buffer::invalidate()
+ {
++	std::lock_guard<std::mutex> guard(cpu_mutex_);
+ 	if (lockcount_ <= 0) {
+ 		ALOGE("Buffer was not locked.");
+ 		return -EINVAL;
+@@ -431,6 +434,7 @@
+ 
+ int32_t cros_gralloc_buffer::flush()
+ {
++	std::lock_guard<std::mutex> guard(cpu_mutex_);
+ 	if (lockcount_ <= 0) {
+ 		ALOGE("Buffer was not locked.");
+ 		return -EINVAL;

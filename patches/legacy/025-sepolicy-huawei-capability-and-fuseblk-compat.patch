@@ -1,0 +1,53 @@
+diff --git a/private/access_vectors b/private/access_vectors
+--- a/private/access_vectors
++++ b/private/access_vectors
+@@ -141,6 +141,8 @@
+ 	perfmon
+ 	checkpoint_restore
+ 	bpf
++	# Huawei 4.9 names CAP_PERF_EVENT separately from upstream perfmon.
++	ifelse(target_huawei_legacy_vendor, `true', `perf_event')
+ }
+ 
+ #
+diff --git a/private/genfs_contexts b/private/genfs_contexts
+--- a/private/genfs_contexts
++++ b/private/genfs_contexts
+@@ -346,7 +346,10 @@
+ genfscon exfat / u:object_r:exfat:s0
+ genfscon debugfs / u:object_r:debugfs:s0
+ genfscon fuse / u:object_r:fuse:s0
+-genfscon fuseblk / u:object_r:fuseblk:s0
++# EMUI 9 vendor policy supplies fuseblk / with the vfat label.
++ifelse(target_huawei_legacy_vendor, `true', `', `
++  genfscon fuseblk / u:object_r:fuseblk:s0
++')
+ genfscon configfs / u:object_r:configfs:s0
+ genfscon sdcardfs / u:object_r:sdcardfs:s0
+ genfscon esdfs / u:object_r:sdcardfs:s0
+diff --git a/private/fuseblkd.te b/private/fuseblkd.te
+--- a/private/fuseblkd.te
++++ b/private/fuseblkd.te
+@@ -12,6 +12,10 @@
+ # Permissions for the fuseblk filesystem.
+ allow fuseblkd fuse_device:chr_file rw_file_perms;
+ allow fuseblkd fuseblk:filesystem { mount unmount };
++# The same external filesystem is labelled vfat by the EMUI 9 vendor.
++ifelse(target_huawei_legacy_vendor, `true', `
++  allow fuseblkd vfat:filesystem { mount unmount };
++')
+ allow fuseblkd fuseblkd_untrusted:fd use;
+ 
+ # Look through block devices to find the correct one.
+diff --git a/private/fuseblkd_untrusted.te b/private/fuseblkd_untrusted.te
+--- a/private/fuseblkd_untrusted.te
++++ b/private/fuseblkd_untrusted.te
+@@ -79,4 +79,7 @@
+ 
+ # Since we can't have sys_admin permissions, we definitely can't have mount/unmount
+ # permissions, since we won't be able to use them. Same with relabel permissions.
+-neverallow fuseblkd_untrusted fuseblk:filesystem { mount unmount relabelto relabelfrom};
++neverallow fuseblkd_untrusted {
++  fuseblk
++  ifelse(target_huawei_legacy_vendor, `true', `vfat')
++}:filesystem { mount unmount relabelto relabelfrom};

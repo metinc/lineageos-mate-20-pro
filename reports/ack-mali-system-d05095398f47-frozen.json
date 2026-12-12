@@ -1,0 +1,58 @@
+{
+  "status": "built_system_image_frozen_preflight_checked_diagnostic_handoff_not_ready",
+  "image": {
+    "path": "artifacts/android17-ack-mali-system-d05095398f47/system.img",
+    "sha256": "d05095398f478297c6f93d81efb26b1f945fab1083b467afd215ff5dfa20f2c6",
+    "bytes": 3741319168
+  },
+  "original_report_sha256": "2695548ccd2fcea23ca6f349727805a36e91948c98de5a13d1723437acb5b09e",
+  "receipt_copies": {
+    "work/ack-mali-systemimage-build.status": {
+      "path": "work/ack-mali-system-receipt-d05095398f47/ack-mali-systemimage-build.status",
+      "sha256": "53ff9a884822616083194b9782eecaac200af8501a8c3d7d1f24faeb22cfc71d"
+    },
+    "work/ack-mali-systemimage-build.log": {
+      "path": "work/ack-mali-system-receipt-d05095398f47/ack-mali-systemimage-build.log",
+      "sha256": "2ba6f3e9b3bd0f126a0b730e7efceb929669500a1dd070c3cfb7d6c201dbff55"
+    },
+    "work/out-gapps/soong.log": {
+      "path": "work/ack-mali-system-receipt-d05095398f47/soong.log",
+      "sha256": "74c6c13cf57314117ff4b45c8666227315a742ef1e594953ab5f04e9d50f41ea"
+    },
+    "work/out-gapps/.ninja_log": {
+      "path": "work/ack-mali-system-receipt-d05095398f47/.ninja_log",
+      "sha256": "b2c035c6996f1863b1e5053eb40d55d5d0b9b18c4550e9c1ad24c65522ec2c1d"
+    },
+    "work/ack-mali-systemimage-check/e2fsck.log": {
+      "path": "work/ack-mali-system-receipt-d05095398f47/e2fsck.log",
+      "sha256": "930b26763c0f26e4c1ad6ae152961c40e71045b00021fac70b2265fdfb8746cd"
+    }
+  },
+  "preflight": {
+    "path": "work/ack-mali-built-system-preflight.json",
+    "sha256": "ac122adef489f00d5f2ca39937d52157b6728855f5fed999cdf73e521fc8c4ee",
+    "checks_passed": 10,
+    "gapps_packages": [
+      "com.google.android.gms",
+      "com.android.vending",
+      "com.google.android.gsf"
+    ],
+    "apk_signatures_verified": false
+  },
+  "diagnostic_contract": {
+    "two_readonly_loop_mounts": false,
+    "vendor_init_import": false,
+    "ramdata_platform_rc_exact": false,
+    "keymint_rc_exact": false,
+    "keymint_manifest_exact": false,
+    "keymint_binary_present": false,
+    "mke2fs_present": true,
+    "early_adbd_apex_present": true
+  },
+  "limitations": [
+    "Raw built product image, not booted on device.",
+    "The ART and init modifications for V131 are absent; a new diagnostic image is being built.",
+    "Image preflight does not verify GApps signatures or full vendor compatibility."
+  ],
+  "original_report_path": "work/ack-mali-system-receipt-d05095398f47/systemimage-report.json"
+}

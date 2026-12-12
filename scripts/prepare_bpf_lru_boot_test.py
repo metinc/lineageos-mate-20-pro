@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""Package the BPF LRU hash map and its jointly built modules; no device writes."""
+from lya_local import ARCHIVE_ROOT
+import datetime
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import struct
+import subprocess
+
+from elftools.elf.elffile import ELFFile
+from prepare_kernel_boot_test import ramdisk_entries
+
+ROOT = Path(__file__).resolve().parents[1]
+BUILD = ROOT / 'work/kernel-screen-log/out'
+SOURCE = ROOT / 'work/kernel-screen-log/kernel/source'
+OUT = ROOT / 'artifacts/kernel-bpf-lru-20261108'
+WORK = ROOT / 'work/kernel-bpf-lru/ramdisk-build'
+STOCK = (ARCHIVE_ROOT / 'Mate20Pro-Backup-2026-11-06-USB-Repaired/run-20261106-203234/kernel.img')
+OLD_RAMDISK = ROOT / 'artifacts/kernel-bpf-boottime-20261108/recovery_ramdisk.img'
+MAGISKBOOT = ROOT / 'work/kernel-boot-test/tools/libmagiskboot.so'
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def read_report(name):
+    return json.loads((ROOT / 'reports' / name).read_text())
+
+
+def main():
+    build = read_report('kernel-bpf-lru-build.json')
+    tests = read_report('kernel-ufs-abi-after-tests.json')
+    console = read_report('kernel-screen-console-host-tests.json')
+    clock = read_report('kernel-bpf-boottime-host-tests.json')
+    lru = read_report('kernel-bpf-lru-host-tests.json')
+    negative = read_report('kernel-bpf-lru-negative-tests.json')
+    assert lru['status'] == 'host_lru_checks_passed'
+    assert negative['status'] == 'all_mutations_detected'
+    for name, expected in lru['source_sha256'].items():
+        assert sha((SOURCE / name).read_bytes()) == expected
+    assert read_report('kernel-bpf-lru-existing-features.json')['status'] == 'source_preservation_checks_passed'
+    assert clock['status'] == 'host_helper_and_dispatch_checks_passed' and clock['patch_roundtrip_verified']
+    parent = read_report('kernel-modem-phy-build.json')
+    modules = read_report('kernel-bpf-lru-modules.json')
+    assert build['exit_code'] == build['module_staging']['exit_code'] == 0
+    assert tests['status'] == 'callback_dispatch_passed' and tests['qemu_returncode'] == 0
+    assert console['status'] == 'host_tests_passed'
+    assert modules['status'] == 'signed_symbol_checks_passed' and not modules['errors']
+    assert modules['certificate_in_kernel_image']
+    for report in [read_report('kernel-ufs-native-build.json'), parent, build]:
+        for name, expected in report['changed_source_hashes'].items():
+            assert sha((SOURCE / name).read_bytes()) == expected, name
+    for name, key in [('lya_screen_console.c', 'source_sha256'),
+                      ('lya_screen_text.h', 'text_model_sha256'), ('lya_screen_font.h', 'font_sha256')]:
+        assert sha((SOURCE / 'arch/arm64/kernel' / name).read_bytes()) == console[key]
+    assert (BUILD / '.config').read_bytes() == (ROOT / 'work/kernel-early-diag/out/.config').read_bytes()
+    release = (BUILD / 'include/config/kernel.release').read_text().strip()
+    assert release == '4.9.148-lya-diag-20261108+'
+    # Confirm the actual linked table, not DWARF (which predates RANDSTRUCT).
+    symbols = {line.split()[2]: int(line.split()[0], 16)
+               for line in (BUILD / 'System.map').read_text().splitlines()}
+    lru_symbols = {name: symbols[name] for name in [
+        'htab_lru_map_alloc', 'htab_lru_map_lookup_elem_sys',
+        'htab_lru_map_update_elem', 'bpf_lru_pop_free']}
+    table = symbols['scsi_mq_ops']
+    expected = {0: 'scsi_queue_rq', 8: 'scsi_timeout', 24: 'scsi_softirq_done',
+                48: 'scsi_init_request', 56: 'scsi_exit_request'}
+    with (BUILD / 'vmlinux').open('rb') as stream:
+        elf = ELFFile(stream)
+        relocations = {addr-table: addend & ((1 << 64)-1)
+                       for addr, kind, addend in struct.iter_unpack('<QQq', elf.get_section_by_name('.rela').data())
+                       if table <= addr < table+80}
+    assert relocations == {offset: symbols[name] for offset, name in expected.items()}, relocations
+    raw = (BUILD / 'arch/arm64/boot/Image').read_bytes()
+    gz = (BUILD / 'arch/arm64/boot/Image.gz').read_bytes()
+    assert gzip.decompress(gz) == raw and sha(raw) == modules['image_sha256']
+    assert raw[56:60] == b'ARM\x64'
+    original = STOCK.read_bytes()
+    assert len(original) == 25165824 and sha(original) == '464ec8778cc6ea0736dafd82a38f1fc1096e56c544328b85b2ced91e61576bd6'
+    metadata = 0xf27000
+    assert original[:8] == b'ANDROID!' and original[metadata:metadata+4] == b'AVB0'
+    assert 2048 + len(gz) < metadata
+    kernel = bytearray(original)
+    kernel[2048:metadata] = gz + bytes(metadata-2048-len(gz))
+    struct.pack_into('<I', kernel, 8, len(gz))
+    kernel[576:608] = hashlib.sha1(gz + struct.pack('<I', len(gz)) + bytes(12)).digest() + bytes(12)
+    header = bytearray(kernel[:2048])
+    header[8:12], header[576:608] = original[8:12], original[576:608]
+    assert header == original[:2048] and kernel[metadata:] == original[metadata:]
+    for name, expected in clock['source_sha256'].items():
+        if name in ['include/uapi/linux/bpf.h', 'include/linux/bpf.h']:
+            continue  # Pinned by this build; old helper enum separately checked.
+        assert sha((SOURCE / name).read_bytes()) == expected
+    previous = OLD_RAMDISK.read_bytes()
+    assert sha(previous) == 'a9fe5547aa601a7af26463b09f65f9ada0ac23de45842e70267814913237bd81'
+    assert sha(MAGISKBOOT.read_bytes()) == 'b5e3c57d26735efb4e37a058cf21e6b8c1db2cb1c832a7b1da0989cceb22cabe'
+    assert not OUT.exists() and not WORK.exists(), 'Preserve existing artifact revisions'
+    OUT.mkdir(); (OUT / 'modules').mkdir(); WORK.mkdir()
+    (OUT / 'kernel.img').write_bytes(kernel)
+    (OUT / 'Image.gz').write_bytes(gz)
+    for name in ['vmlinux', 'System.map', 'Module.symvers', '.config']:
+        shutil.copy2(BUILD / name, OUT / name)
+    shutil.copy2(ROOT / 'artifacts/kernel-diag-20261108/module-signing.crt', OUT / 'module-signing.crt')
+    subprocess.run([str(MAGISKBOOT), 'unpack', str(OLD_RAMDISK)], cwd=WORK, check=True)
+    commands = []
+    changed = {}
+    previous_entries = ramdisk_entries(previous)
+    for name, entry in modules['modules'].items():
+        data = Path(entry['path']).read_bytes()
+        assert sha(data) == entry['sha256'] and entry['vermagic'].startswith(release+' ')
+        path = OUT / 'modules' / name
+        path.write_bytes(data)
+        member = 'overlay.d/sbin/lya-candidate-' + name
+        if previous_entries[member][1] != data:
+            changed[member] = sha(data)
+        commands.append(f'add 0644 {member} {path}')
+    subprocess.run([str(MAGISKBOOT), 'cpio', str(WORK/'ramdisk.cpio'), *commands], cwd=WORK, check=True)
+    subprocess.run([str(MAGISKBOOT), 'repack', str(OLD_RAMDISK), str(OUT/'recovery_ramdisk.img')], cwd=WORK, check=True)
+    recovery = (OUT/'recovery_ramdisk.img').read_bytes()
+    assert len(recovery) == len(previous) == 33554432 and recovery[-64:-60] == b'AVBf'
+    header = bytearray(recovery[:2048])
+    header[16:20], header[576:608] = previous[16:20], previous[576:608]
+    assert header == previous[:2048]
+    before, after = ramdisk_entries(previous), ramdisk_entries(recovery)
+    assert before.keys() == after.keys()
+    assert set(changed) <= {'overlay.d/sbin/lya-candidate-' + n for n in modules['modules']}
+    assert {name for name in before if before[name] != after[name]} == set(changed)
+    for name, expected_hash in changed.items():
+        assert before[name][0] == after[name][0] and sha(after[name][1]) == expected_hash
+    report = {
+        'status': 'joint_kernel_modules_and_ramdisk_host_verified_not_device_tested',
+        'created_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        'kernel_release': release,
+        'build_report': 'reports/kernel-bpf-lru-build.json',
+        'callback_test_report': 'reports/kernel-ufs-abi-after-tests.json',
+        'console_test_report': 'reports/kernel-screen-console-host-tests.json',
+        'lru_test_report': 'reports/kernel-bpf-lru-host-tests.json',
+        'negative_test_report': 'reports/kernel-bpf-lru-negative-tests.json',
+        'module_report': 'reports/kernel-bpf-lru-modules.json',
+        'linked_scsi_mq_ops': expected,
+        'linked_lru_symbols': lru_symbols,
+        'raw_image_sha256': sha(raw),
+        'patches': {str(p.relative_to(ROOT)): sha(p.read_bytes())
+                    for number in [21,22,24,25] for p in (ROOT/'patches/kernel').glob(f'{number:04d}-*.patch')},
+        'required_ramdisk_sha256': sha(recovery),
+        'previous_ramdisk_sha256': sha(previous),
+        'required_modem_driver_sha256': '40590bb074bdb28f9152bb5712854c2dba17f55106ba5a412d0e334d27848d7d',
+        'ramdisk_changed_members': changed,
+        'ramdisk_other_entries_preserved': len(before)-len(changed),
+        'module_imports_verified': sum(v['import_count'] for v in modules['modules'].values()),
+        'diagnostic_only_behavior': 'Early text console; native display and late power cleanup enabled.',
+        'feature_patch': {'path':'patches/kernel-features/0008-bpf-add-isolated-lru-hash.patch', 'sha256':sha((ROOT/'patches/kernel-features/0008-bpf-add-isolated-lru-hash.patch').read_bytes())},
+        'limitations': ['LRU map needs device execution; common LRU_HASH only, with inherited stable Linux full-map update/eviction semantics.'],
+        'files': {str(p.relative_to(OUT)): {'bytes':p.stat().st_size, 'sha256':sha(p.read_bytes())}
+                  for p in OUT.rglob('*') if p.is_file()},
+    }
+    data = json.dumps(report, indent=2)+'\n'
+    (OUT/'manifest.json').write_text(data)
+    (ROOT/'reports/kernel-bpf-lru-preparation.json').write_text(data)
+    print('BPF_LRU_PAIR_PREPARED', report['files']['kernel.img']['sha256'], sha(recovery))
+
+
+if __name__ == '__main__':
+    main()

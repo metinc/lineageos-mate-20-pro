@@ -1,0 +1,235 @@
+diff --git a/src/gallium/drivers/panfrost/pan_context.c b/src/gallium/drivers/panfrost/pan_context.c
+--- a/src/gallium/drivers/panfrost/pan_context.c
++++ b/src/gallium/drivers/panfrost/pan_context.c
+@@ -1085,8 +1085,14 @@
+     */
+    ctx->push_user_ubos =
+       dev->arch == 7 && debug_get_bool_option("PAN_PUSH_USER_UBOS", false);
++   ctx->restrict_fragment_if_conversion = ctx->push_user_ubos &&
++      debug_get_bool_option("PAN_RESTRICT_FRAGMENT_IF_CONVERSION", false);
++   ctx->prefer_full_fragment_occupancy = ctx->restrict_fragment_if_conversion &&
++      debug_get_bool_option("PAN_PREFER_FULL_FRAGMENT_OCCUPANCY", false);
+    if (dev->arch == 7 && debug_get_bool_option("PAN_VERIFY_USER_UBOS", false))
+-      mesa_logi("Panfrost application UBO staging: %u", ctx->push_user_ubos);
++      mesa_logi("Panfrost fragment policy: UBO staging=%u restricted if-conversion=%u full occupancy=%u",
++                ctx->push_user_ubos, ctx->restrict_fragment_if_conversion,
++                ctx->prefer_full_fragment_occupancy);
+ 
+    int ret;
+ 
+diff --git a/src/gallium/drivers/panfrost/pan_shader.c b/src/gallium/drivers/panfrost/pan_shader.c
+--- a/src/gallium/drivers/panfrost/pan_shader.c
++++ b/src/gallium/drivers/panfrost/pan_shader.c
+@@ -140,6 +140,8 @@
+ 
+    if (s->info.stage == MESA_SHADER_FRAGMENT) {
+       inputs.fragcolor_nr_cbufs = key->fs.nr_cbufs_for_fragcolor;
++      inputs.restrict_if_conversion = key->fs.restrict_if_conversion;
++      inputs.prefer_full_occupancy = key->fs.prefer_full_occupancy;
+ 
+       if (key->fs.sprite_coord_enable) {
+          NIR_PASS(_, s, nir_lower_texcoord_replace_late,
+@@ -371,6 +373,8 @@
+    case MESA_SHADER_FRAGMENT:
+       panfrost_build_fs_key(ctx, &key->fs, uncompiled);
+       key->fs.push_user_ubos = ctx->push_user_ubos;
++      key->fs.restrict_if_conversion = ctx->restrict_fragment_if_conversion;
++      key->fs.prefer_full_occupancy = ctx->prefer_full_fragment_occupancy;
+       break;
+    default:
+       break;
+@@ -500,6 +504,8 @@
+ 
+       key.fs.vs_varying_layout = so->vs_varying_layout;
+       key.fs.push_user_ubos = ctx->push_user_ubos;
++      key.fs.restrict_if_conversion = ctx->restrict_fragment_if_conversion;
++      key.fs.prefer_full_occupancy = ctx->prefer_full_fragment_occupancy;
+    }
+ 
+    return key;
+@@ -582,7 +588,9 @@
+    }
+ 
+    /* Then run the suite of lowering and optimization, including I/O lowering */
+-   pan_preprocess_nir(nir, dev->arch);
++   struct panfrost_context *ctx = pan_context(pctx);
++   pan_preprocess_nir_with_if_conversion(nir, dev->arch,
++      nir->info.stage == MESA_SHADER_FRAGMENT && ctx->restrict_fragment_if_conversion);
+ 
+    /* Usually IO is lowered by gallium, but TTN doesn't */
+    if (!nir->info.io_lowered) {
+@@ -618,7 +626,6 @@
+    /* If this shader uses transform feedback, compile the transform
+     * feedback program. This is a special shader variant.
+     */
+-   struct panfrost_context *ctx = pan_context(pctx);
+ 
+    if (so->nir->xfb_info) {
+       so->xfb = calloc(1, sizeof(struct panfrost_compiled_shader));
+diff --git a/src/gallium/drivers/panfrost/pan_context.h b/src/gallium/drivers/panfrost/pan_context.h
+--- a/src/gallium/drivers/panfrost/pan_context.h
++++ b/src/gallium/drivers/panfrost/pan_context.h
+@@ -127,6 +127,8 @@
+    /* Context flags */
+    unsigned flags;
+    bool push_user_ubos;
++   bool restrict_fragment_if_conversion;
++   bool prefer_full_fragment_occupancy;
+ 
+    /* Dirty global state */
+    enum pan_dirty_3d dirty;
+@@ -385,6 +387,8 @@
+ 
+    bool line_smooth;
+    bool push_user_ubos;
++   bool restrict_if_conversion;
++   bool prefer_full_occupancy;
+ 
+    /* The VS varying layout determines how the FS is compiled (LD_VAR vs
+     * LD_VAR_BUF and byte offsets). Include the full layout in the key so
+diff --git a/src/panfrost/compiler/pan_compiler.h b/src/panfrost/compiler/pan_compiler.h
+--- a/src/panfrost/compiler/pan_compiler.h
++++ b/src/panfrost/compiler/pan_compiler.h
+@@ -37,6 +37,8 @@
+    const struct pan_model *model;
+    bool is_blend, is_blit;
+    bool no_idvs;
++   bool restrict_if_conversion;
++   bool prefer_full_occupancy;
+    uint32_t view_mask;
+ 
+    /* Number of colour buffers gl_FragColor broadcasts to.  Only useful for
+@@ -76,6 +78,8 @@
+  * postprocess WILL BE NAKed.
+  */
+ void pan_preprocess_nir(nir_shader *nir, unsigned arch);
++void pan_preprocess_nir_with_if_conversion(nir_shader *nir, unsigned arch,
++                                           bool restrict_if_conversion);
+ void pan_postprocess_nir(nir_shader *nir,
+                          const struct pan_compile_inputs *inputs,
+                          struct pan_shader_info *info);
+diff --git a/src/panfrost/compiler/pan_compiler.c b/src/panfrost/compiler/pan_compiler.c
+--- a/src/panfrost/compiler/pan_compiler.c
++++ b/src/panfrost/compiler/pan_compiler.c
+@@ -155,8 +155,15 @@
+ void
+ pan_preprocess_nir(nir_shader *nir, unsigned arch)
+ {
++   pan_preprocess_nir_with_if_conversion(nir, arch, false);
++}
++
++void
++pan_preprocess_nir_with_if_conversion(nir_shader *nir, unsigned arch,
++                                      bool restrict_if_conversion)
++{
+    if (arch >= 6)
+-      bifrost_preprocess_nir(nir, arch);
++      bifrost_preprocess_nir(nir, arch, restrict_if_conversion);
+    else
+       midgard_preprocess_nir(nir);
+ 
+diff --git a/src/panfrost/compiler/bifrost/bifrost_compile.h b/src/panfrost/compiler/bifrost/bifrost_compile.h
+--- a/src/panfrost/compiler/bifrost/bifrost_compile.h
++++ b/src/panfrost/compiler/bifrost/bifrost_compile.h
+@@ -63,7 +63,8 @@
+           user_data_size);
+ }
+ 
+-void bifrost_preprocess_nir(nir_shader *nir, unsigned arch);
++void bifrost_preprocess_nir(nir_shader *nir, unsigned arch,
++                            bool restrict_if_conversion);
+ void bifrost_postprocess_nir(nir_shader *nir,
+                              const struct pan_compile_inputs *inputs,
+                              struct pan_shader_info *info);
+diff --git a/src/panfrost/compiler/bifrost/bifrost_nir.c b/src/panfrost/compiler/bifrost/bifrost_nir.c
+--- a/src/panfrost/compiler/bifrost/bifrost_nir.c
++++ b/src/panfrost/compiler/bifrost/bifrost_nir.c
+@@ -231,7 +231,8 @@
+ }
+ 
+ static void
+-bi_optimize_loop(nir_shader *nir, unsigned arch, bool allow_copies)
++bi_optimize_loop(nir_shader *nir, unsigned arch, bool allow_copies,
++                 bool restrict_if_conversion)
+ {
+    bool progress;
+ 
+@@ -264,8 +265,8 @@
+       NIR_PASS(progress, nir, nir_opt_cse);
+ 
+       nir_opt_peephole_select_options peephole_select_options = {
+-         .limit = 64,
+-         .expensive_alu_ok = true,
++         .limit = restrict_if_conversion ? 0 : 64,
++         .expensive_alu_ok = !restrict_if_conversion,
+       };
+       NIR_PASS(progress, nir, nir_opt_peephole_select,
+                &peephole_select_options);
+@@ -312,10 +313,10 @@
+ 
+ static void
+ bi_optimize_late(nir_shader *nir, unsigned arch,
+-                const struct pan_shader_info *info)
++                 const struct pan_shader_info *info, bool restrict_if_conversion)
+ {
+    NIR_PASS(_, nir, nir_opt_shrink_stores, false /* shrink_image_store */);
+-   bi_optimize_loop(nir, arch, false /* allow_copies */);
++   bi_optimize_loop(nir, arch, false /* allow_copies */, restrict_if_conversion);
+ 
+    NIR_PASS(_, nir, nir_opt_shrink_vectors, false);
+ 
+@@ -409,7 +410,8 @@
+ }
+ 
+ void
+-bifrost_preprocess_nir(nir_shader *nir, unsigned arch)
++bifrost_preprocess_nir(nir_shader *nir, unsigned arch,
++                        bool restrict_if_conversion)
+ {
+    MESA_TRACE_FUNC();
+ 
+@@ -438,7 +440,7 @@
+    /* Get rid of any global vars before we lower to scratch. */
+    NIR_PASS(_, nir, nir_lower_global_vars_to_local);
+ 
+-   bi_optimize_loop(nir, arch, true /* allow_copies */);
++   bi_optimize_loop(nir, arch, true /* allow_copies */, restrict_if_conversion);
+ 
+    NIR_PASS(_, nir, nir_lower_var_copies);
+ }
+@@ -1070,7 +1072,7 @@
+    NIR_PASS(_, nir, nir_lower_load_const_to_scalar);
+    NIR_PASS(_, nir, nir_lower_phis_to_scalar, bi_vectorize_filter, &gpu_arch);
+ 
+-   bi_optimize_loop(nir, gpu_arch, false /* allow_copies */);
++   bi_optimize_loop(nir, gpu_arch, false /* allow_copies */, inputs->restrict_if_conversion);
+ }
+ 
+ static bool
+@@ -1484,7 +1486,7 @@
+       bifrost_handle_unified_idvs_shader(nir);
+    }
+ 
+-   bi_optimize_late(nir, arch, info);
++   bi_optimize_late(nir, arch, info, inputs->restrict_if_conversion);
+ 
+    /* Lower constants to scalar but then immediately fold so we get minimum-
+     * width vectors instead of scalars
+diff --git a/src/panfrost/compiler/bifrost/bi_ra.c b/src/panfrost/compiler/bifrost/bi_ra.c
+--- a/src/panfrost/compiler/bifrost/bi_ra.c
++++ b/src/panfrost/compiler/bifrost/bi_ra.c
+@@ -1291,6 +1291,14 @@
+          bi_print_shader(ctx, stderr);
+       }
+       unsigned register_demand = bi_calc_register_demand(ctx);
++      /* Test a small amount of spilling near the full-occupancy boundary.
++       * Leave shaders further from that boundary on their normal path.
++       */
++      if (ctx->arch == 7 && ctx->stage == MESA_SHADER_FRAGMENT &&
++          !ctx->inputs->is_blend && ctx->inputs->prefer_full_occupancy &&
++          register_demand == 34)
++         regs_to_use = MIN2(33, regs_to_use);
++
+       if (register_demand > regs_to_use) {
+          /* spill registers if we can */
+          if (ctx->inputs->is_blend)

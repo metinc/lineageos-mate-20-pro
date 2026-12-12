@@ -1,0 +1,66 @@
+diff --git a/audio/aidl/default/primary/StreamPrimary.cpp b/audio/aidl/default/primary/StreamPrimary.cpp
+--- a/audio/aidl/default/primary/StreamPrimary.cpp
++++ b/audio/aidl/default/primary/StreamPrimary.cpp
+@@ -28,6 +28,8 @@
+ #include <error/Result.h>
+ #include <error/expected_utils.h>
+ 
++#include <private/android_filesystem_config.h>
++
+ #include "core-impl/StreamPrimary.h"
+ 
+ using aidl::android::hardware::audio::common::SinkMetadata;
+@@ -48,6 +50,12 @@
+     static const bool enabled = ::android::base::GetProperty("ro.boot.hardware", "") == "lya" &&
+                                 GetBoolProperty("ro.boot.audio.tinyalsa.ignore_output", false);
+     return enabled;
++}
++
++bool isLyaAudioBrokerUid(uid_t uid) {
++    static const uid_t expected = ::android::base::GetProperty("ro.build.type", "") == "user"
++            ? AID_AUDIO : AID_ROOT;
++    return uid == expected;
+ }
+ 
+ namespace {
+@@ -236,7 +244,7 @@
+     ucred cred;
+     socklen_t credSize = sizeof(cred);
+     if (getsockopt(fd.get(), SOL_SOCKET, SO_PEERCRED, &cred, &credSize)) return -errno;
+-    if (credSize != sizeof(cred) || cred.uid != 0) return -EPERM;
++    if (credSize != sizeof(cred) || !isLyaAudioBrokerUid(cred.uid)) return -EPERM;
+     RETURN_STATUS_IF_ERROR(readPcmStatus(fd.get()));
+     if (setsockopt(fd.get(), SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout))) {
+         return -errno;
+diff --git a/audio/aidl/default/ModulePrimary.cpp b/audio/aidl/default/ModulePrimary.cpp
+--- a/audio/aidl/default/ModulePrimary.cpp
++++ b/audio/aidl/default/ModulePrimary.cpp
+@@ -79,7 +79,7 @@
+     ucred cred;
+     socklen_t credSize = sizeof(cred);
+     if (getsockopt(fd.get(), SOL_SOCKET, SO_PEERCRED, &cred, &credSize)) return -errno;
+-    if (credSize != sizeof(cred) || cred.uid != 0) return -EPERM;
++    if (credSize != sizeof(cred) || !isLyaAudioBrokerUid(cred.uid)) return -EPERM;
+     const int status = receiveVoiceStatus(fd.get());
+     if (status == 0) *result = std::move(fd);
+     return status;
+diff --git a/audio/aidl/default/include/core-impl/StreamPrimary.h b/audio/aidl/default/include/core-impl/StreamPrimary.h
+--- a/audio/aidl/default/include/core-impl/StreamPrimary.h
++++ b/audio/aidl/default/include/core-impl/StreamPrimary.h
+@@ -16,6 +16,8 @@
+ 
+ #pragma once
+ 
++#include <sys/types.h>
++
+ #include <mutex>
+ #include <vector>
+ 
+@@ -29,6 +31,7 @@
+ namespace aidl::android::hardware::audio::core {
+ 
+ bool isLyaAudio();
++bool isLyaAudioBrokerUid(uid_t uid);
+ 
+ class StreamPrimary : public StreamAlsaMonoPipe {
+   public:

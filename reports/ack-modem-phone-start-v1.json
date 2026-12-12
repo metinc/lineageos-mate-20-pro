@@ -1,0 +1,108 @@
+{
+  "result": "27 phone modem startup gate and failure cases passed",
+  "source_sha256": "3827ae5d2c9ba6b693d0b962039457d07a74a83349271a9c439ffdb25a0036f6",
+  "arm64_object_sha256": "f1bb9fd71cc3b5095ec908b211ee27ab5768edd224a3c2617e44d5085d4dbe11",
+  "compile_commands_sha256": "6661ed8b5fe9df9f77575f6806e6dec2ccc13de3e74af8487e49cbda53c0da17",
+  "test_fixture_sha256": "6d9191f2db060357ba0eb4cc93e96f70dae9fff81d3a8b3d451f1ccfebd2df98",
+  "full_compile_passed_objects": 174,
+  "full_compile_failed_objects": 166,
+  "device_tested": false,
+  "loader_sequence_and_io_cases": 78,
+  "loader_compile_guards": [
+    "CONFIG_TZDRIVER",
+    "CONFIG_KERNEL_CLIENT",
+    "CONFIG_HISI_SECBOOT_IMG",
+    "CONFIG_LOAD_SEC_IMAGE"
+  ],
+  "loader_external_teek_calls": [
+    "TEEK_CloseSession",
+    "TEEK_FinalizeContext",
+    "TEEK_InitializeContext",
+    "TEEK_InvokeCommand",
+    "TEEK_OpenSession"
+  ],
+  "loader_arm64_object_sha256": "11ad52312ffb90b6aa191014aa5557a7d622235d97f925d48cd25eb35eb88808",
+  "loader_test_report_sha256": "4fedf583a97f21ffca1d39b4b40081f2e77d9ec15c6b7f732d5767bbbbcbe38f",
+  "startup_partial_link_sha256": "7b09790007e357cde9814545ddcfbc673ce54111bcc066e8d7c206b9bb131a5e",
+  "teek_provider_linked": false,
+  "control_gate_validation": {
+    "result": "48 phone modem startup gate and failure cases passed",
+    "source_sha256": "3daf45aa714c9668518b76f01550f7150b57f68c02a791e41e9c0cbc2d91716e",
+    "arm64_object_sha256": "aa63b4939352f257a20c03f1aaad9ad2936c5b64f1c98b052fb23e0fca3a69c0",
+    "compile_commands_sha256": "c92133ca640fae9c4c85e541dde1b2c30a8e42c929b2a9eebe562e9383cffe6e",
+    "test_fixture_sha256": "599d3f865d15d2f831c3055eee98ecbbf757321c770ad801e377ff2c650fcfb1",
+    "full_compile_passed_objects": 217,
+    "full_compile_failed_objects": 125,
+    "device_tested": false,
+    "reference": {
+      "emui9_cmdline_source_sha256": "3755633464e62bccc93572e4610e0d54bf17637c241be874f817971d4d5bf189",
+      "emui12_load_mode_body_sha256": "08caaef60e8f4c84a92e0e2c693ed34690f3de81373ae7362ed7de59b18ef19a",
+      "stock_dtb_sha256": "3fdf4489eef448375d607c4e65f35262d6134d565f939cc4089ba0923ac953bb",
+      "stock_boot_mode_args": [
+        "enter_recovery=1",
+        "recovery_update=0",
+        "androidboot.mode=normal"
+      ]
+    }
+  },
+  "ipc_and_reset_host_check": {
+    "result": "IPC prerequisite unwind, reset register bounds, IRQ binding and shared reset handshake checks passed",
+    "sources": {
+      "drivers/hisi/modem/drv/ipc/ipc_balong.c": "26b72eccd4070e02f88ba04f2fe3a227216edebe26090554a71c2afd11c01c31",
+      "drivers/hisi/modem/drv/sysboot/sysboot_balong.c": "6972359277810644dbe9ab8e7641f6e07ef2b14df64c06fa5c7ca80f8b335a61",
+      "drivers/hisi/modem/drv/sysctrl/sysctrl.c": "a9a3830622f7618ff2190804fad1e6abc84d007d6fe465007b5977ac4f59b2e6",
+      "drivers/hisi/modem/drv/reset/reset_balong.c": "e0882dc937674c9a1ba711cb8b5fa7a19ce3d2bb7e60f40867c27383b8d33e49",
+      "drivers/hisi/modem/drv/sync/sync_balong.c": "44b8eab38a179fd85c11c0fd517ba5d05fdfa77e009873b228d6db81a20afd8f"
+    },
+    "fixture_sha256": "337585826f7686347702aba9d9fa5f40715827936529c1cecdd4d41d44eb976d",
+    "test_binary_sha256": "22c74324d8af838b48fd26ea935f6714cef73bd2b6bd47ea4573979a13d24c2c"
+  },
+  "fiq_host_check": {
+    "result": "FIQ readiness, DT route bounds, ordered trigger, contention and acknowledgement checks passed",
+    "patched_source_sha256": "37838b467b5690e0ef3a82c4c71c4501e60ba7cc863f892f90ecbfbc359c753c",
+    "arm64_object_sha256": "aad500a69b5ccf2ee32f40d9975b05c5929ee48a054667b54b2be290440461df",
+    "fixture_sha256": "2e75f3a4f027fe5a871103fa04094833084418d635c6dbc5fa01ae0db91cdc2a"
+  },
+  "memory_pool_host_check": {
+    "result": "Shared memory pool startup, 32-bit free lists, pointer checks, reset and semaphore failure passed",
+    "patched_source_sha256": "caee1b735e577374c3cea0627f4d29843695fb0aebe55c4c5ab3c4aca288e181",
+    "arm64_object_sha256": "6c5142f8b464e42579f4168d1d8a9e49f19bcbf590068c2c057db36ef9fc5f08",
+    "fixture_sha256": "621701f248d2bd17230a25cf55434db4a9bbf2f62f2f65c69d1464288f839dfb"
+  },
+  "modem_mailbox_host_check": {
+    "result": "Both manual reset routes, ACK cleanup, foreign ownership, timeout and AVS isolation passed",
+    "source_sha256": "41f1aa2f9d7ff131d4f428697745d775c5e933934f6d4c7f36bc704d959b2325",
+    "fixture_sha256": "0f4d2446d5b0619510031ecfb02a2b79ae86097b09948af43fcca11d601f8639",
+    "usb_voltage_host_regression": {
+      "status": "passed",
+      "assertions": 23721,
+      "transaction_cases": 32
+    },
+    "unified_overlay_stage_restore": "passed with speaker disabled in the overlay fixture"
+  },
+  "rfile_host_check": {
+    "result": "RFILE frame bounds, path terminators, adapter byte counts and error propagation passed",
+    "matching_declarations": 20,
+    "installed_emui_header_sha256": "c5111da2aec58a833803f1f5a989a5fd7b1a9a3d7718d7e7afa88a3b4df61a8e",
+    "candidate_header_sha256": "9853220ca31807836c91257d470684cbf4c6c8b50000c3028a2a0d47ab91304c",
+    "candidate_decoder_sha256": "d4100c3f12f6a2edc695cab320ddcd05d642ecf477cfbdaa2ef446968c63feb6",
+    "arm64_decoder_sha256": "0a7abe0865337fee91523c237b569a61f50e85109e1a167ccfe00eeb4c617f31",
+    "arm64_adapter_sha256": "01f9f7b4b0b0d0f9098db9efab4c9113407d88dde1caf498419d1a405f4a3db5",
+    "candidate_adapter_sha256": "074aa0c0b9072dd8b890bc2c5587d09f1a32052035ead1645741d1beaa5affb2",
+    "fixture_sha256": "3f54309123b0b46e54ffc93617ece09baa217d32cfac6c2d467b65f65ee06ec0"
+  },
+  "rfile_vfs_and_reset_host_check": {
+    "result": "RFILE aliases, mount identity, callback rollback and reset quiescence passed",
+    "vfs": {
+      "source_sha256": "3ce241004177ea298204d4df5d56e0de6bff3e846ad74f099e2af4cb557d385a",
+      "arm64_sha256": "566907b45912186015c72c3711ffddc174344301e4e959568bbe48242d2126e0"
+    },
+    "worker": {
+      "source_sha256": "d7fd9ebe2ec1fde9e873a162db797d33c827bff5d0611b6cb0fadd4d68defc52",
+      "arm64_sha256": "3ea544829ee82d0a59acdfe460a1bdfef13457083d6ed9432239ddf8c60db92b"
+    },
+    "fixture_sha256": "8517df12eb0b095f95ab3c65f8bb3cd66f53790268c8836a754aef97901919f7",
+    "device_tested": false,
+    "icc_startup_regression": "icc_wakeup_publication_and_reentry_checks_passed"
+  }
+}

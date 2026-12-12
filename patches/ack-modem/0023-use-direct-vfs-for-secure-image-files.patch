@@ -1,0 +1,200 @@
+--- a/drivers/hisi/modem/drv/loadm/load_image.c
++++ b/drivers/hisi/modem/drv/loadm/load_image.c
+@@ -55,6 +55,7 @@
+ #include <linux/version.h>
+ #include <linux/io.h>
+ #include <linux/blkdev.h>
++#include <linux/cred.h>
+ #include <linux/magic.h>
+ #include <linux/mount.h>
+ #include <linux/namei.h>
+@@ -62,7 +63,6 @@
+ #include <linux/slab.h>
+ #include <linux/file.h>
+ #include <linux/fs.h>
+-#include <linux/pagemap.h>
+ #include <linux/zlib.h>
+ #include <linux/dma-mapping.h>
+ #include <asm/dma-mapping.h>
+@@ -71,7 +71,6 @@
+ #include <bsp_shared_ddr.h>
+ #include <bsp_reset.h>
+ #include <bsp_sec.h>
+-#include <bsp_rfile.h>
+ #include <bsp_version.h>
+ #include <bsp_ddr.h>
+ #include <bsp_efuse.h>
+@@ -194,90 +193,97 @@
+ 	return -ENOENT;
+ }
+ 
++static struct file *open_image_file(const char *filename)
++{
++    struct path path;
++    struct file *file;
++    int ret;
++
++    ret = kern_path(filename, LOOKUP_NO_SYMLINKS, &path);
++    if (ret)
++        return ERR_PTR(ret);
++
++    if (!S_ISREG(d_inode(path.dentry)->i_mode))
++        file = ERR_PTR(-EINVAL);
++    else
++        file = dentry_open(&path, O_RDONLY | O_LARGEFILE, current_cred());
++
++    path_put(&path);
++    return file;
++}
++
+ static int get_file_size(const char *filename)
+ {
+-    struct rfile_stat_stru st;
+-    s32 ret;
+-    memset_s(&st, sizeof(st), 0x00, sizeof (st));
+-    ret = bsp_stat((s8*)filename, (void *)&st);
+-    if(ret)
+-    {
+-        /* cov_verified_start */
+-        sec_print_err("file bsp_stat error .\n");
+-        return ret;
+-        /* cov_verified_stop */
+-    }
++    struct file *file;
++    loff_t size;
+ 
+-    if (st.size > INT_MAX)
++    file = open_image_file(filename);
++    if (IS_ERR(file))
++        return PTR_ERR(file);
++
++    size = i_size_read(file_inode(file));
++    fput(file);
++    if (size < 0)
++        return -EIO;
++    if (size > INT_MAX)
+         return -EFBIG;
++    return (int)size;
++}
+ 
+-    return (int)st.size;
++static bool image_requires_vrl(enum SVC_SECBOOT_IMG_TYPE type)
++{
++    return type == MODEM || type == DSP || type == MODEM_DTB
++#ifdef CONFIG_COLD_PATCH
++        || type == MODEM_COLD_PATCH || type == DSP_COLD_PATCH
++#endif
++        ;
+ }
+ 
+ static int get_file_name(char *file_name, const struct image_type_name *image, bool *is_sec)
+ {
+-    /* 尝试以sec_开头的安全镜像 */
+-    *is_sec = true;
+-    file_name[0] = '\0';
+-    strncat_s(file_name, LOADM_FILE_NAME_LEN, image->dir, strnlen(image->dir, LOADM_FILE_NAME_LEN));
+-    strncat_s(file_name, LOADM_FILE_NAME_LEN, "sec_", strnlen("sec_", LOADM_FILE_NAME_LEN));
+-    strncat_s(file_name, LOADM_FILE_NAME_LEN, image->name, strnlen(image->name, LOADM_FILE_NAME_LEN));
+-    sec_print_info("loading %s  image\n", file_name);
+-    if(bsp_access((s8*) file_name, RFILE_RDONLY))
+-    {
+-        sec_print_info("file %s can't access, try unsec image\n", file_name);
+-
+-        /* 尝试以非安全镜像 */
+-        *is_sec = false;
+-        file_name[0] = '\0';
+-        strncat_s(file_name, LOADM_FILE_NAME_LEN, image->dir, strnlen(image->dir, LOADM_FILE_NAME_LEN));
+-        strncat_s(file_name, LOADM_FILE_NAME_LEN, image->name, strnlen(image->name, LOADM_FILE_NAME_LEN));
++    int ret;
+ 
+-        if(bsp_access((s8*) file_name, RFILE_RDONLY))
+-        {
+-            sec_print_err("error: file %s can't access, return\n", file_name);
+-            return -EACCES;
+-        }
++    ret = snprintf(file_name, LOADM_FILE_NAME_LEN, "%ssec_%s", image->dir, image->name);
++    if (ret < 0 || ret >= LOADM_FILE_NAME_LEN)
++        return -ENAMETOOLONG;
++
++    ret = get_file_size(file_name);
++    if (ret >= 0) {
++        *is_sec = true;
++        return 0;
+     }
++    if (ret != -ENOENT || image_requires_vrl(image->etype))
++        return ret;
++
++    ret = snprintf(file_name, LOADM_FILE_NAME_LEN, "%s%s", image->dir, image->name);
++    if (ret < 0 || ret >= LOADM_FILE_NAME_LEN)
++        return -ENAMETOOLONG;
+ 
++    ret = get_file_size(file_name);
++    if (ret < 0)
++        return ret;
++    *is_sec = false;
+     return 0;
+ }
+ 
+ static int read_file(const char *file_name, unsigned int offset,
+-        unsigned int length, char *buffer)
++                     unsigned int length, char *buffer)
+ {
+-    struct file * fp;
+-    int retval;
+-    loff_t file_pos = offset;
+-    fp = filp_open(file_name, O_RDONLY, 0600);
+-    if ((!fp) || (IS_ERR(fp))) {
+-        /* cov_verified_start */
+-        retval = (int)PTR_ERR(fp);
+-        sec_print_err("filp_open(%s) failed, ret:%d", file_name, retval);
+-        return retval;
+-        /* cov_verified_stop */
+-    }
+-
+-
+-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 14, 0))
+-    retval = kernel_read(fp, buffer, (size_t)length, &file_pos);
+-#else
+-    retval = kernel_read(fp, file_pos, buffer, (unsigned long)length);
+-#endif
+-    if (retval != (int)length) {
+-        /* cov_verified_start */
+-        sec_print_err("kernel_read(%s) failed, retval %d, require len %u\n",
+-            file_name, retval, length);
+-        if (retval >= 0)
+-            retval = -EIO;
+-        /* cov_verified_stop */
+-    }
+-    if(fp->f_inode)
+-    {
+-        invalidate_mapping_pages(fp->f_inode->i_mapping, 0, -1);/*lint !e747 !e570*/
+-    }
+-    filp_close(fp, NULL);
+-    return retval;
++    struct file *file;
++    loff_t position = offset;
++    ssize_t count;
++
++    if (!length || length > INT_MAX)
++        return -EINVAL;
++    file = open_image_file(file_name);
++    if (IS_ERR(file))
++        return PTR_ERR(file);
++
++    count = kernel_read(file, buffer, length, &position);
++    fput(file);
++    if (count < 0)
++        return count;
++    return count == (ssize_t)length ? (int)length : -EIO;
+ }
+ 
+ static int gzip_header_check(unsigned char* zbuf)
+@@ -819,7 +825,7 @@
+         return;
+     }
+ 
+-    if(!bsp_access((s8*) file_name, RFILE_RDONLY))
++    if (get_file_size(file_name) >= 0)
+     {
+         g_cold_patch_info.modem_patch_info[patch_type].patch_exist = 1;
+         if(g_cold_patch_info.modem_update_fail_count < 3)

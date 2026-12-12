@@ -1,0 +1,27 @@
+{
+  "status": "passed",
+  "packet_cases": 19,
+  "dispatch_checks": true,
+  "sanitizers": [
+    "address",
+    "undefined"
+  ],
+  "compiler_flags": [
+    "-std=gnu11",
+    "-O1",
+    "-g",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-Wno-implicit-fallthrough",
+    "-fsanitize=address,undefined",
+    "-fno-omit-frame-pointer"
+  ],
+  "asan_options": "detect_leaks=0",
+  "filter_sha256": "deeff13e9722007a482629edfafa751eb56e8709aaae2e9b898bf2cc71c90d58",
+  "header_sha256": "2f04ca903b2b96a6c50210c39365a8aef5d0d3ed4a7df4437009f5e29be1792f",
+  "harness_sha256": "1b305358d746bb335921b7c30fdab3331e6be66b755db6a85b283b041922e6be",
+  "scope": "Extracted real helper body and dispatch; host skb stubs. No kernel verifier or runtime execution.",
+  "target_runtime_tested": false,
+  "flash_ready": false
+}

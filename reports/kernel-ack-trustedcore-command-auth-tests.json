@@ -1,0 +1,49 @@
+{
+  "status": "session_token_counters_and_command_checksums_match_vendor_helpers_host",
+  "output": "TRUSTEDCORE_AUTH_PASS wire_cases=1024 counter_cases=3814 corruptions=12936 guards=9\nTRUSTEDCORE_AUTH_RING_PASS ring_cases=38 pending_resumes=38",
+  "wire_cases": 1024,
+  "counter_cases": 3814,
+  "corruptions": 12936,
+  "guards": 9,
+  "ring_cases": 38,
+  "pending_resumes": 38,
+  "inputs": {
+    "scripts/verify_ack_trustedcore_command_auth.py": "4bf33ecd5d37c423b5750c19c8ac12f7938509e93e48a76eacfe3fea6b2107b4",
+    "scripts/tests/ack-trustedcore-command-auth-ring-test.c": "9884add221155064885c77a463adfcb2c7791511679e983c39718286e2fa8bdf",
+    "scripts/tests/ack-trustedcore-command-auth-test.c": "064ab239218f805a0c0e66a628c8dac0de016629a579e79900cfa319590837b2",
+    "device/huawei/lya/ack/tee/lya-trustedcore-ring.c": "20fb8416f9add847fe7d076b9be6d9ffd78725a7ec4922abade3a14cf57bb46f",
+    "device/huawei/lya/ack/tee/lya-trustedcore-ring.h": "6298d4c6027de8e8384c02e9911646c3e6a1a3a77151d4b05f96a8d3a159b947",
+    "work/kernel-ack-6.18/tee-port/dispatch-tests/include/linux/types.h": "d8cd3f273ee9f08ee8d521d58848ed8637b8935acbfaf7558372dbe9a08207fa",
+    "work/kernel-ack-6.18/tee-port/dispatch-tests/include/linux/atomic.h": "37f5cce37e3f82b25760568ad4a6f47d2299f8f65af122294148324cf597e55c",
+    "work/kernel-ack-6.18/tee-port/dispatch-tests/include/linux/preempt.h": "3f63267115ae56cc37d9a8098410524781f016fd71fb5294817771851326ae3c",
+    "work/kernel-ack-6.18/tee-port/dispatch-tests/include/asm/barrier.h": "a53e672b678d1bd60a447b63d6a9b90f047850168b1e2c5d58d3f3629f842156",
+    "work/kernel-ack-6.18/tee-port/dispatch-tests/include/asm/processor.h": "0a10f163a04d6a7402837a188bc4dffc150782bb8ee1cb9abd9f66e41ea59c38",
+    "work/kernel/source-restored/drivers/hisi/tzdriver/security_auth_enhance.c": "70c08470fa38a91c156350c31b906fe9712243ee34b3d4e86af58dbe068cc67d",
+    "work/kernel-ack-6.18/tee-port/command-auth-tests/legacy-auth.h": "a38c0163d7acc6c0255d19a4eb16b758fa201cbc7c7e22d9d73b8df3b4e8bf9c",
+    "work/kernel-ack-6.18/tee-port/mailbox-tests/legacy-mailbox-types.h": "58856fea18225af109d20a380430b4dea55b30d5a2f02cc8c0bb3ab369baf762",
+    "reports/kernel-ack-trustedcore-session-tests.json": "0ebb8d2611b9ab493cbcb49927392fc9b85fc927a91bfafa3137bce423f6b325",
+    "device/huawei/lya/ack/tee/lya-trustedcore-auth.c": "30c5ce621561f020a81a493467a23dddc7792a0e2148141c21c42b1ac1641ff1",
+    "device/huawei/lya/ack/tee/lya-trustedcore-command-auth.h": "b3c6f9c2a773540b741943e357c9e0db7ed554f42dad600997d3fa1322afe997",
+    "device/huawei/lya/ack/tee/lya-trustedcore-session.h": "307cf5b21c932380129694bc76f4ae102684b4a91c3b75e9a0271227a769e703",
+    "device/huawei/lya/ack/tee/lya-trustedcore-abi.h": "24f472423a5b745510c259b5efe9ebfb72df3bd6bb23bb0a09adff912cb310e6",
+    "work/kernel-ack-6.18/tee-port/command-auth-tests/include/linux/types.h": "d8cd3f273ee9f08ee8d521d58848ed8637b8935acbfaf7558372dbe9a08207fa",
+    "work/kernel-ack-6.18/tee-port/command-auth-tests/include/linux/crc32.h": "a3d44e5de9f7237d1bc39e33d0b86d2ea1265011e0e648f8be645acc92b9b76c",
+    "work/kernel-ack-6.18/tee-port/command-auth-tests/include/linux/errno.h": "4ee384515a4325315992e61dd957f0fa91f3858fe7c079de59f56edded51de86",
+    "work/kernel-ack-6.18/tee-port/command-auth-tests/include/linux/string.h": "306d80adea0cf3e88e60c759836487904972534dfc7344a290d71851ccde06e0"
+  },
+  "sanitizers": [
+    "address",
+    "undefined",
+    "leak"
+  ],
+  "firmware_calls_made": false,
+  "hardware_tested": false,
+  "limits": [
+    "Complete vendor helpers run with synthetic bounded physical mapping, session lookup and CRC primitive.",
+    "Pinned buffers, session identity, caller authorization, cache ownership and lifetime remain transport obligations.",
+    "CRC/XOR is the vendor wire protocol, not a new cryptographic MAC or authorization proof.",
+    "IS_SYNCED returns success in the port; original helper returned an ignored generic error. Invalid flags now must be honored.",
+    "Missing session/key/identity fails explicitly; original checksum helper silently skipped an absent session.",
+    "No userspace token copy, ioctl, firmware registration or TA session is activated."
+  ]
+}

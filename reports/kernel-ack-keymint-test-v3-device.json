@@ -1,0 +1,400 @@
+{
+  "status": "android17_maintenance_published_vold_earlybootended_succeeded_reference_returned",
+  "before_boot_id": "466bb3eb-3b65-4e58-b136-0f2592820bb9",
+  "battery_capacity": 53,
+  "battery_temperature": 230,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "27a9dc39a14a8c4aaebfd25cecab31101a8f36321097860869b761cf99617110",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-e49924f491c9/kernel.img",
+  "kernel_sha256": "e49924f491c9deaa20b19525fdb302ad17b0653fa79d19bb9c53df78a11494c3",
+  "kernel_build_id": "dee8dd849eb807c04c0eebcdf690d999b0d2ccb1",
+  "system_image": {
+    "path": "artifacts/android17-keymint-software-test-0c4438d18a7e/system.img",
+    "sha256": "0c4438d18a7e5c589fbfb4fb4110b57b1c9391a79cddf147f8c9ca494c419794",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "f61c90d81df0b8a3f936939d2d0843439042345b0c2d966c744785851e2911c3",
+  "flash_started_utc": "2026-11-12T12:07:13.378405+00:00",
+  "flash_returncode": 0,
+  "flash_output": "466bb3eb-3b65-4e58-b136-0f2592820bb9\n53\n230\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.150 secs (167772160 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "a62496e0-4c14-4181-88a5-6d1fc13a2caa",
+  "live_build_id_verified": true,
+  "live_dtb_verified": true,
+  "kernel_tainted": 0,
+  "root_usb_verified": true,
+  "mount_test_returncode": 0,
+  "mount_test_sha256": "a498e9ff6bd089486a912710dbda186e88c5680d669268b7d7a273447073eacb",
+  "readonly_mounts_verified": true,
+  "reference_restored_and_ramdisk_unchanged": true,
+  "reference_restoration_log_sha256": "1738d80e4675d35d75cd8745b775a4419dc2b644e36721da9b053a08017bea11",
+  "input_snapshots": {
+    "path": "work/kernel-ack-6.18/keymint-test-v3-device/inputs-at-test",
+    "manifest_sha256": "1b1991d36ed19034e0ca7fa7b302ccae82d81abb44319abdd5ece45028eb3853"
+  },
+  "handoff_requested_utc": "2026-11-12T12:10:49.060555+00:00",
+  "handoff_request_returncode": 0,
+  "handoff_request_output": "",
+  "android17": {
+    "boot_id": "a62496e0-4c14-4181-88a5-6d1fc13a2caa",
+    "kernel": "6.18.32-android17-5-maybe-dirty-lya-early",
+    "sdk": 37,
+    "pid1": "init",
+    "usb_adb_uid": 2000,
+    "selinux": "Enforcing",
+    "samples": 12,
+    "software_keymint_domain_running": true,
+    "maintenance_registered": true,
+    "vold_early_boot_ended_succeeded": true,
+    "optional_strongbox_lookup_no_longer_waits_for_legacy_default": true,
+    "surfaceflinger_started": false,
+    "zygote_started": false,
+    "boot_completed": false,
+    "graphical_android_ui_verified": false
+  },
+  "apex_progress": {
+    "capex_decompression_seen_on_camera": true,
+    "loop0_read_sectors_before": 322972,
+    "loop0_read_sectors_after": 376844,
+    "userdata_read_sectors_before": 338904,
+    "userdata_read_sectors_after": 392208,
+    "volatile_data_used_mib_before": 149,
+    "volatile_data_used_mib_after": 280,
+    "data_limit_mib": 1024,
+    "remaining_blocker": "APEX activation still in progress at fixed 180-second return deadline; inspect a bounded longer trial next, not proven to be the only remaining blocker."
+  },
+  "reference_return": {
+    "boot_id": "1cee5280-c379-49de-a517-a99835376280",
+    "boot_completed": true,
+    "root": true,
+    "selinux": "Enforcing",
+    "full_kernel_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+    "full_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+    "battery_percent": 53,
+    "battery_temp_tenths_c": 260,
+    "charging_status": "Charging"
+  },
+  "evidence": {
+    "work/kernel-ack-6.18/keymint-test-v3-device/late-03-logcat.txt": {
+      "sha256": "d7e1b9b933046a265377a6ac49412bef70731aedb48230cfab2ccf54045ccae9",
+      "bytes": 74234
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/handoff-current-dmesg.txt": {
+      "sha256": "d772d9f316f9dbaebc51b2ae03b61d6e1e0e112a47c13e445a6883701d2db01d",
+      "bytes": 87961
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/observe-android.py": {
+      "sha256": "6ff0e9224ccb7cdf3c7d1b1d27b240f83a0fed73c2e0bf6ee95eda82d4b4c696",
+      "bytes": 3887
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/late-04-state.txt": {
+      "sha256": "dfc5167913f68cbcb49288cde256f5b09960c0c22a927bf3e95b79629b86ae6d",
+      "bytes": 13800
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/handoff-last-adb-04.txt": {
+      "sha256": "4f5baac8e57c5151ca3d69c3e784cfd33e21f36067235c09e5651b26fa1985c5",
+      "bytes": 85767
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/dmesg-after-mounts.txt": {
+      "sha256": "9321657c22990034056b62b8dc37370e4771d3a83a170bf813a1e673f39b552e",
+      "bytes": 81618
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/stage.sh": {
+      "sha256": "87926e6dc7184a5d725b5f9e32792855e2e06f513ba346e529fd84ec4819ea90",
+      "bytes": 1679
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/reference-return.txt": {
+      "sha256": "9a46bc4309ba15f67179e0f435db9c5c9ea623297731c2ba28e3365525f451a3",
+      "bytes": 259
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/observe-late.py": {
+      "sha256": "389a713b1c474b192a394ea8f6b5f9383c2f3fa945e6cbf06c040309488abcc9",
+      "bytes": 2486
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/handoff-last-adb-10.txt": {
+      "sha256": "336c14d2291c9af722e0f4a1a3509af09fa9afe8a51deb9d5ae37e169eb3ad8f",
+      "bytes": 86541
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/android-late.mkv.capture.json": {
+      "sha256": "0f240321eac4ce6777ade4d1ca770766d9b54ddcd49b3e2502d2466a85b59268",
+      "bytes": 424
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/android-mounts-properties.txt": {
+      "sha256": "d45f92beda479537568cf070174264f1550acccd28c2db8a53a98431448f6015",
+      "bytes": 5691
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/late-01-state.txt": {
+      "sha256": "fee8d78e42cda80cb2327fc1673e637cd1caf47f914de30e3d03c2a39494ade6",
+      "bytes": 13789
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/late-04-logcat.txt": {
+      "sha256": "4473c03b94331189a9924d07ffd2e44c542c9e28aa631afa234c4c6414e5300e",
+      "bytes": 76147
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/late-08-logcat.txt": {
+      "sha256": "7fc159dfbb85883faffcaf94afe1e27802705ec9b2f81ea048aa05f5b430ced3",
+      "bytes": 84528
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/flash.sh": {
+      "sha256": "253a8f4dd8d3fc8a1d0ce63ab12d130e1730bd8e60f2aac42f800b5e217943ac",
+      "bytes": 1450
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/handoff-last-adb-19.txt": {
+      "sha256": "cdce9906801a53ca6216c27718e3b67887d0138e1ea16d261c1e7f9be62cf6ea",
+      "bytes": 87702
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/late-11-logcat.txt": {
+      "sha256": "e4decb763be0368aee7d6809a793a07c693b962001c88e6e5be301d055ab532a",
+      "bytes": 96338
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/android-late.mkv.supervisor.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/android-apex-progress.txt": {
+      "sha256": "ad643d501684f16b380a39eeb3f10d84a4e5ba9d9ac83f3da0cc4a995d5c10bf",
+      "bytes": 83562
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/late-11-state.txt": {
+      "sha256": "b2a3bc0ac5179bc934ca21212d54806d54c3fa5a6f245a150826eafe450a3da6",
+      "bytes": 13778
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/late-observer.json": {
+      "sha256": "54eaa3bf6dac88a753d4b9bdf9970008dd94e552626d467da53724f71472760c",
+      "bytes": 485
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/handoff-last-adb-11.txt": {
+      "sha256": "e44ed36b0d2d78330a0d22c2ecb48578f1e13fab6c194f947fb456ba26ba091b",
+      "bytes": 86670
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/handoff-last-adb-00.txt": {
+      "sha256": "30c9158f7c415429e2b47d6876dc90a1f8c948a1855aadff837c80331dfdff7c",
+      "bytes": 85121
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/handoff-last-adb-16.txt": {
+      "sha256": "a41cace0ff7b54c3dd534944f65113398cf05b5f5d8284ccdb53af353b839c04",
+      "bytes": 87315
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/handoff-last-adb-06.txt": {
+      "sha256": "fdb0e0759959a26e4c67dd0f41403d5933650a2f0a52cd9726f3036d4050eb96",
+      "bytes": 86025
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/late-05-logcat.txt": {
+      "sha256": "4e15e66df0a29065a5d078b529fd520326b7dada4e82b51097ef528e50022c07",
+      "bytes": 77453
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/handoff-last-adb-15.txt": {
+      "sha256": "a5e55af1f80e09ebf32e25881921a490e673833cd6c1dc9d1428eff2ba33de07",
+      "bytes": 87186
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/restore-before-handoff.log": {
+      "sha256": "1738d80e4675d35d75cd8745b775a4419dc2b644e36721da9b053a08017bea11",
+      "bytes": 350
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/late-00-logcat.txt": {
+      "sha256": "79ee6c10b8274c088fc385f44fb73716d10085b025c6fb5ddfa67d64af24fd73",
+      "bytes": 57139
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/handoff-last-adb-02.txt": {
+      "sha256": "9e39954c5236b1c882f2581b1155e731796bc1abe027e7f15c297b1d267fae8f",
+      "bytes": 85509
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/readonly-mounts.txt": {
+      "sha256": "7b137238dd08264d737ca91dbc541fc464e04d577ce2f0c0dba0ff0e7828b0ea",
+      "bytes": 3462
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/stage.log": {
+      "sha256": "8337a9bc3e6638e4c75336ca70d221f81162727b422390da92a0acb15c589c5e",
+      "bytes": 261
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/late-01-logcat.txt": {
+      "sha256": "b7eab6de4ea2c3a9a0e6524fb2fbfe1ff51d514202333a8cb6bb222a288e3f8b",
+      "bytes": 71712
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/verify-startup.py": {
+      "sha256": "167b45dd28d2fcc35e7bab92a6ba2297fddedcb5ebe54cc62061d8b56079e398",
+      "bytes": 2476
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/handoff-last-adb-07.txt": {
+      "sha256": "6053086de3c9aadf38f894ecd170d4dd726f636cd4e634b3f9e6ca6e9d819dca",
+      "bytes": 86154
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/handoff-last-adb-03.txt": {
+      "sha256": "10a4a4b883a48f7b6f1a3305cb0d801ab4fac88f0012dfd8d7d94c4e2f299bd0",
+      "bytes": 85638
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/late-07-logcat.txt": {
+      "sha256": "86992bc8cdb87ceeeefc6a95d3453451189f451fa806254b321e4d2cca06ff53",
+      "bytes": 83382
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/android-late.mkv": {
+      "sha256": "a8bf1f27ecf44edecb1e0e8d418caf8b821674834c16c14a36e4b028df20c4bf",
+      "bytes": 313960901
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/handoff-last-adb-12.txt": {
+      "sha256": "069e97b709a37aaa102f6a2a250318f18000285124c88adf1b1fc1de4aad7410",
+      "bytes": 86799
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/android-last-io.txt": {
+      "sha256": "6c71a64696414e1f2a414cf00118a55e972a73c978b5baa1caacb1e276f0b85f",
+      "bytes": 103454
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/android-handoff.mkv.helper.log": {
+      "sha256": "cd6517fda8c9f8790102cee8fe379108f733de6438d06b147513f695d2675636",
+      "bytes": 461
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/handoff-last-adb-18.txt": {
+      "sha256": "b6886cf42da71d540dbc923ab2be1ccde2e4c094396ab0f8931d149bceabcc00",
+      "bytes": 87573
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/android-handoff.mkv.supervisor.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/android-handoff.mkv": {
+      "sha256": "0b694ea9b91cfebbafb12f285fa82998a958abf15ad2f4a19e8de91034daa7ea",
+      "bytes": 932131068
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/stage.py": {
+      "sha256": "4b054abdf7122cf5d680a1e53df3bb0ca9fb297dd9d0dc41963b7c8797b25ae1",
+      "bytes": 2536
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/handoff-last-adb-05.txt": {
+      "sha256": "90164269a76c40d05204c5144dc6c0639ff7bab1b3c1557c33782d9a1d00f39d",
+      "bytes": 85896
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/late-06-logcat.txt": {
+      "sha256": "f4ad5258f5e6a92e7c8e883670dfaa8bd1c5bfe6370c07fd265fec47f9a6e1bb",
+      "bytes": 78599
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/android-handoff.mkv.capture.json": {
+      "sha256": "15a5711763a6b9b6d64550bcf302ec86643f55a53d1fc626adea34f38d204363",
+      "bytes": 428
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/android-late.mkv.helper.log": {
+      "sha256": "36db9ce1dc2b66ae07156d017aec32a5f24bfc698a56438c2d5e852362c66168",
+      "bytes": 455
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/handoff-last-adb-09.txt": {
+      "sha256": "dc8797408a0b4d4b7d42dbb42d9441bd2c0cdd5296dc76e8a1e720ab507a5b38",
+      "bytes": 86412
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/restore-before-handoff.sh": {
+      "sha256": "55840c881b11c47d238348f68e344c8d2d8adf3268056af03a43a4a9aa9c5a18",
+      "bytes": 1943
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/late-06-state.txt": {
+      "sha256": "d4517f2adc9a4cb04fc5ee2c04bc1de21dd0a15880fa8b6422491101f233070c",
+      "bytes": 13789
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/late-05-state.txt": {
+      "sha256": "14493496c31a37132d6d34fddb7ce702aa0e0734fdc93bb2c51b571b7fc520ba",
+      "bytes": 13789
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/run-handoff.py": {
+      "sha256": "efbc288bbb51d201a218c5c809f66a08237c2a7ca5721f6a686e79c3298a3148",
+      "bytes": 1358
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/late-00-state.txt": {
+      "sha256": "61ddaec63d50e325a8a9d794eb945b8a62d636f275f1e24802c781b109e29b84",
+      "bytes": 14030
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/handoff-last-adb-17.txt": {
+      "sha256": "d57a8f2f6cc654e93ef90dfbd99e3d23a3b3f0971bd77e2d72d406b4a76adbad",
+      "bytes": 87444
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/check-image.sh": {
+      "sha256": "a498e9ff6bd089486a912710dbda186e88c5680d669268b7d7a273447073eacb",
+      "bytes": 7904
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/live.dtb": {
+      "sha256": "97d1d0cd2f094fde07059c9652b9b5def6f151b7c885be6a170a49d2efce2a98",
+      "bytes": 8254
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/late-02-state.txt": {
+      "sha256": "140e6869f4b3effd803157f23df622d62e168f9b495336c570938f83f91ecae5",
+      "bytes": 13789
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/android-late-before-return.jpg": {
+      "sha256": "22f906e76a86d1b9bc708e6ee034288f31b22e02f3b1138d3835af37521559b9",
+      "bytes": 492199
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/android-full-state.txt": {
+      "sha256": "535123aaa7deaaf6cfc2164c5698831d5784db4a6b8362b4d89d20dbe0f7366a",
+      "bytes": 33223
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/handoff-last-adb-08.txt": {
+      "sha256": "5b993c1f710eda3c2d4010d093f8ba91de5cbd4cda4a7324e49a6a29b3b226c3",
+      "bytes": 86283
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/during-handoff.jpg": {
+      "sha256": "2ea20f288ef107363c68d30319f532713c2bcb0429d303bd92ec7fefc7870dd7",
+      "bytes": 491699
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/handoff-last-adb-14.txt": {
+      "sha256": "a4947cc366c3d224b3f4d292f27baa907f667d0f6e0b5f21894d17777127d9c3",
+      "bytes": 87057
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/late-10-logcat.txt": {
+      "sha256": "50b78ae3d20a9495ed078d15d02ef9f4d115147b39cbbccfa3d67738192574af",
+      "bytes": 92749
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/android-io-state.txt": {
+      "sha256": "0cc74c54461407edd96581e751e976d38d76400090e44d653b981212dad6ae80",
+      "bytes": 17239
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/late-03-state.txt": {
+      "sha256": "9628881f05a43b0530e0a88445d20703ad5cd62b0cee8f5001b0295c14bd446b",
+      "bytes": 13789
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/handoff-last-adb-01.txt": {
+      "sha256": "42497cd66192efe2a17ab2cff4d5a071e201ba06bee448a4cada3c2500c1ac50",
+      "bytes": 85380
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/late-02-logcat.txt": {
+      "sha256": "e43647096aaac91b8a0dc3a3445859cd3a0a07971e60a52a406cdde8d1fa08b4",
+      "bytes": 72973
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/late-09-logcat.txt": {
+      "sha256": "36da07d9a7dfd0c4f2594bc309def422b6a85a10c81bddff8f162cd04a85c54f",
+      "bytes": 91603
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/late-09-state.txt": {
+      "sha256": "23ce44e658f0f00ad799b754789d45fc109834eeba8d45facf152da02f810851",
+      "bytes": 13789
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/identity.txt": {
+      "sha256": "b222d12ea684dc4cc685302b57ab746b5fe97d7f76013c2d35e728b3ab4e844d",
+      "bytes": 83
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/notes.bin": {
+      "sha256": "bc7e125eec27b3f18048adeba0d35c81b5ef2e9a20d4fd7b29f1c6c5ef2419be",
+      "bytes": 84
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/late-08-state.txt": {
+      "sha256": "18ccc8ec308fe338ba9f9b45acc4c46a80cd5a271463645bd7956c612d1a288d",
+      "bytes": 13789
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/late-10-state.txt": {
+      "sha256": "606fa919d70d16815fa7c91f49be17725a31a927d7bb1a685b861f743d0881cd",
+      "bytes": 13789
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/handoff-last-adb-13.txt": {
+      "sha256": "a53671ffc53dbf6e3a9890a7344ee9ebfd1ebd71b2228f94f48f11d7877601dd",
+      "bytes": 86928
+    },
+    "work/kernel-ack-6.18/keymint-test-v3-device/late-07-state.txt": {
+      "sha256": "eba7cacaa310dd58cc1d78c2ca0020fcacbd6dbc055f20c8f5220067b3847b35",
+      "bytes": 13789
+    }
+  },
+  "limits": [
+    "This is an isolated SOFTWARE KeyMint profile, without hardware-backed key protection.",
+    "Existing generic SELinux baseline diagnostics remain; targeted policy and neverallows pass.",
+    "No Android UI, SurfaceFlinger, zygote or boot completion proved.",
+    "No Android17 persistent userdata or power management support proved."
+  ]
+}

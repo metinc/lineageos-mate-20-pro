@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: GPL-2.0-only
+load("//build/kernel/kleaf:kernel.bzl", "kernel_build")
+package(default_visibility = ["//visibility:public"])
+
+# Combined USB, retained DRM and native UFS controller trial.
+kernel_build(
+    name = "lya_ufs_native",
+    srcs = ["//display-kernel:common_kernel_sources"],
+    outs = ["Image", "Image.gz", "System.map", "vmlinux"],
+    arch = "arm64",
+    check_defconfig = "match",
+    defconfig = "//devices/huawei/lya:lya_early_defconfig",
+    post_defconfig_fragments = ["lya_ufs_native.fragment"],
+    make_goals = ["Image", "Image.gz"],
+    makefile = "//display-kernel:Makefile",
+)
+
+# Android primitive bring-up retains the proven hardware and diagnostic init.
+kernel_build(
+    name = "lya_ufs_android",
+    srcs = ["//display-kernel:common_kernel_sources"],
+    outs = ["Image", "Image.gz", "System.map", "vmlinux"],
+    arch = "arm64",
+    check_defconfig = "match",
+    defconfig = "//devices/huawei/lya:lya_early_defconfig",
+    post_defconfig_fragments = ["lya_ufs_native.fragment", "lya_ufs_android.fragment"],
+    make_goals = ["Image", "Image.gz"],
+    makefile = "//display-kernel:Makefile",
+)
+
+# Controlled PID1 handoff after caller restores the reference kernel.
+kernel_build(
+    name = "lya_android_init",
+    srcs = ["//display-kernel:common_kernel_sources"],
+    outs = ["Image", "Image.gz", "System.map", "vmlinux"],
+    arch = "arm64",
+    check_defconfig = "match",
+    defconfig = "//devices/huawei/lya:lya_early_defconfig",
+    post_defconfig_fragments = ["lya_android_init_full.fragment"],
+    make_goals = ["Image", "Image.gz"],
+    makefile = "//display-kernel:Makefile",
+)
+
+# Build integration only. The reused DT contains no UFS node.
+kernel_build(
+    name = "lya_ufs_compile",
+    srcs = ["//ufs-kernel:common_kernel_sources"],
+    outs = ["Image", "Image.gz", "System.map", "vmlinux"],
+    arch = "arm64",
+    check_defconfig = "match",
+    defconfig = "//devices/huawei/lya:lya_early_defconfig",
+    post_defconfig_fragments = ["lya_ufs_compile.fragment"],
+    make_goals = ["Image", "Image.gz"],
+    makefile = "//ufs-kernel:Makefile",
+)
+
+# Runtime resource step: shared read-only PMIC adoption, no UFS controller.
+kernel_build(
+    name = "lya_ufs_resources",
+    srcs = ["//ufs-kernel:common_kernel_sources"],
+    outs = ["Image", "Image.gz", "System.map", "vmlinux"],
+    arch = "arm64",
+    check_defconfig = "match",
+    defconfig = "//devices/huawei/lya:lya_early_defconfig",
+    post_defconfig_fragments = ["lya_ufs_resources.fragment"],
+    make_goals = ["Image", "Image.gz"],
+    makefile = "//ufs-kernel:Makefile",
+)

@@ -1,0 +1,41 @@
+{
+  "status": "source_configuration_compared_built_system_not_yet_inspected",
+  "inputs": {
+    "work/ack-mali-product-dump.txt": "94f6a582ce8e4d6e1296eed9fe1d8379cfd41724de1d0fdd447682e576727278",
+    "device/huawei/lya/ack/android-init/Android.bp": "71965a07958c3b05088c4c6698d42e1aa2163ac7e326908c4859bcad771ec74d",
+    "device/huawei/lya/ack/android-init/fstab.lya": "5d14077a217e76e44c6f82821c1131673fb2febdf3c3ae1930914158c4a555be",
+    "device/huawei/lya/ack/android-init/init.lya-ack.rc": "6070ba8772d49aa1b37b1aabbfd4fe15895c6fd25e15684646465dae7b03dba6",
+    "device/huawei/lya/ack/android-init/init.lya-ack-platform.rc": "68f9d3ecf6d983b9ef8efe07f91ef6669dc73e78c8dd8c4dbd3a4e0511cd001d",
+    "device/huawei/lya/ack/keymint-test/Android.bp": "7a0934befcfa37f1a031317f7f672646640fa8afb5e9ed7f9d3abef13f8858f8",
+    "device/huawei/lya/ack/keymint-test/init.lya-ack-ramdata-platform.rc": "078639dda073025ef6fe6047fd4c503ccac56448dee3820455e44f2c22a6f1d6",
+    "work/ack-graphics-system-v1/fstab.lya": "ad0f8e2067a15d4d476d1d3f287f57b38870baf27cf3369844c693b6dfaece82",
+    "reports/kernel-ack-keymint-test-v131-device.json": "ec9b99030313246cdc5710f89ba019889cd8107a9306b90364343b27e3bcbff7"
+  },
+  "product_dump_packages_present": [
+    "lya_ack_init.rc",
+    "lya_ack_platform.rc",
+    "lya_ack_fstab",
+    "mke2fs"
+  ],
+  "product_dump_packages_absent": [
+    "lya-ack-keymint-software-test",
+    "lya-ack-keymint-software-test.rc",
+    "lya-ack-keymint-software-test.xml"
+  ],
+  "findings": [
+    "The selected base fstab targets Huawei vendor/odm rather than the diagnostic vendor loop.",
+    "The selected entry rc does not explicitly import vendor init; the tested graphics derivative does.",
+    "The selected base platform rc uses tmpfs data, while the tested V131 path uses an ext4 RAM block device.",
+    "The evaluated product package list does not select the diagnostic software KeyMint service and its rc/manifest."
+  ],
+  "required_next_steps": [
+    "Inspect actual completed system image and its init, fstab, policy, packages and GApps.",
+    "Integrate or construct a matching diagnostic variant and rerun combined system/vendor init, SELinux and VINTF checks before any device boot.",
+    "Preserve verified fallback kernel, watchdog and read-only backing-store checks."
+  ],
+  "limitations": [
+    "Source/product-dump comparison; no assertion that the unfinished output image has these exact bytes.",
+    "V131 evidence establishes the tested diagnostic image, not a normal persistent-data boot.",
+    "Do not change build inputs while the live build is consuming them."
+  ]
+}

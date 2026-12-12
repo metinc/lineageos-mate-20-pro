@@ -1,0 +1,8 @@
+# Prototype first-stage mounts for the ACK Android17 image handoff.
+# PID1 preparation must establish read-only loop0 over the verified staged file.
+# Userdata is a read-only backing store, not Android17 /data.
+# First-stage coldboot matches ACK GPT PARTNAME, including its _a suffix.
+# Huawei 4.9 exposes different names; the live ACK uevents are authoritative.
+/dev/block/loop0 /system ext4 ro,noload wait,first_stage_mount
+/dev/block/platform/ff3c0000.ufs/by-name/vendor_a /vendor erofs ro,huawei_vle wait,first_stage_mount
+/dev/block/platform/ff3c0000.ufs/by-name/odm_a /odm erofs ro,huawei_vle wait,first_stage_mount

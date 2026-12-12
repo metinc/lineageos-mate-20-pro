@@ -1,0 +1,37 @@
+{
+  "status": "authenticated_teek_kernel_client_objects_partially_linked",
+  "compile_flags": [
+    "CONFIG_TZDRIVER",
+    "CONFIG_KERNEL_CLIENT",
+    "CONFIG_CLIENT_AUTH",
+    "CONFIG_AUTH_ENHANCE"
+  ],
+  "arm64_objects": [
+    "teek_client_api",
+    "session_manager",
+    "gp_ops",
+    "mailbox_mempool",
+    "mem"
+  ],
+  "resolved_loader_teek_calls": [
+    "TEEK_CloseSession",
+    "TEEK_FinalizeContext",
+    "TEEK_InitializeContext",
+    "TEEK_InvokeCommand",
+    "TEEK_OpenSession"
+  ],
+  "unresolved_symbol_count": 63,
+  "unresolved_transport_and_auth_symbols": [
+    "calc_client_auth_hash",
+    "do_encryption",
+    "get_session_secure_params",
+    "tc_ns_client_close",
+    "tc_ns_client_open",
+    "tc_ns_smc",
+    "tc_ns_smc_with_no_nr"
+  ],
+  "combined_object_sha256": "6e230b7ac1d5943b45f1d8406c2c30677a23f42ea7586a7e46912c018bcbadd8",
+  "build_manifest": "work/ack-modem-teek-check-v1/manifest.json",
+  "build_manifest_sha256": "a946780e92f9505f4dfbeb23454b7326071b7c2756283eb368bbac2fc770a3ed",
+  "device_tested": false
+}

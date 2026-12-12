@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/include/ "kirin980-lya-usb.dts"
+
+/* This exact register window also contains the resource-lock bank. */
+&usb_audit_pctrl {
+	compatible = "hisilicon,kirin980-hwspinlock";
+	#hwlock-cells = <1>;
+};
+
+/ {
+	usb_voltage: usb-voltage@fff31000 {
+		compatible = "hisilicon,kirin980-usb-voltage";
+		reg = <0 0xfff31000 0 0x1000>, <0 0xe896b000 0 0x1000>;
+		reg-names = "pmctrl", "ipc";
+		hwlocks = <&usb_audit_pctrl 19>;
+	};
+
+	usb_oscillator: usb-oscillator {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <38400000>;
+	};
+
+	usb-abb-clock {
+		compatible = "hisilicon,kirin980-usb-abb-clock";
+		#clock-cells = <0>;
+		clocks = <&usb_oscillator>;
+		clock-names = "parent";
+		hisilicon,sctrl-syscon = <&usb_audit_sctrl>;
+		hisilicon,pmic = <&{/spmi/pmic@9}>;
+		hwlocks = <&usb_audit_pctrl 9>;
+		/* No complete USB/PHY consumer or writable-PMIC grant yet. */
+		status = "disabled";
+	};
+};

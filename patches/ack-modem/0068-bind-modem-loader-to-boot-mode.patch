@@ -1,0 +1,77 @@
+--- a/drivers/hisi/modem/drv/loadm/loadm_phone.c
++++ b/drivers/hisi/modem/drv/loadm/loadm_phone.c
+@@ -64,6 +64,9 @@
+ #include <linux/io.h>
+ #include <linux/jiffies.h>
+ #include <linux/mutex.h>
++#include <linux/kstrtox.h>
++#include <linux/of.h>
++#include <linux/string.h>
+ #include <linux/delay.h>
+ #include <product_config.h>
+ 
+@@ -87,13 +90,48 @@
+ static DEFINE_MUTEX(modem_start_lock);
+ static bool modem_start_attempted;
+ 
+-#ifndef BSP_CONFIG_PHONE_TYPE
+-int bsp_need_loadmodem(void)
+-{
+-	return 1;
+-}
+-#endif
+-
++static bool modem_boot_args_allow(const char *bootargs)
++{
++    static const char update[] = "recovery_update=";
++    static const char mode[] = "androidboot.mode=";
++    char **args, **arg;
++    bool allowed = false;
++    unsigned int flag;
++
++    args = argv_split(GFP_KERNEL, bootargs, NULL);
++    if (!args)
++        return false;
++    for (arg = args; *arg; arg++) {
++        const char *token = *arg + (**arg == '"');
++
++        if (!strcmp(token, "recovery_update") || !strcmp(token, "androidboot.mode"))
++            goto out;
++        if (!strncmp(token, update, sizeof(update) - 1) &&
++            (kstrtouint(token + sizeof(update) - 1, 16, &flag) || flag))
++            goto out;
++        if (!strncmp(token, mode, sizeof(mode) - 1) &&
++            strcmp(token + sizeof(mode) - 1, "normal"))
++            goto out;
++    }
++    allowed = true;
++out:
++    argv_free(args);
++    return allowed;
++}
++
++static bool modem_boot_mode_allowed(void)
++{
++    struct device_node *chosen;
++    const char *bootargs;
++    bool allowed = false;
++
++    /* CONFIG_CMDLINE_FORCE can hide the bootloader's mode in /proc/cmdline. */
++    chosen = of_find_node_by_path("/chosen");
++    if (chosen && !of_property_read_string(chosen, "bootargs", &bootargs))
++        allowed = modem_boot_args_allow(bootargs);
++    of_node_put(chosen);
++    return allowed;
++}
+ 
+ static int modem_sysboot_start(void)
+ {
+@@ -165,7 +203,7 @@
+         result = -EALREADY;
+         goto unlock;
+     }
+-    if (!bsp_need_loadmodem()) {
++    if (!modem_boot_mode_allowed()) {
+         result = -EPERM;
+         goto unlock;
+     }

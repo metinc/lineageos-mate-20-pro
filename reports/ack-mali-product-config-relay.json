@@ -1,0 +1,26 @@
+{
+  "status": "evaluated_mali_product_configuration_verified_not_image_built",
+  "inputs": {
+    "work/ack-mali-product-dump.txt": "09b3e18daad1a68d4cb4034210a4f32ed9a50c8d7dca0675bc493b56152c2e2d",
+    "work/ack-base-product-dump.txt": "add8ba8d0a2123a7750bed855e590d0037616a077d7353b98eac0dda4bbd5252",
+    "scripts/check_ack_mali_product_config.py": "12823b377787c3f83a8496dda52f256afe0b2e070b781efd15a5e8faefb1b7da",
+    "device/huawei/lya_ack/lineage_lya_ack_mali_gapps.mk": "b0d285153d1cc6626a2b140b2a610cb4e0c77cc31d1aac6d0540709a3d7207e0",
+    "device/huawei/lya_ack/BoardConfig.mk": "757c22c17426f91c6eaeff416e2e47e889172f99928ae6b18a1cfb7777ef89d4",
+    "patches/ack-graphics/008-avf-relay-mali-bringup.patch": "aca29e6993bea1b47987bfb904e6e01f86bb327501cf3f8a1346326be0dc4c8c"
+  },
+  "system_properties": [
+    "ro.hardware.egl=mesa",
+    "ro.hardware.vulkan=pastel",
+    "ro.surface_flinger.max_frame_buffer_acquired_buffers=4",
+    "drm.gpu.vendor_name=panfrost",
+    "debug.renderengine.backend=skiaglthreaded",
+    "debug.stagefright.c2inputsurface=-1"
+  ],
+  "product_relay_property": "traced.relay_producer_port=",
+  "base_product_relay_property": "traced.relay_producer_port=vsock://-1:2010",
+  "vendor_image_size_bytes": 1115684864,
+  "limitations": [
+    "Property and module selection do not prove a complete bootable image.",
+    "Requires the experimental four-slot DSS kernel and staged Mesa artifacts."
+  ]
+}

@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/include/ "kirin980-lya-usb2.dts"
+
+/* Expose the existing PPLL0 and sys_ini nodes; no new clock writes. */
+&usb_clocks {
+	compatible = "hisilicon,kirin980-usb-ufs-clocks";
+};
+
+/* Same physical SID9 PMIC as USB; validate/adopt both boot-enabled rails. */
+&{/spmi/pmic@9} {
+	compatible = "hisilicon,hi6421v700-lya-usb-ufs-adopt";
+	/delete-property/ hisilicon,adopt-enabled-ldo23;
+	hisilicon,adopt-enabled-ufs-usb;
+	regulators {
+		ufs_ldo15: ldo15 {
+			regulator-min-microvolt = <2950000>;
+			regulator-max-microvolt = <2950000>;
+			regulator-always-on;
+		};
+	};
+};
+/* This resource-stage DT deliberately has no UFS controller node yet. */

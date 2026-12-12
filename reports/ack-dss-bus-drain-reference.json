@@ -1,0 +1,41 @@
+{
+  "status": "controlled_drain_host_and_device_tested_panel_pending",
+  "inputs": {
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_dpe.c": "498b2d4479bc606e7f18cc6499a05157dff0d6242a85377c9851c4eb33de6a0b",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_dpe.c": "083eab5afd040217e47d32ff450dd77cb1514c14fb5f48ff22d2c5cfbc522b59",
+    "work/kernel/source/drivers/hisi/ap/platform/kirin980/soc_pmctrl_interface.h": "2c9cbc513f0e2b5757afe71f9a586c79004af41977f9ff8d4369a6ada8dd31dd",
+    "device/huawei/lya/ack/display/lya-dss-bus-drain.h": "99adfbf17cf1e94ebd5d30a4890d25f66e8ca50a15e5e7eb46b24c3787e17df8",
+    "device/huawei/lya/ack/display/lya-dss-bus-owner.inc": "9ef32972576362bf235c443c4684a3116fb26faf78acca8f4843ce3cfb1ea5d0",
+    "device/huawei/lya/ack/display/lya-dss-bus-drain-api.h": "03893c697fca3d9a8f5199acf3e081e34d3aeeaeadb629098b57844b53fbb773",
+    "scripts/ack_unified_display_overlay.py": "e417370b9d4fd986827de9b3e78b1efb4985d2e25a774772341ecc2d28c767e5"
+  },
+  "reference_functions": {
+    "HarmonyOS4": "dpufb_dss_bus_idle_req_config, called by the shared clock power-down path",
+    "EMUI9": "hisifb_dss_bus_idle_req_config and its shared clock power-down caller"
+  },
+  "register_contract": {
+    "base": "Kirin980 PMCTRL 0xfff31000, already owned by lya-usb-voltage",
+    "request": "0x380, DSS bit 13, write-mask bit 29",
+    "ack": "0x384, DSS bit 13",
+    "idle_status": "0x388, DSS bit 13"
+  },
+  "implementation_changes": [
+    "Stop LDI and gate the DSS IRQ under the direct commit mutex after a completed frame with the replacement address.",
+    "Use the existing serialized PMCTRL owner, require a clean initial state, request idle and poll request, acknowledgement and status.",
+    "Withdraw only the owned request and require all three fields to return to active before restoring LDI and IRQ delivery.",
+    "Only successful completion authorizes retirement of completed predecessor buffers; the configured current buffer remains pinned.",
+    "Reject inherited idle, timeout, readback and bus-restart failures; retain all buffers. A bus failure permanently gates DSS IRQ delivery without further DSS MMIO."
+  ],
+  "host_checks": [
+    "test_ack_dss_bus_drain.py",
+    "test_ack_dss_kms_direct.py",
+    "test_ack_dss_hold.py",
+    "test_ack_dss_irq_gate.py",
+    "test_ack_unified_display_overlay.py"
+  ],
+  "limitations": [
+    "The official power-transition handshake is adapted to per-update stop/drain/restart. Device evidence covers two-buffer reuse and trace ordering; complete Android acceptance remains open.",
+    "No additional EMUI12 instruction-level corroboration was performed for the NoC transaction.",
+    "Panel power and retained-buffer resubmission remain separate unfinished work."
+  ]
+}

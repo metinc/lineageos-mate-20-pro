@@ -1,0 +1,28 @@
+{
+  "status": "prepared_not_device_tested",
+  "kernel_image": "artifacts/kernel-ack-entry-control-843ec5ed6ada/kernel.img",
+  "kernel_sha256": "843ec5ed6adac8c39e15c5002aeed304a32f3e90ebc07b8f9b7f4aa5fe406c8d",
+  "rollback_sha256": "bada79b05371660434529fad61ca825bc063bf6f71b449371d40d6b03bd32e5c",
+  "entry_blob_sha256": "41dcfe39c154bc0d676021b16c8c7c7c41acafd7bcc6ac8397bacac386cf45d4",
+  "entry_blob_bytes": 2080,
+  "renderer_sha256": "623b5a9f01c1993611ec03d3968918da336a2e5a4b4ee043f1ae7dae70a33d8b",
+  "macro_sha256": "0d53325bd3363ff1bf3007687d48668e1b262fd7ac6ff370f8cefe8b6b17428b",
+  "font_sha256": "58631b023067d50e1d04bebede0d3b4229c8b0bb3d173c46ccbfb2283628d0eb",
+  "gzip_bytes": 15214431,
+  "raw_changed_ranges": [
+    [
+      0,
+      4
+    ],
+    [
+      64,
+      2144
+    ]
+  ],
+  "resume_offset": 31522816,
+  "original_kernel_body_preserved": true,
+  "control_delay": "One CNTFRQ_EL0/CNTPCT_EL0 second after entry text, before original kernel.",
+  "limitations": [
+    "Tests display entry gate on Huawei 4.9; does not validate ACK boot."
+  ]
+}

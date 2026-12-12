@@ -1,0 +1,123 @@
+{
+  "status": "passed_legacy_cpu_runtime_on_a55_and_a76_no_board_fault_reproduced",
+  "physical_device_used": false,
+  "production_source_and_artifacts_unchanged": true,
+  "build_proof": {
+    "path": "work/kernel-ack-6.18/experiments/legacy-runtime/build-proof.json",
+    "sha256": "24534e89e9114f8c7441b31d1bdab1f88ada0f9d27f163a975c8865270190820"
+  },
+  "source_provenance": {
+    "base_commit": "ecdaacc9a0ee87eaf9544e1836d86bd9d590312e",
+    "actual_device_proc_sha256": "4baf740743e51448160911a9b512c35ad337869cfcc254759bbaac703ce111e8"
+  },
+  "runs": {
+    "cortex-a55": {
+      "report": "work/kernel-ack-6.18/experiments/legacy-runtime/cortex-a55/report.json",
+      "sha256": "feb85737bf42e333c1ba39f4e2bdc3aa76a78e586b9ba046020b6ebf1cd5cc64",
+      "kernel_sha256": "37789d7857720a601a35075e717bf57b92445ca87c01351be17b6b90ea87bf6f",
+      "cpio_sha256": "c9739b57548eea3a2a9ae3a4efa4119c91afddb40d8d65c5ec6661d18870ca43",
+      "runtime_registers": {
+        "first_el0": {
+          "SCTLR_EL1": "0x3475591d",
+          "TCR_EL1": "0x32b5593519",
+          "CPACR_EL1": "0x300000",
+          "MDSCR_EL1": "0x1000",
+          "MAIR_EL1": "0x40044ffff"
+        },
+        "clone_syscall": {
+          "SCTLR_EL1": "0x3475591d",
+          "TCR_EL1": "0x32b5593519",
+          "CPACR_EL1": "0x300000",
+          "MDSCR_EL1": "0x1000",
+          "MAIR_EL1": "0x40044ffff"
+        },
+        "exec_syscall": {
+          "SCTLR_EL1": "0x3475591d",
+          "TCR_EL1": "0x32b5593519",
+          "CPACR_EL1": "0x300000",
+          "MDSCR_EL1": "0x1000",
+          "MAIR_EL1": "0x40044ffff"
+        }
+      },
+      "authentication_root_shell_and_all_observer_deadlines_passed": true
+    },
+    "cortex-a76": {
+      "report": "work/kernel-ack-6.18/experiments/legacy-runtime/cortex-a76/report.json",
+      "sha256": "59e719a88f62ddc608d2a619bcbbdd8e3c729375f8b6ae585fe55e3803889c66",
+      "kernel_sha256": "37789d7857720a601a35075e717bf57b92445ca87c01351be17b6b90ea87bf6f",
+      "cpio_sha256": "c9739b57548eea3a2a9ae3a4efa4119c91afddb40d8d65c5ec6661d18870ca43",
+      "runtime_registers": {
+        "first_el0": {
+          "SCTLR_EL1": "0x3475591d",
+          "TCR_EL1": "0x32b5593519",
+          "CPACR_EL1": "0x300000",
+          "MDSCR_EL1": "0x1000",
+          "MAIR_EL1": "0x40044ffff"
+        },
+        "clone_syscall": {
+          "SCTLR_EL1": "0x3475591d",
+          "TCR_EL1": "0x32b5593519",
+          "CPACR_EL1": "0x300000",
+          "MDSCR_EL1": "0x1000",
+          "MAIR_EL1": "0x40044ffff"
+        },
+        "exec_syscall": {
+          "SCTLR_EL1": "0x3475591d",
+          "TCR_EL1": "0x32b5593519",
+          "CPACR_EL1": "0x300000",
+          "MDSCR_EL1": "0x1000",
+          "MAIR_EL1": "0x40044ffff"
+        }
+      },
+      "authentication_root_shell_and_all_observer_deadlines_passed": true
+    }
+  },
+  "pristine_common_comparator": {
+    "report": "work/kernel-ack-6.18/usb-startup-userspace/qemu-startup-03.json",
+    "sha256": "2d3dfb0193784e07a8f3baf9f0b9c4ac577b10cb3e678e1b138fc47cf3cbaa3c",
+    "status": "passed",
+    "runtime_cpu_registers_captured": false
+  },
+  "interpretation": [
+    "The frozen wrapper clone, exec, unmodified adbd authentication, root shell and scheduled observer all succeed with the actual legacy proc.S CPU setup branches on both QEMU CPU models.",
+    "At first EL0 and clone/exec syscalls both39-bit translation regimes and TCR0x32b5593519 are observed despite the pristine48-bit initial identity map.",
+    "Runtime SCTLR0x3475591d differs from initial requested0x34f5d91d by SPAN/UCT bits. Common cpufeature.c explicitly clears these for PAN and CTR emulation.",
+    "This does not determine the hardware fault cause or exclude firmware, cache/TLB coherency, physical memory or other board-specific behavior."
+  ],
+  "limits": [
+    "Common boot head is unchanged, so initial SCTLR preservation before __cpu_setup is not modeled.",
+    "Pristine common boot IDMAP is48bits, while device IDMAP is39; normal kernel/user VA geometry is39. Initial TCR low T0SZ differs until common installs normal user TTBR0.",
+    "No Kirin, HHEE, board, framebuffer or hardware firmware is emulated."
+  ],
+  "immutable_baseline": {
+    "manifest": "work/kernel-ack-6.18/experiments/legacy-runtime/baseline/manifest.json",
+    "manifest_sha256": "f2eed3ad01aa067b668169cce19c6b58252cc9ef5564231bb9150d27dc4f016b",
+    "artifacts": {
+      "Image": {
+        "path": "work/kernel-ack-6.18/experiments/legacy-runtime/baseline/Image",
+        "sha256": "37789d7857720a601a35075e717bf57b92445ca87c01351be17b6b90ea87bf6f"
+      },
+      "Image.gz": {
+        "path": "work/kernel-ack-6.18/experiments/legacy-runtime/baseline/Image.gz",
+        "sha256": "841cdb7814c17452f18105e4ce22c87ea3b095fc694e0f478e3c16bb9029ee23"
+      },
+      "vmlinux": {
+        "path": "work/kernel-ack-6.18/experiments/legacy-runtime/baseline/vmlinux",
+        "sha256": "21d1f72ca4e8b9aba1a12de54b039f7e2cea3f36654c2a56dcd9ebd319685b04"
+      },
+      "System.map": {
+        "path": "work/kernel-ack-6.18/experiments/legacy-runtime/baseline/System.map",
+        "sha256": "6d206a9d61e289aff0a10dd17215e48f849bfe74b2401c2121e809e3c065e5ef"
+      },
+      "kernel.config": {
+        "path": "work/kernel-ack-6.18/experiments/legacy-runtime/baseline/kernel.config",
+        "sha256": "40f637d1e3176d843ce5184acaca7951e001b86d2cc7043629c1a604dcc3858b"
+      }
+    }
+  },
+  "report_scope": "Isolated work-only QEMU runtime with actual device proc.S branches; no physical-board fault reproduction or diagnosis.",
+  "evidence_report": {
+    "path": "work/kernel-ack-6.18/experiments/legacy-runtime/comparison-report.json",
+    "sha256": "7bde9758b23d7b17eee74857a7bd670a16717f52e29de2a7c0fad7617c7ddd69"
+  }
+}

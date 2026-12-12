@@ -1,0 +1,89 @@
+{
+  "status": "native_d2_rdma_linear_rgb_reconstruction_device_verified",
+  "boot_id": "8d6fc760-9ce8-4b15-8fd4-264fe361b735",
+  "kernel_build_id": "6e9542b78750c8902ad8848994b5db9a2fa6e213",
+  "kernel_sha256": "ef63910f30a3771ccfb9394944fe10159eae587450ae95658a6744afeeab9a60",
+  "kernel_notes_sha256": "e06374e419f71338d6c1dc16447176b9c4f4d745996eeef100e363b48b908658",
+  "boot_report": "reports/user-android17-261118121807381421.json",
+  "default": "LYA_RDMA follows LYA_DFC then MCTL/DPP default1; 0 disables. Accepted trial explicitly selected1; default changed afterward without runtime C changes.",
+  "source_comparison": [
+    "Execute actual HarmonyOS4 set_dma and old linear RDMA assignment body plus both actual register writers. Calculated geometry/address inputs are explicit full-screen fixtures, not the complete vendor composition/calculation pipeline.",
+    "Both17-write source packets match for two RGB control formats5/6 and two address/pitch fixtures:1440x3120 offsets0,0,359,3119, masks0, vertical size3119, linear RGB ctrl0x28/0x30, no tile/stretch stride, supplied address, pitch/16, CH_CTL0xf001.",
+    "13 native owned writes match the corresponding source subset. Two channel reset requests are deferred until shared channel blocks are reconstructed; native explicitly manages the channel programming/active read selector. Native leaves DMA_BUF_CTRL unchanged: actual source init/writer copies the deliberately seeded nonzero fixture0x01020304 unchanged. Both V501 writers omit DATA_NUM0 despite constructing its software value.",
+    "CH_CTL upper bits remain inherited. Native requires full installed value0xf001 before reprogramming it unchanged. This is not proof of a cold reset or ownership of those upper bits."
+  ],
+  "ownership_and_behavior": [
+    "Resume obtains the already physically validated, driver-owned immutable black framebuffer. Require its address to equal both the software scanout tracker and current RDMA address, nonsecure CH state, and global/physicalD2 stream21 SMMU bypass. Validate RGB control, aligned pitch/address, size and32-bit range before writes.",
+    "Reuse existing D2/SMMU mappings and MCTL owner. Existing stopped/drained LDI, IRQ gate, commit mutex and DSS power/clock/voltage leases guard programming. Take/check mutex, select programming reads, write/read back13 fields, restore active reads and verify release. DFC initialization follows RDMA.",
+    "Direct submission records its validated frame under the same commit lock. After completed frame and fresh successful NoC drain, compare all13 fields with that submitted frame, including changed address/pitch/format, rather than requiring old black-frame metadata.",
+    "No buffer/fence ownership change, resource release or channel reset is introduced. Sticky uncertainty retains existing buffers/resources."
+  ],
+  "host_validation": [
+    "Both actual assignment/writer traces agree on13 owned writes across control/address/pitch fixtures. Tests cover lost-geometry repair, dynamic first-frame replacement, stale active bank, dropped writes with differing modeled contents, all13 active-field corruption cases, malformed/unowned park, CH/security/SMMU guards, bank/mutex failures, readiness and sticky no-replay.",
+    "Existing DFC, panel fresh-drain guard, overlay staging/restoration and dependency rejection, direct-present ordering, ULPS, shell syntax and diff checks pass.24-job calibrated build, calibration comparison, full flash readback/reference restoration and protected persistent handoff pass."
+  ],
+  "device_validation": [
+    "Camera contact inspected: two dark intervals return to Settings and scrolling changes rows. Lit-start checked; brightness1003->0->1003 twice. SurfaceFlinger3081 unchanged, taint0. Startup and both wakes pass native RDMA programming and exact active-frame checks.",
+    "Root, boot UUID/kernel notes and Android boot_completed1 rechecked. Wi-Fi192.168.5.108, ping1.1.1.1 returned1/1 with0% loss. No captured RDMA/pipeline/DRM kernel-fault signatures."
+  ],
+  "limitations": [
+    "No shared channel reset, full DSS reset or injected hardware state-loss success is claimed. DMA buffer controls, CH_CTL upper bits, shared channel blocks and memory-interface configuration remain inherited. Source constructors/writers retaining state do not establish cold defaults.",
+    "Hardware evidence covers Android UI on this trial, not explicit all-format/pitch test patterns. Full geometry/address calculation and compressed/YUV/scaled paths are outside the source harness.",
+    "An attempted read-only reference snapshot could not read registers because stock /dev/mem is absent. No reference MMIO snapshot is claimed; no physical MMIO was written by that attempt.",
+    "USB/UFS PM guards remain. Integrated connected-WLAN suspend/recovery and final corruption/stutter acceptance remain open."
+  ],
+  "inputs": {
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/overlay/hisi_dss_rdma.c": "ec098cf81807481cc4c971e606b9b5352c0dfe2d437cbba82942176c979c4b30",
+    "work/reference/huawei-lya-harmony4/dfc-selected/Code_Opensource/kernel/drivers/hisi/ap/platform/kirin980/soc_dss_interface.h": "51eedcfdc744d98ffe71649a8f8555e7f38d7e39bd8ed5b37d09adb7c0c3a09e",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_overlay_utils.c": "09db90a8dbf5d75e9e9b2386d30fcb80ce3b33556ecdac0b481a86a1e2feb93f",
+    "work/kernel/source/drivers/hisi/ap/platform/kirin980/soc_dss_interface.h": "c6462025bf21cdf6d2abc5b0d000cb36a567336f93b8e4d3a820555f3a02776d",
+    "device/huawei/lya/ack/display/lya-boe-rdma.h": "a029c68814876403ab0cc2dc5758b631c2f1a603bd35fda974ee0edbbd477a73",
+    "device/huawei/lya/ack/display/lya-dss-panel.inc": "7356eebac56b0d6217a261facb7098ddffcf887188561f790d0e706312be9417",
+    "device/huawei/lya/ack/display/lya-dss-kms-direct.inc": "d951416740a7ac9c56cd3efe35c0bcbc1cc52918bfd3811adf588f9ec6b01a47",
+    "scripts/analyze_ack_rdma_init.py": "eeb16d502cc5a13165fd25fcd205044ec2cd8321eec40ad59531e6625d58b6bd",
+    "scripts/analyze_ack_hiace_init.py": "917083513bbb7bf1d56e824cc28862c5a4535045120abba688797d6709685afc",
+    "scripts/test_ack_boe_rdma.py": "47dbdfee12380784568d80d2d547ba8f46db089f38e364b40c503b833d491774",
+    "scripts/ack_unified_display_overlay.py": "c84f67b21e90eda80e9182a5aa70a54b39525c8f0cab1a3efcd64f2ab07cce4d",
+    "scripts/build_ack_unified_kernel.sh": "47b234de5398799e436615a7c2e494b98a6e673ad812934ee0f2ab8832eaa205",
+    "scripts/build_ack_wifi_kbuild_check.sh": "f3927e12b8ad352421af44b96867b151eafbd54008824dca298102747462e80b",
+    "scripts/test_ack_unified_display_overlay.py": "567fbfab57cd500cef6c9c1fae67ef0d0e646e7fc40634e39ffa4e611b118ac4"
+  },
+  "reference_return": {
+    "status": "verified_without_physical_assistance_or_host_reset",
+    "boot_id": "3a304ceb-d78e-4864-a80d-2c159f13cc15",
+    "root_uid": 0,
+    "boot_completed": 1,
+    "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+    "full_kernel_ramdisk_hashes": "matched",
+    "battery_capacity_percent": 100,
+    "battery_temperature_c": 32.0
+  },
+  "evidence": {
+    "reports/user-android17-261118121807381421.json": "6b8f1420679e7b45a01bd04fcca06e83d188e39d4aa00a8166bf85ccee673450",
+    "work/lya-wifi-private-build/user-261118121807381421-manifest.json": "819b749e0cef6a010180544395b3a563d13ae915682e241972e504fcabbc9115",
+    "work/display-reliability/rdma/android-start.log": "3f8cc5a6db10c25ec554236c22dc87fe6d5800ad38db6ff78e1dab3be2cb44ea",
+    "work/display-reliability/rdma/contact.jpg": "4246fa8f901ff34216f347dd657a556188f38af313d106c974e507f41718d940",
+    "work/display-reliability/rdma/cycles.mkv": "367eeedccef3ce6734d5ba7d4ed5e5db6a3ece714891547f0fd97858b0b0d122",
+    "work/display-reliability/rdma/cycles.mkv.capture.json": "f450733f1348e0fca2ced70e55e5182e494fbe5f42dba2a170e951a7a1865379",
+    "work/display-reliability/rdma/cycles.mkv.helper.log": "c9555fbeb06eaa2c3e786b9a42dad95642aa56c8fd756d6c5f175b7d3b9d0a39",
+    "work/display-reliability/rdma/cycles.sh": "694141d60e3149a049361b96e84aa3c92362323e96f05c2dea0d3db3310b2429",
+    "work/display-reliability/rdma/cycles.txt": "4c9303fe94868a3d610576171cb6ef7cc639dcba15d7b6646106ca18d1ced863",
+    "work/display-reliability/rdma/early-android.txt": "02ca23c2a1e34747557c12f35bf8acb83c455fb93b7c2d86c4da34faea826e6f",
+    "work/display-reliability/rdma/final-staging-tests.txt": "3641094ed65ebed5be12e6e88d5c16b63fbd9321745e40885d08dd6f20523868",
+    "work/display-reliability/rdma/host-tests.txt": "a00694cfc62609cf49389ea59b1e14af443a76a759d961ee0f9d4c56b691b066",
+    "work/display-reliability/rdma/initial-android-dmesg.txt": "1ee21700532c13c445d6d5003f33b7ed0363eda368838ebf987efd9eac24dbbc",
+    "work/display-reliability/rdma/initial-dmesg.txt": "973d77f817c25d2298bf72898c5841c943287f172dd27d21847764d2e25f57b8",
+    "work/display-reliability/rdma/initial-identity.txt": "05ed3fd5514c7462f34d5f1af752c689ca53dc2bee7a1090999dc559818c8153",
+    "work/display-reliability/rdma/initial-notes.bin": "e06374e419f71338d6c1dc16447176b9c4f4d745996eeef100e363b48b908658",
+    "work/display-reliability/rdma/post-dmesg.txt": "bc096f08d0c9c3e34a1428373e1f55ada2bfda6073585050b50f5d70f708c061",
+    "work/display-reliability/rdma/post.sh": "04518636faeae80fb4910dae030b7d97637a5dabff9d392cb6d175e741eab5e6",
+    "work/display-reliability/rdma/post.txt": "39425ff745d1006cfe3b37193794aacf13ce66b9b6712087210751f566c91c02",
+    "work/display-reliability/rdma/prepare.sh": "90d94abfa933e22477af41b0951caf95d96736a355b61c7992ed66be4bf0922d",
+    "work/display-reliability/rdma/prepare.txt": "c26d8865505d9fbafa416c9a415675e3413976e9edd710c057fa2b099ac8fa83",
+    "work/display-reliability/rdma/reference-config.txt": "5efdc8924885f7adebe3be8a34027d1ce26a3ac8dcd39e5acc899791c29bbf48",
+    "work/display-reliability/rdma/reference-return.txt": "09b712f1229fe0755d94ca531c1e4f751f53256dbfb41270bb0feeccab122551",
+    "work/display-reliability/rdma/return.sh": "6a778002d487d7f70cf313433c9d4587cf7ce2e273499bcddef99e160b2adf6d",
+    "work/display-reliability/rdma/return.txt": "8bc6b3bbd462ce9e13c8bcb1e7bdd7190a4116393b50fbce7cf39b93139a81aa",
+    "work/display-reliability/rdma/source-traces.json": "961b8597bb435d59bcc642e99f55dfcd4bcb7deb661a693248c638e803419521"
+  }
+}

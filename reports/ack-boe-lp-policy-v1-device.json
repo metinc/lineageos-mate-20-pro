@@ -1,0 +1,78 @@
+{
+  "boot_id": "ff67a9c1-248d-4c17-8c8e-71e6afdca3d5",
+  "kernel_build_id": "8785df2509994f08c43e55dd1af67762c4621ce2",
+  "kernel_sha256": "7b94af2332372493aff59fc350af0f3c611378d01cdc3227db2871f546d439d2",
+  "status": "v501_lp_policy_source_writes_and_device_readbacks_verified",
+  "boot_report": "reports/user-android17-261118094940566098.json",
+  "default": "LYA_DSS_LP_POLICY follows LYA_DPP_DBUF default1; 0 disables.",
+  "source_comparison": [
+    "Captured firmware config selects CONFIG_HISI_FB_V501. Both V501 overlay platform headers directly define CONFIG_DSS_LP_USED; absence from Kconfig is not a normal-policy selection.",
+    "Actual HarmonyOS4 and EMUI9 dss_lp_set_reg plus primary dss_inner_clk_pdp_enable(false) execute identical63-write/56-register traces under the applicable LP branch. Each compiles against its own Kirin980 register header.",
+    "Native table preserves repeated FBCD writes0→0xc and global, AIF, CMDLIST, SMMU/MIF/MCTL, channel, overlay and primary output clock policy."
+  ],
+  "ownership": [
+    "Panel owns an allowlisted DSS window; only source-policy offsets writable. Existing stopped/drained LDI, IRQ exclusion, commit mutex and strict DSS clock/power/voltage guards run before any policy MMIO.",
+    "Policy precedes native DPP/DBUF initialization; each write reads back and uncertain failure faults retained state. Final values checked after a fresh completed-frame/drain transaction.",
+    "No CRG clock, PLL, memory reset, calibration LUT, routing or fence release API is added. Clock/PM readbacks are not asserted to share DPP/DBUF active/programming shadow semantics."
+  ],
+  "host_validation": [
+    "Actual old/new source trace equality and native exact sequence; all63 dropped writes, each final-field mismatch, missing readiness, running LDI and sticky fault/no replay pass.",
+    "Panel readiness, DPP/DBUF and staging/restoration checks pass, plus shell syntax/diff checks. Calibrated24-job kernel build passed first attempt."
+  ],
+  "device_validation": [
+    "Android boot completion1; source-write checks and later policy readbacks passed startup and explicit wake cycles alongside DPP/DBUF active checks and native LDI/DSC/DSI/PHY restoration.",
+    "Two camera-verified off/on cycles and scrolling: brightness1003→0→1003 twice; Settings returned and changed rows after swipes. SurfaceFlinger PID3088 unchanged, kernel taint0, no captured kernel fault signatures.",
+    "Wi-Fi192.168.5.108, ping1.1.1.1 returned1/1 with0% loss."
+  ],
+  "limitations": [
+    "Boot-powered DSS with lifetime leases; post-processing/routing and full DSS reset remain incomplete. No domain/gate release.",
+    "Short screen cycles do not prove integrated suspend or final visual/stutter acceptance; reference optical controls also show bands/motion doubling."
+  ],
+  "inputs": {
+    "device/huawei/lya/ack/display/lya-boe-lp-policy.h": "7258c43b97906b4aea5afcf14478e11f64b7246291ad418f2e558a3b504d1dee",
+    "device/huawei/lya/ack/display/lya-dss-panel.inc": "3f2a7517d070704d81b2b43ca4e947c79c1205b321481f70c5d14c63b34a9a1d",
+    "scripts/test_ack_boe_lp_policy.py": "874d5e3055280e7bad3e913ceb630d535a2f5444770cccc7bd81e1e2ca721119",
+    "scripts/test_ack_panel_pipeline.py": "ddf06605a7c791c945386e929ccaf3112cae57319ddce917f223c2c35763b540",
+    "scripts/ack_unified_display_overlay.py": "0fd6b449a1bff300cdfc8047f2769f04663ea8ef83ba6588f79628db4c1522a4",
+    "scripts/build_ack_unified_kernel.sh": "f5a7a425f3ae75785fd8f55601b88c8b03d175f7ad35ee06c7406217aa3181ae",
+    "work/root-recovery-20261111/ufs-reference/config.gz": "923de3f95eaf52ceef302a6b994754acb90af443c1270045c88567bbd74323c3",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_dpe_utils_dssv501.c": "dcd5c4c2a1897e14a258ab58fcc8b1d803aa96edce922f03b40fe63902c5d9f2",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_overlay_utils_dssv501.h": "5969f36a4f34b5af29c0a0335ed9552027fec153a572a9d0c7134a97c4f0ab10",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_dpe_utils_dssv501.c": "e77f1472ac304cb051efbf5fa4af4113eb80328f93ef13d90547d3f92f277a79",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_overlay_utils_dssv501.h": "f02e79b54690e1ff908516e39299ed5d7744e09fe07b35ce17c2dafa32ba09e4",
+    "work/kernel/source/drivers/hisi/ap/platform/kirin980/soc_dss_interface.h": "c6462025bf21cdf6d2abc5b0d000cb36a567336f93b8e4d3a820555f3a02776d",
+    "work/reference/huawei-lya-harmony4/dfc-selected/Code_Opensource/kernel/drivers/hisi/ap/platform/kirin980/soc_dss_interface.h": "51eedcfdc744d98ffe71649a8f8555e7f38d7e39bd8ed5b37d09adb7c0c3a09e"
+  },
+  "reference_return": {
+    "status": "verified_without_physical_assistance_or_host_reset",
+    "boot_id": "38d7e7f3-aae8-4d9d-8f9d-12d435715fa6",
+    "root_uid": 0,
+    "boot_completed": 1,
+    "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+    "full_kernel_ramdisk_hashes": "matched",
+    "battery_capacity_percent": 100,
+    "battery_temperature_c": 34
+  },
+  "evidence": {
+    "work/display-reliability/lp-policy/android-start.log": "b1bedd20bc1bc9af92a71f4edf924730007b2f783ddd957d1b1ec61dc2403f68",
+    "work/display-reliability/lp-policy/contact.jpg": "d1fd8d2815dc394e3ea55759ae4d07199a826640b699b96e170376b03913999d",
+    "work/display-reliability/lp-policy/cycles.mkv": "a922fb0901133b982edc6da13f465f8b60e769d916a7ba68303d23117b9d7a72",
+    "work/display-reliability/lp-policy/cycles.mkv.capture.json": "6d7fb1276750f7b26713df009c95394e449141f3d211131637510d059602ab7b",
+    "work/display-reliability/lp-policy/cycles.mkv.helper.log": "c9dc7bb2cf9f7fda55528f1a385e9b228c8c4bc7cf5f4b085de2ab0e47ddfdde",
+    "work/display-reliability/lp-policy/cycles.mkv.supervisor.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "work/display-reliability/lp-policy/cycles.sh": "7f33743f4329be26138c48f98fe73260ffdfa7c1e232b4252613eadb99372449",
+    "work/display-reliability/lp-policy/cycles.txt": "d7f84332e96b3a09547cc1dff7b0299cd8593664fbe33899ca7b5917f3d3382c",
+    "work/display-reliability/lp-policy/extract.py": "623f97afb24359267b799e47f728b8b9996e8c23365e514354696c1b9c184185",
+    "work/display-reliability/lp-policy/initial-android-dmesg.txt": "a945a3e58dd486c9ba11dfe648e48ff8b2a130316029cab703270374484e80ad",
+    "work/display-reliability/lp-policy/native-dmesg.txt": "ce432ee491a69f054b789f69d8e01405b5f7a5c9305cf95cd013da363bd1df58",
+    "work/display-reliability/lp-policy/native-notes.bin": "29d24044c8e7fff91b2d2d59e689921a83ef14e9734eb290ed4ff082dbd69dc9",
+    "work/display-reliability/lp-policy/post-dmesg.txt": "c544a1074e176d06f26b8efd252c6b698a895fcee8482d9728673bf55aa77fb2",
+    "work/display-reliability/lp-policy/post.txt": "d66a8f22611fd36925aa74cc4849442acf86ea33725d5e9071aeb15b72b3eb55",
+    "work/display-reliability/lp-policy/reference-return.txt": "327918df7b7a2bad7d637971499167f9e9ec74876f86f1c501c7850d007591ef",
+    "work/display-reliability/lp-policy/source0.c": "4c312f1b3ef78c9087fc798809a38adb5cec3508d86567f29edb3c60aa43b99d",
+    "work/display-reliability/lp-policy/source0.trace": "bcaaa2329f01b46098d4786f6dfeac6a434b299f3aacb5b9313991c20142f46f",
+    "work/display-reliability/lp-policy/source1.c": "c4c8e80c9bea13dea9d0680875d0a9f805e5dea0bb0a2c6bee22c6938d7e22d0",
+    "work/display-reliability/lp-policy/source1.trace": "bcaaa2329f01b46098d4786f6dfeac6a434b299f3aacb5b9313991c20142f46f",
+    "work/display-reliability/lp-policy/startup-policy-dmesg.txt": "40927ee0d4a9a99ced957eba54e43822872618bb56c572c93f0e5b3df5ee5147"
+  }
+}

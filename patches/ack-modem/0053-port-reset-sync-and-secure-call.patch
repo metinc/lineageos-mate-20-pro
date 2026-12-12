@@ -1,0 +1,408 @@
+diff --git a/drivers/hisi/modem/include/drv/common/mdrv_sync_comm.h b/drivers/hisi/modem/include/drv/common/mdrv_sync_comm.h
+--- a/drivers/hisi/modem/include/drv/common/mdrv_sync_comm.h
++++ b/drivers/hisi/modem/include/drv/common/mdrv_sync_comm.h
+@@ -145,6 +145,9 @@
+ *
+ *****************************************************************************/
+ int mdrv_sync_give(SYNC_MODULE_E u32Module);
++#ifdef __KERNEL__
++int bsp_sync_reset(SYNC_MODULE_E module);
++#endif
+ 
+ #ifdef __cplusplus
+ }
+diff --git a/drivers/hisi/modem/drv/reset/reset_balong.c b/drivers/hisi/modem/drv/reset/reset_balong.c
+--- a/drivers/hisi/modem/drv/reset/reset_balong.c
++++ b/drivers/hisi/modem/drv/reset/reset_balong.c
+@@ -77,7 +77,6 @@
+ /*lint --e{746, 732, 516, 958, 666} */
+ static void __iomem *scbakdata13;
+ static atomic_t reset_init_started = ATOMIC_INIT(0);
+-extern int bsp_sync_reset(SYNC_MODULE_E u32Module);
+ static modem_reset_e modem_reset_fail_id = MODEM_RESET_DRV_ERR;
+ #define LPM3_RRPOC_ID HISI_RPROC_LPM3_MBX16
+ #define MODEM_POWER_TIMEOUT  (35000)
+@@ -438,6 +437,12 @@
+ 	s32 ret;
+ 	u32 ack_val = 0xff;
+ 
++	ret = bsp_sync_reset(SYNC_MODULE_RESET);
++	if (ret) {
++		reset_print_err("could not clear CCPU reset acknowledgement: %d\n", ret);
++		return ret;
++	}
++
+ 	/* 设置启动模式为C核单独复位 */
+ 	bsp_reset_bootflag_set(CCORE_IS_REBOOT);
+ 	g_modem_reset_ctrl.boot_mode = readl((volatile const void *)get_scbakdata13());
+@@ -445,7 +450,6 @@
+ 	reset_print_debug("(%d) set boot mode:0x%x\n", ++g_reset_debug.main_stage, g_modem_reset_ctrl.boot_mode);
+ 
+ 	/* 唤醒ccore */
+-    (void)bsp_sync_reset(SYNC_MODULE_RESET);
+ 	ret = bsp_ipc_int_send(IPC_CORE_CCORE, g_modem_reset_ctrl.ipc_send_irq_wakeup_ccore);
+ 	if(ret != 0)
+ 	{
+diff --git a/drivers/hisi/modem/drv/sync/sync_balong.c b/drivers/hisi/modem/drv/sync/sync_balong.c
+--- a/drivers/hisi/modem/drv/sync/sync_balong.c
++++ b/drivers/hisi/modem/drv/sync/sync_balong.c
+@@ -46,243 +46,116 @@
+  *
+  */
+ 
+-/*lint --e{537,718,746,958,959}*/
+-#ifdef __KERNEL__
+-#include <linux/time.h>
+ #include <linux/delay.h>
+-#endif
+-#include <osl_spinlock.h>
+-#include <osl_module.h>
++#include <linux/io.h>
++#include <linux/jiffies.h>
++#include <linux/module.h>
++#include <linux/spinlock.h>
+ #include <bsp_ipc.h>
++#include <bsp_print.h>
+ #include <bsp_shared_ddr.h>
+ #include <mdrv_sync.h>
+-#include <bsp_slice.h>
+-#include <bsp_hardtimer.h>
+-#include <bsp_print.h>
+ 
+-#undef THIS_MODU
+-#define THIS_MODU mod_sync
+-#define sync_print_err(fmt, ...)  (bsp_err(fmt, ##__VA_ARGS__))
+-#define SYNC_LOCK_ADDR           (SHM_BASE_ADDR+SHM_OFFSET_SYNC)
+-#define SYNC_STATE_ADDR         (SYNC_LOCK_ADDR + 0x30)
+-#ifdef __KERNEL__
+-#define SYNC_SLEEP(a) msleep(a*10)
+-#else
+-#define SYNC_SLEEP(a) taskDelay(a)
+-#endif
+-struct sync_control
++#define SYNC_STATE_OFFSET 0x30
++#define SYNC_POLL_MS 10
++
++static_assert(SYNC_MODULE_BUTT <= SYNC_STATE_OFFSET);
++static_assert(SYNC_STATE_OFFSET + SYNC_MODULE_BUTT <= SHM_SIZE_SYNC);
++static_assert(SHM_OFFSET_SYNC + SHM_SIZE_SYNC <= HI_SHARED_DDR_SIZE);
++static DEFINE_SPINLOCK(sync_lock);
++
++static u8 __iomem *sync_slot(SYNC_MODULE_E module)
+ {
+-	char *g_pSyncLock;
+-	char *g_pSyncState;
+-	spinlock_t lock;
+-};
+-	/*lint -save -e34 -e35*/
+-
+-struct sync_control sync_ctrl;
+-
+-static unsigned long  SyncSpinLock(void)
+-{
+-	unsigned long flag = 0;
+-	spin_lock_irqsave(&sync_ctrl.lock,flag);
+-	bsp_ipc_spin_lock(IPC_SEM_SYNC);
+-	return flag;
++	if ((unsigned int)module >= SYNC_MODULE_BUTT || !bsp_shared_mem_ready())
++		return NULL;
++	return (u8 __force __iomem *)SHM_BASE_ADDR + SHM_OFFSET_SYNC + module;
+ }
+ 
+-static void SyncSpinUnlock(unsigned long flag)
++/* The Linux callers supply timeouts in jiffies. A zero timeout waits indefinitely. */
++static bool sync_expired(unsigned long deadline, u32 timeout)
+ {
+-	bsp_ipc_spin_unlock(IPC_SEM_SYNC);
+-	spin_unlock_irqrestore(&sync_ctrl.lock,flag);
+-	return;
++	return timeout && time_after_eq(jiffies, deadline);
+ }
+ 
+-static void BSP_SYNC_Init(void)
++s32 mdrv_sync_lock(SYNC_MODULE_E module, u32 *state, u32 timeout)
+ {
+-    static int sync_init = false;
+-    if(!sync_init)
+-    {
+-        sync_ctrl.g_pSyncLock = (char*)SYNC_LOCK_ADDR;
+-	    sync_ctrl.g_pSyncState = (char*)SYNC_STATE_ADDR;
+-		spin_lock_init(&sync_ctrl.lock);
+-        sync_init = true;
+-    }
++	unsigned long deadline = jiffies + timeout;
++	u8 __iomem *slot = sync_slot(module);
++	unsigned long flags;
++
++	if (!slot || !state)
++		return BSP_ERROR;
++	for (;;) {
++		bool acquired = false;
++
++		spin_lock_irqsave(&sync_lock, flags);
++		if (!readb(slot) && !bsp_ipc_spin_trylock(IPC_SEM_SYNC)) {
++			if (!readb(slot)) {
++				writeb(1, slot);
++				wmb();
++				acquired = true;
++			}
++			bsp_ipc_spin_unlock(IPC_SEM_SYNC);
++		}
++		spin_unlock_irqrestore(&sync_lock, flags);
++		if (acquired) {
++			*state = readb(slot + SYNC_STATE_OFFSET);
++			return BSP_OK;
++		}
++		if (sync_expired(deadline, timeout))
++			return BSP_ERR_SYNC_TIMEOUT;
++		msleep(SYNC_POLL_MS);
++	}
+ }
+-/*****************************************************************************
+-* 函 数 名 : BSP_SYNC_Lock
+-*
+-* 功能描述: 锁定并查询模块的初始化状态
+-*
+-* 输入参数: u32Module     模块
+-*                         pState        状态指针
+-*                         u32TimeOut    超时值，0为永远等待；
+-*
+-* 输出参数: 无
+-*
+-* 返 回 值   : OK&ERROR
+-*
+-* 其它说明: 无
+-*
+-*****************************************************************************/
+-s32 mdrv_sync_lock(SYNC_MODULE_E u32Module, u32 *pState, u32 u32TimeOut)
++
++s32 mdrv_sync_unlock(SYNC_MODULE_E module, u32 state)
+ {
+-	unsigned long flag;
+-	u32 tick_end=0;
+-	u32 tick_begin=0;
+-	 BSP_SYNC_Init();
+-	if(!pState || (u32Module >= SYNC_MODULE_BUTT))
+-	{
+-		sync_print_err("BSP_SYNC_Lock, invalid param,(butt =0x%x, module=0x%x )or *pState is null\n",(u32)SYNC_MODULE_BUTT ,u32Module);
++	u8 __iomem *slot = sync_slot(module);
++
++	if (!slot)
+ 		return BSP_ERROR;
+-	}
+-	tick_begin = bsp_get_slice_value();
+-	tick_end = tick_begin + HI_TIMER_STAMP_CLK*u32TimeOut/100;
+-	/* 目前只是在usrAppInit中使用，单任务情况下，使用循环查询效率较高
+-       如果需要支持多任务，需要适当的让出CPU */
+-	for(;;)
+-	{
+-		if(!sync_ctrl.g_pSyncLock[u32Module])
+-		{
+-			flag = SyncSpinLock();
+-			if(!sync_ctrl.g_pSyncLock[u32Module])
+-			{
+-				sync_ctrl.g_pSyncLock[u32Module] = 1;
+-				cache_sync();
+-				SyncSpinUnlock(flag);
+-				break;
+-			}
+-			else
+-			{
+-				SyncSpinUnlock(flag);
+-			}
+-		}
+-		if(u32TimeOut)
+-		{
+-			if(bsp_get_slice_value()>tick_end)
+-			{
+-				sync_print_err("BSP_SYNC_Lock, timeout2, module=0x%x, u32TimeOut=0x%x\n", u32Module, u32TimeOut);
+-				return BSP_ERR_SYNC_TIMEOUT;
+-			}
+-		}
+-		SYNC_SLEEP(1);
+-	}
+-	/*lint -save -e571*/
+-	*pState = (u32)sync_ctrl.g_pSyncState[u32Module];
+-	/*lint -restore +e571*/
++	writeb((u8)state, slot + SYNC_STATE_OFFSET);
++	writeb(0, slot);
+ 	return BSP_OK;
+ }
+ 
++s32 mdrv_sync_wait(SYNC_MODULE_E module, u32 timeout)
++{
++	unsigned long deadline = jiffies + timeout;
++	u8 __iomem *slot = sync_slot(module);
+ 
+-/*****************************************************************************
+-* 函 数 名      : BSP_SYNC_UnLock
+-*
+-* 功能描述  : 解锁并更新模块初始化状态
+-*
+-* 输入参数  : u32Module     模块
+-*                           u32State       更新模块状态
+-*
+-* 输出参数  : 无
+-*
+-* 返 回 值      : OK&ERROR
+-*
+-* 其它说明  : 无
+-*
+-*****************************************************************************/
+-s32 mdrv_sync_unlock(SYNC_MODULE_E u32Module, u32 u32State)
+-{
+-	 BSP_SYNC_Init();
+-	if(u32Module >= SYNC_MODULE_BUTT)
+-	{
+-		sync_print_err("BSP_SYNC_UnLock, invalid param, module=0x%x\n", u32Module);
++	if (!slot)
+ 		return BSP_ERROR;
+-	}
+-	sync_ctrl.g_pSyncState[u32Module] = (char)u32State;
+-	sync_ctrl.g_pSyncLock[u32Module] = (char)0;
+-	return BSP_OK;
+-}
+-/*****************************************************************************
+-* 函 数 名     : BSP_SYNC_Wait
+-*
+-* 功能描述  : 从核等待主核操作完成函数
+-*
+-* 输入参数  : u32Module     模块
+-*                           u32TimeOut    超时值，0为永远等待；
+-*
+-* 输出参数  : 无
+-*
+-* 返 回 值      : OK&ERROR
+-*
+-* 其它说明  : 无
+-*
+-*****************************************************************************/
+-s32 mdrv_sync_wait(SYNC_MODULE_E u32Module, u32 u32TimeOut)
+-{
+-	u32 tick_begin = 0,tick_end = 0;
+-	 BSP_SYNC_Init();
+-
+-	if(u32Module >= SYNC_MODULE_BUTT)
+-	{
+-		sync_print_err("BSP_SYNC_UnLock, invalid param, module=0x%x\n", u32Module);
+-		return BSP_ERROR;
+-	}
+-	tick_begin = bsp_get_slice_value();
+-	tick_end = tick_begin + HI_TIMER_STAMP_CLK*u32TimeOut/100;
+-	for(;;)
+-	{
+-		if(sync_ctrl.g_pSyncState[u32Module])
+-		{
++	for (;;) {
++		if (readb(slot + SYNC_STATE_OFFSET))
+ 			return BSP_OK;
+-		}
+-		if(u32TimeOut)
+-		{
+-			if(bsp_get_slice_value()>tick_end)
+-			{
+-				sync_print_err("BSP_SYNC_Wait, timeout, module=0x%x, u32TimeOut=0x%x\n", u32Module, u32TimeOut);
+-				return BSP_ERR_SYNC_TIMEOUT;
+-			}
+-		}
+-		SYNC_SLEEP(1);
++		if (sync_expired(deadline, timeout))
++			return BSP_ERR_SYNC_TIMEOUT;
++		msleep(SYNC_POLL_MS);
+ 	}
+ }
+-/*****************************************************************************
+-* 函 数 名     : BSP_SYNC_Give
+-*
+-* 功能描述  : 主核通知从核主核操作已经完成
+-*
+-* 输入参数  :
+-* 输出参数  : 无
+-*
+-* 返 回 值     : OK&ERROR
+-*
+-* 其它说明  : 无
+-*
+-*****************************************************************************/
+-s32 mdrv_sync_give(SYNC_MODULE_E u32Module)
++
++static int sync_set_state(SYNC_MODULE_E module, u8 state)
+ {
+-	 BSP_SYNC_Init();
++	u8 __iomem *slot = sync_slot(module);
+ 
+-	if(u32Module >= SYNC_MODULE_BUTT)
+-	{
+-		sync_print_err("BSP_SYNC_Give, invalid param, module=0x%x\n", u32Module);
++	if (!slot)
+ 		return BSP_ERROR;
+-	}
+-	sync_ctrl.g_pSyncState[u32Module] = 1;
+-	cache_sync();
+-	return BSP_OK;
+-}
+-int bsp_sync_reset(SYNC_MODULE_E u32Module)
+-{
+-	BSP_SYNC_Init();
+-	if(u32Module >= SYNC_MODULE_BUTT)
+-	{
+-		sync_print_err("bsp_sync_reset, invalid param, module=0x%x\n", u32Module);
+-		return BSP_ERROR;
+-	}
+-	sync_ctrl.g_pSyncState[u32Module] = 0;
+-	cache_sync();
++	writeb(state, slot + SYNC_STATE_OFFSET);
++	wmb();
+ 	return BSP_OK;
+ }
+ 
+-/*lint -restore +e34 +e35*/
+-/*lint -save -e19*/
++s32 mdrv_sync_give(SYNC_MODULE_E module)
++{
++	return sync_set_state(module, 1);
++}
++
++int bsp_sync_reset(SYNC_MODULE_E module)
++{
++	return sync_set_state(module, 0);
++}
++
+ EXPORT_SYMBOL(mdrv_sync_lock);
+ EXPORT_SYMBOL(mdrv_sync_unlock);
+ EXPORT_SYMBOL(mdrv_sync_wait);
+diff --git a/drivers/hisi/modem/drv/sec_call/sec_call.c b/drivers/hisi/modem/drv/sec_call/sec_call.c
+--- a/drivers/hisi/modem/drv/sec_call/sec_call.c
++++ b/drivers/hisi/modem/drv/sec_call/sec_call.c
+@@ -52,7 +52,9 @@
+ #include <bsp_sec_call.h>
+ #include <bsp_print.h>
+ 
+-#ifdef CONFIG_TZDRIVER
++#if !defined(CONFIG_TZDRIVER) || !defined(CONFIG_KERNEL_CLIENT)
++#error "LYA modem secure calls require the TrustedCore kernel client"
++#endif
+ #include <teek_client_api.h>
+ #include <teek_client_id.h>
+ 
+@@ -131,7 +133,7 @@
+                             unsigned int   param)
+ {
+     TEEC_Result result;
+-    TEEC_Operation operation;
++    TEEC_Operation operation = {0};
+     unsigned int   origin;
+ 
+     operation.started = 1;
+@@ -194,11 +196,3 @@
+ 
+ EXPORT_SYMBOL(bsp_sec_call);
+ 
+-#else
+-int bsp_sec_call(FUNC_CMD_ID func_cmd, unsigned int param)
+-{
+-    bsp_err("bsp_sec_call is stub\n");
+-    return BSP_OK;
+-}
+-#endif
+-

@@ -1,0 +1,12 @@
+type lya_gnss_data_file, file_type, data_file_type;
+type sysfs_lya_gnss_lowpower, fs_type, sysfs_type;
+type sysfs_lya_gnss_info, fs_type, sysfs_type;
+
+allow hal_gnss_default lya_gnss_data_file:dir rw_dir_perms;
+allow hal_gnss_default lya_gnss_data_file:{ file sock_file } create_file_perms;
+allow hal_gnss_default self:unix_stream_socket connectto;
+allow hal_gnss_default sysfs_lya_gnss_lowpower:file rw_file_perms;
+allow hal_gnss_default sysfs_lya_gnss_info:file r_file_perms;
+# The stock receiver uses HIDL SensorManager for motion input.
+allow hal_gnss_default fwk_sensor_hwservice:hwservice_manager find;
+allow vendor_init sysfs_lya_gnss_lowpower:file setattr;

@@ -1,0 +1,11 @@
+--- a/drivers/hisi/modem/drv/loadm/load_image.c
++++ b/drivers/hisi/modem/drv/loadm/load_image.c
+@@ -510,6 +510,8 @@
+     operation.params[2].value.a = (u32)virt_to_phys(buf);/* 手机和MBB 兼容 */
+     operation.params[2].value.b = (u64)virt_to_phys(buf) >> 32;/* 手机和MBB 兼容 */
+     operation.params[3].value.a = size;
++    /* COPY_DATA carries a physical address in value parameters. */
++    dcache_clean_poc((unsigned long)buf, (unsigned long)buf + size);
+     result = TEEK_InvokeCommand(
+                 session,
+                 SECBOOT_CMD_ID_COPY_DATA_TYPE,

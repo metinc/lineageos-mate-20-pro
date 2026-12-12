@@ -1,0 +1,509 @@
+{
+  "status": "secure_loader_sequence_read_and_table_checks_passed",
+  "patched_source_sha256": "be1a036c7fa4db06ec4fb187bdac3c9c5e4ddf4a39959c7b102f2bb3316b73ad",
+  "object_sha256": "20e47a552df7fc595e429df8227259b2484e0890e506cf07c594bfcf81f5f2b9",
+  "external_teek_calls": [
+    "TEEK_CloseSession",
+    "TEEK_FinalizeContext",
+    "TEEK_InitializeContext",
+    "TEEK_InvokeCommand",
+    "TEEK_OpenSession"
+  ],
+  "commands_sha256": "3f25fd5b93d4c9a3abb3fb2082fe82195149eab715de23cbf043787f93890dbe",
+  "tests": {
+    "scripts/tests/ack_modem_loader_sequence_test.c": "e52f42027499831e60ca8fb0cdb2d505e59a5c30df9da682ee58a4d4621c6f0a",
+    "scripts/tests/ack_modem_loader_image_test.c": "11ca2e1da5428fedf431cd51686a510b37c3ca6b1313232a4f9d628fdc1e7642",
+    "scripts/tests/ack_modem_loader_files_test.c": "2f4f7934ac0e79f1a7e3d6bbd707becd7207d86ccca6c2aeff2179943e999c8d"
+  },
+  "extracted_sha256": {
+    "loader-sequence.inc": "9ccdb228458d66b4320fbef8e52b7abc69b8af8798cab9f864d3b9d9bc8b5fb2",
+    "loader-image.inc": "1eb1bb5363074871f5487bed94e0bcc15cee5bb519ec3bf4283768409a1e531b",
+    "loader-files.inc": "23f95b90b7235ae687512f458de9bc29d4e3beeff147cfc2ac7661ee84a2631b"
+  },
+  "compiler_sha256": "15261046b6ea9504da0ae57b9d65ebc869ab1942aecb1af2819762b9b5251957",
+  "results": [
+    {
+      "variant": "sequence-000",
+      "case": "success",
+      "result": "success passed"
+    },
+    {
+      "variant": "sequence-000",
+      "case": "tee",
+      "result": "tee passed"
+    },
+    {
+      "variant": "sequence-000",
+      "case": "reset",
+      "result": "reset passed"
+    },
+    {
+      "variant": "sequence-000",
+      "case": "nv",
+      "result": "nv passed"
+    },
+    {
+      "variant": "sequence-000",
+      "case": "dsp",
+      "result": "dsp passed"
+    },
+    {
+      "variant": "sequence-000",
+      "case": "modem",
+      "result": "modem passed"
+    },
+    {
+      "variant": "sequence-001",
+      "case": "success",
+      "result": "success passed"
+    },
+    {
+      "variant": "sequence-001",
+      "case": "tee",
+      "result": "tee passed"
+    },
+    {
+      "variant": "sequence-001",
+      "case": "reset",
+      "result": "reset passed"
+    },
+    {
+      "variant": "sequence-001",
+      "case": "nv",
+      "result": "nv passed"
+    },
+    {
+      "variant": "sequence-001",
+      "case": "dsp",
+      "result": "dsp passed"
+    },
+    {
+      "variant": "sequence-001",
+      "case": "modem",
+      "result": "modem passed"
+    },
+    {
+      "variant": "sequence-001",
+      "case": "cert",
+      "result": "cert passed"
+    },
+    {
+      "variant": "sequence-010",
+      "case": "success",
+      "result": "success passed"
+    },
+    {
+      "variant": "sequence-010",
+      "case": "tee",
+      "result": "tee passed"
+    },
+    {
+      "variant": "sequence-010",
+      "case": "reset",
+      "result": "reset passed"
+    },
+    {
+      "variant": "sequence-010",
+      "case": "nv",
+      "result": "nv passed"
+    },
+    {
+      "variant": "sequence-010",
+      "case": "dsp",
+      "result": "dsp passed"
+    },
+    {
+      "variant": "sequence-010",
+      "case": "modem",
+      "result": "modem passed"
+    },
+    {
+      "variant": "sequence-010",
+      "case": "dt",
+      "result": "dt passed"
+    },
+    {
+      "variant": "sequence-011",
+      "case": "success",
+      "result": "success passed"
+    },
+    {
+      "variant": "sequence-011",
+      "case": "tee",
+      "result": "tee passed"
+    },
+    {
+      "variant": "sequence-011",
+      "case": "reset",
+      "result": "reset passed"
+    },
+    {
+      "variant": "sequence-011",
+      "case": "nv",
+      "result": "nv passed"
+    },
+    {
+      "variant": "sequence-011",
+      "case": "dsp",
+      "result": "dsp passed"
+    },
+    {
+      "variant": "sequence-011",
+      "case": "modem",
+      "result": "modem passed"
+    },
+    {
+      "variant": "sequence-011",
+      "case": "dt",
+      "result": "dt passed"
+    },
+    {
+      "variant": "sequence-011",
+      "case": "cert",
+      "result": "cert passed"
+    },
+    {
+      "variant": "sequence-100",
+      "case": "success",
+      "result": "success passed"
+    },
+    {
+      "variant": "sequence-100",
+      "case": "tee",
+      "result": "tee passed"
+    },
+    {
+      "variant": "sequence-100",
+      "case": "reset",
+      "result": "reset passed"
+    },
+    {
+      "variant": "sequence-100",
+      "case": "nv",
+      "result": "nv passed"
+    },
+    {
+      "variant": "sequence-100",
+      "case": "dsp",
+      "result": "dsp passed"
+    },
+    {
+      "variant": "sequence-100",
+      "case": "modem",
+      "result": "modem passed"
+    },
+    {
+      "variant": "sequence-100",
+      "case": "metadata-read",
+      "result": "metadata-read passed"
+    },
+    {
+      "variant": "sequence-100",
+      "case": "metadata-write",
+      "result": "metadata-write passed"
+    },
+    {
+      "variant": "sequence-100",
+      "case": "modem-and-metadata-write",
+      "result": "modem-and-metadata-write passed"
+    },
+    {
+      "variant": "sequence-101",
+      "case": "success",
+      "result": "success passed"
+    },
+    {
+      "variant": "sequence-101",
+      "case": "tee",
+      "result": "tee passed"
+    },
+    {
+      "variant": "sequence-101",
+      "case": "reset",
+      "result": "reset passed"
+    },
+    {
+      "variant": "sequence-101",
+      "case": "nv",
+      "result": "nv passed"
+    },
+    {
+      "variant": "sequence-101",
+      "case": "dsp",
+      "result": "dsp passed"
+    },
+    {
+      "variant": "sequence-101",
+      "case": "modem",
+      "result": "modem passed"
+    },
+    {
+      "variant": "sequence-101",
+      "case": "metadata-read",
+      "result": "metadata-read passed"
+    },
+    {
+      "variant": "sequence-101",
+      "case": "metadata-write",
+      "result": "metadata-write passed"
+    },
+    {
+      "variant": "sequence-101",
+      "case": "modem-and-metadata-write",
+      "result": "modem-and-metadata-write passed"
+    },
+    {
+      "variant": "sequence-101",
+      "case": "cert",
+      "result": "cert passed"
+    },
+    {
+      "variant": "sequence-110",
+      "case": "success",
+      "result": "success passed"
+    },
+    {
+      "variant": "sequence-110",
+      "case": "tee",
+      "result": "tee passed"
+    },
+    {
+      "variant": "sequence-110",
+      "case": "reset",
+      "result": "reset passed"
+    },
+    {
+      "variant": "sequence-110",
+      "case": "nv",
+      "result": "nv passed"
+    },
+    {
+      "variant": "sequence-110",
+      "case": "dsp",
+      "result": "dsp passed"
+    },
+    {
+      "variant": "sequence-110",
+      "case": "modem",
+      "result": "modem passed"
+    },
+    {
+      "variant": "sequence-110",
+      "case": "metadata-read",
+      "result": "metadata-read passed"
+    },
+    {
+      "variant": "sequence-110",
+      "case": "metadata-write",
+      "result": "metadata-write passed"
+    },
+    {
+      "variant": "sequence-110",
+      "case": "modem-and-metadata-write",
+      "result": "modem-and-metadata-write passed"
+    },
+    {
+      "variant": "sequence-110",
+      "case": "dt",
+      "result": "dt passed"
+    },
+    {
+      "variant": "sequence-111",
+      "case": "success",
+      "result": "success passed"
+    },
+    {
+      "variant": "sequence-111",
+      "case": "tee",
+      "result": "tee passed"
+    },
+    {
+      "variant": "sequence-111",
+      "case": "reset",
+      "result": "reset passed"
+    },
+    {
+      "variant": "sequence-111",
+      "case": "nv",
+      "result": "nv passed"
+    },
+    {
+      "variant": "sequence-111",
+      "case": "dsp",
+      "result": "dsp passed"
+    },
+    {
+      "variant": "sequence-111",
+      "case": "modem",
+      "result": "modem passed"
+    },
+    {
+      "variant": "sequence-111",
+      "case": "metadata-read",
+      "result": "metadata-read passed"
+    },
+    {
+      "variant": "sequence-111",
+      "case": "metadata-write",
+      "result": "metadata-write passed"
+    },
+    {
+      "variant": "sequence-111",
+      "case": "modem-and-metadata-write",
+      "result": "modem-and-metadata-write passed"
+    },
+    {
+      "variant": "sequence-111",
+      "case": "dt",
+      "result": "dt passed"
+    },
+    {
+      "variant": "sequence-111",
+      "case": "cert",
+      "result": "cert passed"
+    },
+    {
+      "variant": "image",
+      "case": "success",
+      "result": "success passed"
+    },
+    {
+      "variant": "image",
+      "case": "unsigned",
+      "result": "unsigned passed"
+    },
+    {
+      "variant": "image",
+      "case": "vrl-zero",
+      "result": "vrl-zero passed"
+    },
+    {
+      "variant": "image",
+      "case": "vrl-short",
+      "result": "vrl-short passed"
+    },
+    {
+      "variant": "image",
+      "case": "vrl-error",
+      "result": "vrl-error passed"
+    },
+    {
+      "variant": "image",
+      "case": "vrl-transfer",
+      "result": "vrl-transfer passed"
+    },
+    {
+      "variant": "image",
+      "case": "data-zero",
+      "result": "data-zero passed"
+    },
+    {
+      "variant": "image",
+      "case": "data-short",
+      "result": "data-short passed"
+    },
+    {
+      "variant": "image",
+      "case": "data-error",
+      "result": "data-error passed"
+    },
+    {
+      "variant": "image",
+      "case": "data-transfer",
+      "result": "data-transfer passed"
+    },
+    {
+      "variant": "image",
+      "case": "verify",
+      "result": "verify passed"
+    },
+    {
+      "variant": "image",
+      "case": "empty",
+      "result": "empty passed"
+    },
+    {
+      "variant": "image",
+      "case": "stat-error",
+      "result": "stat-error passed"
+    },
+    {
+      "variant": "image",
+      "case": "oversize",
+      "result": "oversize passed"
+    },
+    {
+      "variant": "image",
+      "case": "override",
+      "result": "override passed"
+    },
+    {
+      "variant": "image",
+      "case": "segments",
+      "result": "segments passed"
+    },
+    {
+      "variant": "image",
+      "case": "no-buffer",
+      "result": "no-buffer passed"
+    },
+    {
+      "variant": "image",
+      "case": "cas",
+      "result": "cas passed"
+    },
+    {
+      "variant": "cold-placement",
+      "case": "cold-placement",
+      "result": "cold-placement passed"
+    },
+    {
+      "variant": "cold-placement",
+      "case": "cold-exact-fit",
+      "result": "cold-exact-fit passed"
+    },
+    {
+      "variant": "cold-placement",
+      "case": "cold-overflow",
+      "result": "cold-overflow passed"
+    },
+    {
+      "variant": "cold-placement",
+      "case": "cold-transfer",
+      "result": "cold-transfer passed"
+    },
+    {
+      "variant": "files",
+      "case": "read-only-and-signed",
+      "result": "Signed image selection and direct VFS read checks passed"
+    }
+  ],
+  "required_secure_modes_rejected_when_missing": [
+    "CONFIG_TZDRIVER",
+    "CONFIG_KERNEL_CLIENT",
+    "CONFIG_HISI_SECBOOT_IMG",
+    "CONFIG_LOAD_SEC_IMAGE"
+  ],
+  "stock_module_sha256": "8a0c8ff94045c5356a9378a8708bcfa3eab443a5c17c7d156cd8760a442f88bd",
+  "compared_firmware_image_ids": [
+    0,
+    1,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+  ],
+  "firmware_regions_match_stock": true,
+  "dsp_address": "0x29b00000",
+  "dsp_region_size": "0x800000",
+  "limitations": [
+    "Host firmware/TEE/file stand-ins; no actual authentication, modem startup or boot on ACK.",
+    "Object-only table comparison covers required image IDs, not the entire newer secure-image ABI.",
+    "DTB short-read changes are compiled; live DTB parsing remains unverified.",
+    "TrustedCore and private NV/NVE storage still require a full kernel link and a device trial."
+  ]
+}

@@ -1,0 +1,48 @@
+--- a/arch/arm64/Kconfig
++++ b/arch/arm64/Kconfig
+@@ -2564,6 +2564,11 @@
+ config HUAWEI_LYA_DIAG
+ 	bool "Huawei LYA early diagnostic text console"
+ 	depends on ARCH_HISI && ARM64_4K_PAGES
++	select GENERIC_BUILTIN_DTB
+ 	help
+ 	  Diagnostic-only support for the measured LYA BOE boot display.
+ 	  Requires preserved logo RAM and no native display driver handoff.
++
++config BUILTIN_DTB_NAME
++	string
++	default "hisilicon/kirin980-lya-screen" if HUAWEI_LYA_DIAG
+--- a/arch/arm64/kernel/setup.c
++++ b/arch/arm64/kernel/setup.c
+@@ -293,6 +293,8 @@
+ 	lya_screen_console_init();
+ 	pr_notice("LYA ACK: FDT scan BEGIN\n");
+ 
++	if (IS_ENABLED(CONFIG_HUAWEI_LYA_DIAG))
++		__fdt_pointer = __pa_symbol(__dtb_start);
+ 	setup_machine_fdt(__fdt_pointer);
+ 	pr_notice("LYA ACK: FDT scan OK\n");
+ 
+--- a/arch/arm64/kernel/head.S
++++ b/arch/arm64/kernel/head.S
+@@ -60,7 +60,12 @@
+ 	 */
+ 	efi_signature_nop			// special NOP to identity as PE/COFF executable
+ 	b	primary_entry			// branch to kernel start, magic
++	/* Huawei LYA loads at 0x80000; PI mappings preserve this offset. */
++#ifdef CONFIG_HUAWEI_LYA_DIAG
++	.quad	0x80000
++#else
+ 	.quad	0				// Image load offset from start of RAM, little-endian
++#endif
+ 	le64sym	_kernel_size_le			// Effective size of kernel image, little-endian
+ 	le64sym	_kernel_flags_le		// Informative flags, little-endian
+ 	.quad	0				// reserved
+--- a/arch/arm64/boot/dts/hisilicon/Makefile
++++ b/arch/arm64/boot/dts/hisilicon/Makefile
+@@ -6,3 +6,5 @@
+ dtb-$(CONFIG_ARCH_HISI) += hip05-d02.dtb
+ dtb-$(CONFIG_ARCH_HISI) += hip06-d03.dtb
+ dtb-$(CONFIG_ARCH_HISI) += hip07-d05.dtb
++
++dtb-$(CONFIG_HUAWEI_LYA_DIAG) += kirin980-lya-screen.dtb

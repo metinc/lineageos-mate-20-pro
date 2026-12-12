@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/include/ "kirin980-lya-ufs-resources.dts"
+
+/ {
+	reserved-memory {
+		lya_display_logo: logo-buffer@36500000 {
+		};
+	};
+	boot-display@e8650000 {
+		compatible = "huawei,lya-boot-display";
+		reg = <0 0xe8650000 0 0x1000>, <0 0xe867d000 0 0x1000>;
+		reg-names = "rdma", "refresh";
+		memory-region = <&lya_display_logo>;
+		huawei,retain-boot-pipeline;
+	};
+};

@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: GPL-2.0-only
+load("//build/kernel/kleaf:kernel.bzl", "kernel_build")
+
+package(default_visibility = ["//visibility:public"])
+
+# QEMU virt only: unchanged ACK plus the phone's Android BPF options.
+# Uses a separately supplied dummy-USB initramfs with disposable test keys.
+# This target is never accepted by the Huawei image packager.
+kernel_build(
+    name = "lya_runtime_bpf_test",
+    srcs = ["//common:common_kernel_sources"],
+    outs = ["Image", "Image.gz", "System.map", "vmlinux"],
+    arch = "arm64",
+    check_defconfig = "match",
+    defconfig = "//devices/huawei/lya:lya_early_defconfig",
+    post_defconfig_fragments = [
+        "runtime-bpf.fragment",
+    ],
+    make_goals = ["Image", "Image.gz"],
+    makefile = "//common:Makefile",
+)
+
+# Separate outputs preserve the 48-bit control while testing the phone's VA size.
+kernel_build(
+    name = "lya_runtime_bpf_39_test",
+    srcs = ["//common:common_kernel_sources"],
+    outs = ["Image", "Image.gz", "System.map", "vmlinux"],
+    arch = "arm64",
+    check_defconfig = "match",
+    defconfig = "//devices/huawei/lya:lya_early_defconfig",
+    post_defconfig_fragments = ["runtime-bpf.fragment", "runtime-39.fragment"],
+    make_goals = ["Image", "Image.gz"],
+    makefile = "//common:Makefile",
+)
+
+# QEMU control for the LYA data-static-key port; Huawei drivers/HVCs stay off.
+kernel_build(
+    name = "lya_runtime_bpf_data_39_test",
+    srcs = ["//keymint-kernel:common_kernel_sources"],
+    outs = ["Image", "Image.gz", "System.map", "vmlinux"],
+    arch = "arm64",
+    check_defconfig = "match",
+    defconfig = "//devices/huawei/lya:lya_early_defconfig",
+    post_defconfig_fragments = [
+        "runtime-bpf.fragment",
+        "runtime-39.fragment",
+        "runtime-data-keys.fragment",
+    ],
+    make_goals = ["Image", "Image.gz"],
+    makefile = "//keymint-kernel:Makefile",
+)

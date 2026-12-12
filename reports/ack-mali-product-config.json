@@ -1,0 +1,22 @@
+{
+  "status": "evaluated_mali_product_configuration_verified_not_image_built",
+  "inputs": {
+    "work/ack-mali-product-dump.txt": "94f6a582ce8e4d6e1296eed9fe1d8379cfd41724de1d0fdd447682e576727278",
+    "work/ack-base-product-dump.txt": "c9038304a83556312ce8a0c13186747ba7cef72517957f2f11d4f3e9bfd56bec",
+    "scripts/check_ack_mali_product_config.py": "2b811e3bc850712566abbcdae649b481ba537b912f6dbdd21797836957ff216e",
+    "device/huawei/lya_ack/lineage_lya_ack_mali_gapps.mk": "3900f67d3de12036046e60550a84845b9051ed6728f17d3a37faa7c487e482bc",
+    "device/huawei/lya_ack/BoardConfig.mk": "d20b4a656af75cde4c05aa92ff953e16699a4446db837df6bf3e3bc8154afcbb"
+  },
+  "system_properties": [
+    "ro.hardware.egl=mesa",
+    "ro.hardware.vulkan=pastel",
+    "ro.surface_flinger.max_frame_buffer_acquired_buffers=4",
+    "drm.gpu.vendor_name=panfrost",
+    "debug.renderengine.backend=skiaglthreaded"
+  ],
+  "vendor_image_size_bytes": 1115684864,
+  "limitations": [
+    "Property and module selection do not prove a complete bootable image.",
+    "Requires the experimental four-slot DSS kernel and staged Mesa artifacts."
+  ]
+}

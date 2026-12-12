@@ -1,0 +1,352 @@
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_emmc.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_emmc.c
+@@ -48,8 +48,14 @@
+ 
+ 
++#include <linux/cred.h>
+ #include <linux/err.h>
++#include <linux/file.h>
++#include <linux/fs.h>
++#include <linux/mutex.h>
++#include <linux/namei.h>
++#include <linux/overflow.h>
++#include <linux/sizes.h>
+ #include <product_config.h>
+ #include <securec.h>
+-#include <bsp_blk.h>
+ #include "nv_file.h"
+ #include "nv_ctrl.h"
+@@ -70,11 +76,110 @@
+ 
+ static struct nv_global_ctrl_stru g_emmc_info = {};
+-u32 nv_storage_read(const char *part_name, loff_t part_offset, void *data_buf, size_t data_len);
+-u32 nv_storage_write(const char *part_name, loff_t part_offset, void *data_buf, size_t data_len);
++/* Measured LYA raw NV partitions, each with its own private backing. */
++static const struct {
++	const char *label;
++	const char *filename;
++	loff_t size;
++} nv_backings[] = {
++	{ NV_BACK_SEC_NAME, "modemnvm_backup.raw", SZ_16M },
++	{ NV_DLOAD_SEC_NAME, "modemnvm_update.raw", SZ_16M },
++	{ NV_DLOAD_CUST_SEC_NAME, "modemnvm_cust.raw", SZ_16M },
++	{ NV_DEF_SEC_NAME, "modemnvm_factory.raw", SZ_16M },
++#ifdef BSP_CONFIG_PHONE_TYPE
++	{ NV_COLD_SEC_NAME, "modem_patch_nv.raw", SZ_4M },
++#endif
++};
++
++static struct file *nv_files[ARRAY_SIZE(nv_backings)];
++static DEFINE_MUTEX(nv_files_lock);
++static bool nv_files_ready;
++
++bool nv_private_storage_ready(void)
++{
++	return smp_load_acquire(&nv_files_ready);
++}
++
++static int nv_private_index(const char *label)
++{
++	unsigned int i;
++
++	if (!label)
++		return -EINVAL;
++	for (i = 0; i < ARRAY_SIZE(nv_backings); i++)
++		if (!strcmp(label, nv_backings[i].label))
++			return i;
++	return -ENOENT;
++}
++
++static struct file *nv_open_backing(const struct path *root, const char *name,
++				    loff_t size)
++{
++	struct path path;
++	struct inode *inode;
++	struct file *file;
++	int ret;
++
++	ret = vfs_path_lookup(root->dentry, root->mnt, name,
++			      LOOKUP_NO_SYMLINKS | LOOKUP_NO_XDEV, &path);
++	if (ret)
++		return ERR_PTR(ret);
++
++	inode = d_inode(path.dentry);
++	if (!S_ISREG(inode->i_mode) || !uid_eq(inode->i_uid, GLOBAL_ROOT_UID) ||
++	    (inode->i_mode & 0077) || inode->i_nlink != 1 || IS_ENCRYPTED(inode) ||
++	    i_size_read(inode) != size || path.mnt != root->mnt) {
++		file = ERR_PTR(-EINVAL);
++	} else {
++		file = dentry_open(&path, O_RDWR | O_LARGEFILE, current_cred());
++	}
++	path_put(&path);
++	return file;
++}
++
++/* The handoff must supply the verified, pinned private userdata directory.
++ * Keep the opened files across mount detachment and kernel worker calls.
++ */
++int nv_private_storage_init(const struct path *root)
++{
++	const struct inode *dir = d_inode(root->dentry);
++	unsigned int i = 0;
++	int ret = 0;
++
++	if (!S_ISDIR(dir->i_mode) || !uid_eq(dir->i_uid, GLOBAL_ROOT_UID) ||
++	    (dir->i_mode & 0077) || IS_ENCRYPTED(dir))
++		return -EINVAL;
++
++	mutex_lock(&nv_files_lock);
++	if (nv_files_ready) {
++		ret = -EALREADY;
++		goto unlock;
++	}
++	for (; i < ARRAY_SIZE(nv_files); i++) {
++		struct file *file = nv_open_backing(root, nv_backings[i].filename,
++						    nv_backings[i].size);
++
++		if (IS_ERR(file)) {
++			ret = PTR_ERR(file);
++			goto unwind;
++		}
++		nv_files[i] = file;
++	}
++	smp_store_release(&nv_files_ready, true);
++	goto unlock;
++
++unwind:
++	while (i) {
++		fput(nv_files[--i]);
++		nv_files[i] = NULL;
++	}
++unlock:
++	mutex_unlock(&nv_files_lock);
++	return ret;
++}
+ 
+ /*
+  *get file info in back ,default,nvdload
+  */
+-u32 nv_sec_file_info_init(const s8* name, nv_file_map_s* sec_info)
++static u32 nv_sec_file_info_init(const s8* name, nv_file_map_s* sec_info)
+ {
+     u32 ret;
+@@ -136,5 +241,5 @@
+ }
+ 
+-u32 nv_dload_file_info_init(const s8* name, nv_file_map_s* sec_info)
++static u32 nv_dload_file_info_init(const s8* name, nv_file_map_s* sec_info)
+ {
+     u32 ret;
+@@ -170,5 +275,5 @@
+ }
+ 
+-u32 nv_get_dload_nv_info(u32* offset,u32* len)
++static u32 nv_get_dload_nv_info(u32* offset,u32* len)
+ {
+     if(g_emmc_info.dload_nv.magic_num == NV_FILE_EXIST)
+@@ -184,5 +289,5 @@
+ }
+ 
+-u32 nv_get_dload_nvcust_info(u32* offset,u32* len)
++static u32 nv_get_dload_nvcust_info(u32* offset,u32* len)
+ {
+     if(g_emmc_info.dload_nvcust.magic_num == NV_FILE_EXIST)
+@@ -519,5 +624,5 @@
+ u32 nv_emmc_remove(const s8* path)
+ {
+-    u32 ret = NV_ERROR;
++    int ret;
+     struct nv_emmc_file_header_stru* fd = NULL;
+     u32 i;
+@@ -538,4 +643,11 @@
+     }
+ 
++    /* The reference eMMC erase hook only clears the in-memory index. */
++    if (!nv_private_storage_ready())
++        return (u32)-ENODEV;
++    ret = nv_private_index(fd->name);
++    if (ret < 0)
++        return (u32)ret;
++
+     switch(fd->emmc_type)
+     {
+@@ -556,11 +668,4 @@
+         default:
+             return BSP_ERR_NV_INVALID_PARAM;
+-    }
+-
+-    ret = (u32)bsp_blk_erase(fd->name);
+-    if(ret)
+-    {
+-        nv_printf("erase %s err!ret=0x%x.\n",fd->name,ret);
+-        return ret;
+     }
+ 
+@@ -652,37 +757,60 @@
+ }
+ 
+-u32 nv_storage_read(const char *part_name, loff_t part_offset, void *data_buf, size_t data_len)
+-{
+-#ifdef BSP_CONFIG_PHONE_TYPE
+-        return(u32)bsp_blk_read(part_name,part_offset,data_buf,data_len);
+-#else
+-    if(!strncmp(part_name, NV_DLOAD_SEC_NAME, sizeof(NV_DLOAD_SEC_NAME))
+-        || !strncmp(part_name, NV_DLOAD_CUST_SEC_NAME, sizeof(NV_DLOAD_CUST_SEC_NAME)))
+-    {
+-        return (u32)bsp_blk_read(part_name,(part_offset + NV_SEC_VRL_SIZE),data_buf,data_len);
+-    }
+-    else
+-    {
+-        return(u32)bsp_blk_read(part_name,part_offset,data_buf,data_len);
+-    }
++static int nv_storage_io(const char *label, loff_t offset, void *buffer,
++			 size_t length, bool write)
++{
++	int index = nv_private_index(label);
++	struct file *file;
++	ssize_t transferred;
++	loff_t capacity;
++	int ret;
++
++	if (index < 0)
++		return index;
++	if (offset < 0 || !buffer)
++		return -EINVAL;
++#ifndef BSP_CONFIG_PHONE_TYPE
++	if ((!strcmp(label, NV_DLOAD_SEC_NAME) || !strcmp(label, NV_DLOAD_CUST_SEC_NAME)) &&
++	    check_add_overflow(offset, (loff_t)NV_SEC_VRL_SIZE, &offset))
++		return -EOVERFLOW;
+ #endif
+-}
+-
+-u32 nv_storage_write(const char *part_name, loff_t part_offset, void *data_buf, size_t data_len)
+-{
+-#ifdef BSP_CONFIG_PHONE_TYPE
+-        return(u32)bsp_blk_write(part_name,part_offset,data_buf,data_len);
+-#else
+-    if(!strncmp(part_name, NV_DLOAD_SEC_NAME, sizeof(NV_DLOAD_SEC_NAME))
+-        || !strncmp(part_name, NV_DLOAD_CUST_SEC_NAME, sizeof(NV_DLOAD_CUST_SEC_NAME)))
+-    {
+-        return (u32)bsp_blk_write(part_name,(part_offset + NV_SEC_VRL_SIZE),data_buf,data_len);
+-    }
+-    else
+-    {
+-        return(u32)bsp_blk_write(part_name,part_offset,data_buf,data_len);
+-    }
+-#endif
+-}
+-
+-
++	capacity = nv_backings[index].size;
++	if (offset > capacity || length > (u64)(capacity - offset))
++		return -ERANGE;
++
++	mutex_lock(&nv_files_lock);
++	if (!nv_files_ready) {
++		ret = -ENODEV;
++		goto out;
++	}
++	file = nv_files[index];
++	if (i_size_read(file_inode(file)) != capacity) {
++		ret = -EIO;
++		goto out;
++	}
++
++	if (write)
++		transferred = kernel_write(file, buffer, length, &offset);
++	else
++		transferred = kernel_read(file, buffer, length, &offset);
++
++	if (transferred < 0)
++		ret = transferred;
++	else if (transferred != length)
++		ret = -EIO;
++	else
++		ret = write ? vfs_fsync(file, 0) : 0;
++out:
++	mutex_unlock(&nv_files_lock);
++	return ret;
++}
++
++u32 nv_storage_read(const char *label, loff_t offset, void *buffer, size_t length)
++{
++	return (u32)nv_storage_io(label, offset, buffer, length, false);
++}
++
++u32 nv_storage_write(const char *label, loff_t offset, void *buffer, size_t length)
++{
++	return (u32)nv_storage_io(label, offset, buffer, length, true);
++}
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_file.h
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_file.h
+@@ -244,4 +244,7 @@
+ u32   nv_emmc_access(const s8 * path, s32 mode);
+ u32   nv_emmc_update_info(const s8* path);
++struct path;
++int nv_private_storage_init(const struct path *root);
++bool nv_private_storage_ready(void);
+ u32 nv_storage_read(const char *part_name, loff_t part_offset, void *data_buf, size_t data_len);
+ u32 nv_storage_write(const char *part_name, loff_t part_offset, void *data_buf, size_t data_len);
+--- a/drivers/hisi/modem/drv/sec_nvim/nv_base.c
++++ b/drivers/hisi/modem/drv/sec_nvim/nv_base.c
+@@ -906,52 +906,4 @@
+ }
+ 
+-void modem_nv_delay(void)
+-{
+-    u32  blk_size;
+-    char *blk_label;
+-    int i, ret = -1;
+-
+-
+-    /*最长等待时长10s*/
+-    for(i=0;i<10;i++)
+-    {
+-        nv_printf("modem nv wait for nv block device %d s\n",i);
+-
+-        blk_label = (char*)NV_BACK_SEC_NAME;
+-        ret = bsp_blk_size(blk_label, &blk_size);
+-        if (ret) {
+-            nv_taskdelay(1000);
+-            nv_printf("get block device %s fail\n", blk_label);
+-            continue;
+-        }
+-        nv_printf("%s block size is 0x%x.\n", blk_label, blk_size);
+-        blk_label = (char*)NV_DLOAD_SEC_NAME;
+-        ret = bsp_blk_size(blk_label, &blk_size);
+-        if (ret) {
+-            nv_taskdelay(1000);
+-            nv_printf("get block device %s fail\n", blk_label);
+-            continue;
+-        }
+-
+-        blk_label = (char*)NV_DLOAD_CUST_SEC_NAME;
+-        ret = bsp_blk_size(blk_label, &blk_size);
+-        if (ret) {
+-            nv_taskdelay(1000);
+-            nv_printf("get block device %s fail\n", blk_label);
+-            continue;
+-        }
+-
+-        blk_label = (char*)NV_DEF_SEC_NAME;
+-        ret = bsp_blk_size(blk_label, &blk_size);
+-        if (ret) {
+-            nv_taskdelay(1000);
+-            nv_printf("get block device %s fail\n", blk_label);
+-            continue;
+-        }
+-
+-        return;
+-    }
+-}
+-
+ /*lint -save -e715*//*715表示入参dev未使用*/
+ static int  modem_nv_probe(struct platform_device *dev)
+@@ -962,5 +914,6 @@
+     g_nv_ctrl.opState = NV_IDLE_STATE;
+ 
+-    modem_nv_delay();
++    if (!nv_private_storage_ready())
++        return -ENODEV;
+ 
+     /* coverity[Event check_return] *//* coverity[Event unchecked_value] */

@@ -1,0 +1,74 @@
+{
+  "boot_id": "b915688e-45bf-4fff-8623-2f82da012e54",
+  "kernel_build_id": "d0f36f9fdf6b617a8410d4dd08708b2a43ef3bbc",
+  "kernel_sha256": "bbf45013b6e37fe6e7f578757af0d5ecad247be5c1b57b809e2e00f4263a400e",
+  "status": "dss_private_ccf_tree_device_verified_with_lifetime_pins",
+  "boot_report": "reports/user-android17-261118093030082849.json",
+  "default": "LYA_DSS_CLOCKS=1 in unified wrapper; 0 disables.",
+  "ownership": [
+    "MEDIA1 power broker owns13 private CCF nodes after parent power/votes are held. One node per shared branch; existing SYSBUS CCF parent obtained via checked consumer API instead of duplicating its physical divider.",
+    "Installed EDC/MMBUF one-hot mux selections and dividers freeze at registration. Only PPLL0/PPLL2 branches supported; unsupported selectors fail without reparenting or nominal rate substitution.",
+    "Gate fields adopt fully-on state without pulses or use source W1S/hiword enables with bounded latch/status checks. Every node retains an extra parent reference; no gate disable, rate change, reset or domain release.",
+    "Each panel sleep/wake power check revalidates the frozen configuration, every gate and current CCF rate before restoring display fields. LDI remains under its existing clock/voltage owner."
+  ],
+  "source_comparison": [
+    "HarmonyOS4 and EMUI9 dpe_common_clk_enable use MMBUF→AXI→PCLK, then dpe_inner_clk_enable EDC/pixel. Private CCF dependencies implement parents before leaves.",
+    "All13 descriptors are checked against installed DT clock graph and newer register definitions; shared MMBUF and peripheral NoC branches are represented once."
+  ],
+  "host_validation": [
+    "Actual callbacks: all13 gate adoption/enables, neighboring-bit preservation, retained parent pins, each stuck gate and sticky no-write failure, frozen mux/divider drift, parent and readiness errors, rate division.",
+    "Descriptor and common source-order checks, DSS power-chain test and staging/restoration tests pass. Calibrated24-job kernel build passed on first attempt; shell syntax and diff checks pass."
+  ],
+  "device_validation": [
+    "Android boot completion1; initial config edc0x84 (PPLL0 /5), mmbuf0x3c02 (PPLL0 /16), peripheral divider4. All gates/rates verified, faulted0.",
+    "EDC331999999Hz, MMBUF103749999Hz, DSS PCLK237142856Hz; repeated sleep/wake clock checks succeeded.",
+    "Two camera-verified off/on cycles and scrolling: brightness1003→0→1003 twice, Settings returned and rows changed after swipes. SurfaceFlinger PID3071 unchanged, kernel taint0, no captured kernel fault signatures.",
+    "Wi-Fi192.168.5.108, ping1.1.1.1 returned1/1 with0% loss."
+  ],
+  "limitations": [
+    "Boot-powered DSS with lifetime clock/power pins; no cold DSS reset or clock/power release. DPP/DBUF and remaining cold pipeline initialization still not integrated.",
+    "Short cycling does not prove integrated suspend or corruption/stutter acceptance. Camera motion/bands require reference-controlled analysis.",
+    "clk_summary debug file was unavailable. No validation claim relies on that read."
+  ],
+  "inputs": {
+    "device/huawei/lya/ack/display/lya-dss-clocks.inc": "b9c6028a69f09694a7e3c4affe7d7def2c6c9c3f708ac91249d08d6667af9d65",
+    "device/huawei/lya/ack/display/lya-dss-power.c": "b37395ca0b364e04a2dc25b7a4c639c6f3558b474ebe5d9849161eddc7cd2642",
+    "device/huawei/lya/ack/usb/lya-usb-gates.c": "4884fdbf08d3e379501ef9249759b167eadc6ef3a83f0ccac8b5a65cc5c02bcd",
+    "device/huawei/lya/ack/usb/lya-usb-gates.h": "d52d6b95d1212c3966e8154df17a1ab21b727f168881b3c994962740fa9825cb",
+    "scripts/test_ack_dss_clocks.py": "377941a21ec4e9551a9f5b786d3971671175fe68a09bff536290c65b731e1140",
+    "scripts/ack_unified_display_overlay.py": "835c1bad29efa96d754b236817e435001d9d43943eabea81d98c7b90ba1c0987",
+    "scripts/build_ack_unified_kernel.sh": "2769ee75bfca915e56dbc5da39a723f584a15ea1d04b3e93dd20df4a5c8a4856",
+    "reports/ack-dss-clock-contract.json": "aba7769513aeda393ec913f0ebf23b197d5fa356fd37056a140f2dfb47a4a9f5",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_dpe.c": "083eab5afd040217e47d32ff450dd77cb1514c14fb5f48ff22d2c5cfbc522b59",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_dpe.c": "498b2d4479bc606e7f18cc6499a05157dff0d6242a85377c9851c4eb33de6a0b"
+  },
+  "reference_return": {
+    "status": "verified_without_physical_assistance_or_host_reset",
+    "boot_id": "ad43a94f-a55f-418d-a5ce-5b3529d8ec37",
+    "root_uid": 0,
+    "boot_completed": 1,
+    "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+    "full_kernel_ramdisk_hashes": "matched",
+    "battery_capacity_percent": 100,
+    "battery_temperature_c": 33
+  },
+  "evidence": {
+    "work/display-reliability/dss-clocks/android-start.log": "ab1116bec8e082e32ae145b79995b07fc0308c75a556d9e3f87c88175d0ea85a",
+    "work/display-reliability/dss-clocks/clk-summary.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "work/display-reliability/dss-clocks/contact.jpg": "eaa457b4f30c72c6f218ee649d6d6283b8bb1725033bb004bc7aabe50abe483e",
+    "work/display-reliability/dss-clocks/cycles.mkv": "6330caccc408f2b46f6bc8125087c94a861f5f8165fb38c28c3afc2678a36b6c",
+    "work/display-reliability/dss-clocks/cycles.mkv.capture.json": "6da1e8cc495e121c6539e7b83d53b987ed1ecf81f9aa67ffa78cf5af0a6cbdd2",
+    "work/display-reliability/dss-clocks/cycles.mkv.helper.log": "90224b6d32f48c881c11a8f67303c77befd95acfb02bdd4cc79d10ced57b18e4",
+    "work/display-reliability/dss-clocks/cycles.mkv.supervisor.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "work/display-reliability/dss-clocks/cycles.sh": "488c9e0e17c369d8f6099b234a345dcd4ebcd2bd3edfb8e74492d1aa1f96e1ab",
+    "work/display-reliability/dss-clocks/cycles.txt": "7bca0f4a1f5c14c02e4529beb9db5607644b27521e0a2af6242c58d516fed80b",
+    "work/display-reliability/dss-clocks/dtc-stderr.txt": "671c9bbadf91a59d789404d136b6a3ad43f2efa619e8c63cfc2177708445dfc4",
+    "work/display-reliability/dss-clocks/emui9-clock.dtb": "59d2a22c9388e37a8f144d70083ada3043578e29465372f6e0cf61f5b2cd17d8",
+    "work/display-reliability/dss-clocks/emui9-clock.dts": "efa7bf7b9e0add8ef839ca98de0879df4c1514aac7347fbe68c22fc0853a3f0f",
+    "work/display-reliability/dss-clocks/native-dmesg.txt": "22db2def3fd4487715326fc376f02b4b75451551ae990c25611bb361310593b2",
+    "work/display-reliability/dss-clocks/native-notes.bin": "c63bd7b12ebacd52a4b2c8e9d6bcc5705a9630afc49067695f1bac1b184f73ea",
+    "work/display-reliability/dss-clocks/post-dmesg.txt": "1d7ba4a03b582b29cc97bc90fe48cf64b3f264c4181ef40d08f97b9e3b534a0f",
+    "work/display-reliability/dss-clocks/post.txt": "22615144f0fe5ddff7e88db5bd4886926c504e7738b5b8cf9b8db719cd1ff1b1",
+    "work/display-reliability/dss-clocks/reference-return.txt": "2db0a50053906e452e4026f243667c4b134a484d28713fd6d1f8c0b62709df6c"
+  }
+}

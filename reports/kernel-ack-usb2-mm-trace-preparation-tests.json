@@ -1,0 +1,219 @@
+{
+  "status": "passed_preparation_scope_and_negative_tests",
+  "cases": [
+    {
+      "name": "actual73-source_series",
+      "result": "accepted"
+    },
+    {
+      "name": "extra_patch",
+      "result": "rejected"
+    },
+    {
+      "name": "changed_old_patch",
+      "result": "rejected"
+    },
+    {
+      "name": "changed_copy",
+      "result": "rejected"
+    },
+    {
+      "name": "changed_generated",
+      "result": "rejected"
+    },
+    {
+      "name": "extra_source",
+      "result": "rejected"
+    },
+    {
+      "name": "missing_source",
+      "result": "rejected"
+    },
+    {
+      "name": "unrelated_source_change",
+      "result": "rejected"
+    },
+    {
+      "name": "wrong_patch19",
+      "result": "rejected"
+    },
+    {
+      "name": "runtime_change",
+      "result": "rejected"
+    },
+    {
+      "name": "fatal_proof_change",
+      "result": "rejected"
+    },
+    {
+      "name": "baseline_identity_change",
+      "result": "rejected"
+    },
+    {
+      "name": "actual_patch19_scope",
+      "result": "accepted"
+    },
+    {
+      "name": "extra_file_header",
+      "result": "rejected"
+    },
+    {
+      "name": "duplicate_file_header",
+      "result": "rejected"
+    },
+    {
+      "name": "deleted_file_header",
+      "result": "rejected"
+    },
+    {
+      "name": "wrong_new_file_origin",
+      "result": "rejected"
+    },
+    {
+      "name": "exact_historical_fatal_body",
+      "result": "accepted"
+    },
+    {
+      "name": "missing_dump",
+      "result": "rejected"
+    },
+    {
+      "name": "duplicate_dump",
+      "result": "rejected"
+    },
+    {
+      "name": "changed_old_body",
+      "result": "rejected"
+    },
+    {
+      "name": "historical_helper_proof_explicit_scope",
+      "result": "accepted"
+    },
+    {
+      "name": "old_helper_proof_not_relabelled_new_source",
+      "result": "rejected"
+    },
+    {
+      "name": "exact_fault_config_no_new_policy",
+      "result": "accepted"
+    },
+    {
+      "name": "extra_cmdline",
+      "result": "rejected"
+    },
+    {
+      "name": "AFDBM_enable",
+      "result": "rejected"
+    },
+    {
+      "name": "missing_exception_trace",
+      "result": "rejected"
+    },
+    {
+      "name": "actual_tracked_host_proof",
+      "result": "accepted"
+    },
+    {
+      "name": "host_wrong_core",
+      "result": "rejected"
+    },
+    {
+      "name": "host_wrong_header",
+      "result": "rejected"
+    },
+    {
+      "name": "host_missing_sanitizer",
+      "result": "rejected"
+    },
+    {
+      "name": "host_low_coverage",
+      "result": "rejected"
+    },
+    {
+      "name": "host_guard_missing",
+      "result": "rejected"
+    },
+    {
+      "name": "host_wrong_hook",
+      "result": "rejected"
+    },
+    {
+      "name": "host_outside_test_root",
+      "result": "rejected"
+    },
+    {
+      "name": "system_wrong_status",
+      "result": "rejected"
+    },
+    {
+      "name": "system_wrong_scope",
+      "result": "rejected"
+    },
+    {
+      "name": "system_wrong_sources",
+      "result": "rejected"
+    },
+    {
+      "name": "system_hardware_claim",
+      "result": "rejected"
+    },
+    {
+      "name": "genuine_system_proof_all26_checks",
+      "result": "accepted"
+    },
+    {
+      "name": "system_new_completion_check_false",
+      "result": "rejected"
+    },
+    {
+      "name": "system_new_asid_check_false",
+      "result": "rejected"
+    },
+    {
+      "name": "system_nonzero_exit",
+      "result": "rejected"
+    },
+    {
+      "name": "system_forced_termination",
+      "result": "rejected"
+    },
+    {
+      "name": "system_wrong_kernel_command",
+      "result": "rejected"
+    },
+    {
+      "name": "system_log_changed",
+      "result": "rejected"
+    },
+    {
+      "name": "system_record_overflow",
+      "result": "rejected"
+    },
+    {
+      "name": "system_live_word_change",
+      "result": "rejected"
+    },
+    {
+      "name": "system_check_missing",
+      "result": "rejected"
+    },
+    {
+      "name": "system_reanalysis_original_changed",
+      "result": "rejected"
+    },
+    {
+      "name": "system_reanalysis_new_execution",
+      "result": "rejected"
+    }
+  ],
+  "case_count": 51,
+  "preparer_sha256": "8414a46ef5b1af0c5e1136519fa245b65e332de07466d2c83b18f2b8d8ef8842",
+  "test_script_sha256": "edf23739031f0c5b60f725c0485d89ad3f18b8b24e46b3c667ebc9e205140c75",
+  "no_artifacts_packaged": true,
+  "no_device_actions": true,
+  "system_positive_gate": "passed genuine26-check system proof; no synthetic success claimed",
+  "system_proof_identity": {
+    "report": "work/kernel-ack-6.18/mm-isolation-prototype/tests/system/report.json",
+    "report_sha256": "2265bbd762746756916db33aacb72581f56238ba74246f1519f76ca4443189eb"
+  }
+}

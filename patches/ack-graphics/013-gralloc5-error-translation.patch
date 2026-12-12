@@ -1,0 +1,20 @@
+diff --git a/libs/ui/Gralloc5.cpp b/libs/ui/Gralloc5.cpp
+--- a/libs/ui/Gralloc5.cpp
++++ b/libs/ui/Gralloc5.cpp
+@@ -611,7 +611,15 @@
+     auto status = mMapper->v5.lock(bufferHandle, usage, bounds, acquireFence, outData);
+ 
+     ALOGW_IF(status != AIMAPPER_ERROR_NONE, "lock(%p, ...) failed: %d", bufferHandle, status);
+-    return static_cast<status_t>(status);
++    switch (status) {
++        case AIMAPPER_ERROR_NONE: return OK;
++        case AIMAPPER_ERROR_BAD_DESCRIPTOR:
++        case AIMAPPER_ERROR_BAD_VALUE: return BAD_VALUE;
++        case AIMAPPER_ERROR_BAD_BUFFER: return BAD_TYPE;
++        case AIMAPPER_ERROR_NO_RESOURCES: return NO_MEMORY;
++        case AIMAPPER_ERROR_UNSUPPORTED: return INVALID_OPERATION;
++        default: return UNKNOWN_ERROR;
++    }
+ }
+ 
+ status_t Gralloc5Mapper::lock(buffer_handle_t bufferHandle, uint64_t usage, const Rect &bounds,

@@ -1,0 +1,603 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-11-08T20:40:17.860179+00:00",
+  "purpose": "Bounded prerequisites audit for genuine ARM64 BPF JIT and privileged JIT symbol reporting on the Mate20Pro Huawei 4.9 integration tree.",
+  "scope": {
+    "read_only_source_config_device": true,
+    "new_files_only": [
+      "reports/kernel-bpf-jit-prerequisites.json",
+      "work/kernel-bpf-jit/reference/"
+    ],
+    "implementation_done": false,
+    "hardware_test_done": false,
+    "exhaustive_security_audit": false,
+    "limitations": [
+      "This audit does not certify the Huawei verifier or ARM64 JIT safe for arbitrary untrusted programs.",
+      "Comparing the existing instruction emitter with final Linux 4.9 stable does not establish full Android 17 BPF support.",
+      "Program types, socket-reference verifier rules, modern ISA, BTF, ring buffer, hooks, and loader version gates remain separate requirements.",
+      "Metadata patch 0009 and the current configuration are not changed by this audit."
+    ]
+  },
+  "revisions": {
+    "huawei_integration_base": {
+      "commit": "e8787d9a77f81aa0a4a65e7b6ff18b12322b553d",
+      "working_tree_note": "Includes local feature patches; input hashes below identify reviewed contents."
+    },
+    "connectivity": {
+      "commit": "7c04d866538e6f689823b769fb5c1e614ca0e295"
+    },
+    "pinned_huawei_4_14_reference": {
+      "repo": "https://github.com/Huawei-Dev/android_kernel_huawei_kirin980.git",
+      "commit": "48bda3e412ba343d546382a5f8dc02a00cbaef99",
+      "note": "This reference contains newer BPF core backports. It is a design reference, not a patch source to copy wholesale."
+    },
+    "linux_4_9_stable": {
+      "repo": "https://github.com/gregkh/linux.git",
+      "tag": "v4.9.337",
+      "resolved_commit": "87a72e81764d2fc5411706c551462d61cdb97660"
+    },
+    "linux_5_10_stable": {
+      "repo": "https://github.com/gregkh/linux.git",
+      "tag": "v5.10.274",
+      "resolved_commit": "3a323bc22b881a5bdc1646080f93f5ecb22850bf"
+    }
+  },
+  "current_state": {
+    "CONFIG_BPF_JIT": false,
+    "CONFIG_HAVE_EBPF_JIT": true,
+    "CONFIG_KALLSYMS": true,
+    "CONFIG_HUAWEI_HIDESYMS": true,
+    "jit_compilation_active": false,
+    "jit_program_metadata_length": 0,
+    "note": "Patch 0009 records image_size when ARM64 JIT actually succeeds. With the present configuration, truthful jited_prog_len remains zero.",
+    "evidence": [
+      {
+        "path": "work/kernel-screen-log/out/.config",
+        "lines": [
+          1211,
+          1287,
+          197,
+          5906
+        ],
+        "note": "Relevant configuration flags."
+      },
+      {
+        "path": "work/kernel-screen-log/kernel/source/arch/arm64/net/bpf_jit_comp.c",
+        "lines": [
+          907,
+          908,
+          909,
+          910
+        ],
+        "note": "Publish actual JIT entry, jited flag and aux->jited_len=image_size only on successful compilation."
+      }
+    ]
+  },
+  "actual_loader_contract": {
+    "selected_api_full": 3700,
+    "selected_release": "Android 17 / 26Q2 / CP2A",
+    "minimum_kernel_for_selected_release": "5.10",
+    "version_gates": [
+      {
+        "release": "S/T",
+        "minimum": "4.9",
+        "exit": 3
+      },
+      {
+        "release": "U",
+        "minimum": "4.14",
+        "exit": 4
+      },
+      {
+        "release": "V",
+        "minimum": "4.19",
+        "exit": 5
+      },
+      {
+        "release": "25Q2",
+        "minimum": "5.4",
+        "exit": 6
+      },
+      {
+        "release": "25Q4",
+        "minimum": "5.10",
+        "exit": 7
+      },
+      {
+        "release": "26Q4",
+        "minimum": "5.15",
+        "exit": 7
+      }
+    ],
+    "gate_order_note": "Version checks run before the JIT sysctl writes. A genuine 4.9 kernel on this Android release fails earlier; implementing JIT does not remove that blocker.",
+    "sysctls": [
+      {
+        "path": "/proc/sys/net/core/bpf_jit_enable",
+        "value": "1\n",
+        "condition": "isAtLeastU",
+        "failure_exit": 24,
+        "current_status": "Not exposed while CONFIG_BPF_JIT is disabled; a real ARM64 compiler exists."
+      },
+      {
+        "path": "/proc/sys/net/core/bpf_jit_kallsyms",
+        "value": "1\n",
+        "condition": "isAtLeastU",
+        "failure_exit": 25,
+        "current_status": "Missing variable, sysctl and symbol machinery; merely enabling CONFIG_BPF_JIT does not add it."
+      },
+      {
+        "path": "/proc/sys/net/core/bpf_jit_harden",
+        "value": null,
+        "condition": null,
+        "failure_exit": null,
+        "current_status": "Existing constant blinding and sysctl are compiled only with JIT. This loader has no write to this knob."
+      },
+      {
+        "path": "/proc/sys/kernel/unprivileged_bpf_disabled",
+        "value": "0\n",
+        "condition": "runningAsRoot",
+        "failure_exit": 23,
+        "fatal_condition": "Write failure is fatal only on reported kernel >=5.13."
+      }
+    ],
+    "harden_search_scope": "No bpf_jit_harden write found in the selected Connectivity source or searched Android init .rc files; not a claim about every possible external init modification.",
+    "validate_program": {
+      "skip_condition": "Reported kernel <4.14 returns success before metadata checks.",
+      "required_fields": [
+        "id",
+        "jited_prog_len",
+        "xlated_prog_len"
+      ],
+      "jit_required_condition": "Reported kernel >=4.14 and api_level_full >=NETBPFLOAD_25Q2_VER",
+      "zero_jit_length_result": "-ENOTSUP",
+      "inference": "For the intended supported Android 17 loader path, successful verified-but-interpreted fallback is insufficient; each loaded program needs actual JIT machine code."
+    },
+    "evidence": [
+      {
+        "path": "work/android/packages/modules/Connectivity/bpf/loader/NetBpfLoad.cpp",
+        "lines": [
+          979,
+          980,
+          1005,
+          1007
+        ],
+        "note": "validateProg conditions and genuine JIT-length requirement."
+      },
+      {
+        "path": "work/android/packages/modules/Connectivity/bpf/loader/NetBpfLoad.cpp",
+        "lines": [
+          1551,
+          1557,
+          1564,
+          1571,
+          1578,
+          1584
+        ],
+        "note": "Version gates including future 26Q4."
+      },
+      {
+        "path": "work/android/packages/modules/Connectivity/bpf/loader/NetBpfLoad.cpp",
+        "lines": [
+          1734,
+          1742,
+          1745,
+          1757,
+          1762
+        ],
+        "note": "Root/unprivileged toggle and required JIT sysctl writes."
+      },
+      {
+        "path": "docs/android17-bpf-contract.md",
+        "lines": [
+          13,
+          14
+        ],
+        "note": "Selected API37/26Q2 release requires the 5.10 path."
+      }
+    ]
+  },
+  "confirmed_missing_fixes": [
+    {
+      "priority": "required_before_enabling_jit",
+      "name": "ARM64 tail-call index truncation and unsigned bounds",
+      "upstream_commit": "16338a9b3ac30740d49f5dfed81bac0ffa53b9c7",
+      "linux_4_9_backport": "54c6d01b1a4fa674e70da842fef95382044dc1e4",
+      "primary_url": "https://github.com/torvalds/linux/commit/16338a9b3ac30740d49f5dfed81bac0ffa53b9c7",
+      "current_evidence": {
+        "path": "work/kernel-screen-log/kernel/source/arch/arm64/net/bpf_jit_comp.c",
+        "lines": [
+          234,
+          235,
+          236,
+          237,
+          244,
+          246
+        ],
+        "note": "Missing MOV32 index truncation; signed GE/GT checks where stable uses unsigned CS/HI."
+      },
+      "required_change": "Truncate r3 to 32 bits before comparison/address calculation and use unsigned max_entries/tail-count conditions.",
+      "comparison": "Relative to final 4.9 stable, this is the only instruction-emitter semantic difference in the entire bpf_jit_comp.c. Other file changes are placement/default of bpf_jit_enable and the local actual jited_len field. bpf_jit.h is byte-identical."
+    },
+    {
+      "priority": "resource_accounting_before_hardened_jit_regression",
+      "name": "Program reallocation memlock charge accounting",
+      "upstream_commit": "5ccb071e97fbd9ffe623a0d3977cc6d013bee93c",
+      "primary_url": "https://github.com/torvalds/linux/commit/5ccb071e97fbd9ffe623a0d3977cc6d013bee93c",
+      "current_evidence": {
+        "path": "work/kernel-screen-log/kernel/source/kernel/bpf/core.c",
+        "lines": [
+          102,
+          114,
+          120
+        ],
+        "note": "Program page count can grow without charging the delta."
+      },
+      "consequence": "Verifier rewrites and JIT constant blinding may cross page boundaries; later uncharge based on the larger page count can underflow accounting. This defect also exists without JIT.",
+      "required_change": "Use the stable helpers to charge growth and roll back failed allocations, including the nullable-user classic-BPF path and blinding failure cleanup."
+    },
+    {
+      "priority": "resource_limit_before_enabling_unprivileged_jit",
+      "name": "Global executable BPF JIT allocation budget",
+      "upstream_commit": "ede95a63b5e84ddeea6b0c473b36ab8bfd8c6ce3",
+      "primary_url": "https://github.com/torvalds/linux/commit/ede95a63b5e84ddeea6b0c473b36ab8bfd8c6ce3",
+      "current_evidence": {
+        "path": "work/kernel-screen-log/kernel/source/kernel/bpf/core.c",
+        "lines": [
+          211,
+          226,
+          243
+        ],
+        "note": "Current JIT allocation/free uses module memory without a global BPF executable-memory charge."
+      },
+      "required_change": "Adapt final 4.9 stable bpf_jit_limit accounting, bounds and allocation-failure rollback. Privileged requests still count but may exceed the unprivileged ceiling.",
+      "reason": "The intended Android loader enables unprivileged BPF; resource exhaustion becomes material when JIT is enabled."
+    }
+  ],
+  "other_observed_stable_difference": {
+    "path": "work/kernel-screen-log/kernel/source/kernel/bpf/core.c",
+    "symbol": "bpf_internal_load_pointer_neg_helper",
+    "finding": "Final 4.9 stable checks skb_mac_header_was_set() before the SKF_LL_OFF path; Huawei source lacks this check.",
+    "status": "Observed outside the narrow JIT emitter change. Audit and backport separately; this report does not claim all stable verifier/interpreter fixes are present."
+  },
+  "genuine_kallsyms_port": {
+    "feasible_as_bounded_port": true,
+    "whole_verifier_replacement_required_for_existing_accepted_isa": false,
+    "required_parts": [
+      "Actual JIT symbol extent and tag-derived name for privileged-loaded eBPF programs.",
+      "RCU-protected enumeration list and latch-tree address lookup; include/linux/rbtree_latch.h already exists.",
+      "A real bpf_jit_kallsyms control with range 0..1, restricted access and no-op-free observable enumeration.",
+      "Integrate BPF symbols into kernel/kallsyms.c enumeration and address lookup without weakening existing %pK or CONFIG_HUAWEI_HIDESYMS behavior.",
+      "Honor harden!=0 by disabling user-visible JIT symbol export; harden range 0..2 should be validated.",
+      "Preserve JIT enable modes and restrict raw debug dump mode; Linux 5.10.274 provides CAP_SYS_ADMIN/restricted handlers as a reference."
+    ],
+    "lifetime_rules": [
+      "Initialize each list/tree object including clone/reallocation paths.",
+      "Publish symbols before bpf_prog_new_fd(): another thread may close a newly installed FD before BPF_PROG_LOAD returns.",
+      "After program ID publication, use reference-counted bpf_prog_put on failure because GET_FD_BY_ID may already hold another reference.",
+      "Remove symbol visibility before scheduling RCU free; retain storage through the grace period.",
+      "Register only privileged-loaded real JIT programs; classic BPF and interpreter fallback are not exported as JIT programs."
+    ],
+    "lifetime_primary_fix": {
+      "commit": "c751798aa224fadc5124b49eeb38fb468c0fa039",
+      "subject": "bpf: fix use after free in prog symbol exposure",
+      "url": "https://github.com/torvalds/linux/commit/c751798aa224fadc5124b49eeb38fb468c0fa039"
+    },
+    "excluded_newer_features": [
+      "BTF function names",
+      "BPF-to-BPF subprogram symbol sets",
+      "trampolines",
+      "JIT exception tables",
+      "newer verifier and ISA imports"
+    ],
+    "evidence": [
+      {
+        "path": "work/kernel-4.14-review/source/kernel/bpf/core.c",
+        "lines": [
+          540,
+          553,
+          594,
+          623,
+          627,
+          653,
+          664,
+          677,
+          690,
+          756
+        ],
+        "note": "Existing complete implementation demonstrates symbol naming, tree/list ownership, privilege filtering and RCU read paths."
+      },
+      {
+        "path": "work/kernel-4.14-review/source/include/linux/filter.h",
+        "lines": [
+          1148,
+          1153
+        ],
+        "note": "bpf_jit_kallsyms_enabled disables export when hardening is enabled."
+      },
+      {
+        "path": "work/kernel-4.14-review/source/kernel/bpf/syscall.c",
+        "lines": [
+          1751,
+          1759,
+          2238,
+          2246,
+          2255,
+          2259,
+          2261
+        ],
+        "note": "Remove before RCU free; add before FD publication; put on exposed-object failure."
+      },
+      {
+        "path": "work/kernel-screen-log/kernel/source/kernel/kallsyms.c",
+        "lines": [
+          515,
+          557,
+          608,
+          622,
+          626
+        ],
+        "note": "Old iterator has no BPF position and existing Huawei and %pK policies must remain."
+      },
+      {
+        "path": "work/kernel-bpf-jit/reference/linux-v5.10.274/net/core/sysctl_net_core.c",
+        "lines": [
+          266,
+          292,
+          388,
+          403,
+          412,
+          422
+        ],
+        "note": "Primary stable restricted sysctl handler and supported ranges reference."
+      }
+    ]
+  },
+  "modern_arm64_jit_comparison": {
+    "reference": "work/kernel-bpf-jit/reference/linux-v5.10.274/arch/arm64/net/bpf_jit_comp.c",
+    "findings": [
+      "Linux 5.10.274 and the pinned 4.14 Huawei reference contain the tail-call truncation/unsigned fix.",
+      "Linux 5.10 has BPF_JMP32 translation and bpf_jit_get_func_addr-based call handling absent from this Huawei 4.9 emitter.",
+      "Modern verifier/ISA acceptance must remain aligned with both interpreter and JIT; copying the new emitter alone is not a correct Android17 port."
+    ],
+    "evidence_lines": [
+      269,
+      289,
+      291,
+      713,
+      779,
+      815
+    ]
+  },
+  "recommended_next_bounded_step": [
+    "Complete the current metadata-only hardware step with CONFIG_BPF_JIT unchanged.",
+    "Prepare separately reviewable JIT prerequisite changes for the confirmed tail-call fix, memlock reallocation accounting and executable-memory budget.",
+    "Port actual privileged JIT kallsyms registration, lookup and teardown using the existing tag/metadata and the proven lifecycle order; no dummy sysctl.",
+    "Only after those reviews, build a separate candidate with CONFIG_BPF_JIT=y while retaining interpreter fallback and keeping BPF_JIT_ALWAYS_ON disabled for initial comparison.",
+    "Validate the existing accepted BPF instruction/helper subset in interpreter, normal JIT and hardened JIT modes before widening verifier support or changing loader gates."
+  ],
+  "priority_validation": [
+    "Host/emulator regression of generated ARM64 tail-call code: index 0, max_entries-1, max_entries, 0x80000000, 0xffffffff and values with nonzero high 32 bits; compare interpreter u32-index behavior.",
+    "After applying the bounds fix, tail-call depth limit and boundary execution under JIT; never exercise known unsafe indices on the unfixed device.",
+    "Real metadata: JIT disabled => jited_prog_len 0; successfully compiled program => positive actual machine-code byte count; tag remains based on original normalized program.",
+    "Run existing helper68/helper125/LPM/LRU and socket-filter packet-output checks with JIT off/on and harden=2; check equal functional results.",
+    "Program expansion across page boundaries, charge refusal and failed allocation cleanup under repeated hardened loads; no cumulative RLIMIT_MEMLOCK imbalance.",
+    "Executable-memory budget: unprivileged exhaustion, privileged allocation accounting, fallback behavior and full charge release on free/failure.",
+    "Kallsyms add/remove, harden suppression and privileged/unprivileged address visibility including Huawei restrictions.",
+    "Concurrent enumerate/lookup/close/get-fd-by-id and forced FD-allocation failure after ID publication; verify no leaked symbol or access after free.",
+    "Normal EMUI boot and networking regression with a separate candidate before any Android17 trial; this audit performs no hardware action."
+  ],
+  "input_files": [
+    {
+      "path": "work/android/packages/modules/Connectivity/bpf/loader/NetBpfLoad.cpp",
+      "sha256": "3438d20ed7c0510e3ee1f11777c7d134e6571129269556964a5fe6dfeb107055"
+    },
+    {
+      "path": "docs/android17-bpf-contract.md",
+      "sha256": "7b3dd2876b67f998ecfbcb6450019b10131ad5fb7908d5c06bd5c74f14fffdb6"
+    },
+    {
+      "path": "reports/bpf-netd-contract.json",
+      "sha256": "532955501f6241adf9d8fd05cc4297a090d3052947664dfee2447b49f294a03d"
+    },
+    {
+      "path": "work/kernel-screen-log/out/.config",
+      "sha256": "46a67f8841ea4c1da47f617be4928cb33f3a339d44cf9c7e9739096cdc8a1caa"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/arch/arm64/net/bpf_jit_comp.c",
+      "sha256": "baefccb182e5543662c893809596708a86021a3fe4299727f2b13bd2c06582d3"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/arch/arm64/net/bpf_jit.h",
+      "sha256": "d72f9d0e16f8cdd0a5174806b798438bf954f2d2cad77c1621b20b81861adf81"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/kernel/bpf/core.c",
+      "sha256": "a4519691997c516f5b265e1a1b4394d2d3131a6d5cacf96e2e8cc95eea70e42c"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/kernel/bpf/syscall.c",
+      "sha256": "2008bfb06278ffb93faa715f032ea491839012120be690119dc35c5110267484"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/net/core/sysctl_net_core.c",
+      "sha256": "ea58908432d4b65a947f075e963f959d654d3dee433d0ea7df9e882afb1f2c8c"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/kernel/kallsyms.c",
+      "sha256": "64d85598c5651eb6f92e8f5a508ed4a9c5aa023ec0a6845d9c3714fb06a36978"
+    },
+    {
+      "path": "work/kernel-screen-log/kernel/source/include/linux/rbtree_latch.h",
+      "sha256": "f2e7e0f25f397544b1a535442840dfe4d4ad9f6f5950b6c3f31dd465d9e9f60a"
+    },
+    {
+      "path": "work/kernel-4.14-review/source/kernel/bpf/core.c",
+      "sha256": "e0dbc2db5ea5884ad9b2b40eab46e6177c29eeb55560578fab2524e174cebcc5"
+    },
+    {
+      "path": "work/kernel-4.14-review/source/kernel/bpf/syscall.c",
+      "sha256": "ddee4019a8e19929dbad9e3ce985ae2532a87d389e03237dd473b367ef1753cc"
+    },
+    {
+      "path": "work/kernel-4.14-review/source/include/linux/filter.h",
+      "sha256": "eb06dc0a3fbe5f4e4d0bcc0b2868c356d1fcd8db61745da307c11a3dddcf8669"
+    },
+    {
+      "path": "work/kernel-4.14-review/source/arch/arm64/net/bpf_jit_comp.c",
+      "sha256": "a13c1dd325266f2b93470ca55789c8a04ead8ddeaa17185c0ed569dff548ad2a"
+    }
+  ],
+  "comparison_files": [
+    {
+      "path": "work/kernel-bpf-jit/reference/huawei-vs-linux-v4.9.337-arm64-jit.diff",
+      "sha256": "a521d243f2a4b35d716cb6eeafcd59a85a4221d2824ecc301c91270c316973a6"
+    },
+    {
+      "path": "work/kernel-bpf-jit/reference/huawei-vs-linux-v4.9.337-core.diff",
+      "sha256": "04c1bf851f86e97f770971fe5713a2501a2bdf0a22dd93bb937c17c487e9f24a"
+    }
+  ],
+  "downloaded_primary_references": [
+    {
+      "path": "work/kernel-bpf-jit/reference/linux-v4.9.337-commit.json",
+      "url": "https://api.github.com/repos/gregkh/linux/commits/v4.9.337",
+      "sha256": "0f76f6a9456d34c7afb40403eb8593f5f1acb778719a02bbe40bc04eacbe45a7",
+      "bytes": 4203,
+      "fetched_utc": "2026-11-08T20:37:48.305296+00:00",
+      "resolved_commit": "87a72e81764d2fc5411706c551462d61cdb97660",
+      "subject": "Linux 4.9.337"
+    },
+    {
+      "path": "work/kernel-bpf-jit/reference/linux-v4.9.337/arch/arm64/net/bpf_jit.h",
+      "url": "https://raw.githubusercontent.com/gregkh/linux/v4.9.337/arch/arm64/net/bpf_jit.h",
+      "sha256": "d72f9d0e16f8cdd0a5174806b798438bf954f2d2cad77c1621b20b81861adf81",
+      "bytes": 7746,
+      "fetched_utc": "2026-11-08T20:37:47.882335+00:00"
+    },
+    {
+      "path": "work/kernel-bpf-jit/reference/linux-v4.9.337/arch/arm64/net/bpf_jit_comp.c",
+      "url": "https://raw.githubusercontent.com/gregkh/linux/v4.9.337/arch/arm64/net/bpf_jit_comp.c",
+      "sha256": "d4855e93f8d10b04c29a74170acbbf5096261eda7dd3e3aca184bce9a43803df",
+      "bytes": 23632,
+      "fetched_utc": "2026-11-08T20:37:47.895110+00:00"
+    },
+    {
+      "path": "work/kernel-bpf-jit/reference/linux-v4.9.337/include/linux/filter.h",
+      "url": "https://raw.githubusercontent.com/gregkh/linux/v4.9.337/include/linux/filter.h",
+      "sha256": "aeda59809c584241b4e67f070aaeb3d20d5207e61a8f0c6fac45ac3d078d9c54",
+      "bytes": 20418,
+      "fetched_utc": "2026-11-08T20:37:47.892446+00:00"
+    },
+    {
+      "path": "work/kernel-bpf-jit/reference/linux-v4.9.337/kernel/bpf/core.c",
+      "url": "https://raw.githubusercontent.com/gregkh/linux/v4.9.337/kernel/bpf/core.c",
+      "sha256": "1df91787b17ced9c593ad77d9605e42b0956e62c6b769fadd9457770dd680fc3",
+      "bytes": 31479,
+      "fetched_utc": "2026-11-08T20:37:47.895867+00:00"
+    },
+    {
+      "path": "work/kernel-bpf-jit/reference/linux-v4.9.337/kernel/kallsyms.c",
+      "url": "https://raw.githubusercontent.com/gregkh/linux/v4.9.337/kernel/kallsyms.c",
+      "sha256": "6319b85d5eedbd3b491d4224eeaa164e9e5f06ca7b87c64bafbea154d0cee952",
+      "bytes": 16070,
+      "fetched_utc": "2026-11-08T20:37:47.916912+00:00"
+    },
+    {
+      "path": "work/kernel-bpf-jit/reference/stable-tailcall-54c6d01b1a4fa674e70da842fef95382044dc1e4.json",
+      "url": "https://api.github.com/repos/gregkh/linux/commits/54c6d01b1a4fa674e70da842fef95382044dc1e4",
+      "sha256": "ca44e1fbba27466ccdc6cdc01fbd36168508bef13eda3e47edd7b80e6010b890",
+      "bytes": 8038,
+      "fetched_utc": "2026-11-08T20:37:48.680633+00:00",
+      "resolved_commit": "54c6d01b1a4fa674e70da842fef95382044dc1e4",
+      "subject": "bpf, arm64: fix out of bounds access in tail call"
+    },
+    {
+      "path": "work/kernel-bpf-jit/reference/upstream-16338a9b3ac30740d49f5dfed81bac0ffa53b9c7.json",
+      "url": "https://api.github.com/repos/torvalds/linux/commits/16338a9b3ac30740d49f5dfed81bac0ffa53b9c7",
+      "sha256": "7d7595cb77ae0a963cc0a67d54b7a54dd738b76eedc189e0aa844d274029b399",
+      "bytes": 8530,
+      "fetched_utc": "2026-11-08T20:37:48.366699+00:00",
+      "resolved_commit": "16338a9b3ac30740d49f5dfed81bac0ffa53b9c7",
+      "subject": "bpf, arm64: fix out of bounds access in tail call"
+    },
+    {
+      "path": "work/kernel-bpf-jit/reference/upstream-16338a9b3ac30740d49f5dfed81bac0ffa53b9c7.patch",
+      "url": "https://github.com/torvalds/linux/commit/16338a9b3ac30740d49f5dfed81bac0ffa53b9c7.patch",
+      "sha256": "033d8beafba7f368497e3b8057bce433d8665ef29094096a46d455dad2fd31f8",
+      "bytes": 5565,
+      "fetched_utc": "2026-11-08T20:37:48.339813+00:00"
+    },
+    {
+      "path": "work/kernel-bpf-jit/reference/upstream-5ccb071e97fbd9ffe623a0d3977cc6d013bee93c.json",
+      "url": "https://api.github.com/repos/torvalds/linux/commits/5ccb071e97fbd9ffe623a0d3977cc6d013bee93c",
+      "sha256": "f43b96d6ff9b1caa70b46ab0d7b7b882f0282ed70d5bfe48561ff04c138de961",
+      "bytes": 10225,
+      "fetched_utc": "2026-11-08T20:37:48.320467+00:00",
+      "resolved_commit": "5ccb071e97fbd9ffe623a0d3977cc6d013bee93c",
+      "subject": "bpf: fix overflow in prog accounting"
+    },
+    {
+      "path": "work/kernel-bpf-jit/reference/upstream-5ccb071e97fbd9ffe623a0d3977cc6d013bee93c.patch",
+      "url": "https://github.com/torvalds/linux/commit/5ccb071e97fbd9ffe623a0d3977cc6d013bee93c.patch",
+      "sha256": "2e3571ac3e16d5672eb6ed1920a26b5ff8191f4e5ce6c4604ed8691a599ff75f",
+      "bytes": 5975,
+      "fetched_utc": "2026-11-08T20:37:48.306039+00:00"
+    },
+    {
+      "path": "work/kernel-bpf-jit/reference/upstream-c751798aa224.json",
+      "url": "https://api.github.com/repos/torvalds/linux/commits/c751798aa224",
+      "sha256": "90e834ca98fd59c071de94939527ab312910d75a4afa43bad71950b973b7394b",
+      "bytes": 9356,
+      "fetched_utc": "2026-11-08T20:37:48.650178+00:00",
+      "resolved_commit": "c751798aa224fadc5124b49eeb38fb468c0fa039",
+      "subject": "bpf: fix use after free in prog symbol exposure"
+    },
+    {
+      "path": "work/kernel-bpf-jit/reference/upstream-c751798aa224.patch",
+      "url": "https://github.com/torvalds/linux/commit/c751798aa224.patch",
+      "sha256": "75dfdd3ea2c04b547d6315bc6b54b7320343fb35da8fd281655139d7e76e1f8c",
+      "bytes": 5843,
+      "fetched_utc": "2026-11-08T20:37:48.657451+00:00"
+    },
+    {
+      "path": "work/kernel-bpf-jit/reference/upstream-ede95a63b5e84ddeea6b0c473b36ab8bfd8c6ce3.json",
+      "url": "https://api.github.com/repos/torvalds/linux/commits/ede95a63b5e84ddeea6b0c473b36ab8bfd8c6ce3",
+      "sha256": "ce699665d06b3d0127cc03d32af7da9812080589ef1cc2e3f6ababae24b460b7",
+      "bytes": 10450,
+      "fetched_utc": "2026-11-08T20:37:48.751012+00:00",
+      "resolved_commit": "ede95a63b5e84ddeea6b0c473b36ab8bfd8c6ce3",
+      "subject": "bpf: add bpf_jit_limit knob to restrict unpriv allocations"
+    },
+    {
+      "path": "work/kernel-bpf-jit/reference/upstream-ede95a63b5e84ddeea6b0c473b36ab8bfd8c6ce3.patch",
+      "url": "https://github.com/torvalds/linux/commit/ede95a63b5e84ddeea6b0c473b36ab8bfd8c6ce3.patch",
+      "sha256": "d46767c83bb28263447b3c368d756ff79e16180de0ec32fdd1d70fc53434193c",
+      "bytes": 6757,
+      "fetched_utc": "2026-11-08T20:37:48.736699+00:00"
+    },
+    {
+      "path": "work/kernel-bpf-jit/reference/linux-v5.10.274-commit.json",
+      "url": "https://api.github.com/repos/gregkh/linux/commits/3a323bc22b881a5bdc1646080f93f5ecb22850bf",
+      "sha256": "d36ce26d0e2343fee61509d936f6656aea039228d8cace7b37a949c76e598c3b",
+      "bytes": 3909,
+      "fetched_utc": "2026-11-08T20:38:36.987223+00:00",
+      "resolved_commit": "3a323bc22b881a5bdc1646080f93f5ecb22850bf",
+      "subject": "Linux 5.10.274"
+    },
+    {
+      "path": "work/kernel-bpf-jit/reference/linux-v5.10.274/arch/arm64/net/bpf_jit_comp.c",
+      "url": "https://raw.githubusercontent.com/gregkh/linux/3a323bc22b881a5bdc1646080f93f5ecb22850bf/arch/arm64/net/bpf_jit_comp.c",
+      "sha256": "af4565100ffd4b1303e9a0d6f40178c2dd37b5427ba6ebe776ede4b9d66ee03e",
+      "bytes": 31695,
+      "fetched_utc": "2026-11-08T20:38:36.921078+00:00"
+    },
+    {
+      "path": "work/kernel-bpf-jit/reference/linux-v5.10.274/net/core/sysctl_net_core.c",
+      "url": "https://raw.githubusercontent.com/gregkh/linux/3a323bc22b881a5bdc1646080f93f5ecb22850bf/net/core/sysctl_net_core.c",
+      "sha256": "9ca8de5a5f42c82c64e3c01a060333d105a17944b3c7225f37d8bfb9ac5e95fe",
+      "bytes": 15767,
+      "fetched_utc": "2026-11-08T20:38:36.913063+00:00"
+    }
+  ]
+}

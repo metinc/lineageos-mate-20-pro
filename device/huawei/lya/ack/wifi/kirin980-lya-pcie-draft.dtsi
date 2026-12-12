@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* Disabled translation of the captured EMUI 9 PCIe root node.
+ * Include only after the shared register ownership, GPIO and DMA paths have
+ * been reviewed; no node here is a hardware-validation claim.
+ */
+/ {
+	lya_pcie_mmc1_crg: syscon@fc186000 {
+		compatible = "syscon";
+		reg = <0 0xfc186000 0 0x1000>;
+	};
+
+	lya_pcie_clocks: lya-pcie-clocks {
+		compatible = "huawei,lya-pcie-clocks";
+		#clock-cells = <1>;
+		huawei,pericrg = <&usb_audit_crg>;
+		huawei,mmc1-crg = <&lya_pcie_mmc1_crg>;
+		clocks = <&usb_clocks 5>, <&usb_clocks 6>;
+		clock-names = "pll0", "sys_ini";
+		status = "disabled";
+	};
+
+	lya_pcie: pcie@f4000000 {
+		compatible = "huawei,lya-kirin980-pcie-experimental";
+		device_type = "pci";
+		#address-cells = <3>;
+		#size-cells = <2>;
+		#interrupt-cells = <1>;
+		reg = <0 0xf4000000 0 0x1000000>,
+		      <0 0xfc180000 0 0x1000>,
+		      <0 0xfc000000 0 0x80000>,
+		      <0 0xf4000000 0 0x2000>;
+		reg-names = "dbi", "elbi", "phy", "config";
+		interrupt-parent = <&gic>;
+		/* Huawei requests link-down as rising edge; INTx remains level. */
+		interrupts = <0 282 4>, <0 283 4>, <0 284 4>,
+		             <0 285 4>, <0 279 1>;
+		interrupt-names = "INTa", "INTb", "INTc", "INTd", "link_down";
+		interrupt-map-mask = <0 0 0 7>;
+		interrupt-map = <0 0 0 1 &gic 0 0 0 282 4>,
+		                <0 0 0 2 &gic 0 0 0 283 4>,
+		                <0 0 0 3 &gic 0 0 0 284 4>,
+		                <0 0 0 4 &gic 0 0 0 285 4>;
+		/* One known directly attached endpoint; bound speculative scanning. */
+		bus-range = <0 1>;
+		ranges = <0x02000000 0 0xf5000000 0 0xf5000000 0 0x02000000>;
+		clocks = <&lya_pcie_clocks 0>, <&lya_pcie_clocks 1>,
+		         <&lya_pcie_clocks 2>, <&lya_pcie_clocks 3>;
+		clock-names = "pcie_apb_phy", "pcie_apb_sys", "pcie_aclk", "pcie_aux";
+		huawei,sctrl = <&usb_audit_sctrl>;
+		huawei,pmctrl = <&usb_voltage>;
+		huawei,mmc1-crg = <&lya_pcie_mmc1_crg>;
+		perst-gpios = <&lya_wifi_gpio33 4 0>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&lya_pcie_perst_mux>;
+		huawei,io-driver = <0x54 0xffffffff 0x20001180>;
+		huawei,phy-eye = <0x3001 0x1f00 0xffff>, <0x21 0xf0 0xffff>,
+		                 <0x1003 0x3fff 0x2000>, <0x1002 0x3f0 0x7e0>,
+		                 <0x81 0x38 0x2c>, <0x200a 0xffff 0x30>,
+		                 <0x200a 0xffff 0>;
+		status = "disabled";
+	};
+};

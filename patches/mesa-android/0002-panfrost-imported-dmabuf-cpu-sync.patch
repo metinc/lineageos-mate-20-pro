@@ -1,0 +1,146 @@
+--- a/src/gallium/drivers/panfrost/pan_resource.h
++++ b/src/gallium/drivers/panfrost/pan_resource.h
+@@ -45,6 +45,8 @@
+ 
+ struct panfrost_resource {
+    struct pipe_resource base;
++   int imported_dma_buf_fd;
++   bool has_imported_dma_buf;
+    struct {
+       struct pipe_scissor_state extent;
+       struct {
+@@ -126,6 +128,7 @@
+ 
+ struct panfrost_transfer {
+    struct pipe_transfer base;
++   bool dma_buf_access;
+    void *map;
+    struct {
+       struct pipe_resource *rsrc;
+--- a/src/gallium/drivers/panfrost/pan_resource.c
++++ b/src/gallium/drivers/panfrost/pan_resource.c
+@@ -9,6 +9,8 @@
+  */
+ 
+ #include <fcntl.h>
++#include <linux/dma-buf.h>
++#include <unistd.h>
+ #include <xf86drm.h>
+ #include "drm-uapi/drm_fourcc.h"
+ 
+@@ -243,6 +245,9 @@
+    }
+ 
+    pan_resource_afbcp_stop(rsrc);
++
++   if (rsrc->has_imported_dma_buf)
++      close(rsrc->imported_dma_buf_fd);
+ 
+    free(rsrc->index_cache);
+    free(rsrc->damage.tile_map.data);
+@@ -412,6 +417,12 @@
+       return NULL;
+    }
+ 
++   rsc->imported_dma_buf_fd = fcntl(whandle->handle, F_DUPFD_CLOEXEC, 0);
++   if (rsc->imported_dma_buf_fd < 0) {
++      panfrost_resource_destroy(pscreen, &rsc->base);
++      return NULL;
++   }
++   rsc->has_imported_dma_buf = true;
+    rsc->plane.base = rsc->bo->ptr.gpu;
+    rsc->modifier_constant = true;
+ 
+@@ -1535,6 +1546,28 @@
+            !(rsrc->bo->flags & PAN_BO_SHARED));
+ }
+ 
++/* DMA_BUF_IOCTL_SYNC supplies cache coherency, not GPU exclusion. Existing
++ * batch flush/wait and explicit synchronization still apply independently. */
++static bool
++panfrost_imported_cpu_sync(struct panfrost_resource *rsrc, unsigned usage,
++                           bool start)
++{
++   if (!rsrc->has_imported_dma_buf)
++      return true;
++   struct dma_buf_sync sync = {
++      .flags = (start ? DMA_BUF_SYNC_START : DMA_BUF_SYNC_END) |
++               ((usage & PIPE_MAP_READ) ? DMA_BUF_SYNC_READ : 0) |
++               ((usage & PIPE_MAP_WRITE) ? DMA_BUF_SYNC_WRITE : 0),
++   };
++   if (!(usage & (PIPE_MAP_READ | PIPE_MAP_WRITE)))
++      return true;
++   if (drmIoctl(rsrc->imported_dma_buf_fd, DMA_BUF_IOCTL_SYNC, &sync)) {
++      mesa_loge("panfrost: DMA-BUF CPU synchronization failed");
++      return false;
++   }
++   return true;
++}
++
+ static void *
+ panfrost_ptr_map(struct pipe_context *pctx, struct pipe_resource *resource,
+                  unsigned level,
+@@ -1550,6 +1583,11 @@
+    enum pipe_format format = rsrc->image.props.format;
+    int bytes_per_block = util_format_get_blocksize(format);
+    struct panfrost_bo *bo = rsrc->bo;
++
++   /* A persistent pointer has no boundary at which to synchronize each
++    * CPU/GPU transition, so do not promise coherent access for imports. */
++   if (rsrc->has_imported_dma_buf && (usage & PIPE_MAP_PERSISTENT))
++      return NULL;
+ 
+    /* Can't map tiled/compressed directly */
+    if ((usage & PIPE_MAP_DIRECTLY) &&
+@@ -1732,6 +1770,16 @@
+    struct pipe_box box_blocks;
+    u_box_pixels_to_blocks(&box_blocks, box, format);
+ 
++   unsigned dpw = PIPE_MAP_DIRECTLY | PIPE_MAP_WRITE | PIPE_MAP_PERSISTENT;
++   if (rsrc->modifier == DRM_FORMAT_MOD_LINEAR &&
++       (usage & dpw) == dpw && rsrc->index_cache)
++      goto fail_transfer;
++
++   if (!panfrost_imported_cpu_sync(rsrc, usage, true))
++      goto fail_transfer;
++   transfer->dma_buf_access = rsrc->has_imported_dma_buf &&
++                              (usage & (PIPE_MAP_READ | PIPE_MAP_WRITE));
++
+    switch(rsrc->modifier) {
+    case DRM_FORMAT_MOD_ARM_16X16_BLOCK_U_INTERLEAVED:
+    case DRM_FORMAT_MOD_MTK_16L_32S_TILE:
+@@ -1751,11 +1799,6 @@
+        * caching... I don't know if this is actually possible but we
+        * should still get it right */
+ 
+-      unsigned dpw = PIPE_MAP_DIRECTLY | PIPE_MAP_WRITE | PIPE_MAP_PERSISTENT;
+-
+-      if ((usage & dpw) == dpw && rsrc->index_cache)
+-         return NULL;
+-
+       transfer->base.stride =
+          rsrc->plane.layout.slices[level].tiled_or_linear.row_stride_B;
+       transfer->base.layer_stride =
+@@ -1779,6 +1822,12 @@
+                 rsrc->plane.layout.slices[level].tiled_or_linear.row_stride_B +
+              box_blocks.x * bytes_per_block;
+    }
++
++fail_transfer:
++   *out_transfer = NULL;
++   pipe_resource_reference(&transfer->base.resource, NULL);
++   ralloc_free(transfer);
++   return NULL;
+ }
+ 
+ void
+@@ -2393,6 +2442,9 @@
+                                   transfer->box.x, transfer->box.width);
+    }
+ 
++   if (trans->dma_buf_access)
++      panfrost_imported_cpu_sync(prsrc, transfer->usage, false);
++
+    /* Derefence the resource */
+    pipe_resource_reference(&transfer->resource, NULL);
+ 

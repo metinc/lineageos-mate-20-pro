@@ -1,0 +1,53 @@
+diff --git a/services/surfaceflinger/DisplayHardware/LegacyFramebufferSurface.cpp b/services/surfaceflinger/DisplayHardware/LegacyFramebufferSurface.cpp
+--- a/services/surfaceflinger/DisplayHardware/LegacyFramebufferSurface.cpp
++++ b/services/surfaceflinger/DisplayHardware/LegacyFramebufferSurface.cpp
+@@ -22,6 +22,8 @@
+ // #define LOG_NDEBUG 0
+ 
+ #include <errno.h>
++#include <android/sync.h>
++#include <atomic>
+ #include <linux/dma-buf.h>
+ #include <sys/ioctl.h>
+ 
+@@ -51,6 +53,25 @@
+ 
+ using ui::Dataspace;
+ 
++// Opt-in, bounded diagnostics of the fences actually handed to BufferQueue.
++// A fence can signal while it is sampled; treat each record as an observation,
++// not a proof of physical DMA quiescence.
++static void lyaLogFence(unsigned sample, const char* stage, const sp<Fence>& fence) {
++    struct sync_file_info* info = sync_file_info(fence->get());
++    if (!info) {
++        ALOGW("LYA_FENCE sample=%u stage=%s info_failed=%d", sample, stage, errno);
++        return;
++    }
++    const struct sync_fence_info* points = sync_get_fence_info(info);
++    ALOGI("LYA_FENCE sample=%u stage=%s count=%u status=%d", sample, stage,
++          info->num_fences, info->status);
++    for (uint32_t i = 0; i < info->num_fences && i < 64; ++i) {
++        ALOGI("LYA_FENCE sample=%u stage=%s index=%u driver=%.32s timeline=%.32s status=%d",
++              sample, stage, i, points[i].driver_name, points[i].obj_name, points[i].status);
++    }
++    sync_file_info_free(info);
++}
++
+ LegacyFramebufferSurface::LegacyFramebufferSurface(HWComposer& hwc, PhysicalDisplayId displayId,
+                                                    const ui::Size& size, const ui::Size& maxSize)
+       : ConsumerBase(),
+@@ -169,8 +190,14 @@
+             LOG_ALWAYS_FATAL_IF(ret != 0 || exportFence.fd < 0,
+                                 "LYA client target fence export failed: %s", strerror(errno));
+             sp<Fence> reservationFence = sp<Fence>::make(exportFence.fd);
++            static std::atomic<unsigned> lyaFenceSamples{0};
++            unsigned sample = 0;
++            const bool trace = property_get_bool("vendor.hwc.drm.lya_fence_trace", false) &&
++                    (sample = lyaFenceSamples.fetch_add(1, std::memory_order_relaxed)) < 16;
++            if (trace) lyaLogFence(sample, "reservation", reservationFence);
+             fence = Fence::merge("LegacyFramebufferSurface-LYA-release", fence, reservationFence);
+             LOG_ALWAYS_FATAL_IF(!fence->isValid(), "LYA client target fence merge failed");
++            if (trace) lyaLogFence(sample, "merged", fence);
+         }
+         if (fence->isValid()) {
+             status_t result = addReleaseFence(mPreviousBufferSlot, mPreviousBuffer, fence);

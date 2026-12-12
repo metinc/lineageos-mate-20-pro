@@ -1,0 +1,62 @@
+{
+  "status": "usb_dependency_observation_host_built_not_flash_ready",
+  "kernel_commit": "ecdaacc9a0ee87eaf9544e1836d86bd9d590312e",
+  "target": "//devices/huawei/lya:lya_usb",
+  "series_sha256": "251cc2e3e2ed47617e1866ab8c9c25f88af175fb161a59de0ddc1fdb9e21908f",
+  "artifacts": {
+    "Image": {
+      "path": "artifacts/kernel-ack-usb-observe-94f6d970aad4/Image",
+      "sha256": "94f6d970aad457261194da74c9e2feb1fad0522916d1bccc0e5e04c133409a03",
+      "bytes": 8996872
+    },
+    "Image.gz": {
+      "path": "artifacts/kernel-ack-usb-observe-94f6d970aad4/Image.gz",
+      "sha256": "3a8e11ebf2bbc6db2121473365b73f6cded7b90c6469ecba26040a87afbf4f09",
+      "bytes": 2303496
+    },
+    "vmlinux": {
+      "path": "artifacts/kernel-ack-usb-observe-94f6d970aad4/vmlinux",
+      "sha256": "d77b45a84bf032aadbda50b682a13c4a4b17246908a020468c7f9f618d6d0787",
+      "bytes": 62572856
+    },
+    "System.map": {
+      "path": "artifacts/kernel-ack-usb-observe-94f6d970aad4/System.map",
+      "sha256": "f1f42eb2c3d5783d7c984a0a39b558f9b6df55d519d98dc422d852ee1a940514",
+      "bytes": 856117
+    }
+  },
+  "dtb_sha256": "8c1dafcfdb14755dd3b5a6ebd4c3c8b1ca46ba3cbce39040c46eea47945c50aa",
+  "config_sha256": "53d8c1a484d4fb67e3adb37caa459cb8c87351b690f0b210ac99a4a688e8a846",
+  "build_log_sha256": "717ee9eb059d7dc85e2798ba15283d8103bf0ec726f4f88761d63c313db841b2",
+  "source_hashes": {
+    "device/huawei/lya/ack/BUILD.bazel": "cbf76e7d3e6cd27d0aa8b827f2eb649b49b8d4c610cdeed88b977977ae807c64",
+    "device/huawei/lya/ack/lya_screen.fragment": "b498c61cc7e0f121eb6859353d0fa6c9cc93fdeb45858b82d800e33b29438cac",
+    "device/huawei/lya/ack/lya_usb.fragment": "fb5a8fe9567fe7cf7df4549d1569913abb8d8755d43cc8b6220bc42646657f1d",
+    "device/huawei/lya/ack/kirin980-lya-usb.dts": "dcef68127a2f6585f3756c90336b6b542a2d28ba7406c62a5a301605d1c090b3",
+    "device/huawei/lya/ack/usb/hi6421v700-usb-regulator.c": "cc4e344f6979bdae61cad71481d16971146bda379940589085de8152098cbf4e",
+    "device/huawei/lya/ack/usb/hisi-spmi-secure-abi.h": "cb59d7a775e6bc6868bcd02d2a0a267cc3a9f7637c4e70e52baa70d8c78b5544",
+    "device/huawei/lya/ack/usb/hisi-spmi-secure.c": "bfcbc2aee1121667cb6b03afc119724bc8e750cdcb952a68095d71d9ce1f81d7",
+    "device/huawei/lya/ack/usb/lya-usb-clocks.c": "7b09f631e8af22634de3d5900240549e80e3094244a4e954f3f1db1448969b57",
+    "scripts/verify_ack_usb_observe.py": "e1deff624ad48f939e0c5d58638baed33e8365a261d9c319a45ab9a1be245b9a",
+    "scripts/collect_lya_usb_reference.py": "64bb07e0f2b16e606c2ba6ed239df3fe6069dfef8eb0557566d3433c37105c63"
+  },
+  "baseline_dt": "artifacts/kernel-ack-screen-75bf78a85959/embedded.dtb",
+  "baseline_properties_preserved": true,
+  "spmi_writes_enabled": false,
+  "pmic_observe_only": true,
+  "regulator_registration_requested": false,
+  "dwc3_instantiated": false,
+  "usb_gadget_core_built": true,
+  "device_flash_performed": false,
+  "hardware_boot_verified": false,
+  "limitations": [
+    "This target has not passed the MMU/page-table suite for its new layout.",
+    "SMC, MMIO reads and dependency observations have not been tested on ACK hardware.",
+    "USB enumeration, ADB, active clocks/PHY and Android userspace remain unimplemented."
+  ],
+  "source_snapshot": {
+    "directory": "work/kernel-ack-6.18/usb-observe-device/source-at-build",
+    "manifest_sha256": "74ebfe93810a735dbebdd7ae417bd9894db68884c15c21162e320d83868d79f8",
+    "files": 52
+  }
+}

@@ -1,0 +1,80 @@
+diff --git a/services/surfaceflinger/DisplayHardware/FramebufferSurface.cpp b/services/surfaceflinger/DisplayHardware/FramebufferSurface.cpp
+index f21b964..41a8d07 100644
+--- a/services/surfaceflinger/DisplayHardware/FramebufferSurface.cpp
++++ b/services/surfaceflinger/DisplayHardware/FramebufferSurface.cpp
+@@ -22,6 +22,10 @@
+ // #define LOG_NDEBUG 0
+ 
+ #include <errno.h>
++#include <linux/dma-buf.h>
++#include <sys/ioctl.h>
++
++#include <cutils/properties.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+@@ -135,6 +139,23 @@ void FramebufferSurface::onFrameCommitted() {
+         sp<Fence> fence =
+                 Fence::merge("FramebufferSurface-Acquire+Present", mPreviousFrameData->mFence,
+                              mHwc.getPresentFence(mDisplayId));
++        // LYA keeps the previous DMA-BUF under a display read fence beyond
++        // the DRM present fence. Export all outstanding reservations as a
++        // writer dependency before returning this client target to the GPU.
++        if (property_get_bool("vendor.hwc.drm.lya_release_sync", false)) {
++            const native_handle_t* handle = mPreviousFrameData->mBuffer->handle;
++            LOG_ALWAYS_FATAL_IF(!handle || handle->numFds < 1,
++                                "LYA client target has no DMA-BUF fd");
++            struct dma_buf_export_sync_file exportFence = { .flags = DMA_BUF_SYNC_WRITE, .fd = -1 };
++            const int ret = TEMP_FAILURE_RETRY(ioctl(handle->data[0],
++                                                     DMA_BUF_IOCTL_EXPORT_SYNC_FILE,
++                                                     &exportFence));
++            LOG_ALWAYS_FATAL_IF(ret != 0 || exportFence.fd < 0,
++                                "LYA client target fence export failed: %s", strerror(errno));
++            sp<Fence> reservationFence = sp<Fence>::make(exportFence.fd);
++            fence = Fence::merge("FramebufferSurface-LYA-release", fence, reservationFence);
++            LOG_ALWAYS_FATAL_IF(!fence->isValid(), "LYA client target fence merge failed");
++        }
+         status_t result = mRendererConsumer->releaseBuffer(mPreviousFrameData->mBuffer, fence,
+                                                            [&](const sp<GraphicBuffer>& buffer) {
+                                                                ASSERT_MUTEX(mMutex);
+diff --git a/services/surfaceflinger/DisplayHardware/LegacyFramebufferSurface.cpp b/services/surfaceflinger/DisplayHardware/LegacyFramebufferSurface.cpp
+index f6871b3..7b7341b 100644
+--- a/services/surfaceflinger/DisplayHardware/LegacyFramebufferSurface.cpp
++++ b/services/surfaceflinger/DisplayHardware/LegacyFramebufferSurface.cpp
+@@ -22,6 +22,10 @@
+ // #define LOG_NDEBUG 0
+ 
+ #include <errno.h>
++#include <linux/dma-buf.h>
++#include <sys/ioctl.h>
++
++#include <cutils/properties.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+@@ -153,8 +157,25 @@ void LegacyFramebufferSurface::freeBufferLocked(int slotIndex, BufferFreedCallba
+ void LegacyFramebufferSurface::onFrameCommitted() {
+     if (mHasPendingRelease) {
+         sp<Fence> fence = mHwc.getPresentFence(mDisplayId);
++        const bool lyaReleaseSync = property_get_bool("vendor.hwc.drm.lya_release_sync", false);
++        if (lyaReleaseSync) {
++            const native_handle_t* handle = mPreviousBuffer->handle;
++            LOG_ALWAYS_FATAL_IF(!handle || handle->numFds < 1,
++                                "LYA client target has no DMA-BUF fd");
++            struct dma_buf_export_sync_file exportFence = { .flags = DMA_BUF_SYNC_WRITE, .fd = -1 };
++            const int ret = TEMP_FAILURE_RETRY(ioctl(handle->data[0],
++                                                     DMA_BUF_IOCTL_EXPORT_SYNC_FILE,
++                                                     &exportFence));
++            LOG_ALWAYS_FATAL_IF(ret != 0 || exportFence.fd < 0,
++                                "LYA client target fence export failed: %s", strerror(errno));
++            sp<Fence> reservationFence = sp<Fence>::make(exportFence.fd);
++            fence = Fence::merge("LegacyFramebufferSurface-LYA-release", fence, reservationFence);
++            LOG_ALWAYS_FATAL_IF(!fence->isValid(), "LYA client target fence merge failed");
++        }
+         if (fence->isValid()) {
+             status_t result = addReleaseFence(mPreviousBufferSlot, mPreviousBuffer, fence);
++            LOG_ALWAYS_FATAL_IF(lyaReleaseSync && result != NO_ERROR,
++                                "LYA client target addReleaseFence failed: %d", result);
+             ALOGE_IF(result != NO_ERROR,
+                      "onFrameCommitted: failed to add the"
+                      " fence: %s (%d)",

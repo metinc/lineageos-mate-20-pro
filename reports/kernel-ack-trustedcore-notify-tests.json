@@ -1,0 +1,50 @@
+{
+  "status": "notification_registration_and_entry_ownership_match_original_host",
+  "output": "TRUSTEDCORE_NOTIFY_PASS original_registrations=16 original_events=280 fixed_slots=2 missed_masks=4 ownership_faults=7",
+  "original_registrations": 16,
+  "original_events": 280,
+  "fixed_slots": 2,
+  "missed_masks": 4,
+  "ownership_faults": 7,
+  "reference_irq": {
+    "node": "/trusted_core",
+    "controller": "/interrupt-controller@ea000000",
+    "type": "GIC_SPI",
+    "spi": 344,
+    "intid": 376,
+    "flags": 4,
+    "linux_irq": 142,
+    "kernel": "4.9.148-lya-diag-20261108+",
+    "boot_id": "a1085949-e0e8-4d5a-abec-c37054be2a00"
+  },
+  "inputs": {
+    "scripts/verify_ack_trustedcore_notify.py": "c14f644b59ec737c449c3f29fb5c0a52a145626c43939dd0aeb2bf1a0c2d3693",
+    "work/kernel/source-restored/drivers/hisi/tzdriver/tz_spi_notify.c": "387a83e4c10a4b70f395721a751d93f1f90663599383d80658ce2314a24a5beb",
+    "work/kernel/source-restored/drivers/hisi/tzdriver/teek_client_constants.h": "414fdac62b97cdf96177aeac35666bae9d018239440e1c17a84a08c19481d293",
+    "work/kernel-ack-6.18/tee-port/notify-tests/legacy-notify.h": "60ec4e3c5819d46b9d20c6976e3bf00212692d59313936936e2327ddec5c67f8",
+    "work/kernel-ack-6.18/tee-port/reference-live.dtb": "1c2c9c4b38a973ee6177d6d217b67f4215cbe25cdb458c7f9a3a1a93ebca8e34",
+    "work/kernel-ack-6.18/tee-port/notify-tests/reference-irq.txt": "bf5a2367cd1197ac9e47e7e6391ef3c1379923f0f5e690ad98c0eb519cc12fb4",
+    "reports/kernel-ack-trustedcore-mailbox-tests.json": "796fb19e637cb676965ecef535dbbb9856f328dfeea0d1791c1d6db553297f38",
+    "scripts/tests/ack-trustedcore-notify-test.c": "79b82fea37846daceac14f578d45193f21807e7e69555f38088727d1bca34458",
+    "scripts/tests/ack-trustedcore-mailbox-test.c": "f987d743ce4eafd2100289dfbc8c01a7a8b8db50d1bca93aa0eb372023f90668",
+    "device/huawei/lya/ack/tee/lya-trustedcore-notify.c": "55fc068f8c3bec08628141a248d9d698f0cb0a1d63f9ef299b1d6369d9a40296",
+    "device/huawei/lya/ack/tee/lya-trustedcore-notify.h": "cce86ef294c94e9dc5d4c0f804d97a6e0a4831f24b213b2397b06956fecf1c76",
+    "device/huawei/lya/ack/tee/lya-trustedcore-mailbox.h": "8fb9d95c0a3e5f78c79af5d5f10a12d317f42b47bad75caec462c62d7eedb4ce",
+    "work/kernel-ack-6.18/tee-port/notify-tests/include/linux/atomic.h": "5abec1008e99af7cbb0be5dc81d54244b52573dbedfd33a7617d8ed109fcc1d5",
+    "work/kernel-ack-6.18/tee-port/notify-tests/include/asm/barrier.h": "ca65ff2e693fc25b45bd1754b331e106895c12950e50405d3342b1e590654b4d",
+    "work/kernel-ack-6.18/tee-port/notify-tests/include/linux/string.h": "306d80adea0cf3e88e60c759836487904972534dfc7344a290d71851ccde06e0"
+  },
+  "sanitizers": [
+    "address",
+    "undefined",
+    "leak"
+  ],
+  "firmware_calls_made": false,
+  "hardware_tested": false,
+  "limits": [
+    "Stored public reference DT is checked; no IRQ is requested or enabled and no firmware command is sent.",
+    "Original readers and registration run against synthetic shared pages and physical addresses.",
+    "Fixed timers, shadow/fiq scheduling, actual waiters, missed broadcast dispatch and native IRQ handling remain to be connected.",
+    "Copied events and missed masks remain private until handled; faults retain them and published memory until reboot."
+  ]
+}

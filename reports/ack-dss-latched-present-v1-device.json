@@ -1,0 +1,259 @@
+{
+  "status": "verified_latch_present_and_separate_read_retirement_opt_in_integration_pending",
+  "label": "user-261118163919574273",
+  "identity": {
+    "boot_id": "e4998430-cd84-4498-a140-c076f7a7be11",
+    "build_id": "1983e916b07d1faa7d7ee63ec2380950bf123aef",
+    "notes_sha256": "dfda4be52abbb932822569a93acb264bc292a44efe5297a7dba1d30d4d4a3b92",
+    "uid": "0"
+  },
+  "image_sha256": "8b763421dcb0a33b8c8815f07041f297b87184f123780cb0313b3f97f9d397ea",
+  "launcher": {
+    "path": "reports/user-android17-261118163919574273.json",
+    "sha256": "b7491cb87919a91519bd9e1465b8ffaa0eb091a0f29c804351e074441a41c255"
+  },
+  "build_manifest": {
+    "path": "work/lya-wifi-private-build/user-261118163919574273-manifest.json",
+    "sha256": "40eb85db800b2c08312f5218576d6f7e6b4171da17a03f0ed738bd41b786e46d"
+  },
+  "opt_in": [
+    "LYA_STOPPED_HANDOFF=1",
+    "LYA_LATCH_PRESENT=1"
+  ],
+  "default_enabled": false,
+  "changed_driver_sources": [
+    {
+      "path": "device/huawei/lya/ack/display/lya-dss-display.c",
+      "sha256": "c775162518e7835afa3a330adb5fbc1a6bcf7213b5403f358a1b3246cc8b9269"
+    },
+    {
+      "path": "device/huawei/lya/ack/display/lya-dss-kms-direct.inc",
+      "sha256": "7637d7038c5a18d498446f6abac021300273453710c67c96a02c6023e540bf1f"
+    },
+    {
+      "path": "device/huawei/lya/ack/display/lya-dss-panel.inc",
+      "sha256": "7cd9a2b765075601933e9153c43f19d51ea31dce2d2f01d2409fbbb13985450a"
+    },
+    {
+      "path": "device/huawei/lya/ack/display/lya-dss-vblank.inc",
+      "sha256": "9226e3d53bc909be56625b9ad9f2e4ab5bf2a057b3e5f39d006cf7b18d7ed912"
+    }
+  ],
+  "packaged_changed_sources_match": true,
+  "implementation": [
+    "Send this atomic commit event at the verified new RDMA address/stride latch; retain the owned state and vblank reference until update returns. Modesets keep existing event handling.",
+    "Snapshot completed-frame baseline before notifying userspace so notification preemption cannot miss the first frame end.",
+    "Preserve completed-frame and successful NoC-drain requirements before predecessor DSS read-fence release; current buffers remain pinned."
+  ],
+  "source_contract": {
+    "path": "work/display-reliability/latched-present-final/source-contract.json",
+    "sha256": "13ed27d3b9e7ab4c4170a064dcf13426b990f2ea291199ecc5dc5d6be736eadb"
+  },
+  "host_checks": {
+    "path": "work/display-reliability/latched-present-final/host-tests.txt",
+    "sha256": "1844680fd6afb4922eb90dc3a1fe49552af630a8a19b694bbada210a3fa0789a"
+  },
+  "host_test_sources": [
+    {
+      "path": "scripts/test_ack_latched_present.py",
+      "sha256": "a3ef9552472666e34cfc9be41cd016a6f3d0582f422d45c9014d8fd06b18ff98"
+    },
+    {
+      "path": "scripts/test_ack_dss_kms_direct.py",
+      "sha256": "edb57c3f944991ff8facd9ebe8a646aef3227a400695218bfd2fb37ad31a397d"
+    },
+    {
+      "path": "scripts/test_ack_dss_vblank.py",
+      "sha256": "e38f14a880f98eeb55574c085fee0a12f929561b35ef9fa1b9ac3a55b2974edb"
+    },
+    {
+      "path": "scripts/test_ack_unified_display_overlay.py",
+      "sha256": "8bda35257bd76a01c8c1a5ccaf67a53905ba23241650d2717bc5e2a96c6cb36d"
+    }
+  ],
+  "trace_analyzer": {
+    "path": "scripts/analyze_ack_present_retire.py",
+    "sha256": "dda28146e91d60596d011f9d899ca66212182d54a2ef7de307cd1e049f67d4cb"
+  },
+  "ui": {
+    "evidence": {
+      "ui-test.sh": {
+        "path": "work/display-reliability/latched-present-final/ui-test.sh",
+        "sha256": "fef0d615b33efb9b2ac1aec6ea171f125620455985a18487fc07e9165cbdc0be"
+      },
+      "ui-run.log": {
+        "path": "work/display-reliability/latched-present-final/ui-run.log",
+        "sha256": "eb49c3674877ac558bd2e48c1fb5970b4c6d3df38b690e95bfd8d2b2e48582f8"
+      },
+      "ui-trace.txt": {
+        "path": "work/display-reliability/latched-present-final/ui-trace.txt",
+        "sha256": "db16ebf6cd998e173371ac78a18bd4a1a5e0cc3631d2dd8be39dee410e1ffd73"
+      },
+      "analyze-ui.py": {
+        "path": "work/display-reliability/latched-present-final/analyze-ui.py",
+        "sha256": "452087f14ecbc1f366496bbfc8bc2a1c289ae26f20512097ba8fe6482195aeac"
+      },
+      "ui-pacing.json": {
+        "path": "work/display-reliability/latched-present-final/ui-pacing.json",
+        "sha256": "ea3d89bd7294b594150d7ebd2b065c4463ae9593db2eca14644e438598dd7e30"
+      },
+      "fence-analysis.json": {
+        "path": "work/display-reliability/latched-present-final/fence-analysis.json",
+        "sha256": "ea849cddbce903bb5eec18396bfd0c304b66c472aa25781ac7756fc883c7932f"
+      },
+      "post-ui.txt": {
+        "path": "work/display-reliability/latched-present-final/post-ui.txt",
+        "sha256": "e2f3a57e9e1b2e91286fcb12ae8be860eec783920ee0b90a47681148b2e64cd0"
+      }
+    },
+    "gfxinfo": {
+      "path": "reports/ack-latched-present-final-gfxinfo.json",
+      "sha256": "7e0dd0365e37551be115effb0a7a32691131d2fae733f6a7af2986a16e83b0d4"
+    },
+    "summary": {
+      "trace": "work/display-reliability/latched-present-final/ui-trace.txt",
+      "sha256": "db16ebf6cd998e173371ac78a18bd4a1a5e0cc3631d2dd8be39dee410e1ffd73",
+      "retained_written": [
+        12349,
+        12349
+      ],
+      "captured_latches": 285,
+      "complete_retirements": 285,
+      "present_and_read_signal_pairs": 285,
+      "drm_signals": 285,
+      "dss_read_signals": 285,
+      "prefix_display_signals_before_first_latch": 0,
+      "latch_to_present_signal": {
+        "count": 285,
+        "median_ms": 0.008,
+        "max_ms": 0.171
+      },
+      "present_to_read_signal": {
+        "count": 285,
+        "median_ms": 15.116,
+        "max_ms": 15.209
+      },
+      "unpaired_complete_frames": 0,
+      "limits": [
+        "Observed trace order; no independent optical scanout or DMA-idle proof.",
+        "DSS signals retire predecessors; the newly current buffer remains pinned.",
+        "Capture boundaries and commits without both signal types are counted separately."
+      ]
+    },
+    "latch_spacing_median_ms": 16.164,
+    "latch_spacing_p90_ms": 32.337,
+    "bounded_latch_retries": 4,
+    "surfaceflinger_pid": 3087,
+    "taint": 0,
+    "release_sync_property": "1"
+  },
+  "off_on": {
+    "evidence": {
+      "path": "work/display-reliability/latched-present-final/cycles.txt",
+      "sha256": "c3c33deb1964611a713a43af0490e3d99f90d6a6601d032b03ce1a5ea2c57b4b"
+    },
+    "script": {
+      "path": "work/display-reliability/latched-present-final/cycles.sh",
+      "sha256": "6e83bc54da97ccc8b71f200affd958ea3910a5d77248748401801018576efcef"
+    },
+    "cycles": 2,
+    "brightness_each_cycle": [
+      1003,
+      0,
+      1003
+    ],
+    "surfaceflinger_pid": 3087,
+    "taint": 0,
+    "actual_system_suspend_tested": false
+  },
+  "camera": {
+    "captures": [
+      {
+        "path": "work/display-reliability/latched-present-final/ui.mkv.capture.json",
+        "sha256": "f47e68b5820845d54a6332a361738736073ce79b6d978cffb6da8a6a5af109a0"
+      },
+      {
+        "path": "work/display-reliability/latched-present-final/cycles.mkv.capture.json",
+        "sha256": "914bdf875c1636823e0eb5a4a7950c2c3a65331ed1790085871ebaaacdccd88a"
+      }
+    ],
+    "contacts": [
+      {
+        "path": "work/display-reliability/latched-present-final/ui-contact.jpg",
+        "sha256": "96a5727da597143891c744486c33f1fdaee00ec17f53c3325f756ae7b1ae0bf3"
+      },
+      {
+        "path": "work/display-reliability/latched-present-final/cycles-contact.jpg",
+        "sha256": "f2ed35818fb4ffba3e2ba057785397c4b70acdd6e024374710dd2b82ca35c5b0"
+      }
+    ],
+    "archive": {
+      "path": "work/display-reliability/latched-present-final/archive-verification.json",
+      "sha256": "9cb198f308fb4c6f40fca415fb7fd8c067fbeb06971ea8d3509906c7616adce9"
+    },
+    "observation": "Settings content changes, two dark intervals and visible UI return. Moving optical bands/doubled text also occur on reference EMUI9; they alone do not prove an ACK regression."
+  },
+  "reference_return": {
+    "evidence": {
+      "path": "work/display-reliability/latched-present-final/reference-return.txt",
+      "sha256": "1b39c582816bb8cb0668e3ab7396d1583688f6cd214915568caf7b6208db4cb0"
+    },
+    "root_uid": 0,
+    "boot_complete": true,
+    "full_kernel_ramdisk_hashes_match": true,
+    "capacity_percent": 100,
+    "temperature_c": 34.0
+  },
+  "baseline": {
+    "path": "reports/ack-dss-stopped-handoff-v1-device.json",
+    "sha256": "5d7261e4451cfe5c72f962bdcbabddddc1e9b384ffff99657ff4800b17c04394"
+  },
+  "comparison": {
+    "latch_spacing_median_ms": [
+      32.324,
+      16.164
+    ],
+    "dequeue_median_ms": [
+      27.266,
+      10.444
+    ],
+    "intended_to_complete_median_ms": [
+      105.464,
+      70.563
+    ]
+  },
+  "preliminary": {
+    "label": "user-261118163315960705",
+    "launcher": {
+      "path": "reports/user-android17-261118163315960705.json",
+      "sha256": "d034b5c693fb80d781ac4f7739381d478d36ebaaababfa1545ab5585f5bd67b7"
+    },
+    "fences": {
+      "path": "work/display-reliability/latched-present/fence-analysis.json",
+      "sha256": "e99921b127b130462ca0889e2db02b963f66f3f061a5277733d9929586816a09"
+    },
+    "pacing": {
+      "path": "work/display-reliability/latched-present/ui-pacing.json",
+      "sha256": "7e14679f6f6f956db4d6ef480b42a3b8b0e19cc63174b2876c65196cb0ad3bea"
+    },
+    "gfxinfo": {
+      "path": "reports/ack-latched-present-gfxinfo.json",
+      "sha256": "5da7049369eb21bda4d20a9be8c5195e11e4b95a021ddda2f7af0731a2856501"
+    },
+    "archive": {
+      "path": "work/display-reliability/latched-present/archive-verification.json",
+      "sha256": "381c3a8416ea22cbd8d742ceab92ceddf10d1b706f2d3b2afb739a56ce5de8a0"
+    },
+    "reference_return": {
+      "path": "work/display-reliability/latched-present/reference-return.txt",
+      "sha256": "66df501eded48e1b8e0398dfd65143930ef5b4b4fbce32311d21cade2a193426"
+    },
+    "reason_for_second_build": "Review moved frame-end snapshot before event notification; a host race case verifies an end occurring during notification does not cause an unnecessary extra refresh."
+  },
+  "limits": [
+    "Timing includes startup, gesture gaps and idle; no perfect 60fps or optical latency claim. Four updates used the existing bounded latch retry.",
+    "No fresh merged-fence membership log was captured; release-sync property is enabled and installed SurfaceFlinger matches the previously verified binary. Actual DRM/DSS fence signal ordering is captured.",
+    "Combined queued GPU producer and actual Android-managed suspend/resume remain to be validated with both new options before default promotion.",
+    "Lifetime shared power/clock dependencies remain pinned; full DSS cold release is incomplete."
+  ]
+}

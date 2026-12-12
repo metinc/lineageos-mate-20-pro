@@ -1,0 +1,43 @@
+{
+  "status": "passed_sanitized_provisional_table_model",
+  "result": "PASS: exact=7 pages, 64MiB boundary=9 pages, all translations/permissions, canaries, unchanged identity map, 8 invalid inputs rejected without writes",
+  "target": "lya_keymint_test",
+  "geometry": {
+    "kernel_va_bits": 39,
+    "identity_va_bits": 39,
+    "kernel_root_level": 1,
+    "identity_root_level": 1,
+    "kimage_vaddr": 18446743800979128320,
+    "page_offset": 18446743523953737728
+  },
+  "exact_image_layout": {
+    "TEST_START": 524288,
+    "TEST_TEXT": 589824,
+    "TEST_RODATA": 11010048,
+    "TEST_INITTEXT": 18481152,
+    "TEST_INITDATA": 18874368,
+    "TEST_DATA": 34471936,
+    "TEST_END": 40828928,
+    "TEST_TABLE_PAGES": 14,
+    "IDMAP_ROOT_LEVEL": 1,
+    "CONFIG_PGTABLE_LEVELS": 3,
+    "KIMAGE_VADDR": 18446743800979128320,
+    "PAGE_OFFSET": 18446743523953737728
+  },
+  "provisional_root_physical": "0x1214000",
+  "allocation_pages": 16,
+  "outside_bss_clear_range": true,
+  "image_sha256": "dc54693ea76735e874932432b68b99e90c7513f4997ddd453b6cbeb39edca375",
+  "source_hashes": {
+    "work/kernel-ack-6.18/keymint-kernel/arch/arm64/kernel/pi/map_range.c": "ab94c912b90b2c6130b44f7d49a7fda08a879c221d16a3965f6502ba2b31df29",
+    "work/kernel-ack-6.18/keymint-kernel/arch/arm64/kernel/pi/lya-boot-map.c": "00d2807f7880181c7ad97c15efb807a875d996b31960ce5fb8259d5cb448332b",
+    "work/kernel-ack-6.18/keymint-kernel/arch/arm64/kernel/pi/lya-boot-map.h": "c5d9c275bb39fec4fb9ddc2ae5c4c1ef63b33d0c18f086f1405cae328ea57034",
+    "scripts/tests/ack-boot-map-test.c": "0d77ec231c4b2672be72dcb80c7895cb8ab421655775bc80a1efa1eb2a864fec",
+    "scripts/tests/ack-idmap-test.c": "e578d4267c32896137348a589a0dd8f3e215705b8f07b593eb060932134eefc3",
+    "scripts/verify_ack_boot_map.py": "1aaa9ff29747b7be92f90851025f9c24e66e24e506d12fea0342f858342fc00c",
+    "scripts/ack_geometry.py": "0136ff5a7b9f7d098b9d50e8ac2c28578b971534b027d8a3d0a259f79906c30e"
+  },
+  "limitations": [
+    "Host model uses the actual mapper/helper, but ARM64 execution and firmware require separate tests."
+  ]
+}

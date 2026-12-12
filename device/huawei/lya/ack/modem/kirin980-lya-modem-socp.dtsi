@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: GPL-2.0-only
+
+&usb_clocks {
+	hisilicon,enable-modem-clocks;
+};
+
+&{/modem-control} {
+	socp@ff060000 {
+		compatible = "hisilicon,socp_balong_app";
+		reg = <0 0xff060000 0 0x1000>;
+		interrupt-parent = <&gic>;
+		interrupts = <0 219 4>;
+		clocks = <&usb_clocks 12>;
+		clock-names = "socp";
+		dst_chan_cfg = <0 0x00a00000 0 0>;
+	};
+};

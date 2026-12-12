@@ -1,0 +1,3117 @@
+--- a/drivers/hisi/modem/config/errlog/cas_errlog_cfg.h
++++ b/drivers/hisi/modem/config/errlog/cas_errlog_cfg.h
+@@ -63,7 +63,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -155,9 +155,9 @@
+ 
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/config/errlog/csdr_errlog_cfg.h
++++ b/drivers/hisi/modem/config/errlog/csdr_errlog_cfg.h
+@@ -79,7 +79,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -142,9 +142,9 @@
+ 
+ 
+ #if ((VOS_OS_VER == VOS_WIN32) || (VOS_OS_VER == VOS_NUCLEUS))
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/config/errlog/nas_errlog_cfg.h
++++ b/drivers/hisi/modem/config/errlog/nas_errlog_cfg.h
+@@ -55,7 +55,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   1 其他头文件包含
+@@ -326,9 +326,9 @@
+ *****************************************************************************/
+ 
+ #if ((VOS_OS_VER == VOS_WIN32) || (VOS_OS_VER == VOS_NUCLEUS))
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/include/nv/common/guc_as/nv_stru_cas.h
++++ b/drivers/hisi/modem/include/nv/common/guc_as/nv_stru_cas.h
+@@ -62,7 +62,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -131,9 +131,9 @@
+ 
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/include/nv/common/guc_as/nv_stru_gas.h
++++ b/drivers/hisi/modem/include/nv/common/guc_as/nv_stru_gas.h
+@@ -60,7 +60,7 @@
+ *****************************************************************************/
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack(2)
++#pragma pack(push, 2)
+ #else
+ #pragma pack(push, 2)
+ #endif
+@@ -193,7 +193,7 @@
+ 
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+ #pragma pack(pop)
+ #endif
+--- a/drivers/hisi/modem/include/nv/common/guc_as/nv_stru_was.h
++++ b/drivers/hisi/modem/include/nv/common/guc_as/nv_stru_was.h
+@@ -61,7 +61,7 @@
+   1 Include Headfile
+ *****************************************************************************/
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack(4)
++#pragma pack(push, 4)
+ #else
+ #pragma pack(push, 4)
+ #endif
+@@ -307,7 +307,7 @@
+ *****************************************************************************/
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+ #pragma pack(pop)
+ #endif
+--- a/drivers/hisi/modem/include/oam/comm/nvim/NVIM_Interface.h
++++ b/drivers/hisi/modem/include/oam/comm/nvim/NVIM_Interface.h
+@@ -64,7 +64,7 @@
+ #if defined(DMT)
+ #include "nvim_comminterface.h"
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ enum NV_RESUME_ITEM    /*comm*/
+ {
+@@ -97,9 +97,9 @@
+ extern unsigned int mdrv_nv_get_length(unsigned int itemid, unsigned int *pulLength);
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #else
+--- a/drivers/hisi/modem/include/oam/comm/om/errorlog.h
++++ b/drivers/hisi/modem/include/oam/comm/om/errorlog.h
+@@ -57,7 +57,7 @@
+ 
+ #include "v_typdef.h"
+ #include "nv_stru_sys.h"
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+    宏定义
+@@ -989,9 +989,9 @@
+     DIAG_ErrorLog(__FILE__,THIS_FILE_ID,__LINE__,ulErrNo,pBuf,ulLen)
+ 
+ #if ((VOS_OS_VER == VOS_WIN32) || (VOS_OS_VER == VOS_NUCLEUS))
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/include/oam/gu/acore/cbtcpm/CbtCpmInterface.h
++++ b/drivers/hisi/modem/include/oam/gu/acore/cbtcpm/CbtCpmInterface.h
+@@ -62,7 +62,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -113,9 +113,9 @@
+ 
+ 
+ #if ((VOS_OS_VER == VOS_WIN32) || (VOS_OS_VER == VOS_NUCLEUS))
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/include/oam/gu/comm/om/OmApi.h
++++ b/drivers/hisi/modem/include/oam/gu/comm/om/OmApi.h
+@@ -63,7 +63,7 @@
+ *****************************************************************************/
+ #include "vos.h"
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -257,9 +257,9 @@
+ extern VOS_VOID OM_DelDrxTimerWakeSrc(MODEM_ID_ENUM_UINT16 enModem, VOS_RATMODE_ENUM_UINT32 enMode);
+ 
+ #if ((VOS_OS_VER == VOS_WIN32) || (VOS_OS_VER == VOS_NUCLEUS))
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/include/oam/gu/comm/si/siapppb.h
++++ b/drivers/hisi/modem/include/oam/gu/comm/si/siapppb.h
+@@ -74,7 +74,7 @@
+ #include "ccore_nv_stru_pam.h"
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ #if (FEATURE_ON == FEATURE_PHONE_SC)
+ /*****************************************************************************
+@@ -890,9 +890,9 @@
+ #endif /* (FEATURE_ON == FEATURE_PHONE_SC) */
+ 
+ #if ((VOS_OS_VER == VOS_WIN32) || (VOS_OS_VER == VOS_NUCLEUS))
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/include/oam/gu/comm/si/siapppih.h
++++ b/drivers/hisi/modem/include/oam/gu/comm/si/siapppih.h
+@@ -50,7 +50,7 @@
+ 
+ #ifndef __SI_APP_PIH_H__
+ #define __SI_APP_PIH_H__
+-
++#pragma pack(push)
+ #ifdef  __cplusplus
+ #if  __cplusplus
+ extern "C"{
+@@ -1144,9 +1144,9 @@
+ #endif /*#if (OSA_CPU_NRCPU != VOS_OSA_CPU)*/
+ 
+ #if ((VOS_OS_VER == VOS_WIN32) || (VOS_OS_VER == VOS_NUCLEUS))
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/include/oam/gu/comm/si/siappstk.h
++++ b/drivers/hisi/modem/include/oam/gu/comm/si/siappstk.h
+@@ -52,7 +52,7 @@
+ *****************************************************************************/
+ #ifndef __SI_APP_STK_H__
+ #define __SI_APP_STK_H__
+-
++#pragma pack(push)
+ #ifdef  __cplusplus
+ #if  __cplusplus
+ extern "C"{
+@@ -2641,9 +2641,9 @@
+ extern VOS_VOID SI_STK_SMSCtrlResultInd(MODEM_ID_ENUM_UINT16 enModemId, SI_STK_ENVELOPE_RSP_STRU *pstRspData);
+ 
+ #if ((VOS_OS_VER == VOS_WIN32) || (VOS_OS_VER == VOS_NUCLEUS))
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/include/ps/gups/acore/ACpuLoadInterface.h
++++ b/drivers/hisi/modem/include/ps/gups/acore/ACpuLoadInterface.h
+@@ -61,7 +61,7 @@
+ #include "vos.h"
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 枚举定义
+@@ -92,7 +92,7 @@
+ 
+ VOS_UINT32  CPULOAD_RegRptHook(CPULOAD_RPT_HOOK_FUNC pRptHook);
+ 
+-#pragma pack()
++#pragma pack(pop)
+ 
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/include/ps/gups/acore/IpsMntn.h
++++ b/drivers/hisi/modem/include/ps/gups/acore/IpsMntn.h
+@@ -113,7 +113,7 @@
+ /*****************************************************************************
+   4 结构定义
+ *****************************************************************************/
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+  结构名    : IPS_MNTN_INFO_ENTITY
+@@ -213,7 +213,7 @@
+ } IPS_MNTN_IP_INFO_STRU;
+ 
+ 
+-#pragma pack()
++#pragma pack(pop)
+ 
+ /*****************************************************************************
+   5 全局变量声明
+--- a/drivers/hisi/modem/include/ps/gups/acore/NFExtInterface.h
++++ b/drivers/hisi/modem/include/ps/gups/acore/NFExtInterface.h
+@@ -62,7 +62,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -112,7 +112,7 @@
+ extern VOS_UINT32 NFExt_BrStopFlowCtrl ( VOS_UINT32 ulParam1, VOS_UINT32 ulParam2 );
+ 
+ 
+-#pragma pack()
++#pragma pack(pop)
+ 
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/include/ps/gups/acore/PppInterface.h
++++ b/drivers/hisi/modem/include/ps/gups/acore/PppInterface.h
+@@ -100,7 +100,7 @@
+ /******************************************************************************
+   7 STRUCT定义
+ ******************************************************************************/
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ typedef VOS_UINT16 PPP_ID;
+ 
+@@ -178,7 +178,7 @@
+ } PPP_REQ_CONFIG_INFO_STRU;
+ 
+ 
+-#pragma pack()
++#pragma pack(pop)
+ 
+ /******************************************************************************
+   8 UNION定义
+--- a/drivers/hisi/modem/include/ps/gups/common/DiccInterface.h
++++ b/drivers/hisi/modem/include/ps/gups/common/DiccInterface.h
+@@ -225,7 +225,7 @@
+ /******************************************************************************
+   7 STRUCT定义
+ ******************************************************************************/
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /* 信息传递描述结构 */
+ typedef struct
+@@ -284,7 +284,7 @@
+ ******************************************************************************/
+ 
+ 
+-#pragma pack()
++#pragma pack(pop)
+ 
+ 
+ /******************************************************************************
+--- a/drivers/hisi/modem/include/ps/gups/common/FcCdsInterface.h
++++ b/drivers/hisi/modem/include/ps/gups/common/FcCdsInterface.h
+@@ -63,7 +63,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   1 消息头定义
+@@ -169,7 +169,7 @@
+ extern unsigned int FC_CPU_Process( unsigned int ulCpuLoad );
+ 
+ 
+-#pragma pack()
++#pragma pack(pop)
+ 
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/include/ps/gups/common/FcCstInterface.h
++++ b/drivers/hisi/modem/include/ps/gups/common/FcCstInterface.h
+@@ -62,7 +62,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   1 消息头定义
+@@ -155,7 +155,7 @@
+ *****************************************************************************/
+ 
+ 
+-#pragma pack()
++#pragma pack(pop)
+ 
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/include/ps/gups/common/TTFLink.h
++++ b/drivers/hisi/modem/include/ps/gups/common/TTFLink.h
+@@ -100,7 +100,7 @@
+ /******************************************************************************
+   7 STRUCT定义
+ ******************************************************************************/
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+  结构名    : TTF_COPYLINK_STRU
+@@ -168,7 +168,7 @@
+ }TTF_RING_Q_ST;
+ /*=======================================================*/
+ 
+-#pragma pack()
++#pragma pack(pop)
+ 
+ 
+ /******************************************************************************
+--- a/drivers/hisi/modem/include/ps/gups/common/TtfOamInterface.h
++++ b/drivers/hisi/modem/include/ps/gups/common/TtfOamInterface.h
+@@ -63,7 +63,7 @@
+ #include "TTFLink.h"
+ #include "PsTypeDef.h"
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -2875,7 +2875,7 @@
+ extern VOS_VOID WTTF_R99MailboxInitForCbt(MODEM_ID_ENUM_UINT16 enModemId);
+ 
+ 
+-#pragma pack()
++#pragma pack(pop)
+ 
+ 
+ 
+--- a/drivers/hisi/modem/include/ps/tlps/acore/AtNdisInterface.h
++++ b/drivers/hisi/modem/include/ps/tlps/acore/AtNdisInterface.h
+@@ -64,7 +64,7 @@
+ #endif /* __cpluscplus */
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack(4)
++#pragma pack(push, 4)
+ #else
+ #pragma pack(push, 4)
+ #endif
+@@ -363,7 +363,7 @@
+ 
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+ #pragma pack(pop)
+ #endif
+--- a/drivers/hisi/modem/include/ps/tlps/common/AppEsmInterface.h
++++ b/drivers/hisi/modem/include/ps/tlps/common/AppEsmInterface.h
+@@ -65,7 +65,7 @@
+ 
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack(4)
++#pragma pack(push, 4)
+ #else
+ #pragma pack(push, 4)
+ #endif
+@@ -2607,7 +2607,7 @@
+ 
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+ #pragma pack(pop)
+ #endif
+--- a/drivers/hisi/modem/include/ps/tlps/common/AppL2Interface.h
++++ b/drivers/hisi/modem/include/ps/tlps/common/AppL2Interface.h
+@@ -61,7 +61,7 @@
+ #include "LPSCommon.h"   /*lint !e537*/
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack(4)
++#pragma pack(push, 4)
+ #else
+ #pragma pack(push, 4)
+ #endif
+@@ -383,7 +383,7 @@
+ 
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+ #pragma pack(pop)
+ #endif
+--- a/drivers/hisi/modem/include/ps/tlps/common/AppMmInterface.h
++++ b/drivers/hisi/modem/include/ps/tlps/common/AppMmInterface.h
+@@ -63,7 +63,7 @@
+ #include "AppRrcInterface.h"
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack(4)
++#pragma pack(push, 4)
+ #else
+ #pragma pack(push, 4)
+ #endif
+@@ -1398,7 +1398,7 @@
+ 
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+ #pragma pack(pop)
+ #endif
+--- a/drivers/hisi/modem/include/ps/tlps/common/AppNasComm.h
++++ b/drivers/hisi/modem/include/ps/tlps/common/AppNasComm.h
+@@ -63,7 +63,7 @@
+ 
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack(4)
++#pragma pack(push, 4)
+ #else
+ #pragma pack(push, 4)
+ #endif
+@@ -1500,7 +1500,7 @@
+ 
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+ #pragma pack(pop)
+ #endif
+--- a/drivers/hisi/modem/include/ps/tlps/common/AppRrcLteCommonInterface.h
++++ b/drivers/hisi/modem/include/ps/tlps/common/AppRrcLteCommonInterface.h
+@@ -62,7 +62,7 @@
+ #include  "vos.h"
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack(4)
++#pragma pack(push, 4)
+ #else
+ #pragma pack(push, 4)
+ #endif
+@@ -254,7 +254,7 @@
+ 
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+ #pragma pack(pop)
+ #endif
+--- a/drivers/hisi/modem/include/ps/tlps/common/CssAtInterface.h
++++ b/drivers/hisi/modem/include/ps/tlps/common/CssAtInterface.h
+@@ -62,7 +62,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -761,9 +761,9 @@
+ 
+ 
+ #if ((VOS_OS_VER == VOS_WIN32) || (VOS_OS_VER == VOS_NUCLEUS))
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/include/ps/tlps/common/LcsCommInterface.h
++++ b/drivers/hisi/modem/include/ps/tlps/common/LcsCommInterface.h
+@@ -62,7 +62,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -307,9 +307,9 @@
+ 
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/include/taf/acore/AdsFcInterface.h
++++ b/drivers/hisi/modem/include/taf/acore/AdsFcInterface.h
+@@ -62,7 +62,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -110,9 +110,9 @@
+ 
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/include/taf/acore/AtPppInterface.h
++++ b/drivers/hisi/modem/include/taf/acore/AtPppInterface.h
+@@ -68,7 +68,7 @@
+ #endif /* __cpluscplus */
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack(4)
++#pragma pack(push, 4)
+ #else
+ #pragma pack(push, 4)
+ #endif
+@@ -131,7 +131,7 @@
+ 
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+ #pragma pack(pop)
+ #endif
+--- a/drivers/hisi/modem/include/taf/acore/TafAgentOamInterface.h
++++ b/drivers/hisi/modem/include/taf/acore/TafAgentOamInterface.h
+@@ -54,7 +54,7 @@
+ *****************************************************************************/
+ #include  "vos.h"
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ #ifdef __cplusplus
+ #if __cplusplus
+@@ -79,9 +79,9 @@
+ 
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/include/taf/common/AdsDhcpInterface.h
++++ b/drivers/hisi/modem/include/taf/common/AdsDhcpInterface.h
+@@ -64,7 +64,7 @@
+ #pragma warning(disable:4200) /* zero-sized array in struct/union */
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ 
+ /*****************************************************************************
+@@ -136,9 +136,9 @@
+ 
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/include/taf/common/AppVcApi.h
++++ b/drivers/hisi/modem/include/taf/common/AppVcApi.h
+@@ -47,7 +47,7 @@
+ */
+ #ifndef  APP_VC_API_H
+ #define  APP_VC_API_H
+-
++#pragma pack(push)
+ #ifdef __cplusplus
+ #if __cplusplus
+ extern "C" {
+@@ -501,9 +501,9 @@
+ 
+ 
+ #if ((VOS_OS_VER == VOS_WIN32) || (VOS_OS_VER == VOS_NUCLEUS))
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/include/taf/common/AtCsimagent.h
++++ b/drivers/hisi/modem/include/taf/common/AtCsimagent.h
+@@ -60,7 +60,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -128,9 +128,9 @@
+ 
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/include/taf/common/AtImsaInterface.h
++++ b/drivers/hisi/modem/include/taf/common/AtImsaInterface.h
+@@ -66,7 +66,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ #define AT_IMSA_IMPU_MAX_LENGTH        (128)
+ #define AT_IMSA_IMPI_MAX_LENGTH        (128)
+@@ -1783,9 +1783,9 @@
+ 
+ 
+ #if ((VOS_OS_VER == VOS_WIN32) || (VOS_OS_VER == VOS_NUCLEUS))
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/include/taf/common/AtMtaInterface.h
++++ b/drivers/hisi/modem/include/taf/common/AtMtaInterface.h
+@@ -55,7 +55,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   1 其他头文件包含
+@@ -3926,9 +3926,9 @@
+ 
+ 
+ #if ((VOS_OS_VER == VOS_WIN32) || (VOS_OS_VER == VOS_NUCLEUS))
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/include/taf/common/AtOamInterface.h
++++ b/drivers/hisi/modem/include/taf/common/AtOamInterface.h
+@@ -66,7 +66,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -184,9 +184,9 @@
+ *****************************************************************************/
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/include/taf/common/AtPhyInterface.h
++++ b/drivers/hisi/modem/include/taf/common/AtPhyInterface.h
+@@ -61,7 +61,7 @@
+ 
+ #include "vos.h"
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -699,9 +699,9 @@
+ 
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/include/taf/common/AtXpdsInterface.h
++++ b/drivers/hisi/modem/include/taf/common/AtXpdsInterface.h
+@@ -55,7 +55,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   1 其他头文件包含
+@@ -1047,9 +1047,9 @@
+ 
+ 
+ #if ((VOS_OS_VER == VOS_WIN32) || (VOS_OS_VER == VOS_NUCLEUS))
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/include/taf/common/ImsaRnicInterface.h
++++ b/drivers/hisi/modem/include/taf/common/ImsaRnicInterface.h
+@@ -63,7 +63,7 @@
+ #endif /* __cpluscplus */
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack(4)
++#pragma pack(push, 4)
+ #else
+ #pragma pack(push, 4)
+ #endif
+@@ -303,7 +303,7 @@
+ 
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+ #pragma pack(pop)
+ #endif
+--- a/drivers/hisi/modem/include/taf/common/NasOmInterface.h
++++ b/drivers/hisi/modem/include/taf/common/NasOmInterface.h
+@@ -58,7 +58,7 @@
+   1 其他头文件包含
+ *****************************************************************************/
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -970,9 +970,9 @@
+ 
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/include/taf/common/TafAppMma.h
++++ b/drivers/hisi/modem/include/taf/common/TafAppMma.h
+@@ -70,7 +70,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -7985,9 +7985,9 @@
+ #endif
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/include/taf/common/TafAppPpp.h
++++ b/drivers/hisi/modem/include/taf/common/TafAppPpp.h
+@@ -59,7 +59,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ #ifndef TAF_NTOHL
+ #if (TAF_BYTE_ORDER == TAF_BIG_ENDIAN)
+@@ -91,9 +91,9 @@
+ 
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/include/taf/common/TafAppRabm.h
++++ b/drivers/hisi/modem/include/taf/common/TafAppRabm.h
+@@ -59,7 +59,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*数传接口宏定义*/
+ #define TAF_DATA_CS_DOMAIN                   0    /*CS域*/
+@@ -97,9 +97,9 @@
+ 
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/include/taf/common/TafCallComm.h
++++ b/drivers/hisi/modem/include/taf/common/TafCallComm.h
+@@ -58,7 +58,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ 
+ /*****************************************************************************
+@@ -1504,9 +1504,9 @@
+     VOS_UINT8                           aucReserved1[3];
+ } TAF_CALL_DTMF_INFO_STRU;
+ #if ((VOS_OS_VER == VOS_WIN32) || (TAF_OS_VER == TAF_NUCLEUS))
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/include/taf/common/TafCcmApi.h
++++ b/drivers/hisi/modem/include/taf/common/TafCcmApi.h
+@@ -58,7 +58,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -269,9 +269,9 @@
+ } TAF_CCM_CALL_ANSWER_REMOTE_CNF_STRU;
+ 
+ #if ((VOS_OS_VER == VOS_WIN32) || (TAF_OS_VER == TAF_NUCLEUS))
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/include/taf/common/TafOamInterface.h
++++ b/drivers/hisi/modem/include/taf/common/TafOamInterface.h
+@@ -64,7 +64,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -419,9 +419,9 @@
+ );
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/include/taf/common/TafPsTypeDef.h
++++ b/drivers/hisi/modem/include/taf/common/TafPsTypeDef.h
+@@ -64,7 +64,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /* TAF下数据业务的消息分配范围: 0 ~ 0x1000, 见文件TafMntn.h TAF_MNTN_MSG_ENUM_UINT32
+ 
+@@ -1609,9 +1609,9 @@
+ *****************************************************************************/
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/include/taf/common/Taf_MmiStrParse.h
++++ b/drivers/hisi/modem/include/taf/common/Taf_MmiStrParse.h
+@@ -66,7 +66,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 常量定义
+@@ -320,9 +320,9 @@
+ 
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/include/taf/common/TtfMemAtInterface.h
++++ b/drivers/hisi/modem/include/taf/common/TtfMemAtInterface.h
+@@ -63,7 +63,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -136,9 +136,9 @@
+ 
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/include/taf/common/ads_mip_pif.h
++++ b/drivers/hisi/modem/include/taf/common/ads_mip_pif.h
+@@ -65,7 +65,7 @@
+ 
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -144,7 +144,7 @@
+ 
+ 
+ 
+-
++#pragma pack(pop)
+ #ifdef __cplusplus
+     #if __cplusplus
+         }
+--- a/drivers/hisi/modem/config/errlog/cproc_errlog_cfg.h
++++ b/drivers/hisi/modem/config/errlog/cproc_errlog_cfg.h
+@@ -63,7 +63,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -170,9 +170,9 @@
+ 
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/config/errlog/cttf_errlog_cfg.h
++++ b/drivers/hisi/modem/config/errlog/cttf_errlog_cfg.h
+@@ -63,7 +63,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -154,9 +154,9 @@
+ 
+ 
+ #if ((VOS_OS_VER == VOS_WIN32) || (VOS_OS_VER == VOS_NUCLEUS))
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/oam/inc/gu/acore/si/SiAcoreApi.h
++++ b/drivers/hisi/modem/oam/inc/gu/acore/si/SiAcoreApi.h
+@@ -50,7 +50,7 @@
+ 
+ #ifndef __SI_COMM_FUN_H__
+ #define __SI_COMM_FUN_H__
+-
++#pragma pack(push)
+ #ifdef  __cplusplus
+ #if  __cplusplus
+ extern "C"{
+@@ -87,9 +87,9 @@
+ #endif
+ 
+ #if ((VOS_OS_VER == VOS_WIN32) || (VOS_OS_VER == VOS_NUCLEUS))
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/oam/inc/gu/comm/si/si_pb.h
++++ b/drivers/hisi/modem/oam/inc/gu/comm/si/si_pb.h
+@@ -76,7 +76,7 @@
+ #include "SiAcoreApi.h"
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ #if (FEATURE_ON == FEATURE_PHONE_SC)
+ 
+@@ -1756,9 +1756,9 @@
+ #endif /* (FEATURE_ON == FEATURE_PHONE_SC) */
+ 
+ #if ((VOS_OS_VER == VOS_WIN32) || (VOS_OS_VER == VOS_NUCLEUS))
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/oam/inc/gu/comm/si/si_pih.h
++++ b/drivers/hisi/modem/oam/inc/gu/comm/si/si_pih.h
+@@ -76,7 +76,7 @@
+ #include "SiAcoreApi.h"
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -746,9 +746,9 @@
+ #endif
+ 
+ #if ((VOS_OS_VER == VOS_WIN32) || (VOS_OS_VER == VOS_NUCLEUS))
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/oam/inc/gu/comm/si/si_stk.h
++++ b/drivers/hisi/modem/oam/inc/gu/comm/si/si_stk.h
+@@ -94,7 +94,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ 
+ /*****************************************************************************
+@@ -1396,9 +1396,9 @@
+ #endif
+ 
+ #if ((VOS_OS_VER == VOS_WIN32) || (VOS_OS_VER == VOS_NUCLEUS))
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/oam/inc/lt/acore/diag/diag_fs_proc.h
++++ b/drivers/hisi/modem/oam/inc/lt/acore/diag/diag_fs_proc.h
+@@ -82,7 +82,7 @@
+ #include <linux/statfs.h>
+ #include <linux/stat.h>
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 macro
+@@ -392,9 +392,9 @@
+ #endif
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #endif
+--- a/drivers/hisi/modem/ps/comm/comm/acore/FLOWCTRL/Inc/AtFcInterface.h
++++ b/drivers/hisi/modem/ps/comm/comm/acore/FLOWCTRL/Inc/AtFcInterface.h
+@@ -62,7 +62,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -109,7 +109,7 @@
+ *****************************************************************************/
+ 
+ 
+-#pragma pack()
++#pragma pack(pop)
+ 
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/ps/comm/comm/acore/FLOWCTRL/Inc/FcACore.h
++++ b/drivers/hisi/modem/ps/comm/comm/acore/FLOWCTRL/Inc/FcACore.h
+@@ -63,7 +63,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -169,7 +169,7 @@
+   10 函数声明
+ *****************************************************************************/
+ 
+-#pragma pack()
++#pragma pack(pop)
+ 
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/ps/comm/comm/acore/FLOWCTRL/Inc/FcACoreCReset.h
++++ b/drivers/hisi/modem/ps/comm/comm/acore/FLOWCTRL/Inc/FcACoreCReset.h
+@@ -66,7 +66,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -130,7 +130,7 @@
+ extern VOS_VOID FC_ACORE_CResetRcvStartRsp(VOS_VOID);
+ extern VOS_UINT32  FC_ACORE_CResetSendNotify(FC_MSG_TYPE_ENUM_UINT16     usMsgName);
+ 
+-#pragma pack()
++#pragma pack(pop)
+ 
+ 
+ 
+--- a/drivers/hisi/modem/ps/comm/comm/acore/IMM/Inc/IMMmemZC.h
++++ b/drivers/hisi/modem/ps/comm/comm/acore/IMM/Inc/IMMmemZC.h
+@@ -63,7 +63,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -116,7 +116,7 @@
+ *****************************************************************************/
+ 
+ 
+-#pragma pack()
++#pragma pack(pop)
+ 
+ 
+ 
+--- a/drivers/hisi/modem/ps/comm/comm/acore/LOGFILTER/Inc/PsAcpuLogFilter.h
++++ b/drivers/hisi/modem/ps/comm/comm/acore/LOGFILTER/Inc/PsAcpuLogFilter.h
+@@ -64,7 +64,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ 
+ /******************************************************************************
+@@ -105,7 +105,7 @@
+   9 OTHERS定义
+ ******************************************************************************/
+ 
+-#pragma pack()
++#pragma pack(pop)
+ 
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/ps/comm/comm/acore/ND/NDSERVER/Inc/IpNdServer.h
++++ b/drivers/hisi/modem/ps/comm/comm/acore/ND/NDSERVER/Inc/IpNdServer.h
+@@ -72,7 +72,7 @@
+   #pragma pack(*)    设置字节对齐方式
+ *****************************************************************************/
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack(4)
++#pragma pack(push, 4)
+ #else
+ #pragma pack(push, 4)
+ #endif
+@@ -355,7 +355,7 @@
+ 
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+ #pragma pack(pop)
+ #endif
+--- a/drivers/hisi/modem/ps/comm/comm/acore/NDIS/Inc/Ipv4DhcpServer.h
++++ b/drivers/hisi/modem/ps/comm/comm/acore/NDIS/Inc/Ipv4DhcpServer.h
+@@ -59,7 +59,7 @@
+ #endif
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack(4)
++#pragma pack(push, 4)
+ #else
+ #pragma pack(push,4)
+ #endif
+@@ -296,7 +296,7 @@
+ *****************************************************************************/
+ /*针对网络字节序，设置为1字节对齐*/
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack(1)
++#pragma pack(push, 1)
+ #else
+ #pragma pack(push,1)
+ #endif
+@@ -351,7 +351,7 @@
+ }IPV4_DHCP_PROTOCL_STRU;
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+ #pragma pack(pop)
+ #endif
+@@ -456,7 +456,7 @@
+ 
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+ #pragma pack(pop)
+ #endif
+--- a/drivers/hisi/modem/ps/comm/comm/acore/NDIS/Inc/NdisDrv.h
++++ b/drivers/hisi/modem/ps/comm/comm/acore/NDIS/Inc/NdisDrv.h
+@@ -61,7 +61,7 @@
+ #include "mdrv.h"
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack(4)
++#pragma pack(push, 4)
+ #else
+ #pragma pack(push, 4)
+ #endif
+@@ -121,7 +121,7 @@
+ *****************************************************************************/
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+ #pragma pack(pop)
+ #endif
+--- a/drivers/hisi/modem/ps/comm/comm/acore/NDIS/Inc/PsNdis.h
++++ b/drivers/hisi/modem/ps/comm/comm/acore/NDIS/Inc/PsNdis.h
+@@ -74,7 +74,7 @@
+   1 其他头文件包含
+ *****************************************************************************/
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack(4)
++#pragma pack(push, 4)
+ #else
+ #pragma pack(push, 4)
+ #endif
+@@ -383,7 +383,7 @@
+   7 STRUCT定义
+ *****************************************************************************/
+ #if (VOS_OS_VER != VOS_WIN32)   /*单字节对齐*/
+-#pragma pack(1)
++#pragma pack(push, 1)
+ #else
+ #pragma pack(push, 1)
+ #endif
+@@ -495,11 +495,11 @@
+ /*lint -e959*/
+ /*lint -e958*/
+ 
++#pragma pack(pop)
+ #if (VOS_OS_VER != VOS_WIN32)
+ #pragma pack()
+-#else
+-#pragma pack(pop)
+-#endif
++#endif
++
+ 
+ #if (defined(CONFIG_BALONG_SPE))
+ /*****************************************************************************
+@@ -660,7 +660,7 @@
+ 
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+ #pragma pack(pop)
+ #endif
+--- a/drivers/hisi/modem/ps/comm/comm/acore/PPP/Inc/hdlc_interface.h
++++ b/drivers/hisi/modem/ps/comm/comm/acore/PPP/Inc/hdlc_interface.h
+@@ -69,7 +69,7 @@
+     #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -115,7 +115,7 @@
+   10 函数声明
+ *****************************************************************************/
+ 
+-#pragma pack()
++#pragma pack(pop)
+ 
+ #ifdef __cplusplus
+     #if __cplusplus
+--- a/drivers/hisi/modem/ps/comm/comm/acore/PPP/Inc/ppp_atcmd.h
++++ b/drivers/hisi/modem/ps/comm/comm/acore/PPP/Inc/ppp_atcmd.h
+@@ -57,14 +57,14 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ typedef struct {
+     PPP_InternalMsgHeader msgHdr;
+     PPP_AtCtrlOperTypeUint32 operType;
+ } PPP_AT_CtrlOperCmd;
+ 
+-#pragma pack()
++#pragma pack(pop)
+ 
+ extern VOS_VOID PPPA_InitCfgInfo(VOS_VOID);
+ extern VOS_VOID PPPA_AtCtrlOperMsgProc(PPP_InternalMsgHeader *msg);
+--- a/drivers/hisi/modem/ps/comm/comm/acore/PPP/Inc/ppp_input.h
++++ b/drivers/hisi/modem/ps/comm/comm/acore/PPP/Inc/ppp_input.h
+@@ -67,7 +67,7 @@
+ #include "AdsDeviceInterface.h"
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ #define PPP_RCV_DATA_EVENT          (0x01)
+ 
+@@ -114,7 +114,7 @@
+ #endif
+ 
+ 
+-#pragma pack()
++#pragma pack(pop)
+ 
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/ps/comm/comm/acore/PPP/Inc/ppp_internal_msg.h
++++ b/drivers/hisi/modem/ps/comm/comm/acore/PPP/Inc/ppp_internal_msg.h
+@@ -58,7 +58,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /* PPP向外提供的API接口调用转换为内部消息处理的消息类型统一编码 */
+ enum PPPA_InternalMsgType {
+@@ -73,7 +73,7 @@
+     VOS_UINT16 pppId;
+ } PPP_InternalMsgHeader;
+ 
+-#pragma pack()
++#pragma pack(pop)
+ 
+ #ifdef __cplusplus
+ #if __cplusplus
+--- a/drivers/hisi/modem/ps/comm/comm/acore/PPP/Inc/ppp_public.h
++++ b/drivers/hisi/modem/ps/comm/comm/acore/PPP/Inc/ppp_public.h
+@@ -69,7 +69,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ #ifndef __STATIC_
+ #if defined(DMT) || defined(__UT_CENTER__)
+@@ -343,7 +343,7 @@
+ 
+ 
+ 
+-#pragma pack()
++#pragma pack(pop)
+ 
+ #ifdef __cplusplus
+     #if __cplusplus
+--- a/drivers/hisi/modem/ps/comm/comm/acore/VOICE_AGENT/Inc/Voice_agent_Main.h
++++ b/drivers/hisi/modem/ps/comm/comm/acore/VOICE_AGENT/Inc/Voice_agent_Main.h
+@@ -67,7 +67,7 @@
+ #pragma pack(*)    设置字节对齐方式
+ *****************************************************************************/
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack(4)
++#pragma pack(push, 4)
+ #else
+ #pragma pack(push, 4)
+ #endif
+@@ -80,7 +80,7 @@
+ 
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+ #pragma pack(pop)
+ #endif
+--- a/drivers/hisi/modem/ps/comm/comm/acore/VOICE_AGENT/Inc/Voice_agent_msg_proc.h
++++ b/drivers/hisi/modem/ps/comm/comm/acore/VOICE_AGENT/Inc/Voice_agent_msg_proc.h
+@@ -71,7 +71,7 @@
+ #pragma pack(*)    设置字节对齐方式
+ *****************************************************************************/
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack(4)
++#pragma pack(push, 4)
+ #else
+ #pragma pack(push, 4)
+ #endif
+@@ -122,7 +122,7 @@
+ ****************************************************************************/
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+ #pragma pack(pop)
+ #endif
+--- a/drivers/hisi/modem/ps/comm/comm/acore/VOICE_AGENT/Inc/Voice_agent_nv.h
++++ b/drivers/hisi/modem/ps/comm/comm/acore/VOICE_AGENT/Inc/Voice_agent_nv.h
+@@ -69,7 +69,7 @@
+ #pragma pack(*)    ????????
+ *****************************************************************************/
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack(4)
++#pragma pack(push, 4)
+ #else
+ #pragma pack(push, 4)
+ #endif
+@@ -105,7 +105,7 @@
+ #endif
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+ #pragma pack(pop)
+ #endif
+--- a/drivers/hisi/modem/ps/comm/comm/acore/VOICE_AGENT/Inc/Voice_agent_om.h
++++ b/drivers/hisi/modem/ps/comm/comm/acore/VOICE_AGENT/Inc/Voice_agent_om.h
+@@ -69,7 +69,7 @@
+ #pragma pack(*)    设置字节对齐方式
+ *****************************************************************************/
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack(4)
++#pragma pack(push, 4)
+ #else
+ #pragma pack(push, 4)
+ #endif
+@@ -101,7 +101,7 @@
+ extern VOS_INT32 VOICE_AGENT_OM_PROC(VOS_VOID);
+ #endif
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+ #pragma pack(pop)
+ #endif
+--- a/drivers/hisi/modem/ps/comm/comm/acore/VOICE_AGENT/Inc/Voice_agent_public.h
++++ b/drivers/hisi/modem/ps/comm/comm/acore/VOICE_AGENT/Inc/Voice_agent_public.h
+@@ -75,7 +75,7 @@
+ #pragma pack(*)    设置字节对齐方式
+ *****************************************************************************/
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack(4)
++#pragma pack(push, 4)
+ #else
+ #pragma pack(push, 4)
+ #endif
+@@ -280,7 +280,7 @@
+ 
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+ #pragma pack(pop)
+ #endif
+--- a/drivers/hisi/modem/ps/comm/comm/common/FLOWCTRL/Inc/Fc.h
++++ b/drivers/hisi/modem/ps/comm/comm/common/FLOWCTRL/Inc/Fc.h
+@@ -70,7 +70,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -560,7 +560,7 @@
+ extern VOS_VOID FC_ACORE_MsgProc(MsgBlock * pMsg);
+ extern VOS_UINT32  FC_ACORE_Init( VOS_VOID );
+ 
+-#pragma pack()
++#pragma pack(pop)
+ 
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/ps/comm/comm/common/FLOWCTRL/Inc/FcIntraMsg.h
++++ b/drivers/hisi/modem/ps/comm/comm/common/FLOWCTRL/Inc/FcIntraMsg.h
+@@ -64,7 +64,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 枚举定义
+@@ -294,7 +294,7 @@
+ ******************************************************************************/
+ 
+ 
+-#pragma pack()
++#pragma pack(pop)
+ 
+ 
+ 
+--- a/drivers/hisi/modem/ps/comm/comm/common/IP/Inc/TtfIpComm.h
++++ b/drivers/hisi/modem/ps/comm/comm/common/IP/Inc/TtfIpComm.h
+@@ -58,7 +58,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 枚举定义
+@@ -290,7 +290,7 @@
+ VOS_VOID TTF_FilterIpv6AddrSensitiveInfo(VOS_UINT8 *ipAddr);
+ 
+ 
+-#pragma pack()
++#pragma pack(pop)
+ 
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/ps/comm/comm/common/ND/IPCOMM/Inc/IpComm.h
++++ b/drivers/hisi/modem/ps/comm/comm/common/ND/IPCOMM/Inc/IpComm.h
+@@ -69,7 +69,7 @@
+   #pragma pack(*)    设置字节对齐方式
+ *****************************************************************************/
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack(4)
++#pragma pack(push, 4)
+ #else
+ #pragma pack(push, 4)
+ #endif
+@@ -878,7 +878,7 @@
+ 
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+ #pragma pack(pop)
+ #endif
+--- a/drivers/hisi/modem/ps/comm/comm/common/ND/IPCOMM/Inc/IpIpmGlobal.h
++++ b/drivers/hisi/modem/ps/comm/comm/common/ND/IPCOMM/Inc/IpIpmGlobal.h
+@@ -70,7 +70,7 @@
+   #pragma pack(*)    设置字节对齐方式
+ *****************************************************************************/
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack(4)
++#pragma pack(push, 4)
+ #else
+ #pragma pack(push, 4)
+ #endif
+@@ -585,7 +585,7 @@
+ 
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+ #pragma pack(pop)
+ #endif
+--- a/drivers/hisi/modem/ps/comm/comm/common/PPP/Inc/ppp_comm_def.h
++++ b/drivers/hisi/modem/ps/comm/comm/common/PPP/Inc/ppp_comm_def.h
+@@ -61,7 +61,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -141,7 +141,7 @@
+   10 函数声明
+ *****************************************************************************/
+ 
+-#pragma pack()
++#pragma pack(pop)
+ 
+ #ifdef __cplusplus
+     #if __cplusplus
+--- a/drivers/hisi/modem/ps/comm/comm/common/PPP/Inc/ppp_convert.h
++++ b/drivers/hisi/modem/ps/comm/comm/common/PPP/Inc/ppp_convert.h
+@@ -64,7 +64,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -135,7 +135,7 @@
+  */
+ VOS_UINT32 PPP_CONV_Encode(VOS_UINT16 pppId, const PppEncInput *input, PppEncOutput *output);
+ 
+-#pragma pack()
++#pragma pack(pop)
+ 
+ #ifdef __cplusplus
+     #if __cplusplus
+--- a/drivers/hisi/modem/ps/comm/comm/common/PPP/Inc/ppp_decode.h
++++ b/drivers/hisi/modem/ps/comm/comm/common/PPP/Inc/ppp_decode.h
+@@ -61,7 +61,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -144,7 +144,7 @@
+ VOS_VOID PPP_DEC_CtrlCreate(PppDecCtrl *ctrl, const PppDecCfg *ops);
+ VOS_VOID PPP_DEC_CtrlRelease(PppDecCtrl *ctrl);
+ 
+-#pragma pack()
++#pragma pack(pop)
+ 
+ #ifdef __cplusplus
+     #if __cplusplus
+--- a/drivers/hisi/modem/ps/comm/comm/common/PPP/Inc/ppp_encode.h
++++ b/drivers/hisi/modem/ps/comm/comm/common/PPP/Inc/ppp_encode.h
+@@ -62,7 +62,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -135,7 +135,7 @@
+ VOS_UINT32 PPP_ENC_Proc(PppEncCfg *cfg, const PppEncInput *input, PppEncOutput *output);
+ 
+ 
+-#pragma pack()
++#pragma pack(pop)
+ 
+ #ifdef __cplusplus
+     #if __cplusplus
+--- a/drivers/hisi/modem/ps/comm/comm/common/PPP/Inc/ppp_fcs.h
++++ b/drivers/hisi/modem/ps/comm/comm/common/PPP/Inc/ppp_fcs.h
+@@ -61,7 +61,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -115,7 +115,7 @@
+     return ((fcsVal >> 8) ^ g_pppFcsTab[(fcsVal ^ data) & PPP_FCS_TAB_MASK]);
+ }
+ 
+-#pragma pack()
++#pragma pack(pop)
+ 
+ #ifdef __cplusplus
+     #if __cplusplus
+--- a/drivers/hisi/modem/ps/comm/comm/common/PPP/Inc/ppp_rand.h
++++ b/drivers/hisi/modem/ps/comm/comm/common/PPP/Inc/ppp_rand.h
+@@ -52,7 +52,7 @@
+ #include "TTFUtil.h"
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -117,7 +117,7 @@
+ );
+ 
+ 
+-#pragma pack()
++#pragma pack(pop)
+ 
+ #ifdef __cplusplus
+     #if __cplusplus
+--- a/drivers/hisi/modem/ps/comm/comm/common/STL/Inc/LUPQueue.h
++++ b/drivers/hisi/modem/ps/comm/comm/common/STL/Inc/LUPQueue.h
+@@ -66,7 +66,7 @@
+ 
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack(4)
++#pragma pack(push, 4)
+ #else
+ #pragma pack(push, 4)
+ #endif
+@@ -150,7 +150,7 @@
+ 
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+ #pragma pack(pop)
+ #endif
+--- a/drivers/hisi/modem/tafnew/acore/ads/inc/AdsCtx.h
++++ b/drivers/hisi/modem/tafnew/acore/ads/inc/AdsCtx.h
+@@ -88,7 +88,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ 
+ /*****************************************************************************
+@@ -1020,9 +1020,9 @@
+ #endif
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/acore/ads/inc/AdsDebug.h
++++ b/drivers/hisi/modem/tafnew/acore/ads/inc/AdsDebug.h
+@@ -69,7 +69,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -440,9 +440,9 @@
+ #endif
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/acore/ads/inc/AdsDownLink.h
++++ b/drivers/hisi/modem/tafnew/acore/ads/inc/AdsDownLink.h
+@@ -64,7 +64,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -276,9 +276,9 @@
+ #endif
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/acore/ads/inc/AdsFilter.h
++++ b/drivers/hisi/modem/tafnew/acore/ads/inc/AdsFilter.h
+@@ -64,7 +64,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -404,9 +404,9 @@
+ 
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/acore/ads/inc/AdsInit.h
++++ b/drivers/hisi/modem/tafnew/acore/ads/inc/AdsInit.h
+@@ -63,7 +63,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -119,9 +119,9 @@
+ 
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ VOS_UINT32 ADS_UL_PidInit(enum VOS_INIT_PHASE_DEFINE enPhase);
+--- a/drivers/hisi/modem/tafnew/acore/ads/inc/AdsLog.h
++++ b/drivers/hisi/modem/tafnew/acore/ads/inc/AdsLog.h
+@@ -64,7 +64,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -176,9 +176,9 @@
+ 
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/tafnew/acore/ads/inc/AdsMntn.h
++++ b/drivers/hisi/modem/tafnew/acore/ads/inc/AdsMntn.h
+@@ -65,7 +65,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -471,9 +471,9 @@
+ 
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #if (FEATURE_ON == FEATURE_PC5_DATA_CHANNEL)
+--- a/drivers/hisi/modem/tafnew/acore/ads/inc/AdsTcpIpTypeDef.h
++++ b/drivers/hisi/modem/tafnew/acore/ads/inc/AdsTcpIpTypeDef.h
+@@ -62,7 +62,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -142,7 +142,7 @@
+ *****************************************************************************/
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack(1)
++#pragma pack(push, 1)
+ #else
+ #pragma pack(push, 1)
+ #endif
+@@ -257,7 +257,7 @@
+ } ADS_ICMP_HDR_STRU;
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+ #pragma pack(pop)
+ #endif
+@@ -273,9 +273,9 @@
+ 
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
+-#else
+-#pragma pack(0)
++#pragma pack(pop)
++#else
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/acore/ads/inc/AdsUpLink.h
++++ b/drivers/hisi/modem/tafnew/acore/ads/inc/AdsUpLink.h
+@@ -65,7 +65,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -265,9 +265,9 @@
+ #endif
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/acore/ads/inc/TafDiagComm.h
++++ b/drivers/hisi/modem/tafnew/acore/ads/inc/TafDiagComm.h
+@@ -63,7 +63,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -166,9 +166,9 @@
+ 
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/acore/at/inc/AtCmdCagpsProc.h
++++ b/drivers/hisi/modem/tafnew/acore/at/inc/AtCmdCagpsProc.h
+@@ -64,7 +64,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -236,9 +236,9 @@
+ );
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/acore/at/inc/AtCmdFtmProc.h
++++ b/drivers/hisi/modem/tafnew/acore/at/inc/AtCmdFtmProc.h
+@@ -66,7 +66,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -297,9 +297,9 @@
+ );
+ #endif
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/acore/at/inc/AtCmdMiscProc.h
++++ b/drivers/hisi/modem/tafnew/acore/at/inc/AtCmdMiscProc.h
+@@ -66,7 +66,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -567,9 +567,9 @@
+ #endif
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/acore/at/inc/AtCmdPacketProc.h
++++ b/drivers/hisi/modem/tafnew/acore/at/inc/AtCmdPacketProc.h
+@@ -64,7 +64,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -198,9 +198,9 @@
+ VOS_UINT32 AT_SetEmcStatus(VOS_UINT8 ucIndex);
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/acore/at/inc/AtCmdSimProc.h
++++ b/drivers/hisi/modem/tafnew/acore/at/inc/AtCmdSimProc.h
+@@ -46,7 +46,7 @@
+ *
+ */
+ 
+-#ifndef __ATCMDSIMROC_H__
++#ifndef __ATCMDSIMPROC_H__
+ #define __ATCMDSIMPROC_H__
+ 
+ /*****************************************************************************
+@@ -64,7 +64,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -336,9 +336,9 @@
+ );
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/acore/at/inc/AtCmdSmsProc.h
++++ b/drivers/hisi/modem/tafnew/acore/at/inc/AtCmdSmsProc.h
+@@ -63,7 +63,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义 
+@@ -123,9 +123,9 @@
+ 
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/acore/at/inc/AtCmdSupsProc.h
++++ b/drivers/hisi/modem/tafnew/acore/at/inc/AtCmdSupsProc.h
+@@ -63,7 +63,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -199,9 +199,9 @@
+  );
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/acore/at/inc/AtCombinecmd.h
++++ b/drivers/hisi/modem/tafnew/acore/at/inc/AtCombinecmd.h
+@@ -62,7 +62,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -113,9 +113,9 @@
+ extern VOS_UINT32 At_SemicolonCmdParse(HI_LIST_S* pstCombList, VOS_UINT8 *pDataIn, VOS_UINT16 usLenIn);
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/acore/at/inc/AtDataProc.h
++++ b/drivers/hisi/modem/tafnew/acore/at/inc/AtDataProc.h
+@@ -77,7 +77,7 @@
+ #endif /* __cpluscplus */
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack(4)
++#pragma pack(push, 4)
+ #else
+ #pragma pack(push, 4)
+ #endif
+@@ -1639,7 +1639,7 @@
+ );
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+ #pragma pack(pop)
+ #endif
+--- a/drivers/hisi/modem/tafnew/acore/at/inc/AtEventReport.h
++++ b/drivers/hisi/modem/tafnew/acore/at/inc/AtEventReport.h
+@@ -73,7 +73,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -1541,9 +1541,9 @@
+ );
+ #endif
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/acore/at/inc/AtInit.h
++++ b/drivers/hisi/modem/tafnew/acore/at/inc/AtInit.h
+@@ -67,7 +67,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -270,9 +270,9 @@
+ #endif
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/tafnew/acore/at/inc/AtInputProc.h
++++ b/drivers/hisi/modem/tafnew/acore/at/inc/AtInputProc.h
+@@ -66,7 +66,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -583,9 +583,9 @@
+ );
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/acore/at/inc/AtMsgPrint.h
++++ b/drivers/hisi/modem/tafnew/acore/at/inc/AtMsgPrint.h
+@@ -62,7 +62,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 常量定义
+@@ -231,9 +231,9 @@
+ 
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/acore/at/inc/AtMtCommFun.h
++++ b/drivers/hisi/modem/tafnew/acore/at/inc/AtMtCommFun.h
+@@ -62,7 +62,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ 
+ /*****************************************************************************
+@@ -271,9 +271,9 @@
+ #endif
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/acore/at/inc/AtMtMsgProc.h
++++ b/drivers/hisi/modem/tafnew/acore/at/inc/AtMtMsgProc.h
+@@ -61,7 +61,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ 
+ /*****************************************************************************
+@@ -205,9 +205,9 @@
+ #endif
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/acore/at/inc/AtParseCore.h
++++ b/drivers/hisi/modem/tafnew/acore/at/inc/AtParseCore.h
+@@ -62,7 +62,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -127,9 +127,9 @@
+ extern VOS_VOID atCmdMsgProc(VOS_UINT8 ucIndex, VOS_UINT8 *pData, VOS_UINT16 usLen);
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/acore/at/inc/AtTestParaCmd.h
++++ b/drivers/hisi/modem/tafnew/acore/at/inc/AtTestParaCmd.h
+@@ -62,7 +62,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -224,9 +224,9 @@
+ #endif
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/acore/at/inc/AtUsbComItf.h
++++ b/drivers/hisi/modem/tafnew/acore/at/inc/AtUsbComItf.h
+@@ -73,13 +73,13 @@
+ /*****************************************************************************
+   3 接口定义
+ *****************************************************************************/
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ 
+ #if ((VOS_OS_VER == VOS_WIN32) || (VOS_OS_VER == VOS_NUCLEUS))
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/tafnew/acore/csd/inc/CsdCstInterface.h
++++ b/drivers/hisi/modem/tafnew/acore/csd/inc/CsdCstInterface.h
+@@ -63,7 +63,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -147,9 +147,9 @@
+ 
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/acore/csd/inc/CsdInit.h
++++ b/drivers/hisi/modem/tafnew/acore/csd/inc/CsdInit.h
+@@ -65,7 +65,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ #if( FEATURE_ON == FEATURE_CSD )
+ /*****************************************************************************
+@@ -121,9 +121,9 @@
+ #endif/*FEATURE_CSD*/
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/acore/csd/inc/CsdLog.h
++++ b/drivers/hisi/modem/tafnew/acore/csd/inc/CsdLog.h
+@@ -65,7 +65,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -178,9 +178,9 @@
+ 
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/acore/inc/AtCmdMsgProc.h
++++ b/drivers/hisi/modem/tafnew/acore/inc/AtCmdMsgProc.h
+@@ -79,7 +79,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -1395,9 +1395,9 @@
+ 
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/acore/inc/AtDeviceCmd.h
++++ b/drivers/hisi/modem/tafnew/acore/inc/AtDeviceCmd.h
+@@ -62,7 +62,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -369,9 +369,9 @@
+ 
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/acore/rnic/manager/inc/RnicCtx.h
++++ b/drivers/hisi/modem/tafnew/acore/rnic/manager/inc/RnicCtx.h
+@@ -78,7 +78,7 @@
+ #endif /* __cpluscplus */
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack(4)
++#pragma pack(push, 4)
+ #else
+ #pragma pack(push, 4)
+ #endif
+@@ -564,7 +564,7 @@
+ 
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+ #pragma pack(pop)
+ #endif
+--- a/drivers/hisi/modem/tafnew/acore/rnic/manager/inc/RnicEntity.h
++++ b/drivers/hisi/modem/tafnew/acore/rnic/manager/inc/RnicEntity.h
+@@ -66,7 +66,7 @@
+ #endif /* __cpluscplus */
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack(4)
++#pragma pack(push, 4)
+ #else
+ #pragma pack(push, 4)
+ #endif
+@@ -214,7 +214,7 @@
+ 
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+ #pragma pack(pop)
+ #endif
+--- a/drivers/hisi/modem/tafnew/acore/rnic/manager/inc/RnicIfaceCfg.h
++++ b/drivers/hisi/modem/tafnew/acore/rnic/manager/inc/RnicIfaceCfg.h
+@@ -63,7 +63,7 @@
+ #endif /* __cpluscplus */
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack(4)
++#pragma pack(push, 4)
+ #else
+ #pragma pack(push, 4)
+ #endif
+@@ -159,7 +159,7 @@
+ #endif /* CONFIG_HISI_BALONG_EXTRA_MODEM_MBB */
+ 
+ #if (VOS_OS_VER != VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+ #pragma pack(pop)
+ #endif
+--- a/drivers/hisi/modem/tafnew/acore/rnic/manager/inc/RnicMntn.h
++++ b/drivers/hisi/modem/tafnew/acore/rnic/manager/inc/RnicMntn.h
+@@ -65,7 +65,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -221,9 +221,9 @@
+ #endif /* CONFIG_HISI_BALONG_EXTRA_MODEM_MBB */
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/acore/tafagent/inc/TafAgent.h
++++ b/drivers/hisi/modem/tafnew/acore/tafagent/inc/TafAgent.h
+@@ -59,7 +59,7 @@
+ #include "TafAgentInterface.h"
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ 
+ #ifdef __cplusplus
+@@ -96,7 +96,7 @@
+ 
+ 
+ 
+-
++#pragma pack(pop)
+ #ifdef __cplusplus
+     #if __cplusplus
+         }
+--- a/drivers/hisi/modem/tafnew/acore/tafagent/inc/TafAgentLog.h
++++ b/drivers/hisi/modem/tafnew/acore/tafagent/inc/TafAgentLog.h
+@@ -63,7 +63,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -140,9 +140,9 @@
+ 
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/tafnew/common/inc/ATCmdProc.h
++++ b/drivers/hisi/modem/tafnew/common/inc/ATCmdProc.h
+@@ -92,7 +92,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ /*****************************************************************************
+   2 宏定义
+ *****************************************************************************/
+@@ -7271,9 +7271,9 @@
+ #endif
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/tafnew/common/inc/AcpuReset.h
++++ b/drivers/hisi/modem/tafnew/common/inc/AcpuReset.h
+@@ -61,7 +61,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   1 全局变量定义
+@@ -154,9 +154,9 @@
+ *****************************************************************************/
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/tafnew/common/inc/AdsInterface.h
++++ b/drivers/hisi/modem/tafnew/common/inc/AdsInterface.h
+@@ -60,7 +60,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ 
+ /*****************************************************************************
+@@ -204,9 +204,9 @@
+ 
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/common/inc/AtCtxPacket.h
++++ b/drivers/hisi/modem/tafnew/common/inc/AtCtxPacket.h
+@@ -70,7 +70,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -687,9 +687,9 @@
+ *****************************************************************************/
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/common/inc/AtSndMsg.h
++++ b/drivers/hisi/modem/tafnew/common/inc/AtSndMsg.h
+@@ -64,7 +64,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   1 全局变量定义
+@@ -186,9 +186,9 @@
+ #endif
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/common/inc/AtTafAgentInterface.h
++++ b/drivers/hisi/modem/tafnew/common/inc/AtTafAgentInterface.h
+@@ -55,7 +55,7 @@
+ #include  "vos.h"
+ #include  "TafAgentInterface.h"
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ #ifdef __cplusplus
+ #if __cplusplus
+@@ -176,9 +176,9 @@
+ );
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/tafnew/common/inc/TafAgentInterface.h
++++ b/drivers/hisi/modem/tafnew/common/inc/TafAgentInterface.h
+@@ -59,7 +59,7 @@
+ #include "MnCallApi.h"
+ #include "TafAppMma.h"
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ 
+ #ifdef __cplusplus
+@@ -69,9 +69,9 @@
+ #endif
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/common/inc/TafAppCall.h
++++ b/drivers/hisi/modem/tafnew/common/inc/TafAppCall.h
+@@ -58,7 +58,7 @@
+ #endif
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -736,9 +736,9 @@
+     TAF_APP_CALL_DATA_STRU               stTafAppCall;
+ }TafAppCall_MSG;
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/tafnew/common/lib/inc/MnMsgTs.h
++++ b/drivers/hisi/modem/tafnew/common/lib/inc/MnMsgTs.h
+@@ -71,7 +71,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 常量定义
+@@ -313,9 +313,9 @@
+ /* Deleted MN_Pack7Bit */
+ 
+ #if ((VOS_OS_VER == VOS_WIN32) || (VOS_OS_VER == VOS_NUCLEUS))
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 
+--- a/drivers/hisi/modem/tafnew/common/lib/inc/mnmsgcbencdec.h
++++ b/drivers/hisi/modem/tafnew/common/lib/inc/mnmsgcbencdec.h
+@@ -63,7 +63,7 @@
+ 
+ #if ((FEATURE_ON == FEATURE_GCBS) || (FEATURE_ON == FEATURE_WCBS))
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -189,9 +189,9 @@
+ );
+ 
+ #if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
++#pragma pack(pop)
+ #else
+-#pragma pack(0)
++#pragma pack(pop)
+ #endif
+ 
+ 

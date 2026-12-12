@@ -1,0 +1,823 @@
+--- a/drivers/hisi/modem/tafnew/acore/ads/inc/AdsCtx.h
++++ b/drivers/hisi/modem/tafnew/acore/ads/inc/AdsCtx.h
+@@ -52,6 +52,8 @@
+ /*****************************************************************************
+   1 头文件包含
+ *****************************************************************************/
++#pragma pack(push)
++#pragma pack()
+ #include "vos.h"
+ #include "PsLogdef.h"
+ #include "PsTypeDef.h"
+@@ -68,7 +70,9 @@
+ #include "rnic_dev_def.h"
+ 
+ #if (VOS_OS_VER == VOS_LINUX)
+-#include <asm/dma-mapping.h>
++#include <linux/dma-mapping.h>
++#include <linux/platform_device.h>
++#include <linux/of.h>
+ #include <linux/pm_wakeup.h>
+ #include <linux/version.h>
+ #else
+@@ -81,6 +85,7 @@
+ #endif /* CONFIG_BALONG_SPE */
+ 
+ #include <linux/of_platform.h>
++#pragma pack(pop)
+ 
+ #ifdef __cplusplus
+ #if __cplusplus
+@@ -622,6 +627,8 @@
+ } ADS_IPF_AD_RECORD_STRU;
+ 
+ 
++#pragma pack(push)
++#pragma pack()
+ typedef struct
+ {
+     IMM_ZC_HEAD_STRU                   *pstAdsUlLink;                           /* Rab Id对应的队列 */
+@@ -634,15 +641,19 @@
+     VOS_UINT8                           aucRsv[2];
+ 
+ }ADS_UL_QUEUE_STRU;
++#pragma pack(pop)
+ 
+ #if (FEATURE_ON == FEATURE_PC5_DATA_CHANNEL)
+ 
++#pragma pack(push)
++#pragma pack()
+ typedef struct
+ {
+     IMM_ZC_HEAD_STRU                    stUlQueue;                              /* LTE-V Pc5的上行队列 */
+     VOS_UINT32                          ulUlQueueMaxLen;                        /* LTE-V Pc5上行队列限长 */
+     VOS_UINT32                          ulReserved;
+ } ADS_PC5_CTX_STRU;
++#pragma pack(pop)
+ #endif
+ 
+ 
+@@ -682,6 +693,8 @@
+ } ADS_DL_CTX_STRU;
+ 
+ 
++#pragma pack(push)
++#pragma pack()
+ typedef struct
+ {
+     ADS_UL_QUEUE_STRU                   astAdsUlQueue[ADS_RAB_ID_MAX + 1];      /* 上行队列管理，只用5-15 */
+@@ -691,6 +704,7 @@
+     VOS_UINT32                          ulUlMaxQueueLength;                     /* 上行队列限长 */
+     VOS_UINT32                          ulReserved;
+ }ADS_UL_CTX_STRU;
++#pragma pack(pop)
+ 
+ 
+ typedef struct ADS_UL_DATA_STATS
+@@ -751,6 +765,8 @@
+ } ADS_IPF_MEM_POOL_CFG_STRU;
+ 
+ 
++#pragma pack(push)
++#pragma pack()
+ typedef struct
+ {
+     VOS_UINT16                          usBlkSize;
+@@ -760,8 +776,11 @@
+     IMM_ZC_HEAD_STRU                    stQue;
+ 
+ } ADS_IPF_MEM_POOL_STRU;
+-
+-
++#pragma pack(pop)
++
++
++#pragma pack(push)
++#pragma pack()
+ typedef struct
+ {
+     IPF_CONFIG_ULPARAM_S                astIpfUlBdCfgParam[IPF_ULBD_DESC_SIZE]; /* 上行BD DESC */
+@@ -780,11 +799,11 @@
+ 
+     VOS_UINT32                          ulWakeLockEnable;                       /* wake lock 使能标识 */
+ 
+-    struct wakeup_source                stUlBdWakeLock;                         /* wake lock BD */
+-    struct wakeup_source                stDlRdWakeLock;                         /* wake lock RD */
+-
+-    struct wakeup_source                stRxWakeLock;                           /* wake lock RX */
+-    struct wakeup_source                stTxWakeLock;                           /* wake lock TX */
++    struct wakeup_source               *stUlBdWakeLock;                         /* wake lock BD */
++    struct wakeup_source               *stDlRdWakeLock;                         /* wake lock RD */
++
++    struct wakeup_source               *stRxWakeLock;                           /* wake lock RX */
++    struct wakeup_source               *stTxWakeLock;                           /* wake lock TX */
+ 
+     VOS_UINT32                          ulUlBdWakeLockCnt;                      /* wake lock BD 计数 */
+     VOS_UINT32                          ulDlRdWakeLockCnt;                      /* wake lock BD 计数 */
+@@ -811,14 +830,18 @@
+     VOS_UINT8                           aucReserved1[4];
+ 
+ }ADS_IPF_CTX_STRU;
+-
+-
++#pragma pack(pop)
++
++
++#pragma pack(push)
++#pragma pack()
+ typedef struct
+ {
+     ADS_UL_CTX_STRU                     stAdsUlCtx;                             /* 上行上下文 */
+     ADS_DL_CTX_STRU                     stAdsDlCtx;                             /* 下行上下文 */
+ 
+ } ADS_SPEC_CTX_STRU;
++#pragma pack(pop)
+ 
+ /*****************************************************************************
+  结构名称  : ADS_BEARER_PACKET_ERROR_STATS_STRU
+@@ -848,6 +871,8 @@
+ } ADS_PACKET_ERROR_FEEDBACK_CFG_STRU;
+ 
+ 
++#pragma pack(push)
++#pragma pack()
+ typedef struct
+ {
+     ADS_SPEC_CTX_STRU                   astAdsSpecCtx[ADS_INSTANCE_MAX_NUM];    /* 每个实例专有的上下文 */
+@@ -867,6 +892,7 @@
+     ADS_BEARER_PACKET_ERROR_STATS_STRU  astPktErrStats[ADS_INSTANCE_MAX_NUM][ADS_RAB_NUM_MAX];
+ 
+ } ADS_CTX_STRU;
++#pragma pack(pop)
+ 
+ 
+ /*****************************************************************************
+@@ -898,7 +924,7 @@
+ ADS_DL_CTX_STRU* ADS_GetDlCtx(VOS_UINT32 ulInstanceIndex);
+ ADS_TIMER_CTX_STRU* ADS_GetTiCtx(VOS_VOID);
+ ADS_UL_CTX_STRU* ADS_GetUlCtx(VOS_UINT32 ulInstanceIndex);
+-VOS_VOID ADS_InitCtx(VOS_VOID);
++VOS_UINT32 ADS_InitCtx(VOS_VOID);
+ VOS_VOID ADS_InitDlCtx(VOS_UINT32 ulInstance);
+ VOS_VOID ADS_InitIpfCtx(VOS_VOID);
+ VOS_VOID ADS_InitSpecCtx(VOS_VOID);
+@@ -1007,7 +1033,7 @@
+ 
+ #if (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 9, 0))
+ VOS_INT32 ADS_PlatDevProbe(struct platform_device *pstDev);
+-VOS_INT32 ADS_PlatDevRemove(struct platform_device *pstDev);
++VOS_VOID ADS_PlatDevRemove(struct platform_device *pstDev);
+ VOS_INT32 __init ADS_PlatDevInit(void);
+ VOS_VOID __exit ADS_PlatDevExit(void);
+ #endif
+--- a/drivers/hisi/modem/tafnew/acore/ads/inc/AdsDebug.h
++++ b/drivers/hisi/modem/tafnew/acore/ads/inc/AdsDebug.h
+@@ -439,6 +439,22 @@
+ VOS_VOID ADS_SetPc5MaxQueueLen(VOS_UINT32 ulLength);
+ #endif
+ 
++VOS_VOID ADS_SetTxWakeLockTmrLen(VOS_UINT32 ulValue);
++VOS_VOID ADS_SetRxWakeLockTmrLen(VOS_UINT32 ulValue);
++VOS_VOID ADS_SetMaxQueueLength(
++    VOS_UINT32                          ulLength,
++    VOS_UINT32                          ulInstanceIndex
++);
++VOS_VOID ADS_ShowEntityStats(VOS_VOID);
++VOS_VOID ADS_ShowEventProcStats(VOS_VOID);
++VOS_VOID ADS_ShowULPktProcStats(VOS_VOID);
++VOS_VOID ADS_ShowULBdProcStats(VOS_VOID);
++VOS_VOID ADS_ShowDLPktProcStats(VOS_VOID);
++VOS_VOID ADS_ShowDLRdProcStats(VOS_VOID);
++VOS_VOID ADS_ShowDLAdProcStats(VOS_VOID);
++VOS_VOID ADS_ShowResetProcStats(VOS_VOID);
++VOS_VOID ADS_ShowDLMemStats(VOS_VOID);
++
+ #if (VOS_OS_VER == VOS_WIN32)
+ #pragma pack(pop)
+ #else
+--- a/drivers/hisi/modem/tafnew/acore/ads/inc/AdsFilter.h
++++ b/drivers/hisi/modem/tafnew/acore/ads/inc/AdsFilter.h
+@@ -48,21 +48,21 @@
+ 
+ #ifndef __ADSFILTER_H__
+ #define __ADSFILTER_H__
+-
+ /*****************************************************************************
+   1 其他头文件包含
+ *****************************************************************************/
++#pragma pack(push)
++#pragma pack()
+ #include "vos.h"
+ #include "AdsDeviceInterface.h"
+ #include "hi_list.h"
+ #include "AdsTcpIpTypeDef.h"
+-
++#pragma pack(pop)
+ #ifdef __cplusplus
+ #if __cplusplus
+ extern "C" {
+ #endif
+ #endif
+-
+ 
+ #pragma pack(push, 4)
+ 
+@@ -293,13 +293,18 @@
+ 
+ 
+ 
++#pragma pack(push)
++#pragma pack()
+ typedef struct
+ {
+     ADS_FILTER_IPV4_INFO_STRU           stFilter;
+     HI_LIST_S                           stList;
+ }ADS_FILTER_NODE_STRU;
+-
+-
++#pragma pack(pop)
++
++
++#pragma pack(push)
++#pragma pack()
+ typedef struct
+ {
+     HI_LIST_S                           astLists[ADS_FILTER_MAX_LIST_NUM];      /* ADS下行数据过滤表 */
+@@ -307,6 +312,7 @@
+     VOS_UINT32                          ulAgingTimeLen;                         /* ADS过滤节点老化时长, 单位毫秒 */
+     VOS_UINT8                           aucReserved[4];
+ }ADS_FILTER_CTX_STRU;
++#pragma pack(pop)
+ 
+ 
+ /*****************************************************************************
+--- a/drivers/hisi/modem/tafnew/acore/ads/src/AdsCtx.c
++++ b/drivers/hisi/modem/tafnew/acore/ads/src/AdsCtx.c
+@@ -55,6 +55,7 @@
+ #include "AdsDownLink.h"
+ #include "AdsFilter.h"
+ #include "AdsDebug.h"
++#include <linux/atomic.h>
+ #include "mdrv.h"
+ 
+ 
+@@ -808,7 +809,7 @@
+ 
+     if (0 != pstIpfCntxt->ulRxWakeLockTimeout)
+     {
+-        __pm_wakeup_event(&(pstIpfCntxt->stRxWakeLock), pstIpfCntxt->ulRxWakeLockTimeout);
++        __pm_wakeup_event(pstIpfCntxt->stRxWakeLock, pstIpfCntxt->ulRxWakeLockTimeout);
+     }
+ 
+     pstIpfCntxt->ulRxWakeLockTimeout = 0;
+@@ -828,7 +829,7 @@
+         return 0;
+     }
+ 
+-    __pm_stay_awake(&(pstIpfCntxt->stUlBdWakeLock));
++    __pm_stay_awake(pstIpfCntxt->stUlBdWakeLock);
+     pstIpfCntxt->ulUlBdWakeLockCnt++;
+ 
+     ulRet = pstIpfCntxt->ulUlBdWakeLockCnt;
+@@ -849,7 +850,7 @@
+ 
+     ADS_UL_WakeLockTimeout();
+ 
+-    __pm_relax(&(pstIpfCntxt->stUlBdWakeLock));
++    __pm_relax(pstIpfCntxt->stUlBdWakeLock);
+     pstIpfCntxt->ulUlBdWakeLockCnt--;
+ 
+     ulRet = pstIpfCntxt->ulUlBdWakeLockCnt;
+@@ -881,7 +882,7 @@
+ 
+     if (0 != pstIpfCntxt->ulTxWakeLockTimeout)
+     {
+-        __pm_wakeup_event(&(pstIpfCntxt->stTxWakeLock), pstIpfCntxt->ulTxWakeLockTimeout);
++        __pm_wakeup_event(pstIpfCntxt->stTxWakeLock, pstIpfCntxt->ulTxWakeLockTimeout);
+     }
+ 
+     pstIpfCntxt->ulTxWakeLockTimeout = 0;
+@@ -901,7 +902,7 @@
+         return 0;
+     }
+ 
+-    __pm_stay_awake(&(pstIpfCntxt->stDlRdWakeLock));
++    __pm_stay_awake(pstIpfCntxt->stDlRdWakeLock);
+     pstIpfCntxt->ulDlRdWakeLockCnt++;
+ 
+     ulRet = pstIpfCntxt->ulDlRdWakeLockCnt;
+@@ -922,7 +923,7 @@
+ 
+     ADS_DL_WakeLockTimeout();
+ 
+-    __pm_relax(&(pstIpfCntxt->stDlRdWakeLock));
++    __pm_relax(pstIpfCntxt->stDlRdWakeLock);
+     pstIpfCntxt->ulDlRdWakeLockCnt--;
+ 
+     ulRet = pstIpfCntxt->ulDlRdWakeLockCnt;
+@@ -1444,11 +1445,7 @@
+     g_stAdsCtx.stAdsIpfCtx.stDev.dma_mask = &g_ullAdsDmaMask;
+ #endif
+ 
+-    wakeup_source_init(&g_stAdsCtx.stAdsIpfCtx.stUlBdWakeLock, "ipf_bd_wake");
+-    wakeup_source_init(&g_stAdsCtx.stAdsIpfCtx.stDlRdWakeLock, "ipf_rd_wake");
+-
+-    wakeup_source_init(&g_stAdsCtx.stAdsIpfCtx.stRxWakeLock, "ads_rx_wake");
+-    wakeup_source_init(&g_stAdsCtx.stAdsIpfCtx.stTxWakeLock, "ads_tx_wake");
++
+ 
+     g_stAdsCtx.stAdsIpfCtx.ulWakeLockEnable         = VOS_FALSE;
+ 
+@@ -1502,7 +1499,7 @@
+ }
+ 
+ 
+-VOS_VOID ADS_InitResetSem(VOS_VOID)
++static VOS_UINT32 ADS_InitResetSem(VOS_VOID)
+ {
+     g_stAdsCtx.hULResetSem  = VOS_NULL_PTR;
+     g_stAdsCtx.hDLResetSem  = VOS_NULL_PTR;
+@@ -1512,21 +1509,23 @@
+     {
+         ADS_TRACE_HIGH("Create ADS acpu UL_CNF sem failed!\n");
+         ADS_DBG_UL_RESET_CREATE_SEM_FAIL_NUM(1);
+-        return;
++        return VOS_ERR;
+     }
+ 
+     if (VOS_OK != VOS_SmBCreate( "DL", 0, VOS_SEMA4_FIFO, &g_stAdsCtx.hDLResetSem))
+     {
+         ADS_TRACE_HIGH("Create ADS acpu DL_CNF sem failed!\n");
+         ADS_DBG_DL_RESET_CREATE_SEM_FAIL_NUM(1);
+-        return;
+-    }
+-
+-    return;
+-}
+-
+-
+-VOS_VOID ADS_ReadPacketErrorFeedbackCongfigNV(VOS_VOID)
++        VOS_SmDelete(g_stAdsCtx.hULResetSem);
++        g_stAdsCtx.hULResetSem = VOS_NULL_PTR;
++        return VOS_ERR;
++    }
++
++    return VOS_OK;
++}
++
++
++static VOS_VOID ADS_ReadPacketErrorFeedbackCongfigNV(VOS_VOID)
+ {
+     ADS_PACKET_ERROR_FEEDBACK_CFG_STRU *pstConfig = VOS_NULL_PTR;
+     TAF_NV_ADS_ERROR_FEEDBACK_CFG_STRU  stNvConfig;
+@@ -1568,8 +1567,59 @@
+ }
+ 
+ 
+-VOS_VOID ADS_InitCtx(VOS_VOID)
+-{
++/* Ownership is boot lifetime; never retry over initialized queues or callbacks. */
++static atomic_t ads_init_attempted = ATOMIC_INIT(0);
++
++static VOS_VOID ADS_ReleaseWakeLocks(VOS_VOID)
++{
++    ADS_IPF_CTX_STRU *ctx = ADS_GET_IPF_CTX_PTR();
++
++    wakeup_source_unregister(ctx->stTxWakeLock);
++    wakeup_source_unregister(ctx->stRxWakeLock);
++    wakeup_source_unregister(ctx->stDlRdWakeLock);
++    wakeup_source_unregister(ctx->stUlBdWakeLock);
++    ctx->stTxWakeLock = NULL;
++    ctx->stRxWakeLock = NULL;
++    ctx->stDlRdWakeLock = NULL;
++    ctx->stUlBdWakeLock = NULL;
++}
++
++static VOS_UINT32 ADS_InitWakeLocks(VOS_VOID)
++{
++    ADS_IPF_CTX_STRU *ctx = ADS_GET_IPF_CTX_PTR();
++    struct wakeup_source **sources[] = {
++        &ctx->stUlBdWakeLock, &ctx->stDlRdWakeLock,
++        &ctx->stRxWakeLock, &ctx->stTxWakeLock,
++    };
++    const char * const names[] = {
++        "ipf_bd_wake", "ipf_rd_wake", "ads_rx_wake", "ads_tx_wake",
++    };
++    unsigned int i;
++
++    for (i = 0; i < ARRAY_SIZE(sources); i++)
++    {
++        *sources[i] = wakeup_source_register(NULL, names[i]);
++        if (!*sources[i])
++        {
++            ADS_ReleaseWakeLocks();
++            return VOS_ERR;
++        }
++    }
++    return VOS_OK;
++}
++
++VOS_UINT32 ADS_InitCtx(VOS_VOID)
++{
++    if (atomic_cmpxchg(&ads_init_attempted, 0, 1))
++        return VOS_ERR;
++    if (VOS_OK != ADS_InitWakeLocks())
++        return VOS_ERR;
++    if (VOS_OK != ADS_InitResetSem())
++    {
++        ADS_ReleaseWakeLocks();
++        return VOS_ERR;
++    }
++
+     TAF_MEM_SET_S(&g_stAdsStats, sizeof(g_stAdsStats), 0x00, sizeof(g_stAdsStats));
+ 
+     /* 初始化每个实例的上下文 */
+@@ -1589,7 +1639,7 @@
+     ADS_InitTiCtx();
+ 
+     /* 初始化复位信号量 */
+-    ADS_InitResetSem();
++    /* Both reset semaphores were allocated before context publication. */
+ 
+     /* 初始化ADS过滤器上下文 */
+     ADS_FILTER_InitCtx();
+@@ -1600,26 +1650,24 @@
+     /* 读取错包反馈配置 */
+     ADS_ReadPacketErrorFeedbackCongfigNV();
+ 
+-    return;
++    return VOS_OK;
+ }
+ 
+ #if (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 9, 0))
+ 
+ VOS_INT32 ADS_PlatDevProbe(struct platform_device *pstDev)
+ {
+-    g_pstDmaDev = &(pstDev->dev);
+-    dma_set_mask_and_coherent(g_pstDmaDev, DMA_BIT_MASK(64));//lint !e598 !e648
+-
+-    printk(KERN_ERR"ADS_PlatDevProbe: dma mask = 0x%llx, coherent_dma_mask = 0x%llx, archdata.dma_coherent = %d.\r\n",
+-           *(g_pstDmaDev->dma_mask), g_pstDmaDev->coherent_dma_mask, g_pstDmaDev->archdata.dma_coherent);
+-
++    int ret = dma_set_mask_and_coherent(&pstDev->dev, DMA_BIT_MASK(64));
++
++    if (ret)
++        return ret;
++    g_pstDmaDev = &pstDev->dev;
+     return 0;
+ }
+ 
+-
+-VOS_INT32 ADS_PlatDevRemove(struct platform_device *pstDev)
+-{
+-    return 0;
++VOS_VOID ADS_PlatDevRemove(struct platform_device *pstDev)
++{
++    /* Data-path quiescence and dynamic unbind are not supported by this port. */
+ }
+ 
+ static const struct of_device_id g_stAdsPlatDevOfMatch[] = {
+--- a/drivers/hisi/modem/tafnew/acore/ads/src/AdsDownLink.c
++++ b/drivers/hisi/modem/tafnew/acore/ads/src/AdsDownLink.c
+@@ -473,7 +473,7 @@
+ }
+ 
+ 
+-VOS_VOID ADS_DL_SendMipDataInd(IMM_ZC_STRU *pstImmZc)
++static VOS_VOID ADS_DL_SendMipDataInd(IMM_ZC_STRU *pstImmZc)
+ {
+     ADS_MIP_DATA_IND_STRU              *pstMsg  = VOS_NULL_PTR;
+     VOS_UINT8                          *pucData = VOS_NULL_PTR;
+@@ -606,7 +606,7 @@
+ }
+ 
+ 
+-VOS_VOID ADS_DL_SndCdsErrorInd(
++static VOS_VOID ADS_DL_SndCdsErrorInd(
+     VOS_UINT16                          usModemId,
+     VOS_UINT32                          ulRabId
+ )
+@@ -639,7 +639,7 @@
+ }
+ 
+ 
+-VOS_VOID ADS_DL_SndIntraPacketErrorInd(
++static VOS_VOID ADS_DL_SndIntraPacketErrorInd(
+     VOS_UINT32                          ulInstance,
+     VOS_UINT16                          usBearerMask
+ )
+@@ -669,7 +669,7 @@
+ }
+ 
+ 
+-VOS_VOID ADS_DL_RecordPacketErrorStats(IMM_ZC_STRU *pstImmZc)
++static VOS_VOID ADS_DL_RecordPacketErrorStats(IMM_ZC_STRU *pstImmZc)
+ {
+     ADS_PACKET_ERROR_FEEDBACK_CFG_STRU *pstFeedbackCfg = VOS_NULL_PTR;
+     ADS_BEARER_PACKET_ERROR_STATS_STRU *pstPktErrStats = VOS_NULL_PTR;
+@@ -708,7 +708,7 @@
+ }
+ 
+ 
+-VOS_UINT32 ADS_DL_CalcPacketErrorRate(
++static VOS_UINT32 ADS_DL_CalcPacketErrorRate(
+     VOS_UINT32                          ulErrorPktNum,
+     VOS_UINT32                          ulTotalPktNum
+ )
+@@ -732,7 +732,7 @@
+ }
+ 
+ 
+-VOS_VOID ADS_DL_FeedBackPacketErrorIfNeeded(VOS_VOID)
++static VOS_VOID ADS_DL_FeedBackPacketErrorIfNeeded(VOS_VOID)
+ {
+     ADS_PACKET_ERROR_FEEDBACK_CFG_STRU *pstFeedbackCfg = VOS_NULL_PTR;
+     ADS_BEARER_PACKET_ERROR_STATS_STRU *pstPktErrStats = VOS_NULL_PTR;
+@@ -793,7 +793,7 @@
+ }
+ 
+ 
+-VOS_UINT32 ADS_DL_ValidateImmMem(IMM_ZC_STRU *pstImmZc)
++static VOS_UINT32 ADS_DL_ValidateImmMem(IMM_ZC_STRU *pstImmZc)
+ {
+     ADS_DL_IMM_PRIV_CB_STRU            *pstImmPriv = VOS_NULL_PTR;
+ 
+@@ -829,7 +829,7 @@
+ #endif
+ 
+ 
+-VOS_VOID ADS_DL_Xmit(
++static VOS_VOID ADS_DL_Xmit(
+     IMM_ZC_STRU                         *pstImmZc,
+     VOS_UINT32                           ulInstance,
+     VOS_UINT32                           ulRabId
+@@ -914,7 +914,7 @@
+ }
+ 
+ 
+-IMM_ZC_STRU* ADS_DL_RdDescTransImmMem(
++static IMM_ZC_STRU* ADS_DL_RdDescTransImmMem(
+     const IPF_RD_DESC_S                *pstRdDesc,
+     VOS_UINT32                          ulSlice
+ )
+@@ -1196,7 +1196,7 @@
+ }
+ 
+ 
+-VOS_UINT32 ADS_DL_IsFcAssemTuneNeeded(VOS_UINT32 ulRdNum)
++static VOS_UINT32 ADS_DL_IsFcAssemTuneNeeded(VOS_UINT32 ulRdNum)
+ {
+     ADS_DL_FC_ASSEM_STRU               *pstFcAssemInfo;
+     VOS_UINT32                          ulRslt = VOS_FALSE;
+@@ -1502,7 +1502,7 @@
+ }
+ 
+ 
+-VOS_UINT32 ADS_DL_RcvTafMsg(MsgBlock* pMsg)
++static VOS_UINT32 ADS_DL_RcvTafMsg(MsgBlock* pMsg)
+ {
+     MSG_HEADER_STRU                    *pstMsg;
+ 
+@@ -1529,7 +1529,7 @@
+ }
+ 
+ 
+-VOS_VOID ADS_DL_ProcIntraPacketErrorInd(MsgBlock* pMsg)
++static VOS_VOID ADS_DL_ProcIntraPacketErrorInd(MsgBlock* pMsg)
+ {
+     ADS_PACKET_ERROR_IND_STRU          *pstMsg = VOS_NULL_PTR;
+     VOS_UINT32                          ulRabId;
+@@ -1548,7 +1548,7 @@
+ }
+ 
+ 
+-VOS_UINT32 ADS_DL_RcvAdsDlMsg(MsgBlock *pMsg)
++static VOS_UINT32 ADS_DL_RcvAdsDlMsg(MsgBlock *pMsg)
+ {
+     MSG_HEADER_STRU                    *pstMsg;
+ 
+--- a/drivers/hisi/modem/tafnew/acore/ads/src/AdsInit.c
++++ b/drivers/hisi/modem/tafnew/acore/ads/src/AdsInit.c
+@@ -75,7 +75,7 @@
+ *****************************************************************************/
+ #if (FEATURE_ON == FEATURE_DELAY_MODEM_INIT)
+ 
+-VOS_LONG ADS_UL_SetAffinity(VOS_VOID)
++static VOS_LONG ADS_UL_SetAffinity(VOS_VOID)
+ {
+     cpumask_var_t           mask;
+     VOS_LONG                ret;
+@@ -123,13 +123,15 @@
+         case VOS_IP_LOAD_CONFIG:
+ 
+             /* 上下文初始化 */
+-            ADS_InitCtx();
++            if (VOS_OK != ADS_InitCtx())
++                return VOS_ERR;
+ 
+             /* 给低软注册回调函数，用于C核单独复位的处理 */
+-            mdrv_sysboot_register_reset_notify(NAS_ADS_UL_FUNC_PROC_NAME,
++            if (mdrv_sysboot_register_reset_notify(NAS_ADS_UL_FUNC_PROC_NAME,
+                                                ADS_UL_CCpuResetCallback,
+                                                0,
+-                                               ACPU_RESET_PRIORITY_ADS_UL);
++                                               ACPU_RESET_PRIORITY_ADS_UL))
++                return VOS_ERR;
+ 
+             break;
+ 
+@@ -141,7 +143,7 @@
+ }
+ 
+ 
+-VOS_VOID ADS_UL_FidTask(
++static VOS_VOID ADS_UL_FidTask(
+     VOS_UINT32                          ulQueueID,
+     VOS_UINT32                          FID_value,
+     VOS_UINT32                          Para1,
+@@ -222,6 +224,11 @@
+ 
+ 
+ 
++static VOS_VOID ADS_RnicProcMsg(MsgBlock *msg)
++{
++    (VOS_VOID)RNIC_ProcMsg(msg);
++}
++
+ VOS_UINT32 ADS_UL_FidInit(enum VOS_INIT_PHASE_DEFINE ip)
+ {
+     VOS_UINT32                          ulRslt;
+@@ -232,8 +239,8 @@
+ 
+             /* 注册ADS_UL PID */
+             ulRslt = VOS_RegisterPIDInfo(ACPU_PID_ADS_UL,
+-                                         (Init_Fun_Type)ADS_UL_PidInit,
+-                                         (Msg_Fun_Type)ADS_UL_ProcMsg);
++                                         ADS_UL_PidInit,
++                                         ADS_UL_ProcMsg);
+ 
+             if (VOS_OK != ulRslt )
+             {
+@@ -242,8 +249,8 @@
+ 
+             /* 注册RNIC PID */
+             ulRslt = VOS_RegisterPIDInfo(ACPU_PID_RNIC,
+-                                (Init_Fun_Type)RNIC_PidInit,
+-                                (Msg_Fun_Type)RNIC_ProcMsg);
++                                RNIC_PidInit,
++                                ADS_RnicProcMsg);
+ 
+             if( VOS_OK != ulRslt )
+             {
+@@ -311,7 +318,7 @@
+ }
+ 
+ 
+-VOS_VOID ADS_DL_FidTask(
++static VOS_VOID ADS_DL_FidTask(
+     VOS_UINT32                          ulQueueID,
+     VOS_UINT32                          FID_value,
+     VOS_UINT32                          Para1,
+@@ -396,8 +403,8 @@
+ 
+             /* 下行PID初始化 */
+             ulRslt = VOS_RegisterPIDInfo(ACPU_PID_ADS_DL,
+-                                         (Init_Fun_Type)ADS_DL_PidInit,
+-                                         (Msg_Fun_Type)ADS_DL_ProcMsg);
++                                         ADS_DL_PidInit,
++                                         ADS_DL_ProcMsg);
+ 
+             if ( VOS_OK != ulRslt )
+             {
+--- a/drivers/hisi/modem/tafnew/acore/ads/src/AdsMntn.c
++++ b/drivers/hisi/modem/tafnew/acore/ads/src/AdsMntn.c
+@@ -77,7 +77,7 @@
+ *****************************************************************************/
+ 
+ 
+-VOS_VOID ADS_MNTN_TransReport(
++static VOS_VOID ADS_MNTN_TransReport(
+     VOS_UINT32                          ulMsgId,
+     VOS_VOID                           *pData,
+     VOS_UINT32                          ulLen
+@@ -97,7 +97,7 @@
+ }
+ 
+ 
+-VOS_VOID ADS_MNTN_SndULIpfProcStatsInd(VOS_VOID)
++static VOS_VOID ADS_MNTN_SndULIpfProcStatsInd(VOS_VOID)
+ {
+     ADS_MNTN_UL_IPF_PROC_STATS_STRU     stStats;
+ 
+@@ -144,7 +144,7 @@
+ }
+ 
+ 
+-VOS_VOID ADS_MNTN_SndDLIpfProcStatsInd(VOS_VOID)
++static VOS_VOID ADS_MNTN_SndDLIpfProcStatsInd(VOS_VOID)
+ {
+     ADS_MNTN_DL_IPF_PROC_STATS_STRU     stStats;
+ 
+@@ -196,7 +196,7 @@
+ }
+ 
+ 
+-VOS_VOID ADS_MNTN_SndULPktProcStatsInd(VOS_VOID)
++static VOS_VOID ADS_MNTN_SndULPktProcStatsInd(VOS_VOID)
+ {
+     ADS_MNTN_UL_PKT_PROC_STATS_STRU     stStats;
+ 
+@@ -222,7 +222,7 @@
+ }
+ 
+ 
+-VOS_VOID ADS_MNTN_SndDLPktProcStatsInd(VOS_VOID)
++static VOS_VOID ADS_MNTN_SndDLPktProcStatsInd(VOS_VOID)
+ {
+     ADS_MNTN_DL_PKT_PROC_STATS_STRU     stStats;
+ 
+@@ -244,7 +244,7 @@
+ }
+ 
+ 
+-VOS_VOID ADS_MNTN_SndThroughputStatsInd(VOS_VOID)
++static VOS_VOID ADS_MNTN_SndThroughputStatsInd(VOS_VOID)
+ {
+     ADS_MNTN_THROUGHPUT_STATS_STRU      stStats;
+ 
+@@ -364,7 +364,7 @@
+ }
+ 
+ 
+-VOS_VOID ADS_MNTN_DecodeL4PktInfo(
++static VOS_VOID ADS_MNTN_DecodeL4PktInfo(
+     VOS_UINT8                          *pucIpPkt,
+     ADS_MNTN_IP_PKT_INFO_STRU          *pstPktInfo
+ )
+@@ -413,7 +413,7 @@
+ }
+ 
+ 
+-VOS_VOID ADS_MNTN_DecodeIpv6PktInfo(
++static VOS_VOID ADS_MNTN_DecodeIpv6PktInfo(
+     VOS_UINT8                          *pucIpPkt,
+     ADS_MNTN_IP_PKT_INFO_STRU          *pstPktInfo
+ )
+@@ -433,7 +433,7 @@
+ }
+ 
+ 
+-VOS_VOID ADS_MNTN_DecodeIpv4PktInfo(
++static VOS_VOID ADS_MNTN_DecodeIpv4PktInfo(
+     VOS_UINT8                          *pucIpPkt,
+     ADS_MNTN_IP_PKT_INFO_STRU          *pstPktInfo
+ )
+--- a/drivers/hisi/modem/tafnew/acore/ads/src/AdsTimerMgmt.c
++++ b/drivers/hisi/modem/tafnew/acore/ads/src/AdsTimerMgmt.c
+@@ -79,7 +79,7 @@
+ *****************************************************************************/
+ 
+ 
+-VOS_VOID  ADS_MNTN_TraceTimerOperation(
++static VOS_VOID  ADS_MNTN_TraceTimerOperation(
+     VOS_UINT32                          ulPid,
+     ADS_TIMER_ID_ENUM_UINT32            enTimerId,
+     VOS_UINT32                          ulTimerLen,
+--- a/drivers/hisi/modem/tafnew/acore/ads/src/AdsUpLink.c
++++ b/drivers/hisi/modem/tafnew/acore/ads/src/AdsUpLink.c
+@@ -648,7 +648,7 @@
+ }
+ 
+ 
+-VOS_UINT8 ADS_UL_GetBdFcHead(
++static VOS_UINT8 ADS_UL_GetBdFcHead(
+     VOS_UINT32                          ulInstance,
+     VOS_UINT8                           uc1XorHrpdUlIpfFlag
+ )
+@@ -665,7 +665,7 @@
+ }
+ 
+ 
+-VOS_UINT32 ADS_UL_CalcBuffTime(VOS_UINT32 ulBeginSlice, VOS_UINT32 ulEndSlice)
++static VOS_UINT32 ADS_UL_CalcBuffTime(VOS_UINT32 ulBeginSlice, VOS_UINT32 ulEndSlice)
+ {
+     if (ulEndSlice > ulBeginSlice)
+     {
+@@ -679,7 +679,7 @@
+ 
+ 
+ 
+-VOS_UINT32 ADS_UL_BuildBdUserField2(IMM_ZC_STRU *pstImmZc)
++static VOS_UINT32 ADS_UL_BuildBdUserField2(IMM_ZC_STRU *pstImmZc)
+ {
+ #if (defined(CONFIG_HUAWEI_BASTET) || defined(CONFIG_HW_DPIMARK_MODULE))
+     struct sock                        *pstSk        = VOS_NULL_PTR;
+@@ -1300,7 +1300,7 @@
+ }
+ 
+ 
+-VOS_UINT32 ADS_UL_RcvAdsUlMsg(MsgBlock *pMsg)
++static VOS_UINT32 ADS_UL_RcvAdsUlMsg(MsgBlock *pMsg)
+ {
+     MSG_HEADER_STRU                    *pstMsg;
+ 

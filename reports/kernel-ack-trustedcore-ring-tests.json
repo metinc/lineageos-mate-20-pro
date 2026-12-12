@@ -1,0 +1,55 @@
+{
+  "status": "trustedcore_ring_matches_original_and_faults_fail_closed_host",
+  "output": "TRUSTEDCORE_RING_PASS serial_cases=204 concurrent_roundtrips=1024 callers=8",
+  "serial_cases": 204,
+  "concurrent_roundtrips": 1024,
+  "concurrent_callers": 8,
+  "original_helpers": [
+    "acquire_smc_buf_lock",
+    "release_smc_buf_lock",
+    "occupy_free_smc_in_entry",
+    "reuse_smc_in_entry",
+    "copy_smc_out_entry",
+    "copy_shadow_task_agent_cmd"
+  ],
+  "sanitizers": [
+    "address",
+    "undefined",
+    "leak"
+  ],
+  "compared": "All4096 shared-page bytes, usage classifications, timestamp/checksum calls and ISB/WMB counts on valid original paths.",
+  "production_wire_lock_adapter_executed": true,
+  "model": "Single CPU0 preemption model with C atomic shared-word acquire/release and explicit synthetic peer responses.",
+  "inputs": {
+    "scripts/verify_ack_trustedcore_ring.py": "b0695579cc02cd9ce559cdade7cea6038b361bcefafdda94c694c710f4f91f9a",
+    "scripts/verify_ack_trustedcore_bootstrap.py": "258fbbfb247a54f723c32e1194ad2459519a56eb755c47ad722accd29ce49113",
+    "work/kernel/source-restored/drivers/hisi/tzdriver/smc_smp.c": "b2cb98aa2beb90fc3ece3e912b4dc1ba56897323b658bed0967845210b101aad",
+    "work/kernel/source-restored/drivers/hisi/tzdriver/agent.h": "3356eed409a6745644872b688cf2dcaedae55445ec2cd3d91e40330ce49ddb49",
+    "work/kernel/source-restored/drivers/hisi/tzdriver/teek_client_constants.h": "414fdac62b97cdf96177aeac35666bae9d018239440e1c17a84a08c19481d293",
+    "device/huawei/lya/ack/tee/lya-trustedcore-ring.c": "20fb8416f9add847fe7d076b9be6d9ffd78725a7ec4922abade3a14cf57bb46f",
+    "device/huawei/lya/ack/tee/lya-trustedcore-ring.h": "6298d4c6027de8e8384c02e9911646c3e6a1a3a77151d4b05f96a8d3a159b947",
+    "device/huawei/lya/ack/tee/lya-trustedcore-bootstrap.h": "d5d169c9ab729c8eb27df9ff037652e99e94441cae0e03f34c7261ba9a7ff5e9",
+    "device/huawei/lya/ack/tee/lya-trustedcore-abi.h": "24f472423a5b745510c259b5efe9ebfb72df3bd6bb23bb0a09adff912cb310e6",
+    "reports/kernel-ack-trustedcore-abi-tests.json": "e009a8549c083b2310cec3245241bde977572d8c79b3600274d3c8e16f8aca12",
+    "scripts/tests/ack-trustedcore-ring-test.c": "01c258915d8ef20e793c7187abdd1b0fa84ee48e23e3afce09d0b04f632a5b32",
+    "work/kernel-ack-6.18/tee-port/ring-tests/legacy-ring.h": "b71f5f01288f12cc1be8356e1364d0e5d64a97a00ddb6b971ef4476a0951132a",
+    "work/kernel-ack-6.18/tee-port/ring-tests/include/linux/types.h": "e43453a62ac36db923fd54574d70162861c8db020141c83dc7a9a429ec946f40",
+    "work/kernel-ack-6.18/tee-port/ring-tests/include/linux/errno.h": "4ee384515a4325315992e61dd957f0fa91f3858fe7c079de59f56edded51de86",
+    "work/kernel-ack-6.18/tee-port/ring-tests/include/linux/string.h": "7c7dfb862fbd4063378bb2086e49db0857322c3de8cb9d570f175da1d253a682",
+    "work/kernel-ack-6.18/tee-port/ring-tests/include/linux/preempt.h": "21731c1f2424fbffd1c4362a7adaa977cdf5269fb6d8b644a4d4f9aabb5821f5",
+    "work/kernel-ack-6.18/tee-port/ring-tests/include/asm/processor.h": "0a10f163a04d6a7402837a188bc4dffc150782bb8ee1cb9abd9f66e41ea59c38",
+    "work/kernel-ack-6.18/tee-port/ring-tests/include/asm/barrier.h": "a53e672b678d1bd60a447b63d6a9b90f047850168b1e2c5d58d3f3629f842156",
+    "work/kernel-ack-6.18/tee-port/ring-tests/include/linux/atomic.h": "746d1b9811fe99026bad8336647f4ef506a1a1831af00a3de717e006f3cae51b"
+  },
+  "firmware_calls_made": false,
+  "hardware_tested": false,
+  "session_auth_implemented": false,
+  "limits": [
+    "Timestamp/checksum test effects are synthetic; actual session discovery/authentication remains required.",
+    "Peer and scheduler model is not secure-world concurrency/cache-coherence hardware validation.",
+    "Lock timeout/corruption poisons the ring and retains uncertain slots; no active-command cancel/free helper.",
+    "Shadow replies are preserved while searching for a free input slot, instead of overwriting them as the legacy input-only check could.",
+    "Wire copies require caller response authentication before user copies or agent dispatch.",
+    "No SMC dispatcher, firmware registration, interrupts/agent service, real CFC marker binding or Keymaster claim."
+  ]
+}

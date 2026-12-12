@@ -1,0 +1,17 @@
+{
+  "status": "actual_vendor_and_port_pre_post_refclk_traces_match",
+  "cases": 48,
+  "actual_reload_callback_guard_tests": true,
+  "stdout": "ACTUAL_PRE_POST_LINK_TRACE_PASS 48 cases 18 failure cutoffs\n",
+  "hardware_tested": false,
+  "inputs": {
+    "work/kernel-screen-log/kernel/source/drivers/scsi/ufs/ufs-cancer.c": "59aa251f6824edbdc4066095a5ed8c187d2b271b4767319119d0d2936025ec3f",
+    "device/huawei/lya/ack/ufs/lya-ufs-link-ack.c": "b9c174aa0e8041693448990ea60feade75b3ea6e66091e30a5550d63968ff678",
+    "device/huawei/lya/ack/ufs/lya-ufs-mphy-ack.c": "a06618b481bd7b3cda7d0de0b93349c969ffe6a250386415fc67e510b7e228d7",
+    "work/kernel-ack-6.18/ufs-port/link-tests/test.c": "95d1608d1829ffb35ff3c614ce249599ddec94f093bd282e8f151ad18723fe91"
+  },
+  "limits": [
+    "M-PHY setup, UIC commands and register I/O are stubbed; no actual hardware executed.",
+    "This verifies successful sequence ordering and failure latching, not variant lifecycle ownership or real retries."
+  ]
+}

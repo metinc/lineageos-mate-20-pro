@@ -1,0 +1,58 @@
+{
+  "status": "host_verified_kaslr_stock_control_not_device_tested",
+  "built_utc": "2026-11-08T16:08:49.051026+00:00",
+  "parent_image_sha256": "17b8bb566ea8e157824f2f4c45d9f9e8e539c7e14634196bf7b02360103c9806",
+  "parent_source_sha256": "7f9f24fd5df5860b5eb0dc43113cc5067e5a69a59f48592c83c1466cff5ea730",
+  "kernel_release": "4.9.148",
+  "green_and_white_markers_unchanged": true,
+  "hook_offset": "0x146f2f0",
+  "original_instruction": "0xd503379f",
+  "resume_offset": "0x146f2f4",
+  "stage3_offset": "0xc00",
+  "stage3_size": 984,
+  "stage3_sha256": "82a02923bd2768ec895d7ce4b193c5c125388a5138a7b9cf7bc2e9f3ef55f0dd",
+  "stage3_object_sha256": "a1c9f10de2f04e87152cd94d4d3f7a667de23b1b1f3269e76e372d46fd50398a",
+  "stage3_source_sha256": "534417573a2688e56ec22524c26d878f8643dc34df3749d6ebf155580f4ea4d9",
+  "resume_relocation": "0x340",
+  "original_barrier_replayed_first": true,
+  "additional_raw_changed_ranges": [
+    [
+      3072,
+      4056
+    ],
+    [
+      21426928,
+      21426932
+    ]
+  ],
+  "marker": {
+    "color_argb": "0xffffff00",
+    "rectangle_xywh": [
+      160,
+      768,
+      1120,
+      128
+    ],
+    "record_prefix": "LYA_VISUAL_S3"
+  },
+  "meaning": "First MMU activation, relocation and kaslr_early_init returned; KASLR remap reached",
+  "host_tests": {
+    "cases": 29,
+    "output": "PASS: 29 KASLR checkpoint cases; exact assembly; registers, bounds, guards, pstore, MMIO preservation",
+    "same_object_as_image": true
+  },
+  "files": {
+    "kernel.img": {
+      "bytes": 25165824,
+      "sha256": "b842e06ab5ba72f4374b0aa40093826c23ffeb57762c327a0137794bee65d9f0"
+    },
+    "Image.gz": {
+      "bytes": 15853933,
+      "sha256": "573ad81934ea5d768b7dd0d7e0c081bb070b4483aeb8b99d4694f84c3b5994ff"
+    }
+  },
+  "limitations": [
+    "Conditional KASLR path: absence alone does not prove MMU failure.",
+    "Stock hardware control still required; not a boot fix."
+  ]
+}

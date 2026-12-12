@@ -1,0 +1,72 @@
+{
+  "status": "boot_powered_dss_adoption_integrated_in_device_verified_parent_broker",
+  "inputs": {
+    "device/huawei/lya/ack/display/lya-dss-power-vote.h": "0be760ad4afcee4b69570a8a4fc65bfaab22375fdd1194dae4ca851cb43e8e29",
+    "scripts/test_ack_dss_power_vote.py": "e78a66c9249f4331260c0dd145ac9962eda7bc3f3eeb343971fba8212a763ff0",
+    "work/reference/huawei-lya-harmony4/display-power-selected/Code_Opensource/kernel/drivers/regulator/ip_regulator.c": "4c521d79f4da5e2c6fbe8941e4dfa3fdb15cb93a4a37d0b8140e3c796267ba56",
+    "work/kernel/source/drivers/regulator/hisi_ip_regulator.c": "a15817294eeb77d873de2a4a9804c311392aa5a2351449fc616c9be15ce2bdb5",
+    "work/reference/huawei-lya-harmony4/display-clock-selected/Code_Opensource/kernel/drivers/hisi/ap/platform/kirin980/soc_media1_crg_interface.h": "aa446ac4bc6204815cd1b519e71dcde9be12bcc0752a4d690581280a120d1c87",
+    "work/root-recovery-20261111/ufs-reference/live.dtb": "b104acf970c633d53634bad116d8bde3bda5ec35835b0a86bd6bf35e863a1e9d"
+  },
+  "installed_power_chain": [
+    {
+      "name": "media1_subsys",
+      "id": 0
+    },
+    {
+      "name": "vivobus",
+      "id": 2
+    },
+    {
+      "name": "dsssubsys",
+      "id": 4
+    }
+  ],
+  "contract": {
+    "shared_hardware_lock": 29,
+    "SCTRL_base": "0xfff0a000",
+    "power_vote_offset": "0x438",
+    "AP_votes": {
+      "media1": 0,
+      "vivobus": 2,
+      "DSS": 4
+    },
+    "sensorhub_votes": {
+      "media1": 1,
+      "vivobus": 3,
+      "DSS": 5
+    },
+    "newer_TEE_parent_votes": {
+      "media1": 30,
+      "vivobus": 31
+    },
+    "DSS_boot_status": {
+      "base": "0xe87ff000",
+      "offset": "0x38",
+      "reset_mask": "0xc0"
+    },
+    "ATF_service": "0xc500fff0"
+  },
+  "source_comparison": [
+    "Both actual get_softreset_state functions adopt a powered DSS by setting AP bit4 under hardware lock29 when reset bits6/7 are clear.",
+    "Newer parent-domain checks also consider TEE bits30/31; the DSS check remains sensorhub bit5. Preserve every unrelated vote.",
+    "Both source helpers can return a negative lock error. Their power-on wrapper uses a truthy test; native adoption explicitly propagates errors and never declares power held on that path."
+  ],
+  "implementation": [
+    "Require caller-proven MEDIA1/VIVOBUS parent leases before reading MEDIA1 CRG; use the existing hardware-lock provider, not duplicate raw PCTRL lock accesses.",
+    "Adopt only already powered DSS; set/read back AP bit4 under lock29, preserve other votes, and confirm reset state again before declaring the lease held.",
+    "Lost vote, dropped write or changed reset state faults the transaction. Never clear an uncertain vote or drop parent dependencies.",
+    "No cold power-up, regulator/ATF calls or vote-release API; this pins an inherited-powered domain for the built-in display lifetime."
+  ],
+  "validation": [
+    "ACK_DSS_POWER_VOTE_HOST_PASS: native results equal both actual Huawei boot-adoption helpers across64 vote combinations with TEE high bits set.",
+    "Installed supplier chain, regulator IDs, lock/offset and boot-check fields checked against the DT; status register/mask checked against HarmonyOS4 headers.",
+    "Parent guard rejection, lock timeout, reset/partial-reset states, lost vote, write failure and reset changing after a vote are covered."
+  ],
+  "limitations": [
+    "This helper adopts already-powered DSS; cold DSS power/reset and vote release remain outside its scope. The parent broker now supplies its required leases.",
+    "No inference that missing adoption caused the earlier LDI stall; the corrected LDI revision is independently device-verified.",
+    "Leaf clock/reset ownership and remaining cold pipeline/PM integration remain open."
+  ],
+  "device_report": "reports/ack-dss-power-chain-v1-device.json"
+}

@@ -1,0 +1,15 @@
+{
+  "status": "actual_setup_and_copy_helpers_host_test_passed",
+  "stdout": "BUILTIN_DT_LIFETIME_PASS old failure reproduced; copy survives init poison; firmware/ACPI paths preserved\n",
+  "inputs": {
+    "work/kernel-ack-6.18/ufs-kernel/arch/arm64/kernel/setup.c": "b1fa2c0ddd6d10b2309346005c9266106e910cb232bbc0b0a21312375142d7c7",
+    "work/kernel-ack-6.18/ufs-kernel/drivers/of/fdt.c": "45e6943870c8bf294270ebf050a6bc4441020c0efbde66acc23c42dac5883adb",
+    "scripts/test_ack_builtin_dt_lifetime.py": "fb952f82f9d7bb9d1fff395f122bab4f7ca8fe743acbd57afc3964add7eebe35",
+    "device/huawei/lya/ack/ufs/0002-copy-built-in-device-tree.patch": "a42b13c25a659863dc5b528a604e35054a8092765a770f251bdab1e3fae829e2"
+  },
+  "hardware_retest_passed": false,
+  "limits": [
+    "FDT allocation/unflattening are modeled; actual setup branch and copy helpers are extracted.",
+    "The corrected kernel still requires a hardware boot and post-init property checks."
+  ]
+}

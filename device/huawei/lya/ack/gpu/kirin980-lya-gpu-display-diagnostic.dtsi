@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* Prospective combined diagnostic only. It must be included only together
+ * with the watchdog-gated probe code and after recovery preparation. */
+&usb_voltage {
+	huawei,enable-gpu-power;
+};
+
+&lya_gpu_power {
+	status = "okay";
+	huawei,diagnostic-defer-until-armed;
+};
+
+&{/gpu@e82c0000} {
+	status = "okay";
+	huawei,diagnostic-defer-until-armed;
+};
+
+&lya_dss_irq {
+	status = "okay";
+	huawei,diagnostic-defer-until-armed;
+	huawei,diagnostic-irq-trace;
+};
+
+&{/boot-display@e8650000} {
+	huawei,experimental-cma-buffers;
+	huawei,experimental-dss-vblank;
+	huawei,dss-irq = <&lya_dss_irq>;
+	huawei,experimental-dss-hold;
+	huawei,experimental-dss-kms-direct;
+};

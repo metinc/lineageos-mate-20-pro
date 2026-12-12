@@ -1,0 +1,58 @@
+{
+  "status": "ads_startup_checks_passed",
+  "source_build": "work/ack-modem-all-v26",
+  "commands_sha256": "a6c8937046fbbe28801a5a8baec92d21839c7c13813ccc74cce8ce2d489a7ea7",
+  "script_sha256": "fe5c4fc3e6f28cf8256544efe9eaf6d2016626e49f668fa31c3d4f4ab7cd6618",
+  "sources": {
+    "drivers/hisi/modem/tafnew/acore/ads/src/AdsCtx.c": "27d49cfa3cb84d7eff47bf373b7759379a0f42c647dea587b8c5fc3df6d2b907",
+    "drivers/hisi/modem/tafnew/acore/ads/src/AdsInit.c": "83db6619f5fe3f6e681b64d25dd2c3a79e8f016a6fe0091130ac2943342c0f02"
+  },
+  "extracted_sha256": "66ff314e84d7b59b7d26ee6b3b6345cf32322f7ebc2d5b9dacffaf5e857c4b6f",
+  "test_sha256": "a73cd1fa047bd9df3c5350fce4ca166e8dc3fbc14e58677510631d0d672e1479",
+  "compiler_sha256": "15261046b6ea9504da0ae57b9d65ebc869ab1942aecb1af2819762b9b5251957",
+  "binaries": {
+    "0": "329c043177dc4e5bac3adbc21d7751d793f011ac347facf9fe6146f9c4c31920",
+    "1": "fde1f999fda8b55518fba32148df313ac5761e44b88c654cb630f0d4c4abb3ed"
+  },
+  "results": [
+    "PC5 0 scenario 0: passed",
+    "PC5 0 scenario 1: passed",
+    "PC5 0 scenario 2: passed",
+    "PC5 0 scenario 3: passed",
+    "PC5 0 scenario 4: passed",
+    "PC5 0 scenario 5: passed",
+    "PC5 0 scenario 6: passed",
+    "PC5 0 scenario 7: passed",
+    "PC5 0 scenario 8: passed",
+    "PC5 0 scenario 9: passed",
+    "PC5 0 scenario 10: passed",
+    "PC5 0 scenario 11: passed",
+    "PC5 1 scenario 0: passed",
+    "PC5 1 scenario 1: passed",
+    "PC5 1 scenario 2: passed",
+    "PC5 1 scenario 3: passed",
+    "PC5 1 scenario 4: passed",
+    "PC5 1 scenario 5: passed",
+    "PC5 1 scenario 6: passed",
+    "PC5 1 scenario 7: passed",
+    "PC5 1 scenario 8: passed",
+    "PC5 1 scenario 9: passed",
+    "PC5 1 scenario 10: passed",
+    "PC5 1 scenario 11: passed"
+  ],
+  "coverage": [
+    "Four wakeup allocation failures unwind acquired sources.",
+    "Both semaphore failures propagate; DL failure releases the acquired UL semaphore.",
+    "Full context initialization precedes UL reset notification registration.",
+    "Reset registration failure propagates with boot-lifetime resources pinned.",
+    "Repeated initialization rejects without altering state or publishing again.",
+    "Typed RNIC adapter dispatches the same message; all four VOS registration failures propagate.",
+    "DMA-mask setup failure does not publish the device; successful setup publishes it."
+  ],
+  "limitations": [
+    "Extracted C with host provider stand-ins and ASan/UBSan/function checks.",
+    "Captured product disables PC5; optional branch has host-only coverage.",
+    "No live DMA, IPF descriptors, interrupt concurrency, firmware exchange or ACK boot.",
+    "Data-path DMA mapping/identity assumptions and partial-startup teardown remain unqualified."
+  ]
+}

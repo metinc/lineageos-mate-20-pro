@@ -1,0 +1,28 @@
+diff --git a/vndk.rc b/vndk.rc
+--- a/vndk.rc
++++ b/vndk.rc
+@@ -13,6 +13,7 @@
+     exec - root -- /system/bin/phh-on-data.sh
+ 
+ service phh_on_boot /system/bin/phh-on-boot.sh
++    user root
+     oneshot
+     disabled
+ 
+@@ -107,6 +108,7 @@
+ 
+ # Set watchdog timer to 30 seconds and pet it every 10 seconds to get a 20 second margin
+ service watchdogd-gsi /system/bin/watchdogd 10 20
++    user root
+     class core
+     oneshot
+     disabled
+diff --git a/files/adbd.rc b/files/adbd.rc
+--- a/files/adbd.rc
++++ b/files/adbd.rc
+@@ -1,4 +1,5 @@
+ service adbd_system /system/bin/adbd --root_seclabel=u:r:su:s0
++	user root
+ 	class core
+ 	socket adbd stream 660 system system
+ 	disabled

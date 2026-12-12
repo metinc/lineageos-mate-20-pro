@@ -1,0 +1,14 @@
+{
+  "status": "actual_drm_demo_with_mock_syscalls_passed",
+  "case_count": 36,
+  "stdout": "DRM_DEMO_HOST_TEST_PASS 36 cases; pitch, pixels, driver guard and all syscall failure positions\n",
+  "inputs": {
+    "device/huawei/lya/ack/display/lya-drm-demo-test.c": "8502495ca05a16b891c4152ddb83adf3ee45c22804e6472b7ee88fff098d0a82",
+    "device/huawei/lya/ack/display/lya-drm-demo.c": "2a2946beb42892c61627496271025d7f9dc7feee553324ec484570f44bb9738e",
+    "scripts/test_ack_drm_demo.py": "3b142976816259092a265c76584b34cbb00d148e1c2856d38631e5fa763e0724"
+  },
+  "limits": [
+    "Actual demo control flow and pixels with fake DRM/syscalls, not a kernel/device test.",
+    "No host DRM device was opened or mapped."
+  ]
+}

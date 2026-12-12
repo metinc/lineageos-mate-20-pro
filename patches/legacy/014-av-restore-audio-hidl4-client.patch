@@ -1,0 +1,73 @@
+From: Mate20Pro bring-up <local@localhost>
+Subject: [PATCH] libaudiohal: restore the HIDL 4.0 framework client
+
+Adapt the build/selection removal from AOSP commit
+5e327e94a31c7e58c74e793a99c896e8e9bacbc2 to LineageOS
+1c5914737a1a89d0c5b3e52e8289019eab3f8cbf. Keep current HIDL client
+sources and defaults; their V4 paths are still present. The LYA vendor
+manifest supplies both audio core and effects 4.0. Runtime unverified.
+
+diff --git a/media/libaudiohal/Android.bp b/media/libaudiohal/Android.bp
+--- a/media/libaudiohal/Android.bp
++++ b/media/libaudiohal/Android.bp
+@@ -23,6 +23,7 @@
+     ],
+ 
+     required: [
++        "libaudiohal@4.0",
+         "libaudiohal@6.0",
+         "libaudiohal@7.0",
+         "libaudiohal@7.1",
+diff --git a/media/libaudiohal/FactoryHal.cpp b/media/libaudiohal/FactoryHal.cpp
+--- a/media/libaudiohal/FactoryHal.cpp
++++ b/media/libaudiohal/FactoryHal.cpp
+@@ -50,11 +50,12 @@
+  * This list need to keep sync with AudioHalVersionInfo.VERSIONS in
+  * media/java/android/media/AudioHalVersionInfo.java.
+  */
+-static const std::array<AudioHalVersionInfo, 4> sAudioHALVersions = {
++static const std::array<AudioHalVersionInfo, 5> sAudioHALVersions = {
+     AudioHalVersionInfo(AudioHalVersionInfo::Type::AIDL, 1, 0),
+     AudioHalVersionInfo(AudioHalVersionInfo::Type::HIDL, 7, 1),
+     AudioHalVersionInfo(AudioHalVersionInfo::Type::HIDL, 7, 0),
+     AudioHalVersionInfo(AudioHalVersionInfo::Type::HIDL, 6, 0),
++    AudioHalVersionInfo(AudioHalVersionInfo::Type::HIDL, 4, 0),
+ };
+ 
+ static const std::map<AudioHalVersionInfo::Type, InterfaceName> sDevicesHALInterfaces = {
+diff --git a/media/libaudiohal/impl/Android.bp b/media/libaudiohal/impl/Android.bp
+--- a/media/libaudiohal/impl/Android.bp
++++ b/media/libaudiohal/impl/Android.bp
+@@ -79,6 +79,32 @@
+ 
+     export_shared_lib_headers: [
+         "libfmq",
++    ],
++}
++
++cc_library_shared {
++    name: "libaudiohal@4.0",
++    defaults: [
++        "libaudiohal_default",
++        "libaudiohal_hidl_default",
++    ],
++    srcs: [
++        ":audio_core_hal_client_sources",
++        ":audio_effect_hidl_hal_client_sources",
++        "EffectsFactoryHalEntry.cpp",
++    ],
++    shared_libs: [
++        "android.hardware.audio.common@4.0",
++        "android.hardware.audio.common@4.0-util",
++        "android.hardware.audio.effect@4.0",
++        "android.hardware.audio.effect@4.0-util",
++        "android.hardware.audio@4.0",
++        "android.hardware.audio@4.0-util",
++    ],
++    cflags: [
++        "-DMAJOR_VERSION=4",
++        "-DMINOR_VERSION=0",
++        "-include common/all-versions/VersionMacro.h",
+     ],
+ }
+ 

@@ -1,0 +1,51 @@
+{
+  "status": "prepared_using_hardware_validated_entry_marker",
+  "built_utc": "2026-11-08T12:54:29.996509+00:00",
+  "purpose": "Determine whether the rebuilt kernel is entered; not a boot fix",
+  "parent_image_sha256": "41e4cb3412e18f62dedce5851a84ad00cbc41b842380c0c3e605bc0721f78bf3",
+  "parent_raw_sha256": "becc1004697771c073765ebac1e98732346f80a6686ea0bbe1983dc5ee341c57",
+  "stock_control_report": "reports/kernel-visual-stock-control-v2-device-test.json",
+  "same_marker_except_resume_branch": true,
+  "resume_branch_relocation_offset": "0x33c",
+  "original_entry_offset": "0x1e10000",
+  "stub_size": 980,
+  "stub_sha256": "82062df231303a39485250231193823479e99e1c09c5aa5cbd4a76588e5fe338",
+  "assembly_object_sha256": "0e01446465c344cc735d47e7fe72b3ba39eb09b5427a91ae76d20b95b8f48330",
+  "raw_changed_ranges": [
+    [
+      0,
+      4
+    ],
+    [
+      64,
+      1044
+    ]
+  ],
+  "rest_of_raw_kernel_and_oem_metadata_unchanged": true,
+  "kernel_release": "4.9.148-lya-diag-20261108+",
+  "required_ramdisk_sha256": "b3751029679dfcb4a09a5131eeaf269c67cc80408e25c6dd7e5c870425d29183",
+  "module_set_unchanged": true,
+  "module_sha256": {
+    "stock-hisi_dummy_ko.ko": "4652e7b8f687b48ac0c194b59d69de1ccbc9ab7e8ac281b98a733f7b23cd262f",
+    "stock-sw.ko": "ed74ba00b649fe255bbdc0bbfedb8139d3eb96a618d582238eb5f4f14491f9e3",
+    "stock-balong_modem.ko": "8a0c8ff94045c5356a9378a8708bcfa3eab443a5c17c7d156cd8760a442f88bd",
+    "candidate-hisi_dummy_ko.ko": "046e91e541280b3f6619bba1fc2580bcd462cc74e405bb6f68ccedb41465f642",
+    "candidate-sw.ko": "13092970e3ae449140cb1c940023f79f3227d55dcb6ccca31269c50d9c58d117",
+    "candidate-balong_modem.ko": "f0a5b9ec0b0971ced81759fe895469318f9b3195ea02ee863945f07bbed63ce7"
+  },
+  "files": {
+    "kernel.img": {
+      "size": 25165824,
+      "sha256": "60507ff6a120de273f5ba35130d28585d46d860d8e2b9500ca9821c673e79a74"
+    },
+    "Image.gz": {
+      "size": 15195780,
+      "sha256": "f206f8a7a9be947b4b1cdbc178c4e3e7b7c4419f607237f3b233a0c68b8b0f8e"
+    }
+  },
+  "limitations": [
+    "The green entry marker does not prove MMU setup or later initialization.",
+    "The diagnostic early console may overwrite the entry record later.",
+    "No change addressing the rebuilt kernel hang has been made."
+  ]
+}

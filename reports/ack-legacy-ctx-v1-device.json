@@ -1,0 +1,47 @@
+{
+  "boot_id": "f8df9d4b-5a8a-469a-a539-e44db923ac54",
+  "kernel_build_id": "eac3c2f3cd00d4aa3e694a461422e388440728f6",
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-17T00:35:21.840195+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "f69384e9bc528d997b6e43b4fd92b348e7b8bd65c11b4fd1feb6c243e1b62335"
+    },
+    "evidence": {
+      "path": "work/ack-legacy-ctx-v1/maintained-bringup-profile.txt",
+      "sha256": "00d7bae5f133fe6f316cd348fb2dbd2d8f9e8ef36d172be708a249c699504d33"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "selinux_mode": "Permissive",
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "primary_drm_node": "/dev/dri/card0",
+    "display_node_selector_sha256": "dc619b93c0857880049c219c4426fb8168b32c524b85a0f2af863cc2c9fd78c1",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true,
+    "touch_ui_test_profile": null
+  },
+  "status": "associated_after_auth_failures_not_proven_fixed",
+  "image_sha256": "18801eff5747b65b4dfefeaa98dfc7fa28172f221146cee7a3d4eba8b7531e80",
+  "evidence": {
+    "wifi-initial": {
+      "path": "work/ack-legacy-ctx-v1/wifi-initial.txt",
+      "sha256": "eb4c2b428d8f285118cc31fd4f2297dcccb4fd0f53a6421a82f54d94959045cd"
+    },
+    "wifi-connect": {
+      "path": "work/ack-legacy-ctx-v1/wifi-connect.txt",
+      "sha256": "ecc43f3f929bc983ca55bc3ebb1ba3b69e7c80d990c31c6871f01fc8e26ffc4e"
+    },
+    "wifi-final": {
+      "path": "work/ack-legacy-ctx-v1/wifi-final.txt",
+      "sha256": "2cbf2f12ca676a7c68abd1df547bc4518f3fb376b7eea10cf68172149222328a"
+    }
+  },
+  "limitations": [
+    "One trial cannot establish association reliability or attribute connection to the channel-event mapping.",
+    "Auth error 5251 occurred twice before connection; remaining event numbers and exact firmware ABI need review.",
+    "No proof of system suspend or runtime-PNO product image integration."
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "status": "alias_drm_vblank_trace_recorded_warning_reference_returned",
+  "before_boot_id": "07b2ae2c-aab3-486d-910b-0c72636da400",
+  "battery_capacity": 100,
+  "battery_temperature": 290,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "446981a653dd2666464033d2a44ccf87a3394d15fadc86e6ab064c423e0764b3",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-efd01877f2a7/kernel.img",
+  "kernel_sha256": "efd01877f2a7addf4ebd242dda182bddcc58fbb275a1560d00dd13df9879ba60",
+  "kernel_build_id": "c1ab3003b12fed26c641325493431db1fe6a7e54",
+  "system_image": {
+    "path": "work/ack-mali-three-buffer-v1/system.img",
+    "sha256": "b26e25a1d3f8b564369a7bcb7dd68e22563d294d8341fe43bfe1c0f3dc9cf7a5",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "b24b1310581e56bf20c3de6f2ac3ace2f73f953db53df9d1d7f26d579f0df1c7",
+  "graphics_vendor_image": {
+    "path": "work/ack-mali-vendor-v5/vendor.img",
+    "sha256": "106c2fdcee9903095d60864d89419a47fed9f88a80a92a88568d8072c8c9c7c4",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-14T18:52:22.897822+00:00",
+  "flash_returncode": 0,
+  "flash_output": "07b2ae2c-aab3-486d-910b-0c72636da400\n100\n290\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.206 secs (122164194 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "fd9b4d76-228f-4514-8293-b1f985c33f12",
+  "reference_restored": true,
+  "watchdog_gate_armed": true,
+  "drm_trace": {
+    "alias_test_output": {
+      "path": "work/kernel-ack-6.18/keymint-test-v119-device/alias-test.txt",
+      "sha256": "a2861af9bd13febf89923edbc6e6487c9e3371a2c7c0d42d12567fcd235d0322"
+    },
+    "trace": {
+      "path": "work/kernel-ack-6.18/keymint-test-v119-device/trace.txt",
+      "sha256": "60c80425755f338b71f40be15fb858755b3e5cda2fa8e00803821aa8c2d75cee"
+    },
+    "dmesg": {
+      "path": "work/kernel-ack-6.18/keymint-test-v119-device/dmesg.txt",
+      "sha256": "4cdbef29201a7f9a251be16eb83e5b345359820493a202a41830f3810657b104"
+    },
+    "analysis": "reports/ack-vblank-teardown-v119.json",
+    "drm_tracepoint_enabled": "drm/enable",
+    "vblank_warning_reproduced": true,
+    "post_test_taint": 512,
+    "limitations": [
+      "The DRM trace stops while TE IRQs continue, but does not identify the precise disablement or filtering mechanism.",
+      "This is not evidence of physical DMA quiescence."
+    ]
+  },
+  "reference_return": {
+    "boot_id": "0f5f5db5-7c49-4917-901f-5c135a899f7b",
+    "android_boot_completed": true,
+    "root_verified": true,
+    "battery_capacity_percent": 100,
+    "battery_temperature_tenths_celsius": 300,
+    "kernel_partition_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+    "ramdisk_partition_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25"
+  }
+}

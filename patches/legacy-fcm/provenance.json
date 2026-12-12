@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "status": "candidate-not-integrated",
+  "device_scope": "LYA EMUI9.1 vendor target-level3, kernel4.9",
+  "source_files": [
+    {
+      "file": "payload/fcm/compatibility_matrix.3.xml",
+      "sha256": "d0e64bb09b000f215709602ea247e646c643e2978804ce83586f842192a20603",
+      "repository": "https://android.googlesource.com/platform/hardware/interfaces",
+      "revision": "ad2871f7d266307f583f900b022ea45dbafba54f",
+      "source_path": "compatibility_matrices/compatibility_matrix.3.xml",
+      "unmodified": true
+    },
+    {
+      "file": "payload/fcm/kernel/p-4.9/android-base.config",
+      "sha256": "4060ce3beeb85ce69fb1b6904efba0c02cd00817fadfe9656be279761e58f874",
+      "repository": "https://android.googlesource.com/kernel/configs",
+      "revision": "d5ae8157dad45978607876c426640dd85a32f41e",
+      "source_path": "p/android-4.9/android-base.config",
+      "unmodified": true
+    },
+    {
+      "file": "payload/fcm/kernel/p-4.9/android-base-arm.config",
+      "sha256": "d41fbc0214bf03074f0dd23f09233efcbb36916f0bb371dc6b5903da441e5c42",
+      "repository": "https://android.googlesource.com/kernel/configs",
+      "revision": "d5ae8157dad45978607876c426640dd85a32f41e",
+      "source_path": "p/android-4.9/android-base-arm.config",
+      "unmodified": true
+    },
+    {
+      "file": "payload/fcm/kernel/p-4.9/android-base-arm64.config",
+      "sha256": "6ba4f4bb1e496e0444b9b10fd352e0a73ea3bc0ed7d84cb24b0b17b052dfab95",
+      "repository": "https://android.googlesource.com/kernel/configs",
+      "revision": "d5ae8157dad45978607876c426640dd85a32f41e",
+      "source_path": "p/android-4.9/android-base-arm64.config",
+      "unmodified": true
+    },
+    {
+      "file": "payload/fcm/kernel/p-4.9/android-base-conditional.xml",
+      "sha256": "722cf4fa5201f876d2879e1e179d79b973c11b5b7d66d824898456e8ec56f7a2",
+      "repository": "https://android.googlesource.com/kernel/configs",
+      "revision": "d5ae8157dad45978607876c426640dd85a32f41e",
+      "source_path": "p/android-4.9/android-base-conditional.xml",
+      "unmodified": true
+    },
+    {
+      "file": "reference/compatibility_matrix.android17.xsd",
+      "sha256": "6adb6e8028dc9b01861ebe72ba428a406315c8897d4fe2d7ed4885808c779550",
+      "repository": "https://android.googlesource.com/platform/system/libvintf",
+      "revision": "df89ad736e14ac375f61d50fa543ae7cd746a140",
+      "source_path": "xsd/compatibilityMatrix/compatibility_matrix.xsd",
+      "unmodified": true
+    }
+  ],
+  "current_source_assumptions": {
+    "hardware/interfaces": "a0221f11248a924532444fc7de85d41998b9fe1e",
+    "kernel/configs": "200b3987b78fc25015bf826b281f0c3851daf146",
+    "system/libvintf": "df89ad736e14ac375f61d50fa543ae7cd746a140"
+  },
+  "historical_tag": "android-13.0.0_r1",
+  "full_vintf_validation": "not-run",
+  "source_mutations": false,
+  "activation": "Copy payload/fcm to device/huawei/lya/fcm; inherit its product.mk only from LYA common.mk after review."
+}

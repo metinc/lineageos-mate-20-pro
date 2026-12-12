@@ -1,0 +1,61 @@
+{
+  "source": "work/kernel-ack-6.18/keymint-test-v126-device/synthetic-scroll-framestats.txt",
+  "sha256": "e288ac1c190d7115e5579e4393fdd2683b33a743b0582c3e6b323378137fb710",
+  "unflagged_frames": 48,
+  "phases": {
+    "ui_to_sync_queued": {
+      "count": 48,
+      "median_ms": 29.126,
+      "p90_ms": 45.634,
+      "max_ms": 46.406
+    },
+    "render_thread_queue": {
+      "count": 48,
+      "median_ms": 46.247,
+      "p90_ms": 47.974,
+      "max_ms": 49.632
+    },
+    "sync_to_draw_commands": {
+      "count": 48,
+      "median_ms": 0.104,
+      "p90_ms": 0.158,
+      "max_ms": 0.177
+    },
+    "draw_commands_to_swap": {
+      "count": 48,
+      "median_ms": 47.314,
+      "p90_ms": 48.088,
+      "max_ms": 48.941
+    },
+    "swap_to_frame_complete": {
+      "count": 48,
+      "median_ms": 5.273,
+      "p90_ms": 5.623,
+      "max_ms": 6.557
+    },
+    "total_intended_to_complete": {
+      "count": 48,
+      "median_ms": 128.609,
+      "p90_ms": 145.348,
+      "max_ms": 146.24
+    },
+    "DequeueBufferDuration": {
+      "count": 48,
+      "median_ms": 44.665,
+      "p90_ms": 45.105,
+      "max_ms": 46.397
+    },
+    "QueueBufferDuration": {
+      "count": 48,
+      "median_ms": 0.449,
+      "p90_ms": 0.586,
+      "max_ms": 0.805
+    }
+  },
+  "limits": [
+    "Frames cover the captured session and are not automatically attributable to a specific gesture.",
+    "DequeueBufferDuration overlaps the draw-commands phase and must not be added to it.",
+    "CPU and GPU work can overlap; these timestamps do not prove the cause of waiting.",
+    "Frame completion is not independent proof of display scanout or safe buffer retirement."
+  ]
+}

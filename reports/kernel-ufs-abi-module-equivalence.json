@@ -1,0 +1,105 @@
+{
+  "status": "different",
+  "scope": "Exact byte comparison of freshly jointly built stripped module ELF payloads, excluding PKCS7 signature only.",
+  "modules": {
+    "hisi_dummy_ko.ko": {
+      "fresh": "work/kernel-ufs-abi/staging/lib/modules/4.9.148-lya-diag-20261108+/kernel/drivers/hisi/hisi_dummy_ko/hisi_dummy_ko.ko",
+      "fresh_sha256": "cdbadce314514acc04c6849aae57ae8ddabb886fc15f4d222f0b828c4895d213",
+      "unsigned_payload_sha256": "66cb3d165ddcc45d613d99539bb64813e1c8990bcaffacfff7841d67e87cf563",
+      "previous_unsigned_payload_sha256": "8ba2d44d175d0d4dcf9c7a490e6a2cf1bdc451902c6781a3cf53bfcf2d9985cb",
+      "unsigned_payload_identical": false,
+      "section_differences": [
+        {
+          "section": ".note.gnu.build-id",
+          "flags": 2,
+          "size_new": 36,
+          "size_old": 36,
+          "header_equal": true,
+          "data_equal": false,
+          "different_bytes": 19
+        }
+      ]
+    },
+    "balong_modem.ko": {
+      "fresh": "work/kernel-ufs-abi/staging/lib/modules/4.9.148-lya-diag-20261108+/kernel/drivers/hisi/modem/balong_modem.ko",
+      "fresh_sha256": "2be6d5004a597f7e3f2478f44c5c11417311c00048b009b7067a43fade3f00bc",
+      "unsigned_payload_sha256": "22d80f2eefefca9057ca793289d08fd0ded3abfc246fca3ebd0b1ea13077f898",
+      "previous_unsigned_payload_sha256": "0e10d4a33b663d2dcb64bdc671927c23d2d2a2ea5b7bde52a1f1b949d924244c",
+      "unsigned_payload_identical": false,
+      "section_differences": [
+        {
+          "section": ".note.gnu.build-id",
+          "flags": 2,
+          "size_new": 36,
+          "size_old": 36,
+          "header_equal": true,
+          "data_equal": false,
+          "different_bytes": 20
+        },
+        {
+          "section": ".rodata.str",
+          "flags": 50,
+          "size_new": 244,
+          "size_old": 244,
+          "header_equal": true,
+          "data_equal": false,
+          "different_bytes": 24
+        },
+        {
+          "section": ".rodata.str1.8",
+          "flags": 50,
+          "size_new": 429007,
+          "size_old": 429007,
+          "header_equal": true,
+          "data_equal": false,
+          "different_bytes": 4
+        },
+        {
+          "section": ".strtab",
+          "flags": 0,
+          "size_new": 230839,
+          "size_old": 230839,
+          "header_equal": true,
+          "data_equal": false,
+          "different_bytes": 902
+        }
+      ]
+    },
+    "sw.ko": {
+      "fresh": "work/kernel-ufs-abi/staging/lib/modules/4.9.148-lya-diag-20261108+/kernel/drivers/huawei_platform/usb/sw/sw.ko",
+      "fresh_sha256": "5b742d7ced8957120e7622429959e0cb0cf9ba6ef1bbeff67ff4603ec64b55c5",
+      "unsigned_payload_sha256": "055883a120183a90e7704c2dbb747d78191f54c49ce909bc4baa7bfb1f8369c0",
+      "previous_unsigned_payload_sha256": "a6e41e7986916edddde114b954bc92f9aca498fad364c9462f1e4d2d1405d9b1",
+      "unsigned_payload_identical": false,
+      "section_differences": [
+        {
+          "section": ".note.gnu.build-id",
+          "flags": 2,
+          "size_new": 36,
+          "size_old": 36,
+          "header_equal": true,
+          "data_equal": false,
+          "different_bytes": 20
+        },
+        {
+          "section": ".rodata.str",
+          "flags": 50,
+          "size_new": 429,
+          "size_old": 429,
+          "header_equal": true,
+          "data_equal": false,
+          "different_bytes": 28
+        },
+        {
+          "section": ".strtab",
+          "flags": 0,
+          "size_new": 4608,
+          "size_old": 4608,
+          "header_equal": true,
+          "data_equal": false,
+          "different_bytes": 107
+        }
+      ]
+    }
+  }
+}

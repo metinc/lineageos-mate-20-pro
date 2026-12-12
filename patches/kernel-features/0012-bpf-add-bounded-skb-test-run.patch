@@ -1,0 +1,322 @@
+Subject: [PATCH] bpf: add bounded SKB program test execution
+
+Implement canonical BPF_PROG_TEST_RUN command 10 for SOCKET_FILTER and
+SCHED_CLS/SCHED_ACT using real private SKBs and the existing program ops.
+Use the established 40-byte test attribute prefix, require CAP_SYS_ADMIN,
+reject unknown nonzero fields, bound initial packet size to PAGE_SIZE and
+repeat count to 1024, and honor output capacity even when it is zero.
+
+Execution retains normal helper side effects, reuses the packet between
+repetitions, and reports the last return value plus mean execution time.
+No filter is attached and no returned TC action is dispatched. NULL/zero
+output requests metadata only; short buffers receive ENOSPC and the real
+required length. Context/flags/XDP extensions are unsupported.
+
+Adapted from the pinned Huawei 4.14 reference implementation at commit
+48bda3e412ba343d546382a5f8dc02a00cbaef99 for the actual Huawei 4.9 APIs.
+
+diff --git a/include/uapi/linux/bpf.h b/include/uapi/linux/bpf.h
+--- a/include/uapi/linux/bpf.h
++++ b/include/uapi/linux/bpf.h
+@@ -81,7 +81,7 @@
+ 	BPF_OBJ_GET,
+ 	BPF_PROG_ATTACH,
+ 	BPF_PROG_DETACH,
+-	/* Canonical command 10 (PROG_TEST_RUN) remains unsupported. */
++	BPF_PROG_TEST_RUN,
+ 	BPF_PROG_GET_NEXT_ID = 11,
+ 	BPF_MAP_GET_NEXT_ID,
+ 	BPF_PROG_GET_FD_BY_ID,
+@@ -200,6 +200,16 @@
+ 		__u32		attach_type;
+ 		__u32		attach_flags;
+ 	};
++	struct { /* BPF_PROG_TEST_RUN: implemented 40-byte prefix only. */
++		__u32 prog_fd;
++		__u32 retval;
++		__u32 data_size_in;
++		__u32 data_size_out;
++		__aligned_u64 data_in;
++		__aligned_u64 data_out;
++		__u32 repeat;
++		__u32 duration;
++	} test;
+ 	struct {
+ 		union { __u32 start_id, prog_id, map_id; };
+ 		__u32 next_id;
+diff --git a/include/linux/bpf.h b/include/linux/bpf.h
+--- a/include/linux/bpf.h
++++ b/include/linux/bpf.h
+@@ -168,6 +168,10 @@
+ struct bpf_prog;
+ 
+ struct bpf_verifier_ops {
++	/* Execution test callback; NULL for unsupported program contexts. */
++	int (*test_run)(struct bpf_prog *prog, const union bpf_attr *kattr,
++			union bpf_attr __user *uattr);
++
+ 	/* return eBPF function prototype for verification */
+ 	const struct bpf_func_proto *(*get_func_proto)(enum bpf_func_id func_id);
+ 
+@@ -277,6 +281,10 @@
+ struct bpf_prog *bpf_prog_add(struct bpf_prog *prog, int i);
+ struct bpf_prog *bpf_prog_inc(struct bpf_prog *prog);
+ void bpf_prog_put(struct bpf_prog *prog);
++#ifdef CONFIG_NET
++int bpf_prog_test_run_skb(struct bpf_prog *prog, const union bpf_attr *kattr,
++			  union bpf_attr __user *uattr);
++#endif
+ int __bpf_prog_charge(struct user_struct *user, u32 pages);
+ void __bpf_prog_uncharge(struct user_struct *user, u32 pages);
+ 
+diff --git a/kernel/bpf/syscall.c b/kernel/bpf/syscall.c
+--- a/kernel/bpf/syscall.c
++++ b/kernel/bpf/syscall.c
+@@ -1286,6 +1286,31 @@
+ 	return err;
+ }
+ 
++#define BPF_PROG_TEST_RUN_LAST_FIELD test.duration
++
++static int bpf_prog_test_run(const union bpf_attr *attr,
++			     union bpf_attr __user *uattr)
++{
++	struct bpf_prog *prog;
++	int ret = -ENOTSUPP;
++
++	if (CHECK_ATTR(BPF_PROG_TEST_RUN))
++		return -EINVAL;
++	/* Synthetic execution retains the helpers' normal capabilities and
++	 * side effects. Never expose it merely through an inherited FD.
++	 */
++	if (!capable(CAP_SYS_ADMIN))
++		return -EPERM;
++
++	prog = bpf_prog_get(attr->test.prog_fd);
++	if (IS_ERR(prog))
++		return PTR_ERR(prog);
++	if (prog->aux->ops->test_run)
++		ret = prog->aux->ops->test_run(prog, attr, uattr);
++	bpf_prog_put(prog);
++	return ret;
++}
++
+ SYSCALL_DEFINE3(bpf, int, cmd, union bpf_attr __user *, uattr, unsigned int, size)
+ {
+ 	union bpf_attr attr = {};
+@@ -1350,6 +1375,9 @@
+ 	case BPF_PROG_LOAD:
+ 		err = bpf_prog_load(&attr);
+ 		break;
++	case BPF_PROG_TEST_RUN:
++		err = bpf_prog_test_run(&attr, uattr);
++		break;
+ 	case BPF_PROG_GET_NEXT_ID:
+ 		err = bpf_obj_get_next_id(&attr, uattr, &prog_idr, &prog_idr_lock);
+ 		break;
+diff --git a/net/core/filter.c b/net/core/filter.c
+--- a/net/core/filter.c
++++ b/net/core/filter.c
+@@ -3085,12 +3085,18 @@
+ }
+ 
+ static const struct bpf_verifier_ops sk_filter_ops = {
++#ifdef CONFIG_BPF_SYSCALL
++	.test_run		= bpf_prog_test_run_skb,
++#endif
+ 	.get_func_proto		= sk_filter_func_proto,
+ 	.is_valid_access	= sk_filter_is_valid_access,
+ 	.convert_ctx_access	= sk_filter_convert_ctx_access,
+ };
+ 
+ static const struct bpf_verifier_ops tc_cls_act_ops = {
++#ifdef CONFIG_BPF_SYSCALL
++	.test_run		= bpf_prog_test_run_skb,
++#endif
+ 	.get_func_proto		= tc_cls_act_func_proto,
+ 	.is_valid_access	= tc_cls_act_is_valid_access,
+ 	.convert_ctx_access	= tc_cls_act_convert_ctx_access,
+diff --git a/net/Makefile b/net/Makefile
+--- a/net/Makefile
++++ b/net/Makefile
+@@ -6,6 +6,7 @@
+ #
+ 
+ obj-$(CONFIG_NET)		:= socket.o core/
++obj-$(CONFIG_NET)		+= bpf/
+ 
+ tmp-$(CONFIG_COMPAT) 		:= compat.o
+ obj-$(CONFIG_NET)		+= $(tmp-y)
+diff --git a/net/bpf/Makefile b/net/bpf/Makefile
+new file mode 100644
+--- /dev/null
++++ b/net/bpf/Makefile
+@@ -0,0 +1 @@
++obj-$(CONFIG_BPF_SYSCALL) := test_run.o
+diff --git a/net/bpf/test_run.c b/net/bpf/test_run.c
+new file mode 100644
+--- /dev/null
++++ b/net/bpf/test_run.c
+@@ -0,0 +1,162 @@
++/* Copyright (c) 2017 Facebook
++ * Adapted for the bounded Huawei 4.9 SKB execution-test prefix.
++ * Licensed under version 2 of the GNU General Public License.
++ */
++#include <linux/bpf.h>
++#include <linux/etherdevice.h>
++#include <linux/filter.h>
++#include <linux/math64.h>
++#include <linux/module.h>
++#include <linux/nsproxy.h>
++#include <linux/sched.h>
++#include <linux/slab.h>
++#include <net/ip.h>
++#include <net/sock.h>
++
++#define BPF_TEST_MAX_REPEAT 1024
++
++static int bpf_test_run_skb(struct bpf_prog *prog, struct sk_buff *skb,
++			    u32 repeat, u32 *retval, u32 *duration)
++{
++	u64 spent = 0, start;
++	u32 i;
++
++	if (!repeat)
++		repeat = 1;
++	for (i = 0; i < repeat; i++) {
++		if (signal_pending(current))
++			return -EINTR;
++		/* Helpers and tail calls require RCU and stable per-CPU state. */
++		preempt_disable();
++		rcu_read_lock();
++		start = ktime_get_ns();
++		*retval = BPF_PROG_RUN(prog, skb);
++		spent += ktime_get_ns() - start;
++		rcu_read_unlock();
++		preempt_enable();
++		cond_resched();
++	}
++	do_div(spent, repeat);
++	*duration = spent > U32_MAX ? U32_MAX : (u32)spent;
++	return 0;
++}
++
++static int bpf_test_finish(const union bpf_attr *kattr,
++			   union bpf_attr __user *uattr, const void *data,
++			   u32 size, u32 retval, u32 duration)
++{
++	void __user *data_out = u64_to_user_ptr(kattr->test.data_out);
++	u32 capacity = kattr->test.data_size_out;
++	u32 copy_size = min(size, capacity);
++	int ret = 0;
++
++	/* Always honor capacity, including zero. A NULL/zero output pair is
++	 * a metadata-only query. Unlike historical TEST_RUN, zero capacity
++	 * never authorizes an unbounded copy to a non-NULL buffer.
++	 */
++	if (data_out) {
++		if (copy_size < size)
++			ret = -ENOSPC;
++		if (copy_size && copy_to_user(data_out, data, copy_size))
++			return -EFAULT;
++	}
++	if (copy_to_user(&uattr->test.data_size_out, &size, sizeof(size)) ||
++	    copy_to_user(&uattr->test.retval, &retval, sizeof(retval)) ||
++	    copy_to_user(&uattr->test.duration, &duration, sizeof(duration)))
++		return -EFAULT;
++	return ret;
++}
++
++static struct proto bpf_dummy_proto = {
++	.name = "bpf_dummy",
++	.owner = THIS_MODULE,
++	.obj_size = sizeof(struct sock),
++};
++
++int bpf_prog_test_run_skb(struct bpf_prog *prog, const union bpf_attr *kattr,
++			  union bpf_attr __user *uattr)
++{
++	struct net *net = current->nsproxy->net_ns;
++	u32 size = kattr->test.data_size_in;
++	u32 repeat = kattr->test.repeat;
++	u32 retval = 0, duration = 0;
++	bool is_l2 = prog->type != BPF_PROG_TYPE_SOCKET_FILTER;
++	struct sk_buff *skb;
++	struct sock *sk;
++	int ret;
++
++	if (size < ETH_HLEN || size > PAGE_SIZE ||
++	    repeat > BPF_TEST_MAX_REPEAT ||
++	    (!kattr->test.data_out && kattr->test.data_size_out))
++		return -EINVAL;
++
++	sk = sk_alloc(net, AF_UNSPEC, GFP_USER, &bpf_dummy_proto, 1);
++	if (!sk)
++		return -ENOMEM;
++	sock_init_data(NULL, sk);
++	skb = alloc_skb(size + NET_SKB_PAD + NET_IP_ALIGN, GFP_USER);
++	if (!skb) {
++		ret = -ENOMEM;
++		goto out_sock;
++	}
++	/* Match the zeroed linear backing storage of the upstream build_skb
++	 * test context, including headroom that packet helpers can inspect.
++	 */
++	memset(skb->head, 0, skb_end_offset(skb));
++	skb_reserve(skb, NET_SKB_PAD + NET_IP_ALIGN);
++	if (copy_from_user(skb_put(skb, size),
++			   u64_to_user_ptr(kattr->test.data_in), size)) {
++		ret = -EFAULT;
++		goto out;
++	}
++	skb->sk = sk;
++	skb->protocol = eth_type_trans(skb, net->loopback_dev);
++	skb_reset_network_header(skb);
++	if (skb->protocol == htons(ETH_P_IP)) {
++		sk->sk_family = AF_INET;
++		if (skb_headlen(skb) >= sizeof(struct iphdr)) {
++			sk->sk_rcv_saddr = ip_hdr(skb)->saddr;
++			sk->sk_daddr = ip_hdr(skb)->daddr;
++		}
++	}
++#if IS_ENABLED(CONFIG_IPV6)
++	else if (skb->protocol == htons(ETH_P_IPV6)) {
++		sk->sk_family = AF_INET6;
++		if (skb_headlen(skb) >= sizeof(struct ipv6hdr)) {
++			sk->sk_v6_rcv_saddr = ipv6_hdr(skb)->saddr;
++			sk->sk_v6_daddr = ipv6_hdr(skb)->daddr;
++		}
++	}
++#endif
++	if (is_l2) {
++		__skb_push(skb, ETH_HLEN);
++		bpf_compute_data_end(skb);
++	}
++
++	/* No filter is attached and no returned TC action is dispatched.
++	 * Helpers retain their normal semantics, including any side effects.
++	 */
++	ret = bpf_test_run_skb(prog, skb, repeat, &retval, &duration);
++	if (ret)
++		goto out;
++	if (!is_l2) {
++		if (skb_headroom(skb) < ETH_HLEN &&
++		    pskb_expand_head(skb, HH_DATA_ALIGN(ETH_HLEN - skb_headroom(skb)),
++				     0, GFP_USER)) {
++			ret = -ENOMEM;
++			goto out;
++		}
++		memset(__skb_push(skb, ETH_HLEN), 0, ETH_HLEN);
++	}
++	if (WARN_ON_ONCE(skb_is_nonlinear(skb))) {
++		ret = -EOPNOTSUPP;
++		goto out;
++	}
++	ret = bpf_test_finish(kattr, uattr, skb->data, skb->len,
++			      retval, duration);
++out:
++	kfree_skb(skb);
++out_sock:
++	sk_free(sk);
++	return ret;
++}

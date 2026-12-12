@@ -1,0 +1,132 @@
+{
+  "status": "wifi_enabled_rtc_sleep_and_recovery_passed_transport_pm_opt_in",
+  "boot_id": "9bc3dcc8-1949-4667-a92d-a0485ba0b714",
+  "build_id": "4a7eca2cc228a8da8485a46b5ff3ff866979e102",
+  "kernel_notes_sha256": "9bcbd3e67d7a6338a335b6116c22f6b5707fa497c4c1d23bd3fadf3558c2b7e0",
+  "kernel_image_sha256": "4caad85f13b7877d39ef96ee723c0f4342a696d3b3efc879861dca227489f9fc",
+  "launcher_report": {
+    "path": "reports/user-android17-261118131131227221.json",
+    "sha256": "08f84d2ba9dd83db5f17a715116dc541f604afc5449f2a646e03eee4a8b04911"
+  },
+  "source": [
+    {
+      "path": "device/huawei/lya/ack/wifi/lya-wlan-suspend.inc",
+      "sha256": "1421939192ed4992ee70ab04b5b3aedd3fbdfe67d3ae7d629945b725c0cafcfb"
+    },
+    {
+      "path": "scripts/prepare_ack_hi1105_port.py",
+      "sha256": "5bcf463ec354f3b09e7faf54c66650a85ce7a47ad6f1aec8a77b9ae6bd7e8ccb"
+    }
+  ],
+  "host_test": {
+    "path": "scripts/test_ack_wlan_suspend.py",
+    "sha256": "1855c958632d653e61aa6d15e7a45e60554802b405734b65785fb2707ef3d320"
+  },
+  "runner": {
+    "path": "scripts/ack_integrated_resume_test.sh",
+    "sha256": "c4f17bbb097540b7c4e7e0ee1b97e625e11298cb42bec824bf8200828ede8628"
+  },
+  "reference_comparison": {
+    "modern": {
+      "path": "work/reference/huawei-lya-harmony4/wifi-reference/Code_Opensource/kernel/drivers/connectivity/hi11xx/hi1105/platform/pm/plat_pm_wlan.c",
+      "sha256": "dcfdac16c4ce87400a3086791f4815390c060c528f885d82c7b65f059f37ba92"
+    },
+    "working_emui9": {
+      "path": "work/kernel/source/drivers/connectivity/hi11xx/hi1103/platform/pm/plat_pm_wlan.c",
+      "sha256": "3e63c4ecca411f360b38fa329c7c2e4f89c422fdb11131af0a59e55497fb08ac"
+    },
+    "scope": "Both use the normal host transfer lock, firmware sleep request/ACK and GPIO sleep/wake protocol. The adapter reuses the staged modern sleep worker, including ring checks and request failure handling, instead of changing firmware state or releasing wake locks itself. cfg80211 paired callbacks bridge teardown to transport PM; physical wiphy parent orders them against PCI."
+  },
+  "host_validation": [
+    "Actual quiesce/resume adapter compiled and exercised with missing PM/bus/HCC, closed WLAN, disabled PM, failed sleep acknowledgment, held PM/bus wake locks, racing wake, already-pending sleep work and failed wake acknowledgment.",
+    "Generated cfg80211 operations table checked for the required suspend/resume callback pair.",
+    "Clean regeneration matches576 staged source files; unified24-job build and flash/readback passed."
+  ],
+  "runtime": {
+    "host_pm": true,
+    "station_pm": false,
+    "wifi_user_setting_enabled_throughout_trial": true,
+    "association_retained": false,
+    "connection_behavior": "cfg80211 disconnects without configured WoWLAN; Android automatically reconnects after wake, without a Wi-Fi toggle.",
+    "machine_suspend_begin": 206.296567,
+    "machine_suspend_end": 213.979354,
+    "sleep_seconds": 7.682787,
+    "wake_irq": "13 lya-soc-rtc",
+    "quiesce_ret": 0,
+    "resume_wake_ret": 0,
+    "sf_pid": 3078,
+    "taint": 0,
+    "storage_bytes": 65536,
+    "storage_crc32": "15d59234",
+    "internet_ping_received": 2,
+    "usb_configured_delay_after_suspend_return_seconds": 22.1,
+    "usb_host_reset": false,
+    "usb_descriptor_timeouts": true,
+    "visible_result": "Inspected camera recording shows Settings visible after wake and changed rows following the runner swipe. No lit-start camera off/on claim for this recording."
+  },
+  "evidence": [
+    {
+      "path": "work/display-reliability/wlan-quiesce-paired/preparation.txt",
+      "sha256": "85aad81eb1e630838ed54e3dd3e391b76729c28674e6e4de63a5f9d31004ca8d"
+    },
+    {
+      "path": "work/display-reliability/wlan-quiesce-paired/retry-run.log",
+      "sha256": "5da2fbd5b3cfe3c8ca3c52eaff00f3d096751b8d443adb3a5af4754d26b121cc"
+    },
+    {
+      "path": "work/display-reliability/wlan-quiesce-paired/retry-evidence/dmesg.txt",
+      "sha256": "99c47347a4b78f5905174ce022ab163fce9ae79e5c47e4208c6cbda7c8c3faf7"
+    },
+    {
+      "path": "work/display-reliability/wlan-quiesce-paired/retry-evidence/trace.txt",
+      "sha256": "019734de28de82378e3c72a3c2f193b6820f468c08c3b1dac0fd3bb043e80972"
+    },
+    {
+      "path": "work/display-reliability/wlan-quiesce-paired/retry-evidence/logcat.txt",
+      "sha256": "b967e1981b63a2e4cd950473e829fdd071cc21ebc93726226499c6d5ecf2a0dd"
+    },
+    {
+      "path": "work/display-reliability/wlan-quiesce-paired/connected-retry.mkv",
+      "sha256": "acdbaa62bbf970d40647d14c5ba1a2f084b6f112edaa5b05585b73142e30fcb1"
+    },
+    {
+      "path": "work/display-reliability/wlan-quiesce-paired/retry-host-usb.txt",
+      "sha256": "d402c37dc413089ed8a0be1f81bf125a4731eef52dcda33ddc483e3b1c20f369"
+    }
+  ],
+  "other_trials": {
+    "initial_callback_pair_preflight": {
+      "boot_id": "07835ccd-7601-4d27-ae2a-1176804d1d6e",
+      "build_id": "c91545acb9d4db8c3f1d0d474e2107c9bcfac86e",
+      "result": "Missing resume callback triggered cfg80211 WARN/taint512 before suspend. Trial stopped; paired callback and generated-registration check added. Corrected build taint0 verified.",
+      "evidence": {
+        "path": "work/display-reliability/wlan-quiesce/preflight-dmesg.txt",
+        "sha256": "5c4a94231860dfbb04a3f8368cd277d21a3148d88c59df95b32e54a510cbd2fd"
+      }
+    },
+    "imminent_alarm_abort": {
+      "result": "WLAN quiesce, PCI suspend and resume wake returned0, but alarmtimer returned EBUSY before machine sleep. Retried once after the alarm window without disabling alarms.",
+      "evidence": {
+        "path": "work/display-reliability/wlan-quiesce-paired/connected-evidence/dmesg.txt",
+        "sha256": "439de26b4bc9d40c4783f2d204c97ee5bb1e64a13f65840e58484543edb32e10"
+      }
+    }
+  },
+  "remaining": [
+    "USB descriptor timeouts reproduced: trace records reset/connection events well before the first completed EP0 setup request, with no trace buffer overflow. Diagnose EP0/controller readiness.",
+    "Transport PM still opt-in; station PM disabled. Keep default USB/UFS guards until automatic and repeat recovery is reliable.",
+    "No WoWLAN or retained association; no normal automatic-suspend, full DSS reset or final corruption/stutter acceptance claim."
+  ],
+  "reference_return": {
+    "boot_id": "a98b354c-6d06-4b5d-b2fb-4c0263284756",
+    "root_uid": 0,
+    "boot_completed": 1,
+    "full_kernel_ramdisk_hashes_match": true,
+    "capacity_percent": 100,
+    "temperature_deci_c": 350,
+    "evidence": {
+      "path": "work/display-reliability/wlan-quiesce-paired/reference-return.txt",
+      "sha256": "d6558b86db1427823e0f4c1c90f74df7f2dd2b2580f96036b9c72917a5b4141e"
+    }
+  }
+}

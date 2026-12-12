@@ -1,0 +1,32 @@
+{
+  "status": "vos_task_callback_types_and_registration_passed",
+  "sources_sha256": {
+    "work/ack-modem-all-v10/source/drivers/hisi/modem/oam/gu/../gu/comm/osa/vos_Id.c": "e8d1d85f67d4527752f5dbacc05fe02e4ac082969bb65b6482260abe88435e2d",
+    "work/ack-modem-all-v10/source/drivers/hisi/modem/include/oam/gu/comm/osa/v_task.h": "35b59fbeb0553194d86efb84157274295328d4ba8bff10afce832ce2c187dc2c",
+    "work/ack-modem-all-v10/source/drivers/hisi/modem/include/oam/gu/comm/osa/vos_Id.h": "8af99a5103657e8f403901bc0fb5fd23a2f395dcf60bfe3687ce0b205fae9043",
+    "work/ack-modem-all-v10/source/drivers/hisi/modem/ps/comm/comm/acore/NFEXT/NetfilterExCtrl.c": "550ecdcb5f9d6b3b75598ce8280c06d97cfec0978afaec4faca7e454dee7ad61",
+    "work/ack-modem-all-v10/source/drivers/hisi/modem/ps/comm/comm/acore/PPP/Src/ppp_init.c": "600343e868e24e7ab4354fec81135b15a64fe4d679ef0821b6cd839ecc2e6049",
+    "work/ack-modem-all-v10/source/drivers/hisi/modem/tafnew/acore/ads/src/AdsInit.c": "3fadb31369b1cbc1d1a0ec5cd4d274202de569400be452efb2700bffd76020f3"
+  },
+  "extracted_sha256": "50ecaca5cfd240014767cd2f122c54d04907264e7dc8d88a6216ddf5ee3e041a",
+  "test_sha256": "80b763f40f4bfb5a4d80c3a78d7a67783d28a8cf6414bd07006f66353918b3bb",
+  "compiler_sha256": "15261046b6ea9504da0ae57b9d65ebc869ab1942aecb1af2819762b9b5251957",
+  "binary_sha256": "e12257bee18bdb8e2880dce687b35209356b1607be46875ceb5cab214e467277",
+  "source_callbacks_checked": [
+    "NFExt_FidTask",
+    "APP_PPP_FidTask",
+    "ADS_UL_FidTask",
+    "ADS_DL_FidTask"
+  ],
+  "result": "4 source callback types, registration, invocation and invalid inputs passed",
+  "coverage": [
+    "Actual task-entry typedef, API declaration and registration function are extracted from the compiled source tree.",
+    "All four caller definitions match the four-argument task type without casts.",
+    "Valid registration/invocation carries four distinct arguments; null and out-of-range FIDs reject without replacing entries.",
+    "Host ASan/UBSan/function-type sanitizer and strict function-pointer cast diagnostics."
+  ],
+  "limitations": [
+    "No live kernel task scheduling, ICC mailbox, DMA mapping or modem boot.",
+    "The selected VOS runtime objects compile, but legacy task deletion and partial-startup teardown remain unqualified."
+  ]
+}

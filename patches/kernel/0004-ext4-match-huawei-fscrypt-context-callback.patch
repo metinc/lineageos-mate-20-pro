@@ -1,0 +1,18 @@
+diff --git a/fs/ext4/super.c b/fs/ext4/super.c
+--- a/fs/ext4/super.c
++++ b/fs/ext4/super.c
+@@ -1097,8 +1097,12 @@
+ }
+ 
+ #ifdef CONFIG_EXT4_FS_ENCRYPTION
+-static int ext4_get_context(struct inode *inode, void *ctx, size_t len)
+-{
++static int ext4_get_context(struct inode *inode, void *ctx, size_t len,
++			    int *has_crc)
++{
++	/* Huawei added this output for F2FS xattrs; ext4 has no such CRC. */
++	if (has_crc)
++		*has_crc = 0;
+ 	return ext4_xattr_get(inode, EXT4_XATTR_INDEX_ENCRYPTION,
+ 				 EXT4_XATTR_NAME_ENCRYPTION_CONTEXT, ctx, len);
+ }

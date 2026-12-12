@@ -1,0 +1,49 @@
+diff --git a/audio/aidl/default/include/core-impl/StreamPrimary.h b/audio/aidl/default/include/core-impl/StreamPrimary.h
+--- a/audio/aidl/default/include/core-impl/StreamPrimary.h
++++ b/audio/aidl/default/include/core-impl/StreamPrimary.h
+@@ -87,6 +87,7 @@
+     AlsaDeviceId mAlsaDeviceId GUARDED_BY(mLock) = kStubDeviceId;
+ 
+     bool mLyaPcmRoute GUARDED_BY(mLock) = false;
++    bool mLyaTelephonyRx GUARDED_BY(mLock) = false;
+ 
+     // Used by the worker thread only.
+     bool mLyaPcmActive = false;
+diff --git a/audio/aidl/default/primary/StreamPrimary.cpp b/audio/aidl/default/primary/StreamPrimary.cpp
+--- a/audio/aidl/default/primary/StreamPrimary.cpp
++++ b/audio/aidl/default/primary/StreamPrimary.cpp
+@@ -139,9 +139,11 @@
+ 
+ ::android::status_t StreamPrimary::transfer(void* buffer, size_t frameCount,
+                                             size_t* actualFrameCount, int32_t* latencyMs) {
++    bool lyaTelephonyRx;
+     {
+         std::lock_guard l(mLock);
+         mLyaPcmActive = mLyaPcmRoute;
++        lyaTelephonyRx = mLyaTelephonyRx;
+     }
+     if (!mLyaPcmActive) mLyaPcmFd.reset();
+     if (mLyaPcmActive) {
+@@ -156,7 +158,12 @@
+         return status;
+     }
+     if (isStubStreamOnWorker()) {
+-        return mStubDriver.transfer(buffer, frameCount, actualFrameCount, latencyMs);
++        const auto status = mStubDriver.transfer(buffer, frameCount, actualFrameCount, latencyMs);
++        // Preserve the stub's pacing, but keep its synthetic noise out of the call RX mix.
++        if (status == ::android::OK && lyaTelephonyRx) {
++            memset(buffer, 0, *actualFrameCount * mFrameSizeBytes);
++        }
++        return status;
+     }
+     // This is a workaround for the emulator implementation which has a host-side buffer
+     // and is not being able to achieve real-time behavior similar to ADSPs (b/302587331).
+@@ -312,6 +319,8 @@
+             }
+         }
+         mLyaPcmRoute = lyaRoute;
++        mLyaTelephonyRx = isLyaAudio() && mIsInput && !devices.empty() &&
++                          devices[0].type.type == AudioDeviceType::IN_TELEPHONY_RX;
+         mAlsaDeviceId = lyaRoute || useStubDriver ? kStubDeviceId : getCardAndDeviceId(devices);
+     }
+     if (!devices.empty()) {

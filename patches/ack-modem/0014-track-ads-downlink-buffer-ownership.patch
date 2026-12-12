@@ -1,0 +1,208 @@
+--- a/drivers/hisi/modem/tafnew/acore/ads/src/AdsDownLink.c
++++ b/drivers/hisi/modem/tafnew/acore/ads/src/AdsDownLink.c
+@@ -50,6 +50,7 @@
+ *****************************************************************************/
+ #include "AdsDownLink.h"
+ #include "AdsInit.h"
++#include <linux/xarray.h>
+ #include "AdsDebug.h"
+ #include "mdrv.h"
+ #include "AcpuReset.h"
+@@ -216,6 +217,58 @@
+     return;
+ }
+ 
++
++/*
++ * Preserve the Huawei AD/RD cookie on the wire. Only an outstanding ADS
++ * buffer can be recovered from it, and each outstanding entry is consumed
++ * once by completion, rejected submission, or reset cleanup.
++ */
++static DEFINE_XARRAY_FLAGS(ads_dl_owners, XA_FLAGS_LOCK_IRQ);
++
++static int ADS_DL_TrackBuffer(unsigned long cookie, IMM_ZC_STRU *skb)
++{
++    unsigned long flags;
++    int ret;
++
++    if (!cookie)
++        return -EINVAL;
++
++    xa_lock_irqsave(&ads_dl_owners, flags);
++    ret = __xa_insert(&ads_dl_owners, cookie, skb, GFP_ATOMIC);
++    xa_unlock_irqrestore(&ads_dl_owners, flags);
++    return ret;
++}
++
++static IMM_ZC_STRU *ADS_DL_TakeBuffer(unsigned long cookie)
++{
++    unsigned long flags;
++    IMM_ZC_STRU *skb;
++
++    xa_lock_irqsave(&ads_dl_owners, flags);
++    skb = __xa_erase(&ads_dl_owners, cookie);
++    xa_unlock_irqrestore(&ads_dl_owners, flags);
++    return skb;
++}
++
++static unsigned long ADS_DL_AdCookie(const IPF_AD_DESC_S *desc)
++{
++#ifdef CONFIG_NEW_PLATFORM
++    return (unsigned long)desc->OutPtr1;
++#else
++    return desc->u32OutPtr1;
++#endif
++}
++
++static void ADS_DL_FreeAdBuffer(const IPF_AD_DESC_S *desc)
++{
++    IMM_ZC_STRU *skb = ADS_DL_TakeBuffer(ADS_DL_AdCookie(desc));
++
++    if (skb)
++    {
++        ADS_IPF_MemUnmapRequset(skb, 0, 0);
++        IMM_ZcFreeAny(skb);
++    }
++}
+ 
+ VOS_UINT32 ADS_DL_ConfigAdq(
+     IPF_AD_TYPE_E                       enAdType,
+@@ -232,6 +285,11 @@
+     VOS_UINT32                          ulSlice;
+     VOS_INT32                           lRslt;
+ 
++    if (enAdType != IPF_AD_0 && enAdType != IPF_AD_1)
++        return 0;
++    if (ulIpfAdNum > ARRAY_SIZE(g_stAdsCtx.stAdsIpfCtx.astIpfDlAdDesc[0]))
++        return 0;
++
+     ulSlice = VOS_GetSlice();
+ 
+     if (IPF_AD_0 == enAdType)
+@@ -247,6 +305,8 @@
+ 
+     for (ulCnt = 0; ulCnt < ulIpfAdNum; ulCnt++)
+     {
++        unsigned long cookie;
++
+         pstImmZc = ADS_IPF_AllocMem(ulPoolId, ulLen, IMM_MAC_HEADER_RES_LEN);
+         if (VOS_NULL_PTR == pstImmZc)
+         {
+@@ -254,27 +314,31 @@
+             break;
+         }
+ 
++        cookie = virt_to_phys(pstImmZc);
++        /* The 64-bit IPF/PSAM descriptor has a 48-bit pointer field. */
++#ifdef CONFIG_NEW_PLATFORM
++        if (cookie > DMA_BIT_MASK(48) ||
++            ADS_IPF_GetMemDma(pstImmZc) > DMA_BIT_MASK(48) ||
++#else
++        if (cookie > U32_MAX || ADS_IPF_GetMemDma(pstImmZc) > U32_MAX ||
++#endif
++            ADS_DL_TrackBuffer(cookie, pstImmZc))
++        {
++            ADS_IPF_MemUnmapRequset(pstImmZc, 0, 0);
++            IMM_ZcFreeAny(pstImmZc);
++            ADS_DBG_DL_ADQ_ALLOC_MEM_FAIL_NUM(1);
++            break;
++        }
+         ADS_DBG_DL_ADQ_ALLOC_MEM_SUCC_NUM(1);
+ 
+-        /* 填写AD描述符: OUTPUT0 ---> 目的地址; OUTPUT1 ---> SKBUFF */
+         pstAdDesc = ADS_DL_GET_IPF_AD_DESC_PTR(enAdType, ulCnt);
+-#if (LINUX_VERSION_CODE < KERNEL_VERSION(4, 9, 0))
+-#ifndef CONFIG_NEW_PLATFORM
+-        pstAdDesc->u32OutPtr0 = (VOS_UINT32)virt_to_phys((VOS_VOID *)pstImmZc->data);
+-        pstAdDesc->u32OutPtr1 = (VOS_UINT32)virt_to_phys((VOS_VOID *)pstImmZc);
++#ifdef CONFIG_NEW_PLATFORM
++        pstAdDesc->OutPtr0 = (modem_phy_addr)ADS_IPF_GetMemDma(pstImmZc);
++        pstAdDesc->OutPtr1 = (modem_phy_addr)cookie;
+ #else
+-        pstAdDesc->OutPtr0 = (modem_phy_addr)virt_to_phys((VOS_VOID *)pstImmZc->data);
+-        pstAdDesc->OutPtr1 = (modem_phy_addr)virt_to_phys((VOS_VOID *)pstImmZc);
++        pstAdDesc->u32OutPtr0 = ADS_IPF_GetMemDma(pstImmZc);
++        pstAdDesc->u32OutPtr1 = cookie;
+ #endif
+-#else
+-#ifndef CONFIG_NEW_PLATFORM
+-        pstAdDesc->u32OutPtr0 = (VOS_UINT32)ADS_IPF_GetMemDma(pstImmZc);
+-        pstAdDesc->u32OutPtr1 = (VOS_UINT32)virt_to_phys((VOS_VOID *)pstImmZc);
+-#else
+-        pstAdDesc->OutPtr0 = (modem_phy_addr)ADS_IPF_GetMemDma(pstImmZc);
+-        pstAdDesc->OutPtr1 = (modem_phy_addr)virt_to_phys((VOS_VOID *)pstImmZc);
+-#endif
+-#endif/* (LINUX_VERSION_CODE < KERNEL_VERSION(4, 9, 0) */
+ 
+         /* 记录描述符信息 */
+         if (enAdType < IPF_AD_MAX)
+@@ -311,13 +375,7 @@
+         for (ulCnt = 0; ulCnt < ulTmp; ulCnt++)
+         {
+             pstAdDesc = ADS_DL_GET_IPF_AD_DESC_PTR(enAdType, ulCnt);
+-#ifndef CONFIG_NEW_PLATFORM
+-            pstImmZc  = (IMM_ZC_STRU *)phys_to_virt((unsigned long)pstAdDesc->u32OutPtr1);
+-#else
+-            pstImmZc  = (IMM_ZC_STRU *)phys_to_virt((unsigned long)pstAdDesc->OutPtr1); //lint !e661
+-#endif
+-            ADS_IPF_MemUnmapRequset(pstImmZc, 0, 0);
+-            IMM_ZcFreeAny(pstImmZc);
++            ADS_DL_FreeAdBuffer(pstAdDesc);
+             ADS_DBG_DL_ADQ_FREE_MEM_NUM(1);
+         }
+ 
+@@ -521,7 +579,6 @@
+ 
+ VOS_VOID ADS_DL_FreeIpfUsedAd0(VOS_VOID)
+ {
+-    IMM_ZC_STRU *skb;
+     VOS_UINT32                          i;
+     VOS_UINT32                          ulAdNum;
+ 
+@@ -545,13 +602,7 @@
+         /* 释放ADQ0的内存 */
+         for (i = 0; i < PS_MIN(ulAdNum, IPF_DLAD0_DESC_SIZE); i++)
+         {
+-#ifndef CONFIG_NEW_PLATFORM
+-            skb = (IMM_ZC_STRU *)phys_to_virt((unsigned long)pstAdDesc[i].u32OutPtr1);
+-#else
+-            skb = (IMM_ZC_STRU *)phys_to_virt((unsigned long)pstAdDesc[i].OutPtr1);
+-#endif
+-            ADS_IPF_MemUnmapRequset(skb, 0, 0);
+-            IMM_ZcFreeAny(skb);
++            ADS_DL_FreeAdBuffer(&pstAdDesc[i]);
+         }
+     }
+     else
+@@ -569,7 +620,6 @@
+ 
+ VOS_VOID ADS_DL_FreeIpfUsedAd1(VOS_VOID)
+ {
+-    IMM_ZC_STRU *skb;
+     VOS_UINT32                          i;
+     VOS_UINT32                          ulAdNum;
+ 
+@@ -593,13 +643,7 @@
+         /* 释放ADQ1的内存 */
+         for (i = 0; i < PS_MIN(ulAdNum, IPF_DLAD1_DESC_SIZE); i++)
+         {
+-#ifndef CONFIG_NEW_PLATFORM
+-            skb = (IMM_ZC_STRU *)phys_to_virt((unsigned long)pstAdDesc[i].u32OutPtr1);
+-#else
+-            skb = (IMM_ZC_STRU *)phys_to_virt((unsigned long)pstAdDesc[i].OutPtr1);
+-#endif
+-            ADS_IPF_MemUnmapRequset(skb, 0, 0);
+-            IMM_ZcFreeAny(skb);
++            ADS_DL_FreeAdBuffer(&pstAdDesc[i]);
+         }
+     }
+     else
+@@ -933,7 +977,7 @@
+     VOS_UINT32                          mapped_len;
+ 
+     /* 将OUT指针转换为IMM内存指针 */
+-    pstImmZc = (IMM_ZC_STRU *)phys_to_virt((VOS_ULONG)ADS_DL_GET_IPF_RD_DESC_OUT_PTR(pstRdDesc));
++    pstImmZc = ADS_DL_TakeBuffer((unsigned long)ADS_DL_GET_IPF_RD_DESC_OUT_PTR(pstRdDesc));
+     if (VOS_NULL_PTR == pstImmZc)
+     {
+         return VOS_NULL_PTR;

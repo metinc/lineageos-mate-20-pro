@@ -1,0 +1,13 @@
+type system_teecd, domain;
+typeattribute system_teecd coredomain;
+type system_teecd_exec, exec_type, system_file_type, file_type;
+type system_teecd_socket, file_type, coredomain_socket;
+init_daemon_domain(system_teecd)
+
+hal_client_domain(system_teecd, hal_libteec)
+hwbinder_use(system_teecd)
+binder_call(system_teecd, hal_libteec_server)
+binder_call(hal_libteec_server, system_teecd)
+
+allow system_teecd vendor_configs_file:file r_file_perms;
+allow system_teecd self:unix_stream_socket rw_stream_socket_perms;

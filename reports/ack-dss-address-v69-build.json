@@ -1,0 +1,21 @@
+{
+  "status": "local_and_imported_drm_dma_address_validation_host_mock_tested_kernel_linked",
+  "image_sha256": "fc2a5fe56fef213dece565abd7ba6a684a4f6e3776ae408019e89b7d88f5f85a",
+  "input_sha256": {
+    "device/huawei/lya/ack/display/lya-dss-dma.inc": "a69a701918bf9d6c9ed0a73e17db3aea148399c668e54a1519908c784af4f60c",
+    "scripts/test_ack_dss_dma.py": "0503fb484bae829a2dd2daf10de3f6e6f34c65f23f09f53d311846282a20c2ab"
+  },
+  "hardware_tested": false,
+  "flashed": false,
+  "gpu_irq_and_cma_dt_enabled": false,
+  "watchdog_seconds": 2400,
+  "linked_symbols": [
+    "lya_dma_prime_import_sg_table",
+    "lya_dma_dumb_create"
+  ],
+  "limitations": [
+    "Physical identity checks do not establish DSS SMMU setup, coherency or release timing.",
+    "No actual direct-scanout or GPU hardware test.",
+    "Existing __primary_switched section mismatch build warnings."
+  ]
+}

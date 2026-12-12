@@ -1,0 +1,77 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/include/ "kirin980-lya-usb-power.dts"
+
+/* Adopt the real boot-enabled rail. No voltage/enable/disable writes exist. */
+&{/spmi/pmic@9} {
+	compatible = "hisilicon,hi6421v700-usb-ldo23-adopt";
+	/delete-property/ hisilicon,observe-only;
+	hisilicon,adopt-enabled-ldo23;
+	regulators {
+		usb_ldo23: ldo23 {
+			regulator-min-microvolt = <3200000>;
+			regulator-max-microvolt = <3200000>;
+			regulator-always-on;
+		};
+	};
+};
+
+/* The PHY owns this resource; the passive observer need not map it. */
+/delete-node/ &usb_audit_misc;
+&{/usb-state-audit} {
+	/delete-property/ hisilicon,usb-misc-syscon;
+};
+
+/ {
+	usb_clocks: usb-clocks {
+		compatible = "hisilicon,kirin980-usb-clocks";
+		#clock-cells = <1>;
+		clocks = <&usb_oscillator>;
+		clock-names = "osc";
+		hisilicon,pericrg-syscon = <&usb_audit_crg>;
+		hisilicon,sctrl-syscon = <&usb_audit_sctrl>;
+		hisilicon,pctrl-syscon = <&usb_audit_pctrl>;
+		hisilicon,usb-voltage = <&usb_voltage>;
+	};
+
+	usb2_phy: phy@ff200000 {
+		compatible = "hisilicon,kirin980-usb2-phy";
+		reg = <0 0xff200000 0 0x1000>;
+		#phy-cells = <0>;
+		hisilicon,pericrg-syscon = <&usb_audit_crg>;
+		hisilicon,sctrl-syscon = <&usb_audit_sctrl>;
+		usb-phy-supply = <&usb_ldo23>;
+		clocks = <&usb_clocks 0>, <&usb_clocks 2>,
+			 <&usb_clocks 3>, <&usb_clocks 4>;
+		clock-names = "hclk_usb3otg", "aclk_usb3otg",
+			      "clk_usb3phy_ref", "clk_usb2phy_ref";
+		hisilicon,eye-diagram-param = <0x00fdfee4>;
+		hisilicon,experimental-cold-usb2;
+	};
+
+	usb2-dwc3 {
+		compatible = "hisilicon,kirin980-usb2-dwc3";
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+		phys = <&usb2_phy>;
+		phy-names = "usb2-phy";
+		hisilicon,experimental-cold-usb2;
+
+		dwc3@ff100000 {
+			compatible = "snps,dwc3";
+			reg = <0 0xff100000 0 0x100000>;
+			interrupts = <0 159 4>;
+			interrupt-names = "peripheral";
+			dr_mode = "peripheral";
+			maximum-speed = "high-speed";
+			phy_type = "utmi_wide";
+			snps,hsphy_interface = "utmi";
+			phys = <&usb2_phy>;
+			phy-names = "usb2-phy";
+			clocks = <&usb_clocks 3>;
+			clock-names = "ref";
+			snps,dis_u2_susphy_quirk;
+			snps,dis_u3_susphy_quirk;
+		};
+	};
+};

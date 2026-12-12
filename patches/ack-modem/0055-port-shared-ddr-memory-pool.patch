@@ -1,0 +1,1144 @@
+diff --git a/drivers/hisi/modem/drv/mem/mem_balong.c b/drivers/hisi/modem/drv/mem/mem_balong.c
+--- a/drivers/hisi/modem/drv/mem/mem_balong.c
++++ b/drivers/hisi/modem/drv/mem/mem_balong.c
+@@ -47,8 +47,9 @@
+  */
+ /*lint -save -e537*/
+ #include "mem_balong.h"
+-#include "osl_barrier.h"
+-#include <securec.h>
++#include <linux/iopoll.h>
++#include <linux/slab.h>
++#include <bsp_icc.h>
+ 
+ /*lint -restore*/
+ 
+@@ -70,9 +71,8 @@
+ #define MEM_MAGIC_NUM               0x11223344
+ 
+ /* 内存尺寸分配表 */
+-u32 sg_AllocListSize[]  =   {32,    128,   512,    1024,   2048, 4096, 8192,   0x4000, 0x8000, 0x10000, 0x20000};
+-u32 sg_AllocMinNum[]    =   {512,   256,   100,    10,     1,     2,    10,     10,      1,      1,        1};
+-u32 sg_AllocMaxNum[]    =   {1024,  1024,  1024,   1024,   2048, 100 , 80,     40,      10,     4,        1};
++static const u32 sg_AllocListSize[]  =   {32,    128,   512,    1024,   2048, 4096, 8192,   0x4000, 0x8000, 0x10000, 0x20000};
++static const u32 sg_AllocMaxNum[]    =   {1024,  1024,  1024,   1024,   2048, 100 , 80,     40,      10,     4,        1};
+ 
+ #define MEM_ALLOC_LIST_NUM          (sizeof(sg_AllocListSize) / sizeof(u32))
+ 
+@@ -130,741 +130,320 @@
+     u32         u32AllocFailCnt;                        /*分配失败的次数*/
+ }MEM_ALLOC_INFO;
+ 
+-
+-/**************************************************************************
+-  全局变量
+-**************************************************************************/
+-LOCAL MEM_ALLOC_INFO sg_stLocalAllocInfo[1];
+-
+-#define AXI_MEM_ADDR        (SRAM_BASE_ADDR)
+-#define AXI_MEM_SIZE        (HI_SRAM_MEM_SIZE)
+-
+-#define MEM_CTX_RESERVED    4
+-
+-u32* sg_pAllocSizeTbl = NULL;
+-MEM_ALLOC_INFO* sg_pIccAllocInfo = NULL;
+-u32* g_mem_init_mark = NULL;
+-
+-/**************************************************************************
+-  宏实现
+-**************************************************************************/
+-#define MEM_GET_ALLOC_SIZE(i)       (*(sg_pAllocSizeTbl+i))
+-#define MEM_GET_ALLOC_INFO(type)    (((type) >= MEM_ICC_DDR_POOL) ? \
+-                                    (((MEM_ALLOC_INFO*)(sg_pIccAllocInfo)) + ((u32)(type)-(u32)MEM_ICC_DDR_POOL)) : \
+-                                    (&sg_stLocalAllocInfo[MEM_NORM_DDR_POOL]))
+-#define MEM_MGR_SIZE_FOR_CACHE      MEM_NODE_MGR_SIZE
+-
+-
+-#define MEM_GET_ALLOC_ADDR(x)       ((void*)((unsigned long)(x)-(unsigned long)MEM_NODE_MGR_SIZE))
+-#define MEM_OFFSET_OF(type, member) ((size_t) (&((type *)0)->member))
+-#define MEM_ITEM_NEXT(x)            (*(u32*)(((x)-MEM_NODE_MGR_SIZE+MEM_OFFSET_OF(MEM_MGR_INFO, u32Next))))
+-#define MEM_ITEM_SIZE(x)            (*(u32*)(((x)-MEM_NODE_MGR_SIZE+MEM_OFFSET_OF(MEM_MGR_INFO, u32Size))))
+-#define MEM_ITEM_FLAGS(x)           (*(u32*)(((x)-MEM_NODE_MGR_SIZE+MEM_OFFSET_OF(MEM_MGR_INFO, u32Flags))))
+-#define MEM_ITEM_MAGIC(x)           (*(u32*)(((x)-MEM_NODE_MGR_SIZE+MEM_OFFSET_OF(MEM_MGR_INFO, u32MagicNumber))))
+-#define MEM_ITEM_FILE_NAME(x)       (*(u32*)(((x)-MEM_NODE_MGR_SIZE+MEM_OFFSET_OF(MEM_MGR_INFO, u32FileName))))
+-#define MEM_ITEM_LINE(x)            (*(u32*)(((x)-MEM_NODE_MGR_SIZE+MEM_OFFSET_OF(MEM_MGR_INFO, u32Line))))
+-#define MEM_ITEM_STATUS(x)          (*(u32*)(((x)-MEM_NODE_MGR_SIZE+MEM_OFFSET_OF(MEM_MGR_INFO, u32Status))))
+-#define MEM_IS_AXI_ADDR(ptr) \
+-((unsigned long)(ptr) >= (unsigned long)AXI_MEM_ADDR && (unsigned long)(ptr) < ((unsigned long)AXI_MEM_ADDR + AXI_MEM_SIZE))
+-
+-spinlock_t g_ulMemSpinLock;
+-unsigned long g_ulMemSpinFlag = 0;
+-
+-#define MEM_LOCAL_LOCK() \
+-do{\
+-    spin_lock_irqsave(&g_ulMemSpinLock, g_ulMemSpinFlag);\
+-}while(0)
+-
+-#define MEM_LOCAL_UNLOCK() spin_unlock_irqrestore(&g_ulMemSpinLock, g_ulMemSpinFlag)
+-
+-#define MEM_SPIN_LOCK() \
+-do{\
+-    MEM_LOCAL_LOCK();\
+-    (void)bsp_ipc_spin_lock((u32)IPC_SEM_MEM);\
+-}while(0)
+-
+-#define MEM_SPIN_UNLOCK() \
+-do{\
+-    (void)bsp_ipc_spin_unlock((u32)IPC_SEM_MEM);\
+-    MEM_LOCAL_UNLOCK();\
+-}while(0)
+-
+-#define MEM_LOCK_BY_TYPE(type)  \
+-    do{\
+-    if ((MEM_POOL_TYPE)type >= MEM_ICC_DDR_POOL)\
+-    {\
+-        MEM_SPIN_LOCK();\
+-    }\
+-    else\
+-    {\
+-        MEM_LOCAL_LOCK();\
+-    }\
+-}while(0)
+-
+-#define MEM_UNLOCK_BY_TYPE(type) \
+-do{\
+-    if ((MEM_POOL_TYPE)type >= MEM_ICC_DDR_POOL)\
+-    {\
+-        MEM_SPIN_UNLOCK();\
+-    }\
+-    else\
+-    {\
+-        MEM_LOCAL_UNLOCK();\
+-    }\
+-}while(0)
+-
+-/*#define MEM_FLUSH_CACHE(ptr, size)  (void)flush_kernel_vmap_range(ptr,size)*/
+-#define MEM_FLUSH_CACHE(ptr, size)   mb()
+-#define MEM_INVALID_CACHE(ptr, size) (void)invalidate_kernel_vmap_range(ptr, size)
+-#define MEM_FLUSH_CACHE_BY_TYPE(ptr, size, type) \
+-do{\
+-    if ((MEM_POOL_TYPE)type == MEM_ICC_DDR_POOL)\
+-    {\
+-        MEM_FLUSH_CACHE(ptr, size);\
+-    }\
+-}while(0)
+-
+-#define MEM_INVALID_CACHE_BY_TYPE(ptr, size, type)\
+-do{\
+-    if ((MEM_POOL_TYPE)type == MEM_ICC_DDR_POOL)\
+-    {\
+-        MEM_INVALID_CACHE(ptr, size);\
+-    }\
+-}while(0)
+-
+-#define MEM_DEFINE_TIMES()
+-#define MEM_INC_TIMES()
+-#define MEM_PRINT_TIMES(size)
+-
+-/* 在size list 中查找合适的内存节点,如果找不到则返回 MEM_ALLOC_LIST_NUM */
+-#define MEM_FIND_RIGHT_ITEM(item, size, most_used) \
+-do {\
+-    MEM_DEFINE_TIMES();\
+-    if ((size) > MEM_GET_ALLOC_SIZE(most_used))\
+-    {\
+-        MEM_INC_TIMES();\
+-        for ((item) = (most_used+1); (item) < MEM_ALLOC_LIST_NUM && size > MEM_GET_ALLOC_SIZE(item); (item)++)\
+-        {\
+-            MEM_INC_TIMES();\
+-        }\
+-    }\
+-    else\
+-    {\
+-        MEM_INC_TIMES();\
+-        for ((item) = 0; (item) <= (most_used) && (size) > MEM_GET_ALLOC_SIZE(item); (item)++)\
+-        {\
+-             MEM_INC_TIMES();\
+-        }\
+-        /* 如果无效, 将无效值改为 MEM_ALLOC_LIST_NUM */\
+-        if ((item) > (most_used))\
+-        {\
+-            (item) = MEM_ALLOC_LIST_NUM;\
+-        }\
+-    }\
+-    MEM_PRINT_TIMES(size);\
+-}while(0)
+-
+-
+-/**************************************************************************
+-  内部函数
+-**************************************************************************/
+-s32 bsp_init_poll(u32 u32PoolType)
+-{
+-    MEM_ALLOC_INFO* pAllocInfo = MEM_GET_ALLOC_INFO(u32PoolType);
+-
+-    /* 分配基地址和大小 */
+-    switch((MEM_POOL_TYPE)u32PoolType)
+-    {
+-    case MEM_NORM_DDR_POOL:
+-        {
+- /*           pAllocInfo->memPoolInfo.u32CurPosAddr =
+-            pAllocInfo->memPoolInfo.u32BaseAddr = (u32)MEM_NORM_DDR_POOL_BASE_ADDR;
+-            pAllocInfo->memPoolInfo.u32Left =
+-            pAllocInfo->memPoolInfo.u32Size = MEM_NORM_DDR_POOL_SIZE;
+-            pAllocInfo->memPoolInfo.u32MgrSize = MEM_MGR_SIZE_FOR_CACHE;
+-*/
+-       }
+-        break;
+-
+-    case MEM_ICC_DDR_POOL:
+-        {
+-            pAllocInfo->memPoolInfo.u32CurPosAddr =
+-            pAllocInfo->memPoolInfo.u32BaseAddr = (u32)(unsigned long)SHD_DDR_V2P(MEM_ICC_DDR_POOL_BASE_ADDR);
+-            pAllocInfo->memPoolInfo.u32Left =
+-            pAllocInfo->memPoolInfo.u32Size = MEM_ICC_DDR_POOL_SIZE;
+-            pAllocInfo->memPoolInfo.u32MgrSize = MEM_MGR_SIZE_FOR_CACHE;
+-        }
+-        break;
+-    case MEM_ICC_AXI_POOL:
+-        {
+- /*           pAllocInfo->memPoolInfo.u32CurPosAddr =
+-            pAllocInfo->memPoolInfo.u32BaseAddr = (u32)DRV_AXI_VIRT_TO_PHY(MEM_ICC_AXI_POOL_BASE_ADDR);
+-            pAllocInfo->memPoolInfo.u32Left =
+-            pAllocInfo->memPoolInfo.u32Size = MEM_ICC_AXI_POOL_SIZE;
+-            pAllocInfo->memPoolInfo.u32MgrSize = MEM_MGR_SIZE_FOR_CACHE;
+-*/
+-        }
+-        break;
+-
+-    default:
+-        mem_print_error("Invalid pool type:%d, line:%d\n",  u32PoolType,  __LINE__);
+-        return BSP_ERROR;
+-    }
+-    if(u32PoolType == MEM_ICC_DDR_POOL)
+-    {
+-        if (!pAllocInfo->memPoolInfo.u32BaseAddr )
+-        {
+-            mem_print_error("Invalid pool ptr, line:%d\n", __LINE__);
+-            return BSP_ERROR;
+-        }
+-        /* 初始化其他全局变量 */
+-        pAllocInfo->mostUsedItem = 0;
+-    }
+-    return BSP_OK;
+-}
+-
+-BSP_BOOL bsp_ptr_invalid(const void* pMem)
+-{
+-    u32 u32Type;
+-    MEM_POOL_INFO *pPoolInfo = NULL;
+-    u32 u32FindMem = 0;
+-	void *pRel = NULL;
+-    if(NULL == pMem)
+-    {
+-        return FALSE;
+-    }
+-	pRel = SHD_DDR_V2P(pMem);
+-    for (u32Type = MEM_NORM_DDR_POOL; u32Type < MEM_POOL_MAX; u32Type++)
+-    {
+-        pPoolInfo = &(MEM_GET_ALLOC_INFO(u32Type)->memPoolInfo);
+-        if ((u32)(unsigned long)pRel >= pPoolInfo->u32BaseAddr ||
+-            (u32)(unsigned long)pRel < pPoolInfo->u32BaseAddr + pPoolInfo->u32Size)
+-        {
+-            u32FindMem = 1;
+-        }
+-    }
+-    if (!u32FindMem ||
+-        MEM_MAGIC_NUM != MEM_ITEM_MAGIC(pMem) ||
+-        MEM_ITEM_FLAGS(pMem) >= (u32)MEM_POOL_MAX)
+-    {
+-        return TRUE;
+-    }
+-    return FALSE;
+-}
+-
+-void* bsp_pool_alloc(MEM_ALLOC_INFO* pAllocInfo, u32 u32Size)
+-{
+-   u32 u32RetAddr = 0;
+-   void* pvRetAddr = NULL;
+-   if (pAllocInfo->memPoolInfo.u32Left < u32Size)
+-   {
+-        mem_print_error("alloc fail! left size = %x alloc size = %x\n", pAllocInfo->memPoolInfo.u32Left, u32Size);
+-        return NULL;
+-   }
+-
+-   u32RetAddr = pAllocInfo->memPoolInfo.u32CurPosAddr;
+-
+-   pvRetAddr = SHD_DDR_P2V((unsigned long)u32RetAddr);
+-
+-   pAllocInfo->memPoolInfo.u32CurPosAddr += u32Size;
+-   pAllocInfo->memPoolInfo.u32Left -= u32Size;
+-
+-   return (void*)((unsigned long)pvRetAddr+pAllocInfo->memPoolInfo.u32MgrSize);
+-}
+-
+-void* bsp_get_item(MEM_ALLOC_INFO* pAllocInfo, u32 cnt, u32 u32PoolType, u32 u32Size)
+-{
+-    void *pItem = NULL;
+-    void **ppHead = (void**)(&(pAllocInfo->allocList[cnt]));
+-
+-    /* 如果链表中没有节点,则从内存池中分配 */
+-    if (!*ppHead)
+-    {
+-        /* 判断是否达到最大个数 */
+-        if((u32PoolType != MEM_ICC_DDR_POOL) || (pAllocInfo->allocNum[cnt] < sg_AllocMaxNum[cnt]))
+-        {
+-	        /* 注意从内存池中分配的尺寸要额外包含 MGR 的部分 */
+-	        pItem = bsp_pool_alloc(pAllocInfo, u32Size+pAllocInfo->memPoolInfo.u32MgrSize);
+-	        if (NULL == pItem)
+-	        {
+-	            pAllocInfo->u32AllocFailCnt++;
+-	            return NULL;
+-	        }
+-	        MEM_ITEM_MAGIC(pItem) = (u32)MEM_MAGIC_NUM;
+-	        MEM_ITEM_SIZE(pItem) = u32Size;
+-	        MEM_ITEM_FLAGS(pItem) = u32PoolType;
+-            if(MEM_ICC_DDR_POOL == u32PoolType)
+-            {
+-                pAllocInfo->allocNum[cnt]++;
+-            }
+-
+-	 #ifdef __BSP_MEM_DEBUG__
+-	        MEM_ITEM_FILE_NAME(pItem) = 0;
+-	        MEM_ITEM_LINE(pItem) = 0;
+-	 #endif
+-        }
+-        else
+-        {
+-            pAllocInfo->u32AllocFailCnt++;
+-            return NULL;
+-        }
+-    }
+-    /* 从链表中取出节点 */
+-    else
+-    {
+-	    pItem = SHD_DDR_P2V(*ppHead);
+-
+-        /* Invalid Cache */
+-        MEM_INVALID_CACHE_BY_TYPE(MEM_GET_ALLOC_ADDR(pItem), MEM_MGR_SIZE_FOR_CACHE, u32PoolType);
+-        *ppHead = (void*)((unsigned long)MEM_ITEM_NEXT(pItem));
+-    }
+-    return pItem;
+-}
+-
+-u8* bsp_memory_alloc(u32 u32PoolType, u32 u32Size)
+-{
+-    u32 cnt;
+-    void *pItem;
+-    MEM_ALLOC_INFO* pAllocInfo = MEM_GET_ALLOC_INFO(u32PoolType);
+-    u32 u32MostUsedItem = pAllocInfo->mostUsedItem;
+-
+-    /* 先查找AllocList中是否有可用的内存节点 */
+-    MEM_FIND_RIGHT_ITEM(cnt, u32Size, u32MostUsedItem);
+-
+-    /* 如果没有找到则直接返回失败 */
+-    if (cnt >= MEM_ALLOC_LIST_NUM)
+-    {
+-        mem_print_error(
+-                  "Invalid malloc size:%d, line:%d\n", u32Size, __LINE__);
+-        return NULL;
+-    }
+-
+-
+-    /* 更新size为列表中的size */
+-    u32Size = MEM_GET_ALLOC_SIZE(cnt);
+-    /*lint -save -e718 -e746*/
+-    MEM_LOCK_BY_TYPE(u32PoolType);
+-    /*lint -restore*/
+-    pItem = bsp_get_item(pAllocInfo, cnt, u32PoolType, u32Size);
+-
+-    if (NULL != pItem)
+-    {
+-#ifdef __BSP_MEM_DEBUG__
+-        pAllocInfo->allocUsedInfoList[cnt].u32CurNum++;
+-        pAllocInfo->allocUsedInfoList[cnt].u32TotalMallocNum++;
+-
+-        if (pAllocInfo->allocUsedInfoList[cnt].u32CurNum >
+-            pAllocInfo->allocUsedInfoList[cnt].u32MaxNum)
+-        {
+-            pAllocInfo->allocUsedInfoList[cnt].u32MaxNum =
+-                pAllocInfo->allocUsedInfoList[cnt].u32CurNum;
+-        }
+-        MEM_ITEM_STATUS(pItem) = MEM_ALLOC;
+-#endif
+-        /* 多核要 Flush Cache, 确保管理信息写入 */
+-        MEM_FLUSH_CACHE_BY_TYPE(MEM_GET_ALLOC_ADDR(pItem), MEM_MGR_SIZE_FOR_CACHE, u32PoolType);
+-    }
+-
+-    MEM_UNLOCK_BY_TYPE(u32PoolType);
+-
+-    return pItem;
+-}
+-
+-void bsp_memory_free(u32 u32PoolType, void* pMem, u32 u32Size)
+-{
+-
+-    u32 cnt;
+-    u32 u32MostUsedItem;
+-
+-    MEM_ALLOC_INFO* pAllocInfo = MEM_GET_ALLOC_INFO(u32PoolType);
+-
+-    u32MostUsedItem = pAllocInfo->mostUsedItem;
+-    /* 先查找AllocList中是否有可用的内存节点 */
+-    MEM_FIND_RIGHT_ITEM(cnt, u32Size, u32MostUsedItem);
+-#ifdef __BSP_MEM_DEBUG__
+-    /* 判断该节点是否有效 */
+-    if (cnt >= MEM_ALLOC_LIST_NUM)
+-    {
+-        mem_print_error("bsp_pool_alloc Fail, size:%d, line:%d\n", u32Size, __LINE__);
+-        return;
+-    }
+-#endif
+-
+-    MEM_LOCK_BY_TYPE(u32PoolType);
+-
+-    /* 将item挂回到链表 */
+-    if (MEM_ICC_AXI_POOL == u32PoolType)
+-    {
+-    }
+-    else if (MEM_ICC_DDR_POOL == u32PoolType)
+-    {
+-        MEM_ITEM_NEXT(pMem) = (u32)((unsigned long)(pAllocInfo->allocList[cnt]));
+-        pAllocInfo->allocList[cnt] = (u32)((unsigned long)SHD_DDR_V2P(pMem));
+-    }
+-
+-#ifdef __BSP_MEM_DEBUG__
+-    pAllocInfo->allocUsedInfoList[cnt].u32CurNum--;
+-    pAllocInfo->allocUsedInfoList[cnt].u32TotalFreeNum++;
+-    MEM_ITEM_STATUS(pMem) = MEM_FREE;
+-#endif
+-    /* Flush Cache */
+-    MEM_FLUSH_CACHE_BY_TYPE(MEM_GET_ALLOC_ADDR(pMem), MEM_MGR_SIZE_FOR_CACHE, u32PoolType);
+-
+-    MEM_UNLOCK_BY_TYPE(u32PoolType);
+-    return;
+-}
+-
+-/* 初始化自定义语句 */
+-int bsp_usr_init(void)
+-{
+-    return BSP_OK;
+-}
+-
+-s32 bsp_mem_ccore_reset_cb(DRV_RESET_CB_MOMENT_E enParam, int userdata)
+-{
+-    u32 u32PoolType = 0;
+-    u32 u32MaxInitNum = 0;
+-    if(MDRV_RESET_CB_BEFORE == enParam)
+-    {
+-        *g_mem_init_mark = 0;
+-        MEM_LOCK_BY_TYPE(MEM_ICC_DDR_POOL);
+-        /* coverity[secure_coding] */
+-        memset_s((void*)sg_pIccAllocInfo, sizeof(*sg_pIccAllocInfo), 0, (sizeof(MEM_ALLOC_INFO)));
+-        u32MaxInitNum = MEM_POOL_MAX;
+-        for (u32PoolType = (u32)MEM_NORM_DDR_POOL; u32PoolType < (u32)u32MaxInitNum; u32PoolType++)
+-        {
+-            /* 分配内存池 */
+-            (void)bsp_init_poll(u32PoolType);
+-            (void)bsp_set_most_used_size(512, u32PoolType);
+-        }
+-        *g_mem_init_mark = 1;
+-        MEM_UNLOCK_BY_TYPE(MEM_ICC_DDR_POOL);
+-    }
+-    return BSP_OK;
+-}
+-/**************************************************************************
+-  接口实现
+-**************************************************************************/
++static DEFINE_SPINLOCK(pool_lock);
++static bool pool_ready;
++static u32 __iomem *pool_mark;
++static u32 __iomem *pool_sizes;
++static MEM_ALLOC_INFO __iomem *pool_info;
++static const u32 pool_base = HI_SHARED_DDR_BASE_ADDR + SHM_OFFSET_SIM_MEMORY;
++
++static_assert(sizeof(MEM_MGR_INFO) == 28);
++static_assert(sizeof(MEM_ALLOC_INFO) == 0x124);
++static_assert(sizeof(u32) + sizeof(sg_AllocListSize) + sizeof(MEM_ALLOC_INFO) <=
++	      SHM_SIZE_MEMMGR_FLAG);
++static_assert(SHM_OFFSET_MEMMGR_FLAG + SHM_SIZE_MEMMGR_FLAG <= HI_SHARED_DDR_SIZE);
++static_assert(SHM_OFFSET_SIM_MEMORY + SHM_SIZE_SIM_MEMORY <= HI_SHARED_DDR_SIZE);
++static_assert(HI_SHARED_DDR_BASE_ADDR + SHM_OFFSET_SIM_MEMORY + SHM_SIZE_SIM_MEMORY <= U32_MAX);
++
++bool bsp_mem_ready(void)
++{
++	return smp_load_acquire(&pool_ready);
++}
++
++static int pool_ipc_lock(void)
++{
++	int status;
++
++	return read_poll_timeout_atomic(bsp_ipc_spin_trylock, status, !status,
++					1, 1000, false, IPC_SEM_MEM);
++}
++
++static void pool_ipc_unlock(void)
++{
++	/* Publish the WC metadata before giving the hardware semaphore back. */
++	wmb();
++	bsp_ipc_spin_unlock(IPC_SEM_MEM);
++}
++
++static void pool_reinitialize(void)
++{
++	writel(0, pool_mark);
++	wmb();
++	memset_io(pool_info, 0, sizeof(*pool_info));
++	writel(pool_base, &pool_info->memPoolInfo.u32BaseAddr);
++	writel(pool_base, &pool_info->memPoolInfo.u32CurPosAddr);
++	writel(SHM_SIZE_SIM_MEMORY, &pool_info->memPoolInfo.u32Size);
++	writel(SHM_SIZE_SIM_MEMORY, &pool_info->memPoolInfo.u32Left);
++	writel(MEM_NODE_MGR_SIZE, &pool_info->memPoolInfo.u32MgrSize);
++	/* The reference's 512-byte preference stores index minus one. */
++	writel(1, &pool_info->mostUsedItem);
++	wmb();
++	writel(1, pool_mark);
++}
++
+ s32 bsp_mem_init(void)
+ {
+-    u32 u32PoolType = 0;
+-    u32 u32MaxInitNum = 0;
+-
+-    spin_lock_init(&g_ulMemSpinLock); /*lint !e123 */
+-
+-    /* coverity[secure_coding] */
+-    memset_s((void *)(SHM_BASE_ADDR + SHM_OFFSET_MEMMGR_FLAG), SHM_SIZE_MEMMGR_FLAG, 0, SHM_SIZE_MEMMGR_FLAG);
+-
+-    g_mem_init_mark = (u32* )MEM_CTX_ADDR;
+-    sg_pAllocSizeTbl = (u32*)(MEM_CTX_ADDR + MEM_CTX_RESERVED);
+-    sg_pIccAllocInfo = (MEM_ALLOC_INFO*)(MEM_CTX_ADDR + sizeof(sg_AllocListSize) + MEM_CTX_RESERVED);
+-
+-    /* coverity[secure_coding] */
+-    memset_s((void*)sg_pIccAllocInfo, sizeof(*sg_pIccAllocInfo), 0, (sizeof(MEM_ALLOC_INFO)));
+-    /* coverity[secure_coding] */
+-    memcpy_s(sg_pAllocSizeTbl, sizeof(sg_AllocListSize), sg_AllocListSize, sizeof(sg_AllocListSize));
+-    mb();
+-
+-    u32MaxInitNum = MEM_POOL_MAX;
+-    if (bsp_usr_init() != BSP_OK)
+-    {
+-        mem_print_error("bsp_usr_init call fail, line:%d\n", __LINE__);
+-    }
+-
+-    for (u32PoolType = (u32)MEM_NORM_DDR_POOL; u32PoolType < (u32)u32MaxInitNum; u32PoolType++)
+-    {
+-        /* 分配内存池 */
+-        if (BSP_OK != bsp_init_poll(u32PoolType))
+-        {
+-            return BSP_ERROR;
+-        }
+-
+-        (void)bsp_set_most_used_size(512, u32PoolType);
+-        mb();
+-    }
+-    mem_print_error("[init]OK!\n");
+-    /*初始化成功标示*/
+-    *g_mem_init_mark = 1;
+-    mb();
+-    return BSP_OK;
++	unsigned long flags;
++	unsigned int i;
++	int ret;
++
++	if (!bsp_shared_mem_ready() || !bsp_icc_ready())
++		return -EAGAIN;
++
++	spin_lock_irqsave(&pool_lock, flags);
++	if (bsp_mem_ready()) {
++		ret = -EALREADY;
++		goto unlock;
++	}
++	ret = pool_ipc_lock();
++	if (ret)
++		goto unlock;
++	pool_mark = (u32 __force __iomem *)MEM_CTX_ADDR;
++	pool_sizes = pool_mark + 1;
++	pool_info = (MEM_ALLOC_INFO __iomem *)(pool_sizes + MEM_ALLOC_LIST_NUM);
++	writel(0, pool_mark);
++	wmb();
++	memset_io(pool_sizes, 0, SHM_SIZE_MEMMGR_FLAG - sizeof(*pool_mark));
++	for (i = 0; i < MEM_ALLOC_LIST_NUM; i++)
++		writel(sg_AllocListSize[i], &pool_sizes[i]);
++	pool_reinitialize();
++	pool_ipc_unlock();
++	smp_store_release(&pool_ready, true);
++unlock:
++	spin_unlock_irqrestore(&pool_lock, flags);
++	return ret;
+ }
+ #ifndef CONFIG_HISI_BALONG_MODEM_MODULE
+ module_init(bsp_mem_init);
+ #endif
+-s32 bsp_set_most_used_size(u32 u32Size, u32 u32PoolType)
+-{
+-    u32 u32Item;
+-
+-    if (u32PoolType != MEM_ICC_DDR_POOL)
+-    {
+-        return BSP_ERROR;
+-    }
+-
+-    for ((u32Item) = 0; (u32Item) < MEM_ALLOC_LIST_NUM && u32Size > MEM_GET_ALLOC_SIZE(u32Item); (u32Item)++)
+-        ;
+-
+-    if (u32Item >= MEM_ALLOC_LIST_NUM)
+-    {
+-        mem_print_error("invalid size:%d, line:%d\n", u32Size, __LINE__);
+-        return BSP_ERROR;
+-    }
+-
+-    /* 设置时要设置 MostItem - 1, 方便查找 */
+-    MEM_GET_ALLOC_INFO(u32PoolType)->mostUsedItem  = (u32Item == 0) ? (0) : (u32Item-1);
+-
+-    return BSP_OK;
+-}
+-
+-/*****************************************************************************
+-* 函 数 名  : bsp_malloc
+-*
+-* 功能描述  : BSP 动态内存分配
+-*
+-* 输入参数  : u32Size: 分配的大小(byte)
+-*             enFlags: 内存属性(暂不使用,预留)
+-* 输出参数  : 无
+-* 返 回 值  : 分配出来的内存指针
+-*****************************************************************************/
+-void* bsp_malloc(u32 u32Size, MEM_POOL_TYPE enFlags)
+-{
+-    u8 *pItem = NULL;
+-    pItem = (u8 *)kmalloc(u32Size, GFP_KERNEL);
+-    if(pItem == NULL) {
+-        return NULL;
+-    }
+-	memset_s((void*)pItem , u32Size, 0 , u32Size);
+-    return (void*)pItem;
++
++s32 bsp_mem_ccore_reset_cb(DRV_RESET_CB_MOMENT_E stage, int userdata)
++{
++	unsigned long flags;
++	int ret;
++
++	if (stage != MDRV_RESET_CB_BEFORE)
++		return BSP_OK;
++	if (!bsp_mem_ready())
++		return -EAGAIN;
++
++	spin_lock_irqsave(&pool_lock, flags);
++	ret = pool_ipc_lock();
++	if (!ret) {
++		pool_reinitialize();
++		pool_ipc_unlock();
++	}
++	spin_unlock_irqrestore(&pool_lock, flags);
++	return ret;
++}
++
++static unsigned int pool_size_class(u32 bytes)
++{
++	unsigned int index;
++
++	for (index = 0; index < MEM_ALLOC_LIST_NUM; index++) {
++		if (bytes <= sg_AllocListSize[index])
++			break;
++	}
++	return index;
++}
++
++s32 bsp_set_most_used_size(u32 size, u32 type)
++{
++	unsigned int index = pool_size_class(size);
++	unsigned long flags;
++	int ret;
++
++	if (!bsp_mem_ready() || type != MEM_ICC_DDR_POOL || index >= MEM_ALLOC_LIST_NUM)
++		return BSP_ERROR;
++	spin_lock_irqsave(&pool_lock, flags);
++	ret = pool_ipc_lock();
++	if (!ret) {
++		writel(index ? index - 1 : 0, &pool_info->mostUsedItem);
++		pool_ipc_unlock();
++	}
++	spin_unlock_irqrestore(&pool_lock, flags);
++	return ret ? BSP_ERROR : BSP_OK;
++}
++
++static MEM_MGR_INFO __iomem *pool_header(u32 payload, u32 size, u32 used)
++{
++	u32 offset;
++
++	if (payload < pool_base + MEM_NODE_MGR_SIZE || payload & (sizeof(u32) - 1))
++		return NULL;
++	offset = payload - pool_base;
++	if (used > SHM_SIZE_SIM_MEMORY || offset > used || size > used - offset)
++		return NULL;
++	return (MEM_MGR_INFO __force __iomem *)SHD_DDR_P2V(payload - MEM_NODE_MGR_SIZE);
++}
++
++static MEM_MGR_INFO __iomem *pool_take(unsigned int index)
++{
++	MEM_POOL_INFO __iomem *region = &pool_info->memPoolInfo;
++	MEM_MGR_INFO __iomem *header;
++	u32 size = sg_AllocListSize[index];
++	u32 next = readl(&region->u32CurPosAddr);
++	u32 used = next - pool_base;
++	u32 head = readl(&pool_info->allocList[index]);
++	u32 count = readl(&pool_info->allocNum[index]);
++
++	if (head) {
++		header = pool_header(head, size, used);
++		if (!header || readl(&header->u32MagicNumber) != MEM_MAGIC_NUM ||
++		    readl(&header->u32Size) != size ||
++		    readl(&header->u32Flags) != MEM_ICC_DDR_POOL ||
++		    readl(&header->u32Status) != MEM_FREE)
++			return NULL;
++		writel(readl(&header->u32Next), &pool_info->allocList[index]);
++		return header;
++	}
++
++	if (count >= sg_AllocMaxNum[index] || used > SHM_SIZE_SIM_MEMORY ||
++	    size + MEM_NODE_MGR_SIZE > SHM_SIZE_SIM_MEMORY - used ||
++	    !IS_ALIGNED(next, sizeof(u32)))
++		return NULL;
++
++	header = (MEM_MGR_INFO __force __iomem *)SHD_DDR_P2V(next);
++	writel(next + MEM_NODE_MGR_SIZE + size, &region->u32CurPosAddr);
++	writel(SHM_SIZE_SIM_MEMORY - used - MEM_NODE_MGR_SIZE - size, &region->u32Left);
++	writel(count + 1, &pool_info->allocNum[index]);
++	writel(MEM_MAGIC_NUM, &header->u32MagicNumber);
++	writel(size, &header->u32Size);
++	writel(MEM_ICC_DDR_POOL, &header->u32Flags);
++	return header;
++}
++
++void *bsp_smalloc(u32 size, MEM_POOL_TYPE type)
++{
++	unsigned int index = pool_size_class(size);
++	MEM_MGR_INFO __iomem *header = NULL;
++	MEM_USED_INFO __iomem *stats;
++	unsigned long flags;
++	u32 live;
++
++	if (!bsp_mem_ready() || type != MEM_ICC_DDR_POOL || index >= MEM_ALLOC_LIST_NUM)
++		return NULL;
++	spin_lock_irqsave(&pool_lock, flags);
++	if (pool_ipc_lock())
++		goto unlock;
++	if (readl(pool_mark) != 1)
++		goto unlock_ipc;
++
++	header = pool_take(index);
++	if (!header) {
++		writel(readl(&pool_info->u32AllocFailCnt) + 1, &pool_info->u32AllocFailCnt);
++		goto unlock_ipc;
++	}
++	stats = &pool_info->allocUsedInfoList[index];
++	live = readl(&stats->u32CurNum) + 1;
++	writel(live, &stats->u32CurNum);
++	writel(max(live, readl(&stats->u32MaxNum)), &stats->u32MaxNum);
++	writel(readl(&stats->u32TotalMallocNum) + 1, &stats->u32TotalMallocNum);
++	writel(0, &header->u32Next);
++	writel(0, &header->u32FileName);
++	writel(0, &header->u32Line);
++	writel(MEM_ALLOC, &header->u32Status);
++unlock_ipc:
++	pool_ipc_unlock();
++unlock:
++	spin_unlock_irqrestore(&pool_lock, flags);
++	return header ? (void __force *)((u8 __iomem *)header + MEM_NODE_MGR_SIZE) : NULL;
++}
++EXPORT_SYMBOL(bsp_smalloc);
++
++void bsp_sfree(void *payload)
++{
++	unsigned long flags, address;
++	MEM_MGR_INFO __iomem *header;
++	MEM_USED_INFO __iomem *stats;
++	unsigned int index;
++	u32 size, used;
++
++	if (!payload || !bsp_mem_ready())
++		return;
++	address = (unsigned long)SHD_DDR_V2P(payload);
++	if ((unsigned long)payload < MEM_ICC_DDR_POOL_BASE_ADDR ||
++	    (unsigned long)payload - MEM_ICC_DDR_POOL_BASE_ADDR >= SHM_SIZE_SIM_MEMORY)
++		return;
++	spin_lock_irqsave(&pool_lock, flags);
++	if (pool_ipc_lock())
++		goto unlock;
++	if (readl(pool_mark) != 1)
++		goto unlock_ipc;
++
++	used = readl(&pool_info->memPoolInfo.u32CurPosAddr) - pool_base;
++	header = pool_header(address, 0, used);
++	if (!header || readl(&header->u32MagicNumber) != MEM_MAGIC_NUM ||
++	    readl(&header->u32Flags) != MEM_ICC_DDR_POOL ||
++	    readl(&header->u32Status) != MEM_ALLOC)
++		goto unlock_ipc;
++	size = readl(&header->u32Size);
++	index = pool_size_class(size);
++	if (index >= MEM_ALLOC_LIST_NUM || size != sg_AllocListSize[index] ||
++	    size > used - ((u32)address - pool_base))
++		goto unlock_ipc;
++
++	stats = &pool_info->allocUsedInfoList[index];
++	if (!readl(&stats->u32CurNum))
++		goto unlock_ipc;
++	writel(readl(&stats->u32CurNum) - 1, &stats->u32CurNum);
++	writel(readl(&stats->u32TotalFreeNum) + 1, &stats->u32TotalFreeNum);
++	writel(readl(&pool_info->allocList[index]), &header->u32Next);
++	writel(MEM_FREE, &header->u32Status);
++	writel(address, &pool_info->allocList[index]);
++unlock_ipc:
++	pool_ipc_unlock();
++unlock:
++	spin_unlock_irqrestore(&pool_lock, flags);
++}
++EXPORT_SYMBOL(bsp_sfree);
++
++void *bsp_malloc(u32 size, MEM_POOL_TYPE type)
++{
++	return kzalloc(size, GFP_KERNEL);
+ }
+ EXPORT_SYMBOL(bsp_malloc);
+ 
+-/*****************************************************************************
+-* 函 数 名  : bsp_malloc_dbg
+-*
+-* 功能描述  : BSP 动态内存分配(Debug接口)
+-*
+-* 输入参数  : u32Size: 分配的大小(byte)
+-*             enFlags: 内存属性(暂不使用,预留)
+-*             pFileName: 使用的源文件
+-*             u32Line:   所在文件的行号
+-* 输出参数  : 无
+-* 返 回 值  : 成功/失败
+-*****************************************************************************/
+-void* bsp_malloc_dbg(u32 u32Size, MEM_POOL_TYPE enFlags, u8* pFileName, u32 u32Line)
+-{
+-    u8 *pItem;
+-
+-    /* 分配内存 */
+-    pItem = bsp_memory_alloc((u32)enFlags, (u32)u32Size);
+-
+-#ifdef __BSP_MEM_DEBUG__
+-    if (NULL != pItem)
+-    {
+-        /* Debug模式要更新MGR 信息 */
+-        MEM_ITEM_LINE(pItem) = u32Line;
+-        MEM_ITEM_FILE_NAME(pItem) = (u32)(unsigned long)pFileName;
+-    }
+-#endif
+-    return (void*)pItem;
+-}
+-
+-/*****************************************************************************
+-* 函 数 名  : bsp_free
+-*
+-* 功能描述  : BSP 动态内存释放
+-*
+-* 输入参数  : pMem: 动态内存指针
+-* 输出参数  : 无
+-* 返 回 值  : 无
+-*****************************************************************************/
+-void  bsp_free(void* pMem)
+-{
+-	if(pMem)
+-        /* coverity[freed_arg] */
+-	    kfree(pMem);
++void bsp_free(void *ptr)
++{
++	kfree(ptr);
+ }
+ EXPORT_SYMBOL(bsp_free);
+ 
+-/*****************************************************************************
+-* 函 数 名  : BSP_Free
+-*
+-* 功能描述  : BSP 动态内存释放(Debug接口)
+-*
+-* 输入参数  : pMem: 动态内存指针
+-*             pFileName: 使用的源文件
+-*             u32Line:   所在文件的行号
+-*
+-* 输出参数  : 无
+-* 返 回 值  : 无
+-*****************************************************************************/
+-void  bsp_free_dbg(void* pMem, u8* pFileName, u32 u32Line)
+-{
+-	/* coverity[USE_AFTER_FREE] */
+-#ifdef __BSP_MEM_DEBUG__
+-    /* 检查当前内存是否有效 */
+-    if (bsp_ptr_invalid(pMem))
+-    {
+-        mem_print_error("invalid mem block, ptr:0x%lx, line:%d\n", (unsigned long)pMem, __LINE__);
+-        return;
+-    }
+-
+-    if (MEM_FREE == MEM_ITEM_STATUS(pMem) ||
+-        MEM_NORM_DDR_POOL != MEM_ITEM_FLAGS(pMem))
+-    {
+-        mem_print_error("error! ptr:0x%lx, may free twice, or wrong mem flags line:%d\n", (unsigned long)pMem, __LINE__);
+-        return;
+-    }
+-#endif
+-	/* coverity[freed_arg] */
+-    bsp_free(pMem);
+-
+-    return;
+-}
+-
+-/*****************************************************************************
+-* 函 数 名  : bsp_smalloc
+-*
+-* 功能描述  : BSP 动态内存分配(加spin lock保护,多核场景使用)
+-*
+-* 输入参数  : u32Size: 分配的大小(byte)
+-*             enFlags: 内存属性(暂不使用,预留)
+-* 输出参数  : 无
+-* 返 回 值  : 分配出来的内存指针
+-*****************************************************************************/
+-void* bsp_smalloc(u32 u32Size, MEM_POOL_TYPE enFlags)
+-{
+-    u8 *pItem = NULL;
+-    if(0 == *g_mem_init_mark)
+-    {
+-        return NULL;
+-    }
+-    if(enFlags >= MEM_POOL_MAX||enFlags < MEM_NORM_DDR_POOL)
+-    {
+-        return NULL;
+-    }
+-    /* 分配内存 */
+-    pItem = bsp_memory_alloc((u32)enFlags, u32Size);
+-
+-    return (void*)pItem;
+-}
+-EXPORT_SYMBOL(bsp_smalloc);
+-
+-/*****************************************************************************
+-* 函 数 名  : bsp_smalloc_dbg
+-*
+-* 功能描述  : BSP 动态内存分配(加spin lock保护,多核场景使用)(Debug接口)
+-*
+-* 输入参数  : u32Size: 分配的大小(byte)
+-*             enFlags: 内存属性(暂不使用,预留)
+-*             pFileName: 使用的源文件
+-*             u32Line:   所在文件的行号
+-* 输出参数  : 无
+-* 返 回 值  : 成功/失败
+-*****************************************************************************/
+-void* bsp_smalloc_dbg(u32 u32Size, MEM_POOL_TYPE enFlags, u8* pFileName, u32 u32Line)
+-{
+-    u8 *pItem = NULL;
+-
+-    if (0 == *g_mem_init_mark) {
+-        return NULL;
+-    }
+-
+-#ifdef __BSP_MEM_DEBUG__
+-    if ((u32)enFlags >= MEM_POOL_MAX)
+-    {
+-        mem_print_error("invalid mem enFlags:%d, line:%d\n", (u32)enFlags, __LINE__);
+-        return NULL;
+-    }
+-#endif
+-
+-    /* 分配内存 */
+-    pItem = bsp_memory_alloc((u32)enFlags, u32Size);
+-
+-    return (void*)pItem;
+-}
+-
+-/*****************************************************************************
+-* 函 数 名  : bsp_sfree
+-*
+-* 功能描述  : BSP 动态内存释放(加spin lock保护,多核场景使用)
+-*
+-* 输入参数  : pMem: 动态内存指针
+-* 输出参数  : 无
+-* 返 回 值  : 无
+-*****************************************************************************/
+-void  bsp_sfree(void* pMem)
+-{
+-    u32 u32Size;
+-    u32 u32Flags;
+-
+-    if(0 == *g_mem_init_mark)
+-    {
+-        return;
+-    }
+-
+-    /* Invalid Cache */
+-    if (!MEM_IS_AXI_ADDR(pMem))
+-    {
+-        MEM_INVALID_CACHE(MEM_GET_ALLOC_ADDR(pMem), MEM_MGR_SIZE_FOR_CACHE);
+-    }
+-
+-#ifdef __BSP_MEM_DEBUG__
+-    /* 检查当前内存是否有效 */
+-    if (bsp_ptr_invalid(pMem)                     ||
+-        MEM_FREE == MEM_ITEM_STATUS(pMem)       ||
+-        MEM_ITEM_FLAGS(pMem) == MEM_NORM_DDR_POOL)
+-    {
+-        mem_print_error("error! ptr:0x%lx, invalid mem block, or may free twice, or wrong mem flags line:%d\n", (unsigned long)pMem, __LINE__);
+-        return;
+-    }
+-#endif
+-
+-    u32Size = MEM_ITEM_SIZE(pMem);
+-    u32Flags = MEM_ITEM_FLAGS(pMem);
+-
+-    bsp_memory_free(u32Flags, pMem, u32Size);
+-    return;
+-}
+-EXPORT_SYMBOL(bsp_sfree);
+-
+-/*****************************************************************************
+-* 函 数 名  : BSP_SFree
+-*
+-* 功能描述  : BSP 动态内存释放(加spin lock保护,多核场景使用)(Debug接口)
+-*
+-* 输入参数  : pMem: 动态内存指针
+-*             pFileName: 使用的源文件
+-*             u32Line:   所在文件的行号
+-*
+-* 输出参数  : 无
+-* 返 回 值  : 无
+-*****************************************************************************/
+-void  bsp_sfree_dbg(void* pMem, u8* pFileName, u32 u32Line)
+-{
+-    if(0 == *g_mem_init_mark)
+-    {
+-        return;
+-    }
+-    bsp_sfree(pMem);
+-    return;
+-}
+-
+-/**************************************************************************
+-  调试信息实现
+-**************************************************************************/
+-s32 bsp_mem_info(u32 u32MemType)
+-{return 0;}
+-s32 bsp_mem_scan(u32 u32PoolType)
+-{return 0;}
+-/*lint -restore +e413 +e19*/
+-/**************************************************************************
+-**************************************************************************/
++void *bsp_malloc_dbg(u32 size, MEM_POOL_TYPE type, u8 *file, u32 line)
++{
++	return bsp_malloc(size, type);
++}
++EXPORT_SYMBOL(bsp_malloc_dbg);
++
++void bsp_free_dbg(void *ptr, u8 *file, u32 line)
++{
++	bsp_free(ptr);
++}
++EXPORT_SYMBOL(bsp_free_dbg);
++
++void *bsp_smalloc_dbg(u32 size, MEM_POOL_TYPE type, u8 *file, u32 line)
++{
++	return bsp_smalloc(size, type);
++}
++EXPORT_SYMBOL(bsp_smalloc_dbg);
++
++void bsp_sfree_dbg(void *ptr, u8 *file, u32 line)
++{
++	bsp_sfree(ptr);
++}
++EXPORT_SYMBOL(bsp_sfree_dbg);
++
++/* The vendor module exports compatibility entries for these diagnostics. */
++s32 bsp_mem_info(u32 type)
++{
++	return 0;
++}
+ EXPORT_SYMBOL(bsp_mem_info);
++
++s32 bsp_mem_scan(u32 type)
++{
++	return 0;
++}
+ EXPORT_SYMBOL(bsp_mem_scan);
+-EXPORT_SYMBOL(bsp_free_dbg);
+-EXPORT_SYMBOL(bsp_sfree_dbg);
+-EXPORT_SYMBOL(bsp_malloc_dbg);
+-EXPORT_SYMBOL(bsp_smalloc_dbg);
+-
+-
+-
+-
+diff --git a/drivers/hisi/modem/drv/mem/mem_balong.h b/drivers/hisi/modem/drv/mem/mem_balong.h
+--- a/drivers/hisi/modem/drv/mem/mem_balong.h
++++ b/drivers/hisi/modem/drv/mem/mem_balong.h
+@@ -93,6 +93,9 @@
+   函数声明
+ **************************************************************************/
+ s32 bsp_mem_init(void);
++bool bsp_mem_ready(void);
++s32 bsp_mem_info(u32 type);
++s32 bsp_mem_scan(u32 type);
+ s32 bsp_mem_ccore_reset_cb(DRV_RESET_CB_MOMENT_E enParam, int userdata);
+ s32 bsp_set_most_used_size(u32 u32Size, u32 u32PoolType);
+ 
+diff --git a/drivers/hisi/modem/include/drv/acore/mdrv_module_init_soc_modem.h b/drivers/hisi/modem/include/drv/acore/mdrv_module_init_soc_modem.h
+--- a/drivers/hisi/modem/include/drv/acore/mdrv_module_init_soc_modem.h
++++ b/drivers/hisi/modem/include/drv/acore/mdrv_module_init_soc_modem.h
+@@ -148,6 +148,7 @@
+ 
+     /* module_init */
+     bsp_mem_init_mperf_info,
++    bsp_mem_init,
+     bsp_reset_init,
+ #ifdef CONFIG_ECDC
+     ecdc_genetlink_init,
+@@ -179,7 +180,6 @@
+     ipf_pltfm_driver_init,
+     psam_pltfm_driver_init,
+     thermal_up_init,
+-    bsp_mem_init,
+     bsp_modem_boot_init,
+     bsp_efuse_agent_init,
+ #ifdef CONFIG_CSHELL
+diff --git a/drivers/hisi/modem/drv/reset/reset_balong.c b/drivers/hisi/modem/drv/reset/reset_balong.c
+--- a/drivers/hisi/modem/drv/reset/reset_balong.c
++++ b/drivers/hisi/modem/drv/reset/reset_balong.c
+@@ -63,6 +63,8 @@
+ #include <bsp_fiq.h>
+ #include <bsp_ipc.h>
+ #include <bsp_icc.h>
++#include "../mem/mem_balong.h"
++#undef THIS_MODU
+ #include <bsp_dump.h>
+ #include <bsp_dsp.h>
+ #include <bsp_nvim.h>
+@@ -168,7 +170,6 @@
+ extern s32 bsp_rfile_reset_cb(DRV_RESET_CB_MOMENT_E eparam, s32 usrdata);
+ extern s32 bsp_icc_channel_reset(DRV_RESET_CB_MOMENT_E stage, int usrdata);
+ extern void ipc_modem_reset_cb(DRV_RESET_CB_MOMENT_E eparam, int usrdata);
+-extern s32 bsp_mem_ccore_reset_cb(DRV_RESET_CB_MOMENT_E enParam, int userdata);
+ extern int bsp_dump_sec_channel_free(DRV_RESET_CB_MOMENT_E eparam, s32 usrdata);
+ #if(FEATURE_TDS_WCDMA_DYNAMIC_LOAD == FEATURE_ON)
+ extern s32 bsp_loadps_reset_cb(DRV_RESET_CB_MOMENT_E eparam, s32 userdata);
+@@ -216,7 +217,9 @@
+ 				goto fail;
+ 			}
+ 
+-			(void)bsp_mem_ccore_reset_cb(stage, 0);
++			ret = bsp_mem_ccore_reset_cb(stage, 0);
++			if (ret)
++				goto fail;
+ 
+             (void)bsp_dump_sec_channel_free(stage, 0);
+ 
+@@ -1097,7 +1100,7 @@
+ 	struct reset_cb_list *callback;
+ 	s32 ret;
+ 
+-	if (!bsp_icc_ready() || !bsp_fiq_ready())
++	if (!bsp_icc_ready() || !bsp_fiq_ready() || !bsp_mem_ready())
+ 		return -EAGAIN;
+ 	if (atomic_xchg(&reset_init_started, 1))
+ 		return -EALREADY;

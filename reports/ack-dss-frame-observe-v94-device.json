@@ -1,0 +1,89 @@
+{
+  "status": "ordered_frame_observation_coincides_with_existing_completion",
+  "trace": {
+    "path": "work/kernel-ack-6.18/keymint-test-v94-device/frame-observe-trace.txt",
+    "sha256": "03da809b635e53d2a94ab2df36790d531ef19a7eb33c68e69bd8f524cc675e16"
+  },
+  "kernel_log": {
+    "path": "work/kernel-ack-6.18/keymint-test-v94-device/gpu-diagnostic-dmesg.txt",
+    "sha256": "863888f1032071240de0ee7266d8d5c54d37a993cfec66b7705a1cee5bb7330e"
+  },
+  "gpu_test": {
+    "path": "work/kernel-ack-6.18/keymint-test-v94-device/gpu-recycle-test.txt",
+    "sha256": "bb3912206bd8af32702f983172f22bd1874fd08641027dc0283bcb3c4c03f415"
+  },
+  "frames": [
+    {
+      "address": "0x78a00000",
+      "arm_s": 80.651596,
+      "observed_complete_s": 80.701301,
+      "programmed_log_s": 80.701326,
+      "arm_to_complete_ms": 49.705,
+      "complete_to_log_ms": 0.025
+    },
+    {
+      "address": "0x79c00000",
+      "arm_s": 81.23308,
+      "observed_complete_s": 81.282808,
+      "programmed_log_s": 81.282831,
+      "arm_to_complete_ms": 49.728,
+      "complete_to_log_ms": 0.023
+    },
+    {
+      "address": "0x78a00000",
+      "arm_s": 81.329993,
+      "observed_complete_s": 81.37972,
+      "programmed_log_s": 81.379741,
+      "arm_to_complete_ms": 49.727,
+      "complete_to_log_ms": 0.021
+    },
+    {
+      "address": "0x79c00000",
+      "arm_s": 81.588441,
+      "observed_complete_s": 81.638174,
+      "programmed_log_s": 81.638195,
+      "arm_to_complete_ms": 49.733,
+      "complete_to_log_ms": 0.021
+    },
+    {
+      "address": "0x78a00000",
+      "arm_s": 81.846902,
+      "observed_complete_s": 81.896641,
+      "programmed_log_s": 81.896662,
+      "arm_to_complete_ms": 49.739,
+      "complete_to_log_ms": 0.021
+    },
+    {
+      "address": "0x79c00000",
+      "arm_s": 82.105358,
+      "observed_complete_s": 82.155089,
+      "programmed_log_s": 82.155109,
+      "arm_to_complete_ms": 49.731,
+      "complete_to_log_ms": 0.02
+    },
+    {
+      "address": "0x78a00000",
+      "arm_s": 82.363845,
+      "observed_complete_s": 82.413578,
+      "programmed_log_s": 82.4136,
+      "arm_to_complete_ms": 49.733,
+      "complete_to_log_ms": 0.022
+    },
+    {
+      "address": "0x79c00000",
+      "arm_s": 82.622302,
+      "observed_complete_s": 82.67203,
+      "programmed_log_s": 82.672051,
+      "arm_to_complete_ms": 49.728,
+      "complete_to_log_ms": 0.021
+    }
+  ],
+  "median_arm_to_complete_ms": 49.7295,
+  "median_complete_to_log_ms": 0.021,
+  "limits": [
+    "Eight frames are a small native diagnostic sample.",
+    "The programmed log follows the existing predecessor-retirement call.",
+    "Event and register observations alone do not prove previous DMA reads have retired.",
+    "No Android scrolling or optimized release path is tested."
+  ]
+}

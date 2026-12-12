@@ -1,0 +1,27 @@
+--- a/arch/arm64/Kconfig
++++ b/arch/arm64/Kconfig
+@@ -2572,3 +2572,10 @@
+ config BUILTIN_DTB_NAME
+ 	string
+ 	default "hisilicon/kirin980-lya-screen" if HUAWEI_LYA_DIAG
++
++config HUAWEI_LYA_MMU_PROBE
++	bool "Terminal LYA MMU control register write/readback probe"
++	depends on HUAWEI_LYA_DIAG
++	help
++	  Compare control-register requests while MMU and D-cache stay off.
++	  Stops before MMU activation and requires manual Fastboot recovery.
+--- a/arch/arm64/mm/proc.S
++++ b/arch/arm64/mm/proc.S
+@@ -527,6 +527,11 @@
+ 1:
+ #endif	/* CONFIG_ARM64_HW_AFDBM */
+ 	msr	mair_el1, mair
++	/* Preserve the requested value separately from hardware readback. */
++#ifdef CONFIG_HUAWEI_LYA_DIAG
++	adrp	x5, lya_diag_tcr_requested
++	str	tcr, [x5, :lo12:lya_diag_tcr_requested]
++#endif
+ 	msr	tcr_el1, tcr
+ 
+ 	mrs_s	x1, SYS_ID_AA64MMFR3_EL1

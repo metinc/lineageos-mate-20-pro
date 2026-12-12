@@ -1,0 +1,292 @@
+--- a/drivers/hisi/modem/drv/balong_timer/timer_slice.c
++++ b/drivers/hisi/modem/drv/balong_timer/timer_slice.c
+@@ -49,12 +49,13 @@
+ /*lint --e{537}*/
+ #include <linux/of.h>
+ #include <linux/of_address.h>
+-#include <linux/of_irq.h>
++#include <linux/io.h>
++#include <linux/ioport.h>
++#include <linux/mutex.h>
+ #include <linux/module.h>
+ #include <hi_base.h>
+ #include <osl_types.h>
+ 
+-#include <bsp_version.h>
+ #include <bsp_hardtimer.h>
+ #include <bsp_slice.h>
+ 
+@@ -90,9 +91,16 @@
+ 	0,
+ 	0,
+ };
++static DEFINE_MUTEX(slice_init_lock);
++
++static bool slice_ready(void)
++{
++	return smp_load_acquire(&timeslice_ctrl.is_inited_flag);
++}
++
+ void slice_set_judgetime(u64 time_s)
+ {
+-	if(timeslice_ctrl.is_inited_flag){
++	if (slice_ready()){
+     	timeslice_ctrl.slice_judgetime = timeslice_ctrl.slice_clock_freq*time_s;
+ 		return;
+ 	}
+@@ -100,7 +108,7 @@
+ 		return;
+ }
+ u32 bsp_get_slice_value(void){
+-	if(timeslice_ctrl.is_inited_flag ){
++	if (slice_ready()){
+ 		if(timeslice_ctrl.slice_is_increase)
+ 			return readl(timeslice_ctrl.timerslice_base_addr+timeslice_ctrl.slice_offset[0]);
+ 		else
+@@ -122,7 +130,7 @@
+ 	/*lint -save -e958*/
+ 	u64  timervalue[4];
+ 	/*lint -restore*/
+-	if(timeslice_ctrl.is_inited_flag){
++	if (slice_ready()){
+ 		if(!timeslice_ctrl.slice_is_increase)
+ 		{
+ 			*pcurtime = (u64)bsp_get_slice_value();
+@@ -157,7 +165,7 @@
+ 	/*lint -save -e958*/
+ 	u64  timervalue[4];
+ 	/*lint -restore*/
+-	if(timeslice_ctrl.is_inited_flag){
++	if (slice_ready()){
+ 		timervalue[0] = (u64)readl(timeslice_ctrl.timerslice_hrt_base_addr+timeslice_ctrl.hrt_slice_offset[0]);
+ 		timervalue[1] = (u64)readl(timeslice_ctrl.timerslice_hrt_base_addr+timeslice_ctrl.hrt_slice_offset[1]);
+ 		if(timervalue[0]>=(0xffffffff-timeslice_ctrl.slice_judgetime))
+@@ -181,7 +189,7 @@
+ }
+ 
+ u32 bsp_get_slice_value_hrt(void){
+-	if(timeslice_ctrl.is_inited_flag ){
++	if (slice_ready()){
+ 		if(timeslice_ctrl.hrt_slice_is_increase){
+ 				return readl(timeslice_ctrl.timerslice_hrt_base_addr+timeslice_ctrl.hrt_slice_offset[0]);
+ 			}
+@@ -197,7 +205,7 @@
+ {
+ 	u64 tmp=0;
+ 	unsigned long timer_get = 0;
+-	if(timeslice_ctrl.is_inited_flag ){
++	if (slice_ready()){
+ 		timer_get = bsp_get_slice_value();
+ 		tmp = (u64)(timer_get & 0xFFFFFFFF);
+ 		tmp = tmp*1000;
+@@ -210,14 +218,14 @@
+ 
+ void* bsp_get_stamp_addr(void)
+ {
+-	if(timeslice_ctrl.is_inited_flag )
++	if (slice_ready())
+ 		return (void*)(timeslice_ctrl.timerslice_base_addr+timeslice_ctrl.slice_offset[0]);
+ 	else
+ 		return NULL;
+ }
+ void* bsp_get_stamp_addr_phy(void)
+ {
+-	if(timeslice_ctrl.is_inited_flag )
++	if (slice_ready())
+ 		return timeslice_ctrl.timerslice_base_addr_phy+timeslice_ctrl.slice_offset[0];
+ 	else
+ 		return NULL;
+@@ -225,121 +233,85 @@
+ 
+ u32 bsp_get_slice_freq(void)
+ {
+-	return timeslice_ctrl.slice_clock_freq;
++	return slice_ready() ? timeslice_ctrl.slice_clock_freq : 0;
+ }
+ u32 bsp_get_hrtimer_freq(void)
+ {
+-    return timeslice_ctrl.hrt_slice_clock_freq;
+-}
+-
+-static int slice_init(void){
+-	struct device_node *node = NULL;
+-	void *iomap_node = NULL;
+-	const u32 *regaddr_p=NULL;
+-	u64 regaddr64=0, size64=0;
+-	s32 ret = 0;
+-	const BSP_VERSION_INFO_S* version = bsp_get_version_info();
+-	if(unlikely(!version))
+-	{
+-	    hardtimer_print_error("version get failed.\r\n");
+-		return BSP_ERROR;
+-	}
+-	/*p532 fpga 与p532 asic读取同一套dts，所以通过版本号区分slice来源;
+-	*porting timer slice also come from timer*/
+-	if((BSP_BOARD_TYPE_SOC == version->board_type)||(BSP_BOARD_TYPE_SFT == version->board_type)||(version->cses_type == TYPE_ESL))/* [false alarm]:null value have check before */
+-	{
+-		node = of_find_compatible_node(NULL, NULL, "hisilicon,timer_stamp");
+-	}
+-	else if(version->cses_type == TYPE_ESL_EMU)/*ESL+EMU*/
+-	{
+-	    node = of_find_compatible_node(NULL, NULL, "hisilicon,timer_stamp_hybrid");
+-	}
+-	else
+-	{
+-		node = of_find_compatible_node(NULL, NULL, "hisilicon,timer_slice");
+-	}
+-	if(!node)
+-	{
+-		hardtimer_print_error("timer slice of_find_compatible_node failed.\r\n");
+-		return BSP_ERROR;
+-	}
+-	if(!of_device_is_available(node)){
+-		hardtimer_print_error("timer slice dts status is not ok.\n");
+-		return BSP_ERROR;
+-	}
+-	regaddr_p = of_get_address(node, 0, &size64, NULL);
+-	if (!regaddr_p) {
+-		hardtimer_print_error("timer_stamp of_get_address failed.\r\n");
+-		return BSP_ERROR;
+-	}
+-
+-	regaddr64 = of_translate_address(node, regaddr_p);
+-	timeslice_ctrl.timerslice_base_addr_phy =(void*)(unsigned long)regaddr64;
+-	iomap_node = of_iomap(node, 0);
+-	if (NULL == iomap_node)
+-	{
+-		hardtimer_print_error("timer slice of_iomap failed.\r\n");
+-		return BSP_ERROR;
+-	}
+-	timeslice_ctrl.timerslice_base_addr =iomap_node;
+-
+-	ret = of_property_read_u32(node, "increase_count_flag", &timeslice_ctrl.slice_is_increase);
+-	ret |=of_property_read_u32_array(node, "offset", timeslice_ctrl.slice_offset, 2);
+-	ret |=of_property_read_u32(node, "clock-frequency", &timeslice_ctrl.slice_clock_freq);
+-	if(ret)
+-	{
+-		hardtimer_print_error("timer slice property get failed.\r\n");
+-		return BSP_ERROR;
+-	}
+-	return BSP_OK;
+-}
+-static int hrt_slice_init(void){
+-	struct device_node *node = NULL;
+-	char* hrttimer_slice = "hisilicon,hrttimer_slice";
+-	void *iomap_node = NULL;
+-	s32 ret = 0;
+-	node = of_find_compatible_node(NULL, NULL, hrttimer_slice);
+-	if(!node)
+-	{
+-		hardtimer_print_error("timer_hrtslice of_find_compatible_node failed.\n");
+-		return BSP_ERROR;
+-	}
+-	if(!of_device_is_available(node)){
+-		hardtimer_print_error("timer hrtslice dts status is not ok.\n");
+-		return BSP_ERROR;
+-	}
+-	/* 内存映射，获得基址 */
+-	iomap_node = of_iomap(node, 0);
+-	if (NULL == iomap_node)
+-	{
+-		hardtimer_print_error("hrttimer_app of_iomap failed.\n");
+-		return BSP_ERROR;
+-	}
+-	timeslice_ctrl.timerslice_hrt_base_addr = iomap_node;
+-	ret  = of_property_read_u32(node, "increase_count_flag", &timeslice_ctrl.hrt_slice_is_increase);
+-	ret |= of_property_read_u32(node, "clock-frequency", &timeslice_ctrl.hrt_slice_clock_freq);
+-	ret |= of_property_read_u32_array(node, "offset", timeslice_ctrl.hrt_slice_offset, 2);
+-	if(ret)
+-	{
+-		hardtimer_print_error("timer_hrtslice get property failed.\n");
+-		return BSP_ERROR;
+-	}
+-
+-	return BSP_OK;
++	return slice_ready() ? timeslice_ctrl.hrt_slice_clock_freq : 0;
++}
++
++struct slice_resource {
++	void __iomem *base;
++	resource_size_t physical;
++	u32 offset[2];
++	u32 frequency;
++	u32 increasing;
++};
++
++static int slice_map(const char *compatible, struct slice_resource *counter)
++{
++	struct device_node *node __free(device_node) =
++		of_find_compatible_node(NULL, NULL, compatible);
++	struct resource registers;
++	u32 last_offset;
++	int ret;
++
++	if (!node || !of_device_is_available(node))
++		return -ENODEV;
++	ret = of_address_to_resource(node, 0, &registers);
++	if (ret)
++		return ret;
++	if (of_property_read_u32(node, "increase_count_flag", &counter->increasing) ||
++	    of_property_read_u32_array(node, "offset", counter->offset, 2) ||
++	    of_property_read_u32(node, "clock-frequency", &counter->frequency))
++		return -EINVAL;
++
++	last_offset = max(counter->offset[0], counter->offset[1]);
++	if (counter->increasing > 1 || !counter->frequency ||
++	    !IS_ALIGNED(registers.start | counter->offset[0] | counter->offset[1], sizeof(u32)) ||
++	    counter->offset[0] == counter->offset[1] ||
++	    (u64)last_offset + sizeof(u32) > resource_size(&registers))
++		return -EINVAL;
++
++	counter->base = ioremap(registers.start, (size_t)last_offset + sizeof(u32));
++	if (!counter->base)
++		return -ENOMEM;
++	counter->physical = registers.start;
++	return 0;
+ }
+ 
+ int bsp_slice_init(void)
+ {
+-	int ret = 0;
+-	ret=slice_init();
+-	ret|=hrt_slice_init();
+-	if(ret){
+-		hardtimer_print_error("failed.\n");
+-		return BSP_ERROR;
+-	}
+-	timeslice_ctrl.is_inited_flag = 1;
+-	hardtimer_print_error("ok.\n");
+-	return BSP_OK;
++	struct slice_resource low, high;
++	int ret;
++
++	guard(mutex)(&slice_init_lock);
++	if (slice_ready())
++		return 0;
++
++	/* LYA exposes the counters before the modem publishes its version record. */
++	ret = slice_map("hisilicon,timer_stamp", &low);
++	if (ret)
++		return ret;
++	ret = slice_map("hisilicon,hrttimer_slice", &high);
++	if (ret) {
++		iounmap(low.base);
++		return ret;
++	}
++
++	timeslice_ctrl.timerslice_base_addr = low.base;
++	timeslice_ctrl.timerslice_base_addr_phy = (void *)(uintptr_t)low.physical;
++	timeslice_ctrl.slice_offset[0] = low.offset[0];
++	timeslice_ctrl.slice_offset[1] = low.offset[1];
++	timeslice_ctrl.slice_clock_freq = low.frequency;
++	timeslice_ctrl.slice_is_increase = low.increasing;
++	timeslice_ctrl.timerslice_hrt_base_addr = high.base;
++	timeslice_ctrl.hrt_slice_offset[0] = high.offset[0];
++	timeslice_ctrl.hrt_slice_offset[1] = high.offset[1];
++	timeslice_ctrl.hrt_slice_clock_freq = high.frequency;
++	timeslice_ctrl.hrt_slice_is_increase = high.increasing;
++	smp_store_release(&timeslice_ctrl.is_inited_flag, 1);
++	return 0;
+ }
+ 
+ EXPORT_SYMBOL(bsp_get_slice_value);

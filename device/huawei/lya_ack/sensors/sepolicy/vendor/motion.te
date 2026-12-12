@@ -1,0 +1,10 @@
+type lya_motion_device, dev_type;
+type sysfs_lya_motion_start, fs_type, sysfs_type;
+
+allow hal_sensors_default sysfs_lya_motion_start:file { getattr open write };
+allow hal_sensors_default lya_motion_device:chr_file { getattr open read write ioctl };
+# The commands in lya-motion.h control the streams and query optional sensors.
+allowxperm hal_sensors_default lya_motion_device:chr_file ioctl { 0x5301-0x5307 };
+
+# SensorService allocates the event and wake-lock FMQs and passes their descriptors.
+allow hal_sensors_default system_server:memfd_file { getattr map read write };

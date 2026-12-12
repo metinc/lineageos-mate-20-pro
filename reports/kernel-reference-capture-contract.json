@@ -1,0 +1,95 @@
+{
+  "status": "working_reference_runtime_contract_verified",
+  "created_utc": "2026-11-10T00:36:14.468280+00:00",
+  "boot_id": "93a1318a-a581-4323-bf33-ec11d0ff41e4",
+  "artifact": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "kernel_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "runtime_report": "reports/kernel-reference-capture-runtime.json",
+  "loaded_instruction_checks": [
+    {
+      "stage": "entry",
+      "msr_address": "0x1419240",
+      "all_five_loaded_words_match_elf_and_image": true,
+      "words": [
+        "0xd5033fdf",
+        "0x17b1acf5",
+        "0xd5181000",
+        "0xd5033fdf",
+        "0xd508751f"
+      ]
+    },
+    {
+      "stage": "post_el",
+      "msr_address": "0x1419240",
+      "all_five_loaded_words_match_elf_and_image": true,
+      "words": [
+        "0xd5033fdf",
+        "0x17b1acf5",
+        "0xd5181000",
+        "0xd5033fdf",
+        "0xd508751f"
+      ]
+    },
+    {
+      "stage": "pre_enable",
+      "msr_address": "0x1419240",
+      "all_five_loaded_words_match_elf_and_image": true,
+      "words": [
+        "0xd5033fdf",
+        "0x17b1acf5",
+        "0xd5181000",
+        "0xd5033fdf",
+        "0xd508751f"
+      ]
+    },
+    {
+      "stage": "first_virtual",
+      "msr_address": "0xffffff8009419240",
+      "all_five_loaded_words_match_elf_and_image": true,
+      "words": [
+        "0xd5033fdf",
+        "0x17b1acf5",
+        "0xd5181000",
+        "0xd5033fdf",
+        "0xd508751f"
+      ]
+    },
+    {
+      "stage": "pre_kaslr",
+      "msr_address": "0x14192f8",
+      "all_five_loaded_words_match_elf_and_image": true,
+      "words": [
+        "0xd503379f",
+        "0x17b1b17b",
+        "0xd5181013",
+        "0xd5033fdf",
+        "0xd508751f"
+      ]
+    },
+    {
+      "stage": "final_virtual",
+      "msr_address": "0xffffff8097419240",
+      "all_five_loaded_words_match_elf_and_image": true,
+      "words": [
+        "0xd5033fdf",
+        "0x17b1acf5",
+        "0xd5181000",
+        "0xd5033fdf",
+        "0xd508751f"
+      ]
+    }
+  ],
+  "both_pre_enable_paths_translate_to_expected_physical_code": true,
+  "both_enable_requests_read_back_exactly": true,
+  "next_ack_measurements": [
+    "Capture entry and post-init_kernel_el states, including SCTLR before its first overwrite.",
+    "Separate effects of initial SCTLR write and same-level ERET if practical.",
+    "Compare DAIF, CPACR and MDSCR alongside requested x0 and actual loaded MSR words.",
+    "Compare live leaf mappings and effective MAIR attributes rather than MAIR numbers alone.",
+    "Keep shared helper and capture storage permanently allocated; render fixed numbered LCD pages from committed records."
+  ],
+  "limitations": [
+    "This verifies instrumented Huawei4.9 on EMUI9, not ACK boot or Android17.",
+    "A successful snapshot does not identify the cause of the ACK enable failure."
+  ]
+}

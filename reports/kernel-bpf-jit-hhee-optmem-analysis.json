@@ -1,0 +1,13 @@
+{
+  "observed_optmem_max": 20480,
+  "source": "net/core/filter.c:958 sk_filter_charge charges bpf_prog_size(prog->len); __sk_attach_prog returns ENOMEM at1194",
+  "observed_hardened_xlated_bytes": 29008,
+  "observed_hardened_jit_bytes": 29064,
+  "outcome": "expected socket budget rejection; no reboot",
+  "kernel_changed": false,
+  "sysctl_limit_changed": false,
+  "next_vector_adds": 600,
+  "cycles": 32,
+  "minimum_expected_jit_bytes": 4097,
+  "boot_id": "738e0462-918d-4f26-9bf5-1e44f7ca139e"
+}

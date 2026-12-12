@@ -1,0 +1,26 @@
+{
+  "status": "arm32_art_futex_enosys_correlates_with_disabled_legacy_kernel_time_syscalls",
+  "ack_before_compat_time32": false,
+  "art_uses": "syscall(SYS_futex, ...)",
+  "arm32_futex_number": 240,
+  "kernel_handler": "sys_futex_time32, compiled only under CONFIG_COMPAT_32BIT_TIME",
+  "reference_arm32_probe_values": [
+    -11,
+    0,
+    -38,
+    -38,
+    0,
+    -38
+  ],
+  "corrected_ack_runtime_tested": false,
+  "inputs": {
+    "artifacts/kernel-ack-keymint-test-f9a47036275d/kernel.config": "0bbd8c87fe68fda18897c0f8423cd972245c66ee6e43d8526668571078a72eb8",
+    "work/kernel-ack-6.18/keymint-test-v18-device/android-logcat-stream.txt": "3f3af4d3e27d5ba13c7b21e76b934abf0e3637429ad95b3b05406299ec3ec315",
+    "work/kernel-ack-6.18/keymint-kernel/kernel/futex/syscalls.c": "28fe1b21ef35d28467e319dfc243029ea37496344de2e4101203e7987a82eb8b",
+    "work/kernel-ack-6.18/keymint-kernel/arch/arm64/tools/syscall_32.tbl": "2603692d9db29f8c708ddcaae1054e41b737477737f5b6b9e6343888dbd71eff",
+    "work/android/art/runtime/base/mutex-inl.h": "0813621e4c5f9bca5008ad3112a1d29ed0659aaaf4fc94ce3f85cf1ebe2e3cfa",
+    "work/android/art/runtime/base/mutex.cc": "9270e3f5baaa6762b1146b61cb72b94b5e57299ab482bf0b5a9dd7e536b02aec",
+    "work/ack-compat-time-probe/reference-results.bin": "25aa4daadc4fee0376deb2d7132503d7ee9ee28387ef8564388d7d4420fa8011",
+    "reports/kernel-ack-compat-time-probe-build.json": "b34977ffad04f564e00d718f42a9b4fbee91f5b726a1629fd7450fc50aff3a49"
+  }
+}

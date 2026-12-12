@@ -1,0 +1,59 @@
+{
+  "status": "hardware_mmu_c_kernel_and_diagnostic_userspace_verified_reference_android_restored",
+  "created_utc": "2026-11-10T12:54:10.102729+00:00",
+  "baseline_hardware_report": "reports/kernel-ack-capture-runtime.json",
+  "reference_hardware_report": "reports/kernel-reference-capture-runtime.json",
+  "patch": {
+    "path": "patches/kernel-ack/0014-lya-legacy-early-cpu-state.patch",
+    "sha256": "c4e6c9206a318e622577fd2791cf46b7a4e84ee2e137c1d0276211d892e994e4"
+  },
+  "source_commit": "ecdaacc9a0ee87eaf9544e1836d86bd9d590312e",
+  "configuration": {
+    "name": "CONFIG_HUAWEI_LYA_LEGACY_CPU_STATE",
+    "enabled": true,
+    "default": "n",
+    "depends_on": "HUAWEI_LYA_DIAG"
+  },
+  "changes": [
+    "EL1 initial MSR preserves incoming SCTLR when M/C are off, adapting EE/E0E to build endianness. Inputs with M or C set use the existing default value.",
+    "__cpu_setup enables FP/ASIMD, resets MDSCR, then executes ISB and DAIFClr #8.",
+    "cpu_do_resume masks debug exceptions before restoring MDSCR.",
+    "The LCD pager clears the diagnostic rectangle to opaque black, preserving framebuffer margins."
+  ],
+  "unchanged_comparison_fields": [
+    "MAIR 0x40044ffff",
+    "TCR 0x32b5593519",
+    "Final SCTLR request 0x34f5d91d",
+    "39-bit identity/high geometry and attribute indices",
+    "EL2 initialization and initial MSR/ISB/capture/ERET mechanism"
+  ],
+  "host_reports": [
+    "reports/kernel-ack-legacy-cpu-host-tests.json",
+    "reports/kernel-ack-legacy-cpu-series.json"
+  ],
+  "source_hashes": {
+    "arch/arm64/kernel/head.S": "691da62dc0817140dcd59c777698d3c42db21a04296abd978086b002f9592d4a",
+    "arch/arm64/mm/proc.S": "4baf740743e51448160911a9b512c35ad337869cfcc254759bbaac703ce111e8",
+    "arch/arm64/Kconfig": "3233d38c821bd59f96feda8fc9b6c8bc47d87b4dfeea700f69b0406f3818dea8",
+    "arch/arm64/kernel/lya-boot-capture-pages.S": "a5b553b52fbf571306910acfffb9f48360d5c98b5020c424a5f553ba1d9b48cb"
+  },
+  "device_report": "reports/kernel-ack-legacy-cpu-device.json",
+  "limits": [
+    "The three measured processor-state changes form one comparison group; success does not identify an individual cause.",
+    "Actual suspend, SMP and Huawei HHEE are outside the QEMU model.",
+    "The MMU-on fallback guard is checked statically; dynamic input probes cover M/C off, endianness bits and C on.",
+    "Successful hardware boot register numbers are not legible in the video.",
+    "Image-alignment and initial-console warnings remain; neither prevented the observed diagnostic /init run."
+  ],
+  "runtime_report": "reports/kernel-ack-legacy-cpu-runtime.json",
+  "result": {
+    "mmu_and_pi_map_checkpoints_observed": true,
+    "c_kernel_and_aarch64_init_observed": true,
+    "last_heartbeat_kernel_seconds": 72.59777,
+    "observed_userspace_interval_seconds": 70.048732,
+    "individual_causal_change_identified": false,
+    "android_or_lineageos_boot": false,
+    "usb_or_ufs_support": false
+  },
+  "rollback_review": "reports/kernel-ack-legacy-cpu-rollback-review.json"
+}

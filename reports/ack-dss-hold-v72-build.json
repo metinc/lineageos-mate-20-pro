@@ -1,0 +1,25 @@
+{
+  "status": "optional_two_buffer_drm_hold_host_mock_tested_kernel_linked",
+  "image_sha256": "63dd7d970744bbe5849fa784faf21408de9fdab70c773a1e0c971ed3083668f2",
+  "inputs": {
+    "device/huawei/lya/ack/display/lya-dss-hold.inc": "f22d61c180016be1ed6bd45d91302068c790309de628cc0205e10a460fbc4487",
+    "scripts/test_ack_dss_hold.py": "d2ada14251042f63a0d533b94754a120e84edbd4fa9f5d1b0c9e77767029bcc2",
+    "scripts/prepare_ack_keymint_test_kernel.py": "1eae12abb6815c0b82452a2aa273c37da0e369a2057324d1d21f8835a68470bc"
+  },
+  "hardware_tested": false,
+  "flashed": false,
+  "gpu_irq_cma_vblank_and_hold_dt_enabled": false,
+  "watchdog_seconds": 2400,
+  "symbols": [
+    "lya_diag_hold_prepare",
+    "lya_diag_prepare_fb",
+    "lya_diag_cleanup_fb",
+    "lya_dss_resv_prepare"
+  ],
+  "limits": [
+    "Currently marks the retained-copy path; no direct RDMA update or GPU execution.",
+    "Two retained objects are intentionally not released until reboot; not suitable for Android production.",
+    "Explicit-sync clients must honor a separately conveyed release fence; no such interface is connected yet.",
+    "Existing __primary_switched section mismatch build warnings."
+  ]
+}

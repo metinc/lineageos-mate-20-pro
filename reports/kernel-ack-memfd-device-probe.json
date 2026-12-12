@@ -1,0 +1,66 @@
+{
+  "status": "actual_ack_memfd_shared_mapping_and_seals_device_probe_passed",
+  "boot_identity": [
+    "6.18.32-android17-5-maybe-dirty-lya-early",
+    "37",
+    "0a7fdac4-e102-4fd5-8618-9b2511042356"
+  ],
+  "returncode": 0,
+  "actual": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    22,
+    -1,
+    0,
+    -1,
+    -1
+  ],
+  "expected": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    22,
+    -1,
+    0,
+    -1,
+    -1
+  ],
+  "operations": [
+    "memfd_create CLOEXEC ALLOW_SEALING",
+    "ftruncate 4096",
+    "shared RW mmap",
+    "seal grow and shrink",
+    "seal future writes",
+    "get seals 22",
+    "new shared writable mmap EPERM",
+    "shared read-only map retains written magic",
+    "grow forbidden EPERM",
+    "shrink forbidden EPERM"
+  ],
+  "executable_memory_requested": false,
+  "inputs": {
+    "work/ack-memfd-probe/probe.c": "cf5d380df8721a6dac6c97c9a401cc9839ea1b4b40c7316fab67e19fb68f15f5",
+    "work/ack-memfd-probe/probe": "fc5ae425bb2b1bcf787ade7c779062b9b0c8f543c44e7eb9deef22574d9c48dc",
+    "work/ack-memfd-probe/device-results.bin": "612cfae31d34059f9ddccc60584695b01e5e4933c01b3623f4c6edb9387b5b08",
+    "work/ack-memfd-probe/device-stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "work/kernel-ack-6.18/keymint-kernel/include/uapi/linux/fcntl.h": "d58b0d209a572c4351757404252bf0bb398cabf1879b52bdd27497a2eeea87ba",
+    "work/kernel-ack-6.18/keymint-kernel/include/uapi/linux/memfd.h": "e8d31a91125828cee9e0c723c12e71011017047cf708278eeffc0ab23340eaeb",
+    "work/kernel-ack-6.18/prebuilts/clang/host/linux-x86/clang-r584948c/bin/clang": "15261046b6ea9504da0ae57b9d65ebc869ab1942aecb1af2819762b9b5251957",
+    "work/kernel-ack-6.18/keymint-kernel/include/uapi/asm-generic/unistd.h": "3e926f0eb23613d1293a8cae1db5a58dcdd575304e9ac75e5b492a8bf205c13f",
+    "work/kernel-ack-6.18/keymint-kernel/include/uapi/asm-generic/mman-common.h": "52849c062488fdaaa877e7a491bec38643e732dc04baa2f6e15b365ab77eb504",
+    "scripts/tests/ack-memfd-probe.c": "cf5d380df8721a6dac6c97c9a401cc9839ea1b4b40c7316fab67e19fb68f15f5"
+  },
+  "cross_compile_command": "work/kernel-ack-6.18/prebuilts/clang/host/linux-x86/clang-r584948c/bin/clang --target=aarch64-linux-gnu -O2 -Wall -Wextra -Werror -ffreestanding -fno-builtin -fno-stack-protector -nostdlib -static -fuse-ld=lld -Wl,--build-id=none,-e,_start,-z,noexecstack,-z,max-page-size=4096 work/ack-memfd-probe/probe.c -o work/ack-memfd-probe/probe",
+  "reproduction_source_copy": {
+    "from": "scripts/tests/ack-memfd-probe.c",
+    "to": "work/ack-memfd-probe/reproduction/probe.c",
+    "reason": "Keep the original source basename used by the ELF FILE symbol."
+  },
+  "reproduction_compile_command": "work/kernel-ack-6.18/prebuilts/clang/host/linux-x86/clang-r584948c/bin/clang --target=aarch64-linux-gnu -O2 -Wall -Wextra -Werror -ffreestanding -fno-builtin -fno-stack-protector -nostdlib -static -fuse-ld=lld -Wl,--build-id=none,-e,_start,-z,noexecstack,-z,max-page-size=4096 work/ack-memfd-probe/reproduction/probe.c -o work/ack-memfd-probe/probe-rebuilt",
+  "maintained_source_rebuild_bit_identical_to_device_probe": true
+}

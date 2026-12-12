@@ -1,0 +1,660 @@
+{
+  "emui9_reference": {
+    "boot_id": "119f934b-0a74-495a-84a3-8e5bab0f87bb",
+    "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+    "verification": "work/ack-multi-camera-stock/reference-before-secondary.log",
+    "opening_rdr": {
+      "path": "work/ack-multi-camera-stock/reference-secondary-opening.bin",
+      "bytes": 10485760,
+      "sha256": "f8b2cc7759c5df3e3ec7fb6a64f478a554b51b9068a432653b148c9792e2436f"
+    },
+    "tele_resources": "work/ack-multi-camera-stock/reference-secondary-running-resources.log",
+    "routes": "work/ack-multi-camera-stock/reference-secondary-routes.log",
+    "wide": {
+      "sensor": "imx350t",
+      "acquire_name": "IMX600DUALHYBRID_LITEON",
+      "firmware_id": 2,
+      "csi_index": 2,
+      "phy_id": 2,
+      "isp_i2c_index": 2,
+      "phy_frequency_hz": 80000000,
+      "phy_work_mode": 0,
+      "extension": 8192,
+      "sensor_mode": 12,
+      "raw_size": [
+        5120,
+        3840
+      ],
+      "preview_format": "UYVY",
+      "preview_stride": 1472,
+      "switch_rdr": {
+        "path": "work/ack-multi-camera-stock/reference-secondary-wide.bin",
+        "bytes": 10485760,
+        "sha256": "c19927799521827911b59cd6d71234433af2023348c88488c8364e2e20a38380"
+      },
+      "screenshot": "work/ack-multi-camera-stock/reference-secondary-wide.png",
+      "tuning_library": {
+        "path": "work/ack-multi-camera-stock/tuning/imx350t.so",
+        "bytes": 3806616,
+        "sha256": "88c2b7235cc90c0c4c9ed0e03f54db31b8b0d824a690d26a9ade65a818d3d85e"
+      },
+      "preview_tuning": {
+        "path": "work/ack-multi-camera-stock/tuning/imx350t-liteon-preview.bin",
+        "bytes": 1715352,
+        "sha256": "d99058672a9cfda65487ef4266d6e45ee0eeb2ec1b6b8ebda94e3b0cb26b29f8"
+      },
+      "zoom_tuning": {
+        "path": "work/ack-multi-camera-stock/tuning/imx350t-liteon-preview-zoom.bin",
+        "bytes": 1715352,
+        "sha256": "8fdfbee87a695375de40cf211aa9d805b95d526351afb231a07d5e447b20133c"
+      },
+      "active_isp_clocks": {
+        "capture": {
+          "path": "work/ack-multi-camera-stock/reference-imx350-active-clocks.log",
+          "bytes": 1594,
+          "sha256": "8c0c05654cebac85283569668da633677e828a25732ea70bea629aba86643605"
+        },
+        "screenshot": "work/ack-multi-camera-stock/reference-wide-clock-preview.png",
+        "ppll0_hz": 1660000000,
+        "functional_hz": [
+          276666666,
+          237142857,
+          207500000,
+          184444444
+        ],
+        "functional_divisors": [
+          6,
+          7,
+          8,
+          9
+        ],
+        "cpu_hz": 1200000000
+      }
+    },
+    "tele": {
+      "sensor": "ov08a10",
+      "acquire_name": "OV08A10_LITEON",
+      "firmware_id": 3,
+      "csi_index": 1,
+      "phy_id": 3,
+      "isp_i2c_index": 2,
+      "phy_frequency_hz": 80000000,
+      "phy_work_mode": 2,
+      "extension": 8192,
+      "sensor_mode": 12,
+      "raw_size": [
+        3264,
+        2448
+      ],
+      "preview_format": "NV21",
+      "preview_stride": 1472,
+      "switch_rdr": {
+        "path": "work/ack-multi-camera-stock/reference-secondary-tele.bin",
+        "bytes": 10485760,
+        "sha256": "d49cdd24effd39e7174df334959040302f7be955504e48ae366903279ee61555"
+      },
+      "screenshot": "work/ack-multi-camera-stock/reference-secondary-tele.png",
+      "tuning_library": {
+        "path": "work/ack-multi-camera-stock/tuning/ov08a10.so",
+        "bytes": 3938040,
+        "sha256": "32c7517e3b8c36b800aa016c9f6f941de6a13c9b908aff0c6e7f297051898b23"
+      },
+      "preview_tuning": {
+        "path": "work/ack-multi-camera-stock/tuning/ov08a10-liteon-preview.bin",
+        "bytes": 1715352,
+        "sha256": "e1da27d8775bc0b5a354f792e1c71d0c2a29c12a30a026d210b8e1176af47f35"
+      },
+      "zoom_tuning": {
+        "path": "work/ack-multi-camera-stock/tuning/ov08a10-liteon-preview-zoom.bin",
+        "bytes": 1715352,
+        "sha256": "13c1c9f8359cd78f5a4a407d99b5cd6a4251a27cb1fba5f194f2d6e335dd5f75"
+      }
+    }
+  },
+  "tele_power_sources": {
+    "harmonyos4_ov08a10_c_sha256": "885eec117e4bef9181b5bd55026fe2647d5e30a8424d3c9cb09ffac1550d89c2",
+    "emui9_ov08a10_c_sha256": "3f1bb77c01237e98b125d661c0ced837e9eee7e571373a3f02713933a65ceae4",
+    "dvdd": {
+      "usid": 9,
+      "enable_register": 55,
+      "enable_mask": 1,
+      "selector_register": 122,
+      "selector_mask": 15,
+      "microvolts": 1205000
+    },
+    "reset_gpio": [
+      1,
+      6
+    ],
+    "reset_mux": "0xe896c71c",
+    "mclk": 2,
+    "rx_phy3_gate": "PERICRG 0x30 bit 17"
+  },
+  "android17_nv21_trial": {
+    "boot_report": "reports/user-android17-261123120138307280.json",
+    "boot_id": "4b33e8a6-35bb-45a5-9955-904aa1b0a405",
+    "kernel_build_id": "ec3e3d4313c29cd77cb70737c5fe567516001ed3",
+    "kernel_sha256": "6385adf69b1da4bcbcb2d912cac9d977b2c46baab395fcb9c54b4434b88b4ba9",
+    "camera_vendor_sha256": "a95883cdd2accdad4560a68d691500ce547ccdb75216434a3ea3791da931f8e7",
+    "wide": {
+      "rdr": {
+        "path": "work/ack-multi-camera-stock/android17-secondary-wide-nv21-rdr.bin",
+        "bytes": 262144,
+        "sha256": "d3b1b3991eceba9f6a4478d0814103ff75881c19c37a92fac86ab81a1454f145"
+      },
+      "kernel_log": "work/ack-multi-camera-stock/android17-secondary-wide-nv21.log",
+      "usecase_ack": [
+        5120,
+        3840
+      ],
+      "stream_on_status": 0,
+      "frame_status": 2,
+      "result": "front-end reformatter overflow on frame 0"
+    },
+    "tele": {
+      "rdr": {
+        "path": "work/ack-multi-camera-stock/android17-secondary-tele-first-rdr.bin",
+        "bytes": 262144,
+        "sha256": "0e3dde1313609178f8d8fcb0f25f924f6e5a6546b8e15190bb523b85d3c9937d"
+      },
+      "kernel_log": "work/ack-multi-camera-stock/android17-secondary-tele-first.log",
+      "usecase_ack": [
+        3264,
+        2448
+      ],
+      "frame": {
+        "path": "work/ack-multi-camera-stock/android17-secondary-tele.nv21",
+        "bytes": 2332800,
+        "sha256": "6cc94e90d80c9fb24cc2717679bc6898247dc611c14dc1e437285f4aa11b6c52"
+      },
+      "image": "work/ack-multi-camera-stock/android17-secondary-tele.png",
+      "frame_size": [
+        1440,
+        1080
+      ],
+      "frame_status": 0
+    },
+    "return_verified": "work/ack-multi-camera-stock/reference-after-secondary-first.log"
+  },
+  "hardware_acceptance": {
+    "huawei_wide_jpeg": true,
+    "huawei_tele_jpeg": true,
+    "wide_room_scene_exposure": "verified with live IMX350 AE after hotplug"
+  },
+  "android17_stock_wide_format_trial": {
+    "boot_report": "reports/user-android17-261123120723021877.json",
+    "boot_id": "3e4e6a15-a9b7-4f03-9a30-8574f97edd4c",
+    "kernel_build_id": "6af860cb5b4486ef21793b16d3d9bd7db8ce2271",
+    "kernel_sha256": "dbd99e54128f253e070639039d130c879b177fb11ce1ef96e98849f4468aeb0f",
+    "camera_vendor_sha256": "f43a54d93ee49e498ea742d68443efcd1ae58b2b8b048973f12b08670173f64b",
+    "vendor_mounted_read_only": true,
+    "qemu_wire_fixture_result": 0,
+    "wide": {
+      "rdr": {
+        "path": "work/ack-multi-camera-stock/android17-secondary-wide-stockformat-rdr.bin",
+        "bytes": 262144,
+        "sha256": "d2aaade9c674ebf96c06dae28c1cd5f825464bd0245dc8e013a1139b5ed57502"
+      },
+      "kernel_log": "work/ack-multi-camera-stock/android17-secondary-wide-stockformat.log",
+      "usecase_ack": [
+        5120,
+        3840
+      ],
+      "stream_on_status": 0,
+      "frontend": 0,
+      "frames_requested": [
+        0,
+        7
+      ],
+      "frame_status": 2,
+      "result": "reformatter overflow through frame 7 with the stock UYVY layout and zoom tuning"
+    },
+    "tele": {
+      "rdr": {
+        "path": "work/ack-multi-camera-stock/android17-secondary-tele-settled-rdr.bin",
+        "bytes": 262144,
+        "sha256": "c9881c9285d857d7355e01381282a53ece97ffc7bdfe42ce7a3e22456fd595f9"
+      },
+      "kernel_log": "work/ack-multi-camera-stock/android17-secondary-tele-settled.log",
+      "usecase_ack": [
+        3264,
+        2448
+      ],
+      "frame": {
+        "path": "work/ack-multi-camera-stock/android17-secondary-tele-settled.raw",
+        "bytes": 2332800,
+        "sha256": "d30061cfd821bd1566dba8c94f7f9d3ab04effb2e98b82e0a84642ae234e4bdb"
+      },
+      "image": "work/ack-multi-camera-stock/android17-secondary-tele-settled.png",
+      "frame_size": [
+        1440,
+        1080
+      ],
+      "frame_index": 7,
+      "frame_status": 0,
+      "sampled_power_and_clock_state_restored": true
+    },
+    "stock_return": {
+      "boot_id": "f870274e-4fd0-4c19-a220-f5e9c66493f3",
+      "kernel_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+      "ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+      "battery_percent": 96,
+      "battery_temperature_deci_c": 330,
+      "verification": "work/ack-multi-camera-stock/reference-after-secondary-stockformat.log"
+    }
+  },
+  "android17_wide_master_slave_trial": {
+    "boot_report": "reports/user-android17-261123121544174784.json",
+    "boot_id": "4305738a-5646-4042-8f25-c1cd4dc9a617",
+    "kernel_build_id": "6da0349cbef260741724f1af439efe46262d8283",
+    "kernel_sha256": "286e20ab6371fcc09dd53cba82c7a1291656af9fbdfc88c95bd4bd387aaf3801",
+    "sampled_camera_rails_and_dss_clocks_restored": true,
+    "qemu_wire_fixture_result": 0,
+    "wide": {
+      "kernel_log": "work/ack-multi-camera-stock/android17-secondary-wide-pair.log",
+      "rdr": {
+        "path": "work/ack-multi-camera-stock/android17-secondary-wide-pair-rdr.bin",
+        "bytes": 262144,
+        "sha256": "923fa5b750fc3ea0ab8ad2120c67331626b2c58f82ead95905acf1f865d65a7b"
+      },
+      "main_camera_isp_id": 0,
+      "wide_camera_isp_id": 2,
+      "preview_sensor_index": 1,
+      "master_frame_status": 0,
+      "wide_frame_status": 2,
+      "result": "wide reformatter overflow through frame 7 with both camera streams active"
+    },
+    "tele_after_pair": {
+      "kernel_log": "work/ack-multi-camera-stock/android17-secondary-tele-afterpair.log",
+      "frame": {
+        "path": "work/ack-multi-camera-stock/android17-secondary-tele-afterpair.raw",
+        "bytes": 2332800,
+        "sha256": "4d601501c979cf08cf806345aa228548c737a4c8bc004a2b3368beae904e57c1"
+      }
+    },
+    "return_verified": "work/ack-multi-camera-stock/reference-after-wide-pair.log"
+  },
+  "android17_wide_active_clock_trial": {
+    "boot_report": "reports/user-android17-261123122129433921.json",
+    "boot_id": "9df20bc4-1934-4827-87f3-9b1bd5cc6ea9",
+    "kernel_build_id": "04073132178e983d4cf506417300725441f61307",
+    "kernel_sha256": "0b2ac2642c69196d60a8f68e5f04688d479c2726fc16796102bfe288d584bd32",
+    "functional_divisors": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "actual_dividers_log": "work/ack-multi-camera-stock/android17-wide-applied-dividers.log",
+    "sampled_camera_rails_and_dss_clocks_restored": true,
+    "firmware_exception": 0,
+    "wide": {
+      "kernel_log": "work/ack-multi-camera-stock/android17-secondary-wide-pairclocks.log",
+      "rdr": {
+        "path": "work/ack-multi-camera-stock/android17-secondary-wide-pairclocks-rdr.bin",
+        "bytes": 262144,
+        "sha256": "4607522696a3248aa542275322ea959bf10070e95850989f18d153fa140c77f4"
+      },
+      "frame": {
+        "path": "work/ack-multi-camera-stock/android17-secondary-wide-pairclocks.raw",
+        "bytes": 3179520,
+        "sha256": "ad0eaf040de098bb6ec69f83b178805596c200cf1a1531e3291c8dbbf6b02fcc"
+      },
+      "image": "work/ack-multi-camera-stock/android17-secondary-wide-pairclocks.png",
+      "frame_size": [
+        1440,
+        1080
+      ],
+      "stride_pixels": 1472,
+      "format": "UYVY",
+      "wide_camera_isp_id": 2,
+      "preview_sensor_index": 1,
+      "frame_index": 7,
+      "frame_status": 0,
+      "visual_result": "expected ultra-wide field of view and underexposure after seven additional frames"
+    }
+  },
+  "android17_huawei_optical_live_provider_trial": {
+    "boot_report": "reports/user-android17-261123122824879011.json",
+    "boot_id": "159230d8-4484-4de3-891e-77f5beb8dcbc",
+    "kernel_build_id": "c48eef54aa009343e177fae299efb1f0c3cb07dd",
+    "kernel_sha256": "8446b12c23cacfa971604b41c61ccb57f87cfa7c474e7006330649bb4e08d041",
+    "provider_sha256": "c5678c6e0c4f97ce85cb65cc0b079dc1a44dea68924728e1dfd728ea6de229ca",
+    "provider_deployment": "temporary RAM-backed bind over original camera-provider file",
+    "mounted_vendor_read_only": true,
+    "provider_verification": "work/ack-multi-camera-stock/optical-live-lag-fix.log",
+    "capture_sequence": [
+      "main preview",
+      "wide JPEG",
+      "3x JPEG",
+      "1x JPEG"
+    ],
+    "photos": {
+      "wide": {
+        "jpeg": {
+          "path": "work/ack-multi-camera-stock/IMG_20261123_133608.jpg",
+          "bytes": 124108,
+          "sha256": "4d173a54088f6d141b18196c6186332b5d953325b24f0f9b233ab54c554b3355"
+        },
+        "size": [
+          1440,
+          1080
+        ],
+        "v4l2_input": 1,
+        "exif_focal_length_mm": 2.35,
+        "visual_result": "wider view, strongly underexposed room with visible window"
+      },
+      "tele": {
+        "jpeg": {
+          "path": "work/ack-multi-camera-stock/IMG_20261123_133633.jpg",
+          "bytes": 242034,
+          "sha256": "30543c8eda6a7946b7e0d4c41bfd8bb1d13e47afe1b64a9c55932c05398cbb5a"
+        },
+        "size": [
+          1440,
+          1080
+        ],
+        "v4l2_input": 2,
+        "exif_focal_length_mm": 7.48,
+        "visual_result": "expected telephoto angle and exposure"
+      },
+      "return_to_main": {
+        "jpeg": {
+          "path": "work/ack-multi-camera-stock/IMG_20261123_133722.jpg",
+          "bytes": 382957,
+          "sha256": "2201a0cd647f33e51efb2902fc4bb73f29fa3911469f93c9f2849f4e6a64eba1"
+        },
+        "size": [
+          1440,
+          1080
+        ],
+        "v4l2_input": 0,
+        "exif_focal_length_mm": 5.58
+      }
+    },
+    "shutdown": "work/ack-multi-camera-stock/optical-app-live-shutdown.log",
+    "process_log": "work/ack-multi-camera-stock/optical-app-live-session.log"
+  },
+  "android17_huawei_optical_cold_trial": {
+    "boot_report": "reports/user-android17-261123124010324420.json",
+    "boot_id": "07c355a4-480c-4d6e-9d02-5c7ca43293c2",
+    "kernel_build_id": "2238edebf494050497ae314c0c034a20fcd423b9",
+    "kernel_sha256": "76283d2b253ee85ca94d01f65f7f856847a1b3197c0d44d3ddb59cbea0502eb7",
+    "vendor_image_sha256": "4f54b7f80234f9f856a6630c8c3d7aa349ba5f4c137b6c0d9a420a8c79e17489",
+    "provider_sha256": "c5678c6e0c4f97ce85cb65cc0b079dc1a44dea68924728e1dfd728ea6de229ca",
+    "provider_deployment": "matched read-only vendor image",
+    "cold_start_log": "work/ack-multi-camera-stock/optical-app-cold-start.log",
+    "photo_before_crash": {
+      "jpeg": {
+        "path": "work/ack-multi-camera-stock/IMG_20261123_134510.jpg",
+        "bytes": 383796,
+        "sha256": "84abd1dc9761260dd16edd2942de7441a2afae1b738b5be526a83e6aa8ff1b3b"
+      },
+      "size": [
+        1440,
+        1080
+      ],
+      "v4l2_input": 0,
+      "exif_focal_length_mm": 5.58,
+      "visual_result": "main camera JPEG"
+    },
+    "app_crash": "OverHotExtension.handleIso queried unregistered com.huawei.capture.metadata.isoState",
+    "app_crash_log": "work/ack-multi-camera-stock/optical-cold-compat-crash.log",
+    "iso_state_compatibility_trial": {
+      "provider_sha256": "e3542b8b27b25194d3754395a95e98a4f57f2885adeec456bba5dbe82abdba42",
+      "provider_deployment": "hash-verified RAM-backed bind over the read-only vendor image",
+      "provider_verification": "work/ack-multi-camera-stock/optical-iso-live-provider.log",
+      "switch_log": "work/ack-multi-camera-stock/optical-iso-wide-switches.log",
+      "capture_sequence": [
+        "wide preview",
+        "3x JPEG",
+        "1x JPEG",
+        "wide JPEG"
+      ],
+      "app_survived_captures": true,
+      "photos": {
+        "tele": {
+          "jpeg": {
+            "path": "work/ack-multi-camera-stock/IMG_20261123_134711.jpg",
+            "bytes": 253460,
+            "sha256": "ed34c62e0e4900719a016d7b3e4f1c972a78cbd386464a6a97c565376ac64b4b"
+          },
+          "size": [
+            1440,
+            1080
+          ],
+          "v4l2_input": 2,
+          "exif_focal_length_mm": 7.48,
+          "visual_result": "expected telephoto view and exposure"
+        },
+        "return_to_main": {
+          "jpeg": {
+            "path": "work/ack-multi-camera-stock/IMG_20261123_134724.jpg",
+            "bytes": 379683,
+            "sha256": "431fb5642bb75f913a36816cb209665f531402d3b1c334bca69699c489dea5cb"
+          },
+          "size": [
+            1440,
+            1080
+          ],
+          "v4l2_input": 0,
+          "exif_focal_length_mm": 5.58,
+          "visual_result": "main camera JPEG"
+        },
+        "wide": {
+          "jpeg": {
+            "path": "work/ack-multi-camera-stock/IMG_20261123_134753.jpg",
+            "bytes": 123231,
+            "sha256": "3f4b54336356ce7fb47c676d4bad5292097c121522f98bd884384973287026b3"
+          },
+          "size": [
+            1440,
+            1080
+          ],
+          "v4l2_input": 1,
+          "exif_focal_length_mm": 2.35,
+          "visual_result": "expected field of view and strong underexposure"
+        }
+      },
+      "wide_firmware_log": {
+        "path": "work/ack-multi-camera-stock/optical-iso-wide-rdr.bin",
+        "bytes": 262144,
+        "sha256": "f5c419683e8a3ed8adf93be28d1bb421b3060629604bb48565a828b4c3b06cca"
+      },
+      "wide_kernel_log": "work/ack-multi-camera-stock/optical-iso-wide-kernel.log",
+      "wide_firmware_observation": "Requests completed through frame 88. The trace reported empty AE parameter queues during the paired stream. Stock logs show recurrent IMX350 exposure and gain updates.",
+      "ram_provider_removed": true
+    },
+    "return_verified": "work/ack-multi-camera-stock/reference-after-final-optical.log"
+  },
+  "android17_wide_primary_priming_trial": {
+    "boot_report": "reports/user-android17-261123125257287556.json",
+    "boot_id": "528ee577-843f-4cc4-9762-40e7f4f0ae49",
+    "kernel_build_id": "bca02a497bebb790243fb90074d483ead920a2cc",
+    "kernel_sha256": "37971792417d5cc2807b54a042d4fc820f77d7ed36ab03b556aa083eaefcbc8f",
+    "result": "The main ISP preview still returned frame status 2 after frame 7 with the paired relation preconfigured.",
+    "firmware_observations": {
+      "android17_supports_hotplug": false,
+      "android17_is_hotplug": false,
+      "emui9_opening_supports_hotplug": true,
+      "emui9_opening_is_hotplug": false,
+      "emui9_wide_transition_supports_hotplug": true,
+      "emui9_wide_transition_is_hotplug": true,
+      "firmware_usecase_initial_supports_hotplug_offset": "0x90",
+      "firmware_usecase_initial_hotplug_offset": "0xa0"
+    },
+    "rdr": {
+      "path": "work/ack-multi-camera-stock/primary-prime/android17-secondary-wide-primary-prime-rdr.bin",
+      "bytes": 262144,
+      "sha256": "193ea9dfa264f9131a024c7ec8359793cad5ae0bcda0b10fa0b29b312fb5f163"
+    },
+    "kernel_log": "work/ack-multi-camera-stock/primary-prime/android17-secondary-wide-primary-prime.log",
+    "vendor_verified_provider_sha256": "e3542b8b27b25194d3754395a95e98a4f57f2885adeec456bba5dbe82abdba42",
+    "cold_main_jpeg_focal_length_mm": 5.58,
+    "qemu_wire_fixture_result": 0,
+    "return_verified": "work/ack-multi-camera-stock/primary-prime/reference-return.log"
+  },
+  "android17_wide_hotplug_before_select_trial": {
+    "boot_report": "reports/user-android17-261123130206803983.json",
+    "boot_id": "bb938c27-779f-431f-9f8e-b24bd5e96e87",
+    "kernel_build_id": "46bb6c11b2fac2b7aa852fa0ccaf9c68db908c45",
+    "kernel_sha256": "3181d938c201fb951319c4c0cebdb17a50f0dd7b558d3dd066bffa29c4d5afec",
+    "result": "Firmware decoded support for hotplug on IMX600, then failed to allocate preview blobs through frame 7 before the IMX350 use case could start.",
+    "primary_frame_status": 2,
+    "rdr": {
+      "path": "work/ack-multi-camera-stock/hotplug/android17-secondary-wide-hotplug-rdr.bin",
+      "bytes": 262144,
+      "sha256": "1659678636bf6e116d4f081e483613a0fe6979f6c2567274e856940814d8a70d"
+    },
+    "kernel_log": "work/ack-multi-camera-stock/hotplug/android17-secondary-wide-hotplug.log",
+    "qemu_wire_fixture_result": 0,
+    "return_verified": "work/ack-multi-camera-stock/hotplug/reference-return.log"
+  },
+  "android17_wide_selected_hotplug_trial": {
+    "boot_report": "reports/user-android17-261123130646125405.json",
+    "boot_id": "cb4d4a1f-da42-433f-a164-4e3a7c1395b5",
+    "kernel_build_id": "345eacebbc747764a7358bfcfe98748cd3b553b0",
+    "kernel_sha256": "04746971121af8208655234c76089bb1b12cc6f7f0841f935af19451467f3e27",
+    "result": "Explicit main preview selection produced a valid IMX600 frame. The hotplug use case programmed the IMX350 initial exposure, followed by a stream-on acknowledgement timeout after the main preview pipeline ran out of requests.",
+    "primary_frame": 7,
+    "primary_frame_status": 0,
+    "wide_hotplug_flag": 1,
+    "wide_initial_exposure_us": 20001,
+    "wide_initial_gain": 2522,
+    "rdr": {
+      "path": "work/ack-multi-camera-stock/hotplug-selected/android17-secondary-wide-hotplug-selected-rdr.bin",
+      "bytes": 262144,
+      "sha256": "ca9fe3211a2f870cea7d180722101013c9f0bbde1377ac918c47f2925de8ad88"
+    },
+    "kernel_log": "work/ack-multi-camera-stock/hotplug-selected/android17-secondary-wide-hotplug-selected.log",
+    "qemu_wire_fixture_result": 0,
+    "return_verified": "work/ack-multi-camera-stock/hotplug-selected/reference-return.log"
+  },
+  "android17_huawei_optical_hotplug_cold_trial": {
+    "boot_report": "reports/user-android17-261123131130236570.json",
+    "boot_id": "25717763-3e30-4575-af08-f77d0757c121",
+    "kernel_build_id": "b28f9192c7daa444d766860e65ac722970e3f893",
+    "kernel_sha256": "1ed687fb63ef65f44a1f1f13e1c4e7453683b4c6360ba380c66509098ce9c09c",
+    "vendor_image_sha256": "73745c884a680b4c3ee2a90638eab26a1bc3014dce602c552cb2b6c294acf024",
+    "provider_sha256": "e3542b8b27b25194d3754395a95e98a4f57f2885adeec456bba5dbe82abdba42",
+    "provider_deployment": "matched read-only vendor image",
+    "qemu_wire_fixture_result": 0,
+    "preview_pulse": {
+      "firmware_camera_id": 2,
+      "raw": {
+        "path": "work/ack-multi-camera-stock/hotplug-pump/android17-secondary-wide-hotplug-pump.raw",
+        "bytes": 3179520,
+        "sha256": "0a2269696751461da6171387b0ef427c8731a824c0b20667a5728d8c24395f8c"
+      },
+      "rdr": {
+        "path": "work/ack-multi-camera-stock/hotplug-pump/android17-secondary-wide-hotplug-pump-rdr.bin",
+        "bytes": 262144,
+        "sha256": "d6be9190304bf1ea1e61fa9ce5e629de7cdb8aea7f1727f93fd7aa92a275e0cf"
+      },
+      "image": "work/ack-multi-camera-stock/hotplug-pump/android17-secondary-wide-hotplug-pump.png",
+      "kernel_log": "work/ack-multi-camera-stock/hotplug-pump/android17-secondary-wide-hotplug-pump.log",
+      "frame_status": 0,
+      "sampled_rails_and_clocks_restored": true,
+      "exposure_result": "Sensor exposure and gain commands recur with slave_run_flag=1."
+    },
+    "capture_sequence": [
+      "wide JPEG",
+      "3x JPEG",
+      "1x JPEG",
+      "front Beauty JPEG",
+      "wide JPEG after reopening rear"
+    ],
+    "app_start_log": "work/ack-multi-camera-stock/hotplug-pump/optical-app-start.log",
+    "switch_log": "work/ack-multi-camera-stock/hotplug-pump/optical-cold-switches.log",
+    "photos": {
+      "wide": {
+        "jpeg": {
+          "path": "work/ack-multi-camera-stock/hotplug-pump/IMG_20261123_141505.jpg",
+          "bytes": 251452,
+          "sha256": "5d9ca2dd848435484528519757b3f497316b112bdf87479c25cc71cdd3b825db"
+        },
+        "size": [
+          1440,
+          1080
+        ],
+        "v4l2_input": 1,
+        "exif_focal_length_mm": 2.35,
+        "visual_result": "expected field of view and exposed interior",
+        "jpeg_grayscale_mean": 0.532996,
+        "exif_flash": 0
+      },
+      "tele": {
+        "jpeg": {
+          "path": "work/ack-multi-camera-stock/hotplug-pump/IMG_20261123_141520.jpg",
+          "bytes": 237992,
+          "sha256": "b652ab9e59b45a1f7cbfa8744d51b00dee0b3572f67aff1c1814cd4e936ebaa6"
+        },
+        "size": [
+          1440,
+          1080
+        ],
+        "v4l2_input": 2,
+        "exif_focal_length_mm": 7.48,
+        "visual_result": "expected telephoto view and exposure",
+        "jpeg_grayscale_mean": 0.619773,
+        "exif_flash": 0
+      },
+      "return_to_main": {
+        "jpeg": {
+          "path": "work/ack-multi-camera-stock/hotplug-pump/IMG_20261123_141539.jpg",
+          "bytes": 393302,
+          "sha256": "b80a975f8590292c6fbd6d7d22cbfc402865317e92aa97f81bb1c62e99becab4"
+        },
+        "size": [
+          1440,
+          1080
+        ],
+        "v4l2_input": 0,
+        "exif_focal_length_mm": 5.58,
+        "visual_result": "expected main-camera field of view and exposure",
+        "jpeg_grayscale_mean": 0.607019,
+        "exif_flash": 0
+      },
+      "front_beauty": {
+        "jpeg": {
+          "path": "work/ack-multi-camera-stock/hotplug-pump/IMG_20261123_141620.jpg",
+          "bytes": 185172,
+          "sha256": "06aa7daa19746c40e604353769d249585d832ac86682bd82223e7d2d2ff2a8bd"
+        },
+        "size": [
+          1280,
+          960
+        ],
+        "camera2_id": 1,
+        "selection_log": "work/ack-multi-camera-stock/hotplug-pump/front-follow-up.log"
+      },
+      "wide_after_front": {
+        "jpeg": {
+          "path": "work/ack-multi-camera-stock/hotplug-pump/IMG_20261123_141801.jpg",
+          "bytes": 250903,
+          "sha256": "e97303e6b1c1f9d7d1a7bae382f252abc1e620eb4dc2e72f2e8dfd8c1cededd4"
+        },
+        "size": [
+          1440,
+          1080
+        ],
+        "v4l2_input": 1,
+        "exif_focal_length_mm": 2.35,
+        "visual_result": "exposed interior after reopening rear",
+        "jpeg_grayscale_mean": 0.541821,
+        "exif_flash": 0
+      }
+    },
+    "rear_reopened_after_front": {
+      "camera_state": "work/ack-multi-camera-stock/hotplug-pump/front-to-rear.log",
+      "screenshot": "work/ack-multi-camera-stock/hotplug-pump/front-to-rear-small.png"
+    },
+    "shutdown_log": "work/ack-multi-camera-stock/hotplug-pump/shutdown.log",
+    "return_verified": "work/ack-multi-camera-stock/hotplug-pump/reference-return.log",
+    "wide_app_firmware_log": {
+      "path": "work/ack-multi-camera-stock/hotplug-pump/wide-app-rdr.bin",
+      "bytes": 262144,
+      "sha256": "0a27d93327c8520d192409dbfeeceb3efd9fcd0438b060a864b08d1c9ff14be6"
+    }
+  }
+}

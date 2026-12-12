@@ -1,0 +1,15 @@
+{
+  "status": "vblank_failure_host_and_arm64_object_passed_not_device_tested",
+  "files": {
+    "device/huawei/lya/ack/display/lya-dss-vblank.inc": "a545e4c5d79903165477430f7f87ffa9ae5a2fbfe85f2670ebfc2f01c972c827",
+    "scripts/test_ack_dss_vblank.py": "31e766acaa0419b1e9afff19963ebc00e9759ffb27b0e477840f8e5432024023",
+    "work/ack-dss-vblank-failure-compile/lya-boot-display.c": "156860b7e488e134afc68d440c123734e4d70202f41b3b75477635b1f712779f",
+    "work/ack-dss-vblank-failure-compile/test.o": "3e40028fa78998d8ce511b2412bc4d99cf48f8fcf5dadc763b9ee5d492f853a2",
+    "work/ack-dss-vblank-failure-compile/compiler.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "method": "V134 generated display driver with current vblank include compiled with saved Kbuild ARM64 flags and generated headers.",
+  "limitations": [
+    "No full kernel link or device execution of failure path.",
+    "Legacy pageflip events have no error field; event delivery is not proof of presentation or safe buffer reuse."
+  ]
+}

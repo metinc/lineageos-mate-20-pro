@@ -1,0 +1,61 @@
+{
+  "status": "userspace_keymaster_dependency_identified_driver_not_ported",
+  "hardware_backed_keymaster_available_in_ack": false,
+  "source_and_binary_inputs": {
+    "work/android/system/security/keystore2/src/keystore2_main.rs": "f78db2d798bddfdbcc28fe827817e5caecf618f5c254362d3dcd3f43c3ad11c0",
+    "work/android/system/security/keystore2/src/service.rs": "6e7109516b0ba7502caf174ab32bc7e96091bad45068c12f9a2630015bb0f944",
+    "work/android/system/security/keystore2/src/security_level.rs": "e280721d06488d957a6d9b300ad0130497057f959222829c77c161be5b2095fd",
+    "work/android/system/security/keystore2/src/globals.rs": "bc2beb5c4dc1d5157712707e22969ba688e1368db98165caf3cfd3892a3dab2a",
+    "work/android/system/security/keystore2/src/km_compat/km_compat.cpp": "880bc19f657394920ca3562dc00327c92d97f6eb66b4a65507427328b69b2817",
+    "work/android/system/vold/Keystore.cpp": "eb0c8afffebcdfa5e4294d9381761fbae643e8692e5a3bab9135f47d1e248328",
+    "work/android/system/vold/Checkpoint.cpp": "7fd41d4ec0fc680975a04f28db976190d4cb346709e3c66993c736094cf15508",
+    "work/android/system/core/rootdir/init.rc": "fbb9c80c87f31fd728c0657f30b38c68a5c02d5e066d2003dc7a1eaecfe49b3d",
+    "work/kernel-experimental/kernel/source/drivers/hisi/tzdriver/Kconfig": "f1b1dc0b9fc2934dead7d3a82b8751ed7a796b275ff3e2e2ec614395fc8c7cf0",
+    "work/kernel-experimental/kernel/source/drivers/hisi/tzdriver/Makefile": "3c13a66db8880d73004d680916831dba125a4b404341d9297269c65edde660d7",
+    "work/kernel-ack-6.18/keymaster-contract/keystore.kirin980.so": "94dca4a8979c5a2349e0b0425df82a20e7ce9472f8dc2c4093fdd3fdfbc1ecac",
+    "work/kernel-ack-6.18/keymaster-contract/libteec.so": "88b1f32416c60fb2ff1947eeb5892826b1cf45915e291b2ee4d5a55b5db7dbb9",
+    "work/kernel-ack-6.18/keymaster-contract/libteec_vendor.so": "884f2717427e82ac9d13a028a5b79106e3591126ad0fd0c15ce1f9cdc3ee337d"
+  },
+  "reference": {
+    "boot_id": "3cbdeda8-2c0e-45de-983f-429c56de9e10",
+    "keymaster_service": "vendor.keymaster-3-0",
+    "keymaster_state": "running",
+    "teecd_state": "running",
+    "tee_device": "/dev/tc_ns_client"
+  },
+  "observed_chain": [
+    "Android init post-fs-data calls vdc keymaster earlyBootEnded",
+    "Vold waits for android.security.maintenance",
+    "KeystoreService construction requests TRUSTED_ENVIRONMENT before maintenance registration",
+    "Without a declared AIDL KeyMint/default, Keystore2 enters the HIDL compatibility path",
+    "Device requests Keymaster3/default; ACK core profile has not imported that service"
+  ],
+  "binary_contract": {
+    "keystore_hal": "/vendor/lib64/hw/keystore.kirin980.so",
+    "direct_needed": "libteec_vendor.so",
+    "imports": [
+      "TEEC_InitializeContext",
+      "TEEC_OpenSession",
+      "TEEC_InvokeCommand",
+      "TEEC_CloseSession",
+      "TEEC_FinalizeContext"
+    ],
+    "teec_vendor_strings": [
+      "connect ca daemon failed with system_teecd",
+      "#tc_ns_socket_system",
+      "#tc_ns_socket"
+    ],
+    "meaning": "Evidence of the TEEC daemon contract, not proof of a working ACK secure-world call."
+  },
+  "next_gate": [
+    "Capture filtered Keystore/Vold Android logcat during the actual core boot",
+    "Port and validate Huawei TEE/daemon contract before expecting the original hardware-backed HAL to work",
+    "Keep the secure-world firmware and reference boot route intact"
+  ],
+  "limits": [
+    "Library imports and strings describe dependencies, not a dynamic trace.",
+    "Importing the vendor keymaster RC alone cannot supply a missing kernel TEE interface.",
+    "Official software reference KeyMint is not a hardware-backed replacement; none has been installed.",
+    "No new firmware or TEE driver was flashed during this audit."
+  ]
+}

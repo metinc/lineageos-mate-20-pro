@@ -1,0 +1,167 @@
+--- a/drivers/hisi/tzdriver/core/installed_smc.c
++++ b/drivers/hisi/tzdriver/core/installed_smc.c
+@@ -1,6 +1,9 @@
+ // SPDX-License-Identifier: GPL-2.0-only
++#include <linux/delay.h>
+ #include <linux/errno.h>
+ #include <linux/init.h>
++#include <linux/kthread.h>
++#include <linux/sched/task.h>
+ #include <linux/string.h>
+ #include <asm/memory.h>
+ #include "agent.h"
+@@ -22,6 +25,8 @@
+ /* Firmware owns the registered queue until reboot. */
+ static struct lya_tc_startup_native installed_startup;
+ static struct lya_tc_exchange_native installed_exchange;
++static struct task_struct *installed_service;
++static struct mb_cmd_pack *installed_service_pack;
+ 
+ static_assert(offsetof(struct mb_cmd_pack, operation) == 24);
+ static_assert(sizeof_field(struct mb_cmd_pack, uuid) == 17);
+@@ -154,6 +159,60 @@
+ 	return submit_mailbox_command(cmd, pack, submission, NULL, NULL);
+ }
+ 
++static int installed_service_thread(void *data)
++{
++	struct mb_cmd_pack *pack = data;
++
++	while (!kthread_should_stop() && !mailbox_mempool_quarantined()) {
++		struct tc_ns_smc_cmd cmd = {
++			.global_cmd = true,
++			.cmd_id = GLOBAL_CMD_ID_SET_SERVE_CMD,
++		};
++
++		if (tc_ns_submit_mailbox_command(&cmd, pack, TC_NS_MAILBOX_ONCE) == TEEC_SUCCESS)
++			cond_resched();
++		else
++			msleep_interruptible(100);
++	}
++	return 0;
++}
++
++int tc_ns_start_installed_service(void)
++{
++	struct task_struct *task;
++	struct mb_cmd_pack *pack;
++
++	pack = mailbox_alloc_cmd_pack();
++	if (!pack)
++		return -ENOMEM;
++
++	task = kthread_create(installed_service_thread, pack, "smc_svc_thread");
++	if (IS_ERR(task)) {
++		mailbox_free(pack);
++		return PTR_ERR(task);
++	}
++
++	get_task_struct(task);
++	installed_service = task;
++	installed_service_pack = pack;
++	kthread_bind(task, 0);
++	wake_up_process(task);
++	return 0;
++}
++
++void tc_ns_stop_installed_service(void)
++{
++	if (!installed_service)
++		return;
++
++	/* The exchange must be stopped before joining a resident command. */
++	kthread_stop(installed_service);
++	put_task_struct(installed_service);
++	mailbox_free(installed_service_pack);
++	installed_service = NULL;
++	installed_service_pack = NULL;
++}
++
+ int __init tc_ns_start_installed_exchange(void)
+ {
+ 	int ret;
+--- a/drivers/hisi/tzdriver/core/smc_smp.h
++++ b/drivers/hisi/tzdriver/core/smc_smp.h
+@@ -95,6 +95,8 @@
+ int tc_ns_submit_session_params_command(struct tc_ns_smc_cmd *cmd,
+ 	struct mb_cmd_pack *pack, const void *params);
+ int tc_ns_start_installed_exchange(void);
++int tc_ns_start_installed_service(void);
++void tc_ns_stop_installed_service(void);
+ int teeos_log_exception_archive(unsigned int eventid, const char *exceptioninfo);
+ void set_cmd_send_state(void);
+ int init_smc_svc_thread(void);
+--- a/drivers/hisi/tzdriver/core/tc_client_driver.c
++++ b/drivers/hisi/tzdriver/core/tc_client_driver.c
+@@ -1072,11 +1072,18 @@
+ 	return ret;
+ }
+ 
+-static void tc_re_init(const struct device *class_dev)
++static int tc_re_init(const struct device *class_dev)
+ {
+ 	int ret;
+ 
+ 	agent_init();
++	ret = tc_ns_start_installed_service();
++	if (ret) {
++		tloge("installed TrustedCore service startup failed: %d\n", ret);
++		agent_exit();
++		return ret;
++	}
++
+ 	ret = tc_ns_register_ion_mem();
+ 	if (ret)
+ 		tloge("Failed to register ion mem in tee\n");
+@@ -1088,11 +1095,6 @@
+ 	if (ret)
+ 		tloge("init_tui failed 0x%x\n", ret);
+ 
+-	if (init_smc_svc_thread()) {
+-		tloge("init svc thread\n");
+-		ret = -EFAULT;
+-	}
+-
+ 	if (init_dynamic_mem()) {
+ 		tloge("init dynamic mem Failed\n");
+ 		ret = -EFAULT;
+@@ -1100,6 +1102,7 @@
+ 
+ 	if (ret)
+ 		tloge("Caution! Running environment init failed!\n");
++	return 0;
+ }
+ 
+ static __init int tc_init(void)
+@@ -1112,16 +1115,20 @@
+ 		return ret;
+ 
+ 	ret = tc_teeos_init(class_dev);
++	if (ret)
++		goto class_device_destroy;
++	ret = tc_re_init(class_dev);
+ 	if (ret) {
+-		cdev_del(&g_tc_ns_client_cdev);
++		tz_spi_exit();
++		mailbox_mempool_destroy();
++		lya_tc_exchange_stop();
+ 		goto class_device_destroy;
+ 	}
+-	/* run-time environment init failure don't block tzdriver init proc */
+-	tc_re_init(class_dev);
+ 	smp_store_release(&g_client_ready, true);
+ 	return 0;
+ 
+ class_device_destroy:
++	cdev_del(&g_tc_ns_client_cdev);
+ 	device_destroy(g_driver_class, g_tc_ns_client_devt);
+ 	class_destroy(g_driver_class);
+ 	unregister_chrdev_region(g_tc_ns_client_devt, 1);
+@@ -1144,6 +1151,7 @@
+ 	unregister_chrdev_region(g_tc_ns_client_devt, 1);
+ 	mailbox_mempool_destroy();
+ 	lya_tc_exchange_stop();
++	tc_ns_stop_installed_service();
+ 	tee_exit_shash_handle();
+ 	release_hw_info();
+ }

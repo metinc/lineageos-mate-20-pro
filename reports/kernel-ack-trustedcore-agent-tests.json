@@ -1,0 +1,42 @@
+{
+  "status": "agent_registration_wire_and_native_request_response_lifetimes_passed_host",
+  "output": "TRUSTEDCORE_AGENT_PASS wire_cases=32 sequential_requests=64 concurrent_requests=64 callers=8 rollback_cases=2 fault_cases=3",
+  "wire_cases": 32,
+  "sequential_requests": 64,
+  "concurrent_requests": 64,
+  "callers": 8,
+  "rollback_cases": 2,
+  "fault_cases": 3,
+  "inputs": {
+    "scripts/verify_ack_trustedcore_agent.py": "a5901f50aa6d265968fcf1043a390fb9e84a33f9c6a7fbd2af88c8e9d96413a6",
+    "scripts/tests/ack-trustedcore-agent-test.c": "7e16b41fa4fc9cbbec38a4ad9322a39973a4deb06035e0a213b3831508562295",
+    "work/kernel/source-restored/drivers/hisi/tzdriver/agent.c": "726c8792fb699912b79f7fd1c58b18ebeba68f1929a4a88c612f32b54e68c37b",
+    "work/kernel-ack-6.18/tee-port/agent-tests/legacy-agent-wire.h": "9c7ea05277a5d0dccf8078606fa2f2d07a4e71d41a34a19896de8c8c51e58d53",
+    "reports/kernel-ack-trustedcore-mailbox-tests.json": "796fb19e637cb676965ecef535dbbb9856f328dfeea0d1791c1d6db553297f38",
+    "device/huawei/lya/ack/tee/lya-trustedcore-agent.c": "fb0eb0882c8118ef54c70d993d1ae97274848ac4b18329693820c8907d61037a",
+    "device/huawei/lya/ack/tee/lya-trustedcore-agent.h": "f505e6ff9d640365ce5625582edc6fa2cc8771ff4a261880bf71347f6cfd1ce3",
+    "device/huawei/lya/ack/tee/lya-trustedcore-mailbox.c": "ea67bee06b1b329164fe52a810f43a519dca4acac42b30ab6632803927fb2c9d",
+    "device/huawei/lya/ack/tee/lya-trustedcore-mailbox.h": "8fb9d95c0a3e5f78c79af5d5f10a12d317f42b47bad75caec462c62d7eedb4ce",
+    "work/kernel-ack-6.18/tee-port/wait-tests/include/linux/wait.h": "d9442c58114852c46e6a0a5ad6fac11b633ffee5bf740fc872ecc1976773e313",
+    "work/kernel-ack-6.18/tee-port/agent-tests/include/linux/types.h": "51c1cb67faa9efab0e3fdc22fa94569def64e53e50e79ffc74e9390132fbe954",
+    "work/kernel-ack-6.18/tee-port/agent-tests/include/linux/mutex.h": "fc948eabd14eb204a501e696118a8bb4d6651eb5de5bb15d523d44978efe05c9",
+    "work/kernel-ack-6.18/tee-port/agent-tests/include/linux/wait.h": "2852780eafa3751d216de8d17223abc8e0858690c9020863bbdb8b06a53849d9",
+    "work/kernel-ack-6.18/tee-port/agent-tests/include/linux/jiffies.h": "02cdcdd9b3c1672203aa8f7c7f806b8e3c1e8c57b35a7603003221734cba5c5d",
+    "work/kernel-ack-6.18/tee-port/agent-tests/include/linux/string.h": "306d80adea0cf3e88e60c759836487904972534dfc7344a290d71851ccde06e0",
+    "work/kernel-ack-6.18/tee-port/agent-tests/include/linux/errno.h": "4ee384515a4325315992e61dd957f0fa91f3858fe7c079de59f56edded51de86"
+  },
+  "sanitizers": [
+    "address",
+    "undefined",
+    "leak"
+  ],
+  "firmware_calls_made": false,
+  "hardware_tested": false,
+  "limits": [
+    "Wire oracle extracts registration/unregistration assignment blocks, not the complete legacy agent implementation.",
+    "Actual agent/mailbox sources run with pthread-backed kernel queue/mutex models and synthetic authorization, cache, firmware and agent data.",
+    "Legacy ioctl/mmap wrappers, real credential/file ownership policy and teecd/RPMB agent implementations are not installed.",
+    "Published-buffer failure pins ownership and poisons the service. Confirmed unregister does not authorize freeing still-mapped VMAs.",
+    "Daemon restart/rebinding is not enabled; published slots are not recycled."
+  ]
+}

@@ -1,0 +1,468 @@
+{
+  "status": "manual_hardware_video_transcription",
+  "video": "work/kernel-ack-6.18/paired-capture/boot.mkv",
+  "video_sha256": "e782362efabd0db67ea6960705e456a6d1881f01df833b06de272e4d8f15a308",
+  "video_seconds": 120.033,
+  "method": "Full-resolution MJPEG frames extracted by ffmpeg at specified seconds and rotated clockwise; field crops enlarged with nearest-neighbor for inspection. Each system page independently checked against a second occurrence21seconds earlier. No code or device access.",
+  "scope": "Only system pages1,3,5 (indices0,2,4); no GPR or table pages interpreted.",
+  "confidence": "high_manual_visual",
+  "caveats": [
+    "Transcription from camera images, not a binary memory dump.",
+    "MMFR2_reserved/MMFR3_reserved are initialized reserved fields; these are not actual hardware register reads.",
+    "Existing warning pixels remain between glyph rows; only the current white glyph rows were read.",
+    "Lowercase d can resemble4 in this font; compared adjacent4/d in TTBR0 and repeated frames."
+  ],
+  "pages": [
+    {
+      "page_number": 1,
+      "page_index": 0,
+      "left_slot": 0,
+      "right_slot": 1,
+      "status_left": 1,
+      "status_right": 1,
+      "evidence_seconds": [
+        50,
+        71
+      ],
+      "evidence_images": [
+        "work/kernel-ack-6.18/paired-capture/video-system/repeat-t050.png",
+        "work/kernel-ack-6.18/paired-capture/video-system/page1-t071.png"
+      ],
+      "fields": {
+        "magic": {
+          "left": "0x000000004c594143",
+          "right": "0x000000004c594143",
+          "confidence": "high"
+        },
+        "version": {
+          "left": "0x0000000000000001",
+          "right": "0x0000000000000001",
+          "confidence": "high"
+        },
+        "stage": {
+          "left": "0x0000000000000000",
+          "right": "0x0000000000000001",
+          "confidence": "high"
+        },
+        "CurrentEL": {
+          "left": "0x0000000000000004",
+          "right": "0x0000000000000004",
+          "confidence": "high"
+        },
+        "SPSel": {
+          "left": "0x0000000000000001",
+          "right": "0x0000000000000001",
+          "confidence": "high"
+        },
+        "DAIF": {
+          "left": "0x00000000000003c0",
+          "right": "0x00000000000003c0",
+          "confidence": "high"
+        },
+        "MIDR": {
+          "left": "0x00000000411fd050",
+          "right": "0x00000000411fd050",
+          "confidence": "high"
+        },
+        "MPIDR": {
+          "left": "0x0000000081000000",
+          "right": "0x0000000081000000",
+          "confidence": "high"
+        },
+        "SCTLR": {
+          "left": "0x0000000030d50838",
+          "right": "0x0000000030500800",
+          "confidence": "high"
+        },
+        "TCR": {
+          "left": "0x0000000000000000",
+          "right": "0x0000000000000000",
+          "confidence": "high"
+        },
+        "TTBR0": {
+          "left": "0x0000000000000000",
+          "right": "0x0000000000000000",
+          "confidence": "high"
+        },
+        "TTBR1": {
+          "left": "0x0000000000000000",
+          "right": "0x0000000000000000",
+          "confidence": "high"
+        },
+        "MAIR": {
+          "left": "0x0000000000000000",
+          "right": "0x0000000000000000",
+          "confidence": "high"
+        },
+        "VBAR": {
+          "left": "0x0000000000000000",
+          "right": "0x0000000000000000",
+          "confidence": "high"
+        },
+        "CPACR": {
+          "left": "0x0000000000000000",
+          "right": "0x0000000000000000",
+          "confidence": "high"
+        },
+        "MDSCR": {
+          "left": "0x0000000000000000",
+          "right": "0x0000000000000000",
+          "confidence": "high"
+        },
+        "MMFR0": {
+          "left": "0x0000000000101122",
+          "right": "0x0000000000101122",
+          "confidence": "high"
+        },
+        "MMFR1": {
+          "left": "0x0000000010212122",
+          "right": "0x0000000010212122",
+          "confidence": "high"
+        },
+        "MMFR2_reserved": {
+          "left": "0x0000000000000000",
+          "right": "0x0000000000000000",
+          "confidence": "high"
+        },
+        "MMFR3_reserved": {
+          "left": "0x0000000000000000",
+          "right": "0x0000000000000000",
+          "confidence": "high"
+        },
+        "SPSR": {
+          "left": "0x0000000000000000",
+          "right": "0x00000000000003c5",
+          "confidence": "high"
+        },
+        "ESR": {
+          "left": "0x0000000000000000",
+          "right": "0x0000000000000000",
+          "confidence": "high"
+        },
+        "ELR": {
+          "left": "0x0000000000000000",
+          "right": "0x00000000004772d0",
+          "confidence": "high"
+        },
+        "FAR": {
+          "left": "0x0000000000000000",
+          "right": "0x0000000000000000",
+          "confidence": "high"
+        },
+        "SP": {
+          "left": "0x0000000000000000",
+          "right": "0x00000000009eb000",
+          "confidence": "high"
+        },
+        "NZCV": {
+          "left": "0x0000000000000000",
+          "right": "0x0000000000000000",
+          "confidence": "high"
+        }
+      }
+    },
+    {
+      "page_number": 3,
+      "page_index": 2,
+      "left_slot": 5,
+      "right_slot": 1,
+      "status_left": 1,
+      "status_right": 1,
+      "evidence_seconds": [
+        56,
+        77
+      ],
+      "evidence_images": [
+        "work/kernel-ack-6.18/paired-capture/video-system/repeat-t056.png",
+        "work/kernel-ack-6.18/paired-capture/video-system/page3-t077.png"
+      ],
+      "fields": {
+        "magic": {
+          "left": "0x000000004c594143",
+          "right": "0x000000004c594143",
+          "confidence": "high"
+        },
+        "version": {
+          "left": "0x0000000000000001",
+          "right": "0x0000000000000001",
+          "confidence": "high"
+        },
+        "stage": {
+          "left": "0x0000000000000005",
+          "right": "0x0000000000000001",
+          "confidence": "high"
+        },
+        "CurrentEL": {
+          "left": "0x0000000000000004",
+          "right": "0x0000000000000004",
+          "confidence": "high"
+        },
+        "SPSel": {
+          "left": "0x0000000000000001",
+          "right": "0x0000000000000001",
+          "confidence": "high"
+        },
+        "DAIF": {
+          "left": "0x00000000000003c0",
+          "right": "0x00000000000003c0",
+          "confidence": "high"
+        },
+        "MIDR": {
+          "left": "0x00000000411fd050",
+          "right": "0x00000000411fd050",
+          "confidence": "high"
+        },
+        "MPIDR": {
+          "left": "0x0000000081000000",
+          "right": "0x0000000081000000",
+          "confidence": "high"
+        },
+        "SCTLR": {
+          "left": "0x0000000030500800",
+          "right": "0x0000000030500800",
+          "confidence": "high"
+        },
+        "TCR": {
+          "left": "0x0000000000000000",
+          "right": "0x0000000000000000",
+          "confidence": "high"
+        },
+        "TTBR0": {
+          "left": "0x0000000000000000",
+          "right": "0x0000000000000000",
+          "confidence": "high"
+        },
+        "TTBR1": {
+          "left": "0x0000000000000000",
+          "right": "0x0000000000000000",
+          "confidence": "high"
+        },
+        "MAIR": {
+          "left": "0x0000000000000000",
+          "right": "0x0000000000000000",
+          "confidence": "high"
+        },
+        "VBAR": {
+          "left": "0x0000000000000000",
+          "right": "0x0000000000000000",
+          "confidence": "high"
+        },
+        "CPACR": {
+          "left": "0x0000000000000000",
+          "right": "0x0000000000000000",
+          "confidence": "high"
+        },
+        "MDSCR": {
+          "left": "0x0000000000000000",
+          "right": "0x0000000000000000",
+          "confidence": "high"
+        },
+        "MMFR0": {
+          "left": "0x0000000000101122",
+          "right": "0x0000000000101122",
+          "confidence": "high"
+        },
+        "MMFR1": {
+          "left": "0x0000000010212122",
+          "right": "0x0000000010212122",
+          "confidence": "high"
+        },
+        "MMFR2_reserved": {
+          "left": "0x0000000000000000",
+          "right": "0x0000000000000000",
+          "confidence": "high"
+        },
+        "MMFR3_reserved": {
+          "left": "0x0000000000000000",
+          "right": "0x0000000000000000",
+          "confidence": "high"
+        },
+        "SPSR": {
+          "left": "0x0000000000000000",
+          "right": "0x00000000000003c5",
+          "confidence": "high"
+        },
+        "ESR": {
+          "left": "0x0000000000000000",
+          "right": "0x0000000000000000",
+          "confidence": "high"
+        },
+        "ELR": {
+          "left": "0x0000000000000000",
+          "right": "0x00000000004772d0",
+          "confidence": "high"
+        },
+        "FAR": {
+          "left": "0x0000000000000000",
+          "right": "0x0000000000000000",
+          "confidence": "high"
+        },
+        "SP": {
+          "left": "0x00000000009eb000",
+          "right": "0x00000000009eb000",
+          "confidence": "high"
+        },
+        "NZCV": {
+          "left": "0x0000000080000000",
+          "right": "0x0000000000000000",
+          "confidence": "high"
+        }
+      }
+    },
+    {
+      "page_number": 5,
+      "page_index": 4,
+      "left_slot": 2,
+      "right_slot": 6,
+      "status_left": 1,
+      "status_right": 1,
+      "evidence_seconds": [
+        62,
+        83
+      ],
+      "evidence_images": [
+        "work/kernel-ack-6.18/paired-capture/video-system/repeat-t062.png",
+        "work/kernel-ack-6.18/paired-capture/video-system/page5-t083.png"
+      ],
+      "fields": {
+        "magic": {
+          "left": "0x000000004c594143",
+          "right": "0x000000004c594143",
+          "confidence": "high"
+        },
+        "version": {
+          "left": "0x0000000000000001",
+          "right": "0x0000000000000001",
+          "confidence": "high"
+        },
+        "stage": {
+          "left": "0x0000000000000002",
+          "right": "0x0000000000000006",
+          "confidence": "high"
+        },
+        "CurrentEL": {
+          "left": "0x0000000000000004",
+          "right": "0x0000000000000004",
+          "confidence": "high"
+        },
+        "SPSel": {
+          "left": "0x0000000000000001",
+          "right": "0x0000000000000001",
+          "confidence": "high"
+        },
+        "DAIF": {
+          "left": "0x00000000000003c0",
+          "right": "0x00000000000003c0",
+          "confidence": "high"
+        },
+        "MIDR": {
+          "left": "0x00000000411fd050",
+          "right": "0x00000000411fd050",
+          "confidence": "high"
+        },
+        "MPIDR": {
+          "left": "0x0000000081000000",
+          "right": "0x0000000081000000",
+          "confidence": "high"
+        },
+        "SCTLR": {
+          "left": "0x0000000030500800",
+          "right": "0x0000000030500800",
+          "confidence": "high"
+        },
+        "TCR": {
+          "left": "0x00000032b5593519",
+          "right": "0x00000032b5593519",
+          "confidence": "high"
+        },
+        "TTBR0": {
+          "left": "0x00000000004d0000",
+          "right": "0x00000000004d0000",
+          "confidence": "high"
+        },
+        "TTBR1": {
+          "left": "0x00000000004e4000",
+          "right": "0x00000000004e4000",
+          "confidence": "high"
+        },
+        "MAIR": {
+          "left": "0x000000040044ffff",
+          "right": "0x000000040044ffff",
+          "confidence": "high"
+        },
+        "VBAR": {
+          "left": "0x00000000000b4800",
+          "right": "0x00000000000b4800",
+          "confidence": "high"
+        },
+        "CPACR": {
+          "left": "0x0000000000000000",
+          "right": "0x0000000000000000",
+          "confidence": "high"
+        },
+        "MDSCR": {
+          "left": "0x0000000000001000",
+          "right": "0x0000000000001000",
+          "confidence": "high"
+        },
+        "MMFR0": {
+          "left": "0x0000000000101122",
+          "right": "0x0000000000101122",
+          "confidence": "high"
+        },
+        "MMFR1": {
+          "left": "0x0000000010212122",
+          "right": "0x0000000010212122",
+          "confidence": "high"
+        },
+        "MMFR2_reserved": {
+          "left": "0x0000000000000000",
+          "right": "0x0000000000000000",
+          "confidence": "high"
+        },
+        "MMFR3_reserved": {
+          "left": "0x0000000000000000",
+          "right": "0x0000000000000000",
+          "confidence": "high"
+        },
+        "SPSR": {
+          "left": "0x00000000000003c5",
+          "right": "0x00000000000003c5",
+          "confidence": "high"
+        },
+        "ESR": {
+          "left": "0x0000000000000000",
+          "right": "0x0000000000000000",
+          "confidence": "high"
+        },
+        "ELR": {
+          "left": "0x00000000004772d0",
+          "right": "0x00000000004772d0",
+          "confidence": "high"
+        },
+        "FAR": {
+          "left": "0x0000000000000000",
+          "right": "0x0000000000000000",
+          "confidence": "high"
+        },
+        "SP": {
+          "left": "0x00000000009eb000",
+          "right": "0x00000000009eb000",
+          "confidence": "high"
+        },
+        "NZCV": {
+          "left": "0x0000000080000000",
+          "right": "0x0000000080000000",
+          "confidence": "high"
+        }
+      }
+    }
+  ],
+  "key_findings": [
+    "Entry SCTLR=0x30d50838; immediately after initial SCTLR write=0x30500800.",
+    "SCTLR is unchanged between initial-write snapshot(slot5) and post-ERET snapshot(slot1).",
+    "All displayed architectural system registers are unchanged between pre-enable(slot2) and rejected-enable(slot6); only stage metadata differs.",
+    "At pre-enable/rejected, SCTLR remains0x30500800, TCR=0x32b5593519, TTBR0=0x4d0000, TTBR1=0x4e4000, MAIR=0x40044ffff, VBAR=0xb4800.",
+    "Across slot5\u2192slot1, SPSR0\u21920x3c5 and ELR0\u21920x4772d0 reflect intervening setup writes; NZCV0x80000000\u21920 is consistent with ERET restoring the configured PSTATE. DAIF remains0x3c0. This does not attribute all changes to ERET itself."
+  ]
+}

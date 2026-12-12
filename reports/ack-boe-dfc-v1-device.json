@@ -1,0 +1,88 @@
+{
+  "status": "native_d2_dfc_rgb_initialization_device_verified",
+  "boot_id": "8dead2dd-6048-4461-bc74-08a36f100279",
+  "kernel_build_id": "2f1760f6d7069f2f8575a55861aefe1ae682ab8f",
+  "kernel_sha256": "39e676901c7d20bb7fd5ece0b1ce5f9468f8dbe5a88ed77ea89cc32008ec8e97",
+  "kernel_notes_sha256": "c75a2a13491bd4cd88983da30a6b529442db1970ad27158c4a5f728c780a8c99",
+  "boot_report": "reports/user-android17-261118120447534825.json",
+  "default": "LYA_DFC follows LYA_MCTL_ROUTE then LYA_DPP_DBUF default1; 0 disables. Accepted trial explicitly selected1; default changed afterward without runtime C changes.",
+  "source_comparison": [
+    "Execute actual HarmonyOS4 and EMUI9 DFC constructors and register writers with actual enums/registers and zero initial software state. Four full-screen1440x3120 RGB format cases produce identical ten-write packets.",
+    "Physical D2 DFC at DSS+0x50100. DISP_SIZE0x059f0c2f, PIX_IN_NUM0, zero clip/padding/dither, clip enable1, module enable1 and BITEXT_CTL3. Format bytes ARGB0x8c, XRGB0x8a, ABGR0x1a, XBGR0x18 match existing direct format mapping.",
+    "New source conditionally suppresses bit expansion when csc_needed=false. Actual online composition initializer sets the third flag csc_needed=true; compile its actual flag struct and pin initializer input. This online result agrees with old source."
+  ],
+  "ownership_and_behavior": [
+    "Reuse existing D2 register mapping and MCTL owner. Existing stopped/drained LDI, IRQ gate, commit mutex and DSS power/clock/voltage leases guard initialization. No channel reset is issued while RDMA/memory-interface setup remains inherited.",
+    "Validate current DFC/RDMA pair, take/check MCTL mutex, select channel programming reads, write/read back all ten fields, restore active reads and verify mutex release. Fixed geometry/clipping/padding/expansion no longer depends on retained values.",
+    "First completed frame uses existing MCTL pipeline flush. After fresh successful NoC drain, check nine fixed fields and current DFC/RDMA pair. Permit all four supported RGB pairs because the first direct frame may change format. Sticky uncertainty retains buffers/resources."
+  ],
+  "host_validation": [
+    "Both actual source packets match native profile across all four RGB formats. Tests cover repair from missing geometry, dynamic format switch before first active check, stale active bank, dropped ten writes, active-field corruption, invalid format pairs, programming-view selection/restoration failures, mutex acquisition/release, readiness and sticky no-replay.",
+    "Existing panel fresh-drain guard, overlay staging/restoration and dependency rejection, direct-present ordering, ULPS, shell syntax and diff checks pass.24-job calibrated build, calibration comparison, full flash readback/reference restoration and protected persistent handoff pass."
+  ],
+  "device_validation": [
+    "Camera contact inspected: two dark intervals return to Settings; scrolling changes visible rows. Lit-start checked, brightness1003->0->1003 twice. SurfaceFlinger3118 unchanged, taint0. Startup and both wakes pass programming and completed-frame/fresh-drain DFC checks.",
+    "Root, boot UUID/kernel notes and Android boot_completed1 rechecked. Wi-Fi192.168.5.108, ping1.1.1.1 returned1/1 with0% loss. No captured DFC/pipeline/DRM kernel-fault signatures."
+  ],
+  "limitations": [
+    "Hardware evidence covers Android UI formats observed on this trial, not explicit four-format hardware test patterns. Other formats, YUV, crop/scaling, blending and multiple planes are not enabled by this change.",
+    "RDMA and memory-interface cold setup, full DSS reset and releasable resources remain incomplete. No injected state-loss or complete cold-reset success is claimed. USB/UFS PM guards remain; integrated connected-WLAN suspend/recovery and final corruption/stutter acceptance remain open."
+  ],
+  "inputs": {
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/overlay/hisi_dss_dfc.c": "1bfb14f5590c49f21b5e3be5fce74e4b1ace452c3fe7ea54ada2fe4d66c12ca1",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/overlay/hisi_dss_tool.c": "a4226d4d4bed7369f1115e12e7957f66343186d34b51a2f5cf56264495d46c54",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_dss_enum.h": "4b077ad16012a2910c47b03d04760e90738cbe7409e0a4df86e2d5d83ed90697",
+    "work/reference/huawei-lya-harmony4/dfc-selected/Code_Opensource/kernel/drivers/hisi/ap/platform/kirin980/soc_dss_interface.h": "51eedcfdc744d98ffe71649a8f8555e7f38d7e39bd8ed5b37d09adb7c0c3a09e",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/overlay/hisi_overlay_utils_struct.h": "9647fea8af479dfb924c9e207655d9c9eb0d088a36ddc072847e61dd6305d417",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_overlay_online.c": "9fdbd36e228105a559de6d000d5f28d93817921ba0182af10143ca19c1fb1977",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_overlay_utils.c": "09db90a8dbf5d75e9e9b2386d30fcb80ce3b33556ecdac0b481a86a1e2feb93f",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_dss.h": "d90a5d14bb46bfdb309d4fe71d37e1a0b15f67e7e684c91595e8e37db92830d4",
+    "work/kernel/source/drivers/hisi/ap/platform/kirin980/soc_dss_interface.h": "c6462025bf21cdf6d2abc5b0d000cb36a567336f93b8e4d3a820555f3a02776d",
+    "device/huawei/lya/ack/display/lya-boe-dfc.h": "78edcbada3204e7c62ba3f15ade804926fec952c3ea52bc4b6260da461844123",
+    "device/huawei/lya/ack/display/lya-dss-panel.inc": "8c9271d9110093dfd8e64374e56d92f80a9813b8a646b3ecd234a04eaf8ed00f",
+    "scripts/analyze_ack_dfc_init.py": "5b867162062b1e359db86da5e12915ad801822295d7b752cbcc12a776653dc63",
+    "scripts/analyze_ack_hiace_init.py": "917083513bbb7bf1d56e824cc28862c5a4535045120abba688797d6709685afc",
+    "scripts/test_ack_boe_dfc.py": "9a404bd92c937bf96e220542083615e80f43e59e0864ff2736bc4134c4d66b10",
+    "scripts/ack_unified_display_overlay.py": "d6294b4ed2900c56a24cc4f8da901bbc05690b64becd3b9e15b0c7c9dbbe7981",
+    "scripts/build_ack_unified_kernel.sh": "68582eba171dcb1d02740eb353acd6a906039ab27f25cbe289e2754c5e33274d",
+    "scripts/build_ack_wifi_kbuild_check.sh": "095fedb4afec81ce68a581293e8a30edfdd7dbf114d0d0fd94618296177dc02b",
+    "scripts/test_ack_unified_display_overlay.py": "d3c9aeebad89dd9605660ad5d4eb259bb5f6a9fb410275e26fa4c3ecaf4617db"
+  },
+  "reference_return": {
+    "status": "verified_without_physical_assistance_or_host_reset",
+    "boot_id": "d0bc5050-2bae-448d-8342-e51b4b621590",
+    "root_uid": 0,
+    "boot_completed": 1,
+    "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+    "full_kernel_ramdisk_hashes": "matched",
+    "battery_capacity_percent": 100,
+    "battery_temperature_c": 34.0
+  },
+  "evidence": {
+    "reports/user-android17-261118120447534825.json": "7b47391945298b87b8978d3c6a8227c31183c445e29245044704dc033e05543f",
+    "work/lya-wifi-private-build/user-261118120447534825-manifest.json": "4cb67ad3ad46652ce0596a94f31e5d54adf5a15f69bf910eace40e0c4ee0b78a",
+    "work/display-reliability/dfc/android-ready.txt": "887306719a768c43beb68e7b00bfdcaee41bbf26147b85ac83d4203f5718d51b",
+    "work/display-reliability/dfc/android-start.log": "862e7971c9b5778e9cc66d933969c602f03c089673dcb2df4a1fc8c10547cba1",
+    "work/display-reliability/dfc/contact.jpg": "59b5baa55a76180d752cb887a86e432d95bd00fda2eaa5a9e2086a3e0b154b5d",
+    "work/display-reliability/dfc/cycles.mkv": "2848b03b6fe520ff27b98a9d5fb1a1919e7f1a705f0724fd33cd7123618af142",
+    "work/display-reliability/dfc/cycles.mkv.capture.json": "1b5ec9f05c63cc5c3b949078cc536f24f068bbf36d4e6769fdb36f6513d47a6c",
+    "work/display-reliability/dfc/cycles.mkv.helper.log": "1bf334b615cf8e0460534552db278968531828dd2dfb056584e199ee53f7c12f",
+    "work/display-reliability/dfc/cycles.sh": "f6757ac16d8a3aa09b95ee7251d0d2971f4f1a928f46172b9e681f521a68bbd1",
+    "work/display-reliability/dfc/cycles.txt": "095e57d669b90e16a5ea10ac8f88baf6cdd1d96faa79d07b9f865eea12f2dd55",
+    "work/display-reliability/dfc/final-staging-tests.txt": "3641094ed65ebed5be12e6e88d5c16b63fbd9321745e40885d08dd6f20523868",
+    "work/display-reliability/dfc/host-tests.txt": "85e1880e234656c6be97f28bbb02c10c1dd5ee8e3788a48785ef83a87e904d5d",
+    "work/display-reliability/dfc/initial-android-dmesg.txt": "f044f0669758bc8e3e9746590d5b6f246687fda359c487e10108d1046b1228d5",
+    "work/display-reliability/dfc/initial-dmesg.txt": "25083178475c46306b91f723e0cc204f9480cdaec2d2371db4b3f7933a3273aa",
+    "work/display-reliability/dfc/initial-identity.txt": "dc4cf6581e6a6172b1d6fafc4ea07f3b49c15fe00c2c2132dcdb7dbb11dead89",
+    "work/display-reliability/dfc/initial-notes.bin": "c75a2a13491bd4cd88983da30a6b529442db1970ad27158c4a5f728c780a8c99",
+    "work/display-reliability/dfc/post-dmesg.txt": "825a67e3a76e02f261faa807567c6ff63322b26f843c61811e1840ff6b46ffd4",
+    "work/display-reliability/dfc/post.sh": "34837ffeb2b784f773c9cbf776d24e97ebb5fc66053b48b99b73cebbb8985257",
+    "work/display-reliability/dfc/post.txt": "c8c5cdebca2b7b14e2f9120f8f778bcf0595c8906d239d07e0dd0eb698007c89",
+    "work/display-reliability/dfc/prepare.sh": "cbe87298834afe5c49c509b6cbc5b8e190a8e2d8a2e204d36fe4bae234dda259",
+    "work/display-reliability/dfc/prepare.txt": "c26d8865505d9fbafa416c9a415675e3413976e9edd710c057fa2b099ac8fa83",
+    "work/display-reliability/dfc/reference-return.txt": "d6e697596ddd9b193798c38a40ad5519488a2d0907b02cc04f2d30a9d23e4e3f",
+    "work/display-reliability/dfc/return.sh": "83cf9fb550bc3af84c7aa73a4b6ce058159c72b239a3f2a01be308adc576960e",
+    "work/display-reliability/dfc/return.txt": "8bc6b3bbd462ce9e13c8bcb1e7bdd7190a4116393b50fbce7cf39b93139a81aa",
+    "work/display-reliability/dfc/source-traces.json": "261e638e7d23e732b1bc7a577752ed3864854edf06158ab54743f337f4f5a7b7"
+  }
+}

@@ -1,0 +1,719 @@
+{
+  "status": "independent_manual_optical_review_complete",
+  "review_scope": "Early observation-only ACK USB/PMIC logs; no device/camera/build/source modifications.",
+  "video": {
+    "path": "work/kernel-ack-6.18/usb-observe-device/boot.mkv",
+    "sha256": "f2c70dd3a3f9651430fd9f13c296332192a2f4a15117e9ea7ee971952a73ccbf",
+    "bytes": 1661630601,
+    "codec": "mjpeg",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "duration_seconds": 120.032,
+    "start_time_seconds": 0.0
+  },
+  "artifact_context": {
+    "manifest": "artifacts/kernel-ack-usb-test-7b604aa7f574/manifest.json",
+    "manifest_sha256": "64282d4182be5a080bf55cb70e64793cb0ab0a90ad62b4d1c2d4944baac63e05",
+    "attribution": "Parent flash context identifies this artifact; video alone does not verify a partition hash."
+  },
+  "extraction": {
+    "overview": "ffmpeg -ss 26 -t 5 -i boot.mkv -vf fps=10,transpose=clock -fps_mode passthrough early-%03d.png",
+    "detail": "ffmpeg -ss 26.72 -t 0.16 -i boot.mkv -vf transpose=clock -fps_mode passthrough pmic-detail-%02d.png",
+    "overview_time_rule": "Output index n corresponds approximately to26+(n-1)/10 seconds; fps sampling is not an exact original packet timestamp claim.",
+    "png": "Lossless decoded frames, rotated clockwise. No super-resolution or generated text.",
+    "crops": {
+      "raw-a": "early-006.png crop720:740:300:1000; integer2x nearest-neighbor display scaling",
+      "raw-b": "early-006.png crop720:450:300:350; integer2x nearest-neighbor display scaling",
+      "pmic": "early-008.png crop720:300:300:900; integer2x nearest-neighbor display scaling",
+      "decoded": "early-007.png crop720:650:300:700; integer2x nearest-neighbor display scaling"
+    }
+  },
+  "pmic": {
+    "device": "hi6421v700-usb-regulator 0-09",
+    "kernel_timestamp": "2.382374",
+    "lcd_rows": [
+      1221,
+      1222,
+      1223
+    ],
+    "ctrl_hex": "03",
+    "vsel_hex": "06",
+    "enabled_reported": 1,
+    "programmed_voltage_uV_reported": 3200000,
+    "exact_message_joined": "LDO23 ctrl=0x3 vsel=0x6 enabled=1 voltage=3200000uV",
+    "voltage_scope": "Driver-decoded selector value, not a measured physical rail voltage.",
+    "observation_message": "observation only; regulator not registered",
+    "observation_rows": [
+      1224,
+      1225
+    ],
+    "probe_return": 0,
+    "probe_elapsed_us": 12106,
+    "probe_rows": [
+      1226,
+      1227
+    ],
+    "confidence": "high_manual_visual",
+    "best_frame": "pmic-detail-02.png"
+  },
+  "secure_spmi": {
+    "message": "secure SPMI read-only",
+    "rows": [
+      1228,
+      1229
+    ],
+    "probe_return": 0,
+    "probe_elapsed_us": 21887,
+    "probe_rows": [
+      1230,
+      1231
+    ],
+    "driver_init_return": 0,
+    "driver_init_elapsed_us": 26742,
+    "confidence": "high_manual_visual",
+    "best_frame": "pmic-detail-02.png"
+  },
+  "usb_audit": {
+    "initial_message": "LYA_USB_STATE v1 read-only; no USB enable",
+    "initial_rows": [
+      1115,
+      1116,
+      1117
+    ],
+    "raw_register_rows": [
+      {
+        "bank": "CRG",
+        "offset_hex": "008",
+        "value_hex": "21fffc44",
+        "lcd_row": 1119,
+        "confidence": "high_manual_visual",
+        "frame": "early-006.png"
+      },
+      {
+        "bank": "CRG",
+        "offset_hex": "00c",
+        "value_hex": "3dfffe4f",
+        "lcd_row": 1121,
+        "confidence": "high_manual_visual",
+        "frame": "early-006.png"
+      },
+      {
+        "bank": "CRG",
+        "offset_hex": "048",
+        "value_hex": "0060e868",
+        "lcd_row": 1123,
+        "confidence": "high_manual_visual",
+        "frame": "early-006.png"
+      },
+      {
+        "bank": "CRG",
+        "offset_hex": "04c",
+        "value_hex": "48612860",
+        "lcd_row": 1125,
+        "confidence": "high_manual_visual",
+        "frame": "early-006.png"
+      },
+      {
+        "bank": "CRG",
+        "offset_hex": "098",
+        "value_hex": "6a4f55fc",
+        "lcd_row": 1127,
+        "confidence": "high_manual_visual",
+        "frame": "early-006.png"
+      },
+      {
+        "bank": "CRG",
+        "offset_hex": "0ac",
+        "value_hex": "00002101",
+        "lcd_row": 1129,
+        "confidence": "high_manual_visual",
+        "frame": "early-006.png"
+      },
+      {
+        "bank": "CRG",
+        "offset_hex": "14c",
+        "value_hex": "fdfce72f",
+        "lcd_row": 1131,
+        "confidence": "high_manual_visual",
+        "frame": "early-006.png"
+      },
+      {
+        "bank": "CRG",
+        "offset_hex": "404",
+        "value_hex": "00000000",
+        "lcd_row": 1133,
+        "confidence": "high_manual_visual",
+        "frame": "early-006.png"
+      },
+      {
+        "bank": "SC",
+        "offset_hex": "008",
+        "value_hex": "170000a0",
+        "lcd_row": 1135,
+        "confidence": "high_manual_visual",
+        "frame": "early-006.png"
+      },
+      {
+        "bank": "SC",
+        "offset_hex": "1b8",
+        "value_hex": "01fbfb4f",
+        "lcd_row": 1137,
+        "confidence": "high_manual_visual",
+        "frame": "early-006.png"
+      },
+      {
+        "bank": "SC",
+        "offset_hex": "1bc",
+        "value_hex": "003be34f",
+        "lcd_row": 1139,
+        "confidence": "high_manual_visual",
+        "frame": "early-006.png"
+      },
+      {
+        "bank": "SC",
+        "offset_hex": "264",
+        "value_hex": "0000803f",
+        "lcd_row": 1141,
+        "confidence": "high_manual_visual",
+        "frame": "early-006.png"
+      },
+      {
+        "bank": "SC",
+        "offset_hex": "43c",
+        "value_hex": "00000002",
+        "lcd_row": 1143,
+        "confidence": "high_manual_visual",
+        "frame": "early-006.png"
+      },
+      {
+        "bank": "SC",
+        "offset_hex": "600",
+        "value_hex": "00000364",
+        "lcd_row": 1145,
+        "confidence": "high_manual_visual",
+        "frame": "early-006.png"
+      },
+      {
+        "bank": "SC",
+        "offset_hex": "604",
+        "value_hex": "00e96bd9",
+        "lcd_row": 1147,
+        "confidence": "high_manual_visual",
+        "frame": "early-006.png"
+      },
+      {
+        "bank": "SC",
+        "offset_hex": "608",
+        "value_hex": "00000000",
+        "lcd_row": 1149,
+        "confidence": "high_manual_visual",
+        "frame": "early-006.png"
+      },
+      {
+        "bank": "SC",
+        "offset_hex": "60c",
+        "value_hex": "00011e10",
+        "lcd_row": 1151,
+        "confidence": "high_manual_visual",
+        "frame": "early-006.png"
+      },
+      {
+        "bank": "SC",
+        "offset_hex": "618",
+        "value_hex": "00000000",
+        "lcd_row": 1153,
+        "confidence": "high_manual_visual",
+        "frame": "early-006.png"
+      },
+      {
+        "bank": "PC",
+        "offset_hex": "010",
+        "value_hex": "00000000",
+        "lcd_row": 1155,
+        "confidence": "high_manual_visual",
+        "frame": "early-006.png"
+      },
+      {
+        "bank": "PC",
+        "offset_hex": "064",
+        "value_hex": "30118079",
+        "lcd_row": 1157,
+        "confidence": "high_manual_visual",
+        "frame": "early-007.png"
+      }
+    ],
+    "raw_row_count": 20,
+    "decoded_observed": {
+      "boot_ref": "ABB",
+      "combo_mux": 0,
+      "usb2_mux": 0,
+      "tcxo_gate": 0,
+      "ABB_votes_AP": 0,
+      "ABB_votes_LPM3": 1,
+      "SIDDQ": 0,
+      "VREGBYPASS": 1,
+      "USB2_resetn": 0,
+      "ASP_owner": 0
+    },
+    "decoded_rows": [
+      1159,
+      1160,
+      1162,
+      1163,
+      1165,
+      1167,
+      1169,
+      1170
+    ],
+    "decoded_best_frame": "early-007.png",
+    "unsampled_message": "PMIC gate/DVFS voltage not sampled",
+    "misc_message": "MISC skipped at 000",
+    "misc_row": 1175,
+    "misc_register_values_observed": {},
+    "guard_hex": [
+      "3dfffe4f",
+      "48612860",
+      "6a4f55fc"
+    ],
+    "guard_rows": [
+      1177,
+      1178
+    ],
+    "probe_return": 0,
+    "probe_elapsed_us": 154190,
+    "probe_rows": [
+      1179,
+      1180
+    ],
+    "driver_init_return": 0,
+    "driver_init_elapsed_us": 153049
+  },
+  "source_correlated_inferences": {
+    "source": "device/huawei/lya/ack/usb/lya-usb-clocks.c",
+    "sha256": "7b09f631e8af22634de3d5900240549e80e3094244a4e954f3f1db1448969b57",
+    "guard_bits": {
+      "HCLK_bit25": false,
+      "ACLK_REF_bits1_0": 0,
+      "MISC_reset_bits7_6": 192
+    },
+    "conclusion": "The logged guard fails the source access conditions, consistent with intentionally skipping all USB-MISC reads. This is an interpretation of observed guards, not an additional register sample."
+  },
+  "errors": {
+    "related_probe_errors_observed": [],
+    "bounded_claim": "The visible USB audit, PMIC and secure-SPMI probe returns are0. This is not an exhaustive claim that the entire kernel boot has no errors.",
+    "other_visible_warning": "Warning: unable to open an initial console.",
+    "other_warning_rows": [
+      1419,
+      1420
+    ]
+  },
+  "limitations": [
+    "No USB enumeration, active PHY reset release, mailbox13 voltage vote, or hardware spinlock protocol was tested by this observation boot.",
+    "No USB-MISC contents, PMIC ABB clock gate, or peripheral DVFS level was sampled.",
+    "Raw register samples and later decoded reads are not an atomic snapshot.",
+    "The initramfs prints a static no storage/USB drivers message, although DWC3 driver initcalls are visible; do not infer compiled driver absence from that static message.",
+    "Camera rolling refresh tears some unrelated rows; raw values above are transcribed only from intact readable rows.",
+    "This review does not independently verify restoration or current device state."
+  ],
+  "frame_proofs": [
+    {
+      "path": "work/kernel-ack-6.18/usb-observe-device/video-usb-review/early-005.png",
+      "sha256": "3b1a06511325e731257e7286e5b3408c1a49f432f78848bdb7bc609ee37fd75e",
+      "bytes": 2224577
+    },
+    {
+      "path": "work/kernel-ack-6.18/usb-observe-device/video-usb-review/early-006.png",
+      "sha256": "d0fa79a66c9f9889bf879e7cd555010e452d07b6af0ec1ce4a92a1232d62829c",
+      "bytes": 2380849
+    },
+    {
+      "path": "work/kernel-ack-6.18/usb-observe-device/video-usb-review/early-007.png",
+      "sha256": "d8fed646cbf073cdcd3236a49eccea6cced25d5717e64737ffcff6f9c3f71663",
+      "bytes": 2306565
+    },
+    {
+      "path": "work/kernel-ack-6.18/usb-observe-device/video-usb-review/early-008.png",
+      "sha256": "ac2c83f70dd86fb0bbbf76ddc2bcbb589839050a73ba7f87e751c00fd9b0cc4a",
+      "bytes": 2214423
+    },
+    {
+      "path": "work/kernel-ack-6.18/usb-observe-device/video-usb-review/early-009.png",
+      "sha256": "7494aa82dd8625c9adbead0bd5ca7dacb079c6e99496ffb926e0b7f4d4b7d103",
+      "bytes": 2187910
+    },
+    {
+      "path": "work/kernel-ack-6.18/usb-observe-device/video-usb-review/early-021.png",
+      "sha256": "13dcb3e04851f7078ba933512af1411017bae31e1b01529264aab1aa06b4e976",
+      "bytes": 2132746
+    },
+    {
+      "path": "work/kernel-ack-6.18/usb-observe-device/video-usb-review/pmic-detail-01.png",
+      "sha256": "3012fa96857c16a224d028908524a8ce614af330237a82c9251830554a21fc54",
+      "bytes": 2203216
+    },
+    {
+      "path": "work/kernel-ack-6.18/usb-observe-device/video-usb-review/pmic-detail-02.png",
+      "sha256": "43f2f640889ca2a3190b9b2fa7d1fd6ff906ddc702e466042156f0fbb1457f17",
+      "bytes": 2190424
+    },
+    {
+      "path": "work/kernel-ack-6.18/usb-observe-device/video-usb-review/raw-a.png",
+      "sha256": "f0b093609f2c3011c3ff25d278d21210efa3a637d162c5707eb2f9808d41e034",
+      "bytes": 1144792
+    },
+    {
+      "path": "work/kernel-ack-6.18/usb-observe-device/video-usb-review/raw-b.png",
+      "sha256": "310fa3b0554fb51e18262eef5fef068e1d7c84e5a616a281bed0539242cd70e7",
+      "bytes": 676247
+    },
+    {
+      "path": "work/kernel-ack-6.18/usb-observe-device/video-usb-review/decoded.png",
+      "sha256": "76bb3bb3c03754f348440e57a8ec51b59edc3608a3688eba285e26fdc068a465",
+      "bytes": 942319
+    },
+    {
+      "path": "work/kernel-ack-6.18/usb-observe-device/video-usb-review/pmic.png",
+      "sha256": "7998de1957f8a42c82ebf3d49313c0f37b6e3cf16cf2c12e810b05a7b972033a",
+      "bytes": 430745
+    }
+  ],
+  "late_userspace_review": {
+    "status": "independent_visual_confirmation_of_diagnostic_userspace_and_late_heartbeats",
+    "scope": "Read-only inspection of saved video and stills. No device/camera action, source change, flash or reset. Selected frames were visually read; this is not exhaustive video/log transcription.",
+    "video": {
+      "path": "work/kernel-ack-6.18/usb-observe-device/boot.mkv",
+      "bytes": 1661630601,
+      "sha256": "f2c70dd3a3f9651430fd9f13c296332192a2f4a15117e9ea7ee971952a73ccbf",
+      "duration_seconds": "120.032000",
+      "codec": "mjpeg",
+      "encoded_resolution": [
+        1920,
+        1080
+      ],
+      "time_base": "1/1000",
+      "start_time_seconds": "0.000000",
+      "reported_average_frame_rate": "30/1"
+    },
+    "existing_parent_stills": [
+      {
+        "path": "work/kernel-ack-6.18/usb-observe-device/at110.jpg",
+        "bytes": 389209,
+        "sha256": "8dab9913ba0fa40effbed224dd3ac99ad961485fe79ae5475c832934aed03091",
+        "requested_seek_seconds_from_filename": 110,
+        "exact_source_pts": null,
+        "limitation": "The filename/request alone does not establish exact decoded source PTS. The extraction command/metadata for this pre-existing JPEG was not independently recovered.",
+        "last_visible_heartbeat_uptime_seconds": "82.948068"
+      },
+      {
+        "path": "work/kernel-ack-6.18/usb-observe-device/at119.jpg",
+        "bytes": 389285,
+        "sha256": "30745aefc0425e8359e755cf06619507ba3e6d4b202a5f341eb105e20bd789d7",
+        "requested_seek_seconds_from_filename": 119,
+        "exact_source_pts": null,
+        "limitation": "The filename/request alone does not establish exact decoded source PTS. The extraction command/metadata for this pre-existing JPEG was not independently recovered.",
+        "last_visible_heartbeat_uptime_seconds": "92.952947"
+      }
+    ],
+    "independent_extraction": {
+      "method": "ffmpeg -copyts -ss REQUEST -i boot.mkv -an -vf transpose=clock,showinfo -frames:v1 -fps_mode passthrough OUTPUT.png",
+      "source_pts_origin": "First decoded showinfo record in each one-frame extraction, with original timestamps retained by-copyts; source ticks interpreted using1/1000 time base.",
+      "requested_vs_actual_examples": [
+        {
+          "requested_seconds": "110.0",
+          "source_pts_seconds": "110.003",
+          "source_pts_ticks": 110003
+        },
+        {
+          "requested_seconds": "119.0",
+          "source_pts_seconds": "119.039",
+          "source_pts_ticks": 119039
+        },
+        {
+          "requested_seconds": "23.68",
+          "source_pts_seconds": "23.712",
+          "source_pts_ticks": 23712
+        },
+        {
+          "requested_seconds": "23.72",
+          "source_pts_seconds": "23.752",
+          "source_pts_ticks": 23752
+        }
+      ],
+      "frames": [
+        {
+          "requested_seek_seconds": 26.5,
+          "source_pts_ticks": 26512,
+          "source_pts_seconds": "26.512",
+          "time_base": "1/1000",
+          "output": "work/kernel-ack-6.18/usb-observe-device/late-userspace-review/at-26_5.png",
+          "showinfo": "[Parsed_showinfo_1 @ 0x7fea88003ec0] n:   0 pts:  26512 pts_time:26.512  duration:     33 duration_time:0.033   fmt:yuvj420p cl:center sar:1/1 s:1080x1920 i:P iskey:1 type:I checksum:621A2EB2 plane_checksum:[A58EE54A 67525413 C46EF537] mean:[39 130 127] stdev:[72.0 3.8 3.3]",
+          "path": "work/kernel-ack-6.18/usb-observe-device/late-userspace-review/at-26_5.png",
+          "bytes": 2380849,
+          "sha256": "d0fa79a66c9f9889bf879e7cd555010e452d07b6af0ec1ce4a92a1232d62829c"
+        },
+        {
+          "requested_seek_seconds": 27.0,
+          "source_pts_ticks": 27032,
+          "source_pts_seconds": "27.032",
+          "time_base": "1/1000",
+          "output": "work/kernel-ack-6.18/usb-observe-device/late-userspace-review/at-27_0.png",
+          "showinfo": "[Parsed_showinfo_1 @ 0x7fd97c003ec0] n:   0 pts:  27032 pts_time:27.032  duration:     33 duration_time:0.033   fmt:yuvj420p cl:center sar:1/1 s:1080x1920 i:P iskey:1 type:I checksum:BA7BB4D7 plane_checksum:[83B556C2 65990E69 FD2B4FAC] mean:[33 130 126] stdev:[66.5 3.6 3.5]",
+          "path": "work/kernel-ack-6.18/usb-observe-device/late-userspace-review/at-27_0.png",
+          "bytes": 2234382,
+          "sha256": "2eff5f04ec807639781b48f396b9742d8e529cb99c7b6b2f06610440c604312c"
+        },
+        {
+          "requested_seek_seconds": 27.5,
+          "source_pts_ticks": 27512,
+          "source_pts_seconds": "27.512",
+          "time_base": "1/1000",
+          "output": "work/kernel-ack-6.18/usb-observe-device/late-userspace-review/at-27_5.png",
+          "showinfo": "[Parsed_showinfo_1 @ 0x7f1c20003ec0] n:   0 pts:  27512 pts_time:27.512  duration:     33 duration_time:0.033   fmt:yuvj420p cl:center sar:1/1 s:1080x1920 i:P iskey:1 type:I checksum:35D1BFF9 plane_checksum:[A44E5E48 91293548 4A612C69] mean:[31 129 127] stdev:[65.6 3.4 3.1]",
+          "path": "work/kernel-ack-6.18/usb-observe-device/late-userspace-review/at-27_5.png",
+          "bytes": 2141241,
+          "sha256": "be9a6fdac6ac87af166fa202c4a1bef1328316d5373823b1dcae0bd5371ed589"
+        },
+        {
+          "requested_seek_seconds": 28.0,
+          "source_pts_ticks": 28032,
+          "source_pts_seconds": "28.032",
+          "time_base": "1/1000",
+          "output": "work/kernel-ack-6.18/usb-observe-device/late-userspace-review/at-28_0.png",
+          "showinfo": "[Parsed_showinfo_1 @ 0x7fac48003ec0] n:   0 pts:  28032 pts_time:28.032  duration:     33 duration_time:0.033   fmt:yuvj420p cl:center sar:1/1 s:1080x1920 i:P iskey:1 type:I checksum:50A12F8E plane_checksum:[0F359097 17831096 05CE8E52] mean:[31 129 127] stdev:[66.0 3.3 2.9]",
+          "path": "work/kernel-ack-6.18/usb-observe-device/late-userspace-review/at-28_0.png",
+          "bytes": 2132746,
+          "sha256": "13dcb3e04851f7078ba933512af1411017bae31e1b01529264aab1aa06b4e976"
+        },
+        {
+          "requested_seek_seconds": 110.0,
+          "source_pts_ticks": 110003,
+          "source_pts_seconds": "110.003",
+          "time_base": "1/1000",
+          "output": "work/kernel-ack-6.18/usb-observe-device/late-userspace-review/at-110_0.png",
+          "showinfo": "[Parsed_showinfo_1 @ 0x7f6dfc003ec0] n:   0 pts: 110003 pts_time:110.003 duration:     33 duration_time:0.033   fmt:yuvj420p cl:center sar:1/1 s:1080x1920 i:P iskey:1 type:I checksum:2DEE4CE1 plane_checksum:[C9739414 BBFC0913 74CAAFAB] mean:[32 129 127] stdev:[66.6 3.2 2.9]",
+          "path": "work/kernel-ack-6.18/usb-observe-device/late-userspace-review/at-110_0.png",
+          "bytes": 2241757,
+          "sha256": "9717e56bc55a2aef87aa0c125147f59be668b74f30fcc48073d3b1ee2322a071"
+        },
+        {
+          "requested_seek_seconds": 119.0,
+          "source_pts_ticks": 119039,
+          "source_pts_seconds": "119.039",
+          "time_base": "1/1000",
+          "output": "work/kernel-ack-6.18/usb-observe-device/late-userspace-review/at-119_0.png",
+          "showinfo": "[Parsed_showinfo_1 @ 0x7fd510003ec0] n:   0 pts: 119039 pts_time:119.039 duration:     33 duration_time:0.033   fmt:yuvj420p cl:center sar:1/1 s:1080x1920 i:P iskey:1 type:I checksum:56AA8003 plane_checksum:[1D188637 D0932DAA F46ACC13] mean:[31 129 127] stdev:[65.6 3.4 3.2]",
+          "path": "work/kernel-ack-6.18/usb-observe-device/late-userspace-review/at-119_0.png",
+          "bytes": 2265227,
+          "sha256": "17ccc60d176227ec718843390415bad0d54e43bc82d98f61f9255d43ec4ffe0d"
+        },
+        {
+          "requested_seek_seconds": 23.8,
+          "source_pts_ticks": 23832,
+          "source_pts_seconds": "23.832",
+          "time_base": "1/1000",
+          "output": "work/kernel-ack-6.18/usb-observe-device/late-userspace-review/at-23_8.png",
+          "showinfo": "[Parsed_showinfo_1 @ 0x7ff794003ec0] n:   0 pts:  23832 pts_time:23.832  duration:     33 duration_time:0.033   fmt:yuvj420p cl:center sar:1/1 s:1080x1920 i:P iskey:1 type:I checksum:45978CAA plane_checksum:[ECACDF36 29FF789D 1E6A34C8] mean:[42 130 127] stdev:[75.4 3.7 3.2]",
+          "path": "work/kernel-ack-6.18/usb-observe-device/late-userspace-review/at-23_8.png",
+          "bytes": 2381584,
+          "sha256": "9b5d75ad386d7c927dc01f39b9e5cbe1a603436aef4061f78309136b064926e3"
+        },
+        {
+          "requested_seek_seconds": 24.0,
+          "source_pts_ticks": 24032,
+          "source_pts_seconds": "24.032",
+          "time_base": "1/1000",
+          "output": "work/kernel-ack-6.18/usb-observe-device/late-userspace-review/at-24_0.png",
+          "showinfo": "[Parsed_showinfo_1 @ 0x7fd0bc003ec0] n:   0 pts:  24032 pts_time:24.032  duration:     33 duration_time:0.033   fmt:yuvj420p cl:center sar:1/1 s:1080x1920 i:P iskey:1 type:I checksum:80059881 plane_checksum:[F88D5BB8 1093940B D7E0A8AF] mean:[40 130 127] stdev:[73.1 3.4 3.3]",
+          "path": "work/kernel-ack-6.18/usb-observe-device/late-userspace-review/at-24_0.png",
+          "bytes": 2298065,
+          "sha256": "ea249f81a9c413ddf433ced909ddcf3b2d7c7691bfc141b478590fbdc49b3400"
+        },
+        {
+          "requested_seek_seconds": 24.2,
+          "source_pts_ticks": 24232,
+          "source_pts_seconds": "24.232",
+          "time_base": "1/1000",
+          "output": "work/kernel-ack-6.18/usb-observe-device/late-userspace-review/at-24_2.png",
+          "showinfo": "[Parsed_showinfo_1 @ 0x7fb1f8003ec0] n:   0 pts:  24232 pts_time:24.232  duration:     33 duration_time:0.033   fmt:yuvj420p cl:center sar:1/1 s:1080x1920 i:P iskey:1 type:I checksum:A2AC6EF9 plane_checksum:[C25373FD 9C6E0C17 A528EED6] mean:[36 130 127] stdev:[70.5 3.4 3.1]",
+          "path": "work/kernel-ack-6.18/usb-observe-device/late-userspace-review/at-24_2.png",
+          "bytes": 2252144,
+          "sha256": "4c6367f6436011cec24f59a8239fed7c965b686717230a01508925804a645f75"
+        },
+        {
+          "requested_seek_seconds": 24.4,
+          "source_pts_ticks": 24432,
+          "source_pts_seconds": "24.432",
+          "time_base": "1/1000",
+          "output": "work/kernel-ack-6.18/usb-observe-device/late-userspace-review/at-24_4.png",
+          "showinfo": "[Parsed_showinfo_1 @ 0x7f6e8c003ec0] n:   0 pts:  24432 pts_time:24.432  duration:     33 duration_time:0.033   fmt:yuvj420p cl:center sar:1/1 s:1080x1920 i:P iskey:1 type:I checksum:4B27A778 plane_checksum:[84015942 19F7EAD8 4FDC634F] mean:[33 130 127] stdev:[66.6 3.1 3.0]",
+          "path": "work/kernel-ack-6.18/usb-observe-device/late-userspace-review/at-24_4.png",
+          "bytes": 2167472,
+          "sha256": "44a3efcde978df36454504cec814a6f99d47ec5957010b84d182c2aa2a1ac8be"
+        },
+        {
+          "requested_seek_seconds": 23.4,
+          "source_pts_ticks": 23432,
+          "source_pts_seconds": "23.432",
+          "time_base": "1/1000",
+          "output": "work/kernel-ack-6.18/usb-observe-device/late-userspace-review/at-23_4.png",
+          "showinfo": "[Parsed_showinfo_1 @ 0x7f4938003ec0] n:   0 pts:  23432 pts_time:23.432  duration:     33 duration_time:0.033   fmt:yuvj420p cl:center sar:1/1 s:1080x1920 i:P iskey:1 type:I checksum:D353B607 plane_checksum:[E9BE26A3 0EF7A19A 3D07EDBB] mean:[5 128 128] stdev:[22.7 2.8 2.3]",
+          "path": "work/kernel-ack-6.18/usb-observe-device/late-userspace-review/at-23_4.png",
+          "bytes": 945961,
+          "sha256": "0d01b10d4f6f69094215654dca6b41651a2851067497d795c30be75768b52d48"
+        },
+        {
+          "requested_seek_seconds": 23.5,
+          "source_pts_ticks": 23512,
+          "source_pts_seconds": "23.512",
+          "time_base": "1/1000",
+          "output": "work/kernel-ack-6.18/usb-observe-device/late-userspace-review/at-23_5.png",
+          "showinfo": "[Parsed_showinfo_1 @ 0x7f36e4003ec0] n:   0 pts:  23512 pts_time:23.512  duration:     33 duration_time:0.033   fmt:yuvj420p cl:center sar:1/1 s:1080x1920 i:P iskey:1 type:I checksum:744578F2 plane_checksum:[A096F838 C7EF8937 4B21F765] mean:[5 128 128] stdev:[22.9 2.8 2.3]",
+          "path": "work/kernel-ack-6.18/usb-observe-device/late-userspace-review/at-23_5.png",
+          "bytes": 943341,
+          "sha256": "a3482ca002f923a5231d824b571abf411bc832283d633b4e0367512d77a1c2ab"
+        },
+        {
+          "requested_seek_seconds": 23.6,
+          "source_pts_ticks": 23632,
+          "source_pts_seconds": "23.632",
+          "time_base": "1/1000",
+          "output": "work/kernel-ack-6.18/usb-observe-device/late-userspace-review/at-23_6.png",
+          "showinfo": "[Parsed_showinfo_1 @ 0x7f7898003ec0] n:   0 pts:  23632 pts_time:23.632  duration:     33 duration_time:0.033   fmt:yuvj420p cl:center sar:1/1 s:1080x1920 i:P iskey:1 type:I checksum:5D5929F4 plane_checksum:[DB8C4A5A 3D2D11E5 C7CFCDA6] mean:[6 128 128] stdev:[27.9 3.3 3.2]",
+          "path": "work/kernel-ack-6.18/usb-observe-device/late-userspace-review/at-23_6.png",
+          "bytes": 1037561,
+          "sha256": "4d554b2a4ae87ea32ad23ee0be3e5007f8f5a8d028b5832a8baccecc4ded59d0"
+        },
+        {
+          "requested_seek_seconds": 23.68,
+          "source_pts_ticks": 23712,
+          "source_pts_seconds": "23.712",
+          "time_base": "1/1000",
+          "output": "work/kernel-ack-6.18/usb-observe-device/late-userspace-review/at-23_68.png",
+          "showinfo": "[Parsed_showinfo_1 @ 0x7f7734003ec0] n:   0 pts:  23712 pts_time:23.712  duration:     33 duration_time:0.033   fmt:yuvj420p cl:center sar:1/1 s:1080x1920 i:P iskey:1 type:I checksum:F83F52FC plane_checksum:[347C876E 74205799 A51D73E6] mean:[22 129 127] stdev:[56.3 2.9 2.7]",
+          "path": "work/kernel-ack-6.18/usb-observe-device/late-userspace-review/at-23_68.png",
+          "bytes": 1650500,
+          "sha256": "cc0f4ac521b59415f560beb60171be0947d4dff49ddbf1e530f1df86708ff42c"
+        },
+        {
+          "requested_seek_seconds": 23.72,
+          "source_pts_ticks": 23752,
+          "source_pts_seconds": "23.752",
+          "time_base": "1/1000",
+          "output": "work/kernel-ack-6.18/usb-observe-device/late-userspace-review/at-23_72.png",
+          "showinfo": "[Parsed_showinfo_1 @ 0x7f3da8003ec0] n:   0 pts:  23752 pts_time:23.752  duration:     33 duration_time:0.033   fmt:yuvj420p cl:center sar:1/1 s:1080x1920 i:P iskey:1 type:I checksum:FF0448C5 plane_checksum:[4A875D58 CE765EEA 2FAD8C74] mean:[34 130 127] stdev:[68.4 3.4 3.0]",
+          "path": "work/kernel-ack-6.18/usb-observe-device/late-userspace-review/at-23_72.png",
+          "bytes": 2124074,
+          "sha256": "5d614fbcdb3657eb91bae0eb7ba2b19a866a044c78848bccd15bc10dd1d9f5db"
+        }
+      ]
+    },
+    "kernel_banner": {
+      "release": "6.18.32-android17-5-maybe-dirty-lya-early",
+      "readable_wrapped_rows": [
+        "00003 ... Linux version 6.18.32-android17",
+        "00004 -5-maybe-dirty-lya-early (kleaf@build-host) ..."
+      ],
+      "evidence_frames": [
+        "late-userspace-review/at-23_68.png",
+        "late-userspace-review/at-23_72.png"
+      ],
+      "source_pts_seconds": [
+        "23.712",
+        "23.752"
+      ],
+      "confidence": "high for release string; compiler/source-path banner not exhaustively transcribed"
+    },
+    "userspace": {
+      "kernel_run_init_uptime_seconds": "2.874914",
+      "kernel_run_init_row": 1423,
+      "first_userspace_marker": "LYA ACK INIT: AARCH64 USERSPACE REACHED",
+      "first_userspace_marker_uptime_seconds": "2.894450",
+      "first_userspace_marker_rows": [
+        1431,
+        1432
+      ],
+      "ram_filesystem_mount_uptimes_seconds": [
+        "2.899339",
+        "2.904208"
+      ],
+      "heartbeats_uptime_seconds": [
+        "12.913913",
+        "22.918735",
+        "32.923675",
+        "42.928554",
+        "52.933432",
+        "62.938310",
+        "72.943189",
+        "82.948068",
+        "92.952947"
+      ],
+      "heartbeat_text": "LYA ACK INIT: heartbeat (timer + scheduling + userspace)",
+      "last_heartbeat_uptime_seconds": "92.952947",
+      "last_heartbeat_rows": [
+        1455,
+        1456
+      ],
+      "last_heartbeat_evidence_frames": [
+        "at119.jpg",
+        "late-userspace-review/at-119_0.png"
+      ],
+      "last_independently_inspected_source_pts_seconds": "119.039",
+      "minimum_observed_userspace_duration_seconds": "90.058497",
+      "first_to_last_heartbeat_span_seconds": "80.039034",
+      "intervals_between_visible_heartbeats_seconds": [
+        "10.004822",
+        "10.004940",
+        "10.004879",
+        "10.004878",
+        "10.004878",
+        "10.004879",
+        "10.004879",
+        "10.004879"
+      ],
+      "confidence": "high for /init marker and final two heartbeat boundaries; values are read from the displayed kernel log timestamps, not inferred from video seek offsets"
+    },
+    "visible_warnings": [
+      {
+        "text": "[Firmware Bug]: Kernel image misaligned at boot, please fix your bootloader!",
+        "uptime_seconds": "0.000000",
+        "rows": [
+          26,
+          27
+        ],
+        "evidence": "late-userspace-review/at-23_72.png",
+        "interpretation": "Visible early warning; later frames show this boot continued into diagnostic userspace."
+      },
+      {
+        "text": "Warning: unable to open an initial console.",
+        "uptime_seconds": "2.865111",
+        "rows": [
+          1419,
+          1420
+        ],
+        "evidence": "late-userspace-review/at-119_0.png",
+        "interpretation": "Visible nonfatal warning for this observed run; /init output and repeated heartbeats follow."
+      }
+    ],
+    "limits": [
+      "No panic, Oops, reboot or eRecovery transition is visible in the inspected late frames. This does not prove the complete video or kernel log is free of errors.",
+      "This is embedded diagnostic-initramfs userspace, not Android/LineageOS init, a graphical Android session, or functional USB-ADB.",
+      "The displayed hardcoded no storage/USB drivers string at2.909033 is stale. Parent build context says DWC3 is compiled but has no instantiated controller in this observation DT; the text must not be treated as configuration discovery.",
+      "Kernel uptime stamps, requested camera-video seek offsets and exact decoded video PTS are different quantities. No claim of exact boot-start wall-clock alignment is made.",
+      "The last inspected source frame is119.039s; this review does not extrapolate health beyond that frame or beyond the92.952947s heartbeat.",
+      "No conclusion about active USB power/clock/PHY functionality, UFS, thermal protection, suspend or the next power-profile image follows from these observations."
+    ]
+  },
+  "review_sources": [
+    {
+      "path": "work/kernel-ack-6.18/usb-observe-device/video-usb-review.json",
+      "sha256": "70729a521b5bed351889e5a1bcb223f91b2ab6c7859d35b6a4baf13050ebe431"
+    },
+    {
+      "path": "work/kernel-ack-6.18/usb-observe-device/late-userspace-review.json",
+      "sha256": "74615018173e51813660d8da397525f6d61c56437376d3ca97c274cd271e5862"
+    }
+  ],
+  "device_report": "reports/kernel-ack-usb-observe-device.json"
+}

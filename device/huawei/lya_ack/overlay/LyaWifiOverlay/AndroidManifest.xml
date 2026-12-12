@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lineageos.overlay.lya.wifi">
+    <application android:hasCode="false" />
+    <overlay android:targetPackage="com.android.wifi.resources"
+        android:targetName="WifiCustomization"
+        android:priority="0"
+        android:isStatic="true" />
+</manifest>

@@ -1,0 +1,25 @@
+vintf_fragment {
+    name: "manifest-stock-gatekeeper.xml",
+    src: "manifest-stock-gatekeeper.xml",
+    vendor: true,
+}
+
+cc_binary {
+    name: "android.hardware.gatekeeper-service.lya",
+    vendor: true,
+    compile_multilib: "64",
+    relative_install_path: "hw/lya-auth",
+    srcs: ["service.cpp"],
+    cflags: ["-Wall", "-Wextra", "-Werror"],
+    header_libs: ["libhardware_headers"],
+    static_libs: ["liblya_trustedcore_loader"],
+    shared_libs: [
+        "android.hardware.gatekeeper-V1-ndk",
+        "libbase",
+        "libbinder_ndk",
+        "libdl",
+        "libgatekeeper",
+    ],
+    init_rc: ["android.hardware.gatekeeper-service.lya.rc"],
+    vintf_fragments: ["android.hardware.gatekeeper-service.lya.xml"],
+}

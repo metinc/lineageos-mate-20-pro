@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/ {
+	lya_fp_gpio28: gpio@fff1d000 {
+		compatible = "arm,pl061", "arm,primecell";
+		reg = <0 0xfff1d000 0 0x1000>;
+		interrupts = <0 141 4>;
+		gpio-controller;
+		#gpio-cells = <2>;
+		interrupt-controller;
+		#interrupt-cells = <2>;
+		clocks = <&lya_panel_gpio_clocks 6>;
+		clock-names = "apb_pclk";
+	};
+
+	lya_fp_gpio29: gpio@fff2e000 {
+		compatible = "arm,pl061", "arm,primecell";
+		reg = <0 0xfff2e000 0 0x1000>;
+		interrupts = <0 211 4>;
+		gpio-controller;
+		#gpio-cells = <2>;
+		interrupt-controller;
+		#interrupt-cells = <2>;
+		clocks = <&lya_panel_gpio_clocks 7>;
+		clock-names = "apb_pclk";
+	};
+
+	fingerprint {
+		compatible = "huawei,lya-goodix1204";
+		enable-gpios = <&lya_panel_gpio6 5 0>;
+		irq-gpios = <&lya_fp_gpio28 2 0>;
+		hisilicon,pmic = <&{/spmi/pmic@9}>;
+		fingerprint,product = "laya";
+		fingerprint,force_storage_type = <1>;
+		fingerprint,sensor_type = <0x204>;
+		fingerprint,top_left_corner_x = <459>;
+		fingerprint,top_left_corner_y = <653>;
+		fingerprint,bottom_right_corner_x = <541>;
+		fingerprint,bottom_right_corner_y = <692>;
+		fingerprint,tp_hover_support = <1>;
+	};
+};
+
+&lya_panel_gpio_clocks {
+	huawei,fingerprint-gpio-clocks;
+};
+
+&{/boot-display@e8650000} {
+	huawei,fingerprint-panel;
+};
+
+&lya_touch_mux {
+	lya_touch_i2c_idle: i2c7-idle-pins {
+		pinctrl-single,pins = <0 0 4 0>;
+	};
+};
+
+&{/i2c@fdf0b000} {
+	compatible = "huawei,lya-touch-i2c", "snps,designware-i2c";
+	pinctrl-names = "default", "idle";
+	pinctrl-1 = <&lya_touch_i2c_idle>, <&lya_touch_i2c_pads>;
+};
+
+&lya_iomcu_boot {
+	reset-gpios = <&lya_fp_gpio29 6 0>;
+	/* Fingerprint apps, Baikal driver and Synaptics touch hub. */
+	huawei,fingerprint-files = /bits/ 16 <0x0f 0x1c 0x58 0x6b 0x6c>;
+};

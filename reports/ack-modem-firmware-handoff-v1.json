@@ -1,0 +1,30 @@
+{
+  "status": "signed_modem_firmware_handoff_arm64_built_and_host_tested",
+  "native_block_node": "/dev/sdd47",
+  "firmware_partition_sha256": "9d52fa12ac9ac80a0c3af6a07594f3c6b9656153c86f532996ea8e3977d52bdb",
+  "android_mount": "/mnt/modem/modem_fw",
+  "mount_type": "ext4",
+  "mount_flags": [
+    "ro",
+    "noload",
+    "nodev",
+    "nosuid",
+    "noexec"
+  ],
+  "candidate_manifest": "work/ack-modem-firmware-handoff-v2/manifest.json",
+  "candidate_manifest_sha256": "65112e66445148e436c8506486b612d22b51f1b900a50dda1393c6bbe5d33df1",
+  "handoff_sha256": "fb6ce786eac55d9be0f6a59e4f5868716277158ce93fa290dcb81aa29b816f87",
+  "first_stage_sha256": "d9af965ec8df261bd9131013d4987e19855cd24a528b12fc86e6d5ac61192a48",
+  "cpio_changed_files": [
+    "sbin/lya-usb-init",
+    "sbin/lya-android-first-stage"
+  ],
+  "watchdog_before_firmware_mount_verified": true,
+  "host_mount_namespace_test": "tmpfs firmware attached after exec and rejected writes with EROFS",
+  "host_mount_test_fixture_sha256": "2cd7fa95f941c3f26cf30d41a69a58ec19a53afa9331570b848df9f6ae8294f6",
+  "phone_startup_host_cases": 31,
+  "phone_startup_host_report_sha256": "6fbeef82a0c8b580fff0eb5c02a35fdecc98aff9c3f6645eb15c9f7558bc11e9",
+  "secure_loader_host_cases": 78,
+  "secure_loader_host_report_sha256": "042285c20c422fa27e1b5ef8492559db59d6dcb5235335fa508fa7bcd72bb181",
+  "device_tested": false
+}

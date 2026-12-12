@@ -1,0 +1,2600 @@
+diff --git a/drivers/hisi/modem/drv/icc/icc_core.c b/drivers/hisi/modem/drv/icc/icc_core.c
+--- a/drivers/hisi/modem/drv/icc/icc_core.c
++++ b/drivers/hisi/modem/drv/icc/icc_core.c
+@@ -418,7 +418,9 @@
+ static void handle_channel_recv_data(struct icc_channel *channel)
+ {
+ 	struct icc_channel_packet packet = {0};
+-	struct icc_channel_vector *vector = NULL;
++	struct icc_channel_vector *vector;
++	read_cb_func read_cb;
++	void *read_context;
+ 	u32 read_len = 0;
+ 	u32 read     = 0;
+ 	unsigned long flags = 0;
+@@ -457,6 +459,8 @@
+ 	}
+ 
+ 	vector = &channel->vector[GET_FUNC_ID(packet.channel_id)];
++	read_cb = vector->read_cb;
++	read_context = vector->read_context;
+ 
+ 	if(!packet.len) /* 空包，跳过packet */
+ 	{
+@@ -465,11 +469,11 @@
+ 
+ 	spin_unlock_irqrestore(&(channel->read_lock), flags); /*lint !e123 */
+ 
+-	if (vector->read_cb)
++	if (read_cb)
+ 	{
+ 		icc_print_debug("cb id:0x%x\n", packet.channel_id);
+ 		icc_debug_before_recv(&packet);
+-		(void)vector->read_cb(packet.channel_id, packet.len, vector->read_context);
++		(void)read_cb(packet.channel_id, packet.len, read_context);
+ 		icc_debug_after_recv(&packet);
+ 	}
+ 
+@@ -1178,70 +1182,62 @@
+ 	return ICC_OK;
+ }
+ 
+-s32 bsp_icc_event_register(u32 channel_id, read_cb_func read_cb,   void *read_context,
+-	                                            write_cb_func write_cb, void *write_context)
+-{
+-	struct icc_channel_vector *vector = NULL;
+-
+-	if(g_icc_ctrl.channels[GET_CHN_ID(channel_id)] == NULL)
+-	{
+-		icc_print_error("channel:0x%x is NULL\n", channel_id);
++s32 bsp_icc_event_register(u32 channel_id, read_cb_func read_cb, void *read_context,
++			   write_cb_func write_cb, void *write_context)
++{
++	u32 id = GET_CHN_ID(channel_id);
++	u32 function = GET_FUNC_ID(channel_id);
++	struct icc_channel_vector *vector;
++	struct icc_channel *channel;
++	unsigned long flags;
++
++	if (id >= ICC_CHN_ID_MAX)
++		return ICC_INVALID_PARA;
++	channel = g_icc_ctrl.channels[id];
++	if (!channel)
+ 		return ICC_NULL_PTR;
+-	}
+-
+-	if((GET_CHN_ID(channel_id)  >= ICC_CHN_ID_MAX) ||
+-	   (GET_FUNC_ID(channel_id) >= g_icc_ctrl.channels[GET_CHN_ID(channel_id)]->func_size))
+-	{
+-		icc_print_error("wrong para chan_id=0x%x\n", channel_id);
++	if (function >= channel->func_size)
+ 		return ICC_INVALID_PARA;
+-	}
+-	/*lint --e{409} */
+-	vector = &(g_icc_ctrl.channels[GET_CHN_ID(channel_id)]->vector[GET_FUNC_ID(channel_id)]);
+-	if(vector->read_cb != NULL || vector->write_cb != NULL)
+-	{
++
++	spin_lock_irqsave(&channel->read_lock, flags);
++	vector = &channel->vector[function];
++	if (vector->read_cb || vector->write_cb) {
++		spin_unlock_irqrestore(&channel->read_lock, flags);
+ 		return ICC_REGISTER_CB_FAIL;
+ 	}
+-
+ 	vector->read_cb = read_cb;
+ 	vector->read_context = read_context;
+ 	vector->write_cb = write_cb;
+ 	vector->write_context = write_context;
+-	
++	spin_unlock_irqrestore(&channel->read_lock, flags);
++
+ 	icc_wake_lock(g_icc_ctrl.wake_lock);
+ 	osl_sem_up(&g_icc_ctrl.shared_task_sem);
+-
+ 	return ICC_OK;
+ }
+ 
+ s32 bsp_icc_event_unregister(u32 channel_id)
+ {
+-	struct icc_channel_vector *vector = NULL;
+-
+-	if(g_icc_ctrl.channels[GET_CHN_ID(channel_id)] == NULL)
+-	{
+-		icc_print_error("channel:0x%x is NULL\n", channel_id);
++	u32 id = GET_CHN_ID(channel_id);
++	u32 function = GET_FUNC_ID(channel_id);
++	struct icc_channel *channel;
++	unsigned long flags;
++
++	if (id >= ICC_CHN_ID_MAX)
++		return ICC_INVALID_PARA;
++	channel = g_icc_ctrl.channels[id];
++	if (!channel)
+ 		return ICC_NULL_PTR;
+-	}
+-
+-	if((GET_CHN_ID(channel_id) >= ICC_CHN_ID_MAX) ||
+-		(GET_FUNC_ID(channel_id) >= g_icc_ctrl.channels[GET_CHN_ID(channel_id)]->func_size))
+-	{
+-		icc_print_error("para err,chan_id=0x%x\n", channel_id);
++	if (function >= channel->func_size)
+ 		return ICC_INVALID_PARA;
+-	}
+-
+-	vector = &(g_icc_ctrl.channels[GET_CHN_ID(channel_id)]->vector[GET_FUNC_ID(channel_id)]);
+-	if(!vector) /*lint !e774 */
+-	{
+-		icc_print_error("vector NULL\n");
+-		return ICC_NULL_PTR;
+-	}
+-
+-	vector->read_cb = NULL;
+-	vector->read_context = NULL;
+-	vector->write_cb = NULL;
+-	vector->write_context = NULL;
+-
++
++	/* A callback already copied by the receiver can finish after removal. */
++	spin_lock_irqsave(&channel->read_lock, flags);
++	channel->vector[function].read_cb = NULL;
++	channel->vector[function].read_context = NULL;
++	channel->vector[function].write_cb = NULL;
++	channel->vector[function].write_context = NULL;
++	spin_unlock_irqrestore(&channel->read_lock, flags);
+ 	return ICC_OK;
+ }
+ 
+diff --git a/drivers/hisi/modem/drv/rfile/rfile_balong.c b/drivers/hisi/modem/drv/rfile/rfile_balong.c
+--- a/drivers/hisi/modem/drv/rfile/rfile_balong.c
++++ b/drivers/hisi/modem/drv/rfile/rfile_balong.c
+@@ -47,7 +47,7 @@
+  */
+ 
+ #include <linux/module.h>
+-#include <linux/platform_device.h>
++#include <linux/freezer.h>
+ 
+ #include <product_config.h>
+ 
+@@ -64,7 +64,6 @@
+ /*lint --e{830, 529, 533, 64, 732, 737,607, 501}*/
+ 
+ 
+-#define RFILE_AUTO_MKDIR
+ #define RFILE_PM_SIZE       257
+ 
+ struct bsp_rfile_main_stru g_stRfileMain = {EN_RFILE_INIT_INVALID, };
+@@ -72,15 +71,17 @@
+ 
+ struct rfile_mntn_stru g_stRfileMntnInfo;
+ 
+-s8 * rfileerror = (s8*)"error";
+-
+-s32 rfile_lpmcallback(int x)
+-{
+-    g_stRfileMain.lpmstate = 1;
++static u32 rfile_dispatch_channel;
++
++static s8 *rfileerror = (s8*)"error";
++
++static s32 rfile_lpmcallback(int x)
++{
++    WRITE_ONCE(g_stRfileMain.lpmstate, 1);
+ 	return 0;
+ }
+ 
+-s8 *rfile_getdirpath(s32 fp)
++static s8 *rfile_getdirpath(s32 fp)
+ {
+     struct list_head *p, *n;
+     struct dir_list *tmp;
+@@ -88,7 +89,7 @@
+     list_for_each_safe(p,n,&(g_stRfileMain.dplist))
+     {
+         tmp = list_entry(p, struct dir_list ,stlist);
+-        if (tmp->dp == fp)
++        if (tmp->dp == fp && tmp->channel == rfile_dispatch_channel)
+         {
+             return tmp->name;
+         }
+@@ -97,7 +98,7 @@
+     return rfileerror;
+ }
+ 
+-s8 *rfile_getfilepath(s32 fp)
++static s8 *rfile_getfilepath(s32 fp)
+ {
+     struct list_head *p, *n;
+     struct fp_list *tmp;
+@@ -105,7 +106,7 @@
+     list_for_each_safe(p,n,&(g_stRfileMain.fplist))
+     {
+         tmp = list_entry(p, struct fp_list ,stlist);
+-        if (tmp->fp == fp)
++        if (tmp->fp == fp && tmp->channel == rfile_dispatch_channel)
+         {
+             return tmp->name;
+         }
+@@ -117,7 +118,7 @@
+ #define RFILE_LPM_PRINT_PATH(op, path) \
+ do{ \
+     s32 ret;\
+-	if(g_stRfileMain.lpmstate) \
++	if (xchg(&g_stRfileMain.lpmstate, 0)) \
+     { \
+         char rfile_pm[RFILE_PM_SIZE]={0};\
+         ret = snprintf_s(rfile_pm,RFILE_PM_SIZE,RFILE_PM_SIZE-1,"op %d,path %s.\n",op,path);\
+@@ -125,7 +126,6 @@
+             bsp_err("<%s> snprintf_s err. ret =  %d.\n", __FUNCTION__, ret);\
+         }\
+         bsp_pm_log(PM_OM_ARFILE, strlen(rfile_pm),rfile_pm);\
+-        g_stRfileMain.lpmstate = 0; \
+         bsp_info("[C SR] rfile op %d, path %s.\n", op, path); \
+     } \
+ }while(0);
+@@ -133,7 +133,7 @@
+ #define RFILE_LPM_PRINT_DIRPATH(op, fd) \
+ do{ \
+     s32 ret;\
+-    if(g_stRfileMain.lpmstate) \
++    if (xchg(&g_stRfileMain.lpmstate, 0)) \
+     { \
+         char rfile_pm[RFILE_PM_SIZE]={0};\
+         ret = snprintf_s(rfile_pm,RFILE_PM_SIZE,RFILE_PM_SIZE-1,"op %d,path %s.\n",op,rfile_getdirpath((s32)fd));\
+@@ -141,7 +141,6 @@
+             bsp_err("<%s> snprintf_s err. ret =  %d.\n", __FUNCTION__, ret);\
+         }\
+         bsp_pm_log(PM_OM_ARFILE, strlen(rfile_pm),rfile_pm);\
+-        g_stRfileMain.lpmstate = 0; \
+         bsp_info("[C SR] rfile op %d, path %s.\n", op, rfile_getdirpath((s32)fd)); \
+     } \
+ }while(0);
+@@ -149,7 +148,7 @@
+ #define RFILE_LPM_PRINT_FILEPATH(op, fd) \
+ do{ \
+     s32 ret;\
+-    if(g_stRfileMain.lpmstate) \
++    if (xchg(&g_stRfileMain.lpmstate, 0)) \
+     { \
+         char rfile_pm[RFILE_PM_SIZE]={0};\
+         ret = snprintf_s(rfile_pm,RFILE_PM_SIZE,RFILE_PM_SIZE-1,"op %d,path %s.\n",op,rfile_getfilepath((s32)fd));\
+@@ -157,41 +156,11 @@
+             bsp_err("<%s> snprintf_s err. ret =  %d.\n", __FUNCTION__, ret);\
+         }\
+         bsp_pm_log(PM_OM_ARFILE, strlen(rfile_pm),rfile_pm);\
+-        g_stRfileMain.lpmstate = 0; \
+         bsp_info("[C SR] rfile op %d, path %s.\n", op, rfile_getfilepath((s32)fd)); \
+     } \
+ }while(0);
+ 
+-int rfile_check_path(const char *path)
+-{
+-    unsigned int i, f_num;
+-    const char *d_str = "../";
+-    const char *f_str[] = { MODEM_LOG_ROOT, "/mnvm2:0/SC/", "/modem_secure/", "/modem_fw/","/mnt/modem/mnvm2:0/SC/", "/mnt/modem/modem_secure/", "/vendor/modem/modem_fw/"};
+-
+-    if (path == NULL) {
+-        bsp_err("<%s> path is NULL.\n", __FUNCTION__);
+-        return -1;
+-    }
+-
+-    if (strstr(path, d_str)) {
+-        bsp_err("<%s> %s is not allow %s.\n", __FUNCTION__, path, d_str);
+-        return -1;
+-    }
+-
+-    f_num = sizeof(f_str) / sizeof(f_str[0]);
+-
+-    for (i = 0; i < f_num; i++) {
+-        if (0 == strncmp(path, f_str[i], strlen(f_str[i]))) {
+-            return 0;
+-        }
+-    }
+-
+-    bsp_err("<%s> %s is not in list.\n", __FUNCTION__, path);
+-
+-    return -1;
+-}
+-
+-int rfile_check_fp(u32 fp)
++static int rfile_check_fp(u32 fp)
+ {
+     struct list_head *p = NULL;
+     struct list_head *n = NULL;
+@@ -200,7 +169,7 @@
+     list_for_each_safe(p, n, &(g_stRfileMain.fplist))
+     {
+         tmp = list_entry(p, struct fp_list, stlist);
+-        if (tmp->fp == (s32)fp) {
++        if (tmp->fp == (s32)fp && tmp->channel == rfile_dispatch_channel) {
+             return 0;
+         }
+     }
+@@ -209,7 +178,7 @@
+     return -1;
+ }
+ 
+-int rfile_check_dp(u32 dp)
++static int rfile_check_dp(u32 dp)
+ {
+     struct list_head *p = NULL;
+     struct list_head *n = NULL;
+@@ -218,7 +187,7 @@
+     list_for_each_safe(p, n, &(g_stRfileMain.dplist))
+     {
+         tmp = list_entry(p, struct dir_list, stlist);
+-        if (tmp->dp == (s32)dp) {
++        if (tmp->dp == (s32)dp && tmp->channel == rfile_dispatch_channel) {
+             return 0;
+         }
+     }
+@@ -227,7 +196,7 @@
+     return -1;
+ }
+ 
+-void rfile_MntnDotRecord(u32 line)
++static void rfile_MntnDotRecord(u32 line)
+ {
+     u32 ptr = g_stRfileMntnInfo.stdot.ptr;
+     g_stRfileMntnInfo.stdot.line[ptr] = line;
+@@ -238,74 +207,7 @@
+ 
+ /* 查看输入的路径是否可访问，如不能访问则创建此目录 */
+ /* 本函数为递归调用函数 */
+-s32 __AccessCreate(char *pathtmp, s32 mode, u32 count)
+-{
+-    char *p;
+-    s32 ret;
+-    unsigned long old_fs;
+-
+-    old_fs = get_fs();
+-    set_fs((mm_segment_t)KERNEL_DS);
+-    ret = sys_access(pathtmp, 0);
+-    set_fs(old_fs);
+-
+-    if(count > RFILE_STACK_MAX)
+-    {
+-        bsp_err("<%s> sys_mkdir %s stack %d over %d.\n", __FUNCTION__, pathtmp, count, RFILE_STACK_MAX);
+-        return -1;
+-    }
+-
+-    if(ret != 0)
+-    {
+-        /* 路径中不包含'/'，返还失败 */
+-        p = strrchr(pathtmp, '/');
+-        if(NULL == p)
+-        {
+-            bsp_err("<%s> strrchr %s no '/'.\n", __FUNCTION__, pathtmp);
+-                
+-            return -1;
+-        }
+-
+-        /* 已经不是根目录下的文件夹，判断上一级目录是否存在 */
+-        if(p != pathtmp)
+-        {
+-            /* 查看上一级目录是否存在，如果不存在则创建此目录 */
+-            *p = '\0';
+-		// cppcheck-suppress *
+-            ret = __AccessCreate(pathtmp, mode, count + 1);
+-            if(0 != ret)
+-            {
+-                return -1;
+-            }
+-
+-            /* 创建当前目录 */
+-            *p = '/';
+-        }
+-
+-        old_fs = get_fs();
+-        set_fs((mm_segment_t)KERNEL_DS);
+-        ret = sys_mkdir(pathtmp, 0775);
+-        set_fs(old_fs);
+-
+-        if(0 != ret)
+-        {
+-            bsp_err( "<%s> sys_mkdir %s failed ret %d.\n", __FUNCTION__, pathtmp, ret);
+-               
+-
+-            return -1;
+-        }
+-    }
+-
+-    return 0;
+-}
+-
+-
+-s32 AccessCreate(char *pathtmp, s32 mode)
+-{
+-    return __AccessCreate(pathtmp, mode, 0);
+-}
+-
+-void rfile_FpListDel(s32 fp)
++static void rfile_FpListDel(s32 fp)
+ {
+     struct list_head *p, *n;
+     struct fp_list *tmp;
+@@ -315,7 +217,7 @@
+     list_for_each_safe(p,n,&(g_stRfileMain.fplist))
+     {
+         tmp = list_entry(p, struct fp_list ,stlist);
+-        if (tmp->fp == fp)
++        if (tmp->fp == fp && tmp->channel == rfile_dispatch_channel)
+         {
+             list_del(&tmp->stlist);
+             Rfile_Free(tmp);
+@@ -323,7 +225,7 @@
+     }
+ }
+ 
+-void rfile_FpListAdd(s32 fp, s8 *name)
++static int rfile_FpListAdd(s32 fp, s8 *name)
+ {/*lint --e{429}*/
+     struct fp_list *fp_elemt;
+     u32 len;
+@@ -336,13 +238,14 @@
+     {
+         bsp_err("<%s> malloc fp_elemt failed.\n", __FUNCTION__);
+ 
+-        return ;
++        return -ENOMEM;
+     }
+     ret = memset_s((void*)fp_elemt,sizeof(*fp_elemt),0,sizeof(struct fp_list));
+     if(ret != EOK){
+         bsp_err("<%s> memset_s err. ret =  %d.\n", __FUNCTION__, ret);
+     }
+-    fp_elemt->fp=fp;
++    fp_elemt->fp = fp;
++    fp_elemt->channel = rfile_dispatch_channel;
+ 
+     len = (u32)strlen(name);
+     if(len > RFILE_NAME_MAX)
+@@ -358,10 +261,10 @@
+ 
+     list_add(&(fp_elemt->stlist), &(g_stRfileMain.fplist));
+ 
+-    return ;
+-}
+-
+-void rfile_DpListDel(s32 dp)
++    return 0;
++}
++
++static void rfile_DpListDel(s32 dp)
+ {
+     struct list_head *p, *n;
+     struct dir_list *tmp;
+@@ -371,7 +274,7 @@
+     list_for_each_safe(p,n,&(g_stRfileMain.dplist))
+     {
+         tmp = list_entry(p, struct dir_list ,stlist);
+-        if (tmp->dp == dp)
++        if (tmp->dp == dp && tmp->channel == rfile_dispatch_channel)
+         {
+             list_del(&tmp->stlist);
+             Rfile_Free(tmp);
+@@ -379,7 +282,7 @@
+     }
+ }
+ 
+-void rfile_DpListAdd(s32 dp, s8 *name)
++static int rfile_DpListAdd(s32 dp, s8 *name)
+ {/*lint --e{429}*/
+     struct dir_list *dp_elemt;
+     u32 len;
+@@ -392,13 +295,14 @@
+     {
+         bsp_err("<%s> malloc dp_elemt failed.\n", __FUNCTION__);
+ 
+-        return ;
++        return -ENOMEM;
+     }
+     ret = memset_s((void*)dp_elemt,sizeof(*dp_elemt),0,sizeof(struct dir_list));
+     if(ret != EOK){
+         bsp_err("<%s> memset_s err. ret =  %d.\n", __FUNCTION__, ret);
+     }
+-    dp_elemt->dp=dp;
++    dp_elemt->dp = dp;
++    dp_elemt->channel = rfile_dispatch_channel;
+ 
+     len = (u32)strlen(name);
+     if(len > RFILE_NAME_MAX)
+@@ -414,461 +318,10 @@
+ 
+     list_add(&(dp_elemt->stlist), &(g_stRfileMain.dplist));
+ 
+-    return ;
+-}
+-
+-s32 bsp_fs_ok(void)
+-{
+-    if(g_stRfileMain.eInitFlag == EN_RFILE_INIT_INVALID){
+-        return -ENODEV;
+-    }
+     return 0;
+ }
+ 
+-s32 bsp_open(const s8 *path, s32 flags, s32 mode)
+-{
+-    s32 ret;
+-    unsigned long old_fs;
+-    u32 time_stamp[3] = {0};
+-#ifdef RFILE_AUTO_MKDIR
+-    char *p;
+-    char pathtmp[256] = {0};
+-#endif
+-    time_stamp[0] = bsp_get_slice_value();
+-
+-#ifdef RFILE_AUTO_MKDIR
+-    if(strlen(path) > 255)
+-    {
+-        return -1;
+-    }
+-
+-    ret = memcpy_s(pathtmp, sizeof(pathtmp), (char *)path, strlen(path));
+-    if(ret != EOK){
+-        bsp_err("<%s> memcpy_s err. ret =  %d.\n", __FUNCTION__, ret);
+-    }
+-
+-    /* 路径中包含'/'并且不在根目录，则检查当前目录是否存在，不存在则创建目录 */
+-    p = strrchr(pathtmp, '/');
+-    if((NULL != p) && (p != pathtmp))
+-    {
+-        /* 查看上一级目录是否存在，如果不存在则创建此目录 */
+-        *p = '\0';
+-        ret = AccessCreate(pathtmp, mode);
+-        if(ret)
+-        {
+-            bsp_err("<%s> AccessCreate failed.\n", __FUNCTION__);
+-                
+-        }
+-    }
+-#endif
+-
+-    old_fs = get_fs();
+-    set_fs((mm_segment_t)KERNEL_DS);
+-
+-    ret = sys_open(path, flags, mode); /*lint !e734*/
+-
+-    set_fs(old_fs);
+-    time_stamp[1] = bsp_get_slice_value();
+-    time_stamp[2] = get_timer_slice_delta(time_stamp[0], time_stamp[1]);
+-    if(time_stamp[2] > (bsp_get_slice_freq()*DELAY_TIME))
+-    {
+-        bsp_err("bsp_open file name %s out of time start 0x%x end 0x%x detal 0x%x\n", path, time_stamp[0],time_stamp[1],time_stamp[2]);
+-                
+-    }
+-    return ret;
+-}
+-
+-
+-s32 bsp_close(u32 fp)
+-{/*lint --e{449}*/
+-    s32 ret;
+-    unsigned long old_fs;
+-    u32 time_stamp[3] = {0};
+-    time_stamp[0] = bsp_get_slice_value();
+-
+-    old_fs = get_fs();
+-    set_fs((mm_segment_t)KERNEL_DS);
+-
+-
+-    ret = sys_close(fp);
+-
+-    set_fs(old_fs);
+-    time_stamp[1] = bsp_get_slice_value();
+-    time_stamp[2] = get_timer_slice_delta(time_stamp[0], time_stamp[1]);
+-    if(time_stamp[2] > (bsp_get_slice_freq()*DELAY_TIME))
+-    {
+-        bsp_err("bsp_close %d out of time start 0x%x end 0x%x detal 0x%x\n", fp, time_stamp[0],time_stamp[1],time_stamp[2]);
+-                
+-    }
+-
+-    return ret;
+-}
+-
+-
+-
+-s32 bsp_write(u32 fd, const s8 *ptr, u32 size)
+-{
+-    s32 ret;
+-    unsigned long old_fs;
+-    u32 time_stamp[3] = {0};
+-    struct file *file_p=NULL;
+-    file_p = fget(fd);
+-    time_stamp[0] = bsp_get_slice_value();
+-
+-    old_fs = get_fs();
+-    set_fs((mm_segment_t)KERNEL_DS);
+-
+-    ret = sys_write(fd, ptr, (s32)size);
+-
+-    set_fs(old_fs);
+-
+-    time_stamp[1] = bsp_get_slice_value();
+-    time_stamp[2] = get_timer_slice_delta(time_stamp[0], time_stamp[1]);
+-    if(time_stamp[2] > (bsp_get_slice_freq()*DELAY_TIME))
+-    {
+-        if(file_p)
+-        {
+-            bsp_err("bsp_write file name %s out of time start 0x%x end 0x%x detal 0x%x\n", file_p->f_path.dentry->d_iname,time_stamp[0],time_stamp[1],time_stamp[2]);
+-                    
+-        }
+-        else
+-        {
+-            bsp_err("bsp_write file fd %d out of time start 0x%x end 0x%x detal 0x%x\n", fd,time_stamp[0],time_stamp[1],time_stamp[2]);
+-        }
+-    }
+-    if(file_p)
+-	{
+-		fput(file_p);
+-	}
+-    return ret;
+-
+-}
+-
+-
+-s32 bsp_write_sync(u32 fd, const s8 *ptr, u32 size)
+-{
+-    s32 ret;
+-    unsigned long old_fs;
+-    u32 time_stamp[3] = {0};
+-    struct file *file_p=NULL;
+-    file_p = fget(fd);
+-    time_stamp[0] = bsp_get_slice_value();
+-
+-    old_fs = get_fs();
+-    set_fs((mm_segment_t)KERNEL_DS);
+-
+-    ret = sys_write(fd, ptr, (s32)size);
+-
+-    (void)sys_fsync(fd);
+-
+-    set_fs(old_fs);
+-    time_stamp[1] = bsp_get_slice_value();
+-    time_stamp[2] = get_timer_slice_delta(time_stamp[0], time_stamp[1]);
+-    if(time_stamp[2] > (bsp_get_slice_freq()*DELAY_TIME))
+-    {
+-        if(file_p)
+-        {
+-            bsp_err("bsp_write_sync file name %s out of time start 0x%x end 0x%x detal 0x%x\n", file_p->f_path.dentry->d_iname,time_stamp[0],time_stamp[1],time_stamp[2]);
+-                   
+-        }
+-        else
+-        {
+-            bsp_err("bsp_write_sync file fd %d out of time start 0x%x end 0x%x detal 0x%x\n", fd,time_stamp[0],time_stamp[1],time_stamp[2]);
+-                    
+-        }
+-    }
+-    if(file_p)
+-	{
+-		fput(file_p);
+-	}
+-    return ret;
+-
+-}
+-
+-
+-s32 bsp_read(u32 fd, s8 *ptr, u32 size)
+-{
+-    s32 ret;
+-    unsigned long old_fs;
+-    u32 time_stamp[3] = {0};
+-    struct file *file_p=NULL;
+-    file_p = fget(fd);
+-    time_stamp[0] = bsp_get_slice_value();
+-
+-    old_fs = get_fs();
+-    set_fs((mm_segment_t)KERNEL_DS);
+-
+-    ret = sys_read(fd, ptr, (s32)size);
+-
+-    set_fs(old_fs);
+-    time_stamp[1] = bsp_get_slice_value();
+-    time_stamp[2] = get_timer_slice_delta(time_stamp[0], time_stamp[1]);
+-    if(time_stamp[2] > (bsp_get_slice_freq()*DELAY_TIME))
+-    {
+-        if(file_p)
+-        {
+-            bsp_err("bsp_read file name %s out of time start 0x%x end 0x%x detal 0x%x\n", file_p->f_path.dentry->d_iname,time_stamp[0],time_stamp[1],time_stamp[2]);
+-                    
+-        }
+-        else
+-        {
+-            bsp_err("bsp_read file fd %d out of time start 0x%x end 0x%x detal 0x%x\n", fd ,time_stamp[0],time_stamp[1],time_stamp[2]);
+-                    
+-        }
+-    }
+-    if(file_p)
+-	{
+-		fput(file_p);
+-	}
+-    return ret;
+-
+-}
+-
+-
+-
+-s32 bsp_lseek(u32 fd, long offset, s32 whence)
+-{
+-    s32 ret;
+-    unsigned long old_fs;
+-
+-    old_fs = get_fs();
+-    set_fs((mm_segment_t)KERNEL_DS);
+-
+-    ret = sys_lseek(fd, offset, (u32)whence);
+-
+-    set_fs(old_fs);
+-
+-    return ret;
+-}
+-
+-
+-
+-long bsp_tell(u32 fd)
+-{
+-    s32 ret;
+-    loff_t offset = 0;
+-    unsigned long old_fs;
+-
+-    old_fs = get_fs();
+-    set_fs((mm_segment_t)KERNEL_DS);
+-
+-    ret = sys_llseek(fd, 0, 0, &offset, SEEK_CUR);
+-    if(0 != ret)
+-    {
+-    }
+-
+-    set_fs(old_fs);
+-
+-    return (long)offset;
+-}
+-
+-
+-
+-s32 bsp_remove(const s8 *pathname)
+-{
+-    s32 ret;
+-    unsigned long old_fs;
+-
+-    old_fs = get_fs();
+-    set_fs((unsigned long)KERNEL_DS);
+-
+-    ret = sys_unlink(pathname);
+-
+-    set_fs(old_fs);
+-
+-    return ret;
+-}
+-
+-
+-
+-s32 bsp_mkdir(s8 *dirName, s32 mode)
+-{
+-    s32 ret;
+-#ifdef RFILE_AUTO_MKDIR
+-    char pathtmp[255+1] = {0};
+-
+-    if(strlen(dirName) > 255)
+-    {
+-        return -1;
+-    }
+-
+-    ret = memcpy_s(pathtmp, sizeof(pathtmp), (char *)dirName, strlen(dirName));
+-    if(ret != EOK){
+-        bsp_err("<%s> memcpy_s err. ret =  %d.\n", __FUNCTION__, ret);
+-    }
+-
+-    ret = AccessCreate((char *)pathtmp, mode);
+-    if(ret)
+-    {
+-        bsp_err("<%s> AccessCreate failed.\n", __FUNCTION__);
+-            
+-    }
+-#else
+-    unsigned long old_fs;
+-
+-    old_fs = get_fs();
+-    set_fs((unsigned long)KERNEL_DS);
+-
+-    ret = sys_mkdir(dirName, mode); /*lint !e734*/
+-
+-    set_fs(old_fs);
+-#endif
+-
+-    return ret;
+-
+-}
+-
+-
+-
+-s32 bsp_rmdir(s8 *path)
+-{
+-    s32 ret;
+-    unsigned long old_fs;
+-
+-    old_fs = get_fs();
+-    set_fs((unsigned long)KERNEL_DS);
+-
+-    ret = sys_rmdir(path);
+-
+-    set_fs(old_fs);
+-
+-    return ret;
+-
+-}
+-
+-
+-s32 bsp_opendir(s8 *dirName)
+-{
+-    s32 handle = 0;
+-
+-    unsigned long old_fs;
+-
+-    old_fs = get_fs();
+-    set_fs((unsigned long)KERNEL_DS);
+-
+-    handle = sys_open(dirName, RFILE_RDONLY|RFILE_DIRECTORY, 0);
+-
+-    set_fs(old_fs);
+-
+-    return handle;
+-}
+-
+-
+-
+-s32 bsp_readdir(u32 fd, void  *dirent, u32 count)
+-{
+-    s32 ret;
+-    unsigned long old_fs;
+-
+-    old_fs = get_fs();
+-    set_fs((unsigned long)KERNEL_DS);
+-
+-    ret = sys_getdents64(fd, dirent, count);
+-
+-    set_fs(old_fs);
+-
+-    return ret;
+-}
+-
+-s32 bsp_closedir(s32 pDir)
+-{
+-    s32 ret;
+-    unsigned long old_fs;
+-
+-    old_fs = get_fs();
+-    set_fs((unsigned long)KERNEL_DS);
+-
+-    ret = sys_close((u32)pDir);
+-
+-    set_fs(old_fs);
+-
+-    return ret;
+-}
+-
+-
+-s32 bsp_access(s8 *path, s32 mode)
+-{
+-    s32 ret;
+-    unsigned long old_fs;
+-
+-    old_fs = get_fs();
+-    set_fs((unsigned long)KERNEL_DS);
+-
+-    ret = sys_access(path, mode);
+-
+-    set_fs(old_fs);
+-
+-    return ret;
+-}
+-
+-
+-void rfile_TransStat(struct rfile_stat_stru *pstRfileStat, struct kstat *pRfileKstat)
+-{
+-    /* 兼容 32位和64位 */
+-    pstRfileStat->ino               = (u64)pRfileKstat->ino          ;
+-    pstRfileStat->dev               = (u32)pRfileKstat->dev          ;
+-    pstRfileStat->mode              = (u16)pRfileKstat->mode         ;
+-    pstRfileStat->nlink             = (u32)pRfileKstat->nlink        ;
+-    pstRfileStat->uid               = *(u32*)&pRfileKstat->uid       ;
+-    pstRfileStat->gid               = *(u32*)&pRfileKstat->gid       ;
+-    pstRfileStat->rdev              = (u32)pRfileKstat->rdev         ;
+-    pstRfileStat->size              = (u64)pRfileKstat->size         ;
+-    pstRfileStat->atime.tv_sec      = (u64)pRfileKstat->atime.tv_sec ;
+-    pstRfileStat->atime.tv_nsec     = (u64)pRfileKstat->atime.tv_nsec;
+-    pstRfileStat->ctime.tv_sec      = (u64)pRfileKstat->ctime.tv_sec ;
+-    pstRfileStat->mtime.tv_nsec     = (u64)pRfileKstat->mtime.tv_nsec;
+-    pstRfileStat->mtime.tv_sec      = (u64)pRfileKstat->mtime.tv_sec ;
+-    pstRfileStat->ctime.tv_nsec     = (u64)pRfileKstat->ctime.tv_nsec;
+-    pstRfileStat->blksize           = (u32)pRfileKstat->blksize      ;
+-    pstRfileStat->blocks            = (u64)pRfileKstat->blocks       ;
+-}
+-
+-
+-s32 bsp_stat(s8 *name, void *pStat)
+-{
+-    s32 ret;
+-    struct kstat kstattmp = {0};
+-    unsigned long old_fs;
+-
+-    old_fs = get_fs();
+-    set_fs((mm_segment_t)KERNEL_DS);
+-
+-    ret = vfs_stat(name, &kstattmp);
+-    if(0 == ret)
+-    {
+-        rfile_TransStat(pStat, &kstattmp);
+-    }
+-
+-    set_fs(old_fs);
+-
+-    return ret;
+-}
+-
+-
+-
+-s32 bsp_rename( const char * oldname, const char * newname )
+-{
+-    s32 ret;
+-    unsigned long old_fs;
+-
+-    if((NULL == oldname)||(NULL == newname))
+-    {
+-        return -1;
+-    }
+-
+-    old_fs = get_fs();
+-    set_fs((mm_segment_t)KERNEL_DS);
+-
+-    ret = sys_rename(oldname,newname);
+-
+-    set_fs(old_fs);
+-
+-    return ret;
+-}
+-
+-
+-
+-void rfile_IccSend(void *pdata, u32 len, u32 ulId)
++static void rfile_IccSend(void *pdata, u32 len, u32 ulId)
+ {
+     s32 ret, i;
+ 
+@@ -916,10 +369,7 @@
+     BSP_CHAR *pcName;
+     struct bsp_rfile_open_cnf stRfileCnf = {0};
+ 
+-#ifdef RFILE_AUTO_MKDIR
+-    char *p;
+-    char pathtmp[256] = {0};
+-#endif
++
+ 
+     rfile_MntnDotRecord(__LINE__);
+ 
+@@ -950,40 +400,17 @@
+         bsp_err("<%s> strncat_s err. ret =  %d.\n", __FUNCTION__, ret);
+     }
+ 
+-    if (rfile_check_path((const char *)pcName)) {
+-        bsp_err("<%s> path %s rfile_check_path failed.\n", __FUNCTION__, pcName);
+-        Rfile_Free(pcName);
+-        return BSP_ERROR;
+-    }
+-#ifdef RFILE_AUTO_MKDIR
+-
+-    ret = memcpy_s(pathtmp, sizeof(pathtmp), pcName, ulNameLen);/*lint !e713 */
+-    if(ret != EOK){
+-        bsp_err("<%s> memcpy_s err. ret =  %d.\n", __FUNCTION__, ret);
+-    }
+-
+-
+-    /* 路径中包含'/'并且不在根目录，则检查当前目录是否存在，不存在则创建目录 */
+-    p = strrchr(pathtmp, '/');
+-    if((NULL != p) && (p != pathtmp))
+-    {
+-        /* 查看上一级目录是否存在，如果不存在则创建此目录 */
+-        *p = '\0';
+-        ret = AccessCreate(pathtmp, pstRfileReq->mode);
+-        if(ret)
+-        {
+-            bsp_err("<%s> AccessCreate failed.\n", __FUNCTION__);
+-                
+-        }
+-    }
+-#endif
++
+     RFILE_LPM_PRINT_PATH(EN_RFILE_OP_OPEN, pcName);
+ 
+     stRfileCnf.ret = bsp_open(pcName, pstRfileReq->flags, pstRfileReq->mode);
+ 
+     if(stRfileCnf.ret >= 0)
+     {
+-        rfile_FpListAdd(stRfileCnf.ret, pcName);
++        if (rfile_FpListAdd(stRfileCnf.ret, pcName)) {
++            bsp_close(stRfileCnf.ret);
++            stRfileCnf.ret = -ENOMEM;
++        }
+     }
+ 
+     Rfile_Free(pcName);
+@@ -1237,11 +664,6 @@
+     }
+ 
+     RFILE_LPM_PRINT_PATH(EN_RFILE_OP_REMOVE, pcPath);
+-    if (rfile_check_path((const char *)pcPath)) {
+-        bsp_err("<%s> path %s rfile_check_path failed.\n", __FUNCTION__, pcPath);
+-        Rfile_Free(pcPath);
+-        return BSP_ERROR;
+-    }
+ 
+     stRfileCnf.ret = bsp_remove((s8*)pcPath);
+ 
+@@ -1263,9 +685,7 @@
+     u32 ulPathLen;
+     s32 ret;
+ 
+-#ifdef RFILE_AUTO_MKDIR
+-    char pathtmp[255+1] = {0};
+-#endif
++
+ 
+     rfile_MntnDotRecord(__LINE__);
+ 
+@@ -1297,30 +717,10 @@
+     }
+ 
+     RFILE_LPM_PRINT_PATH(EN_RFILE_OP_MKDIR, pcPath);
+-    if (rfile_check_path((const char *)pcPath)) {
+-        bsp_err("<%s> path %s rfile_check_path failed.\n", __FUNCTION__, pcPath);
+-        Rfile_Free(pcPath);
+-        return BSP_ERROR;
+-    }
+-
+-
+-#ifdef RFILE_AUTO_MKDIR
+-
+-    ret = memcpy_s(pathtmp, sizeof(pathtmp), pcPath, ulPathLen);/*lint !e713 */
+-    if(ret != EOK){
+-        bsp_err("<%s> memcpy_s err. ret =  %d.\n", __FUNCTION__, ret);
+-    }
+-
+-
+-    stRfileCnf.ret = AccessCreate((char *)pathtmp, pstRfileReq->mode);
+-    if(stRfileCnf.ret)
+-    {
+-        bsp_err("<%s> AccessCreate failed.\n", __FUNCTION__);
+-            
+-    }
+-#else
+-    stRfileCnf.ret = bsp_mkdir(pcPath, pstRfileReq->mode); /*lint !e734*/
+-#endif
++
++
++
++    stRfileCnf.ret = rfile_make_directories(pcPath);
+     Rfile_Free(pcPath);
+ 
+ rfile_AcoreMkdirCnf:
+@@ -1368,11 +768,6 @@
+     }
+ 
+     RFILE_LPM_PRINT_PATH(EN_RFILE_OP_RMDIR, pcPath);
+-    if (rfile_check_path((const char *)pcPath)) {
+-        bsp_err("<%s> path %s rfile_check_path failed.\n", __FUNCTION__, pcPath);
+-        Rfile_Free(pcPath);
+-        return BSP_ERROR;
+-    }
+ 
+     stRfileCnf.ret = bsp_rmdir(pcPath);
+ 
+@@ -1424,17 +819,15 @@
+     }
+ 
+     RFILE_LPM_PRINT_PATH(EN_RFILE_OP_OPENDIR, pcPath);
+-    if (rfile_check_path((const char *)pcPath)) {
+-        bsp_err("<%s> path %s rfile_check_path failed.\n", __FUNCTION__, pcPath);
+-        Rfile_Free(pcPath);
+-        return BSP_ERROR;
+-    }
+ 
+     stRfileCnf.dirhandle = bsp_opendir(pcPath);
+ 
+     if(stRfileCnf.dirhandle >= 0)
+     {
+-        rfile_DpListAdd(stRfileCnf.dirhandle, pcPath);
++        if (rfile_DpListAdd(stRfileCnf.dirhandle, pcPath)) {
++            bsp_closedir(stRfileCnf.dirhandle);
++            stRfileCnf.dirhandle = -ENOMEM;
++        }
+     }
+ 
+     Rfile_Free(pcPath);
+@@ -1557,11 +950,6 @@
+     }
+ 
+     RFILE_LPM_PRINT_PATH(EN_RFILE_OP_STAT, pcPath);
+-    if (rfile_check_path((const char *)pcPath)) {
+-        bsp_err("<%s> path %s rfile_check_path failed.\n", __FUNCTION__, pcPath);
+-        Rfile_Free(pcPath);
+-        return BSP_ERROR;
+-    }
+ 
+     stRfileCnf.ret = bsp_stat(pcPath, &(stRfileCnf.ststat));    /*lint !e740*/
+ 
+@@ -1636,19 +1024,7 @@
+     }
+ 
+     RFILE_LPM_PRINT_PATH(EN_RFILE_OP_RENAME, newname);
+-    if (rfile_check_path((const char *)oldname)) {
+-        bsp_err("<%s> path %s rfile_check_path failed.\n", __FUNCTION__, oldname);
+-        Rfile_Free(oldname);
+-        Rfile_Free(newname);
+-        return BSP_ERROR;
+-    }
+-
+-    if (rfile_check_path((const char *)newname)) {
+-        bsp_err("<%s> path %s rfile_check_path failed.\n", __FUNCTION__, newname);
+-        Rfile_Free(oldname);
+-        Rfile_Free(newname);
+-        return BSP_ERROR;
+-    }
++
+ 
+     stRfileCnf.ret = bsp_rename(oldname, newname);
+ 
+@@ -1701,11 +1077,6 @@
+     }
+ 
+     RFILE_LPM_PRINT_PATH(EN_RFILE_OP_ACCESS, pcPath);
+-    if (rfile_check_path((const char *)pcPath)) {
+-        bsp_err("<%s> path %s rfile_check_path failed.\n", __FUNCTION__, pcPath);
+-        Rfile_Free(pcPath);
+-        return BSP_ERROR;
+-    }
+ 
+     stRfileCnf.ret = bsp_access(pcPath, pstRfileReq->mode);
+ 
+@@ -1735,74 +1106,54 @@
+ 
+ 
+ 
+-s32 bsp_RfileCallback(u32 channel_id, u32 len, void *context)
+-{/*lint --e{454}*/
+-    rfile_MntnDotRecord(__LINE__);
+-
+-    if((RFILE_CCORE_ICC_RD_CHAN != channel_id) && (RFILE_MCORE_ICC_RD_CHAN != channel_id))
+-    {
+-        bsp_err("<%s> channel_id %d error.\n", __FUNCTION__, channel_id);
+-
+-        return BSP_ERROR;
+-    }
+-
+-    /* 如果rfile未初始化则利用icc的缓存机制保存数据 */
+-    if(EN_RFILE_INIT_FINISH != g_stRfileMain.eInitFlag)
+-    {
+-        bsp_wrn("<%s> initflag %d.\n",__FUNCTION__, g_stRfileMain.eInitFlag);
+-            
+-
+-        return BSP_OK;
+-    }
+-    __pm_stay_awake(&g_stRfileMain.wake_lock);
+-    osl_sem_up(&g_stRfileMain.semTask);
+-
+-    return BSP_OK;
+-}
+-
+-void rfile_ResetProc(void)
+-{
+-    int ret;
+-    struct list_head *p = 0;
+-    struct list_head *n = 0;
+-    struct fp_list  *tmpfp;
+-    struct dir_list *tmpdir;
+-
+-    /*close dir or files*/
+-
+-    rfile_MntnDotRecord(__LINE__);
+-
+-    list_for_each_safe(p,n,&(g_stRfileMain.fplist))
+-    {
+-        tmpfp = list_entry(p, struct fp_list ,stlist);
+-
+-        ret = bsp_close(tmpfp->fp);
+-        if(ret != BSP_OK)
+-        {
+-            bsp_err( "[reset]: <%s> bsp_close fp  failed.\n", __FUNCTION__);
+-               
+-        }
+-
+-        list_del(&tmpfp->stlist);
+-        Rfile_Free(tmpfp);
+-    }
+-
+-    list_for_each_safe(p,n,&(g_stRfileMain.dplist))
+-    {
+-        tmpdir = list_entry(p, struct dir_list ,stlist);
+-        ret = bsp_closedir(tmpdir->dp);
+-        if(ret != BSP_OK)
+-        {
+-            bsp_err("[reset]: <%s> bsp_close dir failed.\n", __FUNCTION__);
+-                
+-        }
+-
+-        list_del(&tmpdir->stlist);
+-        Rfile_Free(tmpdir);
+-    }
+-
+-}
+-s32 rfile_AcoreReqFunc_part2(u32 enOptype, u32 channel_id)
++static DEFINE_MUTEX(rfile_worker_lock);
++static DECLARE_WAIT_QUEUE_HEAD(rfile_wait);
++static atomic_t rfile_pending = ATOMIC_INIT(0);
++static struct wakeup_source *rfile_wakeup;
++static struct task_struct *rfile_task;
++
++static const u32 rfile_channels[] = {
++	RFILE_CCORE_ICC_RD_CHAN,
++	RFILE_MCORE_ICC_RD_CHAN,
++};
++
++static bool rfile_running(void)
++{
++	return READ_ONCE(g_stRfileMain.eInitFlag) == EN_RFILE_INIT_FINISH;
++}
++
++static s32 bsp_RfileCallback(u32 channel, u32 len, void *context)
++{
++	unsigned int i;
++
++	for (i = 0; i < ARRAY_SIZE(rfile_channels); i++) {
++		if (channel == rfile_channels[i]) {
++			atomic_or(BIT(i), &rfile_pending);
++			wake_up(&rfile_wait);
++			return BSP_OK;
++		}
++	}
++	return BSP_ERROR;
++}
++
++static void rfile_ResetProc(void)
++{
++	struct fp_list *file, *next_file;
++	struct dir_list *dir, *next_dir;
++
++	list_for_each_entry_safe(file, next_file, &g_stRfileMain.fplist, stlist) {
++		bsp_close(file->fp);
++		list_del(&file->stlist);
++		Rfile_Free(file);
++	}
++	list_for_each_entry_safe(dir, next_dir, &g_stRfileMain.dplist, stlist) {
++		bsp_closedir(dir->dp);
++		list_del(&dir->stlist);
++		Rfile_Free(dir);
++	}
++}
++
++static s32 rfile_AcoreReqFunc_part2(u32 enOptype, u32 channel_id)
+ {
+     switch (enOptype) {
+         case EN_RFILE_OP_OPENDIR: {
+@@ -1837,7 +1188,7 @@
+     }
+ }
+ 
+-s32 rfile_AcoreReqFunc_part1(u32 enOptype, u32 channel_id)
++static s32 rfile_AcoreReqFunc_part1(u32 enOptype, u32 channel_id)
+ {
+     switch (enOptype) {
+         case EN_RFILE_OP_OPEN: {
+@@ -1879,312 +1230,118 @@
+ 
+ /*lint -save -e716*/
+ 
+-s32 rfile_TaskProc(void* obj)
+-{
+-    s32 ret;
+-    int enOptype;
+-    u32 channel_id;
+-
+-    bsp_debug("<%s> entry.\n", __FUNCTION__);
+-
+-    while(1)
+-    {
+-        osl_sem_down(&g_stRfileMain.semTask);
+-
+-        if(EN_RFILE_INIT_SUSPEND == g_stRfileMain.eInitFlag)
+-        {
+-            /* 置为idle，不再处理新请求 */
+-            g_stRfileMain.opState = EN_RFILE_IDLE;
+-
+-            /* 关闭文件，并阻塞单独复位任务完成 */
+-            rfile_ResetProc();
+-            g_stRfileMain.eInitFlag = EN_RFILE_INIT_SUSPEND_WAIT;
+-            osl_sem_up(&g_stRfileMain.semCloseFps);
+-
+-            continue;
+-        }
+-
+-        channel_id = RFILE_CCORE_ICC_RD_CHAN;
+-        /*未初始化完成或者处于睡眠状态则利用icc缓冲请求数据*/
+-        if(g_stRfileMain.eInitFlag != EN_RFILE_INIT_FINISH)
+-        {
+-            continue;
+-        }
+-
+-        g_stRfileMain.opState = EN_RFILE_DOING;
+-        __pm_stay_awake(&g_stRfileMain.wake_lock);
+-        if(g_stRfileMain.pmState == EN_RFILE_SLEEP_STATE)
+-        {
+-            bsp_err("%s cur state in sleeping,wait for resume end!\n",__func__);
+-            continue;
+-        }
+-
+-        /* 读取ICC-C通道，输入的长度是buff的size，返回值是实际读取的数据长度 */
+-        ret = bsp_icc_read(channel_id, g_stRfileMain.data, RFILE_LEN_MAX);
+-        if(((u32)ret > RFILE_LEN_MAX) || (ret <= 0))
+-        {
+-            bsp_debug("<%s> icc_read %d.\n", __FUNCTION__, ret);
+-            __pm_relax(&g_stRfileMain.wake_lock);
+-            g_stRfileMain.opState = EN_RFILE_IDLE;
+-            continue;   /* A-C通道没读到数据 */
+-        }
+-
+-
+-        /* 请求的第一个四字节对应的是 op type */
+-        enOptype = rfile_wire_opcode(g_stRfileMain.data, ret);
+-        if (enOptype >= 0) {
+-            ret = rfile_AcoreReqFunc_part1(enOptype, channel_id);
+-            if (ret != BSP_OK)
+-                bsp_err("rfile request %d failed: %d\n", enOptype, ret);
+-        }
+-
+-        __pm_relax(&g_stRfileMain.wake_lock);
+-
+-        /* 处理结束后避免ICC通道中有缓存，再次启动读取 */
+-        osl_sem_up(&g_stRfileMain.semTask);
+-    }
+-}
+-
+-/*lint -restore*/
+-
+-
+-s32 bsp_rfile_reset_cb(DRV_RESET_CB_MOMENT_E eparam, s32 userdata)    /*lint !e830*/
+-{
+-    if(bsp_fs_ok())
+-    {
+-         bsp_err("[reset]<%s> pFun failed  rfile states: EN_RFILE_INIT_INVALID \n", __FUNCTION__);
+-         return -1;
+-    }
+-
+-    if(MDRV_RESET_CB_BEFORE == eparam)
+-    {
+-        /* 设置为suspend状态，待close打开的文件、目录后恢复为FINISH状态 */
+-        g_stRfileMain.eInitFlag = EN_RFILE_INIT_SUSPEND;
+-
+-        /* 启动任务中的close处理 */
+-        osl_sem_up(&g_stRfileMain.semTask);
+-
+-        osl_sem_down(&g_stRfileMain.semCloseFps);
+-    }
+-
+-    if(MDRV_RESET_RESETTING == eparam)
+-    {
+-        /* 此时icc缓存已清空，可以接收复位后的C核rfile请求，设置为finish状态 */
+-        g_stRfileMain.eInitFlag = EN_RFILE_INIT_FINISH;
+-		/* 并主动唤醒任务，避免C核启动过程中请求丢失 */
+-        osl_sem_up(&g_stRfileMain.semTask);
+-    }
+-
+-    return 0;
+-}
+-
++static int rfile_TaskProc(void *unused)
++{
++	set_freezable();
++	while (!kthread_should_stop()) {
++		unsigned int i, pending;
++
++		wait_event_freezable(rfile_wait, kthread_should_stop() ||
++				     (rfile_running() && atomic_read(&rfile_pending)));
++		if (kthread_should_stop())
++			break;
++		mutex_lock(&rfile_worker_lock);
++		if (!rfile_running())
++			goto unlock;
++		pending = atomic_xchg(&rfile_pending, 0);
++		__pm_stay_awake(rfile_wakeup);
++		for (i = 0; i < ARRAY_SIZE(rfile_channels); i++) {
++			u32 channel = rfile_channels[i];
++			int op, len;
++
++			if (!(pending & BIT(i)))
++				continue;
++			len = bsp_icc_read(channel, g_stRfileMain.data, RFILE_LEN_MAX);
++			if (len <= 0)
++				continue;
++			op = rfile_wire_opcode(g_stRfileMain.data, len);
++			if (op >= 0) {
++				rfile_dispatch_channel = channel;
++				rfile_AcoreReqFunc_part1(op, channel);
++			}
++			atomic_or(BIT(i), &rfile_pending);
++		}
++		__pm_relax(rfile_wakeup);
++unlock:
++		mutex_unlock(&rfile_worker_lock);
++	}
++	return 0;
++}
++
++s32 bsp_rfile_reset_cb(DRV_RESET_CB_MOMENT_E stage, s32 unused)
++{
++	int ret = 0;
++
++	mutex_lock(&rfile_worker_lock);
++	if (!rfile_task) {
++		ret = -ENODEV;
++	} else if (stage == MDRV_RESET_CB_BEFORE) {
++		WRITE_ONCE(g_stRfileMain.eInitFlag, EN_RFILE_INIT_SUSPEND_WAIT);
++		rfile_ResetProc();
++	} else if (stage == MDRV_RESET_RESETTING) {
++		WRITE_ONCE(g_stRfileMain.eInitFlag, EN_RFILE_INIT_FINISH);
++		atomic_or(GENMASK(ARRAY_SIZE(rfile_channels) - 1, 0), &rfile_pending);
++		wake_up(&rfile_wait);
++	}
++	mutex_unlock(&rfile_worker_lock);
++	return ret;
++}
++
++s32 bsp_fs_ok(void)
++{
++	return rfile_running() ? 0 : -ENODEV;
++}
+ 
+ s32 bsp_rfile_init(void)
+ {
+-    s32 ret;
+-    struct sched_param sch_para;
+-    sch_para.sched_priority = 15;
+-
+-    bsp_err("[init]start.\n");
+-
+-    osl_sem_init(0, &(g_stRfileMain.semTask));
+-    osl_sem_init(0, &(g_stRfileMain.semCloseFps));
+-
+-    wakeup_source_init(&g_stRfileMain.wake_lock, "rfile_wakelock");
+-
+-    g_stRfileMain.taskid = kthread_run(rfile_TaskProc, BSP_NULL, "rfile");
+-    if (IS_ERR(g_stRfileMain.taskid))
+-    {
+-        bsp_err("[init]: <%s> kthread_run failed.\n", __FUNCTION__);
+-        return BSP_ERROR;
+-    }
+-
+-    if (BSP_OK != sched_setscheduler(g_stRfileMain.taskid, SCHED_FIFO, &sch_para))
+-    {
+-        bsp_err("[init]: <%s> sched_setscheduler failed.\n", __FUNCTION__);
+-        return BSP_ERROR;
+-    }
+-
+-    INIT_LIST_HEAD(&g_stRfileMain.fplist);
+-    INIT_LIST_HEAD(&g_stRfileMain.dplist);
+-
+-    ret = memset_s((void*)&g_stRfileMntnInfo,sizeof(g_stRfileMntnInfo),0, sizeof(g_stRfileMntnInfo));
+-    if(ret != EOK){
+-        bsp_err("<%s> memset_s err. ret =  %d.\n", __FUNCTION__, ret);
+-    }
+-
+-    g_stRfileMain.eInitFlag = EN_RFILE_INIT_FINISH;
+-
+-    bsp_icc_debug_register(RFILE_CCORE_ICC_RD_CHAN, rfile_lpmcallback, 0);
+-
+-    ret = bsp_icc_event_register(RFILE_CCORE_ICC_RD_CHAN, bsp_RfileCallback, NULL, NULL, NULL);
+-    if(ret)
+-    {
+-        bsp_err("[init]: <%s> bsp_icc_event_register failed.\n", __FUNCTION__);
+-        return BSP_ERROR;
+-    }
+-
+-    ret = bsp_icc_event_register(RFILE_MCORE_ICC_RD_CHAN, bsp_RfileCallback, NULL, NULL, NULL);
+-    if(ret)
+-    {
+-        bsp_err("[init]: <%s> bsp_icc_event_register MCORE failed.\n", __FUNCTION__);
+-        return BSP_ERROR;
+-    }
+-    adp_rfile_init();
+-
+-    bsp_err("[init]ok.\n");
+-
+-    return BSP_OK;
+-}
+-
+-
+-s32 bsp_rfile_release(void)    /*lint !e830*/
+-{
+-    s32 ret;
+-
+-    bsp_debug("<%s> entry.\n", __FUNCTION__);
+-
+-    g_stRfileMain.eInitFlag = EN_RFILE_INIT_INVALID;
+-
+-    osl_sema_delete(&g_stRfileMain.semTask);
+-
+-    kthread_stop(g_stRfileMain.taskid);
+-
+-    ret = bsp_icc_event_unregister(RFILE_CCORE_ICC_RD_CHAN);
+-    if(ret)
+-    {
+-        bsp_err("<%s> bsp_icc_event_unregister failed.\n", __FUNCTION__);
+-        return BSP_ERROR;
+-    }
+-
+-    return BSP_OK;
+-}
+-
+-
+-EXPORT_SYMBOL(bsp_open);
+-EXPORT_SYMBOL(bsp_access);
+-EXPORT_SYMBOL(bsp_close);
+-EXPORT_SYMBOL(bsp_write);
+-EXPORT_SYMBOL(bsp_read);
+-EXPORT_SYMBOL(bsp_lseek);
+-EXPORT_SYMBOL(bsp_tell);
+-EXPORT_SYMBOL(bsp_remove);
+-EXPORT_SYMBOL(bsp_mkdir);
+-EXPORT_SYMBOL(bsp_rmdir);
+-EXPORT_SYMBOL(bsp_opendir);
+-EXPORT_SYMBOL(bsp_readdir);
+-EXPORT_SYMBOL(bsp_closedir);
+-EXPORT_SYMBOL(bsp_stat);
+-
+-#if (FEATURE_ON == FEATURE_DELAY_MODEM_INIT)
+-
+-static int  modem_rfile_probe(struct platform_device *dev)
+-{
+-    int ret;
+-
+-    g_stRfileMain.pmState = EN_RFILE_WAKEUP_STATE;
+-    g_stRfileMain.opState = EN_RFILE_IDLE;
+-
+-    ret= bsp_rfile_init();
+-
+-    return ret;
+-}
+-
+-static void  modem_rfile_shutdown(struct platform_device *dev)
+-{
+-    bsp_info("%s shutdown start \n",__func__);
+-
+-    g_stRfileMain.eInitFlag = EN_RFILE_INIT_INVALID;
+-}
+-#ifdef CONFIG_PM
+-static s32 modem_rfile_suspend(struct device *dev)
+-{
+-    static s32 count = 0;
+-    if(g_stRfileMain.opState != EN_RFILE_IDLE)
+-    {
+-        bsp_err("[SR] %s modem rfile is in doing!\n",__func__);
+-        return -1;
+-    }
+-    g_stRfileMain.pmState = EN_RFILE_SLEEP_STATE;
+-    bsp_info("[SR]modem rfile enter suspend! %d times \n",++count);
+-    return 0;
+-}
+-static s32 modem_rfile_resume(struct device *dev)
+-{
+-    static s32 count = 0;
+-    g_stRfileMain.pmState = EN_RFILE_WAKEUP_STATE;
+-    if(g_stRfileMain.opState == EN_RFILE_DOING)
+-    {
+-        bsp_err("[SR]%s need to enter task proc!\n",__func__);
+-        osl_sem_up(&g_stRfileMain.semTask);
+-    }
+-    bsp_info("[SR]modem rfile enter resume! %d times \n",++count);
+-    return 0;
+-}
+-static const struct dev_pm_ops modem_rfile_pm_ops ={
+-	.suspend = modem_rfile_suspend,
+-    .resume  = modem_rfile_resume,
+-};
+-
+-#define BALONG_RFILE_PM_OPS (&modem_rfile_pm_ops)
+-#else
+-#define BALONG_RFILE_PM_OPS  NULL
+-#endif
+-static struct platform_driver modem_rfile_drv = {
+-    .probe      = modem_rfile_probe,
+-    .shutdown   = modem_rfile_shutdown,
+-    .driver     = {
+-        .name     = "modem_rfile",
+-        .owner    = THIS_MODULE,
+-        .pm       = BALONG_RFILE_PM_OPS,
+-    },
+-};
+-
+-
+-static struct platform_device modem_rfile_device = {
+-    .name = "modem_rfile",
+-    .id = 0,
+-    .dev = {
+-    .init_name = "modem_rfile",
+-    },
+-};
+-
++	unsigned int n;
++	int ret;
++
++	if (!bsp_icc_ready())
++		return -EAGAIN;
++	mutex_lock(&rfile_worker_lock);
++	if (rfile_task) {
++		ret = -EALREADY;
++		goto unlock;
++	}
++	ret = rfile_vfs_init();
++	if (ret)
++		goto unlock;
++	rfile_wakeup = wakeup_source_register(NULL, "balong-rfile");
++	if (!rfile_wakeup) {
++		ret = -ENOMEM;
++		goto unlock;
++	}
++	INIT_LIST_HEAD(&g_stRfileMain.fplist);
++	INIT_LIST_HEAD(&g_stRfileMain.dplist);
++	for (n = 0; n < ARRAY_SIZE(rfile_channels); n++) {
++		ret = bsp_icc_event_register(rfile_channels[n], bsp_RfileCallback, NULL, NULL, NULL);
++		if (ret)
++			goto release;
++	}
++	rfile_task = kthread_run(rfile_TaskProc, NULL, "balong-rfile");
++	if (IS_ERR(rfile_task)) {
++		ret = PTR_ERR(rfile_task);
++		rfile_task = NULL;
++		goto release;
++	}
++	bsp_icc_debug_register(RFILE_CCORE_ICC_RD_CHAN, rfile_lpmcallback, 0);
++	adp_rfile_init();
++	WRITE_ONCE(g_stRfileMain.eInitFlag, EN_RFILE_INIT_FINISH);
++	atomic_or(GENMASK(ARRAY_SIZE(rfile_channels) - 1, 0), &rfile_pending);
++	wake_up(&rfile_wait);
++	goto unlock;
++release:
++	while (n)
++		bsp_icc_event_unregister(rfile_channels[--n]);
++	wakeup_source_unregister(rfile_wakeup);
++	rfile_wakeup = NULL;
++unlock:
++	mutex_unlock(&rfile_worker_lock);
++	return ret;
++}
+ 
+ int modem_rfile_init(void)
+ {
+-    int ret;
+-
+-    ret = platform_device_register(&modem_rfile_device);
+-    if(ret)
+-    {
+-        bsp_err("[init]platform_device_register modem_rfile_device fail !\n");
+-        return -1;
+-    }
+-
+-    ret = platform_driver_register(&modem_rfile_drv);
+-    if(ret)
+-    {
+-        bsp_err("[init]platform_device_register modem_rfile_drv fail !\n");
+-        platform_device_unregister(&modem_rfile_device);
+-        return -1;
+-    }
+-
+-    return 0;
+-}
+-
+-void  modem_rfile_exit(void)
+-{
+-    platform_device_unregister(&modem_rfile_device);
+-    platform_driver_unregister(&modem_rfile_drv);
+-}
+-
+-//module_init(modem_rfile_init);
+-//module_exit(modem_rfile_exit);
+-
+-#else
+-module_init(bsp_rfile_init);
+-#endif
+-
+-
+-
+-
++	return bsp_rfile_init();
++}
+diff --git a/drivers/hisi/modem/drv/rfile/rfile_balong.h b/drivers/hisi/modem/drv/rfile/rfile_balong.h
+--- a/drivers/hisi/modem/drv/rfile/rfile_balong.h
++++ b/drivers/hisi/modem/drv/rfile/rfile_balong.h
+@@ -244,34 +244,32 @@
+ struct fp_list
+ {
+     s32 fp;
++    u32 channel;
+     s8  name[RFILE_NAME_MAX+1];
+     struct list_head stlist;
+ };
+ struct dir_list
+ {
+     s32 dp;
++    u32 channel;
+     s8  name[RFILE_NAME_MAX+1];
+     struct list_head stlist;
+ };
+ 
+ 
+ /* 主控信息 */
++#pragma pack(pop)
++
+ struct bsp_rfile_main_stru
+ {
+-    enum bsp_rfile_init_en  eInitFlag;
+-    struct task_struct      *taskid;
+-    rfile_sem_id            semTask;                /* 任务信号量 */
+-    rfile_sem_id            semCloseFps;                /* 关闭文件句柄完成信号量 */
+-    struct list_head        fplist;               /* C核打开文件链表头 */
+-    struct list_head        dplist;               /* C核打开目录链表头 */
+-    u8                      data[RFILE_LEN_MAX];    /* 缓存ICC通道读取的数据 */
+-    struct wakeup_source    wake_lock;
+-    u32                     pmState;                /*低功耗状态*/
+-    u32                     opState;                /*操作状态*/
+-
+-    u32                     lpmstate;               /* 低功耗唤醒状态，由低功耗状态唤醒时设置为1 */
+-};
+-
++    enum bsp_rfile_init_en eInitFlag;
++    struct list_head fplist;
++    struct list_head dplist;
++    u8 data[RFILE_LEN_MAX];
++    u32 lpmstate;
++};
++
++#pragma pack(push, 4)
+ 
+ struct rfile_mntn_dot_stru
+ {
+@@ -524,6 +522,10 @@
+ /*****************************************************************************
+   10 函数声明
+ *****************************************************************************/
++s32 bsp_rfile_reset_cb(DRV_RESET_CB_MOMENT_E stage, s32 userdata);
++int rfile_vfs_init(void);
++int rfile_make_directories(const char *path);
++
+ int rfile_wire_opcode(const u8 *frame, size_t size);
+ 
+ s32 rfile_AcoreOpenReq(struct bsp_rfile_open_req  *pstRfileReq, u32 ulId);
+@@ -544,7 +546,6 @@
+ s32 rfile_AcoreMassrdReq(struct bsp_rfile_massread_req *pstRfileReq, u32 ulId);
+ s32 rfile_AcoreMasswrReq(struct bsp_rfile_masswrite_req *pstRfileReq, u32 ulId);
+ s32 rfile_AcoreRenameReq(struct bsp_rfile_rename_req *pstRfileReq, u32 ulId);
+-void rfile_TransStat(struct rfile_stat_stru *pstRfileStat, struct kstat *pRfileKstat);
+ 
+ 
+ #pragma pack(pop)
+diff --git a/drivers/hisi/modem/drv/common/include/bsp_rfile.h b/drivers/hisi/modem/drv/common/include/bsp_rfile.h
+--- a/drivers/hisi/modem/drv/common/include/bsp_rfile.h
++++ b/drivers/hisi/modem/drv/common/include/bsp_rfile.h
+@@ -105,6 +105,7 @@
+ 
+ void adp_rfile_init(void);
+ s32 bsp_rfile_init(void);
++int modem_rfile_init(void);
+ s32 bsp_fs_ok(void);
+ #if defined(__OS_RTOSCK_SMP__) && (defined(CONFIG_RFILE_STUB)|| defined(CONFIG_SMART_SYSTEM_MODEM)) ||defined(__OS_RTOSCK_TVP__) ||defined(__OS_RTOSCK_TSP__)
+ static inline s32 bsp_stat(s8 *name, void *pStat){return 0;}
+diff --git a/drivers/hisi/modem/drv/rfile/Makefile b/drivers/hisi/modem/drv/rfile/Makefile
+--- a/drivers/hisi/modem/drv/rfile/Makefile
++++ b/drivers/hisi/modem/drv/rfile/Makefile
+@@ -5,7 +5,7 @@
+ 
+ EXTRA_CFLAGS += -Idrivers/hisi/tzdriver
+ ifeq ($(strip $(CFG_CONFIG_SEC_RFILE)),YES)
+-obj-y += sec_rfile_balong.o rfile_wire.o
++obj-y += sec_rfile_balong.o rfile_wire.o rfile_vfs.o
+ endif
+ obj-$(CONFIG_RFILE_SUPPORT)			+= rfile_balong.o
+ obj-$(CONFIG_ENABLE_TEST_CODE)         += rfile_api_test.o
+diff --git a/drivers/hisi/modem/drv/makefile_soc_modem.mk b/drivers/hisi/modem/drv/makefile_soc_modem.mk
+--- a/drivers/hisi/modem/drv/makefile_soc_modem.mk
++++ b/drivers/hisi/modem/drv/makefile_soc_modem.mk
+@@ -391,7 +391,7 @@
+ ifeq ($(strip $(CFG_CONFIG_SEC_RFILE)),YES)
+ drv-y += rfile/sec_rfile_balong.o
+ endif
+-drv-$(CONFIG_RFILE_SUPPORT)     += rfile/rfile_balong.o rfile/rfile_wire.o
++drv-$(CONFIG_RFILE_SUPPORT)     += rfile/rfile_balong.o rfile/rfile_wire.o rfile/rfile_vfs.o
+ drv-$(CONFIG_ENABLE_TEST_CODE)  += rfile/rfile_api_test.o
+ 
+ 
+diff --git a/drivers/hisi/modem/drv/rfile/rfile_vfs.c b/drivers/hisi/modem/drv/rfile/rfile_vfs.c
+--- /dev/null
++++ b/drivers/hisi/modem/drv/rfile/rfile_vfs.c
+@@ -0,0 +1,779 @@
++// SPDX-License-Identifier: GPL-2.0-only
++#include <linux/blkdev.h>
++#include <linux/magic.h>
++#include <linux/mount.h>
++#include <linux/namei.h>
++#include <linux/security.h>
++#include <linux/xarray.h>
++#include <linux/unaligned.h>
++#include "rfile_balong.h"
++
++enum rfile_root_id { RFILE_FIRMWARE, RFILE_SECURE, RFILE_NV, RFILE_ROOTS };
++
++static struct path rfile_roots[RFILE_ROOTS];
++static bool rfile_roots_ready;
++static DEFINE_MUTEX(rfile_roots_lock);
++static DEFINE_XARRAY_ALLOC1(rfile_handles);
++static u32 rfile_next_handle = 1;
++
++struct rfile_name {
++	enum rfile_root_id root;
++	char relative[PATH_MAX];
++};
++
++static const struct rfile_alias {
++	const char *prefix;
++	enum rfile_root_id root;
++	const char *directory;
++} rfile_aliases[] = {
++	{ "/mnt/modem/modem_fw", RFILE_FIRMWARE, "" },
++	{ "/vendor/modem/modem_fw", RFILE_FIRMWARE, "" },
++	{ "/modem_fw", RFILE_FIRMWARE, "" },
++	{ "/mnt/modem/modem_secure", RFILE_SECURE, "" },
++	{ "/modem_secure", RFILE_SECURE, "" },
++	{ "/mnt/modem/mnvm2:0/SC", RFILE_NV, "SC" },
++	{ "/mnvm2:0/SC", RFILE_NV, "SC" },
++	{ MODEM_LOG_ROOT, RFILE_SECURE, ".rfile-logs" },
++};
++
++static int rfile_name_parse(const char *input, struct rfile_name *name)
++{
++	size_t in_len, len, prefix_len, dir_len;
++	const struct rfile_alias *alias;
++	const char *rest, *next;
++	unsigned int i;
++
++	if (!input || input[0] != '/')
++		return -EINVAL;
++	in_len = strnlen(input, PATH_MAX);
++	if (in_len == PATH_MAX)
++		return -ENAMETOOLONG;
++	for (i = 0; i < ARRAY_SIZE(rfile_aliases); i++) {
++		alias = &rfile_aliases[i];
++		prefix_len = strlen(alias->prefix);
++		if (in_len >= prefix_len && !memcmp(input, alias->prefix, prefix_len) &&
++		    (!input[prefix_len] || input[prefix_len] == '/'))
++			break;
++	}
++	if (i == ARRAY_SIZE(rfile_aliases))
++		return -EACCES;
++
++	rest = input + prefix_len;
++	if (*rest)
++		rest++;
++	if (*rest == '/')
++		return -EACCES;
++	len = in_len - (rest - input);
++	if (len && rest[len - 1] == '/')
++		len--;
++	for (next = rest; next < rest + len;) {
++		const char *slash = memchr(next, '/', rest + len - next);
++		size_t component = slash ? slash - next : rest + len - next;
++
++		if (!component || component > NAME_MAX ||
++		    (component == 1 && next[0] == '.') ||
++		    (component == 2 && next[0] == '.' && next[1] == '.') ||
++		    (component == sizeof(".rfile-logs") - 1 && !memcmp(next, ".rfile-logs", component)))
++			return -EACCES;
++		next = slash ? slash + 1 : rest + len;
++		if (slash && next == rest + len)
++			return -EACCES;
++	}
++	dir_len = strlen(alias->directory);
++	if (dir_len + !!(dir_len && len) + len >= sizeof(name->relative))
++		return -ENAMETOOLONG;
++	memcpy(name->relative, alias->directory, dir_len);
++	if (dir_len && len)
++		name->relative[dir_len++] = '/';
++	memcpy(name->relative + dir_len, rest, len);
++	name->relative[dir_len + len] = 0;
++	name->root = alias->root;
++	return 0;
++}
++
++static int rfile_pin_root(const char *path, const char *working, struct path *root)
++{
++	unsigned int restricted = MNT_NODEV | MNT_NOSUID | MNT_NOEXEC;
++	struct super_block *sb;
++	char buffer[128];
++	char *backing;
++	bool firmware = !working;
++	int ret;
++
++	ret = kern_path(path, LOOKUP_DIRECTORY | LOOKUP_NO_SYMLINKS, root);
++	if (ret)
++		return ret;
++	sb = root->mnt->mnt_sb;
++	if (root->dentry != root->mnt->mnt_root || !sb->s_bdev ||
++	    strcmp(sb->s_bdev->bd_disk->disk_name, "sdd") ||
++	    bdev_partno(sb->s_bdev) != (firmware ? 47 : 67) ||
++	    sb->s_magic != (firmware ? EXT4_SUPER_MAGIC : F2FS_SUPER_MAGIC) ||
++	    (root->mnt->mnt_flags & restricted) != restricted ||
++	    __mnt_is_readonly(root->mnt) != firmware || sb_rdonly(sb) != firmware ||
++	    bdev_read_only(sb->s_bdev) != firmware)
++		goto invalid;
++	if (firmware) {
++		if (root->dentry != sb->s_root)
++			goto invalid;
++	} else {
++		backing = dentry_path_raw(root->dentry, buffer, sizeof(buffer));
++		if (IS_ERR(backing) || strcmp(backing, working) || IS_ENCRYPTED(d_inode(root->dentry)))
++			goto invalid;
++	}
++	return 0;
++invalid:
++	path_put(root);
++	return -EXDEV;
++}
++
++int rfile_vfs_init(void)
++{
++	static const struct {
++		const char *target;
++		const char *working;
++	} mounts[RFILE_ROOTS] = {
++		[RFILE_FIRMWARE] = { "/mnt/modem/modem_fw", NULL },
++		[RFILE_SECURE] = { "/mnt/modem/modem_secure", "/unencrypted/lya-ack/modem-secure-v1/working" },
++		[RFILE_NV] = { "/mnt/modem/mnvm2:0", "/unencrypted/lya-ack/modem-nv-v1/nv-tree" },
++	};
++	unsigned int i;
++	int ret = 0;
++
++	mutex_lock(&rfile_roots_lock);
++	if (rfile_roots_ready)
++		goto unlock;
++	for (i = 0; i < ARRAY_SIZE(mounts); i++) {
++		ret = rfile_pin_root(mounts[i].target, mounts[i].working, &rfile_roots[i]);
++		if (ret) {
++			while (i)
++				path_put(&rfile_roots[--i]);
++			goto unlock;
++		}
++	}
++	smp_store_release(&rfile_roots_ready, true);
++unlock:
++	mutex_unlock(&rfile_roots_lock);
++	return ret;
++}
++
++static int rfile_lookup(enum rfile_root_id id, const char *relative, unsigned int flags,
++			struct path *path)
++{
++	const struct path *root = &rfile_roots[id];
++
++	if (!smp_load_acquire(&rfile_roots_ready))
++		return -EAGAIN;
++	if (!*relative) {
++		*path = *root;
++		path_get(path);
++		return 0;
++	}
++	return vfs_path_lookup(root->dentry, root->mnt, relative,
++			       flags | LOOKUP_NO_SYMLINKS | LOOKUP_NO_XDEV | LOOKUP_BENEATH, path);
++}
++
++static bool rfile_regular(const struct dentry *entry)
++{
++	const struct inode *inode = d_inode(entry);
++
++	return S_ISREG(inode->i_mode) && inode->i_nlink == 1 && !IS_ENCRYPTED(inode);
++}
++
++static int rfile_parent(struct rfile_name *name, struct path *parent, struct qstr *leaf)
++{
++	char *slash = strrchr(name->relative, '/');
++	char *base = name->relative;
++
++	if (!*base)
++		return -EBUSY;
++	if (slash) {
++		*slash = 0;
++		base = slash + 1;
++	}
++	*leaf = QSTR_LEN(base, strlen(base));
++	return rfile_lookup(name->root, slash ? name->relative : "", LOOKUP_DIRECTORY, parent);
++}
++
++static int rfile_create(struct rfile_name *name, umode_t mode, bool directory)
++{
++	struct path parent;
++	struct inode *inode;
++	struct dentry *entry, *created;
++	struct qstr leaf;
++	int ret;
++
++	if (name->root == RFILE_FIRMWARE)
++		return -EROFS;
++	ret = rfile_parent(name, &parent, &leaf);
++	if (ret)
++		return ret;
++	ret = mnt_want_write(parent.mnt);
++	if (ret)
++		goto put;
++	inode = d_inode(parent.dentry);
++	inode_lock_nested(inode, I_MUTEX_PARENT);
++	entry = lookup_one(mnt_idmap(parent.mnt), &leaf, parent.dentry);
++	if (IS_ERR(entry)) {
++		ret = PTR_ERR(entry);
++		goto unlock;
++	}
++	if (d_is_positive(entry)) {
++		ret = -EEXIST;
++	} else if (directory) {
++		ret = security_path_mkdir(&parent, entry, mode);
++		if (!ret) {
++			created = vfs_mkdir(mnt_idmap(parent.mnt), inode, entry, mode);
++			ret = PTR_ERR_OR_ZERO(created);
++			entry = ret ? NULL : created;
++		}
++	} else {
++		ret = security_path_mknod(&parent, entry, S_IFREG | mode, 0);
++		if (!ret)
++			ret = vfs_create(mnt_idmap(parent.mnt), inode, entry, mode, true);
++	}
++	dput(entry);
++unlock:
++	inode_unlock(inode);
++	mnt_drop_write(parent.mnt);
++put:
++	path_put(&parent);
++	return ret;
++}
++
++static struct rfile_name *rfile_alloc_name(const char *name)
++{
++	struct rfile_name *parsed = kmalloc(sizeof(*parsed), GFP_KERNEL);
++	int ret;
++
++	if (!parsed)
++		return ERR_PTR(-ENOMEM);
++	ret = rfile_name_parse(name, parsed);
++	if (ret) {
++		kfree(parsed);
++		return ERR_PTR(ret);
++	}
++	return parsed;
++}
++
++static int rfile_create_parents(const struct rfile_name *name, bool include_leaf)
++{
++	struct rfile_name *parent __free(kfree) = NULL;
++	const char *relative = name->relative;
++	const char *end = relative + strlen(relative);
++	const char *next;
++	struct path path;
++	unsigned int depth = 0;
++	int ret;
++
++	if (name->root == RFILE_FIRMWARE)
++		return -EROFS;
++	parent = kmalloc(sizeof(*parent), GFP_KERNEL);
++	if (!parent)
++		return -ENOMEM;
++	parent->root = name->root;
++	for (next = relative; next < end;) {
++		const char *slash = strchr(next, '/');
++		size_t length = (slash ?: end) - relative;
++
++		if (!slash && !include_leaf)
++			break;
++		if (++depth > RFILE_STACK_MAX)
++			return -ENAMETOOLONG;
++		memcpy(parent->relative, relative, length);
++		parent->relative[length] = 0;
++		ret = rfile_lookup(parent->root, parent->relative, LOOKUP_DIRECTORY, &path);
++		if (ret == -ENOENT) {
++			ret = rfile_create(parent, 0775, true);
++			if (ret && ret != -EEXIST)
++				return ret;
++			ret = rfile_lookup(parent->root, parent->relative, LOOKUP_DIRECTORY, &path);
++		}
++		if (ret)
++			return ret;
++		path_put(&path);
++		next = slash ? slash + 1 : end;
++	}
++	return 0;
++}
++
++int rfile_make_directories(const char *path)
++{
++	struct rfile_name *name = rfile_alloc_name(path);
++	int ret;
++
++	if (IS_ERR(name))
++		return PTR_ERR(name);
++	ret = rfile_create_parents(name, true);
++	kfree(name);
++	return ret;
++}
++
++static int rfile_open(const char *path, int flags, umode_t mode)
++{
++	const int allowed = O_ACCMODE | O_CREAT | O_EXCL | O_TRUNC | O_APPEND | O_DIRECTORY;
++	struct rfile_name *name __free(kfree) = rfile_alloc_name(path);
++	struct path target;
++	struct file *file;
++	u32 id;
++	int ret, access = 0;
++
++	if (IS_ERR(name)) {
++		ret = PTR_ERR(name);
++		name = NULL;
++		return ret;
++	}
++	if (flags & ~allowed || (flags & O_ACCMODE) == O_ACCMODE ||
++	    ((flags & O_TRUNC) && (flags & O_ACCMODE) == O_RDONLY) ||
++	    ((flags & O_DIRECTORY) && (flags & (O_ACCMODE | O_CREAT | O_TRUNC))))
++		return -EINVAL;
++	if (name->root == RFILE_FIRMWARE && (flags & (O_ACCMODE | O_CREAT | O_TRUNC)))
++		return -EROFS;
++	ret = rfile_lookup(name->root, name->relative, 0, &target);
++	if (ret == -ENOENT && (flags & O_CREAT)) {
++		struct rfile_name *create = kmemdup(name, sizeof(*name), GFP_KERNEL);
++
++		if (!create)
++			return -ENOMEM;
++		ret = rfile_create_parents(name, false);
++		if (!ret)
++			ret = rfile_create(create, mode & 0777, false);
++		kfree(create);
++		if (!ret || (ret == -EEXIST && !(flags & O_EXCL)))
++			ret = rfile_lookup(name->root, name->relative, 0, &target);
++	} else if (!ret && (flags & (O_CREAT | O_EXCL)) == (O_CREAT | O_EXCL)) {
++		path_put(&target);
++		return -EEXIST;
++	}
++	if (ret)
++		return ret;
++	if (flags & O_DIRECTORY) {
++		if (!d_is_dir(target.dentry)) {
++			ret = -ENOTDIR;
++			goto put;
++		}
++	} else if (!rfile_regular(target.dentry)) {
++		ret = -EACCES;
++		goto put;
++	}
++	if ((flags & O_ACCMODE) != O_WRONLY)
++		access |= MAY_READ;
++	if ((flags & O_ACCMODE) != O_RDONLY)
++		access |= MAY_WRITE;
++	ret = inode_permission(mnt_idmap(target.mnt), d_inode(target.dentry), access);
++	if (ret)
++		goto put;
++	file = dentry_open(&target, (flags & ~(O_CREAT | O_EXCL | O_TRUNC)) | O_LARGEFILE,
++			   current_cred());
++	if (IS_ERR(file)) {
++		ret = PTR_ERR(file);
++		goto put;
++	}
++	if (flags & O_TRUNC) {
++		ret = vfs_truncate(&target, 0);
++		if (ret)
++			goto close;
++	}
++	ret = xa_alloc_cyclic(&rfile_handles, &id, file, XA_LIMIT(1, INT_MAX),
++			      &rfile_next_handle, GFP_KERNEL);
++	if (ret >= 0) {
++		path_put(&target);
++		return id;
++	}
++close:
++	fput(file);
++put:
++	path_put(&target);
++	return ret;
++}
++
++static struct file *rfile_get(u32 handle)
++{
++	struct file *file;
++
++	xa_lock(&rfile_handles);
++	file = xa_load(&rfile_handles, handle);
++	if (file)
++		get_file(file);
++	xa_unlock(&rfile_handles);
++	return file;
++}
++
++s32 bsp_open(const s8 *name, s32 flags, s32 mode)
++{
++	return rfile_open(name, flags, mode);
++}
++s32 bsp_opendir(s8 *name)
++{
++	return rfile_open(name, O_RDONLY | O_DIRECTORY, 0);
++}
++s32 bsp_close(u32 handle)
++{
++	struct file *file = xa_erase(&rfile_handles, handle);
++
++	if (!file)
++		return -EBADF;
++	return filp_close(file, NULL);
++}
++s32 bsp_closedir(s32 handle)
++{
++	return bsp_close(handle);
++}
++
++s32 bsp_read(u32 handle, s8 *data, u32 count)
++{
++	struct file *file = rfile_get(handle);
++	ssize_t ret;
++
++	if (!file)
++		return -EBADF;
++	mutex_lock(&file->f_pos_lock);
++	ret = kernel_read(file, data, min_t(u32, count, MAX_RW_COUNT), &file->f_pos);
++	mutex_unlock(&file->f_pos_lock);
++	fput(file);
++	return ret;
++}
++
++static s32 rfile_write(u32 handle, const s8 *data, u32 count, bool sync)
++{
++	struct file *file = rfile_get(handle);
++	ssize_t ret;
++	int err;
++
++	if (!file)
++		return -EBADF;
++	mutex_lock(&file->f_pos_lock);
++	ret = kernel_write(file, data, min_t(u32, count, MAX_RW_COUNT), &file->f_pos);
++	if (ret >= 0 && sync) {
++		err = vfs_fsync(file, 0);
++		if (err)
++			ret = err;
++	}
++	mutex_unlock(&file->f_pos_lock);
++	fput(file);
++	return ret;
++}
++
++s32 bsp_write(u32 handle, const s8 *data, u32 count)
++{
++	return rfile_write(handle, data, count, false);
++}
++s32 bsp_write_sync(u32 handle, const s8 *data, u32 count)
++{
++	return rfile_write(handle, data, count, true);
++}
++static loff_t rfile_seek(u32 handle, loff_t offset, s32 whence)
++{
++	struct file *file = rfile_get(handle);
++	loff_t ret;
++
++	if (!file)
++		return -EBADF;
++	mutex_lock(&file->f_pos_lock);
++	ret = vfs_llseek(file, offset, whence);
++	mutex_unlock(&file->f_pos_lock);
++	fput(file);
++	return ret;
++}
++s32 bsp_lseek(u32 handle, long offset, s32 whence)
++{
++	loff_t ret = rfile_seek(handle, offset, whence);
++
++	return ret > INT_MAX ? -EOVERFLOW : ret;
++}
++long bsp_tell(u32 handle)
++{
++	return rfile_seek(handle, 0, SEEK_CUR);
++}
++
++struct rfile_dir_actor {
++	struct dir_context context;
++	u8 *buffer;
++	RFILE_DIRENT_STRU *previous;
++	u32 remaining;
++	int error;
++};
++
++static bool rfile_filldir(struct dir_context *context, const char *name, int length,
++			  loff_t offset, u64 ino, unsigned int type)
++{
++	struct rfile_dir_actor *actor = container_of(context, struct rfile_dir_actor, context);
++	RFILE_DIRENT_STRU *entry = (void *)actor->buffer;
++	unsigned int record;
++
++	if (length < 0 || length > NAME_MAX || memchr(name, '/', length)) {
++		actor->error = -EIO;
++		return false;
++	}
++	record = ALIGN(offsetof(RFILE_DIRENT_STRU, d_name) + length + 1, sizeof(u64));
++	if (record > actor->remaining) {
++		actor->error = -EINVAL;
++		return false;
++	}
++	if (actor->previous)
++		put_unaligned(offset, &actor->previous->d_off);
++	memset(entry, 0, record);
++	put_unaligned(ino, &entry->d_ino);
++	entry->d_type = type;
++	put_unaligned((u16)record, &entry->d_reclen);
++	memcpy(entry->d_name, name, length);
++	actor->previous = entry;
++	actor->buffer += record;
++	actor->remaining -= record;
++	return true;
++}
++
++s32 bsp_readdir(u32 handle, void *buffer, u32 count)
++{
++	struct rfile_dir_actor actor = {
++		.context.actor = rfile_filldir,
++		.buffer = buffer,
++		.remaining = count,
++	};
++	struct file *file = rfile_get(handle);
++	int ret;
++
++	if (!file)
++		return -EBADF;
++	mutex_lock(&file->f_pos_lock);
++	ret = iterate_dir(file, &actor.context);
++	if (actor.previous) {
++		put_unaligned(actor.context.pos, &actor.previous->d_off);
++		ret = count - actor.remaining;
++	} else if (!ret) {
++		ret = actor.error;
++	}
++	mutex_unlock(&file->f_pos_lock);
++	fput(file);
++	return ret;
++}
++
++static int rfile_remove_path(const char *path, bool directory)
++{
++	struct rfile_name *name = rfile_alloc_name(path);
++	struct path parent;
++	struct inode *inode, *victim = NULL;
++	struct dentry *entry;
++	struct qstr leaf;
++	int ret;
++
++	if (IS_ERR(name))
++		return PTR_ERR(name);
++	if (name->root == RFILE_FIRMWARE) {
++		ret = -EROFS;
++		goto free_name;
++	}
++	ret = rfile_parent(name, &parent, &leaf);
++	if (ret)
++		goto free_name;
++	ret = mnt_want_write(parent.mnt);
++	if (ret)
++		goto put;
++	inode = d_inode(parent.dentry);
++	inode_lock_nested(inode, I_MUTEX_PARENT);
++	entry = lookup_one(mnt_idmap(parent.mnt), &leaf, parent.dentry);
++	if (IS_ERR(entry)) {
++		ret = PTR_ERR(entry);
++		goto unlock;
++	}
++	if (!d_is_positive(entry))
++		ret = -ENOENT;
++	else if (d_mountpoint(entry) || (directory ? !d_is_dir(entry) : !rfile_regular(entry)))
++		ret = -EACCES;
++	else if (directory) {
++		ret = security_path_rmdir(&parent, entry);
++		if (!ret)
++			ret = vfs_rmdir(mnt_idmap(parent.mnt), inode, entry);
++	} else {
++		ret = security_path_unlink(&parent, entry);
++		if (!ret) {
++			victim = d_inode(entry);
++			ihold(victim);
++			ret = vfs_unlink(mnt_idmap(parent.mnt), inode, entry, NULL);
++		}
++	}
++	dput(entry);
++unlock:
++	inode_unlock(inode);
++	iput(victim);
++	mnt_drop_write(parent.mnt);
++put:
++	path_put(&parent);
++free_name:
++	kfree(name);
++	return ret;
++}
++
++s32 bsp_mkdir(s8 *name, s32 mode)
++{
++	return rfile_make_directories(name);
++}
++s32 bsp_rmdir(s8 *name)
++{
++	return rfile_remove_path(name, true);
++}
++s32 bsp_remove(const s8 *name)
++{
++	return rfile_remove_path(name, false);
++}
++
++s32 bsp_rename(const char *source, const char *destination)
++{
++	struct rfile_name *old_name = rfile_alloc_name(source);
++	struct rfile_name *new_name;
++	struct path old_parent, new_parent;
++	struct qstr from, to;
++	struct dentry *trap, *old, *new;
++	struct renamedata data;
++	int ret;
++
++	if (IS_ERR(old_name))
++		return PTR_ERR(old_name);
++	new_name = rfile_alloc_name(destination);
++	if (IS_ERR(new_name)) {
++		ret = PTR_ERR(new_name);
++		goto free_old;
++	}
++	if (old_name->root != new_name->root) {
++		ret = -EXDEV;
++		goto free_names;
++	}
++	if (old_name->root == RFILE_FIRMWARE) {
++		ret = -EROFS;
++		goto free_names;
++	}
++	ret = rfile_parent(old_name, &old_parent, &from);
++	if (ret)
++		goto free_names;
++	ret = rfile_parent(new_name, &new_parent, &to);
++	if (ret)
++		goto put_old;
++	ret = mnt_want_write(old_parent.mnt);
++	if (ret)
++		goto put_both;
++	trap = lock_rename(new_parent.dentry, old_parent.dentry);
++	if (IS_ERR(trap)) {
++		ret = PTR_ERR(trap);
++		goto drop_write;
++	}
++	data = (struct renamedata){
++		.mnt_idmap = mnt_idmap(old_parent.mnt),
++		.old_parent = old_parent.dentry,
++		.new_parent = new_parent.dentry,
++	};
++	old = lookup_one(data.mnt_idmap, &from, old_parent.dentry);
++	if (IS_ERR(old)) {
++		ret = PTR_ERR(old);
++		goto unlock;
++	}
++	new = lookup_one(data.mnt_idmap, &to, new_parent.dentry);
++	if (IS_ERR(new)) {
++		ret = PTR_ERR(new);
++		goto put_source;
++	}
++	if (!d_is_positive(old))
++		ret = -ENOENT;
++	else if (old == trap || new == trap || d_mountpoint(old) || d_mountpoint(new) ||
++		 !rfile_regular(old) || (d_is_positive(new) && !rfile_regular(new)))
++		ret = -EACCES;
++	else {
++		data.old_dentry = old;
++		data.new_dentry = new;
++		ret = security_path_rename(&old_parent, old, &new_parent, new, 0);
++		if (!ret)
++			ret = vfs_rename(&data);
++	}
++	dput(new);
++put_source:
++	dput(old);
++unlock:
++	unlock_rename(new_parent.dentry, old_parent.dentry);
++drop_write:
++	mnt_drop_write(old_parent.mnt);
++put_both:
++	path_put(&new_parent);
++put_old:
++	path_put(&old_parent);
++free_names:
++	kfree(new_name);
++free_old:
++	kfree(old_name);
++	return ret;
++}
++
++static int rfile_lookup_name(const char *path, struct path *target)
++{
++	struct rfile_name *name = rfile_alloc_name(path);
++	int ret;
++
++	if (IS_ERR(name))
++		return PTR_ERR(name);
++	ret = rfile_lookup(name->root, name->relative, 0, target);
++	kfree(name);
++	if (!ret && !d_is_dir(target->dentry) && !rfile_regular(target->dentry)) {
++		path_put(target);
++		return -EACCES;
++	}
++	return ret;
++}
++
++s32 bsp_access(s8 *name, s32 mode)
++{
++	struct path path;
++	int ret;
++
++	if (mode & ~(MAY_READ | MAY_WRITE | MAY_EXEC))
++		return -EINVAL;
++	ret = rfile_lookup_name(name, &path);
++	if (ret)
++		return ret;
++	ret = inode_permission(mnt_idmap(path.mnt), d_inode(path.dentry), mode | MAY_ACCESS);
++	path_put(&path);
++	return ret;
++}
++
++s32 bsp_stat(s8 *name, void *result)
++{
++	struct rfile_stat_stru *out = result;
++	struct kstat stat;
++	struct path path;
++	int ret;
++
++	ret = rfile_lookup_name(name, &path);
++	if (ret)
++		return ret;
++	ret = vfs_getattr(&path, &stat, STATX_BASIC_STATS, AT_STATX_SYNC_AS_STAT);
++	path_put(&path);
++	if (ret)
++		return ret;
++	memset(out, 0, sizeof(*out));
++	out->ino = stat.ino;
++	out->dev = stat.dev;
++	out->mode = stat.mode;
++	out->nlink = stat.nlink;
++	out->uid = from_kuid_munged(&init_user_ns, stat.uid);
++	out->gid = from_kgid_munged(&init_user_ns, stat.gid);
++	out->rdev = stat.rdev;
++	out->size = stat.size;
++	out->atime = (RFILE_TIMESPEC_STRU){stat.atime.tv_sec, stat.atime.tv_nsec};
++	out->mtime = (RFILE_TIMESPEC_STRU){stat.mtime.tv_sec, stat.mtime.tv_nsec};
++	out->ctime = (RFILE_TIMESPEC_STRU){stat.ctime.tv_sec, stat.ctime.tv_nsec};
++	out->blksize = stat.blksize;
++	out->blocks = stat.blocks;
++	return 0;
++}
++
++EXPORT_SYMBOL(bsp_open);
++EXPORT_SYMBOL(bsp_access);
++EXPORT_SYMBOL(bsp_close);
++EXPORT_SYMBOL(bsp_write);
++EXPORT_SYMBOL(bsp_read);
++EXPORT_SYMBOL(bsp_lseek);
++EXPORT_SYMBOL(bsp_tell);
++EXPORT_SYMBOL(bsp_remove);
++EXPORT_SYMBOL(bsp_mkdir);
++EXPORT_SYMBOL(bsp_rmdir);
++EXPORT_SYMBOL(bsp_opendir);
++EXPORT_SYMBOL(bsp_readdir);
++EXPORT_SYMBOL(bsp_closedir);
++EXPORT_SYMBOL(bsp_stat);
++MODULE_IMPORT_NS("ANDROID_GKI_VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver");

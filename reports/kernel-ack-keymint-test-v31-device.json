@@ -1,0 +1,159 @@
+{
+  "status": "font_initialization_passed_phase600_networkstats_af_key_missing",
+  "before_boot_id": "b4fd24b7-d5bf-4f3e-a7ba-75360c499b1c",
+  "battery_capacity": 100,
+  "battery_temperature": 230,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "f70725c87e5562f68510bb607928b1736107c2612323fef6bb030b758a1e8415",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-9e2bf00c1295/kernel.img",
+  "kernel_sha256": "9e2bf00c1295dcf07aebd008d111f59a5c5c4f7adafc540c3398f5e5b0302909",
+  "kernel_build_id": "7e6278729b12c72779df74660d48c14bd89b851b",
+  "system_image": {
+    "path": "artifacts/android17-ack-graphics-system-8f57c7619366/system.img",
+    "sha256": "8f57c76193667dc932bac9cda3e487d6dcc98f7537018e09674f11c69ce5de72",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "e2ae683acf3edca557e7df94e42a7c1d3c3034c2d686b0c592a69f7a4bd83207",
+  "graphics_vendor_image": {
+    "path": "artifacts/android17-ack-graphics-vendor-d16b629745b7/vendor.img",
+    "sha256": "d16b629745b7644b685a658894eb10c0a46eaff52cbe094d64f3c815522a016a",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-13T09:15:41.451306+00:00",
+  "flash_returncode": 0,
+  "flash_output": "b4fd24b7-d5bf-4f3e-a7ba-75360c499b1c\n100\n230\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.150 secs (167772160 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "473e36b0-c6e8-4a42-b20a-c05d84c5bc1d",
+  "live_build_id_verified": true,
+  "live_dtb_verified": true,
+  "kernel_tainted": 0,
+  "root_usb_verified": true,
+  "reference_kernel_restored_before_handoff": true,
+  "reference_restore_evidence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v31-device/restore-before-handoff.log",
+    "sha256": "20e27f94c6cf745a77974ed26b4fd018c1380fbf6aa9f3311c7ee33b711bb957"
+  },
+  "graphics_mounts_verified": true,
+  "android_handoff_requested_utc": "2026-11-13T09:22:52.899681+00:00",
+  "android_watchdog_seconds": 2400,
+  "bringup_dexopt_skip_applied": true,
+  "standard_4g_heap_profile_verified": true,
+  "bringup_profile_applied_utc": "2026-11-13T09:25:53.572345+00:00",
+  "bringup_profile_evidence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v31-device/bringup-dexopt-profile.txt",
+    "sha256": "9c6c07d0776fffdf05026ea64f333656270624ae99c73f8f2c789935f4a70847"
+  },
+  "hardware_timeout_multiplier_verified": 5,
+  "visible_android_ui_proven": false,
+  "completion_proven": false,
+  "framework_start_identity": {
+    "path": "work/kernel-ack-6.18/keymint-test-v31-device/framework-start-identity.txt",
+    "sha256": "8296221ce997d6b1036664dc102d91204e7bdf08acddf806d9630782a8407d73"
+  },
+  "modern_huawei_reference_reports": [
+    "reports/huawei-emui12-142-kernel-reference.json",
+    "reports/huawei-harmony4-ufs-reference.json",
+    "reports/huawei-harmony4-usb-reference.json"
+  ],
+  "last_verified_utc": "2026-11-13T09:34:40.339136+00:00",
+  "font_manager_completed_ms": 102829,
+  "font_boot_phase_480_wait_ms": 96447,
+  "boot_phase_600_observed": true,
+  "next_blocker": {
+    "error": "synchronizeKernelRCU failed: Unknown error -97",
+    "required_config": "CONFIG_NET_KEY=y",
+    "live_probe_expected_errno": 97,
+    "probe_evidence": {
+      "path": "work/kernel-ack-6.18/keymint-test-v31-device/net-key-probe-before-fix.txt",
+      "sha256": "cee91aa2b16e09f24536f5685fefa1cfbbe1aad50569851fb4a35575af10a457"
+    },
+    "source": "work/android/packages/modules/Connectivity/bpf/headers/include/bpf/BpfUtils.h",
+    "screenshot": "work/kernel-ack-6.18/keymint-test-v31-device/android-screen-1.png",
+    "screenshot_interpretation": "Lineage boot animation only; no launcher or setup UI"
+  },
+  "reference_return_verified": true,
+  "reference_return_boot_id": "ab11e201-4e43-47cc-a156-913754ac85b4",
+  "reference_return_evidence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v31-device/reference-return.txt",
+    "sha256": "3d8023a7fdb80d8037b5c834bf6deee343efefed03e5b2002025847aa1528637"
+  },
+  "final_evidence": {
+    "android-logcat-stream.txt": {
+      "path": "work/kernel-ack-6.18/keymint-test-v31-device/android-logcat-stream.txt",
+      "sha256": "ea93fc903008d2f523e98c3b1381d9d27215e2dfebb2c7d08a5ac9089a70d20d",
+      "bytes": 14377846
+    },
+    "drm-atomic-debug.txt": {
+      "path": "work/kernel-ack-6.18/keymint-test-v31-device/drm-atomic-debug.txt",
+      "sha256": "fa0f446d3eb44cceccdc1ca594f9f334285cdd0ca8bd68250b5b8403051f2453",
+      "bytes": 1072992
+    },
+    "font-file-inventory.json": {
+      "path": "work/kernel-ack-6.18/keymint-test-v31-device/font-file-inventory.json",
+      "sha256": "793776a55e0336c3512f7ec983c6ed21145be49a4e8db18f2d28650e9c461d3e",
+      "bytes": 1978
+    },
+    "font-mappings-progress-1.txt": {
+      "path": "work/kernel-ack-6.18/keymint-test-v31-device/font-mappings-progress-1.txt",
+      "sha256": "1035835c61600ca048f69bd25bc633b9134b30ad4d9659f92271ffc06d0160a9",
+      "bytes": 23431
+    },
+    "late-observer.json": {
+      "path": "work/kernel-ack-6.18/keymint-test-v31-device/late-observer.json",
+      "sha256": "e10a4cf5c3be1846494f500a5aab9275171c286da4ec8354573042170913ab8c",
+      "bytes": 1802
+    },
+    "net-key-probe-before-fix.txt": {
+      "path": "work/kernel-ack-6.18/keymint-test-v31-device/net-key-probe-before-fix.txt",
+      "sha256": "cee91aa2b16e09f24536f5685fefa1cfbbe1aad50569851fb4a35575af10a457",
+      "bytes": 35
+    },
+    "reference-return-request.txt": {
+      "path": "work/kernel-ack-6.18/keymint-test-v31-device/reference-return-request.txt",
+      "sha256": "ecc686b9d25df640c68ddc22be62be3109c6e57cd514fa05bb42e742df3d9747",
+      "bytes": 238
+    },
+    "reference-direct-return-request.txt": {
+      "path": "work/kernel-ack-6.18/keymint-test-v31-device/reference-direct-return-request.txt",
+      "sha256": "c799e924936bd5b7b733d91c0846b6e3ce7e5f66876cab164a38c7453f1c5e53",
+      "bytes": 61
+    },
+    "reference-return.txt": {
+      "path": "work/kernel-ack-6.18/keymint-test-v31-device/reference-return.txt",
+      "sha256": "3d8023a7fdb80d8037b5c834bf6deee343efefed03e5b2002025847aa1528637",
+      "bytes": 311
+    },
+    "android-screen-1.png": {
+      "path": "work/kernel-ack-6.18/keymint-test-v31-device/android-screen-1.png",
+      "sha256": "52c2ddd9616fbd5def8cc3210f67ed986bb8054dce486cfaef8095d8b9284f9b",
+      "bytes": 36125
+    }
+  },
+  "trial_finished": true,
+  "normal_recovery_property_failed_reason": "init: failed to find /misc partition",
+  "return_method": "previously verified fixed RESTART2(recovery) helper",
+  "final_anr_capture": {
+    "status": "anr_snapshots_captured",
+    "boot_id": "473e36b0-c6e8-4a42-b20a-c05d84c5bc1d",
+    "captured_utc": "2026-11-13T09:50:20.611952+00:00",
+    "files": [
+      {
+        "path": "work/kernel-ack-6.18/keymint-test-v31-device/anr/anr_2026-11-11-21-17-55-721.txt",
+        "bytes": 369554,
+        "sha256": "3128f33a6d21f66bc0e0eb300fcff30a1cc390d7c58401aeaf2d6f997fd87f23",
+        "source_size_stable": true,
+        "end_marker_observed": false,
+        "font_frames": [
+          "  at com.android.server.graphics.fonts.FontManagerService.initialize(FontManagerService.java:336)",
+          "  at com.android.server.graphics.fonts.FontManagerService.lambda$new$0(FontManagerService.java:271)",
+          "  at com.android.server.graphics.fonts.FontManagerService.$r8$lambda$6ntzwgOp0lINWCpV58rCsi7uat4(FontManagerService.java:0)",
+          "  at com.android.server.graphics.fonts.FontManagerService$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:0)",
+          "  at com.android.server.graphics.fonts.FontManagerService$Lifecycle.onBootPhase(FontManagerService.java:194)"
+        ]
+      }
+    ]
+  }
+}

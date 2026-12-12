@@ -1,0 +1,56 @@
+{
+  "status": "live_sdp_rescan_controller_halt_rebind_and_charge_recovery_verified",
+  "boot_id": "f40d11ec-07b6-414d-980d-dc9f5affaca5",
+  "kernel_build_id": "0c05b50e0166a6cc44e8daeb5f02f92343df3998",
+  "kernel_sha256": "7b698be51307c6ada28125f0cf974b994a554e9db28ab749e75d8bf6648856da",
+  "source_before": {
+    "managed": "1",
+    "generation": "1",
+    "kind": "1",
+    "present": "1",
+    "data": "1",
+    "fault": "0",
+    "pm": "0",
+    "stopping": "0",
+    "stopped_dctl": "00000000",
+    "stopped_dsts": "00000000"
+  },
+  "source_after": {
+    "managed": "1",
+    "generation": "2",
+    "kind": "1",
+    "present": "1",
+    "data": "1",
+    "fault": "0",
+    "pm": "0",
+    "stopping": "0",
+    "stopped_dctl": "0cf00a00",
+    "stopped_dsts": "00d22b81"
+  },
+  "charger_after": [
+    "valid=1 sequence=44 capacity=91 voltage_uv=4197177 current_out_ua=35324 average_out_ua=98640 temperature_decic=333 nominal_fcc_uah=4069000 remaining_uah=3527563 unusable_uah=44759 full_uah=3882825 status=3 health=1 online=1 phase=2 control_enabled=1 control_faulted=0 control_current_ma=400 monitor_awake=1",
+    "revision=0x0200 input_code=2 charge_enabled=1 charge_ma=400 voltage_mv=4400 termination_enabled=0 watchdog_code=2 hiz=0"
+  ],
+  "rebind_after_suspend_preserved": true,
+  "temporary_wakelock_released": true,
+  "taint": 0,
+  "physical_cable_changed": false,
+  "dcp_hardware_tested": false,
+  "pm_hardware_tested": false,
+  "inputs": {
+    "scripts/verify_ack_usb_source_device.py": "e39e64190c1f2c733b6de3fa981fdc522052547793286c3ee3702714932464ee",
+    "scripts/ack_usb_source_rescan_test.sh": "ccae11e00cc039165d53a2a8d4e025ca69ce929e4c26291e34ee98b812081f51",
+    "reports/user-android17-261119032950254220.json": "599cc2ba5a456b6e09e77c82ae06ce5a508f991fcd1205d8ac1bef7a96827026",
+    "work/lya-wifi-private-build/user-261119032950254220-manifest.json": "21ab7cc6381afbd416283c1ea1798669e602e47b33c9db79867771607bb63c8a"
+  },
+  "evidence": {
+    "work/ack-usb-source-v1/policy-fixed-rescan/device/after.txt": "7b60f8b61af8e30c600c78c4495f1adf7e24de2cb5950c75a326b5231eceda5d",
+    "work/ack-usb-source-v1/policy-fixed-rescan/device/before.txt": "454eeb9275bf77b911ecf8aa20f328b826162d9e37993bf25d96ea883aad7c39",
+    "work/ack-usb-source-v1/policy-fixed-rescan/device/dmesg.txt": "fa3e472bdd6d8370f86e9528d172849ae684631acf83aff7f7edc166493c34a9",
+    "work/ack-usb-source-v1/policy-fixed-rescan/device/progress.txt": "97b163d111d2322a54b3165a52a1979b12e64c2f27d4f4e98b53a692a5a21afd",
+    "work/ack-usb-source-v1/policy-fixed-rescan/device/result.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "work/ack-usb-source-v1/policy-fixed-rescan/device/wakelock-release.txt": "b7123fab7f5ea09d3c9fe98f27d975d9f8b2222e05ab11fc2fee553afc93c4f7",
+    "work/ack-usb-source-v1/policy-fixed-rescan/final-health.txt": "51cbc4065a504868a964054e2c76b1d63476bb1053bb34ecccb6d54949d9cfe2",
+    "work/ack-usb-source-v1/policy-fixed-rescan/observer.log": "d3bcfda894f235f3b1c5b20d9ec0130a07d6dab8cd242d21bf1296c01de5af05"
+  }
+}

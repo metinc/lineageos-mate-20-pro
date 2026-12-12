@@ -1,0 +1,17 @@
+{
+  "status": "font_initialization_wait_observed_heap_profile_missing_root_cause_not_verified",
+  "boot_id": "697f2786-d61f-46e0-bef6-6beda727757c",
+  "main_stack": "FontManagerService.Lifecycle.onBootPhase -> CompletableFuture.join",
+  "watchdog_main_block_seconds": 72,
+  "font_worker_stack_secured": false,
+  "font_wait_root_cause_verified": false,
+  "observed_java_heap_clamping_mib": 16,
+  "proposed_vendor_heap_profile": "frameworks/native/build/phone-xhdpi-4096-dalvik-heap.mk",
+  "next_test": "Correct hardware memory defaults and collect bounded ANR snapshots before return watchdog",
+  "inputs": {
+    "work/kernel-ack-6.18/keymint-test-v29-device/android-logcat-stream.txt": "b8d8db43e0295cbadf0a77595a11edfdded3ead0207498a1bdae640abc11acee",
+    "work/ack-graphics-vendor-v8/root/build.prop": "a6b27e012dbb4cfc58a8cc557e5ebb9aaecfe289628806a77566680e5994a720",
+    "work/android/frameworks/native/build/phone-xhdpi-4096-dalvik-heap.mk": "68d84ec8fec2340e55f440f2581d7fd88fc14008c57c3ac5e16b161e889a23f7",
+    "work/android/frameworks/base/services/core/java/com/android/server/graphics/fonts/FontManagerService.java": "b3f4949d78d3cc261f53371bffef19968550fcda4522eaf18cdc46940203e73a"
+  }
+}

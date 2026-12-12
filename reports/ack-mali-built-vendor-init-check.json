@@ -1,0 +1,16 @@
+{
+  "status": "combined_init_check_passed",
+  "system_sha256": "9f1a3cb282fe89c7bd723e61e843ff89a8651edc675ff6710e58cf42b51cd150",
+  "vendor_sha256": "12d0e31d08415eb53d0773539615919fa9f7dccd2c7fa087b9a4a75c893244e2",
+  "returncode": 0,
+  "limitations": [
+    "Uses the previously tested diagnostic four-buffer system image, not a newly built product system image.",
+    "Validating init syntax and property contexts does not establish SELinux compatibility, VINTF compatibility or boot success."
+  ],
+  "inputs": {
+    "reports/ack-mali-four-buffer-system.json": "0dffce759dc27c95dc9924e637250343269bdb366c65eb27b2fa560abf5dd9d1",
+    "reports/ack-mali-vendorimage.json": "443c5790fc0a13ffdfa8fdcb38df4cca117c3abe1944fffc2da2fd3239805e06",
+    "work/out-gapps/host/linux-x86/bin/host_init_verifier": "634016e9a36d0a5a8c60053425a40751f7f87a65348f71c3bf036640bdc5cdee",
+    "work/ack-mali-built-vendor-init-check/init-verifier.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

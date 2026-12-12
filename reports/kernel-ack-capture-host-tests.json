@@ -1,0 +1,328 @@
+{
+  "status": "passed_privileged_mmu_and_fault_emulation",
+  "control_probe": false,
+  "shared_capture_enabled": true,
+  "case_filter": null,
+  "hw_afdbm_enabled": false,
+  "geometry": {
+    "kernel_va_bits": 39,
+    "identity_va_bits": 39,
+    "kernel_root_level": 1,
+    "identity_root_level": 1,
+    "kimage_vaddr": 18446743800979128320,
+    "page_offset": 18446743523953737728
+  },
+  "image_sha256": "6b81cb0f5a1754981ecda279d1da80d8c49a5e010a5875ccba0b5197d2d6aa8d",
+  "vmlinux_sha256": "6ebb059127f9ee75fdc1e2e67906305a94c88bcac75968bbb8aa716cbdb5c1de",
+  "source_hashes": {
+    "scripts/verify_ack_mmu.py": "69bc8ca2bb7e76edb30fdc94efa1b18ff9d79c2b3ae060de305370803b399c4b",
+    "scripts/ack_geometry.py": "40d17e2741c17b3d9eced7e444164238defca00084cd1cfd69674e232e8b8a08",
+    "scripts/tests/ack-mmu-gdb.py": "72a1358766a06765e7a1f775dfcb1dae34d950627023b643abf0083c4e967e8d",
+    "scripts/tests/ack-mmu-bootstrap.S": "a5248cade7dc1a41e724492d335b2d7c48f9a89d8678dbebb49993c804a817ff",
+    "scripts/tests/ack_firmware_fixtures.py": "cbaf7c9c4d5e30625408dcab505981a6679099cf8ad50db114e408950485a526",
+    "scripts/tests/ack-firmware-layout.c": "fc84c5279e88feed1b137aa3069fbc970caf679ef5966fef20e0e52db805e230",
+    "work/kernel-screen-log/kernel/source/security/hkip_atkinfo/hkip_atkinfo.h": "4f8d858286a610ca06360b44e279df3db0dcb8c17df2390ac9b576173bb62c57",
+    "device/huawei/lya/ack/lya-mmu-diag.S": "7df3bf59148db03628d3f8c2ba20c6b01e3f599a010ebd9212d6ef83e011bacd",
+    "device/huawei/lya/ack/lya-firmware-events.S": "d9566aaee19d02f11ee5063ae26d1d581ffdc265792d1a98d320c9622e623be6",
+    "device/huawei/lya/ack/lya-boot-map.c": "00d2807f7880181c7ad97c15efb807a875d996b31960ce5fb8259d5cb448332b",
+    "device/huawei/lya/ack/lya-boot-map.h": "c5d9c275bb39fec4fb9ddc2ae5c4c1ef63b33d0c18f086f1405cae328ea57034",
+    "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/kernel-pgtable.h": "0996df4b60eb5baad4be5045a30dd4401c708fb2e857d0d83f9b0489606a6c05",
+    "work/kernel-ack-6.18/lya-kernel/arch/arm64/include/asm/memory.h": "e39e06164beb5296da07018eae18c35954ed95f86fe738eeefa473899f3c5f1a",
+    "scripts/tests/ack-capture-layout.py": "966d1d0d8c929344cd1aa69f1bcf94f13d720a1d826bf2cb3e8d2aa2557852f2",
+    "scripts/tests/ack-capture-gdb.py": "5c7c06470345365aee941df7016ba42fbc3ff14e67e5448e4f6fb2b8871ad56b",
+    "scripts/tests/ack-capture-ident.S": "471f2c9b4a776f3142f857b989d72bedd5dc30090d62259ab2e345a6cb8ae984",
+    "scripts/tests/reference-boot-capture-tables.py": "22725229dc023c9694d80d80b5513a5f464d21ddb3459e42ec7f5e5fc779393f",
+    "device/huawei/lya/ack/lya-boot-capture-pages.S": "fa09640e7e90048d457e1c8651b7f97ebe684cd2e6ee457fda05652ab51e2158",
+    "device/huawei/lya/ack/lya-entry-text.S": "15749eb9f409746f00b25a5b581d65b08e03d15a2bb8479412b6d2bea19a94dd",
+    "device/huawei/lya/ack/lya-entry-text.h": "c1e087eca910509d6f991fc2b3271f5d7e94921bdbf2cb6d5d4133db9a1cb1dd",
+    "device/huawei/lya/boot-capture/lya-boot-capture-layout.h": "0f0d76e41e00db76f3110408448da84ef3138b8ad71db5911dbb1a097556636b",
+    "device/huawei/lya/boot-capture/lya-boot-capture-asm.h": "22f378b933b1a8c035d46c2cf3abe825c2d5c1d08180db2d65e11c7267120a34",
+    "device/huawei/lya/boot-capture/lya-boot-capture-tables.h": "173edb43b8fa86a43468e031c217f0da3d6dab6a5807710984b226b669ae3c2a"
+  },
+  "qemu_version": "QEMU emulator version 11.1.3",
+  "limitations": [
+    "EL1 kernel entry only; a separate EL2 experiment timed out and is not validated.",
+    "Flat RAM and RAM-backed display registers, no Kirin/HHEE model.",
+    "Firmware cases skip HVC in GDB and provide explicit API fixtures; they do not execute Huawei firmware.",
+    "The separate MMU-off experiment did not reproduce the device DC-ZVA fault; see kernel-ack-mmu-off-emulation-limit.json.",
+    "Control-probe mode keeps MMU/cache off and halts; normal mode stops at virtual entry or fatal handler. No C/Android boot.",
+    "Capture CPU-ID fixture reads MIDR/MPIDR before kernel entry because QEMU omits them from GDB XML.",
+    "Paged terminal tests skip the three-second dwell by changing only its loop threshold; all rendering and carousel branches execute.",
+    "Warm tests zero the exact init range and execute cpu_resume using an explicitly cloned retained identity-map fixture; normal C init, real suspend and SMP are not exercised.",
+    "An inaccessible EL1 vector or EL2/EL3 trap cannot be reported."
+  ],
+  "capture_lifetime_metadata": {
+    "permanent_dependencies": [
+      "__enable_mmu",
+      "cpu_resume",
+      "lya_boot_capture_render_page",
+      "lya_boot_capture_pages",
+      "lya_diag_mmu_registers",
+      "lya_diag_value",
+      "lya_diag_pair",
+      "lya_entry_text",
+      "lya_entry_text_mapped",
+      "lya_entry_font",
+      "lya_diag_firmware_events",
+      "lya_boot_capture_page_index",
+      "__pi_lya_diag_idmap_ready"
+    ],
+    "storage_outside_init": true,
+    "shared_helpers_outside_init": true
+  },
+  "cases": [
+    {
+      "name": "cortex-a55-el1-normal",
+      "status": "passed",
+      "pixel_match": true,
+      "capture_checks": 5,
+      "capture_pages_checked": 0,
+      "renderer_checks": 0,
+      "all_capture_page_pixels_match": true,
+      "warm_resume": null
+    },
+    {
+      "name": "cortex-a76-el1-normal",
+      "status": "passed",
+      "pixel_match": true,
+      "capture_checks": 5,
+      "capture_pages_checked": 0,
+      "renderer_checks": 0,
+      "all_capture_page_pixels_match": true,
+      "warm_resume": null
+    },
+    {
+      "name": "cortex-a76-el1-gate_rejected",
+      "status": "passed",
+      "pixel_match": true,
+      "capture_checks": 5,
+      "capture_pages_checked": 0,
+      "renderer_checks": 0,
+      "all_capture_page_pixels_match": true,
+      "warm_resume": null
+    },
+    {
+      "name": "cortex-a76-el1-data_abort",
+      "status": "passed",
+      "pixel_match": true,
+      "capture_checks": 4,
+      "capture_pages_checked": 0,
+      "renderer_checks": 0,
+      "all_capture_page_pixels_match": true,
+      "warm_resume": null
+    },
+    {
+      "name": "cortex-a55-el1-instruction_abort",
+      "status": "passed",
+      "pixel_match": true,
+      "capture_checks": 4,
+      "capture_pages_checked": 0,
+      "renderer_checks": 0,
+      "all_capture_page_pixels_match": true,
+      "warm_resume": null
+    },
+    {
+      "name": "cortex-a55-el1-enable_rejected",
+      "status": "passed",
+      "pixel_match": true,
+      "capture_checks": 5,
+      "capture_pages_checked": 7,
+      "renderer_checks": 8,
+      "all_capture_page_pixels_match": true,
+      "warm_resume": null
+    },
+    {
+      "name": "cortex-a55-el1-firmware_valid",
+      "status": "passed",
+      "pixel_match": true,
+      "capture_checks": 5,
+      "capture_pages_checked": 7,
+      "renderer_checks": 8,
+      "all_capture_page_pixels_match": true,
+      "warm_resume": null
+    },
+    {
+      "name": "cortex-a55-el1-firmware_empty",
+      "status": "passed",
+      "pixel_match": true,
+      "capture_checks": 5,
+      "capture_pages_checked": 7,
+      "renderer_checks": 8,
+      "all_capture_page_pixels_match": true,
+      "warm_resume": null
+    },
+    {
+      "name": "cortex-a55-el1-firmware_single",
+      "status": "passed",
+      "pixel_match": true,
+      "capture_checks": 5,
+      "capture_pages_checked": 7,
+      "renderer_checks": 8,
+      "all_capture_page_pixels_match": true,
+      "warm_resume": null
+    },
+    {
+      "name": "cortex-a55-el1-firmware_boundary",
+      "status": "passed",
+      "pixel_match": true,
+      "capture_checks": 5,
+      "capture_pages_checked": 7,
+      "renderer_checks": 8,
+      "all_capture_page_pixels_match": true,
+      "warm_resume": null
+    },
+    {
+      "name": "cortex-a55-el1-firmware_counter_max",
+      "status": "passed",
+      "pixel_match": true,
+      "capture_checks": 5,
+      "capture_pages_checked": 7,
+      "renderer_checks": 8,
+      "all_capture_page_pixels_match": true,
+      "warm_resume": null
+    },
+    {
+      "name": "cortex-a55-el1-firmware_wrong_address",
+      "status": "passed",
+      "pixel_match": true,
+      "capture_checks": 5,
+      "capture_pages_checked": 7,
+      "renderer_checks": 8,
+      "all_capture_page_pixels_match": true,
+      "warm_resume": null
+    },
+    {
+      "name": "cortex-a55-el1-firmware_wrong_size",
+      "status": "passed",
+      "pixel_match": true,
+      "capture_checks": 5,
+      "capture_pages_checked": 7,
+      "renderer_checks": 8,
+      "all_capture_page_pixels_match": true,
+      "warm_resume": null
+    },
+    {
+      "name": "cortex-a55-el1-firmware_bad_magic",
+      "status": "passed",
+      "pixel_match": true,
+      "capture_checks": 5,
+      "capture_pages_checked": 7,
+      "renderer_checks": 8,
+      "all_capture_page_pixels_match": true,
+      "warm_resume": null
+    },
+    {
+      "name": "cortex-a55-el1-firmware_bad_size",
+      "status": "passed",
+      "pixel_match": true,
+      "capture_checks": 5,
+      "capture_pages_checked": 7,
+      "renderer_checks": 8,
+      "all_capture_page_pixels_match": true,
+      "warm_resume": null
+    },
+    {
+      "name": "cortex-a55-el1-firmware_bad_capacity",
+      "status": "passed",
+      "pixel_match": true,
+      "capture_checks": 5,
+      "capture_pages_checked": 7,
+      "renderer_checks": 8,
+      "all_capture_page_pixels_match": true,
+      "warm_resume": null
+    },
+    {
+      "name": "cortex-a55-el1-firmware_bad_offset",
+      "status": "passed",
+      "pixel_match": true,
+      "capture_checks": 5,
+      "capture_pages_checked": 7,
+      "renderer_checks": 8,
+      "all_capture_page_pixels_match": true,
+      "warm_resume": null
+    },
+    {
+      "name": "cortex-a55-el1-firmware_overlap_header",
+      "status": "passed",
+      "pixel_match": true,
+      "capture_checks": 5,
+      "capture_pages_checked": 7,
+      "renderer_checks": 8,
+      "all_capture_page_pixels_match": true,
+      "warm_resume": null
+    },
+    {
+      "name": "cortex-a55-el1-firmware_misaligned_offset",
+      "status": "passed",
+      "pixel_match": true,
+      "capture_checks": 5,
+      "capture_pages_checked": 7,
+      "renderer_checks": 8,
+      "all_capture_page_pixels_match": true,
+      "warm_resume": null
+    },
+    {
+      "name": "cortex-a55-el1-firmware_bad_extent",
+      "status": "passed",
+      "pixel_match": true,
+      "capture_checks": 5,
+      "capture_pages_checked": 7,
+      "renderer_checks": 8,
+      "all_capture_page_pixels_match": true,
+      "warm_resume": null
+    },
+    {
+      "name": "cortex-a55-el1-warm_resume",
+      "status": "passed",
+      "pixel_match": true,
+      "capture_checks": 7,
+      "capture_pages_checked": 0,
+      "renderer_checks": 0,
+      "all_capture_page_pixels_match": true,
+      "warm_resume": {
+        "init_memory_zeroed": true,
+        "init_physical_range": [
+          4718592,
+          5308416
+        ],
+        "executed_real_cpu_resume": true,
+        "committed_capture_unchanged": true,
+        "resident_helpers_and_storage": true,
+        "fresh_stack_preserved": 285278208,
+        "stop_at_cpu_resume_return": 4681812,
+        "sctlr_after_resume": 888527133,
+        "fixture_identity_table_pages": 8,
+        "identity_tables_fixture_reason": "Normal C initialization has not run; clone cold mappings into a retained warm root."
+      }
+    },
+    {
+      "name": "cortex-a76-el1-warm_resume",
+      "status": "passed",
+      "pixel_match": true,
+      "capture_checks": 7,
+      "capture_pages_checked": 0,
+      "renderer_checks": 0,
+      "all_capture_page_pixels_match": true,
+      "warm_resume": {
+        "init_memory_zeroed": true,
+        "init_physical_range": [
+          4718592,
+          5308416
+        ],
+        "executed_real_cpu_resume": true,
+        "committed_capture_unchanged": true,
+        "resident_helpers_and_storage": true,
+        "fresh_stack_preserved": 285278208,
+        "stop_at_cpu_resume_return": 4681812,
+        "sctlr_after_resume": 888527133,
+        "fixture_identity_table_pages": 8,
+        "identity_tables_fixture_reason": "Normal C initialization has not run; clone cold mappings into a retained warm root."
+      }
+    }
+  ],
+  "full_report": {
+    "path": "work/kernel-ack-6.18/paired-capture/mmu-full-report.json",
+    "sha256": "d88217b54eaa70b5a2d1e9eaedf02744ace1eeb334deb2323bbe90b27ccbaa6b"
+  },
+  "scope": "Immutable summary of the prior paired-capture kernel tests, before the legacy CPU-state comparison."
+}

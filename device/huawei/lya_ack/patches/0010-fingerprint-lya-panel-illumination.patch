@@ -1,0 +1,75 @@
+diff --git a/services/core/java/com/android/server/display/mode/DisplayModeDirector.java b/services/core/java/com/android/server/display/mode/DisplayModeDirector.java
+index a6335473b..b501b22a4 100644
+--- a/services/core/java/com/android/server/display/mode/DisplayModeDirector.java
++++ b/services/core/java/com/android/server/display/mode/DisplayModeDirector.java
+@@ -28,12 +28,14 @@ import static android.view.Display.Mode.INVALID_MODE_ID;
+ 
+ import static com.android.server.display.DisplayDeviceConfig.DEFAULT_LOW_REFRESH_RATE;
+ 
++import android.Manifest;
+ import android.annotation.IntegerRes;
+ import android.annotation.NonNull;
+ import android.annotation.Nullable;
+ import android.annotation.SuppressLint;
+ import android.content.ContentResolver;
+ import android.content.Context;
++import android.content.pm.PackageManager;
+ import android.content.res.Resources;
+ import android.database.ContentObserver;
+ import android.hardware.Sensor;
+@@ -46,6 +48,7 @@ import android.hardware.display.DisplayManagerInternal;
+ import android.hardware.display.DisplayManagerInternal.RefreshRateLimitation;
+ import android.hardware.fingerprint.IUdfpsRefreshRateRequestCallback;
+ import android.net.Uri;
++import android.os.FileUtils;
+ import android.os.Handler;
+ import android.os.IBinder;
+ import android.os.IThermalEventListener;
+@@ -98,6 +101,8 @@ import com.android.server.display.utils.SensorUtils;
+ import com.android.server.sensors.SensorManagerInternal;
+ import com.android.server.statusbar.StatusBarManagerInternal;
+ 
++import java.io.File;
++import java.io.IOException;
+ import java.io.PrintWriter;
+ import java.text.SimpleDateFormat;
+ import java.util.ArrayList;
+@@ -2858,6 +2863,9 @@ public class DisplayModeDirector {
+     }
+ 
+     private class UdfpsObserver extends IUdfpsRefreshRateRequestCallback.Stub {
++        private static final File LYA_FINGERPRINT_HBM =
++                new File("/sys/class/backlight/lya-panel/fingerprint_hbm");
++
+         private final SparseBooleanArray mUdfpsRefreshRateEnabled = new SparseBooleanArray();
+         private final SparseBooleanArray mAuthenticationPossible = new SparseBooleanArray();
+ 
+@@ -2882,6 +2890,7 @@ public class DisplayModeDirector {
+                 mUdfpsRefreshRateEnabled.put(displayId, true);
+                 updateVoteLocked(displayId, true, Vote.PRIORITY_UDFPS);
+             }
++            setLyaFingerprintIllumination(displayId, true);
+         }
+ 
+         @Override
+@@ -2890,6 +2899,20 @@ public class DisplayModeDirector {
+                 mUdfpsRefreshRateEnabled.put(displayId, false);
+                 updateVoteLocked(displayId, false, Vote.PRIORITY_UDFPS);
+             }
++            setLyaFingerprintIllumination(displayId, false);
++        }
++
++        private void setLyaFingerprintIllumination(int displayId, boolean enabled) {
++            if (displayId != Display.DEFAULT_DISPLAY || !LYA_FINGERPRINT_HBM.canWrite()
++                    || mContext.checkCallingPermission(Manifest.permission.STATUS_BAR_SERVICE)
++                            != PackageManager.PERMISSION_GRANTED) {
++                return;
++            }
++            try {
++                FileUtils.stringToFile(LYA_FINGERPRINT_HBM, enabled ? "1\n" : "0\n");
++            } catch (IOException e) {
++                Slog.w(TAG, "Could not change fingerprint illumination", e);
++            }
+         }
+ 
+         @Override

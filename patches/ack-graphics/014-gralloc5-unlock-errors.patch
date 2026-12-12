@@ -1,0 +1,67 @@
+diff --git a/libs/ui/Gralloc5.cpp b/libs/ui/Gralloc5.cpp
+--- a/libs/ui/Gralloc5.cpp
++++ b/libs/ui/Gralloc5.cpp
+@@ -732,12 +732,30 @@
+     return OK;
+ }
+ 
++status_t Gralloc5Mapper::unlockWithStatus(buffer_handle_t bufferHandle, int* fence) const {
++    *fence = -1;
++    AIMapper_Error error = mMapper->v5.unlock(bufferHandle, fence);
++    if (error != AIMAPPER_ERROR_NONE) {
++        ALOGW("unlock failed with error %d", error);
++        if (*fence >= 0) {
++            close(*fence);
++            *fence = -1;
++        }
++    }
++    switch (error) {
++        case AIMAPPER_ERROR_NONE: return OK;
++        case AIMAPPER_ERROR_BAD_DESCRIPTOR:
++        case AIMAPPER_ERROR_BAD_VALUE: return BAD_VALUE;
++        case AIMAPPER_ERROR_BAD_BUFFER: return BAD_TYPE;
++        case AIMAPPER_ERROR_NO_RESOURCES: return NO_MEMORY;
++        case AIMAPPER_ERROR_UNSUPPORTED: return INVALID_OPERATION;
++        default: return UNKNOWN_ERROR;
++    }
++}
++
+ int Gralloc5Mapper::unlock(buffer_handle_t bufferHandle) const {
+     int fence = -1;
+-    AIMapper_Error error = mMapper->v5.unlock(bufferHandle, &fence);
+-    if (error != AIMAPPER_ERROR_NONE) {
+-        ALOGW("unlock failed with error %d", error);
+-    }
++    (void)unlockWithStatus(bufferHandle, &fence);
+     return fence;
+ }
+ 
+diff --git a/libs/ui/GraphicBufferMapper.cpp b/libs/ui/GraphicBufferMapper.cpp
+--- a/libs/ui/GraphicBufferMapper.cpp
++++ b/libs/ui/GraphicBufferMapper.cpp
+@@ -184,7 +184,13 @@
+ 
+ status_t GraphicBufferMapper::unlock(buffer_handle_t handle, base::unique_fd* outFence) {
+     ATRACE_CALL();
+-    int fence = mMapper->unlock(handle);
++    int fence = -1;
++    if (mMapperVersion == Version::GRALLOC_5) {
++        status_t status = static_cast<const Gralloc5Mapper*>(mMapper.get())->unlockWithStatus(handle, &fence);
++        if (status != OK) return status;
++    } else {
++        fence = mMapper->unlock(handle);
++    }
+     if (outFence) {
+         *outFence = unique_fd{fence};
+     } else {
+diff --git a/libs/ui/include/ui/Gralloc5.h b/libs/ui/include/ui/Gralloc5.h
+--- a/libs/ui/include/ui/Gralloc5.h
++++ b/libs/ui/include/ui/Gralloc5.h
+@@ -56,6 +56,7 @@
+                                 int acquireFence, android_ycbcr *ycbcr) const override;
+ 
+     [[nodiscard]] int unlock(buffer_handle_t bufferHandle) const override;
++    [[nodiscard]] status_t unlockWithStatus(buffer_handle_t bufferHandle, int* fence) const;
+ 
+     [[nodiscard]] status_t isSupported(uint32_t width, uint32_t height, PixelFormat format,
+                                        uint32_t layerCount, uint64_t usage,

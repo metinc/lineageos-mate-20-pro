@@ -1,0 +1,75 @@
+--- a/drivers/hisi/modem/drv/mperf/s_mperf.c
++++ b/drivers/hisi/modem/drv/mperf/s_mperf.c
+@@ -46,6 +46,7 @@
+  *
+  */
+ #include <linux/module.h>
++#include <linux/init.h>
+ #include <linux/mm.h>
+ #include <linux/io.h>
+ #include <soc_memmap.h>
+@@ -74,7 +75,7 @@
+  static int reserved_mem_count = 0;
+ 
+ 
+-static int modem_mperf_reserve_area(struct reserved_mem *rmem)
++static int __init modem_mperf_reserve_area(struct reserved_mem *rmem)
+ {
+ 	char *status = NULL;
+       s_mem_pr_err("enter modem_mperf_reserve_area 0x%llx, size is 0x%llx\n",
+@@ -84,6 +85,9 @@
+ 	if (status && (strncmp(status, "ok", strlen("ok")) != 0))
+ 		return 0;
+ 	
++	if (reserved_mem_count >= ARRAY_SIZE(reserved_mems))
++		return -ENOSPC;
++
+ 	/* coverity[secure_coding] */
+ 	(void)strncpy_s(reserved_mems[reserved_mem_count].name, 64, rmem->name
+ 		, min(sizeof(reserved_mems[reserved_mem_count].name)
+--- a/drivers/hisi/modem/drv/socp/socp_balong.c
++++ b/drivers/hisi/modem/drv/socp/socp_balong.c
+@@ -57,6 +57,7 @@
+ #include <linux/sched/task.h>
+ #include <linux/interrupt.h>
+ #include <linux/spinlock.h>
++#include <linux/mutex.h>
+ #include <linux/string.h>
+ #include <linux/mm.h>
+ #include <linux/mman.h>
+@@ -2036,6 +2037,7 @@
+ };
+ 
+ static struct platform_driver socp_driver = {
++        .probe = socp_driver_probe,
+         .driver = {
+                    .name = "modem_socp",
+ 
+@@ -2061,12 +2063,23 @@
+     return smp_load_acquire(&modem_socp_pdev) != NULL;
+ }
+ 
++static DEFINE_MUTEX(socp_register_lock);
++static bool socp_registered;
++
+ s32 socp_init(void)
+ {
+-    if (bsp_socp_ready())
+-        return 0;
+-
+-    return platform_driver_probe(&socp_driver, socp_driver_probe);
++    int ret = 0;
++
++    mutex_lock(&socp_register_lock);
++    if (!socp_registered) {
++        ret = platform_driver_register(&socp_driver);
++        if (!ret)
++            socp_registered = true;
++    }
++    if (!ret && !bsp_socp_ready())
++        ret = -EPROBE_DEFER;
++    mutex_unlock(&socp_register_lock);
++    return ret;
+ }
+ 
+ /*****************************************************************************

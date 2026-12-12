@@ -1,0 +1,18 @@
+{
+  "status": "passed_abb_transaction_fault_injection",
+  "transaction_cases": 446,
+  "source_hashes": {
+    "lya-usb-active-abb.h": "1ff48d3fc617d3876b0bba7b647474c6bbd3da5a8c6658b551bf98b88eaf7c0e",
+    "lya-usb-active-abb.c": "31580b191d91e319abb30a248dc0a305aa41ed192faad5686647bab8cd10d43e",
+    "lya-usb-active-test.py": "98cd7ffebd288c29ef2440eda538f6ed334e2dafbc4e491ce21f0945ae176617"
+  },
+  "scope": "Production transaction header compiled against mocked lock9/PMIC/SCTRL callbacks. Platform adapter requires separate ACK build/review; no hardware test.",
+  "preserves_unrelated_register_bits": true,
+  "covers_inherited_ap_refusal_and_lpm3_owner_changes": true,
+  "covers_uncertain_write_effects_and_rollback_failures": true,
+  "checks_every_callback_is_under_lock": true,
+  "original_review": {
+    "path": "work/kernel-ack-6.18/usb-active/abb-host-tests.json",
+    "sha256": "099954842329b13e05313379bcb7f6059d72ccf5924781abe18cd2cd8fc9ec91"
+  }
+}

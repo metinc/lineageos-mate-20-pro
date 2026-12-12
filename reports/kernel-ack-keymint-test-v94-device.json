@@ -1,0 +1,54 @@
+{
+  "status": "native_gpu_recycle_and_frame_observation_passed_reference_restored",
+  "before_boot_id": "0a2ff052-b403-4128-ae86-24598fdad8f4",
+  "battery_capacity": 100,
+  "battery_temperature": 330,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "0487a8ed38602952bcdd92d89caa9df65e88043fd85f2020d8fcafa85cb5f140",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-706224f2c462/kernel.img",
+  "kernel_sha256": "706224f2c46249f4294df1c03ada7373a3e16a06afd890c3511baadcff41a198",
+  "kernel_build_id": "5652f0524617663a501e5c73ad414321a4ac5826",
+  "system_image": {
+    "path": "work/ack-mali-images-v1/system.img",
+    "sha256": "39c5b205a2d1c22162f5a8f975ec5200a85ed7df883962a0010dcc52cfeef658",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "d6a744d3d8dbcd031a9326bed720c52d68ccd0a61df1546f9018f44e81c69fd3",
+  "graphics_vendor_image": {
+    "path": "work/ack-mali-vendor-v4/vendor.img",
+    "sha256": "de523c6d49a1136f77c4ac1364d24088edeb2260b895871258b6f7f287d7fc70",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-14T11:55:20.858894+00:00",
+  "flash_returncode": 0,
+  "flash_output": "0a2ff052-b403-4128-ae86-24598fdad8f4\n100\n330\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.176 secs (142987636 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "21a36617-a282-40bc-b96f-5d56e954c54e",
+  "live_kernel_build_id_verified": true,
+  "reference_restored_and_ramdisk_unchanged": true,
+  "watchdog_gate_armed": true,
+  "renderer": "Mali-G76 MC10 (Panfrost)",
+  "recycled_frames": 6,
+  "fence_checks_passed": true,
+  "gpu_job_interrupts": 8,
+  "display_interrupts": 6813,
+  "kernel_tainted": 0,
+  "frame_observation": {
+    "path": "reports/ack-dss-frame-observe-v94-device.json",
+    "sha256": "ec850b0b071185eb5b86a3c3deae0b21290efa7b1bce283c04832364072c16e5"
+  },
+  "limits": [
+    "Eight-frame observation, not proof of DMA retirement.",
+    "No Android boot was attempted with V94."
+  ],
+  "reference_android_boot_completed": true,
+  "reference_root_verified": true,
+  "reference_android_boot_id": "bb2aec7f-0cb6-455d-8526-17728886376f",
+  "reference_kernel_sha256_after_return": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "reference_ramdisk_sha256_after_return": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "reference_battery_capacity_percent": 100,
+  "reference_battery_temperature_decicelsius": 320
+}

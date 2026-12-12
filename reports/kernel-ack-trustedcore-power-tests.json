@@ -1,0 +1,97 @@
+{
+  "result": "pass",
+  "scope": "Production voltage and clock transactions with hostile mocked IO; no CFC hardware activation or firmware call.",
+  "sanitizers": [
+    "address",
+    "undefined"
+  ],
+  "results": {
+    "voltage": {
+      "result": "pass",
+      "output": "CFC_VOLTAGE_PASS interleavings=64 fault_cases=8"
+    },
+    "clock": {
+      "result": "pass",
+      "output": "CFC_CLOCK_PASS scenarios=6 clock_register_writes=0"
+    },
+    "usb_voltage_regression": {
+      "status": "passed",
+      "assertions": 23721,
+      "transaction_cases": 32,
+      "lock_ids": 64,
+      "lock_owner_values": 16,
+      "files_sha256": {
+        "lya-usb-voltage-contract.txt": "6ad9a6b06dbb07858e4cf31a7a8dea25748caaf2b367e6234065dc81276502ec",
+        "lya-usb-voltage-core.h": "f036d82915592c02d93aac5235d957eaf795a7781b191fcdc47efa7a2dc1a208",
+        "lya-usb-voltage-hwspin.c": "65ce29d98ab8bb56aeb3fda0f8b1c5bd10eddb5950b22daa87639edfcb20c8c3",
+        "lya-usb-voltage-test.c": "4b103ae5a965d46f77ac71f2c9742530a4e42f20a51bd717a06c6a23ab2d5299",
+        "lya-usb-voltage-test.py": "4b35f6b3d422b29bb60e4b7357213682b9b9dd48fc176b67b8caf09145c5473b",
+        "lya-usb-voltage.c": "3598c7359ca8ff33a72533069c48da89bb3ffe48c2cb798f2ce136f59ea102b5",
+        "lya-usb-voltage.h": "a31bdd34f171e2bb462f01d16ec5e5fde3ec3efaa9793a0bd629408411046bff"
+      },
+      "sanitizers": [
+        "address",
+        "undefined"
+      ],
+      "scope": "Production inline voltage/IPC transaction code and lock geometry; mocked IO, no kernel or hardware execution."
+    },
+    "usb_gates_regression": {
+      "result": "pass",
+      "cases": 653,
+      "assertions": 151056,
+      "core_cases": 60,
+      "core_assertions": 150973,
+      "provider_adapter_health": {
+        "result": "pass",
+        "cases": 9,
+        "assertions": 83
+      },
+      "ufs_clock": {
+        "result": "pass",
+        "cases": 584
+      },
+      "files_sha256": {
+        "lya-cfc-clock-core.h": "f21bb10c6875d91d7eee7a8b74762c70dbe1df7d4685417fd102f63cb3082c41",
+        "lya-ufs-clock-core.h": "d64fb58081300a7b9d8b8de8b6180d70a0a684aaf9e00b2b0d0bdbc4e1ba7300",
+        "lya-ufs-clock-test.c": "4642cb2479af2fd575ac042fc7c9a1e69272193c2eb11a4323ee887b19c7d4d8",
+        "lya-usb-gates-contract.txt": "bcb254f7143faaf450ddc05ac5819dc6ced4a7d6605db74726c5aa3da05eb473",
+        "lya-usb-gates-core.h": "6a2504e3514a2f3e84975ebccfe2c892f7f1236779ed5b16ae09efa7a8d58c12",
+        "lya-usb-gates-health-test.c": "ba1a459123a098f379ed0128aa864fe14b80a0c8461b1f68bed01e263125d173",
+        "lya-usb-gates-test.c": "8b76bf49c6ef00f9d8e22a65dc61cccab95cad61604fed2b59d132ffc03751f9",
+        "lya-usb-gates-test.py": "404f09c3e0218c73e25204376ca4539a3ee38f77f2ceee85f16b329b3c60825a",
+        "lya-usb-gates.c": "b0811e6ce25ecad3a33436db308406dbf4c0fdc6ba8b760f938154ab7f4778f6",
+        "lya-usb-gates.h": "d6a661dce34c233ddeaea975544248a4b5c9ff897fa4b5a0aac95dfd6e93e206"
+      },
+      "sanitizers": [
+        "address",
+        "undefined"
+      ],
+      "scope": "Actual production gate and dependency transactions and PLL arithmetic; mocked MMIO/CCF calls, no kernel or hardware execution."
+    }
+  },
+  "inputs_sha256": {
+    "device/huawei/lya/ack/usb/lya-cfc-clock-core.h": "f21bb10c6875d91d7eee7a8b74762c70dbe1df7d4685417fd102f63cb3082c41",
+    "device/huawei/lya/ack/usb/lya-ufs-clock-core.h": "d64fb58081300a7b9d8b8de8b6180d70a0a684aaf9e00b2b0d0bdbc4e1ba7300",
+    "device/huawei/lya/ack/usb/lya-ufs-clock-test.c": "4642cb2479af2fd575ac042fc7c9a1e69272193c2eb11a4323ee887b19c7d4d8",
+    "device/huawei/lya/ack/usb/lya-usb-gates-contract.txt": "bcb254f7143faaf450ddc05ac5819dc6ced4a7d6605db74726c5aa3da05eb473",
+    "device/huawei/lya/ack/usb/lya-usb-gates-core.h": "6a2504e3514a2f3e84975ebccfe2c892f7f1236779ed5b16ae09efa7a8d58c12",
+    "device/huawei/lya/ack/usb/lya-usb-gates-health-test.c": "ba1a459123a098f379ed0128aa864fe14b80a0c8461b1f68bed01e263125d173",
+    "device/huawei/lya/ack/usb/lya-usb-gates-test.c": "8b76bf49c6ef00f9d8e22a65dc61cccab95cad61604fed2b59d132ffc03751f9",
+    "device/huawei/lya/ack/usb/lya-usb-gates-test.py": "404f09c3e0218c73e25204376ca4539a3ee38f77f2ceee85f16b329b3c60825a",
+    "device/huawei/lya/ack/usb/lya-usb-gates.c": "b0811e6ce25ecad3a33436db308406dbf4c0fdc6ba8b760f938154ab7f4778f6",
+    "device/huawei/lya/ack/usb/lya-usb-gates.h": "d6a661dce34c233ddeaea975544248a4b5c9ff897fa4b5a0aac95dfd6e93e206",
+    "device/huawei/lya/ack/usb/lya-usb-voltage-contract.txt": "6ad9a6b06dbb07858e4cf31a7a8dea25748caaf2b367e6234065dc81276502ec",
+    "device/huawei/lya/ack/usb/lya-usb-voltage-core.h": "f036d82915592c02d93aac5235d957eaf795a7781b191fcdc47efa7a2dc1a208",
+    "device/huawei/lya/ack/usb/lya-usb-voltage-hwspin.c": "65ce29d98ab8bb56aeb3fda0f8b1c5bd10eddb5950b22daa87639edfcb20c8c3",
+    "device/huawei/lya/ack/usb/lya-usb-voltage-test.c": "4b103ae5a965d46f77ac71f2c9742530a4e42f20a51bd717a06c6a23ab2d5299",
+    "device/huawei/lya/ack/usb/lya-usb-voltage-test.py": "4b35f6b3d422b29bb60e4b7357213682b9b9dd48fc176b67b8caf09145c5473b",
+    "device/huawei/lya/ack/usb/lya-usb-voltage.c": "3598c7359ca8ff33a72533069c48da89bb3ffe48c2cb798f2ce136f59ea102b5",
+    "device/huawei/lya/ack/usb/lya-usb-voltage.h": "a31bdd34f171e2bb462f01d16ec5e5fde3ec3efaa9793a0bd629408411046bff",
+    "scripts/tests/ack-cfc-clock-test.c": "4a5c01a8401c596b1371031f513f86403ac58f75f7abe1d75dfef36be1aa89c5",
+    "scripts/tests/ack-cfc-voltage-test.c": "1dbae94f7a8efd4773a1cdb1feff79f1b7fb21f10cf04f60d56e05ff5a5c4272",
+    "scripts/verify_ack_cfc_power.py": "47f71fd72e6cc5d1aea3250281e4b84b0d3243a40fc16194ff45a133ade54734"
+  },
+  "hardware_validated": false,
+  "hardware_activation_tested": false,
+  "critical_power_management_complete": false
+}

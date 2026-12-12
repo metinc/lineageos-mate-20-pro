@@ -1,0 +1,73 @@
+--- a/arch/arm64/include/asm/kernel-pgtable.h
++++ b/arch/arm64/include/asm/kernel-pgtable.h
+@@ -59,7 +59,12 @@
+ 				    + EARLY_SEGMENT_EXTRA_PAGES))
+ 
+ #define INIT_IDMAP_DIR_PAGES	(EARLY_PAGES(INIT_IDMAP_PGTABLE_LEVELS, KIMAGE_VADDR, kimage_limit, 1))
+-#define INIT_IDMAP_DIR_SIZE	((INIT_IDMAP_DIR_PAGES + EARLY_IDMAP_EXTRA_PAGES) * PAGE_SIZE)
++#ifdef CONFIG_HUAWEI_LYA_DIAG
++#define LYA_DIAG_IDMAP_PAGES 8
++#else
++#define LYA_DIAG_IDMAP_PAGES 0
++#endif
++#define INIT_IDMAP_DIR_SIZE ((INIT_IDMAP_DIR_PAGES + EARLY_IDMAP_EXTRA_PAGES + LYA_DIAG_IDMAP_PAGES) * PAGE_SIZE)
+ 
+ #define INIT_IDMAP_FDT_PAGES	(EARLY_PAGES(INIT_IDMAP_PGTABLE_LEVELS, 0UL, UL(MAX_FDT_SIZE), 1) - 1)
+ #define INIT_IDMAP_FDT_SIZE	((INIT_IDMAP_FDT_PAGES + EARLY_IDMAP_EXTRA_FDT_PAGES) * PAGE_SIZE)
+--- a/arch/arm64/kernel/pi/map_range.c
++++ b/arch/arm64/kernel/pi/map_range.c
+@@ -88,6 +88,11 @@
+ 	}
+ }
+ 
++#ifdef CONFIG_HUAWEI_LYA_DIAG
++#include "lya-idmap.h"
++u64 lya_diag_idmap_ready __initdata = 0;
++#endif
++
+ asmlinkage phys_addr_t __init create_init_idmap(pgd_t *pg_dir, ptdesc_t clrmask)
+ {
+ 	phys_addr_t ptep = (phys_addr_t)pg_dir + PAGE_SIZE; /* MMU is off */
+@@ -105,5 +110,13 @@
+ 		  (phys_addr_t)__initdata_begin, data_prot, IDMAP_ROOT_LEVEL,
+ 		  (pte_t *)pg_dir, false, 0);
+ 
++#ifdef CONFIG_HUAWEI_LYA_DIAG
++	if (pg_dir == init_idmap_pg_dir) {
++		lya_diag_idmap_ready = 0;
++		if (lya_add_diag_idmap(pg_dir, &ptep, (phys_addr_t)init_idmap_pg_end))
++			lya_diag_idmap_ready = LYA_DIAG_IDMAP_MAGIC;
++	}
++#endif
++
+ 	return ptep;
+ }
+--- a/arch/arm64/kernel/head.S
++++ b/arch/arm64/kernel/head.S
+@@ -386,6 +386,7 @@
+ 	adrp	x1, swapper_pg_dir
+ 	adrp	x2, idmap_pg_dir
+ 	bl	__enable_mmu
++	lya_entry_checkpoint 5, "ACK 06: MMU ENABLED", 1
+ 	ldr	x8, =__secondary_switched
+ 	br	x8
+ SYM_FUNC_END(secondary_startup)
+@@ -528,6 +529,7 @@
+ 	mov	x0, x20				// pass the full boot status
+ 	mov	x1, x21				// pass the FDT
+ 	bl	__pi_early_map_kernel		// Map and relocate the kernel
++	lya_entry_checkpoint 6, "ACK 07: PI MAP DONE - VIRTUAL ENTRY NEXT", 1
+ 
+ 	ldr	x8, =__primary_switched
+ 	adrp	x0, KERNEL_START		// __pa(KERNEL_START)
+--- a/arch/arm64/Kconfig
++++ b/arch/arm64/Kconfig
+@@ -2563,7 +2563,7 @@
+ 
+ config HUAWEI_LYA_DIAG
+ 	bool "Huawei LYA early diagnostic text console"
+-	depends on ARCH_HISI && ARM64_4K_PAGES
++	depends on ARCH_HISI && ARM64_4K_PAGES && !ARM64_LPA2
+ 	select GENERIC_BUILTIN_DTB
+ 	help
+ 	  Diagnostic-only support for the measured LYA BOE boot display.

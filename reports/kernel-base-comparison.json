@@ -1,0 +1,147 @@
+{
+  "date": "2026-11-07",
+  "decision": "Retain Huawei 4.9 + EMUI9 vendor as the integration base; use 4.14 only as an audited BPF reference. Reconsider only if measured BPF dependencies outweigh demonstrated vendor migration work.",
+  "candidate": {
+    "repository": "https://github.com/Huawei-Dev/android_kernel_huawei_kirin980",
+    "branch": "android@16",
+    "revision": "48bda3e412ba343d546382a5f8dc02a00cbaef99",
+    "kernel": "4.14.357-openela",
+    "official_huawei_repository_identity_verified": false
+  },
+  "current_device_read_only": {
+    "model": "LYA-L29",
+    "incremental": "358C432",
+    "kernel": "4.9.148",
+    "read_operations": [
+      "adb get-state",
+      "getprop",
+      "uname",
+      "ls",
+      "adb pull three libraries"
+    ],
+    "device_writes": 0
+  },
+  "ion_contract": {
+    "arm64_header_probe": {
+      "allocation_size": 24,
+      "heap_query_size": 24,
+      "alloc_ioctl": "0xc0184900",
+      "query_ioctl": "0xc0184908",
+      "object_sha256": "950a70debee332d70ce7d7dedcbc780fc20009b3ecd8a28b21f89e340ffefab6"
+    },
+    "actual_vendor_library_calls": {
+      "ion_map_iommu": "0xc0504908",
+      "ion_unmap_iommu": "0xc0504909",
+      "ion_custom_clean_cache_ops": "0xc0104906"
+    },
+    "gralloc_dependencies": [
+      "libion.so",
+      "libhiion.so"
+    ],
+    "gralloc_imports": [
+      "ion_is_legacy",
+      "ion_alloc",
+      "ion_alloc_fd",
+      "ion_map_iommu",
+      "ion_unmap_iommu",
+      "ion_custom_clean_cache_ops",
+      "ion_custom_inv_cache_ops"
+    ],
+    "candidate_dispatch": "drivers/staging/android/ion/ion-ioctl.c:56-122 only accepts ALLOC and HEAP_QUERY. MAP/UNMAP size80 exceeds union size24 => -EINVAL. CUSTOM size16 reaches default => -ENOTTY with accessible input.",
+    "limitation": "Static source/ELF contract mismatch; no failing phone call was executed. libion has a legacy/new allocation switch, so allocation-layout differences alone are not used as proof.",
+    "library_sha256": {
+      "gralloc.kirin980.so": "ea003adc33cea357a91d3ccc46018baf462ad3b2ffe4eb19a9e233310aa45c29",
+      "libhiion.so": "6ef40d7aa8d3382349bc486e496c861e60c11be0dd8fdb9813d2f5f24466062e",
+      "libion.so": "d87dcb5dce4410a2a9a9a95011094baa71abf7ea3ccfd5f7c48bc88004dc5a54"
+    },
+    "disassembly_sha256": "e9d974760211d9530c0d56a4dcfbcc37074f5e83590514c025c8229662f4e113"
+  },
+  "gpu": {
+    "old_ddk": "r16p0-00cet5",
+    "new_ddk_directory": "bifrost-r18p0-01rel0",
+    "old_uk_version": "11.13",
+    "new_uk_version": "11.16",
+    "finding": "Same major, negotiated minor; version change alone does not prove incompatibility."
+  },
+  "secure_world": {
+    "tc_ns_client_header_identical": true,
+    "limitation": "Header equality does not prove full TrustZone or modem firmware compatibility."
+  },
+  "bpf_reference": {
+    "basis": "Actual netd.o metadata/direct calls for API3700 minimum-supported 5.10 selection; compared to 4.14 source, not to a booted kernel.",
+    "formerly_missing_uapi_names_present": {
+      "missing_program_types": {
+        "BPF_PROG_TYPE_CGROUP_SOCK": true,
+        "BPF_PROG_TYPE_CGROUP_SOCKOPT": true,
+        "BPF_PROG_TYPE_CGROUP_SOCK_ADDR": true
+      },
+      "missing_attach_types": {
+        "BPF_CGROUP_GETSOCKOPT": true,
+        "BPF_CGROUP_INET4_BIND": true,
+        "BPF_CGROUP_INET4_CONNECT": true,
+        "BPF_CGROUP_INET6_BIND": true,
+        "BPF_CGROUP_INET6_CONNECT": true,
+        "BPF_CGROUP_INET_SOCK_RELEASE": true,
+        "BPF_CGROUP_SETSOCKOPT": true,
+        "BPF_CGROUP_UDP4_RECVMSG": true,
+        "BPF_CGROUP_UDP4_SENDMSG": true,
+        "BPF_CGROUP_UDP6_RECVMSG": true,
+        "BPF_CGROUP_UDP6_SENDMSG": true
+      },
+      "missing_map_types": {
+        "BPF_MAP_TYPE_LPM_TRIE": true,
+        "BPF_MAP_TYPE_LRU_HASH": true,
+        "BPF_MAP_TYPE_RINGBUF": true,
+        "BPF_MAP_TYPE_SK_STORAGE": true
+      },
+      "missing_helper_names": {
+        "ktime_get_boot_ns": true,
+        "ringbuf_discard": true,
+        "ringbuf_reserve": true,
+        "ringbuf_submit": true,
+        "sk_fullsock": true,
+        "sk_lookup_tcp": true,
+        "sk_lookup_udp": true,
+        "sk_release": true,
+        "sk_storage_get": true,
+        "skb_load_bytes_relative": true
+      }
+    },
+    "implementations": [
+      "kernel/bpf/ringbuf.c",
+      "net/core/bpf_sk_storage.c",
+      "kernel/bpf/lpm_trie.c",
+      "net/core/filter.c",
+      "kernel/bpf/cgroup.c"
+    ],
+    "candidate_uname_override": {
+      "path": "kernel/sys.c",
+      "release": "5.10.239",
+      "process_prefixes": [
+        "bpfloader",
+        "netbpfload",
+        "netd"
+      ],
+      "root_only": true,
+      "adopted": false
+    },
+    "runtime_verified": false
+  },
+  "candidate_config_caveats": [
+    "CONFIG_MODULE_SIG is disabled",
+    "CONFIG_GCC_PLUGINS is disabled",
+    "CONFIG_CFI_CLANG is disabled",
+    "Configuration is not adopted"
+  ],
+  "files_sha256": {
+    "Makefile": "f6c5ee0284552527a525a46dd3ca9fc1cae8740782bc8d07d85ad6ebd183cc92",
+    "include/uapi/linux/bpf.h": "12e495d3426ec16489921d040341cfb113dac8e75ba6d97c03b3fae72ed80480",
+    "kernel/sys.c": "2c3bbe5dd7eef16aa0bf0f6938e616fd37580e40d4738c720bd1fbf3bcb37f22",
+    "drivers/staging/android/uapi/ion.h": "d381dfa7b67ce3174b64920230c8c1e419dca914fd6e70333ffcfb756394e319",
+    "drivers/staging/android/ion/ion-ioctl.c": "a2fe19549a63cb752166e884d153ec34c9cee4b57004c1a110ec0a9f38e50637",
+    "drivers/hisi/tzdriver/tc_ns_client.h": "99574f891460994a880832b3eac0e2952b5ca864d3ee2dd3c47f592222fb1247",
+    "drivers/gpu/arm/bifrost-r18p0-01rel0/mali_kbase_ioctl.h": "f4985dd2e025f5750be98ec47fa6689f650d76e202c094b8d5dd70bd39f0aebb",
+    "arch/arm64/configs/merge_kirin980_defconfig": "5d05c1a23a1d3a09f4ac454c5f99461a3b966658f45cc104cc40486da6d66358"
+  },
+  "flash_ready": false
+}

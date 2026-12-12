@@ -1,0 +1,36 @@
+--- a/include/linux/blk-mq.h
++++ b/include/linux/blk-mq.h
+@@ -105,6 +105,9 @@
+ typedef int (map_queues_fn)(struct blk_mq_tag_set *set);
+ 
+ 
++/* Huawei's shipped block assembly accesses these callbacks at fixed offsets.
++ * This table is a C/assembly ABI, so it cannot use randomized member order.
++ */
+ struct blk_mq_ops {
+ 	/*
+ 	 * Queue request
+@@ -145,7 +148,7 @@
+ 	reinit_request_fn	*reinit_request;
+ 
+ 	map_queues_fn		*map_queues;
+-};
++} __no_randomize_layout;
+ 
+ enum {
+ 	BLK_MQ_RQ_QUEUE_OK	= 0,	/* queued fine */
+--- a/include/linux/hisi-bkops-core.h
++++ b/include/linux/hisi-bkops-core.h
+@@ -120,10 +120,11 @@
+ 
+ typedef int (bkops_start_stop_fn)(void *bkops_data, int start);
+ typedef int (bkops_status_query_fn)(void *bkops_data, u32* status);
++/* Shared with hisi-bkops-core.S: start/stop at 0, status query at 8. */
+ struct bkops_ops {
+ 	bkops_start_stop_fn *bkops_start_stop;
+ 	bkops_status_query_fn *bkops_status_query;
+-};
++} __no_randomize_layout;
+ 
+ #define BKOPS_DEF_IDLE_DELAY	1000 /* in ms */
+ #define BKOPS_DEF_CHECK_INTERVAL	(60 * 60) /* in seconds */

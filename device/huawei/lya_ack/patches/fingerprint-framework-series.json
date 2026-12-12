@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "scope": "LYA optical fingerprint framework support with the stock Goodix provider.",
+  "patches": [
+    {
+      "file": "0010-fingerprint-lya-panel-illumination.patch",
+      "project": "frameworks/base",
+      "sha256": "332b1337d3793d47f6423485beaaea9f8ec6ccd0c344761a309ce22e4c8f7e30",
+      "validation": {"source_tree": {"upstream_head": "1df617a1093e41562fd1f43f27de0cfb4af817e5"}},
+      "reason": "Connect the permission-checked SystemUI request to the BOE panel."
+    },
+    {
+      "file": "0012-fingerprint-lya-optical-capture.patch",
+      "project": "frameworks/base",
+      "sha256": "89843c3168dc8fd93eb88ac34d12e541166f435b2db631b858f4952407f87a60",
+      "validation": {"source_tree": {"upstream_head": "1df617a1093e41562fd1f43f27de0cfb4af817e5"}},
+      "reason": "Coordinate the optical capture and panel state with the Goodix callback."
+    },
+    {
+      "file": "0013-fingerprint-present-lya-illumination-dot.patch",
+      "project": "frameworks/base",
+      "sha256": "b11bc2cb05f676a3efcac074193678033cfcafa2e1bcdf9966c6e87670735fe6",
+      "validation": {"source_tree": {"upstream_head": "1df617a1093e41562fd1f43f27de0cfb4af817e5"}},
+      "reason": "Wait for the illumination dot and panel readiness before acknowledging capture."
+    },
+    {
+      "file": "0014-fingerprint-complete-single-lya-removal.patch",
+      "project": "frameworks/base",
+      "sha256": "0a006077c2058407d16c5b176f94a54c516daabba468f34826445aeb66a81a12",
+      "validation": {"source_tree": {"upstream_head": "1df617a1093e41562fd1f43f27de0cfb4af817e5"}},
+      "reason": "Translate the device-specific single-template removal callback."
+    },
+    {
+      "file": "0017-fingerprint-route-lya-aidl-illumination.patch",
+      "project": "frameworks/base",
+      "sha256": "ce69dbccbdbd64812439c604c16dc96a9389377173d3509a58d2513e91cca385",
+      "validation": {"source_tree": {"upstream_head": "1df617a1093e41562fd1f43f27de0cfb4af817e5"}},
+      "reason": "Connect the Goodix AIDL session to the confirmed optical capture path."
+    }
+  ]
+}

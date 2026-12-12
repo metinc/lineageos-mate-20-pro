@@ -1,0 +1,241 @@
+diff --git a/cros_gralloc/lya_afbc.h b/cros_gralloc/lya_afbc.h
+new file mode 100644
+--- /dev/null
++++ b/cros_gralloc/lya_afbc.h
+@@ -0,0 +1,36 @@
++/* SPDX-License-Identifier: BSD-3-Clause */
++#ifndef LYA_AFBC_H
++#define LYA_AFBC_H
++
++#include <drm_fourcc.h>
++#include <stdint.h>
++
++namespace lya_afbc {
++
++constexpr uint64_t modifier = DRM_FORMAT_MOD_ARM_AFBC(
++    AFBC_FORMAT_MOD_BLOCK_SIZE_16x16 | AFBC_FORMAT_MOD_SPLIT |
++    AFBC_FORMAT_MOD_SPARSE | AFBC_FORMAT_MOD_YTR);
++
++// Single-plane RGBX, sixteen bytes of header per 16 x 16 superblock.
++// Huawei aligns split RGB rows to four superblocks and the body to a page.
++struct Layout {
++	uint32_t pixel_stride;
++	uint32_t blocks;
++	uint32_t body_offset;
++	uint32_t size;
++};
++
++inline bool layout(uint32_t width, uint32_t height, Layout *out)
++{
++	if (!width || !height || width > 16384 || height > 16384)
++		return false;
++	const uint32_t stride = (width + 63) & ~63U;
++	const uint32_t rows = (height + 15) & ~15U;
++	const uint32_t blocks = stride * rows / 256;
++	const uint32_t body = (blocks * 16 + 4095) & ~4095U;
++	*out = {stride, blocks, body, body + blocks * 1024};
++	return true;
++}
++
++} // namespace lya_afbc
++#endif
+diff --git a/cros_gralloc/cros_gralloc_driver.cc b/cros_gralloc/cros_gralloc_driver.cc
+--- a/cros_gralloc/cros_gralloc_driver.cc
++++ b/cros_gralloc/cros_gralloc_driver.cc
+@@ -6,6 +6,10 @@
+ 
+ #include "cros_gralloc_driver.h"
+ 
++#include "lya_afbc.h"
++#include <cutils/ashmem.h>
++#include <linux/dma-buf.h>
++#include <sys/ioctl.h>
+ #include <cstdlib>
+ #include <cstring>
+ #include <cutils/properties.h>
+@@ -290,6 +294,92 @@
+ 	return -1;
+ }
+ 
++static bool init_lya_afbc_headers(int fd, const lya_afbc::Layout &layout)
++{
++	void *map = mmap(nullptr, layout.body_offset, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
++	if (map == MAP_FAILED)
++		return false;
++	dma_buf_sync sync = { .flags = DMA_BUF_SYNC_START | DMA_BUF_SYNC_WRITE };
++	bool ok = TEMP_FAILURE_RETRY(ioctl(fd, DMA_BUF_IOCTL_SYNC, &sync)) == 0;
++	if (ok) {
++		auto *words = static_cast<uint32_t *>(map);
++		for (uint32_t i = 0; i < layout.blocks; ++i) {
++			words[4 * i] = layout.body_offset + 1024 * i;
++			words[4 * i + 1] = 1;
++			words[4 * i + 2] = 0x10000;
++			words[4 * i + 3] = 0;
++		}
++		sync.flags = DMA_BUF_SYNC_END | DMA_BUF_SYNC_WRITE;
++		ok = TEMP_FAILURE_RETRY(ioctl(fd, DMA_BUF_IOCTL_SYNC, &sync)) == 0;
++	}
++	munmap(map, layout.body_offset);
++	return ok;
++}
++
++static int create_lya_r18_attributes()
++{
++	int fd = ashmem_create_region("lya-r18-attributes", 4096);
++	if (fd < 0)
++		return -1;
++	void *map = mmap(nullptr, 4096, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
++	if (map == MAP_FAILED) {
++		close(fd);
++		return -1;
++	}
++	memset(map, 0xff, 4096);
++	munmap(map, 4096);
++	return fd;
++}
++
++static struct bo *try_lya_afbc(struct driver *drv,
++			       const cros_gralloc_buffer_descriptor &desc, uint32_t format,
++			       uint64_t use_flags, int *out_attr)
++{
++	constexpr int usage = GRALLOC_USAGE_HW_TEXTURE | GRALLOC_USAGE_HW_RENDER |
++			      GRALLOC_USAGE_HW_COMPOSER;
++	lya_afbc::Layout layout;
++	if (format != DRM_FORMAT_XBGR8888 || desc.droid_format != HAL_PIXEL_FORMAT_RGBX_8888 ||
++	    desc.droid_usage != usage || desc.width < 256 || desc.height < 256 ||
++	    strcmp(drv_get_name(drv), "lya-boot-display") ||
++	    !property_get_bool("vendor.gralloc.lya.afbc", false) ||
++	    !property_get_bool("vendor.hwc.drm.force_client_composition", false) ||
++	    !lya_afbc::layout(desc.width, desc.height, &layout))
++		return nullptr;
++
++	// Allocate the headers and body in one GEM object. Importing that object
++	// with its logical dimensions retains it past the temporary storage BO.
++	const uint32_t row_bytes = layout.pixel_stride * 4;
++	const uint32_t rows = (layout.size + row_bytes - 1) / row_bytes;
++	auto storage = drv_bo_create(drv, layout.pixel_stride, rows, format, use_flags);
++	if (!storage)
++		return nullptr;
++	int fd = drv_bo_get_plane_fd(storage, 0);
++	struct bo *view = nullptr;
++	if (fd >= 0) {
++		if (drv_bo_get_total_size(storage) >= layout.size && init_lya_afbc_headers(fd, layout)) {
++			drv_import_fd_data data{};
++			data.fds[0] = fd;
++			data.strides[0] = row_bytes;
++			data.width = desc.width;
++			data.height = desc.height;
++			data.format = format;
++			data.use_flags = use_flags;
++			data.format_modifier = lya_afbc::modifier;
++			view = drv_bo_import(drv, &data);
++		}
++		close(fd);
++	}
++	drv_bo_destroy(storage);
++	if (!view)
++		return nullptr;
++	*out_attr = create_lya_r18_attributes();
++	if (*out_attr < 0) {
++		drv_bo_destroy(view);
++		return nullptr;
++	}
++	return view;
++}
++
+ int32_t cros_gralloc_driver::allocate(const struct cros_gralloc_buffer_descriptor *descriptor,
+ 				      native_handle_t **out_handle)
+ {
+@@ -309,15 +399,18 @@
+ 		return -EINVAL;
+ 	}
+ 
+-	bo = drv_bo_create(drv_.get(), descriptor->width, descriptor->height, resolved_format,
+-			   resolved_use_flags);
++	int attr_fd = -1;
++	bo = try_lya_afbc(drv_.get(), *descriptor, resolved_format, resolved_use_flags, &attr_fd);
++	if (!bo)
++		bo = drv_bo_create(drv_.get(), descriptor->width, descriptor->height,
++				   resolved_format, resolved_use_flags);
+ 	if (!bo) {
+ 		ALOGE("Failed to create bo.");
+ 		return -errno;
+ 	}
+ 
+ 	num_planes = drv_bo_get_num_planes(bo);
+-	num_fds = num_planes;
++	num_fds = num_planes + (attr_fd >= 0);
+ 
+ 	if (descriptor->enable_metadata_fd)
+ 		num_fds += 1;
+@@ -328,8 +421,16 @@
+ 	hnd =
+ 	    reinterpret_cast<struct cros_gralloc_handle *>(native_handle_create(num_fds, num_ints));
+ 
++	if (!hnd) {
++		if (attr_fd >= 0)
++			close(attr_fd);
++		drv_bo_destroy(bo);
++		return -ENOMEM;
++	}
+ 	for (size_t i = 0; i < DRV_MAX_FDS; i++)
+ 		hnd->fds[i] = -1;
++	if (attr_fd >= 0)
++		hnd->fds[num_fds - 1] = attr_fd;
+ 
+ 	hnd->num_planes = num_planes;
+ 	for (size_t plane = 0; plane < num_planes; plane++) {
+@@ -367,7 +468,8 @@
+ 	hnd->magic = cros_gralloc_magic;
+ 	hnd->droid_format = descriptor->droid_format;
+ 	hnd->usage = descriptor->droid_usage;
+-	hnd->total_size = hnd->reserved_region_size + drv_bo_get_total_size(bo);
++	hnd->total_size = hnd->reserved_region_size + drv_bo_get_total_size(bo) +
++			  (attr_fd >= 0 ? 4096 : 0);
+ 
+ 	buffer = cros_gralloc_buffer::create(bo, hnd);
+ 	if (!buffer) {
+diff --git a/cros_gralloc/cros_gralloc_helpers.cc b/cros_gralloc/cros_gralloc_helpers.cc
+--- a/cros_gralloc/cros_gralloc_helpers.cc
++++ b/cros_gralloc/cros_gralloc_helpers.cc
+@@ -5,6 +5,7 @@
+  */
+ 
+ #include "cros_gralloc_helpers.h"
++#include "lya_afbc.h"
+ 
+ #include <hardware/gralloc.h>
+ #include <sync/sync.h>
+@@ -195,7 +196,11 @@
+ 
+ 	// if hnd->reserved_region_size == 0, handle->numFds is hnd->num_planes
+ 	// if hnd->reserved_region_size > 0, handle->numFds is hnd->num_planes + 1
+-	if ((uint32_t)handle->numFds != hnd->num_planes + (hnd->reserved_region_size > 0))
++	const uint32_t planes_and_metadata = hnd->num_planes + (hnd->reserved_region_size > 0);
++	bool lya_attr = hnd->num_planes == 1 && hnd->format == DRM_FORMAT_XBGR8888 &&
++			hnd->format_modifier == lya_afbc::modifier &&
++			handle->numFds == static_cast<int>(planes_and_metadata + 1);
++	if (!lya_attr && (uint32_t)handle->numFds != planes_and_metadata)
+ 		return nullptr;
+ 
+ 	return hnd;
+diff --git a/cros_gralloc/cros_gralloc_buffer.cc b/cros_gralloc/cros_gralloc_buffer.cc
+--- a/cros_gralloc/cros_gralloc_buffer.cc
++++ b/cros_gralloc/cros_gralloc_buffer.cc
+@@ -5,6 +5,7 @@
+  */
+ 
+ #include "cros_gralloc_buffer.h"
++#include "lya_afbc.h"
+ 
+ #include <assert.h>
+ #include <errno.h>
+@@ -360,6 +361,8 @@
+ 	memset(addr, 0, DRV_MAX_PLANES * sizeof(*addr));
+ 
+ 	if (map_flags) {
++		if (drv_bo_is_lya(bo_) && hnd_->format_modifier == lya_afbc::modifier)
++			return -EINVAL;
+ 		if (lock_data_[0]) {
+ 			if (drv_bo_is_lya(bo_)) {
+ 				/* Shared CPU reads belong to the existing START/END

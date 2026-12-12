@@ -1,0 +1,206 @@
+{
+  "status": "host_adjust_room_checks_passed",
+  "output": "14679 assertions passed; 3416 tracked allocations released; 282 controlled expand calls; 120 controlled pull calls.\n",
+  "source_sha256": {
+    "net/core/filter.c": "4d1c1a0ad0d418a88d3883cb711f8760b10f443c0e5e99ea95ad6a1b664ef8dc",
+    "kernel/bpf/verifier.c": "573cf73b62fa224d07bfdafb91942d7e072430b414c49768103f31451eed2966",
+    "include/linux/filter.h": "52459dee6c78629caf66ddc5758df04981300b3e27e9ab2ec8c6a0f50afbf5a2",
+    "include/linux/skbuff.h": "c31ccf38293689d4d5b248db1707e5b52ea1d6229955e62bd6dcf90528097544",
+    "include/linux/bpf.h": "3c1f1fc1954895110e1bd61d9cb69b9a712028552b67ada61030e44dddb437ed",
+    "include/linux/bpf_verifier.h": "2cb3d76cde34b299fa2ab19f02c82a812384be24f90927a4b0fa5656291d61d8",
+    "include/uapi/linux/bpf.h": "7aa96fe43e5013a542c09995c7f4357da4a4e7c9c329ad6281f6778cc5ebb9b1",
+    "arch/arm64/include/asm/cache.h": "1dd1cd9a7e76dedad886a68764805dd50aff1827421b9db273abf80c0a3c8ed6",
+    "include/linux/cache.h": "c73e36e2f8249eff1deb6154b1a6851be34818081544cfac764765083747a536"
+  },
+  "test_sha256": {
+    "patches/kernel-features/verify_bpf_adjust_room.py": "18830b645c95432ddd7c1ac1f3db0bf820dabbc0cf322d40e96cbce0c5c5328b",
+    "patches/kernel-features/tests/adjust_room_host_shim.h": "0ea010e3fd44dd5637a33664db4558ec8567dca18c8e34d05f0cad6e842f84b7",
+    "patches/kernel-features/tests/adjust_room_verifier_shim.h": "e0a574ed71190c011c82d5fd821c6d0e43c691d2608ad2a29fc22fce4715d9a9",
+    "patches/kernel-features/tests/adjust_room_cases.c": "b33949b19a1aa5269ee8dbbaeda7c8006d6c35fe0e0a47d284fc88c15e5fdd9a",
+    "patches/kernel-features/tests/adjust_room_verifier_cases.c": "f2f16ab865a513a97b4fef70b9627157ec4a936bb07d10f8dc145055ea4628a4"
+  },
+  "compiler_flags": [
+    "-std=gnu11",
+    "-O1",
+    "-g",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-Wno-unused-function",
+    "-Wno-unused-parameter",
+    "-Wno-sign-compare",
+    "-Wno-implicit-fallthrough",
+    "-Wno-misleading-indentation",
+    "-fno-strict-aliasing",
+    "-fno-pie",
+    "-no-pie",
+    "-fsanitize=address,undefined"
+  ],
+  "sanitizers": [
+    "address",
+    "undefined"
+  ],
+  "extracted_functions": [
+    "skb_headlen",
+    "skb_headroom",
+    "skb_cloned",
+    "skb_shared",
+    "skb_is_gso",
+    "skb_is_nonlinear",
+    "skb_has_frag_list",
+    "skb_network_header",
+    "skb_network_offset",
+    "skb_mac_header",
+    "skb_mac_header_was_set",
+    "skb_transport_header_was_set",
+    "skb_checksum_start_offset",
+    "__skb_cow",
+    "skb_cow",
+    "skb_unclone",
+    "pskb_may_pull",
+    "__skb_linearize",
+    "skb_linearize",
+    "__skb_pull",
+    "__skb_postpull_rcsum",
+    "bpf_compute_data_end",
+    "bpf_skb_generic_push",
+    "bpf_skb_net_hdr_push",
+    "bpf_skb_adjust_net_pop",
+    "__bpf_skb_adjust_room",
+    "bpf_skb_adjust_room",
+    "bpf_helper_changes_skb_data",
+    "sk_filter_func_proto",
+    "tc_cls_act_func_proto",
+    "xdp_func_proto",
+    "cg_skb_func_proto",
+    "__mark_reg_unknown_value",
+    "mark_reg_unknown_value",
+    "bpf_size_to_bytes",
+    "is_spillable_regtype",
+    "check_stack_write",
+    "check_stack_read",
+    "check_map_access",
+    "may_access_direct_pkt_data",
+    "check_packet_access",
+    "__is_pointer_value",
+    "is_pointer_value",
+    "check_ptr_alignment",
+    "check_mem_access",
+    "check_func_arg",
+    "check_map_func_compatibility",
+    "check_raw_mode",
+    "clear_all_pkt_pointers",
+    "check_call"
+  ],
+  "actual_BPF_CALL_macros": true,
+  "actual_helper_id": 50,
+  "actual_program_type_registration_checked": {
+    "sk_filter": [
+      "SOCKET_FILTER",
+      "sk_filter"
+    ],
+    "sched_cls": [
+      "SCHED_CLS",
+      "tc_cls_act"
+    ],
+    "sched_act": [
+      "SCHED_ACT",
+      "tc_cls_act"
+    ],
+    "xdp": [
+      "XDP",
+      "xdp"
+    ],
+    "cg_skb": [
+      "CGROUP_SKB",
+      "cg_skb"
+    ]
+  },
+  "mutation_tests": {
+    "missing_changes_data_classification": {
+      "rejected": true,
+      "returncode": -6,
+      "first_error": "FAIL /tmp/lya-adjust-room-host-d1uy4ldu/missing_changes_data_classification.c:2154 bpf_helper_changes_skb_data(bpf_skb_adjust_room)"
+    },
+    "missing_check_call_invalidation": {
+      "rejected": true,
+      "returncode": -6,
+      "first_error": "FAIL /tmp/lya-adjust-room-host-d1uy4ldu/missing_check_call_invalidation.c:2163 e.cur_state.regs[6].type==UNKNOWN_VALUE && e.cur_state.regs[6].id==0 && e.cur_state.regs[6].imm==0"
+    },
+    "missing_spill_invalidation": {
+      "rejected": true,
+      "returncode": -6,
+      "first_error": "FAIL /tmp/lya-adjust-room-host-d1uy4ldu/missing_spill_invalidation.c:2168 e.cur_state.regs[9].type==UNKNOWN_VALUE"
+    },
+    "missing_delta_range_guard": {
+      "rejected": true,
+      "returncode": -6,
+      "first_error": "FAIL /tmp/lya-adjust-room-host-d1uy4ldu/missing_delta_range_guard.c:2023 run_helper(s,delta,mode,flags)==error"
+    },
+    "missing_even_delta_guard": {
+      "rejected": true,
+      "returncode": -6,
+      "first_error": "FAIL /tmp/lya-adjust-room-host-d1uy4ldu/missing_even_delta_guard.c:2023 run_helper(s,delta,mode,flags)==error"
+    },
+    "missing_checksum_block_offset": {
+      "rejected": true,
+      "returncode": -6,
+      "first_error": "FAIL /tmp/lya-adjust-room-host-d1uy4ldu/missing_checksum_block_offset.c:2001 fold_sum(s->csum)==oracle_checksum(expected,newlen)"
+    },
+    "reset_all_checksum_states": {
+      "rejected": true,
+      "returncode": -6,
+      "first_error": "FAIL /tmp/lya-adjust-room-host-d1uy4ldu/reset_all_checksum_states.c:2000 s->ip_summed==checksum"
+    },
+    "missing_mss_growth_bound": {
+      "rejected": true,
+      "returncode": -6,
+      "first_error": "FAIL /tmp/lya-adjust-room-host-d1uy4ldu/missing_mss_growth_bound.c:2023 run_helper(s,delta,mode,flags)==error"
+    },
+    "missing_grow_prefix_pull": {
+      "rejected": true,
+      "returncode": -6,
+      "first_error": "FAIL /tmp/lya-adjust-room-host-d1uy4ldu/missing_grow_prefix_pull.c:1993 !memcmp(actual,expected,newlen)"
+    },
+    "missing_data_end_refresh": {
+      "rejected": true,
+      "returncode": -6,
+      "first_error": "FAIL /tmp/lya-adjust-room-host-d1uy4ldu/missing_data_end_refresh.c:1998 data_end(s)==s->data+s->len-s->data_len"
+    },
+    "missing_rounded_cow_offset_guard": {
+      "rejected": true,
+      "returncode": -6,
+      "first_error": "FAIL /tmp/lya-adjust-room-host-d1uy4ldu/missing_rounded_cow_offset_guard.c:2023 run_helper(s,delta,mode,flags)==error"
+    },
+    "allow_transport_sentinel_collision": {
+      "rejected": true,
+      "returncode": -6,
+      "first_error": "FAIL /tmp/lya-adjust-room-host-d1uy4ldu/allow_transport_sentinel_collision.c:2023 run_helper(s,delta,mode,flags)==error"
+    },
+    "missing_unset_transport_restore": {
+      "rejected": true,
+      "returncode": -6,
+      "first_error": "FAIL /tmp/lya-adjust-room-host-d1uy4ldu/missing_unset_transport_restore.c:2101 run_helper(s,8,0,0)==0 && s->transport_header==U16_MAX"
+    },
+    "checksum_before_pull": {
+      "rejected": true,
+      "returncode": -6,
+      "first_error": "FAIL /tmp/lya-adjust-room-host-d1uy4ldu/checksum_before_pull.c:2090 run_helper(s,-8,0,0)==0 && s->ip_summed==CHECKSUM_NONE"
+    },
+    "missing_gso_frag_list_linearize": {
+      "rejected": true,
+      "returncode": -6,
+      "first_error": "FAIL /tmp/lya-adjust-room-host-d1uy4ldu/missing_gso_frag_list_linearize.c:2006 !s->data_len && !skb_shinfo(s)->frag_list"
+    }
+  },
+  "allocation_leak_tracking": "Explicit backing, clone ownership, and allocation counters. LeakSanitizer disabled because sandbox tracing prevents it from running.",
+  "limitations": [
+    "Host simulation of pskb_expand_head, __pskb_pull_tail, backing/fragment references, frag_list flattening and allocation failure. Real kernel allocator, fragment lists, segmentation, networking and concurrency are not executed.",
+    "Checksum primitives are a portable ones-complement model, checked against an independent complete packet byte-pair sum; architecture assembly checksums are not executed.",
+    "SKB_MAX_ALLOC uses its production macro with a deliberately synthetic host skb_shared_info layout; its exact device numeric value is not claimed.",
+    "Actual check_call, check_func_arg, packet invalidation, stack spill/fill, and check_mem_access are executed from source. This is not the whole BPF program-load verifier or its instruction/control-flow analysis.",
+    "A new data reload/bounds proof is supplied as controlled verifier state; acceptance of a complete BPF instruction program is left to device tests.",
+    "Actual dispatch functions execute; unrelated helper implementations/prototypes are placeholders. Unused ctx-access and stack-boundary branches fail closed.",
+    "No actual BPF interpreter/JIT execution, BPF_PROG_TEST_RUN usercopy, live TC attachment, or device execution. Existing TEST_RUN harness covers its own output-capacity behavior."
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "status": "android_booted_smp_cpufreq_ufs_hs_guard_restore_observed",
+  "before_boot_id": "ac623818-706b-4bd5-ab63-e9a91602a5ab",
+  "battery_capacity": 100,
+  "battery_temperature": 290,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "c3ba45b182a8ada8e560a25c110453f183df2429cf55ce6e177d71b7ce864244",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-5f831082ca48/kernel.img",
+  "kernel_sha256": "5f831082ca4894a7d87c1544028c2ecb1b092803bcc01d43567c083da729d50c",
+  "kernel_build_id": "c2ba79bf803fb3ae0734daca97a4ff5257ee1f3f",
+  "system_image": {
+    "path": "artifacts/android17-ack-graphics-system-8f57c7619366/system.img",
+    "sha256": "8f57c76193667dc932bac9cda3e487d6dcc98f7537018e09674f11c69ce5de72",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "e2ae683acf3edca557e7df94e42a7c1d3c3034c2d686b0c592a69f7a4bd83207",
+  "battery_nv_preflight": {
+    "boot_id": "ac623818-706b-4bd5-ab63-e9a91602a5ab",
+    "cycle_hundredths": 53,
+    "learned_full_uah": 4013409,
+    "helper_sha256": "f8cb4b6d6a6db2e475308d92bd3552194312e021ca7b9408677fcd2520488387",
+    "raw_sha256": "5abced0177834f5067cf9040801ac7948e3b601838493f89cf9c8bbf0fd252bf",
+    "path": "work/kernel-ack-6.18/keymint-test-v48-device/preflight-battery-nv.bin"
+  },
+  "graphics_vendor_image": {
+    "path": "artifacts/android17-ack-graphics-vendor-4e4ac2d25de5/vendor.img",
+    "sha256": "4e4ac2d25de58fe6cd6655f994eaa3acdd925e89fa4cbd20665123f72225c08b",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-13T20:08:48.294197+00:00",
+  "flash_returncode": 0,
+  "flash_output": "ac623818-706b-4bd5-ab63-e9a91602a5ab\n100\n290\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.146 secs (172368657 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "00c182b8-8603-494c-a61b-a7e28aa649e6",
+  "live_kernel_build_id_verified": true,
+  "online_cpus": "0-7",
+  "kernel_taint": 0,
+  "ufs": {
+    "gear": "HS_GEAR3",
+    "lanes": 2,
+    "mode": "FAST_MODE",
+    "rate": "HS_RATE_B"
+  },
+  "cpufreq_policies": {
+    "policy0": "0-3",
+    "policy4": "4-5",
+    "policy6": "6-7"
+  },
+  "governor": "schedutil",
+  "reference_kernel_restored_before_handoff": true,
+  "reference_partitions_readback_verified": true,
+  "android_boot_completed": true,
+  "android_handoff_uptime_seconds": 59.8,
+  "android_boot_completed_observed_before_uptime_seconds": 126.6,
+  "ui_test": {
+    "action": "ADB tap Display size & text from Vision Settings",
+    "frame_changed_observed_seconds": 1.944,
+    "timing_scope": "host tap start to first screenshot with large pixel change; not an input-to-photon measurement",
+    "after_screenshot": {
+      "path": "work/kernel-ack-6.18/keymint-test-v48-device/after-ui.png",
+      "sha256": "17fb0efabb9437f9d97832a918d9c33847b90b3cd548a0ecfa41c2bf13f87b71"
+    }
+  },
+  "guard": {
+    "threshold_millic": 75000,
+    "release_below_millic": 70000,
+    "critical_millic": 105000,
+    "limits": "75/70 C are experimental conservative thresholds; 105 C is from Huawei reference",
+    "runtime_evidence": {
+      "path": "work/kernel-ack-6.18/keymint-test-v48-device/android-vote-samples.txt",
+      "sha256": "420caea21c4e60ea5931b00569f92f917565055ea246e8c5c3aa1ab209f1245e"
+    },
+    "observation": "At 94.58s one sensor read 75000 mC, then at 95.73s vote result indicated minimum values and at 96.96s higher values returned. Sequential measurements are not atomic.",
+    "failure_path": "actual source function tested with mocked sensor errors; not physically fault-injected"
+  },
+  "android_state": {
+    "path": "work/kernel-ack-6.18/keymint-test-v48-device/android-final-state.txt",
+    "sha256": "a211f634c7e1a0399189ece17a8e7ffac144881afb585c98fcd4e49593946bd6"
+  },
+  "kernel_notes": {
+    "path": "work/kernel-ack-6.18/keymint-test-v48-device/notes.bin",
+    "sha256": "3860ca301031b9d1ee23eb909532acf3f36c5ebe6fc6559e81126637f07b5d8f"
+  }
+}

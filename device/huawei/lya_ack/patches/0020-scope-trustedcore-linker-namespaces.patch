@@ -1,0 +1,226 @@
+diff --git a/contents/configuration/baseconfig.cc b/contents/configuration/baseconfig.cc
+index 6204921..5cbe11a 100644
+--- a/contents/configuration/baseconfig.cc
++++ b/contents/configuration/baseconfig.cc
+@@ -14,6 +14,8 @@
+  * limitations under the License.
+  */
+ 
++#include <unistd.h>
++
+ #include "linkerconfig/baseconfig.h"
+ #include "linkerconfig/environment.h"
+ #include "linkerconfig/sectionbuilder.h"
+@@ -26,7 +28,7 @@ namespace android {
+ namespace linkerconfig {
+ namespace contents {
+ android::linkerconfig::modules::Configuration CreateBaseConfiguration(
+-    Context& ctx) {
++    Context& ctx, const std::string& root) {
+   std::vector<Section> sections;
+ 
+   ctx.SetCurrentLinkerConfigType(LinkerConfigType::Default);
+@@ -83,6 +85,21 @@ android::linkerconfig::modules::Configuration CreateBaseConfiguration(
+       {Var("PRODUCT") + "/app/", "system"},
+   };
+ 
++  // These directories identify Huawei's TrustedCore processes on LYA. Secure
++  // exec ignores LD_LIBRARY_PATH, so scope the legacy paths to their own sections.
++  if (access((root + "/system/bin/lya-tee-auth").c_str(), F_OK) == 0) {
++    dirToSection.insert(dirToSection.begin(), {"/system/bin/lya-tee-auth", "lya_tee_auth"});
++    sections.emplace_back(BuildSystemSection(ctx, /*lya_tee_auth=*/true));
++  }
++  if (access((root + "/vendor/bin/lya-libteec").c_str(), F_OK) == 0) {
++    dirToSection.insert(dirToSection.begin(), {"/vendor/bin/lya-libteec", "lya_libteec"});
++    sections.emplace_back(BuildVendorSection(ctx, VendorSection::LyaLibteec));
++  }
++  if (access((root + "/vendor/bin/hw/lya-auth").c_str(), F_OK) == 0) {
++    dirToSection.insert(dirToSection.begin(), {"/vendor/bin/hw/lya-auth", "lya_auth"});
++    sections.emplace_back(BuildVendorSection(ctx, VendorSection::LyaAuth));
++  }
++
+   sections.emplace_back(BuildSystemSection(ctx));
+   sections.emplace_back(BuildVendorSection(ctx));
+   sections.emplace_back(BuildProductSection(ctx));
+diff --git a/contents/include/linkerconfig/baseconfig.h b/contents/include/linkerconfig/baseconfig.h
+index 54af2bd..f2a9390 100644
+--- a/contents/include/linkerconfig/baseconfig.h
++++ b/contents/include/linkerconfig/baseconfig.h
+@@ -21,7 +21,7 @@
+ namespace android {
+ namespace linkerconfig {
+ namespace contents {
+-modules::Configuration CreateBaseConfiguration(Context& ctx);
++modules::Configuration CreateBaseConfiguration(Context& ctx, const std::string& root = {});
+ }  // namespace contents
+ }  // namespace linkerconfig
+-}  // namespace android
+\ No newline at end of file
++}  // namespace android
+diff --git a/contents/include/linkerconfig/sectionbuilder.h b/contents/include/linkerconfig/sectionbuilder.h
+index 40010b8..3f7535f 100644
+--- a/contents/include/linkerconfig/sectionbuilder.h
++++ b/contents/include/linkerconfig/sectionbuilder.h
+@@ -39,8 +39,10 @@ modules::Section BuildSection(const Context& ctx, const std::string& name,
+                               std::vector<modules::Namespace>&& namespaces,
+                               const std::set<std::string>& visible_apexes,
+                               const modules::LibProviders& providers = {});
+-SectionBuilder BuildSystemSection;
+-SectionBuilder BuildVendorSection;
++modules::Section BuildSystemSection(Context& ctx, bool lya_tee_auth = false);
++enum class VendorSection { Default, LyaLibteec, LyaAuth };
++modules::Section BuildVendorSection(Context& ctx,
++                                    VendorSection variant = VendorSection::Default);
+ SectionBuilder BuildProductSection;
+ SectionBuilder BuildUnrestrictedSection;
+ SectionBuilder BuildLegacySection;
+diff --git a/contents/section/system.cc b/contents/section/system.cc
+index bf0d480..14200e6 100644
+--- a/contents/section/system.cc
++++ b/contents/section/system.cc
+@@ -29,11 +29,14 @@ using android::linkerconfig::modules::Section;
+ namespace android {
+ namespace linkerconfig {
+ namespace contents {
+-Section BuildSystemSection(Context& ctx) {
++Section BuildSystemSection(Context& ctx, bool lya_tee_auth) {
+   ctx.SetCurrentSection(SectionType::System);
+   std::vector<Namespace> namespaces;
+ 
+   namespaces.emplace_back(BuildSystemDefaultNamespace(ctx));
++  if (lya_tee_auth) {
++    namespaces.back().AddSearchPath("/system/${LIB}/lya-teec-system", /*prepend=*/true);
++  }
+   namespaces.emplace_back(BuildSphalNamespace(ctx));
+   namespaces.emplace_back(BuildRsNamespace(ctx));
+   namespaces.emplace_back(BuildProductNamespace(ctx, "product"));
+@@ -57,7 +60,8 @@ Section BuildSystemSection(Context& ctx) {
+     }
+   }
+ 
+-  return BuildSection(ctx, "system", std::move(namespaces), visible_apexes);
++  return BuildSection(ctx, lya_tee_auth ? "lya_tee_auth" : "system", std::move(namespaces),
++                      visible_apexes);
+ }
+ }  // namespace contents
+ }  // namespace linkerconfig
+diff --git a/contents/section/vendor.cc b/contents/section/vendor.cc
+index f98de54..a1bc96c 100644
+--- a/contents/section/vendor.cc
++++ b/contents/section/vendor.cc
+@@ -32,11 +32,29 @@ using android::linkerconfig::modules::Section;
+ namespace android {
+ namespace linkerconfig {
+ namespace contents {
+-Section BuildVendorSection(Context& ctx) {
++Section BuildVendorSection(Context& ctx, VendorSection variant) {
+   ctx.SetCurrentSection(SectionType::Vendor);
+   std::vector<Namespace> namespaces;
+ 
+   namespaces.emplace_back(BuildVendorDefaultNamespace(ctx));
++  std::string name = "vendor";
++  switch (variant) {
++    case VendorSection::Default:
++      break;
++    case VendorSection::LyaLibteec:
++      name = "lya_libteec";
++      namespaces.back().AddSearchPath("/vendor/${LIB}/lya-teec-vendor/hw", /*prepend=*/true);
++      namespaces.back().AddSearchPath("/vendor/${LIB}/lya-teec-vendor", /*prepend=*/true);
++      break;
++    case VendorSection::LyaAuth: {
++      name = "lya_auth";
++      Namespace trustedcore("lya_trustedcore", /*is_isolated=*/true, /*is_visible=*/true);
++      trustedcore.AddSearchPath("/vendor/${LIB}/lya-trustedcore-v28");
++      trustedcore.AddRequires(std::vector<std::string>{"libc.so", "libdl.so", "libm.so"});
++      namespaces.emplace_back(std::move(trustedcore));
++      break;
++    }
++  }
+   if (android::linkerconfig::modules::IsVendorVndkVersionDefined()) {
+     namespaces.emplace_back(BuildVndkNamespace(ctx, VndkUserPartition::Vendor));
+   }
+@@ -63,8 +81,7 @@ Section BuildVendorSection(Context& ctx) {
+ 
+   AddVendorSubdirNamespaceProviders(ctx, libs_providers);
+ 
+-  return BuildSection(
+-      ctx, "vendor", std::move(namespaces), visible_apexes, libs_providers);
++  return BuildSection(ctx, name, std::move(namespaces), visible_apexes, libs_providers);
+ }
+ }  // namespace contents
+ }  // namespace linkerconfig
+diff --git a/main.cc b/main.cc
+index 8f7661d..168e6e0 100644
+--- a/main.cc
++++ b/main.cc
+@@ -274,13 +274,13 @@ Context GetContext(const ProgramArgs& args) {
+   return ctx;
+ }
+ 
+-Configuration GetConfiguration(Context& ctx) {
++Configuration GetConfiguration(Context& ctx, const std::string& root) {
+   if (android::linkerconfig::modules::IsRecoveryMode()) {
+     return android::linkerconfig::contents::CreateRecoveryConfiguration(ctx);
+   }
+ 
+   // Use base configuration in default
+-  return android::linkerconfig::contents::CreateBaseConfiguration(ctx);
++  return android::linkerconfig::contents::CreateBaseConfiguration(ctx, root);
+ }
+ 
+ Result<void> GenerateConfiguration(Configuration config,
+@@ -302,8 +302,9 @@ Result<void> GenerateConfiguration(Configuration config,
+ }
+ 
+ Result<void> GenerateBaseLinkerConfiguration(Context& ctx,
+-                                             const std::string& dir_path) {
+-  return GenerateConfiguration(GetConfiguration(ctx), dir_path, true);
++                                             const std::string& dir_path,
++                                             const std::string& root) {
++  return GenerateConfiguration(GetConfiguration(ctx, root), dir_path, true);
+ }
+ 
+ Result<void> GenerateRecoveryLinkerConfiguration(Context& ctx,
+@@ -436,7 +437,7 @@ int main(int argc, char* argv[]) {
+     ExitOnFailure(GenerateApexConfiguration(
+         ctx, args.target_apex, args.target_directory));
+   } else {
+-    ExitOnFailure(GenerateBaseLinkerConfiguration(ctx, args.target_directory));
++    ExitOnFailure(GenerateBaseLinkerConfiguration(ctx, args.target_directory, args.root));
+     GenerateApexConfigurations(ctx, args.target_directory);
+     GenerateApexLibrariesConfig(ctx, args.target_directory);
+   }
+diff --git a/modules/include/linkerconfig/namespace.h b/modules/include/linkerconfig/namespace.h
+index bd6d6f9..698c00d 100644
+--- a/modules/include/linkerconfig/namespace.h
++++ b/modules/include/linkerconfig/namespace.h
+@@ -48,7 +48,7 @@ class Namespace {
+   Namespace& operator=(Namespace&& ns) = default;
+ 
+   // Add path to search path
+-  void AddSearchPath(const std::string& path);
++  void AddSearchPath(const std::string& path, bool prepend = false);
+ 
+   // Add path to permitted path
+   void AddPermittedPath(const std::string& path);
+diff --git a/modules/namespace.cc b/modules/namespace.cc
+index 8da706c..c941cd1 100644
+--- a/modules/namespace.cc
++++ b/modules/namespace.cc
+@@ -130,7 +130,15 @@ void Namespace::WriteConfig(ConfigWriter& writer) const {
+   }
+ }
+ 
+-void Namespace::AddSearchPath(const std::string& path) {
++void Namespace::AddSearchPath(const std::string& path, bool prepend) {
++  if (prepend) {
++    search_paths_.insert(search_paths_.begin(), path);
++    asan_search_paths_.insert(asan_search_paths_.begin(), path);
++    if (RequiresAsanPath(path)) {
++      asan_search_paths_.insert(asan_search_paths_.begin(), CreateAsanPath(path));
++    }
++    return;
++  }
+   search_paths_.push_back(path);
+ 
+   if (RequiresAsanPath(path)) {

@@ -1,0 +1,24 @@
+{
+  "status": "host_checks_and_android_modules_built_not_device_tested",
+  "files": {
+    "patches/ack-graphics/011-minigbm-lya-cpu-access-lifetime.patch": "d004e7ef5cf0bfce9fa9a125adf889610249a6f23ab172734abdb4d73ee4fa0b",
+    "patches/ack-graphics/series.json": "e57cbbcf97c84e4b08fc1f9dbff5f1a250cfdc0e9fbc6e6eaa96e0e24dee2fbd",
+    "scripts/test_ack_minigbm_cpu_lifetime.py": "0317be01888f020387493248262b037525babc2811c8c92f752d33296378caa9",
+    "scripts/test_ack_minigbm_cpu_sync.py": "e574b77223bc93b116649c75824ab8a906096b11cc9242f280230a35c1278c23",
+    "work/android/external/minigbm/drv.c": "b61fc46ff79218b9dd10286d40a738a43fb8f3ca1371f538be55f0d0418f59fb",
+    "work/android/external/minigbm/cros_gralloc/cros_gralloc_buffer.cc": "c4e7a47e20a529246687fdd35be575e0f3b6c8206074aaabde45f6b4db46434e",
+    "work/out-gapps/target/product/lya_ack/vendor/lib/libminigbm_gralloc.so": "2a3bf3a93dde7f6d44b36f25d556d0b5c01a01cf779efec36cc181f6a9452545",
+    "work/out-gapps/target/product/lya_ack/vendor/lib64/libminigbm_gralloc.so": "b97af8362787efd58be711c0ffbc22949339dc06e5fa937fae9d7d4ff4a63836"
+  },
+  "checks": [
+    "Host executable exercises actual lock/unlock and mapping release branches: shared reads, rejected overlapping writes, and release on failed DMA-BUF END.",
+    "Existing CPU sync and per-buffer locking host checks passed.",
+    "Android libminigbm_gralloc and mapper.minigbm built for ARM and ARM64 using 24 jobs.",
+    "New patch reverse-checks against the Android source tree."
+  ],
+  "limitations": [
+    "No rebuilt vendor image or device test includes this change.",
+    "Explicit flush/reread sequences and cross-process concurrency require separate evaluation.",
+    "Does not establish physical display DMA retirement."
+  ]
+}

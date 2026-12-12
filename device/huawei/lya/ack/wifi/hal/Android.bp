@@ -1,0 +1,13 @@
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+cc_library_shared {
+    name: "libwifi-hal-lya-reference-bridge",
+    vendor: true,
+    compile_multilib: "64",
+    srcs: ["lya-wifi-legacy-bridge.cpp"],
+    header_libs: ["wifi_legacy_headers"],
+    shared_libs: ["libdl"],
+    cflags: ["-Wall", "-Werror"],
+}

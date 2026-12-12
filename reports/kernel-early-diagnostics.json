@@ -1,0 +1,27 @@
+{
+  "status": "stock_control_v2_passed_pstore_retention_proven",
+  "written_utc": "2026-11-08T11:12:04.770345+00:00",
+  "ramdisk_sha256": "653b87897e77d70b97f6a0c4be0825ef452e2d7475d585372d450e69d0b47b17",
+  "rollback_ramdisk_sha256": "ccae7a4408045258686f6ae8f9eb54c1df70e0880a328f5397797466c6bee38e",
+  "full_readback_verified": true,
+  "kernel_remains_stock": true,
+  "early_capture_script_sha256": "0e977d248a2fe89b80f399af1e8a5440d111112ec28768084d5be87f4fc070cc",
+  "logger_sha256": "3f565b469e9143484afd8187c891a185671b00a70a2e6f2334199d3ef696e5ff",
+  "evidence_directory": "work/kernel-boot-test/early-diag",
+  "marker": "LYA_PSTORE_RETAIN_20261108T111638Z",
+  "previous_boot_id": "73e274f8-75e2-49f2-b8b7-68ca7e6da6fc",
+  "reboot_requested_utc": "2026-11-08T11:16:39.090947+00:00",
+  "first_capture_attempt": {
+    "boot_id": "73e274f8-75e2-49f2-b8b7-68ca7e6da6fc",
+    "android_boot_completed": true,
+    "capture_exit_code": 1,
+    "cause": "ro.product.device guard too early; replaced by bootloader serial from proc/cmdline",
+    "marker": "LYA_PSTORE_RETAIN_20261108T111221Z"
+  },
+  "control_boot_id": "9a4c6268-0f55-4db6-a3af-42d9af6cca3b",
+  "android_boot_completed": true,
+  "selinux": "Enforcing",
+  "retained_marker_file": "work/kernel-boot-test/early-diag/retention-early-v2/early/sys-pstore-console-ramoops-0",
+  "retained_marker_found": true,
+  "retention_scope": "adb reboot recovery with stock kernel; manual fastboot recovery not yet tested"
+}

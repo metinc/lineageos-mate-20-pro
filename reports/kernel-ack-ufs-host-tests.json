@@ -1,0 +1,48 @@
+{
+  "status": "actual_cold_boot_host_adapter_tests_passed",
+  "stdout": "ACTUAL_HOST_ADAPTER_TEST_PASS 100 cases\n",
+  "inputs": [
+    {
+      "path": "scripts/test_ack_ufs_host.py",
+      "sha256": "e73692e90c902125c296149ef5c3724452015e1ff6be4e714cb715101317545c"
+    },
+    {
+      "path": "scripts/test_ack_ufs_reset.py",
+      "sha256": "5f455b56bbf09fe56ce311633530c3b12a418a1c47dc51a4784d4487c00c8b1f"
+    },
+    {
+      "path": "device/huawei/lya/ack/ufs/lya-ufs-host-ack.c",
+      "sha256": "bd646a0babf320f6a9a569752d1c1d736232e72afc6a54dde0f4a4edd4e2a3ae"
+    },
+    {
+      "path": "device/huawei/lya/ack/ufs/lya-ufs-host-ack.h",
+      "sha256": "2ba27aed8f19be635d3b7c2c730940024cfed917d73ae10d0f046bcf42041313"
+    },
+    {
+      "path": "device/huawei/lya/ack/ufs/lya-ufs-soc-ack.h",
+      "sha256": "c99e6f62cffdba1dfbe6be8a39fbb83405633de2d2e3dbb18ad7e31891013fef"
+    },
+    {
+      "path": "device/huawei/lya/ack/ufs/tests/host-adapter-test.c",
+      "sha256": "faa93fb4322f3bfc71075223bcb333d5cfb192e646d4e89d26819ecd5481cd25"
+    },
+    {
+      "path": "work/kernel-ack-6.18/ufs-port/host-tests/include/shim.h",
+      "sha256": "31b68f9e63a79f12e97f52e7741ee314289239228fda027c75d64f1aadfc3577"
+    },
+    {
+      "path": "work/kernel-ack-6.18/ufs-port/host-tests/include/ufs/ufshcd.h",
+      "sha256": "01de8ad83b1dcb650bfe327d8d10bd654036426b5657132363fe016c7da47290"
+    },
+    {
+      "path": "work/kernel-ack-6.18/ufs-kernel/include/ufs/ufshcd.h",
+      "sha256": "0c676400bcb45a5e27627507bc06e90e9cf94f7b22c8259a36f4e659fc21c015"
+    }
+  ],
+  "hardware_tested": false,
+  "limits": [
+    "Mocked HCI reads and SoC-init callback, not real register timing or DMA.",
+    "No platform driver, PMIC writes, IRQ/DMA allocation or storage I/O.",
+    "Core HCE/DME error propagation is tested separately."
+  ]
+}

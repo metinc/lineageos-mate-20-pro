@@ -1,0 +1,3 @@
+# Dynamic DRM card/render nodes are permissioned by ueventd as they appear.
+on early-init
+    restorecon_recursive /dev/dri

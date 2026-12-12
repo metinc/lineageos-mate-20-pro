@@ -1,0 +1,101 @@
+{
+  "status": "hardware_mmu_enable_not_accepted_rollback_verified",
+  "utc": "2026-11-09T23:11:01.276583+00:00",
+  "image": "artifacts/kernel-ack-screen-8d618bbe2cdc/kernel.img",
+  "image_sha256": "8d618bbe2cdc7ae8773d43a1bbd34beca2b54ac124934b1e142bad172fc3e53f",
+  "full_partition_readback_verified": true,
+  "ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "rollback_image": "artifacts/kernel-bpf-query-20261109/kernel.img",
+  "rollback_sha256": "bada79b05371660434529fad61ca825bc063bf6f71b449371d40d6b03bd32e5c",
+  "boot_id_before": "bdea8724-f27f-44d2-8c85-56c31d50b600",
+  "restored": true,
+  "battery_percent_before": 35,
+  "emulation_report": "reports/kernel-ack-mmu-system-tests.json",
+  "table_report": "reports/kernel-ack-boot-map-host-tests.json",
+  "flash_log": "work/kernel-ack-6.18/afdbm-off-flash.log",
+  "flash_log_sha256": "60f509b45dc4f6cd030a11ffefc69d7ece409d1486ca6ece71c3fe5782359be3",
+  "reboot_utc": "2026-11-09T23:11:28.302146+00:00",
+  "camera_exposure": 10,
+  "reboot_command_exit_code": 255,
+  "observations": {
+    "checkpoints_seen": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "pre_sctlr_requested": "0x34f5d91d",
+    "pre_sctlr_readback": "0x30500800",
+    "pre_tcr": "0x00000032b5503510",
+    "pre_ttbr0": "0x4d0000",
+    "pre_ttbr1": "0x4e9000",
+    "pre_ttbr1_matches_provisional_root": true,
+    "pre_mair": "0x000000040044ffff",
+    "pre_vbar": "0x48a800",
+    "pre_mmfr0": "0x101122",
+    "terminal_message": "ACK: MMU ENABLE WAS NOT ACCEPTED",
+    "firmware_buffer": "0x114f1000",
+    "firmware_size": "0xf000",
+    "firmware_magic": "0x6851895ba852fb79",
+    "firmware_event_count": 0,
+    "firmware_offset": "0x200",
+    "firmware_footer": "0xe000",
+    "firmware_capacity": 111,
+    "firmware_terminal_message": "FIRMWARE EVENT BUFFER EMPTY",
+    "register_readout_method": "Manually transcribed from the original 40-second camera frame.",
+    "android_boot_observed": false
+  },
+  "interpretation": [
+    "The intended TCR.HA/HD-off state is confirmed on the phone; SCTLR.M remains zero.",
+    "Together with the provisional high map, disabling hardware Access/Dirty updates did not solve the MMU activation failure.",
+    "The valid firmware monitor buffer is still empty; no firmware rejection cause is established."
+  ],
+  "config_changes": {
+    "requested": "CONFIG_ARM64_HW_AFDBM=y -> disabled",
+    "derived": [
+      "CONFIG_ARM64_HAFT removed by dependency",
+      "CONFIG_ARCH_HAS_NONLEAF_PMD_YOUNG removed by dependency"
+    ]
+  },
+  "evidence": {
+    "afdbm-off-boot-01.mkv": {
+      "path": "work/kernel-ack-6.18/screen-verified/afdbm-off-boot-01.mkv",
+      "sha256": "0ce4b5ab077db36e05ec5f7e11fdf1e5b113d5b07146c12ef4f83630ca9368e8"
+    },
+    "afdbm-off-40s.jpg": {
+      "path": "work/kernel-ack-6.18/screen-verified/afdbm-off-40s.jpg",
+      "sha256": "ad89fc0d61a1d95641ba39b8931b7cb77fc60a471ce36f5e6c3ff8f7128f81a1"
+    },
+    "afdbm-off-last.jpg": {
+      "path": "work/kernel-ack-6.18/screen-verified/afdbm-off-last.jpg",
+      "sha256": "84502fd11bcaf592e0a944f589a5cc98d20e41b5c4a8d69a8bc8389dd5a0026c"
+    }
+  },
+  "rollback_flash_utc": "2026-11-09T23:16:13.472086+00:00",
+  "rollback_flash_log": "work/kernel-ack-6.18/afdbm-off-rollback-flash.log",
+  "rollback_verified": {
+    "utc": "2026-11-09T23:17:36.771258+00:00",
+    "boot_id": "98e4452a-b665-4de9-be81-030cdd2c3961",
+    "boot_completed": true,
+    "kernel": "4.9.148-lya-diag-20261108+",
+    "kernel_partition_sha256": "bada79b05371660434529fad61ca825bc063bf6f71b449371d40d6b03bd32e5c",
+    "ramdisk_partition_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+    "evidence_directory": "work/kernel-ack-6.18/afdbm-off-rollback-logs",
+    "manifest_sha256": "6659b451a49cc19e663e458c18ceca2ca915aaf451afe43d1b31a28f6b3434aa"
+  },
+  "rollback_log_analysis": {
+    "pstore_bytes": 4084,
+    "complete_lines": 47,
+    "matching_current_boot_lines": 47,
+    "ack_markers_found": false
+  },
+  "next_step": "Known-good Android restored and verified. Prepare a coherently validated 39/39-bit early-table comparison; see kernel-ack-geometry-contract.json. No geometry candidate built or flashed.",
+  "emulation_report_commit": "0b2cfe9",
+  "table_report_commit": "0b2cfe9"
+}

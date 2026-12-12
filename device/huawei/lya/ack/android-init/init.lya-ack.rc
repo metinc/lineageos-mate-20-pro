@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Apache-2.0
+# Selected only by ACK androidboot.init_rc. Keep the normal Android core.
+# Individual ported vendor services can be imported here when their drivers work.
+# Aconfig consumes metadata during early-init, before the fs event.
+on early-init
+    mount tmpfs tmpfs /metadata nodev nosuid mode=0755,size=64m
+    restorecon /metadata
+
+import /system/etc/init/hw/init.rc
+import /system/etc/init
+import /system_ext/etc/init
+import /product/etc/init
+# Import last so service overrides replace their standard definitions.
+import /system/etc/init/hw/init.lya-ack-platform.rc

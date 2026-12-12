@@ -1,0 +1,27 @@
+cc_binary {
+    name: "android.hardware.security.keymint-service.lya",
+    vendor: true,
+    compile_multilib: "64",
+    relative_install_path: "hw/lya-auth",
+    srcs: ["service.cpp"],
+    cflags: ["-Wall", "-Wextra", "-Werror", "-DLYA_KEYMINT_V1"],
+    static_libs: ["liblya_keymint_compat"],
+    shared_libs: [
+        "android.hardware.keymaster@3.0",
+        "android.hardware.keymaster@4.0",
+        "android.hardware.security.keymint-V1-ndk",
+        "android.hardware.security.secureclock-V1-ndk",
+        "libbase",
+        "libbinder_ndk",
+        "libcrypto",
+        "libhidlbase",
+        "libkeymaster4_1support",
+        "libkeystore2_crypto",
+        "libutils",
+    ],
+    init_rc: ["android.hardware.security.keymint-service.lya.rc"],
+    vintf_fragments: [
+        "android.hardware.security.keymint-service.lya.xml",
+        "manifest-keymaster.xml",
+    ],
+}

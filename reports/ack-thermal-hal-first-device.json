@@ -1,0 +1,20 @@
+{
+  "boot_id": "0852e507-d613-4ec3-b170-c5a9474cbed4",
+  "kernel_build_id": "80f803643873158f3508f50c471b7f6ff1a4f599",
+  "kernel_sha256": "a0cb8a2f6da0fcbd98607d54948ff60f89f11c93547cbf094e0db3d6c929ff99",
+  "status": "framework_ready_but_vendor_binder_stability_rejected",
+  "framework_hal_ready": true,
+  "thermal_hal_aidl_version": 3,
+  "proper_vendor_binder_client_passed": false,
+  "proper_vendor_binder_client_exit": 134,
+  "taint": 0,
+  "cause": "Standalone generated AIDL compiled without BINDER_STABILITY_SUPPORT or __ANDROID_VENDOR__; local/system-side queries did not expose vendor transaction rejection.",
+  "selinux": "Existing permissive diagnostic mode; sysfs read denials observed, enforcing operation not accepted.",
+  "inputs": {
+    "reports/user-android17-261119042531665865.json": "19f38cf3f12fe33a4bd7c869864abba1cd36b42c83bb3679852374b1d74b2804",
+    "work/ack-thermal-hal-v1/registration-first.txt": "d350ca43529c7e264b3bdbfa4bbef346b52d7adf6e9092db9b9d09bbca2016c6",
+    "work/ack-thermal-hal-v1/vendor-client-before-fix.txt": "0c9503d9254554a30c237e3db2b25e9bba9488c68bd13fec2b7a540fe51b3383",
+    "work/ack-thermal-hal-integration-v1/manifest.json": "1cf2e831c900e96354bafd42cbd45a08186b13a57761e2957d73db9e710d8ca1",
+    "reports/ack-thermal-hal-client-build-v2.json": "45f09a0603ffafd89440cd3b6be702117e8f0e5173fef336445bded54fdf0f7d"
+  }
+}

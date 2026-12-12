@@ -1,0 +1,48 @@
+{
+  "status": "v134_kernel_built_not_device_tested",
+  "image": {
+    "path": "artifacts/kernel-ack-keymint-test-15f879b38261/kernel.img",
+    "sha256": "15f879b38261706b5d5dcebfdde40bc45937d4db6b4c9330c6423f0556a9c0e0"
+  },
+  "artifacts": {
+    "kernel.img": {
+      "path": "artifacts/kernel-ack-keymint-test-15f879b38261/kernel.img",
+      "sha256": "15f879b38261706b5d5dcebfdde40bc45937d4db6b4c9330c6423f0556a9c0e0"
+    },
+    "Image": {
+      "path": "artifacts/kernel-ack-keymint-test-15f879b38261/Image",
+      "sha256": "1eeeafa3270b6ebd1e1ab660caef8476b35e8cb5600a254ba4b2f63ec0c54f93"
+    },
+    "Image.gz": {
+      "path": "artifacts/kernel-ack-keymint-test-15f879b38261/Image.gz",
+      "sha256": "88eef0843a164307ade6522a6ba210e216cfb9df04871e0ce91ba112aa709aff"
+    },
+    "vmlinux": {
+      "path": "artifacts/kernel-ack-keymint-test-15f879b38261/vmlinux",
+      "sha256": "53328940a84866da20d86a2036fbbb46d2ff188641dafe509cee170462e577ef"
+    },
+    "System.map": {
+      "path": "artifacts/kernel-ack-keymint-test-15f879b38261/System.map",
+      "sha256": "2a099847cba35b8b107b4ffbb480d295e4e9158f86acfe5c5a2761af17e2b549"
+    }
+  },
+  "manifest": {
+    "path": "work/kernel-ack-6.18/keymint-test-v134/kernel-inputs.json",
+    "sha256": "9248a8d6aaab000d9b708693b7c142ad571d592d4b8ed9c179f5608b0bcc1848"
+  },
+  "build_log": {
+    "path": "work/kernel-ack-6.18/keymint-test-v134/kernel-build-host.log",
+    "sha256": "477f6535b809b95ce11a99aeefd746d142823b8f361eb564dbc4d7c7175e2c88"
+  },
+  "prepared_files_changed_from_v133": [
+    "drivers/gpu/drm/sysfb/lya-boot-display.c",
+    "usr/lya-keymint-test.cpio"
+  ],
+  "jobs": 24,
+  "previous_test": "reports/kernel-ack-keymint-test-v133-device.json",
+  "limitations": [
+    "Not yet independently verified for flashing or tested on device.",
+    "Two existing modpost section-mismatch warnings remain.",
+    "Physical DMA retirement remains unproven."
+  ]
+}

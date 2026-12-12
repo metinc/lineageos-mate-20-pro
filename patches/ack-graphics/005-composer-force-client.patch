@@ -1,0 +1,105 @@
+diff --git a/utils/properties.h b/utils/properties.h
+--- a/utils/properties.h
++++ b/utils/properties.h
+@@ -31,6 +31,7 @@
+   static auto IsPresentFenceNotReliable() -> bool;
+   static auto InternalDisplayNames() -> std::string;
+   static auto UseOverlayPlanes() -> bool;
++  static auto ForceClientComposition() -> bool;
+   static auto ScaleWithGpu() -> bool;
+   static auto EnableVirtualDisplay() -> bool;
+   static auto GetCtmHandling() -> CtmHandling;
+diff --git a/utils/properties.cpp b/utils/properties.cpp
+--- a/utils/properties.cpp
++++ b/utils/properties.cpp
+@@ -120,6 +120,10 @@
+   return (property_get_bool("ro.vendor.hwc.use_overlay_planes", 1) != 0);
+ }
+ 
++auto Properties::ForceClientComposition() -> bool {
++  return property_get_bool("vendor.hwc.drm.force_client_composition", 0) != 0;
++}
++
+ auto Properties::ScaleWithGpu() -> bool {
+   return (property_get_bool("vendor.hwc.drm.scale_with_gpu", 0) != 0);
+ }
+diff --git a/compositor/GenericLayerMapperCompositionPlanner.h b/compositor/GenericLayerMapperCompositionPlanner.h
+--- a/compositor/GenericLayerMapperCompositionPlanner.h
++++ b/compositor/GenericLayerMapperCompositionPlanner.h
+@@ -35,6 +35,7 @@
+ class GenericLayerMapperCompositionPlanner : public CompositionPlanner {
+  public:
+   GenericLayerMapperCompositionPlanner();
++  explicit GenericLayerMapperCompositionPlanner(bool force_client);
+   ~GenericLayerMapperCompositionPlanner() override = default;
+ 
+   ValidatedComposition ValidateDisplay(
+@@ -56,6 +57,7 @@
+                             const std::vector<LayerMapping>& layers) const;
+ 
+   // Maps cursor layer to kCursor composition type.
++  bool force_client_;
+   CursorLayerMapper cursor_mapper_;
+   // Maps cursor layer to kDevice composition type as a fallback.
+   CursorLayerMapper device_cursor_mapper_;
+diff --git a/compositor/GenericLayerMapperCompositionPlanner.cpp b/compositor/GenericLayerMapperCompositionPlanner.cpp
+--- a/compositor/GenericLayerMapperCompositionPlanner.cpp
++++ b/compositor/GenericLayerMapperCompositionPlanner.cpp
+@@ -23,6 +23,7 @@
+ #include "drm/DrmPlane.h"
+ #include "hwc/HwcLayer.h"
+ #include "utils/log.h"
++#include "utils/properties.h"
+ 
+ namespace android::drm_hwcomposer {
+ 
+@@ -123,7 +124,12 @@
+ }  // namespace
+ 
+ GenericLayerMapperCompositionPlanner::GenericLayerMapperCompositionPlanner()
+-    : cursor_mapper_(CompositionType::kCursor),
++    : GenericLayerMapperCompositionPlanner(Properties::ForceClientComposition()) {}
++
++GenericLayerMapperCompositionPlanner::GenericLayerMapperCompositionPlanner(
++    bool force_client)
++    : force_client_(force_client),
++      cursor_mapper_(CompositionType::kCursor),
+       device_cursor_mapper_(CompositionType::kDevice) {
+ }
+ 
+@@ -134,6 +140,11 @@
+   // lower stack order.
+   std::vector<LayerMapping> layers = CreateZOrderedLayerMapping(
+       display->GetOrderLayersByZPos());
++
++  // Only the client target is scanned out when this device opts in.
++  if (force_client_) {
++    return CreateFlattenedComposition(layers, FlattenReason::kNone);
++  }
+ 
+   // Early check and exit for flattened scenes.
+   const FlatteningController* flatcon = display->GetFlatCon();
+diff --git a/compositor/GenericLayerMapperCompositionPlannerTest.cpp b/compositor/GenericLayerMapperCompositionPlannerTest.cpp
+--- a/compositor/GenericLayerMapperCompositionPlannerTest.cpp
++++ b/compositor/GenericLayerMapperCompositionPlannerTest.cpp
+@@ -42,6 +42,20 @@
+ constexpr float kOpaque = 1.0F;
+ constexpr float kLayerCached = 0.0F;
+ }  // namespace
++
++TEST(GenericLayerMapperCompositionPlannerTest, ForcedClientKeepsLayerOffPlane) {
++  GenericLayerMapperCompositionPlanner planner(true);
++  MockCompositorDisplay display;
++  HwcLayer layer = CompositorTestUtils::CreateLayer(
++      &display, IRect{.left = 0, .top = 0, .right = 1920, .bottom = 1080},
++      /*z_order=*/0, CompositionType::kDevice);
++  EXPECT_CALL(display, GetOrderLayersByZPos())
++      .WillOnce(Return(std::vector<const HwcLayer*>{&layer}));
++  auto composition = planner.ValidateDisplay(&display);
++  EXPECT_EQ(composition.composition_types,
++            (CompositionPlanner::CompositionTypeMap{{&layer, CompositionType::kClient}}));
++  EXPECT_EQ(composition.composition_plan, nullptr);
++}
+ 
+ TEST(GenericLayerMapperCompositionPlannerTest,
+      SingleLayerShouldDeviceComposite) {

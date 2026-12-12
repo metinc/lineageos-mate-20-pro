@@ -1,0 +1,72 @@
+diff --git a/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/AidlResponseHandler.java b/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/AidlResponseHandler.java
+--- a/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/AidlResponseHandler.java
++++ b/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/AidlResponseHandler.java
+@@ -271,16 +271,24 @@
+     /**
+      * Handle removal of fingerprint.
+      */
+-    public void onEnrollmentRemoved(int enrollmentId, int remaining) {
++    public void onEnrollmentRemoved(int enrollmentId, int remaining, boolean fromHidl) {
+         final Fingerprint fp = new Fingerprint("", enrollmentId, mSensorId);
+-        handleResponse(RemovalConsumer.class, (c) -> c.onRemoved(fp, remaining));
++        handleResponse(RemovalConsumer.class, c -> {
++            // Stock LYA reports templates left in storage after a single deletion.
++            final boolean singleLyaRemoval = fromHidl && remaining > 0
++                    && c instanceof FingerprintRemovalClient removal
++                    && removal.isRemovingOnly(enrollmentId)
++                    && LyaFingerprintOptical.isPresent();
++            c.onRemoved(fp, singleLyaRemoval ? 0 : remaining);
++        });
+     }
+ 
+     @Override
+     public void onEnrollmentsRemoved(int[] enrollmentIds) {
+         if (enrollmentIds.length > 0) {
+             for (int i  = 0; i < enrollmentIds.length; i++) {
+-                onEnrollmentRemoved(enrollmentIds[i], enrollmentIds.length - i - 1 /* remaining */);
++                onEnrollmentRemoved(enrollmentIds[i], enrollmentIds.length - i - 1 /* remaining */,
++                        false /* fromHidl */);
+             }
+         } else {
+             handleResponse(RemovalConsumer.class, (c) -> c.onRemoved(null /* identifier */,
+diff --git a/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/FingerprintRemovalClient.java b/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/FingerprintRemovalClient.java
+--- a/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/FingerprintRemovalClient.java
++++ b/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/FingerprintRemovalClient.java
+@@ -53,6 +53,11 @@
+         mBiometricIds = biometricIds;
+     }
+ 
++    boolean isRemovingOnly(int enrollmentId) {
++        return enrollmentId != 0 && mBiometricIds.length == 1
++                && mBiometricIds[0] == enrollmentId;
++    }
++
+     @Override
+     protected void startHalOperation() {
+         try {
+diff --git a/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/LyaFingerprintOptical.java b/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/LyaFingerprintOptical.java
+--- a/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/LyaFingerprintOptical.java
++++ b/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/LyaFingerprintOptical.java
+@@ -78,6 +78,10 @@
+         mHandler = handler;
+     }
+ 
++    static boolean isPresent() {
++        return HBM_READY.exists();
++    }
++
+     // Called on the sensor scheduler, which also orders cancellation and completion.
+     void onAcquired(int acquired, int vendorCode, long receivedAt) {
+         if (acquired != FINGERPRINT_ACQUIRED_VENDOR) {
+diff --git a/services/core/java/com/android/server/biometrics/sensors/fingerprint/hidl/HidlToAidlCallbackConverter.java b/services/core/java/com/android/server/biometrics/sensors/fingerprint/hidl/HidlToAidlCallbackConverter.java
+--- a/services/core/java/com/android/server/biometrics/sensors/fingerprint/hidl/HidlToAidlCallbackConverter.java
++++ b/services/core/java/com/android/server/biometrics/sensors/fingerprint/hidl/HidlToAidlCallbackConverter.java
+@@ -77,7 +77,7 @@
+ 
+     @Override
+     public void onRemoved(long deviceId, int fingerId, int groupId, int remaining) {
+-        mAidlResponseHandler.onEnrollmentRemoved(fingerId, remaining);
++        mAidlResponseHandler.onEnrollmentRemoved(fingerId, remaining, true /* fromHidl */);
+     }
+ 
+     @Override

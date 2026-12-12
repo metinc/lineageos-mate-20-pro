@@ -1,0 +1,19 @@
+{
+  "status": "actual_huawei_and_ack_hce_mapping_verified",
+  "stdout": "ACTUAL_HUAWEI_ACK_HCE_MAPPING_PASS 6 cases\n",
+  "inputs": {
+    "work/kernel-screen-log/kernel/source/drivers/scsi/ufs/ufshcd.c": "9bcc6395ba935f3a866cda640a8688a6c7cc334be570703e05e647b4b2aebdc8",
+    "work/kernel-screen-log/kernel/source/drivers/scsi/ufs/ufshcd.h": "6fe1dbf3eba436c5a371850ac4601663e843b9075e3388f5274eb334a878b31e",
+    "work/kernel-ack-6.18/ufs-kernel/drivers/ufs/core/ufshcd.c": "f65579e2c5e7112c5e844ba491fd0ec8be7d63846007898b33049ee7d01edfa6",
+    "scripts/test_ack_ufs_hce_mapping.py": "014bb8ad579b66047de50f111281ad2f8435ccdad0910c631371c6a293affe82",
+    "scripts/test_ack_ufs_vops_errors.py": "f30074f472d8553be16bb8c44caf96a68abe52ed0882ed55462fd36e939dae60",
+    "work/kernel-ack-6.18/ufs-port/hce-mapping-tests/test.c": "a3ce12b5324b91200caa277724ce1f76521bd7a853fa1ff19615c3bc520c3f06"
+  },
+  "vendor_broken_hce_meaning": "Force full hardware reset during error recovery; normal HCE start at boot.",
+  "ack_broken_hce_meaning": "Skip HCE start and use DME reset/enable.",
+  "hardware_tested": false,
+  "limits": [
+    "Actual function bodies, modeled register readiness and IRQ/timeout calls.",
+    "Does not prove real HCE completion, UIC timing or M-PHY link."
+  ]
+}

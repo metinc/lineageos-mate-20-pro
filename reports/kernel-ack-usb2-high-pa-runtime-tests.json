@@ -1,0 +1,170 @@
+{
+  "status": "passed_cortex_a55_high_physical_address_clone_exec_authenticated_usb_runtime",
+  "physical_device_used": false,
+  "production_sources_and_artifacts_changed": false,
+  "kernel": {
+    "path": "work/kernel-ack-6.18/experiments/legacy-runtime/baseline/Image",
+    "sha256": "37789d7857720a601a35075e717bf57b92445ca87c01351be17b6b90ea87bf6f"
+  },
+  "vmlinux_sha256": "21d1f72ca4e8b9aba1a12de54b039f7e2cea3f36654c2a56dcd9ebd319685b04",
+  "cpio": {
+    "path": "artifacts/ack-usb-startup-dummy-test-c9739b57548e-388036bd0856/lya-usb-startup-initramfs.cpio",
+    "sha256": "c9739b57548eea3a2a9ae3a4efa4119c91afddb40d8d65c5ec6661d18870ca43",
+    "dummy_test_only": true,
+    "physical_device_allowed": false
+  },
+  "baseline_proof": {
+    "path": "reports/kernel-ack-usb2-legacy-runtime-tests.json",
+    "sha256": "8dd8d83288886ae4c2598029829a2adab5e58f95448651b15ef2402ae6bc7d81"
+  },
+  "run": {
+    "path": "work/kernel-ack-6.18/experiments/legacy-runtime/high-pa/cortex-a55-6144m/report.json",
+    "sha256": "4b9cad821580d03573a21eb4975ba2e8c24144794a8f8ab6904f6f646fff5803"
+  },
+  "provenance": [
+    {
+      "path": "work/kernel-ack-6.18/experiments/legacy-runtime/high-pa/run.py",
+      "sha256": "953e4afaf537097addd6f47202be2b25ef24effc6b7c33e1391287c8d56ba4b0"
+    },
+    {
+      "path": "work/kernel-ack-6.18/experiments/legacy-runtime/high-pa/capture-template.py",
+      "sha256": "8caff1cf0968755bfb01ef0d7486e7b68464eec207fbcb7d682cfc0c3bf30c21"
+    },
+    {
+      "path": "work/kernel-ack-6.18/experiments/legacy-runtime/high-pa/cortex-a55-6144m/report.json",
+      "sha256": "4b9cad821580d03573a21eb4975ba2e8c24144794a8f8ab6904f6f646fff5803"
+    },
+    {
+      "path": "work/kernel-ack-6.18/experiments/legacy-runtime/high-pa/cortex-a55-6144m/cpu-registers.json",
+      "sha256": "f2c9d300ec394a5ef200c7793efe0c6b9542c4951c5cb9db91a1a875d3152689"
+    },
+    {
+      "path": "work/kernel-ack-6.18/experiments/legacy-runtime/high-pa/cortex-a55-6144m/boot.log",
+      "sha256": "f858d1bf29486a2dbb594d028bd79bb83aceeb2c863e1706774845f7d9df7da0"
+    },
+    {
+      "path": "work/kernel-ack-6.18/experiments/legacy-runtime/high-pa/cortex-a55-6144m/gdb.log",
+      "sha256": "c64c881d01da0387baf31b7f7989f441460a9fb057281e22babe6e44f91227cd"
+    },
+    {
+      "path": "work/kernel-ack-6.18/experiments/legacy-runtime/high-pa/cortex-a55-6144m/gdb.cmd",
+      "sha256": "c9600186b746349a8087ee620f50d08cac28210fed9546425e1965ef7eac8531"
+    },
+    {
+      "path": "work/kernel-ack-6.18/experiments/legacy-runtime/high-pa/cortex-a55-6144m/capture.py",
+      "sha256": "0773244983e4f0d74ee0d5e72cec98a7ef7ddde515e4d91348d8a952c4eed23a"
+    }
+  ],
+  "cpu": "cortex-a55",
+  "memory_mib": 6144,
+  "actual_physical_address_gate_passed": true,
+  "page_walk_contract": {
+    "translation": "39-bit,4KiB pages,L1-L3",
+    "input_root": "LiveTTBR0_EL1 with ASID/CnP/address flags removed",
+    "reads": "QEMU acknowledged Qqemu.PhyMemMode:1 before reading descriptors and payload; mode0 restored in finally",
+    "ram_bounds": "Each table/frame lies wholly within RAM[0x40000000,0x1c0000000)",
+    "cross_check": "32bytes at stackVA via normal GDB memory match independently translated physical bytes at every snapshot",
+    "all_live_user_pgds_and_stack_frames_at_least_4gib": true,
+    "guest_writes": false
+  },
+  "snapshots": {
+    "first_el0": {
+      "user_stack_va": "0x7feddddeb0",
+      "ttbr0": "0x100da6001",
+      "ttbr1": "0x200004080b001",
+      "pgd_pa": "0x100da6000",
+      "stack_frame_pa": "0x102062000",
+      "stack_pte": "0xe8000102062f43",
+      "sctlr": "0x3475591d",
+      "tcr": "0x32b5593519",
+      "physical_virtual_bytes_equal": true
+    },
+    "clone_syscall": {
+      "user_stack_va": "0x7fedddde70",
+      "ttbr0": "0x100da6001",
+      "ttbr1": "0x200004080b001",
+      "pgd_pa": "0x100da6000",
+      "stack_frame_pa": "0x102062000",
+      "stack_pte": "0xe8000102062f43",
+      "sctlr": "0x3475591d",
+      "tcr": "0x32b5593519",
+      "physical_virtual_bytes_equal": true
+    },
+    "child_after_stack_spills": {
+      "user_stack_va": "0x7fedddde10",
+      "ttbr0": "0x100db6001",
+      "ttbr1": "0x400004080b001",
+      "pgd_pa": "0x100db6000",
+      "stack_frame_pa": "0x102064000",
+      "stack_pte": "0xe8000102064f43",
+      "sctlr": "0x3475591d",
+      "tcr": "0x32b5593519",
+      "physical_virtual_bytes_equal": true
+    },
+    "exec_syscall": {
+      "user_stack_va": "0x7fedddde70",
+      "ttbr0": "0x100da6001",
+      "ttbr1": "0x200004080b001",
+      "pgd_pa": "0x100da6000",
+      "stack_frame_pa": "0x102062000",
+      "stack_pte": "0xe8000102062f43",
+      "sctlr": "0x3475591d",
+      "tcr": "0x32b5593519",
+      "physical_virtual_bytes_equal": true
+    }
+  },
+  "clone_contract": {
+    "flags": 17,
+    "child_stack_argument": 0,
+    "parent_clone_pc": "0x201760",
+    "parent_exec_pc": "0x2017c4",
+    "child_observation_pc": "0x201a78 after savedx22/x21 spill",
+    "parent_and_child_stack_frames_distinct": true
+  },
+  "runtime_checks": {
+    "authentication_markers": {
+      "LYA_USB_TEST USB enumerated and interface claimed": true,
+      "LYA_USB_TEST invalid RSA signature rejected": true,
+      "LYA_USB_TEST valid signature from untrusted disposable key rejected": true,
+      "LYA_USB_TEST trusted disposable key authenticated by unchanged adbd": true,
+      "uid=0(root)": true,
+      "LYA_PROPERTIES_ACTUAL_RECOVERY_LIBC_OK auth=1 recovery_auth=1 explicit_root=1": true,
+      "LYA_SOCKET_FILTER_EXEC_INHERITANCE_OK": true,
+      "ACK_USB_SHELL_OK": true,
+      "LYA_USB_TEST PASS USBFS/FunctionFS descriptors+enumeration RSA-invalid/unknown-rejected trusted-auth root-shell getcon properties inherited-socket-filter": true
+    },
+    "authentication_proof_complete": true,
+    "pid1_preserved": true,
+    "watchdog_observed": true,
+    "watchdog_complete": true,
+    "watchdog_reaped": true,
+    "watchdog_proc_samples": {
+      "wchan": true,
+      "syscall": true,
+      "stack": true
+    },
+    "watchdog_proc_diagnostics_verified": true,
+    "missing_console_confirmed": true,
+    "readiness_diagnostics": [
+      "-11"
+    ],
+    "explicit_failure": false
+  },
+  "conclusion": "Frozen wrapper clone and exec plus unchanged adbd authentication/root-shell work with real page-table roots and user stack frames above4GiB. The observed physical-board stack-isolation failure is not reproduced by this address-placement case.",
+  "limits": [
+    "No Kirin/HHEE firmware or physical CPU/cache errata emulated.",
+    "Debugger hardware breakpoints and physical-memory read mode only; no guest register/memory/instruction writes.",
+    "Work-only baseline has pristine common48-bit initial IDMAP; actual EL0/clone runtime TCR is verified39-bit.",
+    "This is one deterministic6GiB guest placement, not an exhaustive physical-address sweep.",
+    "No physical-board COW or cache/firmware defect is excluded by an emulator pass.",
+    "Root attribution of hardware failure remains separate; neither memory permissions nor production code were altered.",
+    "Physical walker supports this39-bit,4KiB,L3-page,40-bit-IPS capture; not a generic LPA2/52-bit or block-descriptor walker.",
+    "Only32bytes cross-checked per snapshot, all within the current page; no whole-page integrity claim.",
+    "The runner reports frame distinction; canonical consolidation additionally requires it to be true."
+  ],
+  "independent_review": {
+    "path": "work/kernel-ack-6.18/experiments/legacy-runtime/high-pa/independent-review.json",
+    "sha256": "c19ef83a0551a12bbf42e8453f9c210d5f9cfeb0411401e7905080ef450f7283",
+    "result": "All indexed L1-L3 walks and samples independently validated; all intermediate tables also above4GiB; parent/child sameVApage maps to distinct PFNs."
+  }
+}

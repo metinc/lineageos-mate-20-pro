@@ -1,0 +1,23 @@
+{
+  "trace": "work/kernel-ack-6.18/keymint-test-v119-device/trace.txt",
+  "trace_sha256": "60c80425755f338b71f40be15fb858755b3e5cda2fa8e00803821aa8c2d75cee",
+  "dmesg": "work/kernel-ack-6.18/keymint-test-v119-device/dmesg.txt",
+  "dmesg_sha256": "4cdbef29201a7f9a251be16eb83e5b345359820493a202a41830f3810657b104",
+  "last_direct_completion_s": 57.500067,
+  "warning_s": 57.606538,
+  "prior_drm_vblank_event_s": 57.498728,
+  "prior_drm_vblank_sequence": 15,
+  "te_irq_times_s": [
+    57.514879,
+    57.531031,
+    57.547184,
+    57.563336,
+    57.579489,
+    57.595642
+  ],
+  "drm_vblank_events_in_window": [],
+  "limitations": [
+    "Requires trace and kernel log to use comparable clock domains.",
+    "Absence of DRM trace events does not by itself identify the vblank enablement transition or prove DMA retirement."
+  ]
+}

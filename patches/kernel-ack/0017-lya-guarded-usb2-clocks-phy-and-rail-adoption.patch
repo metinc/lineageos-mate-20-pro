@@ -1,0 +1,92 @@
+--- a/drivers/soc/hisilicon/Kconfig
++++ b/drivers/soc/hisilicon/Kconfig
+@@ -35,4 +35,11 @@
+ 	  Own the USB voltage request and its exclusive LPM3 mailbox13 path.
+ 	  Probe makes no voltage vote; an explicit consumer must request it.
+ 
++config HUAWEI_LYA_USB_GATES
++	bool "Kirin980 USB clock graph and checked gate ownership"
++	depends on ARM64 && OF && COMMON_CLK && HUAWEI_LYA_USB_VOLTAGE
++	help
++	  Read/validate the inherited PLL graph and manage USB gate references.
++	  Clock transition faults remain visible to the USB2 PHY manager.
++
+ endmenu
+--- a/drivers/soc/hisilicon/Makefile
++++ b/drivers/soc/hisilicon/Makefile
+@@ -4,3 +4,5 @@
+ obj-$(CONFIG_HUAWEI_LYA_USB_STATE_AUDIT) += lya-usb-state-audit.o
+ 
+ obj-$(CONFIG_HUAWEI_LYA_USB_VOLTAGE) += lya-usb-voltage.o
++
++obj-$(CONFIG_HUAWEI_LYA_USB_GATES) += lya-usb-gates.o
+--- a/drivers/phy/hisilicon/Kconfig
++++ b/drivers/phy/hisilicon/Kconfig
+@@ -69,3 +69,17 @@
+ 	select MFD_SYSCON
+ 	help
+ 	  Support for SATA PHY on Hisilicon hix5hd2 Soc.
++
++config HUAWEI_LYA_USB2_PHY
++	bool "Kirin980 guarded cold USB2 PHY experiment"
++	depends on ARM64 && OF && HAS_IOMEM && GENERIC_PHY && COMMON_CLK && REGULATOR
++	depends on HUAWEI_LYA_USB_GATES
++	help
++	  A fixed-sink cold-handoff USB2 experiment, with bounded reset checks
++	  and failure containment. Does not release the combo PHY or enable DP.
++
++config HUAWEI_LYA_USB2_GLUE
++	bool "Kirin980 USB2 DWC3 diagnostic glue"
++	depends on USB_DWC3 && HUAWEI_LYA_USB2_PHY
++	help
++	  Power the guarded USB2 PHY before registering the generic DWC3 child.
+--- a/drivers/phy/hisilicon/Makefile
++++ b/drivers/phy/hisilicon/Makefile
+@@ -6,3 +6,6 @@
+ obj-$(CONFIG_PHY_HISTB_COMBPHY)		+= phy-histb-combphy.o
+ obj-$(CONFIG_PHY_HISI_INNO_USB2)	+= phy-hisi-inno-usb2.o
+ obj-$(CONFIG_PHY_HIX5HD2_SATA)		+= phy-hix5hd2-sata.o
++
++obj-$(CONFIG_HUAWEI_LYA_USB2_PHY) += lya-usb2-phy.o
++obj-$(CONFIG_HUAWEI_LYA_USB2_GLUE) += lya-usb2-glue.o
+--- a/drivers/regulator/Kconfig
++++ b/drivers/regulator/Kconfig
+@@ -1826,4 +1826,12 @@
+ 	  Support only the measured SID9 LDO23 register and voltage table.
+ 	  The first observation DT skips regulator registration entirely.
+ 
++config REGULATOR_HI6421V700_USB_ADOPT
++	bool "Read-only adoption of LYA USB LDO23"
++	depends on ARM64 && OF && SPMI
++	select REGMAP_SPMI
++	help
++	  Require the measured boot-enabled 3.2V supply and expose read-only
++	  regulator operations. No PMIC voltage/enable/disable writes exist.
++
+ endif
+--- a/drivers/regulator/Makefile
++++ b/drivers/regulator/Makefile
+@@ -214,3 +214,5 @@
+ ccflags-$(CONFIG_REGULATOR_DEBUG) += -DDEBUG
+ 
+ obj-$(CONFIG_REGULATOR_HI6421V700_USB) += hi6421v700-usb-regulator.o
++
++obj-$(CONFIG_REGULATOR_HI6421V700_USB_ADOPT) += hi6421v700-usb-adopt.o
+--- a/arch/arm64/boot/dts/hisilicon/Makefile
++++ b/arch/arm64/boot/dts/hisilicon/Makefile
+@@ -12,3 +12,5 @@
+ dtb-$(CONFIG_HUAWEI_LYA_SECURE_SPMI) += kirin980-lya-usb.dtb
+ 
+ dtb-$(CONFIG_HUAWEI_LYA_USB_VOLTAGE) += kirin980-lya-usb-power.dtb
++
++dtb-$(CONFIG_HUAWEI_LYA_USB2_GLUE) += kirin980-lya-usb2.dtb
+--- a/arch/arm64/Kconfig
++++ b/arch/arm64/Kconfig
+@@ -2571,6 +2571,7 @@
+ 
+ config BUILTIN_DTB_NAME
+ 	string
++	default "hisilicon/kirin980-lya-usb2" if HUAWEI_LYA_USB2_GLUE
+ 	default "hisilicon/kirin980-lya-usb-power" if HUAWEI_LYA_USB_VOLTAGE
+ 	default "hisilicon/kirin980-lya-usb" if HUAWEI_LYA_USB_STATE_AUDIT
+ 	default "hisilicon/kirin980-lya-screen" if HUAWEI_LYA_DIAG

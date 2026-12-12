@@ -1,0 +1,150 @@
+Kirin980 secure SPMI and Hi6421v700 LDO23: observation-stage contract
+
+Scope
+-----
+The first target reads two already configured LDO23 registers. It does not
+register a regulator, enable USB, or change PMIC state. The active regulator
+operations are preparatory code, not a claim of hardware-ready write support.
+The controller defaults to rejecting every write before calling firmware.
+
+Sources to copy into the ACK kernel
+---------------------------------
+drivers/spmi/hisi-spmi-secure.c
+drivers/spmi/hisi-spmi-secure-abi.h
+drivers/regulator/hi6421v700-usb-regulator.c
+
+Expected integration symbols:
+  CONFIG_HUAWEI_LYA_SECURE_SPMI: depends on ARM64, OF and SPMI
+  CONFIG_REGULATOR_HI6421V700_USB: depends on SPMI and REGULATOR;
+                                 selects REGMAP_SPMI
+
+Controller compatible: hisilicon,kirin980-spmi-secure
+PMIC compatible:       hisilicon,hi6421v700-usb-regulator
+
+The modern SPMI child address is reg = <9 0> (SID9, SPMI_USID).
+The controller needs #address-cells = <2> and #size-cells = <0>.
+The old slave_id property alone is not consumed by modern SPMI enumeration.
+No controller MMIO resource is consumed by this firmware-only transport.
+
+First-stage DT properties:
+  - Set hisilicon,observe-only on the PMIC node.
+  - Omit hisilicon,allow-writes from the controller node.
+  - Add no regulator consumers, boot-on or always-on constraints.
+  - An optional regulators/ldo23 child describes the future regulator;
+    it is not parsed or registered in observation mode.
+
+The observed probe performs two byte reads, of SID9 address 0x2a and 0x6d,
+logs raw values and the derived enabled state/voltage, then returns. It does
+not identify the PMIC revision; the explicit compatible and SID are the
+board-specific assertion that this is the verified V700 register layout.
+
+Why observation skips regulator registration
+-------------------------------------------
+ACK regulator registration can apply voltage constraints. Its late cleanup
+can disable an enabled regulator with no consumers. Merely omitting boot-on,
+always-on, or explicit voltage-setting calls is insufficient. The controller
+write gate is an additional independent protection, not a substitute for
+skipping registration. Enabling writes later requires an explicit reviewed
+controller property and removal of the PMIC observation property.
+
+Firmware ABI
+------------
+One SMC per byte, smc #0:
+  x0 = 0xc500eee0 (read) or 0xc500eee1 (write)
+  x1 = SID
+  x2 = byte register address, without shift
+  x3 = 0 for reads, byte value for writes
+  x4..x7 = 0
+The result is the signed low 32 bits of x0, matching the vendor wrapper's
+return (int)function_id. A read returns the byte itself; it is not a status
+plus a second result register. Negative results are propagated. Writes
+require zero success. Positive malformed write results and read values
+greater than 255 return -EIO rather than being silently truncated.
+
+The normal modern SPMI opcode determines address and transfer bounds only;
+no opcode is passed to firmware. Supported data operations are 5-bit/1-byte,
+8-bit/up-to-16-byte, and 16-bit/up-to-8-byte reads or writes. SID must be less
+than 16. Zero-length, address wrap/crossing and unsupported commands fail
+without an SMC. Register-zero and non-data commands are not implemented.
+For multi-byte operations the first error stops the transfer; earlier bytes
+may already have completed. This deliberately avoids the vendor write loop's
+loss of earlier errors when a later byte succeeds.
+
+LDO23 layout
+------------
+SID9, control 0x2a: enable bit0; eco bit4 preserved.
+SID9, voltage 0x6d: selector bits[2:0]; upper bits preserved.
+Selector microvolts:
+  0:2500000 1:2600000 2:2700000 3:2800000
+  4:3000000 5:3100000 6:3200000 7:3300000
+Enable delay 120 us; minimum off-to-on interval 20000 us.
+Only these two addresses are allowed by this device's regmap. No mode/DRMS,
+PMIC IRQ, unlock sequence, global reset or unrelated supply is implemented.
+The working reference reports 3200000 uV and two LDO23 consumers. A reported
+0 mA is not a measurement of physical load. No ACK PMIC readback is claimed
+until this probe runs on hardware and its log is collected.
+
+Locking and the remaining active-mode limitation
+----------------------------------------------
+The controller spinlock with local IRQs disabled serializes each Linux SPMI
+transfer, matching the vendor secure path. The regulator's regmap lock keeps
+its own Linux read-modify-write sequence together. The controller lock is
+released between the read and write of a regmap read-modify-write operation.
+Neither lock proves exclusion against firmware, another processor, or future
+Linux users with separate regmaps/raw SPMI access. RMW atomicity against those
+agents is unverified. The source inspected has a Linux PMIC spinlock, not an
+explicit shared hardware-spinlock protocol around ordinary LDO23 RMW. This
+does not prove that the secure service internally lacks or provides such a
+protocol. The separate vendor PMIC write-lock helper writes unlock registers;
+ordinary regulator RMW does not call it.
+
+Before enabling active mode, establish ownership of 0x2a and 0x6d, check for
+firmware/other-processor modification, and determine whether a shared lock or
+atomic firmware update interface is necessary. Do not invent an unlock or
+hwspinlock protocol from unrelated controllers. The current read-only stage
+avoids this write/RMW race; its two reads are not an atomic snapshot.
+
+Local primary evidence (paths relative to repository root)
+---------------------------------------------------------
+Huawei source root: work/kernel-reference-capture/kernel/source/
+  include/linux/hisi-spmi.h: secure service function IDs.
+  drivers/spmi_hisi/hisi-spmi-core.c:328-397: SMC registers, return width,
+    byte iteration and controller secure lock.
+  drivers/mfd/hisi_pmic_spmi.c:82-129,289-336: long byte PMIC accesses,
+    ordinary Linux-locked RMW and separate unlock-register helper.
+  drivers/regulator/hisi_regulator_spmi.c:115-218: enable/disable/selector
+    RMW and delays; include/linux/mfd/hisi_pmic.h:28 has a zero global
+    HISI_REGS_ENA_PROTECT_TIME in this source configuration.
+  arch/arm64/boot/dts/auto-generate/config/kirin980/
+    hisi_6421v700_pmic_spmi.dtsi:204-221: V700 LDO23 table, registers, delays.
+
+Fresh reference:
+  work/kernel-ack-6.18/usb-bringup/reference-20261110/live-usb-fdt.json:
+    /spmi@FFF24000 has spmi-always-sec; /pmic@0 has slave_id 9;
+    /ldo23@2A has the exact register masks, voltage table and delays above.
+  reports/kernel-ack-usb-next-step.json: working regulator summary.
+
+ACK source root: work/kernel-ack-6.18/lya-kernel/
+  include/linux/spmi.h and drivers/spmi/spmi.c: callback ABI, opcode
+    constants, controller OF node inheritance and two-cell child address.
+  drivers/base/regmap/regmap-spmi.c: 16-bit address/8-bit value transport.
+  drivers/regulator/of_regulator.c: min/max constraints set apply_uV.
+  drivers/regulator/core.c: initial voltage application, unused-supply
+    cleanup, generic enable/off-on delay behavior.
+
+Host validation
+---------------
+Run from repository root:
+  python3 device/huawei/lya/ack/usb/test-spmi-secure.py \
+    --kernel work/kernel-ack-6.18/lya-kernel
+
+The production transfer helper is compiled with mocked firmware and the
+opcode constants extracted from the specified ACK header. The fixture checks
+1360 assertions with address and undefined-behaviour sanitizers: exact SMC
+arguments, byte/result widths, boundary/overflow checks, transfer stopping,
+guarded buffers, and rejection of all 256 possible write opcodes with zero
+firmware calls in read-only mode. Leak checking is disabled because the
+workspace tracer prevents LeakSanitizer; this fixture uses no heap allocation.
+This validates the host ABI implementation, not firmware behavior, kernel
+probing, regulator writes or USB function. Parent integration owns Kbuild
+verification and hardware testing.

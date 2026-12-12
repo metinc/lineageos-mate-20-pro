@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* Compile-only board description. Do not enable before GPU power and thermal
+ * contracts, boot recovery and display buffer sharing have been validated.
+ */
+/ {
+	lya_gpu_power: lya-gpu-power {
+		compatible = "huawei,kirin980-lya-gpu-resources";
+		huawei,experimental-gpu-resources;
+		hisilicon,gpu-power-owner = <&usb_voltage>;
+		hisilicon,gpu-pctrl = <&usb_audit_pctrl>;
+		huawei,cpu-temperature = <&lya_cpu_temperature>;
+		#clock-cells = <0>;
+		regulator-name = "lya-gpu-power";
+		status = "disabled";
+	};
+
+	gpu@e82c0000 {
+		compatible = "hisilicon,kirin980-mali", "arm,mali-bifrost";
+		reg = <0 0xe82c0000 0 0x4000>;
+		interrupt-parent = <&gic>;
+		interrupts = <0 258 4>, <0 259 4>, <0 260 4>;
+		interrupt-names = "job", "mmu", "gpu";
+		clocks = <&lya_gpu_power>;
+		mali-supply = <&lya_gpu_power>;
+		status = "disabled";
+	};
+};

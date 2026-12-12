@@ -1,0 +1,200 @@
+LYA USB voltage vote and hardware-lock contract
+=============================================
+
+This implementation follows the selected path in the exact running 4.9
+reference configuration extracted into:
+  work/kernel-ack-6.18/usb-runtime/reference.config
+Fresh DT properties were independently extracted with fdtget into:
+  work/kernel-ack-6.18/usb-power/live-contract.json
+
+Selected firmware path
+----------------------
+HISI_PERIDVFS=y and HISI_PERI_AVS_IPC_NOTIFY=y.
+HISI_PERI_FAST_AVS=n, HISI_PERI_VOLT_HW_VOTE=n,
+HISI_CLK_LOW_TEMPERATURE_JUDGE_BY_VOLT=n, HISI_DEBUG_FS=n.
+HISI_HW_VOTE=y elsewhere does not select the peripheral-voltage HW-vote path.
+The non-debug clock setup forces USB DVFS profiles to abstract PERI_VOLT_3.
+That is a firmware level, not a voltage in microvolts and not LDO23's 3.2 V.
+
+USB poll ID28:
+  PMCTRL base 0xfff31000, register size 0x1000.
+  USB request is offset 0x354, bits[15:14], mask0xc000.
+  Aggregate actual level is offset0x350, bits[29:28].
+  Hardware lock19 protects the shared request-register RMW.
+  No perivolt-avs-ip property: USB does not clear SCBAKDATA24 bit28 or wait
+  on that AVS-IP completion bit. There is no selected temperature fallback.
+
+Raising a request above zero sends {0x000d0002, 13} to LPM3 mailbox13 only
+when the observed aggregate level is below the requested level. Notification
+means recalculate the shared requests; the packet does not carry USB's level.
+Lowering the request requires no IPC when the actual level already covers it;
+the vendor comment says downward changes occur later through DDR DVFS.
+The caller must separately wait for actual level3 before starting USB clocks.
+
+The selected kirin_ppll_ops explicitly no-op PPLL0 enable/disable. The
+command-shaped PPLL0 DT tuples do not justify sending a PLL0 IPC here.
+
+Ownership and integration
+-------------------------
+Build these as bool, built-in only:
+  CONFIG_HWSPINLOCK_KIRIN980 depends on ARM64 && OF && HWSPINLOCK.
+  CONFIG_HUAWEI_LYA_USB_VOLTAGE depends on ARM64 && OF && HWSPINLOCK_KIRIN980.
+No CONFIG_MAILBOX or old Huawei DVFS framework is needed by this narrow owner.
+
+Copy lya-usb-voltage-hwspin.c to drivers/hwspinlock/ alongside a copy of
+lya-usb-voltage-core.h. It uses the standard hwspinlock core and its internal
+driver header. Copy lya-usb-voltage.c and its two headers together into the
+chosen board-driver directory. Consumer code needs lya-usb-voltage.h; its
+location is an integration choice, not a kernel ABI.
+
+DT provider contract, with root #address-cells=<2> and #size-cells=<2>:
+
+  resource_lock: hwspinlock@e8a09000 {
+    compatible = "hisilicon,kirin980-hwspinlock";
+    reg = <0 0xe8a09000 0 0x1000>;
+    #hwlock-cells = <1>;
+  };
+
+  usb_voltage: usb-voltage@fff31000 {
+    compatible = "hisilicon,kirin980-usb-voltage";
+    reg = <0 0xfff31000 0 0x1000>, <0 0xe896b000 0 0x1000>;
+    reg-names = "pmctrl", "ipc";
+    hwlocks = <&resource_lock 19>;
+  };
+
+  consumer {
+    hisilicon,usb-voltage = <&usb_voltage>;
+  };
+
+The provider rejects a different board compatible or resource location/size.
+It owns the PMCTRL and IPC mappings exclusively through request_mem_region.
+Do not instantiate another mailbox/raw IPC driver on that IPC block. A future
+multi-client clock/firmware service must share one serialized owner, not map
+mailbox13 independently. No arbitrary firmware-command API is exported.
+The hwspinlock provider owns PCTRL's mapping; other PCTRL users may share
+explicitly scoped raw mappings, but must not instantiate another lock bank.
+
+Consumer API (all functions may sleep):
+  devm_lya_usb_voltage_get(consumer) -> opaque pointer or ERR_PTR.
+  lya_usb_voltage_enable(pointer) -> 0 only after actual level3 is observed.
+  lya_usb_voltage_disable(pointer) -> 0 only after the request is restored.
+The phandle creates a supplier link. Probe itself sends no IPC or voltage
+request. Consumers call enable before leaf clocks and disable only after
+stopping them. Every successful enable requires one disable. Multiple users
+are counted under the provider mutex. There is no implicit runtime-PM vote.
+
+The first enable saves only the incoming two USB request bits. The last
+disable restores those bits, preserving unrelated clients' current bits.
+This deliberately preserves an inherited nonzero USB request, rather than
+assuming ownership of a bootloader vote or writing the whole saved register.
+It may consequently leave a preexisting request high. It does not prove that
+all bootloader USB consumers are quiescent; the active PHY owner must resolve
+that separately before resetting hardware.
+
+Failures and limits
+-------------------
+Hardware lock acquisition is limited to20 ms per attempt; this is an explicit
+shorter fail-fast limit than the legacy1000 ms. No sleeping or mailbox wait
+occurs while hardware lock19 is held. PMCTRL writes receive posted readback.
+The old code's async queue under the lock is replaced with immediate IPC after
+unlock; the exact request is already visible and the lock is not held while
+LPM3 handles it. The one-read aggregate status field needs no RMW lock.
+
+IPC0xe896b000 uses channel stride0x40, channel13, source bit0, destination bit3,
+unlock register0xa00/key0x1acce551, auto-ACK mode1. The helper follows vendor
+refresh (mask all interrupts, write AP source to release), hardware source
+claim, destination IRQ unmask, destination/mode setup, exactly two data words,
+then send. It polls ACK with the AP interrupt masked. Transport ACK does not
+mean the voltage is ready: a separate PMCTRL poll still must succeed.
+
+Unlock: at most3 attempts, 10 us delay each.
+Source claim: at most10 attempts, 10 us delay each.
+Inherited pending AP command and new command completion: each at most3000
+polls, sleep100..150 us. A foreign source returns -EBUSY. A pending transaction
+is never forcibly released on timeout. An owned inherited ACK is released;
+unexpected IDLE after sending is an error, not a completion claim.
+Voltage: at most400 polls, sleep150..300 us, matching the reference count.
+These are bounded attempts/delays, not hard scheduling latency guarantees.
+
+Any enable failure attempts to restore only the saved USB field. A changed
+USB field belonging to another writer is not overwritten. Restore errors are
+logged separately, retain dirty state, and block another enable; disable can
+retry the restore. A restored request is not a physical-voltage measurement.
+No bus clocks/PHY/reset are enabled by this provider on a partial failure.
+
+Hardware lock layout
+--------------------
+64 locks, eight4-bit fields per32-bit word, group offsets:
+  0x400,0x40c,0x418,0x424,0x800,0x80c,0x818,0x824.
+AP master ID1 gives command3 shifted to the field. Write group+0 to claim,
+read group+8 and require its nibble exactly3, write group+4 to release.
+Lock19: group0x418, shift12, command0x3000, status0x420, unlock0x41c.
+Lock9: group0x40c, shift4, command0x30, status0x414, unlock0x410.
+The normal ACK hwspinlock core supplies local serialization and barriers.
+No lock busting, reset, inferred clock or power-gate setup is added.
+
+Upstream reuse audit
+--------------------
+This ACK tree has no HiSilicon hwspinlock driver; its OMAP/Qualcomm/SPRD/STM32/
+SUN6I/U8500 drivers are different hardware protocols. Reuse the generic core,
+not an unrelated hardware implementation.
+hi3660-mailbox.c has the same register layout and key, but its startup requires
+IDLE, has no shutdown callback, and its completion relies on client txdone.
+It sends eight words and handles subsequent ACK by clearing IRQ to READY.
+The working Huawei path uses exactly two words and refreshes back to IDLE.
+The narrow helper retains that verified lifecycle, adds bounded completion
+and inherited-ACK handling, and avoids claiming that the upstream lifecycle
+has been validated on this firmware. The opt-in modem reset path uses the same
+MMIO owner for separate mailbox 16 and 29 transactions. Those routes are
+host-verified and await on-device testing. Firmware-internal behavior is inferred only to the extent used by
+the working vendor driver; no LPM3 firmware source or new hardware proof exists.
+
+Primary local code references
+-----------------------------
+Huawei root: work/kernel-reference-capture/kernel/source/
+  drivers/clk/hisi/clk_dvfs.c:871-907: non-debug sensitive voltage profile.
+  drivers/clk/hisi/dvfs/hisi_peri_dvfs_volt.c:35-49,158-220,223-287:
+    lock19, register masks, selected notification, locked RMW.
+  drivers/clk/hisi/dvfs/hisi_peri_dvfs_volt.c:377-437:
+    DT address/mask/default perivolt_avs_ip selection.
+  drivers/clk/hisi/clk_dvfs.c:258-286,610-620,674-681:
+    voltage wait400 iterations, prepare/unprepare behavior.
+  drivers/clk/hisi/hisi-clk-mailbox.c:45-69,101-115:
+    LPM3_MBX13 async queue and bounded enqueue retries.
+  drivers/hisi/mailbox/hisi_mailbox/hisi_mailbox_dev.c:31-56,593-768:
+    MMIO protocol, unlock, claim, auto-ACK send, ensure-channel and refresh.
+  drivers/hisi/mailbox/hisi_mailbox/hisi_rproc.c:211-244: async AUTO_ACK.
+  drivers/hwspinlock/hisi_hwspinlock.c:32-89,114-194: master ID and geometry.
+  drivers/clk/hisi/hisi-kirin-ppll.c:171-208: selected PPLL0 no-op.
+
+ACK root: work/kernel-ack-6.18/lya-kernel/
+  drivers/hwspinlock/hwspinlock_core.c and include/linux/hwspinlock.h:
+    modern allocation, barriers, timeout and non-sleeping lock contract.
+  drivers/hwspinlock/Kconfig: available hardware drivers.
+  drivers/mailbox/hi3660-mailbox.c: comparison lifecycle.
+
+Validation
+----------
+Run: python3 device/huawei/lya/ack/usb/lya-usb-voltage-test.py
+The actual production inline transaction code is compiled with ASan/UBSan.
+Tests cover all initial request/actual-level combinations, exact messages,
+inherited ACK, delayed voltage, foreign/pending ownership, timeout bounds,
+lock/readback failures, rollback/retry, unrelated bits, conflicting writer,
+and all64 hardware-lock IDs with all16 status nibbles. Fixture rejects every
+mailbox wait while hardware lock is held and every forced pending release.
+Kernel adapter build, actual MMIO/firmware behavior and USB function remain
+separate proof obligations. No device access was performed for this audit.
+
+CFC ID19 extension (opt-in board integration, not hardware validated)
+-----------------------------------------------------------------
+The same provider mutex and hardware lock19 serialize USB ID28 and CFC ID19.
+CFC owns only PMCTRL354 mask0x00c00000 (bits22:23); USB keeps mask0x0000c000.
+Each state records its owner mask and inherited field. Release restores only
+that field, preserves neighbors and rejects a mismatched owner without writes.
+Both consumers use the existing IPCv230 mailbox13, not separate MMIO owners.
+CFC requests level3 and checks actual PMCTRL350 status28:29. Status26:27
+inhibit a new request and abort a pending poll. This conservative bring-up
+check is stronger than the captured reference config, where
+CONFIG_HISI_CLK_LOW_TEMPERATURE_JUDGE_BY_VOLT is disabled. It is not a full
+thermal, charging, DVFS, suspend or critical power-management implementation.
+CFC API failures latch for the boot. No DT consumer is enabled by this change.

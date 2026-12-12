@@ -1,0 +1,312 @@
+{
+  "status": "modem_gate_provider_and_dt_host_verified",
+  "source_references": {
+    "work/reference/huawei-lya-harmony4/selected/Code_Opensource/kernel/drivers/clk/hisi/hisi-clkgate.c": "55a05d819a7ead72dfa599fce2ed4182979172b5d74bb036d67a1d55f9727e78",
+    "work/kernel/source/drivers/hisi/ap/platform/kirin980/soc_crgperiph_interface.h": "b4ac603ede0fe66bf47c58b908d323ca6be02cc0d48ac3db89abbd93dfe94235",
+    "work/reference/huawei-lya-harmony4/display-clock-selected/Code_Opensource/kernel/drivers/hisi/ap/platform/kirin980/soc_crgperiph_interface.h": "b4ac603ede0fe66bf47c58b908d323ca6be02cc0d48ac3db89abbd93dfe94235"
+  },
+  "provider_input_sha256": {
+    "lya-cfc-clock-core.h": "f21bb10c6875d91d7eee7a8b74762c70dbe1df7d4685417fd102f63cb3082c41",
+    "lya-ufs-clock-core.h": "d64fb58081300a7b9d8b8de8b6180d70a0a684aaf9e00b2b0d0bdbc4e1ba7300",
+    "lya-ufs-clock-test.c": "4642cb2479af2fd575ac042fc7c9a1e69272193c2eb11a4323ee887b19c7d4d8",
+    "lya-usb-gates-contract.txt": "50bb0a087e006c3fdc4d2c4f591574e9dfc97c022bb2408be45f8eaffa453eac",
+    "lya-usb-gates-core.h": "076ac3f23fd6cf0eea5581939f4293db453edc8c1f57b79ec89184a07c8b7c3e",
+    "lya-usb-gates-health-test.c": "e22f3e93eae6d30fe8ef45d4d78b65a86f47ef430e77dec78e7deaac569de8f6",
+    "lya-usb-gates-test.c": "067cda924aa9868ff74d830e5b5a2813e2b4d9abf748629a3dfc030971a7222c",
+    "lya-usb-gates-test.py": "404f09c3e0218c73e25204376ca4539a3ee38f77f2ceee85f16b329b3c60825a",
+    "lya-usb-gates.c": "7bdea08f5f980dd3fa22850e0ee391e767890a7cf4ce0860ddb4f47c9283ed32",
+    "lya-usb-gates.h": "8078d1b9ae5e43f44b2f8028d69fd141aa514fbada63001c6ede86f58d9702d7"
+  },
+  "unified_ack_arm64_provider": {
+    "object_sha256": "cd748829d4d9f4d163955ad40604ad0fc907e1c1bda07f191713dd9991d875df",
+    "compiler_command": "work/ack-modem-socp-clock-v1/provider-command.json",
+    "compiler_command_sha256": "65da866973601f9afe6d278f905d7e832a039b7370e8f27008c0c3d9f12199db",
+    "compiler_output": ""
+  },
+  "host_tests": {
+    "result": "pass",
+    "cases": 685,
+    "assertions": 214274,
+    "core_cases": 87,
+    "provider_adapter_health": {
+      "result": "pass",
+      "cases": 14,
+      "assertions": 115
+    },
+    "ufs_clock": {
+      "result": "pass",
+      "cases": 584
+    },
+    "sanitizers": [
+      "address",
+      "undefined"
+    ]
+  },
+  "source_dts_compile_warnings": "",
+  "unified_tree_comparison": {
+    "sysctrl_register_cells": [
+      0,
+      4293959680,
+      0,
+      4096,
+      0,
+      4293959680,
+      0,
+      4096,
+      0,
+      3760193536,
+      0,
+      4096
+    ],
+    "ipc_interrupt_cells": [
+      0,
+      154,
+      4,
+      0,
+      155,
+      4
+    ],
+    "reset_scbakdata13_offset": 1088,
+    "fiq": {
+      "register_cells": [
+        0,
+        4294135808,
+        0,
+        4096
+      ],
+      "chip_type": 0,
+      "cores": [
+        [
+          0,
+          300,
+          12,
+          300,
+          12,
+          300,
+          12
+        ],
+        [
+          1,
+          300,
+          13,
+          300,
+          13,
+          300,
+          13
+        ]
+      ]
+    },
+    "modem_reset_mailboxes": {
+      "lpm3": {
+        "index": 16,
+        "src_bit": 0,
+        "des_bit": 3,
+        "timeout": 300,
+        "used": 1
+      },
+      "hifi": {
+        "index": 29,
+        "src_bit": 0,
+        "des_bit": 4,
+        "timeout": 300,
+        "used": 1
+      }
+    },
+    "trustedcore_interrupt_cells": [
+      0,
+      344,
+      4
+    ],
+    "icc_channel_names_in_fifo_order": [
+      "DRV",
+      "RFILE",
+      "NV",
+      "GUOM0",
+      "GUOM1",
+      "GUOM2",
+      "GUOM3",
+      "GUOM4",
+      "GUOM5",
+      "CSHELL",
+      "PANRPC",
+      "ACMAX",
+      "A-M",
+      "VT_VOIP",
+      "IPC_EXTEND",
+      "DYNAMIC"
+    ],
+    "baseline_nodes_preserved": 207,
+    "packet_engines": {
+      "ipf": {
+        "clock_index": 10,
+        "pericrg_gate_mask": 128
+      },
+      "psam": {
+        "clock_index": 11,
+        "pericrg_gate_mask": 256
+      }
+    },
+    "socp": {
+      "register_cells": [
+        0,
+        4278583296,
+        0,
+        4096
+      ],
+      "interrupt_cells": [
+        0,
+        219,
+        4
+      ],
+      "dst_chan_cfg": [
+        0,
+        10485760,
+        0,
+        0
+      ],
+      "clock_index": 12,
+      "pericrg_gate_offset": 16,
+      "pericrg_gate_mask": 268435456
+    },
+    "existing_node_delta": "Enable modem mailbox routes and optional modem clock outputs.",
+    "dtb_sha256": {
+      "reference": "04e0b247b1bc3ece9845afb0f2d3e420a9571d414868a89c473bee03bdb3a779",
+      "baseline": "d91084bfa3fc1dac3d9d0e48d2ba75376b738e301a053f344ccee815adc74c3a",
+      "staged": "87d3e3a51fb0936edb3c0eb06a6439f128fd2ecd78040ceca9919a6524c7747b"
+    }
+  },
+  "hardware_tested": false,
+  "socp_fragment_sha256": "2f9a9409a64757bdc5ce196c1844f0def0199c01a277ed516173c72133c4c18c",
+  "source_tree_comparison": {
+    "sysctrl_register_cells": [
+      0,
+      4293959680,
+      0,
+      4096,
+      0,
+      4293959680,
+      0,
+      4096,
+      0,
+      3760193536,
+      0,
+      4096
+    ],
+    "ipc_interrupt_cells": [
+      0,
+      154,
+      4,
+      0,
+      155,
+      4
+    ],
+    "reset_scbakdata13_offset": 1088,
+    "fiq": {
+      "register_cells": [
+        0,
+        4294135808,
+        0,
+        4096
+      ],
+      "chip_type": 0,
+      "cores": [
+        [
+          0,
+          300,
+          12,
+          300,
+          12,
+          300,
+          12
+        ],
+        [
+          1,
+          300,
+          13,
+          300,
+          13,
+          300,
+          13
+        ]
+      ]
+    },
+    "modem_reset_mailboxes": {
+      "lpm3": {
+        "index": 16,
+        "src_bit": 0,
+        "des_bit": 3,
+        "timeout": 300,
+        "used": 1
+      },
+      "hifi": {
+        "index": 29,
+        "src_bit": 0,
+        "des_bit": 4,
+        "timeout": 300,
+        "used": 1
+      }
+    },
+    "trustedcore_interrupt_cells": [
+      0,
+      344,
+      4
+    ],
+    "icc_channel_names_in_fifo_order": [
+      "DRV",
+      "RFILE",
+      "NV",
+      "GUOM0",
+      "GUOM1",
+      "GUOM2",
+      "GUOM3",
+      "GUOM4",
+      "GUOM5",
+      "CSHELL",
+      "PANRPC",
+      "ACMAX",
+      "A-M",
+      "VT_VOIP",
+      "IPC_EXTEND",
+      "DYNAMIC"
+    ],
+    "baseline_nodes_preserved": 137,
+    "packet_engines": {
+      "ipf": {
+        "clock_index": 10,
+        "pericrg_gate_mask": 128
+      },
+      "psam": {
+        "clock_index": 11,
+        "pericrg_gate_mask": 256
+      }
+    },
+    "socp": {
+      "register_cells": [
+        0,
+        4278583296,
+        0,
+        4096
+      ],
+      "interrupt_cells": [
+        0,
+        219,
+        4
+      ],
+      "dst_chan_cfg": [
+        0,
+        10485760,
+        0,
+        0
+      ],
+      "clock_index": 12,
+      "pericrg_gate_offset": 16,
+      "pericrg_gate_mask": 268435456
+    },
+    "existing_node_delta": "Enable modem mailbox routes and optional modem clock outputs.",
+    "dtb_sha256": {
+      "reference": "04e0b247b1bc3ece9845afb0f2d3e420a9571d414868a89c473bee03bdb3a779",
+      "baseline": "324ec3884a3ac1d596209b127914360269080e4a0ed3f99eadd7e7e751bee31f",
+      "staged": "1a6b2fd59a2da5495ca7d63c7d8efe9c7e6a06bc7a9f406834f4350203504ce7"
+    }
+  }
+}

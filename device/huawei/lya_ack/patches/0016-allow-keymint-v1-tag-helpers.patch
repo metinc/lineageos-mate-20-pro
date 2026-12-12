@@ -1,0 +1,26 @@
+diff --git a/security/keymint/support/Android.bp b/security/keymint/support/Android.bp
+--- a/security/keymint/support/Android.bp
++++ b/security/keymint/support/Android.bp
+@@ -144,3 +144,9 @@
+         "libkeymaster_portable",
+     ],
+ }
++
++cc_library_headers {
++    name: "liblya_keymint_v1_support_headers",
++    vendor_available: true,
++    export_include_dirs: ["include"],
++}
+diff --git a/security/keymint/support/include/keymint_support/keymint_tags.h b/security/keymint/support/include/keymint_support/keymint_tags.h
+--- a/security/keymint/support/include/keymint_support/keymint_tags.h
++++ b/security/keymint/support/include/keymint_support/keymint_tags.h
+@@ -79,7 +79,9 @@
+ DECLARE_TYPED_TAG(ATTESTATION_ID_BRAND);
+ DECLARE_TYPED_TAG(ATTESTATION_ID_DEVICE);
+ DECLARE_TYPED_TAG(ATTESTATION_ID_IMEI);
++#ifndef LYA_KEYMINT_V1
+ DECLARE_TYPED_TAG(ATTESTATION_ID_SECOND_IMEI);
++#endif
+ DECLARE_TYPED_TAG(ATTESTATION_ID_MANUFACTURER);
+ DECLARE_TYPED_TAG(ATTESTATION_ID_MEID);
+ DECLARE_TYPED_TAG(ATTESTATION_ID_PRODUCT);

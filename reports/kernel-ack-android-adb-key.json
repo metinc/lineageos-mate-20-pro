@@ -1,0 +1,22 @@
+{
+  "status": "existing_trusted_public_key_prepared_not_device_tested",
+  "source_report": {
+    "path": "artifacts/ack-android-initramfs-3a918ad9f125/manifest.json",
+    "sha256": "55805183656e2e8660a9b97e669b2c91ca1f1386e0651dafe79abbd74ac9b252"
+  },
+  "source_archive": {
+    "path": "artifacts/ack-android-initramfs-3a918ad9f125/lya-android-initramfs.cpio",
+    "sha256": "3a918ad9f125ab3ecf7502e963940fe1913d2296558fb0198186e985e44b666a"
+  },
+  "public_key_sha256": "68e76bf7c60fdfa3afd822becf9d76bf2461ee5011df9d47e67b137a319038a6",
+  "bytes": 720,
+  "validated_rsa_payload_sha256": "8b790670cc4e513104a19b170f410f513a28c0352e66b36bce3b1635d67d8732",
+  "destination": "work/android/device/huawei/lya/ack/android-init/adb_keys.local.pub",
+  "mechanism": "PRODUCT_ADB_KEYS -> /product/etc/security/adb_keys -> /adb_keys",
+  "private_keys_read": false,
+  "new_key_generated": false,
+  "source_sha256": "5b26eade9aeb18ad8ddc49f1add2a62e367dba1a1a4f1bed06e59a072097d02b",
+  "limits": [
+    "A new system image and an authenticated Android ADB device test remain required."
+  ]
+}

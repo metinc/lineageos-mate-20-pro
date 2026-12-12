@@ -1,0 +1,13 @@
+diff --git a/src/com/android/settings/network/SubscriptionsPreferenceController.java b/src/com/android/settings/network/SubscriptionsPreferenceController.java
+--- a/src/com/android/settings/network/SubscriptionsPreferenceController.java
++++ b/src/com/android/settings/network/SubscriptionsPreferenceController.java
+@@ -435,7 +435,8 @@ public class SubscriptionsPreferenceController extends BasePreferenceController
+     @Override
+     public boolean isAvailable() {
+         if (mSubscriptionsListener.isAirplaneModeOn()
+-                && (!mWifiManager.isWifiEnabled() || !isCarrierNetworkActive())) {
++                && (mWifiManager == null || !mWifiManager.isWifiEnabled()
++                        || !isCarrierNetworkActive())) {
+             return false;
+         }
+         List<SubscriptionInfo> subInfoList =

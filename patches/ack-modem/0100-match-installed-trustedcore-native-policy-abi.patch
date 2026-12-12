@@ -1,0 +1,59 @@
+--- a/drivers/hisi/tzdriver/core/agent.c
++++ b/drivers/hisi/tzdriver/core/agent.c
+@@ -16,6 +16,7 @@
+  */
+ #include "agent.h"
+ #include <linux/anon_inodes.h>
++#include <linux/unaligned.h>
+ #include <linux/sched.h>
+ #include <linux/list.h>
+ #include <linux/mutex.h>
+@@ -49,7 +50,8 @@
+ #include "ko_adapt.h"
+ #include "lya-trustedcore-exchange.h"
+ 
+-#define HASH_FILE_MAX_SIZE         (16 * 1024)
++/* The installed LYA driver limits native policy to 8 KiB. */
++#define HASH_FILE_MAX_SIZE         (8 * 1024)
+ #define AGENT_BUFF_SIZE            (4 * 1024)
+ #define AGENT_MAX                  32
+ #define MAX_PATH_SIZE              512
+@@ -234,8 +236,8 @@
+ 		return -EFAULT;
+ 	}
+ 
+-	if (*buf_len > HASH_FILE_MAX_SIZE) {
+-		tloge("ERROR: file size[0x%x] too big\n", *buf_len);
++	if (*buf_len < sizeof(*buf_len) || *buf_len > HASH_FILE_MAX_SIZE) {
++		tloge("invalid native policy size %#x\n", *buf_len);
+ 		return -EFAULT;
+ 	}
+ 
+@@ -260,10 +262,10 @@
+ 	smc_cmd->operation_phys = virt_to_phys(&mb_pack->operation);
+ 	smc_cmd->operation_h_phys = virt_to_phys(&mb_pack->operation) >>
+ 		ADDR_TRANS_NUM;
+-	if (tc_ns_submit_mailbox_command(smc_cmd, mb_pack, TC_NS_MAILBOX_ONCE)) {
+-		ret = -EPERM;
+-		tloge("set native hash failed\n");
+-	}
++	ret = tc_ns_submit_mailbox_command(smc_cmd, mb_pack, TC_NS_MAILBOX_ONCE);
++	if (ret)
++		tloge("set native hash failed: result %#x origin %#x\n",
++			(u32)ret, smc_cmd->err_origin);
+ 
+ 	return ret;
+ }
+@@ -298,6 +300,12 @@
+ 		tloge("copy from user failed\n");
+ 		mailbox_free(buf_to_tee);
+ 		return -EFAULT;
++	}
++
++	/* The size used to bound the mailbox copy must match its header. */
++	if (get_unaligned_le32(buf_to_tee) != buf_len) {
++		mailbox_free(buf_to_tee);
++		return -EINVAL;
+ 	}
+ 
+ 	mb_pack = mailbox_alloc_cmd_pack();

@@ -1,0 +1,227 @@
+{
+  "matched_wait_parents": 48,
+  "matched_late_child_jobs": 48,
+  "contexts": {
+    "25": 48
+  },
+  "queue_to_run": {
+    "count": 48,
+    "median_ms": 46.953,
+    "p90_ms": 47.117
+  },
+  "run_to_done": {
+    "count": 48,
+    "median_ms": 5.861,
+    "p90_ms": 5.87
+  },
+  "queue_to_done": {
+    "count": 48,
+    "median_ms": 52.812,
+    "p90_ms": 52.982
+  },
+  "wait": {
+    "count": 48,
+    "median_ms": 5.998,
+    "p90_ms": 6.037
+  },
+  "jobs_with_unschedulable_event": 48,
+  "jobs_with_gpu_predecessor": 48,
+  "gpu_predecessor_queue_to_run": {
+    "count": 91,
+    "median_ms": 46.819,
+    "p90_ms": 47.034
+  },
+  "gpu_predecessor_run_to_done": {
+    "count": 91,
+    "median_ms": 0.265,
+    "p90_ms": 5.866
+  },
+  "jobs_with_predecessor_crtc_signal": 0,
+  "predecessor_crtc_signal_to_run": {
+    "count": 0
+  },
+  "jobs_with_lya_dss_signal_during_queue": 46,
+  "lya_dss_queue_to_signal": {
+    "count": 46,
+    "median_ms": 46.676,
+    "p90_ms": 46.819
+  },
+  "lya_dss_signal_to_job_run": {
+    "count": 46,
+    "median_ms": 0.286,
+    "p90_ms": 0.302
+  },
+  "first_three_jobs": [
+    {
+      "context": 25,
+      "seqno": 719,
+      "queue_to_run_ms": 0.799,
+      "run_to_done_ms": 7.063,
+      "queue_to_done_ms": 7.862,
+      "wait_ms": 6.982,
+      "observed_dependency_signals": [
+        {
+          "context": 27,
+          "seqno": 712,
+          "driver": "drm_sched",
+          "timeline": "pan_js",
+          "queue_to_signal_ms": 0.781,
+          "signal_to_run_ms": 0.018
+        }
+      ],
+      "gpu_predecessors": [
+        {
+          "context": 27,
+          "seqno": 712,
+          "queue_to_run_ms": 0.026,
+          "run_to_done_ms": 0.795,
+          "observed_dependency_signals": []
+        }
+      ],
+      "unschedulable_events": 1
+    },
+    {
+      "context": 25,
+      "seqno": 720,
+      "queue_to_run_ms": 10.966,
+      "run_to_done_ms": 5.89,
+      "queue_to_done_ms": 16.856,
+      "wait_ms": 6.088,
+      "observed_dependency_signals": [
+        {
+          "context": 27,
+          "seqno": 713,
+          "driver": "drm_sched",
+          "timeline": "pan_js",
+          "queue_to_signal_ms": 10.954,
+          "signal_to_run_ms": 0.012
+        },
+        {
+          "context": 1490,
+          "seqno": 1,
+          "driver": "lya-dss",
+          "timeline": "lya-scanout",
+          "queue_to_signal_ms": 10.658,
+          "signal_to_run_ms": 0.308
+        }
+      ],
+      "gpu_predecessors": [
+        {
+          "context": 27,
+          "seqno": 713,
+          "queue_to_run_ms": 10.769,
+          "run_to_done_ms": 0.237,
+          "observed_dependency_signals": [
+            {
+              "context": 1490,
+              "seqno": 1,
+              "driver": "lya-dss",
+              "timeline": "lya-scanout",
+              "queue_to_signal_ms": 10.711,
+              "signal_to_run_ms": 0.058
+            }
+          ]
+        }
+      ],
+      "unschedulable_events": 1
+    },
+    {
+      "context": 25,
+      "seqno": 721,
+      "queue_to_run_ms": 44.283,
+      "run_to_done_ms": 5.871,
+      "queue_to_done_ms": 50.154,
+      "wait_ms": 6.021,
+      "observed_dependency_signals": [
+        {
+          "context": 27,
+          "seqno": 714,
+          "driver": "drm_sched",
+          "timeline": "pan_js",
+          "queue_to_signal_ms": 44.266,
+          "signal_to_run_ms": 0.017
+        },
+        {
+          "context": 25,
+          "seqno": 720,
+          "driver": "drm_sched",
+          "timeline": "pan_js",
+          "queue_to_signal_ms": 1.705,
+          "signal_to_run_ms": 42.578
+        },
+        {
+          "context": 1493,
+          "seqno": 1,
+          "driver": "lya-dss",
+          "timeline": "lya-scanout",
+          "queue_to_signal_ms": 43.994,
+          "signal_to_run_ms": 0.289
+        }
+      ],
+      "gpu_predecessors": [
+        {
+          "context": 27,
+          "seqno": 714,
+          "queue_to_run_ms": 44.063,
+          "run_to_done_ms": 0.25,
+          "observed_dependency_signals": [
+            {
+              "context": 25,
+              "seqno": 720,
+              "driver": "drm_sched",
+              "timeline": "pan_js",
+              "queue_to_signal_ms": 1.754,
+              "signal_to_run_ms": 42.309
+            },
+            {
+              "context": 1493,
+              "seqno": 1,
+              "driver": "lya-dss",
+              "timeline": "lya-scanout",
+              "queue_to_signal_ms": 44.043,
+              "signal_to_run_ms": 0.02
+            }
+          ]
+        },
+        {
+          "context": 25,
+          "seqno": 720,
+          "queue_to_run_ms": 10.966,
+          "run_to_done_ms": 5.89,
+          "observed_dependency_signals": [
+            {
+              "context": 27,
+              "seqno": 713,
+              "driver": "drm_sched",
+              "timeline": "pan_js",
+              "queue_to_signal_ms": 10.954,
+              "signal_to_run_ms": 0.012
+            },
+            {
+              "context": 1490,
+              "seqno": 1,
+              "driver": "lya-dss",
+              "timeline": "lya-scanout",
+              "queue_to_signal_ms": 10.658,
+              "signal_to_run_ms": 0.308
+            }
+          ]
+        }
+      ],
+      "unschedulable_events": 1
+    }
+  ],
+  "limits": [
+    "Run-to-done includes scheduler, driver and interrupt handling, not only physical GPU execution.",
+    "The last observed child is selected from captured signals; earlier unobserved events are possible.",
+    "Same-worker wait-to-arm association is temporal and lacks a shared DRM atomic-state ID.",
+    "The display trace uses truncated 32-bit fence IDs; wraparound could cause collisions.",
+    "Dependency signals seen during the queue interval do not prove which dependency is critical or when omitted dependencies were signaled.",
+    "One short synthetic scroll with tracing overhead; no DMA-retirement proof."
+  ],
+  "max_arm_gap_ms": 12.0,
+  "source": "work/kernel-ack-6.18/keymint-test-v126-device/android-trace-global.txt",
+  "sha256": "4e54a152e02fd91cc33b5882437c3bc8fba936802e85e515fb9a15ffaf273bbd",
+  "clock_source": "work/kernel-ack-6.18/keymint-test-v126-device/android-trace-clock.txt",
+  "clock_sha256": "f540e4c5a5dd1a65fe5965b5dd0ad6b6f40bd8366f6b46534b4c1185667de80f"
+}

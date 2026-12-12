@@ -1,0 +1,67 @@
+{
+  "timestamp_utc": "2026-11-15T15:11:08.084417+00:00",
+  "mode": "check",
+  "status": "validated",
+  "projects": {
+    "external/minigbm": {
+      "upstream_head": "ce79bbee67b3e2ea7abb110e1415e9ceceaa6471",
+      "unrelated_dirty_paths_preserved": []
+    },
+    "external/drm_hwcomposer": {
+      "upstream_head": "87daba89b05fabc7f1e9316e3f283f19fd0c45cd",
+      "unrelated_dirty_paths_preserved": []
+    }
+  },
+  "results": [
+    {
+      "project": "external/minigbm",
+      "file": "001-minigbm-lya-linear-backend.patch",
+      "sha256": "e4aafcbde9115c23ca19be787247f2268b555a6b2988d5870de8ebf70fc711bd",
+      "upstream_head": "ce79bbee67b3e2ea7abb110e1415e9ceceaa6471",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "external/minigbm",
+      "file": "002-minigbm-release-lya-allocator-master.patch",
+      "sha256": "bdb6c3f027d1c22cbcf1d78c5d1c86aff9661f218660aec2fa6d7673f45af768",
+      "upstream_head": "ce79bbee67b3e2ea7abb110e1415e9ceceaa6471",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "external/minigbm",
+      "file": "003-minigbm-select-display-driver.patch",
+      "sha256": "e7ccb1f29b815cdd343f534733fae7a518c4fd561a4447b65b739cd15cd78296",
+      "upstream_head": "ce79bbee67b3e2ea7abb110e1415e9ceceaa6471",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "external/drm_hwcomposer",
+      "file": "004-composer-select-display-driver.patch",
+      "sha256": "d12d7b7ff23a369250d83122fb8531f97cdd2637895f6c529c8186a025c058eb",
+      "upstream_head": "87daba89b05fabc7f1e9316e3f283f19fd0c45cd",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "external/drm_hwcomposer",
+      "file": "005-composer-force-client.patch",
+      "sha256": "910402c491268f3e3df518bbcb0f0dc5f674e50d5fa5f90193e803744307eea7",
+      "upstream_head": "87daba89b05fabc7f1e9316e3f283f19fd0c45cd",
+      "action": "already-applied",
+      "applied": true
+    },
+    {
+      "project": "external/drm_hwcomposer",
+      "file": "006-composer-select-client-planner.patch",
+      "sha256": "bce54e2ee17085bc2237768de8c8201214624c6833312a7138e05b761312c803",
+      "upstream_head": "87daba89b05fabc7f1e9316e3f283f19fd0c45cd",
+      "action": "already-applied",
+      "applied": true
+    }
+  ],
+  "compilation": "not-run",
+  "boot_test": "not-run"
+}

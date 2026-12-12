@@ -1,0 +1,71 @@
+{
+  "boot_id": "a20bbae2-7f8e-423b-bc93-3231046ef6be",
+  "kernel_build_id": "a910b1ccec5c30cc4c468561b936c9fec40644ab",
+  "kernel_sha256": "52008ee19f1dad653436993100d4afa4d31ffd2a907a990165f82aea8df6d296",
+  "status": "normal_build_screen_off_usb_charging_without_shell_wakelock_verified",
+  "shell_wakelock_used": false,
+  "real_s2idle_charging_tested": false,
+  "diagnostic_thermal_emulation": false,
+  "taint": 0,
+  "samples": 46,
+  "last30_mean_current_into_battery_ua": 86058.2,
+  "raw_counter_net_gain": 1543397,
+  "suspend_success_before": 0,
+  "suspend_success_after": 0,
+  "inhibit_releases_monitor": true,
+  "auto_recovers_monitor_and_charging": true,
+  "restored": {
+    "sample": {
+      "valid": 1,
+      "sequence": 40,
+      "capacity": 94,
+      "voltage_uv": 4273808,
+      "current_out_ua": -34983,
+      "average_out_ua": -34983,
+      "temperature_decic": 313,
+      "nominal_fcc_uah": 4070000,
+      "remaining_uah": 3658176,
+      "unusable_uah": 48840,
+      "full_uah": 3882825,
+      "status": 1,
+      "health": 1,
+      "online": 1,
+      "phase": 1,
+      "control_enabled": 1,
+      "control_faulted": 0,
+      "control_current_ma": 400,
+      "monitor_awake": 1,
+      "eoc_armed": 0,
+      "eoc_qualifying": 0
+    },
+    "registers": {
+      "revision": 512,
+      "input_code": 2,
+      "charge_enabled": 1,
+      "charge_ma": 400,
+      "voltage_mv": 4400,
+      "termination_enabled": 0,
+      "watchdog_code": 2,
+      "hiz": 0
+    },
+    "coul": {
+      "voltage_uv": 4273808,
+      "current_out_ua": -34983,
+      "voltage_raw": 5528369,
+      "current_raw": 16772610,
+      "cc_in_raw": 1097344205,
+      "cc_out_raw": 1592579233,
+      "saved_soc_raw": 221
+    },
+    "brightness": 0,
+    "suspend_success": 0,
+    "suspend_fail": 0
+  },
+  "probe_sha256": "5f650a2054c0386b9a5ffbcf115d901a936f396e2f642bfd5d1d93ae3500b394",
+  "evidence": {
+    "work/ack-charger-eoc-v1/screen-off/screen-off-power.txt": "ed5122103847e202a678cf7d42678144db5f90bb872c72e6c227ae9dcb3f7b6a",
+    "work/ack-charger-eoc-v1/screen-off/shell-wakelocks-before.txt": "3e15a16f43da30460363b0265256d5f07fc7c64011fda22316a9b079a08b95f0",
+    "work/ack-charger-eoc-v1/screen-off/samples.jsonl": "0e218234c1a2e9d476de04e342c5fe35550c801348b69f972df6ac53646eedd9",
+    "work/ack-charger-eoc-v1/screen-off/shell-wakelocks-after.txt": "3e15a16f43da30460363b0265256d5f07fc7c64011fda22316a9b079a08b95f0"
+  }
+}

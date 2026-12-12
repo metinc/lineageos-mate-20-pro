@@ -1,0 +1,947 @@
+--- a/drivers/hisi/modem/tafnew/acore/at/src/AtCmdPacketProc.c
++++ b/drivers/hisi/modem/tafnew/acore/at/src/AtCmdPacketProc.c
+@@ -69,7 +69,7 @@
+ *****************************************************************************/
+ 
+ 
+-AT_APP_CONN_STATE_ENUM_U32 AT_AppConvertPdpStateToConnStatus(
++static AT_APP_CONN_STATE_ENUM_U32 AT_AppConvertPdpStateToConnStatus(
+     AT_PDP_STATE_ENUM_U8                enPdpState
+ )
+ {
+@@ -96,7 +96,7 @@
+ }
+ 
+ 
+-AT_APP_CONN_STATE_ENUM_U32 AT_GetAppConnStatus(
++static AT_APP_CONN_STATE_ENUM_U32 AT_GetAppConnStatus(
+     AT_PS_CALL_ENTITY_STRU             *pstPsCallEntity,
+     TAF_PDP_TYPE_ENUM_UINT8             enPdpType
+ )
+@@ -140,7 +140,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_SetChdataPara_AppUser(VOS_UINT8 ucIndex)
++static VOS_UINT32 AT_SetChdataPara_AppUser(VOS_UINT8 ucIndex)
+ {
+ 
+     AT_MODEM_PS_CTX_STRU               *pstPsModemCtx   = VOS_NULL_PTR;
+@@ -259,7 +259,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_QryChdataPara_AppUser(TAF_UINT8 ucIndex)
++static VOS_UINT32 AT_QryChdataPara_AppUser(TAF_UINT8 ucIndex)
+ {
+     VOS_UINT8                           ucLoop;
+     VOS_UINT8                           ucNum;
+@@ -378,7 +378,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_PS_ReportDhcp(VOS_UINT8 ucIndex)
++static VOS_UINT32 AT_PS_ReportDhcp(VOS_UINT8 ucIndex)
+ {
+     AT_PS_CALL_ENTITY_STRU             *pstCallEntity = VOS_NULL_PTR;
+     AT_DHCP_PARA_STRU                   stDhcpConfig;
+@@ -521,7 +521,7 @@
+ 
+ #if (FEATURE_ON == FEATURE_IPV6)
+ 
+-VOS_UINT32 AT_PS_ReportDhcpv6(TAF_UINT8 ucIndex)
++static VOS_UINT32 AT_PS_ReportDhcpv6(TAF_UINT8 ucIndex)
+ {
+     AT_PS_CALL_ENTITY_STRU             *pstCallEntity = VOS_NULL_PTR;
+     AT_DISPLAY_RATE_STRU                stSpeed;
+@@ -741,7 +741,7 @@
+     return AT_OK;
+ }
+ 
+-VOS_UINT32 AT_PS_ReportApraInfo(TAF_UINT8 ucIndex)
++static VOS_UINT32 AT_PS_ReportApraInfo(TAF_UINT8 ucIndex)
+ {
+     VOS_UINT16                          usLength;
+     VOS_UINT8                           aucIpv6AddrStr[TAF_MAX_IPV6_ADDR_COLON_STR_LEN];
+@@ -996,7 +996,7 @@
+ 
+ 
+ 
+-VOS_UINT32 AT_PS_ReportLanAddr(VOS_UINT8 ucIndex)
++static VOS_UINT32 AT_PS_ReportLanAddr(VOS_UINT8 ucIndex)
+ {
+     VOS_UINT8                           ucCallId;
+     AT_PS_CALL_ENTITY_STRU             *pstPsCallEntity = VOS_NULL_PTR;
+@@ -1164,7 +1164,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_PS_ReportIPv6TempAddr(VOS_UINT8 ucIndex)
++static VOS_UINT32 AT_PS_ReportIPv6TempAddr(VOS_UINT8 ucIndex)
+ {
+     AT_PS_CALL_ENTITY_STRU             *pstCallEntity = VOS_NULL_PTR;
+     VOS_UINT8                           aucIpv6AddrStr[TAF_MAX_IPV6_ADDR_COLON_STR_LEN];
+@@ -1335,7 +1335,7 @@
+ #endif
+ 
+ 
+-VOS_UINT32 AT_PS_ReportConnSt(VOS_UINT8 ucIndex)
++static VOS_UINT32 AT_PS_ReportConnSt(VOS_UINT8 ucIndex)
+ {
+     VOS_UINT8                           ucCallId;
+     AT_PS_CALL_ENTITY_STRU             *pstPsCallEntity = VOS_NULL_PTR;
+--- a/drivers/hisi/modem/tafnew/acore/at/src/AtCmdSimProc.c
++++ b/drivers/hisi/modem/tafnew/acore/at/src/AtCmdSimProc.c
+@@ -79,7 +79,7 @@
+ *****************************************************************************/
+ 
+ 
+-VOS_UINT32 At_IsSimSlotAllowed(
++static VOS_UINT32 At_IsSimSlotAllowed(
+     VOS_UINT32                          ulModem0Slot,
+     VOS_UINT32                          ulModem1Slot,
+     VOS_UINT32                          ulModem2Slot
+@@ -413,7 +413,7 @@
+ }
+ 
+ 
+-VOS_VOID At_ClearPIN(VOS_UINT8 *pucMem, VOS_UINT8 ucLen)
++static VOS_VOID At_ClearPIN(VOS_UINT8 *pucMem, VOS_UINT8 ucLen)
+ {
+     VOS_UINT32                          i;
+ 
+@@ -1382,7 +1382,7 @@
+ #endif
+ 
+ 
+-TAF_UINT32 At_CrlaFilePathCheck(
++static TAF_UINT32 At_CrlaFilePathCheck(
+     TAF_UINT32                          ulEfId,
+     TAF_UINT8                          *pucFilePath,
+     TAF_UINT16                         *pusPathLen)
+@@ -1459,7 +1459,7 @@
+ }
+ 
+ 
+-TAF_UINT32 At_CrlaApduParaCheck(VOS_VOID)
++static TAF_UINT32 At_CrlaApduParaCheck(VOS_VOID)
+ {
+     TAF_UINT16                          usFileTag;
+ 
+@@ -1515,7 +1515,7 @@
+ }
+ 
+ 
+-TAF_UINT32 At_CrlaFilePathParse(
++static TAF_UINT32 At_CrlaFilePathParse(
+     SI_PIH_CRLA_STRU                   *pstCommand
+ )
+ {
+@@ -1566,7 +1566,7 @@
+ }
+ 
+ 
+-TAF_UINT32 At_CrlaParaStatusCheck(
++static TAF_UINT32 At_CrlaParaStatusCheck(
+     SI_PIH_CRLA_STRU                   *pstCommand
+ )
+ {
+@@ -1590,7 +1590,7 @@
+ }
+ 
+ 
+-TAF_UINT32 At_CrlaParaReadBinaryCheck(
++static TAF_UINT32 At_CrlaParaReadBinaryCheck(
+     SI_PIH_CRLA_STRU                   *pstCommand
+ )
+ {
+@@ -1606,7 +1606,7 @@
+ }
+ 
+ 
+-TAF_UINT32 At_CrlaParaReadRecordCheck(
++static TAF_UINT32 At_CrlaParaReadRecordCheck(
+     SI_PIH_CRLA_STRU                   *pstCommand
+ )
+ {
+@@ -1622,7 +1622,7 @@
+ }
+ 
+ 
+-VOS_UINT32 At_CrlaParaGetRspCheck(
++static VOS_UINT32 At_CrlaParaGetRspCheck(
+     SI_PIH_CRLA_STRU                   *pstCommand
+ )
+ {
+@@ -1646,7 +1646,7 @@
+ }
+ 
+ 
+-VOS_UINT32 At_CrlaParaUpdateBinaryCheck(
++static VOS_UINT32 At_CrlaParaUpdateBinaryCheck(
+     SI_PIH_CRLA_STRU                       *pstCommand
+ )
+ {
+@@ -1698,7 +1698,7 @@
+ }
+ 
+ 
+-VOS_UINT32 At_CrlaParaUpdateRecordCheck (
++static VOS_UINT32 At_CrlaParaUpdateRecordCheck (
+     SI_PIH_CRLA_STRU                   *pstCommand
+ )
+ {
+@@ -1752,7 +1752,7 @@
+ }
+ 
+ 
+-VOS_UINT32 At_CrlaParaSearchRecordCheck (
++static VOS_UINT32 At_CrlaParaSearchRecordCheck (
+     SI_PIH_CRLA_STRU                   *pstCommand)
+ {
+     /* Search Record命令至少要有8个参数 */
+@@ -1981,7 +1981,7 @@
+ 
+ #if (FEATURE_ON == FEATURE_UE_MODE_CDMA)
+ 
+-TAF_UINT32 AT_SetPrfApp(
++static TAF_UINT32 AT_SetPrfApp(
+     AT_CARDAPP_ENUM_UINT32              enCardApp,
+     USIMM_NV_CARDAPP_ENUM_UINT32        enCardAPP,
+     MODEM_ID_ENUM_UINT16                enModemId)
+@@ -2215,7 +2215,7 @@
+ }
+ 
+ 
+-TAF_UINT32 AT_SetUiccPrfApp(
++static TAF_UINT32 AT_SetUiccPrfApp(
+     AT_CARDAPP_ENUM_UINT32              enCardApp,
+     USIMM_NV_CARDAPP_ENUM_UINT32        enCardAPP,
+     MODEM_ID_ENUM_UINT16                enModemId)
+--- a/drivers/hisi/modem/tafnew/acore/at/src/ATCmdProc.c
++++ b/drivers/hisi/modem/tafnew/acore/at/src/ATCmdProc.c
+@@ -902,6 +902,10 @@
+ 
+ VOS_UINT16 AT_ReportSysCfgExTestCmdResult(
+     VOS_UINT8                           ucIndex
++);
++
++VOS_UINT16 AT_ReportSysCfgExTestCmdResult(
++    VOS_UINT8                           ucIndex
+ )
+ {
+ 
+@@ -1053,6 +1057,8 @@
+ }
+ 
+ 
++TAF_UINT32 At_ScanResetCmd( TAF_UINT8 *pData, TAF_UINT16 *pLen);
++
+ TAF_UINT32 At_ScanResetCmd( TAF_UINT8 *pData, TAF_UINT16 *pLen)
+ {
+     TAF_UINT8  *pSearch = TAF_NULL_PTR;
+@@ -1086,6 +1092,10 @@
+ }
+ 
+ 
++
++MN_MSG_SEND_PARM_STRU * At_GetDirectSendMsgMem(
++    TAF_VOID
++);
+ 
+ MN_MSG_SEND_PARM_STRU * At_GetDirectSendMsgMem(
+     TAF_VOID
+@@ -1107,12 +1117,20 @@
+ 
+ MN_MSG_RAW_TS_DATA_STRU *At_GetLongMsgSegMem(
+     TAF_VOID
++);
++
++MN_MSG_RAW_TS_DATA_STRU *At_GetLongMsgSegMem(
++    TAF_VOID
+ )
+ {
+     TAF_MEM_SET_S(g_astAtMsgRawTsData, sizeof(g_astAtMsgRawTsData), 0x00, (sizeof(MN_MSG_RAW_TS_DATA_STRU)*AT_MSG_MAX_MSG_SEGMENT_NUM));
+     return g_astAtMsgRawTsData;
+ }
+ 
++
++MN_MSG_WRITE_PARM_STRU * At_GetWriteMsgMem(
++    TAF_VOID
++);
+ 
+ MN_MSG_WRITE_PARM_STRU * At_GetWriteMsgMem(
+     TAF_VOID
+@@ -1133,7 +1151,7 @@
+ 
+ 
+ 
+-TAF_UINT32  At_SendPduMsgOrCmd(
++static TAF_UINT32  At_SendPduMsgOrCmd(
+     TAF_UINT8                           ucIndex,
+     TAF_UINT8                           *pData,
+     TAF_UINT32                          ulLen
+@@ -1266,6 +1284,12 @@
+     TAF_UINT8                           ucIndex,
+     TAF_UINT8                           *pData,
+     TAF_UINT32                          ulLen
++);
++
++TAF_UINT32  At_SendPduMsgAck(
++    TAF_UINT8                           ucIndex,
++    TAF_UINT8                           *pData,
++    TAF_UINT32                          ulLen
+ )
+ {
+     MN_MSG_SEND_ACK_PARM_STRU           *pstAckParm;
+@@ -1329,7 +1353,7 @@
+ 
+ 
+ 
+-VOS_UINT32  At_WritePduMsgToMem(
++static VOS_UINT32  At_WritePduMsgToMem(
+     TAF_UINT8                           ucIndex,
+     TAF_UINT8                           *pData,
+     TAF_UINT32                          ulLen
+@@ -1482,6 +1506,12 @@
+     VOS_UINT8                          *pucPdu,
+     VOS_UINT32                          ulLen,
+     VOS_UINT32                         *pulInvalidCharLength
++);
++
++VOS_VOID AT_GetInvalidCharLengthForSms(
++    VOS_UINT8                          *pucPdu,
++    VOS_UINT32                          ulLen,
++    VOS_UINT32                         *pulInvalidCharLength
+ )
+ {
+     VOS_UINT32                          ulLoop;
+@@ -1506,6 +1536,11 @@
+     return;
+ }
+ 
++
++VOS_UINT32 AT_ProcAbnormalPdu(
++    VOS_UINT8                          *pucPdu,
++    VOS_UINT32                          ulLen
++);
+ 
+ VOS_UINT32 AT_ProcAbnormalPdu(
+     VOS_UINT8                          *pucPdu,
+@@ -1534,6 +1569,8 @@
+ }
+ 
+ 
++TAF_UINT32 At_SmsPduProc ( TAF_UINT8 ucIndex, TAF_UINT8 *pData, TAF_UINT16 usLen);
++
+ TAF_UINT32 At_SmsPduProc ( TAF_UINT8 ucIndex, TAF_UINT8 *pData, TAF_UINT16 usLen)
+ {
+     VOS_UINT32                          ulInvalidCharLength;
+@@ -1582,7 +1619,7 @@
+ }
+ 
+ 
+-VOS_UINT32 At_EncodeTextMsgTpUd(
++static VOS_UINT32 At_EncodeTextMsgTpUd(
+     VOS_UINT8                           ucIndex,
+     MN_MSG_MSG_CODING_ENUM_U8           enMsgCoding,
+     MN_MSG_USER_DATA_STRU              *pstUserData
+@@ -1633,7 +1670,7 @@
+ }
+ 
+ 
+-TAF_UINT32  At_SendTextMsgOrCmd(
++static TAF_UINT32  At_SendTextMsgOrCmd(
+     TAF_UINT8                           ucIndex
+ )
+ {
+@@ -1778,7 +1815,7 @@
+ }
+ 
+ 
+-TAF_UINT32  At_WriteTextMsgToMem(
++static TAF_UINT32  At_WriteTextMsgToMem(
+     TAF_UINT8                           ucIndex
+ )
+ {
+@@ -1922,6 +1959,8 @@
+     return ulRet;
+ }
+ 
++
++TAF_UINT32 At_SmsTextProc ( TAF_UINT8 ucIndex, TAF_UINT8 *pData, TAF_UINT16 usLen);
+ 
+ TAF_UINT32 At_SmsTextProc ( TAF_UINT8 ucIndex, TAF_UINT8 *pData, TAF_UINT16 usLen)
+ {
+@@ -2040,6 +2079,13 @@
+     VOS_UINT16                          usLen,
+     AT_PARSE_PARA_TYPE_STRU             *pstParalist,
+     VOS_UINT32                          ulParaCnt
++);
++
++VOS_UINT32 At_ParseSimLockPara(
++    VOS_UINT8                           *pucData,
++    VOS_UINT16                          usLen,
++    AT_PARSE_PARA_TYPE_STRU             *pstParalist,
++    VOS_UINT32                          ulParaCnt
+ )
+ {
+     VOS_UINT8                           *pucParaStart;
+@@ -2098,6 +2144,12 @@
+     return AT_SUCCESS;
+ 
+ }
++
++VOS_UINT32 At_DispatchSimlockCmd(
++    VOS_UINT8                           ucIndex,
++    VOS_UINT32                          ulParaCnt,
++    AT_PARSE_PARA_TYPE_STRU             *pstParalist
++);
+ 
+ VOS_UINT32 At_DispatchSimlockCmd(
+     VOS_UINT8                           ucIndex,
+@@ -3225,7 +3277,7 @@
+     return 0;
+ }
+ 
+-VOS_VOID At_InterTimerOutProc(
++static VOS_VOID At_InterTimerOutProc(
+     VOS_UINT8                           ucIndex
+ )
+ {
+@@ -3387,7 +3439,7 @@
+     Author      : ---
+     Modification: Created function
+ *****************************************************************************/
+-TAF_UINT32 At_MatchCmdName (TAF_UINT16 ucIndex,TAF_UINT32 CmdType)
++static TAF_UINT32 At_MatchCmdName (TAF_UINT16 ucIndex,TAF_UINT32 CmdType)
+ {
+     /*  */
+     return AT_FAILURE;
+@@ -3488,7 +3540,7 @@
+ }
+ 
+ 
+-AT_PS_INTERNAL_TIMEOUT_FUNC AT_GetInternalTimeOutResultFunc(VOS_UINT32 ulInterTimerName)
++static AT_PS_INTERNAL_TIMEOUT_FUNC AT_GetInternalTimeOutResultFunc(VOS_UINT32 ulInterTimerName)
+ {
+     AT_PS_INTERNAL_TIMEOUT_RESULT_STRU *pstInterTimeoutFuncTblPtr = VOS_NULL_PTR;
+     AT_PS_INTERNAL_TIMEOUT_FUNC         pInterTimeoutFunc         = VOS_NULL_PTR;
+@@ -3762,6 +3814,8 @@
+ /*lint +e713 +e507 +e530*/
+ 
+ /*lint -e713 -e507 -e530*/
++
++TAF_INT32 At_sprintfUnsigned(TAF_INT32 MaxLength,TAF_CHAR *headaddr,TAF_CHAR *curraddr,const TAF_CHAR *fmt,...);
+ 
+ TAF_INT32 At_sprintfUnsigned(TAF_INT32 MaxLength,TAF_CHAR *headaddr,TAF_CHAR *curraddr,const TAF_CHAR *fmt,...)
+ {
+@@ -3992,6 +4046,8 @@
+ }
+ 
+ 
++VOS_VOID AT_RcvFuncReg(AT_PHY_PORT_ENUM_UINT32 ulPhyPort, CBTCPM_RCV_FUNC pRcvFunc);
++
+ VOS_VOID AT_RcvFuncReg(AT_PHY_PORT_ENUM_UINT32 ulPhyPort, CBTCPM_RCV_FUNC pRcvFunc)
+ {
+     /*check para*/
+--- a/drivers/hisi/modem/tafnew/acore/at/src/AtInputProc.c
++++ b/drivers/hisi/modem/tafnew/acore/at/src/AtInputProc.c
+@@ -192,6 +192,8 @@
+ }
+ 
+ 
++VOS_VOID AT_SetAts3Value(VOS_UINT8 ucValue);
++
+ VOS_VOID AT_SetAts3Value(VOS_UINT8 ucValue)
+ {
+     if (VOS_TRUE == g_ulAtUsbDebugFlag)
+@@ -203,7 +205,7 @@
+ }
+ 
+ 
+-VOS_VOID AT_CmdStreamEcho(
++static VOS_VOID AT_CmdStreamEcho(
+     VOS_UINT8                           ucIndex,
+     VOS_UINT8*                          pData,
+     VOS_UINT16                          usLen
+@@ -1518,6 +1520,8 @@
+ }
+ 
+ 
++VOS_VOID AT_SetUsbDebugFlag(VOS_UINT32 ulFlag);
++
+ VOS_VOID AT_SetUsbDebugFlag(VOS_UINT32 ulFlag)
+ {
+     g_ulAtUsbDebugFlag = ulFlag;
+@@ -3359,6 +3363,12 @@
+ }
+ 
+ 
++static VOS_UINT32 AT_RcvFromCpm(VOS_UINT8 *data, VOS_UINT32 length)
++{
++    return (VOS_UINT32)AT_RcvFromSock(data, length);
++}
++
++
+ VOS_INT32 AT_SockComEst(VOS_UINT8 ucPortNo)
+ {
+ 
+@@ -3388,7 +3398,7 @@
+     g_stParseContext[ucIndex].ucClientStatus = AT_FW_CLIENT_STATUS_READY;
+ 
+     /*向DMS注册从串口中获取数据的回调函数*/
+-    (VOS_VOID)mdrv_CPM_LogicRcvReg(CPM_AT_COMM,(CBTCPM_RCV_FUNC)AT_RcvFromSock);
++    mdrv_CPM_LogicRcvReg(CPM_AT_COMM, AT_RcvFromCpm);
+ 
+     return VOS_OK;
+ }
+@@ -3674,7 +3684,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_CheckPcuiCtrlConcurrent(
++static VOS_UINT32 AT_CheckPcuiCtrlConcurrent(
+     VOS_UINT8                           ucIndexOne,
+     VOS_UINT8                           ucIndexTwo
+ )
+@@ -3943,6 +3953,12 @@
+     VOS_UINT8                          *pucVirAddr,
+     VOS_UINT8                          *pucPhyAddr,
+     VOS_UINT32                          ulLength
++);
++
++VOS_UINT32 AT_SendPcui2DataFromOm(
++    VOS_UINT8                          *pucVirAddr,
++    VOS_UINT8                          *pucPhyAddr,
++    VOS_UINT32                          ulLength
+ )
+ {
+     if (AT_SUCCESS != At_SendData(AT_CLIENT_TAB_PCUI2_INDEX,
+@@ -3959,6 +3975,8 @@
+ }
+ 
+ 
++
++CBTCPM_SEND_FUNC AT_QuerySndFunc(AT_PHY_PORT_ENUM_UINT32 ulPhyPort);
+ 
+ CBTCPM_SEND_FUNC AT_QuerySndFunc(AT_PHY_PORT_ENUM_UINT32 ulPhyPort)
+ {
+@@ -4122,7 +4140,7 @@
+ }
+ 
+ 
+-VOS_INT AT_ProcCCpuResetBefore(VOS_VOID)
++static VOS_INT AT_ProcCCpuResetBefore(VOS_VOID)
+ {
+     AT_MSG_STRU                        *pstMsg = VOS_NULL_PTR;
+ 
+@@ -4185,7 +4203,7 @@
+ }
+ 
+ 
+-VOS_INT AT_ProcCCpuResetAfter(VOS_VOID)
++static VOS_INT AT_ProcCCpuResetAfter(VOS_VOID)
+ {
+     AT_MSG_STRU                        *pstMsg = VOS_NULL_PTR;
+ 
+--- a/drivers/hisi/modem/tafnew/acore/at/src/AtOutputProc.c
++++ b/drivers/hisi/modem/tafnew/acore/at/src/AtOutputProc.c
+@@ -49,6 +49,7 @@
+ /*****************************************************************************
+    1 头文件包含
+ *****************************************************************************/
++#include "AtCmdSupsProc.h"
+ #include "ATCmdProc.h"
+ #include "AtCheckFunc.h"
+ #include "AtParseCmd.h"
+@@ -819,7 +820,7 @@
+ }
+ 
+ 
+-VOS_VOID AT_SendBroadCastResultData(
++static VOS_VOID AT_SendBroadCastResultData(
+     VOS_UINT8                           ucIndex,
+     VOS_UINT8                          *pData,
+     VOS_UINT16                          usLen
+@@ -958,7 +959,7 @@
+ }
+ 
+ 
+-TAF_UINT32  At_JudgeCombineCmdSubSequentProcess(TAF_UINT8 ucIndex, TAF_UINT32 ReturnCode)
++static TAF_UINT32  At_JudgeCombineCmdSubSequentProcess(TAF_UINT8 ucIndex, TAF_UINT32 ReturnCode)
+ {
+     /* 判读是否有未处理完成的命令 */
+     if (g_stParseContext[ucIndex].stCombineCmdInfo.usTotalNum == 0)
+@@ -1066,7 +1067,7 @@
+ }
+ 
+ 
+-VOS_VOID AT_FormatAtCmdNotSupportResult(
++static VOS_VOID AT_FormatAtCmdNotSupportResult(
+     VOS_UINT8                           ucIndex,
+     AT_RRETURN_CODE_ENUM_UINT32         enReturnCode
+ )
+@@ -1113,7 +1114,7 @@
+ }
+ 
+ 
+-VOS_VOID AT_FormatAtTooManyParaResult(
++static VOS_VOID AT_FormatAtTooManyParaResult(
+     VOS_UINT8                           ucIndex,
+     AT_RRETURN_CODE_ENUM_UINT32         enReturnCode
+ )
+@@ -1161,7 +1162,7 @@
+ }
+ 
+ 
+-VOS_VOID AT_FormatAtAbortResult(
++static VOS_VOID AT_FormatAtAbortResult(
+     VOS_UINT8                           ucIndex,
+     AT_RRETURN_CODE_ENUM_UINT32         enReturnCode
+ )
+@@ -1214,7 +1215,7 @@
+ 
+ 
+ 
+-VOS_VOID At_ProcWaitSmsOrXmlInputReturnCode(
++static VOS_VOID At_ProcWaitSmsOrXmlInputReturnCode(
+     VOS_UINT16                         *pusLength,
+     VOS_UINT32                          ulReturnCodeIndex,
+     VOS_UINT8                           ucIndex
+@@ -1249,7 +1250,7 @@
+ }
+ 
+ 
+-VOS_UINT32 At_ProcCmeErrorReturnCodeAccordingToAtCmeeType(
++static VOS_UINT32 At_ProcCmeErrorReturnCodeAccordingToAtCmeeType(
+     VOS_UINT32                          ulReturnCodeIndex,
+     VOS_UINT16                         *pusLength
+ )
+@@ -1315,7 +1316,7 @@
+     return VOS_TRUE;
+ }
+ 
+-VOS_UINT32 At_ProcCmsErrorReturnCodeAccordingToAtCmeeType(
++static VOS_UINT32 At_ProcCmsErrorReturnCodeAccordingToAtCmeeType(
+     VOS_UINT32                          ulReturnCodeIndex,
+     VOS_UINT16                         *pusLength
+ )
+@@ -1384,7 +1385,7 @@
+ }
+ 
+ 
+-VOS_VOID At_SaveNvDialRateIndexAccordingToSubSysMode(
++static VOS_VOID At_SaveNvDialRateIndexAccordingToSubSysMode(
+     VOS_UINT8                           ucSubSysMode,
+     VOS_UINT32                         *pulNvDialRateIndex
+ )
+@@ -1421,7 +1422,7 @@
+ 
+ }
+ 
+-VOS_VOID At_AddDialRateToConnect(
++static VOS_VOID At_AddDialRateToConnect(
+     VOS_UINT8                           ucIndex,
+     VOS_UINT16                         *pusLength,
+     VOS_UINT8                          *pDataAt1
+@@ -1499,7 +1500,7 @@
+ }
+ 
+ 
+-VOS_VOID At_ProcReturnCodeAtConnect(
++static VOS_VOID At_ProcReturnCodeAtConnect(
+     VOS_UINT8                           ucIndex,
+     VOS_UINT16                         *pusLength,
+     VOS_UINT32                         *pulMdmMscFlg,
+@@ -1533,7 +1534,7 @@
+ }
+ 
+ 
+-VOS_VOID At_FinishAllCmdOrAbortSubCmd_AtVEntireType(
++static VOS_VOID At_FinishAllCmdOrAbortSubCmd_AtVEntireType(
+     VOS_UINT8                          *pDataAt1,
+     VOS_UINT32                          ulReturnCode,
+     VOS_UINT32                          ulReturnCodeIndex,
+@@ -1616,7 +1617,7 @@
+     AT_CheckProcBlockCmd();
+ }
+ 
+-VOS_VOID At_ContinueSubCmd_AtVentireType(
++static VOS_VOID At_ContinueSubCmd_AtVentireType(
+     VOS_UINT8                          *pDataAt1,
+     VOS_UINT16                          usLength,
+     VOS_UINT8                           ucIndex
+@@ -1636,7 +1637,7 @@
+ 
+ }
+ 
+-VOS_VOID At_FinishAllCmdOrAbortSubCmd_AtVBreviteType(
++static VOS_VOID At_FinishAllCmdOrAbortSubCmd_AtVBreviteType(
+     VOS_UINT8                          *pDataAt3,
+     VOS_UINT32                          ulReturnCode,
+     VOS_UINT32                          ulReturnCodeIndex,
+@@ -1715,7 +1716,7 @@
+     AT_CheckProcBlockCmd();
+ }
+ 
+-VOS_VOID At_ContinueSubCmd_AtVBreviteType(
++static VOS_VOID At_ContinueSubCmd_AtVBreviteType(
+     VOS_UINT8                          *pDataAt3,
+     VOS_UINT16                          usLength,
+     VOS_UINT8                           ucIndex
+@@ -1743,7 +1744,7 @@
+ }
+ 
+ 
+-VOS_UINT32 At_ProcReturnCode(
++static VOS_UINT32 At_ProcReturnCode(
+     VOS_UINT32                         *pulReturnCodeIndex,
+     VOS_UINT16                         *pusLength,
+     VOS_UINT32                          ulReturnCode,
+@@ -1939,7 +1940,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_GetDlRateDisplayIndex(
++static VOS_UINT32 AT_GetDlRateDisplayIndex(
+     VOS_UINT8                           ucWasCategory
+ )
+ {
+@@ -1977,7 +1978,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_GetR7DlRateDisplayIndex(
++static VOS_UINT32 AT_GetR7DlRateDisplayIndex(
+     VOS_UINT8                           ucWasCategory
+ )
+ {
+@@ -2023,7 +2024,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_GetR8DlRateDisplayIndex(
++static VOS_UINT32 AT_GetR8DlRateDisplayIndex(
+     VOS_UINT8                           ucWasCategory
+ )
+ {
+@@ -2073,7 +2074,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AT_GetR9DlRateDisplayIndex(
++static VOS_UINT32 AT_GetR9DlRateDisplayIndex(
+     VOS_UINT8                           ucWasCategory
+ )
+ {
+--- a/drivers/hisi/modem/tafnew/acore/at/src/AtParseCore.c
++++ b/drivers/hisi/modem/tafnew/acore/at/src/AtParseCore.c
+@@ -46,6 +46,7 @@
+ *
+ */
+ 
++#include "AtTestParaCmd.h"
+ #include "AtCheckFunc.h"
+ #include "ATCmdProc.h"
+ #include "AtCmdMsgProc.h"
+@@ -785,7 +786,7 @@
+ 
+ 
+ 
+-AT_RRETURN_CODE_ENUM_UINT32 atCmdDispatch (VOS_UINT8 ucIndex)
++static AT_RRETURN_CODE_ENUM_UINT32 atCmdDispatch (VOS_UINT8 ucIndex)
+ {
+     AT_RRETURN_CODE_ENUM_UINT32         ulResult = AT_FAILURE;
+     PFN_AT_FW_CMD_PROC pfnCmdProc = NULL;
+@@ -1291,7 +1292,7 @@
+ }
+ 
+ 
+-VOS_UINT32  AT_DiscardInvalidChar(VOS_UINT8* pucData, VOS_UINT16 *pusLen)
++static VOS_UINT32  AT_DiscardInvalidChar(VOS_UINT8* pucData, VOS_UINT16 *pusLen)
+ {
+     VOS_UINT16                          i;
+     VOS_UINT16                          usLen;
+@@ -1370,7 +1371,7 @@
+     return ERR_MSP_SUCCESS;
+ }
+ 
+-VOS_BOOL CheckAnyCharCmdName(VOS_UINT8 *pData, VOS_UINT16* pusLen, VOS_UINT8 *plName, VOS_UINT8 *pbName)
++static VOS_BOOL CheckAnyCharCmdName(VOS_UINT8 *pData, VOS_UINT16* pusLen, VOS_UINT8 *plName, VOS_UINT8 *pbName)
+ {
+     VOS_UINT16 i;
+     VOS_UINT8  bFound   = 0;      /* check if found string ANY CHAR CMD */
+@@ -1412,7 +1413,7 @@
+ }
+ 
+ 
+-VOS_UINT32 AnyCharCmdParse(VOS_UINT8* pData, VOS_UINT16 usLen, VOS_UINT8* pName)
++static VOS_UINT32 AnyCharCmdParse(VOS_UINT8* pData, VOS_UINT16 usLen, VOS_UINT8* pName)
+ {
+     VOS_UINT16 i,j;
+     VOS_UINT8  bInQoute = 0;
+@@ -1514,7 +1515,7 @@
+ 
+ 
+ 
+-VOS_UINT32 AnyCharCmdProc(VOS_UINT8 *pData, VOS_UINT16* pusLen)
++static VOS_UINT32 AnyCharCmdProc(VOS_UINT8 *pData, VOS_UINT16* pusLen)
+ {
+     VOS_UINT16 i;
+     VOS_UINT32 ulRet = 0;
+@@ -1541,7 +1542,7 @@
+ 
+ 
+ 
+-VOS_VOID At_ReadyClientCmdProc(VOS_UINT8 ucIndex, VOS_UINT8 *pData, VOS_UINT16 usLen)
++static VOS_VOID At_ReadyClientCmdProc(VOS_UINT8 ucIndex, VOS_UINT8 *pData, VOS_UINT16 usLen)
+ {
+     VOS_UINT32 ulRet                           = ERR_MSP_FAILURE;
+     AT_RRETURN_CODE_ENUM_UINT32         ulResult         = AT_WAIT_ASYNC_RETURN;
+@@ -1761,7 +1762,7 @@
+ 
+ 
+ 
+-VOS_UINT32 At_CmdStreamRcv(VOS_UINT8 ucIndex, VOS_UINT8* pData, VOS_UINT16 usLen)
++static VOS_UINT32 At_CmdStreamRcv(VOS_UINT8 ucIndex, VOS_UINT8* pData, VOS_UINT16 usLen)
+ {
+     VOS_UINT8* pHead = NULL;
+     VOS_UINT16 usCount = 0;  /* 当前指向的字符位置 */
+@@ -1836,7 +1837,7 @@
+ 
+ 
+ 
+-VOS_VOID At_CombineBlockCmdProc(VOS_UINT8 ucIndex)
++static VOS_VOID At_CombineBlockCmdProc(VOS_UINT8 ucIndex)
+ {
+     AT_RRETURN_CODE_ENUM_UINT32         ulResult = AT_WAIT_ASYNC_RETURN;
+     AT_PARSE_CONTEXT_STRU* pClientContext = NULL;
+@@ -2237,7 +2238,7 @@
+ }
+ 
+ 
+-AT_PAR_CMD_ELEMENT_STRU* AT_GetCmdElementInfo(
++static AT_PAR_CMD_ELEMENT_STRU* AT_GetCmdElementInfo(
+     VOS_UINT8                          *pucCmdName,
+     VOS_UINT32                          ulCmdType
+ )
+--- a/drivers/hisi/modem/tafnew/acore/at/src/AtCtx.c
++++ b/drivers/hisi/modem/tafnew/acore/at/src/AtCtx.c
+@@ -560,7 +560,7 @@
+ }
+ 
+ 
+-VOS_VOID AT_InitCommPsCtx(VOS_VOID)
++static VOS_VOID AT_InitCommPsCtx(VOS_VOID)
+ {
+     AT_COMM_PS_CTX_STRU                *pstPsCtx = VOS_NULL_PTR;
+ 
+@@ -640,7 +640,7 @@
+ }
+ 
+ 
+-VOS_VOID AT_InitSimlockWriteSetCtx(VOS_VOID)
++static VOS_VOID AT_InitSimlockWriteSetCtx(VOS_VOID)
+ {
+     AT_SIMLOCKDATAWRITEEX_CMD_PROC_CTX *pstSimlockWriteExCtx;
+ 
+@@ -793,7 +793,7 @@
+ }
+ 
+ 
+-VOS_VOID AT_InitModemSsCtx(MODEM_ID_ENUM_UINT16 enModemId)
++static VOS_VOID AT_InitModemSsCtx(MODEM_ID_ENUM_UINT16 enModemId)
+ {
+     AT_MODEM_SS_CTX_STRU               *pstSsCtx = VOS_NULL_PTR;
+ 
+@@ -954,7 +954,7 @@
+ }
+ 
+ 
+-VOS_VOID AT_InitModemPsCtx(
++static VOS_VOID AT_InitModemPsCtx(
+     MODEM_ID_ENUM_UINT16                enModemId
+ )
+ {
+@@ -1036,7 +1036,7 @@
+ }
+ 
+ 
+-VOS_VOID AT_InitModemPrivacyFilterCtx(
++static VOS_VOID AT_InitModemPrivacyFilterCtx(
+     MODEM_ID_ENUM_UINT16                enModemId
+ )
+ {
+@@ -1055,7 +1055,7 @@
+ }
+ #if (FEATURE_ON == FEATURE_UE_MODE_CDMA)
+ 
+-VOS_VOID AT_InitModemCdmaModemSwitchCtx(
++static VOS_VOID AT_InitModemCdmaModemSwitchCtx(
+     MODEM_ID_ENUM_UINT16                enModemId
+ )
+ {
+--- a/drivers/hisi/modem/tafnew/acore/at/src/AtParseBasicCmd.c
++++ b/drivers/hisi/modem/tafnew/acore/at/src/AtParseBasicCmd.c
+@@ -258,6 +258,8 @@
+ 
+ 
+ 
++VOS_UINT32 atCheckCharWcmd( VOS_UINT8 * pData, VOS_UINT16 usLen);
++
+ VOS_UINT32 atCheckCharWcmd( VOS_UINT8 * pData, VOS_UINT16 usLen)
+ {
+     VOS_UINT8 Char = *pData;
+@@ -278,6 +280,8 @@
+ }
+ 
+ 
++
++VOS_UINT32 atParseWCmd( VOS_UINT8 * pData, VOS_UINT16 usLen);
+ 
+ VOS_UINT32 atParseWCmd( VOS_UINT8 * pData, VOS_UINT16 usLen)
+ {
+--- a/drivers/hisi/modem/tafnew/acore/at/src/AtParseDCmd.c
++++ b/drivers/hisi/modem/tafnew/acore/at/src/AtParseDCmd.c
+@@ -325,7 +325,7 @@
+ }
+ 
+ 
+-VOS_VOID atCdataParseDCmd(
++static VOS_VOID atCdataParseDCmd(
+     VOS_UINT8                          *pData,
+     VOS_UINT16                          usLen
+ )
+--- a/drivers/hisi/modem/tafnew/acore/at/src/AtParsePara.c
++++ b/drivers/hisi/modem/tafnew/acore/at/src/AtParsePara.c
+@@ -426,7 +426,7 @@
+ 
+ 
+ 
+-VOS_UINT32 atCmparePara(VOS_VOID)
++static VOS_UINT32 atCmparePara(VOS_VOID)
+ {
+     /*检查输入参数*/
+     if(NULL != pgAtCheckFunc)
+--- a/drivers/hisi/modem/tafnew/common/inc/AtCtx.h
++++ b/drivers/hisi/modem/tafnew/common/inc/AtCtx.h
+@@ -330,11 +330,13 @@
+ /* 将port对应的位设置为1 */
+ #define AT_SET_BIT32(n)       ((VOS_UINT32)1 << (n))
+ 
+-#define AT_SET_BIT32_SELECT0(n)                (((n) < 32) ? AT_SET_BIT32(n):0)
+-
+-#define AT_SET_BIT32_SELECT1(n)                ((((n) >= 32)&&((n) < 64)) ? AT_SET_BIT32(n - 32):0)
+-
+-#define AT_SET_BIT32_SELECT2(n)                ((((n) >= 64)&&((n) < 96)) ? AT_SET_BIT32(n - 64):0)
++/* The selected word uses only the index within that word. */
++#define AT_SET_BIT32_SELECT(n, word) \
++    (((VOS_UINT32)(n) / 32 == (word)) ? AT_SET_BIT32((VOS_UINT32)(n) % 32) : 0)
++
++#define AT_SET_BIT32_SELECT0(n) AT_SET_BIT32_SELECT(n, 0)
++#define AT_SET_BIT32_SELECT1(n) AT_SET_BIT32_SELECT(n, 1)
++#define AT_SET_BIT32_SELECT2(n) AT_SET_BIT32_SELECT(n, 2)
+ 
+ #define AT_CLIENT_CFG_ELEMENT(port) \
+             { AT_CLIENT_ID_##port, TAF_NV_CLIENT_CFG_##port, #port, \

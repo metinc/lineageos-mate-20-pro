@@ -1,0 +1,88 @@
+--- a/arch/arm64/kernel/head.S
++++ b/arch/arm64/kernel/head.S
+@@ -41,6 +41,8 @@
+ #include <asm/sysreg.h>
+ #include <asm/thread_info.h>
+ #include <asm/virt.h>
++#include "lya-boot-capture-tables.h"
++#include "lya-boot-capture-asm.h"
+ 
+ #define __PHYS_OFFSET	(KERNEL_START - TEXT_OFFSET)
+ 
+@@ -219,8 +221,10 @@
+ 	 *  x19/x20    __primary_switch()         callee preserved temp registers
+ 	 */
+ ENTRY_NOTAG(stext)
++	lya_bc_snapshot LYA_BC_ENTRY, LYA_BC_ENTRY, lya_ref_sctlr_write, lya_ref_entry
+ 	bl	preserve_boot_args
+ 	bl	el2_setup			// Drop to EL1, w0=cpu_boot_mode
++	lya_bc_snapshot LYA_BC_POST_EL, LYA_BC_POST_EL, lya_ref_sctlr_write, lya_ref_post_el
+ 	adrp	x23, __PHYS_OFFSET
+ 	and	x23, x23, MIN_KIMG_ALIGN - 1	// KASLR offset, defaults to 0
+ 	bl	set_cpu_boot_mode_flag
+@@ -426,6 +430,7 @@
+  *   x0 = __PHYS_OFFSET
+  */
+ __primary_switched:
++	lya_bc_virtual lya_ref_sctlr_write, lya_ref_virtual
+ 	adrp	x4, init_thread_union
+ 	add	sp, x4, #THREAD_SIZE
+ 	adr_l	x5, init_task
+@@ -769,6 +774,9 @@
+ 	msr	ttbr0_el1, x1			// load TTBR0
+ 	msr	ttbr1_el1, x2			// load TTBR1
+ 	isb
++	b	lya_ref_pre_begin
++	.global lya_ref_sctlr_write
++lya_ref_sctlr_write:
+ 	msr	sctlr_el1, x0
+ 	isb
+ 	/*
+@@ -844,6 +852,9 @@
+ 	tlbi	vmalle1				// Remove any stale TLB entries
+ 	dsb	nsh
+ 
++	b	lya_ref_kaslr_begin
++	.global lya_ref_kaslr_sctlr_write
++lya_ref_kaslr_sctlr_write:
+ 	msr	sctlr_el1, x19			// re-enable the MMU
+ 	isb
+ 	ic	iallu				// flush instructions fetched
+@@ -857,3 +868,19 @@
+ 	adrp	x0, __PHYS_OFFSET
+ 	br	x8
+ ENDPROC(__primary_switch)
++
++	lya_bc_storage .mmuoff.data.write
++
++	/* Permanent: __enable_mmu is also used after free_initmem(). */
++	.pushsection .text, "ax"
++	lya_bc_snapshot LYA_BC_PRE_ENABLE, LYA_BC_PRE_ENABLE, lya_ref_sctlr_write, lya_ref_pre
++	b	lya_ref_sctlr_write
++	.ltorg
++	.popsection
++
++	/* Permanent: __enable_mmu is also used after free_initmem(). */
++	.pushsection .text, "ax"
++	lya_bc_snapshot LYA_BC_PRE_KASLR, LYA_BC_PRE_KASLR, lya_ref_kaslr_sctlr_write, lya_ref_kaslr
++	b	lya_ref_kaslr_sctlr_write
++	.ltorg
++	.popsection
+--- a/arch/arm64/kernel/setup.c
++++ b/arch/arm64/kernel/setup.c
+@@ -64,6 +64,7 @@
+ #include <asm/efi.h>
+ #include <asm/xen/hypervisor.h>
+ #include <asm/mmu_context.h>
++#include "lya-boot-capture-dump.h"
+ 
+ phys_addr_t __fdt_pointer __initdata;
+ 
+@@ -257,6 +258,7 @@
+ 	setup_machine_fdt(__fdt_pointer);
+ 	pr_notice("LYA BOOT: FDT scan OK; RAM console BEGIN\n");
+ 	lya_early_console_init();
++	lya_boot_capture_dump();
+ 	pr_notice("LYA BOOT: RAM console OK; early params BEGIN\n");
+ 
+ 	parse_early_param();

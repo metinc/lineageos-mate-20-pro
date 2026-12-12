@@ -1,0 +1,25 @@
+{
+  "status": "device_probe_passed",
+  "created_utc": "2026-11-08T18:34:39.402147+00:00",
+  "previous_attempt": {
+    "status": "not_executed_adb_disconnected_before_staging",
+    "attempted_utc": "2026-11-08T18:19:47.457689+00:00",
+    "boot_id": "a361e7d4-f2c1-4afd-83cb-7cee8c01a209",
+    "error": "adb push failed to get feature set: device offline",
+    "executed_on_device": false,
+    "phone_bpf_operations": 0
+  },
+  "boot_id": "5fc6c618-fb71-4ddc-bf05-d278f30b5bb6",
+  "kernel_sha256": "322f0a482cb8c36b3eb60c4c05dbd014afce5e6509b2734ec05705cff087ff48",
+  "binary_sha256": "ec64415b38aa09e48f712d4b3989e71a083fd80511a080e1785a823ee615121b",
+  "executed_on_device": true,
+  "returncode": 0,
+  "output": "BPF_PROBE_BEGIN\nBPF candidate probe: temporary objects only; no program attachment\nPASS LPM map syscalls, capacity, prefix matching and iteration\nChecking verifier program type 8\nChecking verifier program type 3\nChecking verifier program type 1\nChecking verifier program type 6\nPASS actual verifier helper dispatch for four program types\nPacket execution and concurrency still require separate runtime tests.\nBPF_PROBE_PASSED\n",
+  "error": "",
+  "finished_utc": "2026-11-08T18:34:39.796852+00:00",
+  "limitations": [
+    "No packet execution or attachment tested.",
+    "No concurrency stress tested.",
+    "Remaining Android 17 BPF APIs are not supplied by these two backports."
+  ]
+}

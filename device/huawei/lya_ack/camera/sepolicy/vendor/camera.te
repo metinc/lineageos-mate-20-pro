@@ -1,0 +1,7 @@
+type sysfs_lya_camera_flash, fs_type, sysfs_type;
+allow hal_camera_default sysfs_lya_camera_flash:file rw_file_perms;
+hal_client_domain(hal_camera_default, hal_graphics_allocator)
+
+type vendor_lya_camera_firmware_file, vendor_file_type, file_type;
+allow kernel vendor_lya_camera_firmware_file:file r_file_perms;
+allow kernel vendor_lya_camera_firmware_file:system firmware_load;

@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0
+on fs
+    wait /dev/block/sdd67 5
+    mount f2fs /dev/block/sdd67 /data nodev nosuid noatime nodiscard,background_gc=off
+    restorecon /data
+    setprop ro.crypto.state unencrypted
+    setprop ro.lya.data_mode persistent
+    mkdir /data/unencrypted 0700 root root encryption=None
+    mkdir /data/unencrypted/lya-trustedcore 0700 root root encryption=None
+    restorecon_recursive /data/unencrypted/lya-trustedcore
+    exec_start lya-trustedcore-prepare
+
+on post-fs && property:sys.lya.trustedcore.seed_ready=1
+    mount ext4 loop@/data/unencrypted/lya-trustedcore/secure_storage.img /sec_storage nodev nosuid noexec data=journal
+    restorecon_recursive /sec_storage
+    exec_start lya-trustedcore-verify
+
+on post-fs-data
+    trigger nonencrypted
+
+service prng_seeder /system/bin/prng_seeder --source /dev/random
+    override
+    user prng_seeder
+    group prng_seeder
+    stdio_to_kmsg
+    socket prng_seeder stream+listen 0666 prng_seeder prng_seeder
+    capabilities
+    user nobody

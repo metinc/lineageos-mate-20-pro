@@ -1,0 +1,302 @@
+--- a/drivers/hisi/modem/drv/icc/icc_core.c
++++ b/drivers/hisi/modem/drv/icc/icc_core.c
+@@ -53,6 +53,7 @@
+ static u32 dynamic_channel_id = ICC_STATIC_CHN_ID_MAX;
+ static u32 count = 0;
+ struct icc_control g_icc_ctrl = {0};
++static atomic_t g_icc_init_started = ATOMIC_INIT(0);
+ struct icc_dynamic_info dynamic_info[ICC_DYNAMIC_CHAN_NUM_MAX];
+ extern unsigned long     pcie_icc_ep_bar_phyaddr, pcie_icc_ep_bar_viraddr;
+ extern unsigned long     pcie_icc_rc_bar_phyaddr, pcie_icc_rc_bar_viraddr;
+@@ -413,7 +414,7 @@
+ 	return ret;
+ }
+ 
+-void handle_channel_recv_data(struct icc_channel *channel)
++static void handle_channel_recv_data(struct icc_channel *channel)
+ {
+ 	struct icc_channel_packet packet = {0};
+ 	struct icc_channel_vector *vector = NULL;
+@@ -475,7 +476,7 @@
+ 
+ }
+ 
+-void handle_channel_recv(struct icc_channel *channel)
++static void handle_channel_recv(struct icc_channel *channel)
+ {
+ 	u32 read = 0;
+ 	unsigned char flag = 0 ;
+@@ -508,7 +509,7 @@
+ 	}
+ }
+ 
+-s32 icc_task_private_func(void *obj)
++static s32 icc_task_private_func(void *obj)
+ {
+ 	struct icc_channel *channel = obj;
+ 
+@@ -544,13 +545,13 @@
+ 				handle_channel_recv(channel);
+ 			}
+ 		}
+-		icc_wake_unlock(&g_icc_ctrl.wake_lock);
++		icc_wake_unlock(g_icc_ctrl.wake_lock);
+ 		osl_sem_down(&g_icc_ctrl.shared_task_sem);
+ 	}
+ 	return ICC_OK; /*lint !e527 */
+ }
+ 
+-void icc_notask_sharedipc_func(void)
++static void icc_notask_sharedipc_func(void)
+ {
+ 	struct icc_channel *channel = NULL;
+ 	u32 i = 0;
+@@ -587,7 +588,7 @@
+ 	}
+ 	else if(channel_id == ICC_SHAREDTASK_SHAREDIPC_IDX)
+ 	{
+-		icc_wake_lock(&g_icc_ctrl.wake_lock);
++		icc_wake_lock(g_icc_ctrl.wake_lock);
+ 		osl_sem_up(&g_icc_ctrl.shared_task_sem);
+ 	}
+ 	else
+@@ -866,7 +867,7 @@
+ }
+ 
+ /* 本核相关所有通道初始化 */
+-int icc_channels_init(void)
++static int icc_channels_init(void)
+ {
+ 	int ret = 0;
+ 	struct device_node *node = NULL;
+@@ -922,6 +923,9 @@
+ 	s32 ret = ICC_OK;
+ 	u32 i = 0;
+ 
++	if (atomic_xchg(&g_icc_init_started, 1))
++		return -EALREADY;
++
+ 	(void)memset_s(&g_icc_ctrl, sizeof(struct icc_control), 0, sizeof(struct icc_control));
+ 	(void)memset_s(&dynamic_info, (u32)ICC_DYNAMIC_CHAN_NUM_MAX * sizeof(struct icc_dynamic_info), 0, (u32)ICC_DYNAMIC_CHAN_NUM_MAX * sizeof(struct icc_dynamic_info));
+ 	g_icc_ctrl.cpu_id = ICC_THIS_CPU;
+@@ -931,6 +935,15 @@
+ 	(void)memset_s(g_icc_ctrl.channels, ICC_CHN_ID_MAX* sizeof(struct icc_channel *), 0, ICC_CHN_ID_MAX* sizeof(struct icc_channel *)); /*lint !e665 */
+ 	g_icc_ctrl.channel_size = ICC_CHN_ID_MAX;
+ 	
++	/* Initialize supervision before channel tasks or IRQs can run. A failed
++	 * legacy startup can leave published users, so pin this source for the
++	 * boot and reject reinitialization until full teardown is qualified.
++	 */
++	ret = icc_wake_lock_init(&g_icc_ctrl.wake_lock, "icc_wake");
++	if (ret)
++		return ret;
++	icc_shared_sem_init();
++
+ 	ret = icc_channels_init();/*lint !e838 */
+ 	if (ret)
+ 	{
+@@ -938,7 +951,6 @@
+ 		goto icc_channels_init_err; /*lint !e801 */
+ 	}
+ 
+-	icc_wake_lock_init(&g_icc_ctrl.wake_lock, "icc_wake");
+ 
+ 	ret = icc_debug_init(ICC_STATIC_CHN_ID_MAX);
+ 	if(ICC_OK != ret)
+@@ -947,8 +959,6 @@
+ 	}
+ 
+ 	(void)icc_pm_init();
+-
+-	icc_shared_sem_init();
+ 
+ 	if(ICC_ERR == icc_shared_task_init())
+ 	{
+@@ -1102,7 +1112,7 @@
+ 	vector->write_cb = NULL;
+ 	vector->write_context = NULL;
+ 
+-	icc_wake_lock(&g_icc_ctrl.wake_lock);
++	icc_wake_lock(g_icc_ctrl.wake_lock);
+ 	osl_sem_up(&g_icc_ctrl.shared_task_sem);
+ 
+ 	if(0xff != destcore)
+@@ -1189,7 +1199,7 @@
+ 	vector->write_cb = write_cb;
+ 	vector->write_context = write_context;
+ 	
+-	icc_wake_lock(&g_icc_ctrl.wake_lock);
++	icc_wake_lock(g_icc_ctrl.wake_lock);
+ 	osl_sem_up(&g_icc_ctrl.shared_task_sem);
+ 
+ 	return ICC_OK;
+--- a/drivers/hisi/modem/drv/icc/icc_core.h
++++ b/drivers/hisi/modem/drv/icc/icc_core.h
+@@ -320,6 +320,12 @@
+ 	struct icc_channel_info *channel_stat[ICC_CHN_ID_MAX];
+ };
+ 
++void icc_pcie_isr(void);
++s32 bsp_icc_ipc_extend_send(u32 enDstCore, u8 flag);
++void run_icc_pm_debug_callback(void);
++void icc_dbg_print_sw(u32 sw);
++void icc_dbg_info_print(const char *fifo_name, u32 channel_id, u8 *data, u32 data_len);
++
+ void icc_sleep_flag_set(void);
+ u32 fifo_get(struct icc_channel_fifo *fifo, u32 channel_id, u8 *data_buf, u32 data_len, u32 *read);
+ void icc_restore_recv_channel_flag(struct icc_channel_fifo * channel_fifo);
+--- a/drivers/hisi/modem/drv/icc/icc_platform.h
++++ b/drivers/hisi/modem/drv/icc/icc_platform.h
+@@ -141,16 +141,18 @@
+ 	u32                      sleep_flag;
+ 	struct icc_channel       *channels[ICC_CHN_ID_MAX]; /* icc_channel的结构体指针数组 */
+ 	u32                      channel_size;              /* 本核上有的通道数目 */
+-	struct     wakeup_source     wake_lock;
++	struct wakeup_source *wake_lock;
+ 	struct notifier_block    pm_notify;
+ };
+ 
+ void icc_system_error(u32 mod_id, u32 arg1, u32 arg2, char *data, u32 length);
+-void icc_wake_lock_init(struct wakeup_source *lock, const char *name);
++int icc_wake_lock_init(struct wakeup_source **lock, const char *name);
+ void icc_wake_lock(struct wakeup_source *lock);
+ void icc_wake_unlock(struct wakeup_source *lock);
+ void bsp_icc_channel_uninit(u32 real_channel_id);
+ int icc_pm_init(void);
++void icc_wakeup_flag_set(void);
++s32 bsp_icc_channel_reset(DRV_RESET_CB_MOMENT_E stage, int usrdata);
+ int icc_ccore_is_reseting(u32 cpuid);
+ 
+ void icc_packet_print(struct icc_channel_packet *packet);
+--- a/drivers/hisi/modem/drv/icc/icc_linux.c
++++ b/drivers/hisi/modem/drv/icc/icc_linux.c
+@@ -103,7 +103,7 @@
+ 					read = (read >= fifo->size)? (read - fifo->size): (read);
+ 				}
+ 			}
+-			__pm_stay_awake(&g_icc_ctrl.wake_lock);
++			__pm_stay_awake(g_icc_ctrl.wake_lock);
+ 			if(!g_icc_ctrl.channels[i]->mode.union_stru.no_task)
+ 			{
+ 				if(g_icc_ctrl.channels[i]->mode.union_stru.task_shared)
+@@ -146,7 +146,7 @@
+     system_error(mod_id, arg1, arg2, data, length);
+ }
+ 
+-int icc_pm_notify(struct notifier_block *nb, unsigned long event, void *dummy)
++static int icc_pm_notify(struct notifier_block *nb, unsigned long event, void *dummy)
+ {
+ 	if (event == PM_SUSPEND_PREPARE)
+ 	{
+@@ -164,9 +164,10 @@
+ 	register_pm_notifier(&g_icc_ctrl.pm_notify);
+ }
+ 
+-void icc_wake_lock_init(struct wakeup_source *lock, const char *name)
+-{
+-    wakeup_source_init(lock, name);
++int icc_wake_lock_init(struct wakeup_source **lock, const char *name)
++{
++    *lock = wakeup_source_register(NULL, name);
++    return *lock ? 0 : -ENOMEM;
+ }
+ void icc_wake_lock(struct wakeup_source *lock)
+ {
+--- a/drivers/hisi/modem/drv/icc/icc_debug.c
++++ b/drivers/hisi/modem/drv/icc/icc_debug.c
+@@ -197,7 +197,7 @@
+ }
+ 
+ /* 如果在中断中，则返回0 */
+-u32 icc_taskid_get(void)
++static u32 icc_taskid_get(void)
+ {
+ 	if (in_interrupt()) /*lint !e737 */
+ 	{
+@@ -210,7 +210,7 @@
+ 
+ }
+ 
+-void icc_msg_queue_init(struct icc_msg_fifo *queue)
++static void icc_msg_queue_init(struct icc_msg_fifo *queue)
+ {
+ 	queue->front = queue->rear = 0;
+ 	queue->size = 0;
+@@ -247,7 +247,7 @@
+ }
+ 
+ 
+-void icc_dump_hook(void)
++static void icc_dump_hook(void)
+ {/*lint --e{539}*/
+     char *dump_buf = g_icc_dbg.dump_buf_addr;
+     u32  dump_size = g_icc_dbg.dump_buf_size;
+@@ -269,7 +269,7 @@
+     return;
+ }
+ 
+-void icc_dump_init(void)
++static void icc_dump_init(void)
+ {
+     /* reg the dump callback to om */
+ 	if(BSP_ERROR == bsp_dump_register_hook("ICC",(dump_hook)icc_dump_hook))
+--- a/drivers/hisi/modem/drv/ipc/ipc_balong.c
++++ b/drivers/hisi/modem/drv/ipc/ipc_balong.c
+@@ -188,7 +188,7 @@
+ 	ipc_print_error("bsp_ipc_int_stat = 0x%x\n",u32IntStat2);
+ }
+ 
+-OSL_IRQ_FUNC(irqreturn_t,ipc_int_handler,irq,dev_id)
++static OSL_IRQ_FUNC(irqreturn_t,ipc_int_handler,irq,dev_id)
+ {
+ 	u32 i = 0;
+ 	u32 u32IntStat = 0,begin = 0,end = 0;
+@@ -410,7 +410,7 @@
+  *
+  * 修改记录  :  2013年1月9日 lixiaojie 
+  *****************************************************************************/
+-OSL_IRQ_FUNC(irqreturn_t,ipc_sem_int_handler,irq,dev_id)
++static OSL_IRQ_FUNC(irqreturn_t,ipc_sem_int_handler,irq,dev_id)
+ {
+ 	u32 u32IntStat = 0,u32HsCtrl=0,u32SNum=0, i = 32;
+ 	u32IntStat = readl((const volatile void *)(ipc_ctrl.ipc_base+BSP_IPC_SEM_INT_STAT(ipc_ctrl.core_num)));
+@@ -715,11 +715,10 @@
+ 	ipc_print_error("ipc probe success\n");
+ 	return MDRV_OK;    /*lint !e438*/
+ }
+-static s32  bsp_ipc_remove(struct platform_device *dev)
++static void bsp_ipc_remove(struct platform_device *dev)
+ {
+ 	free_irq(ipc_ctrl.irq_sem_no,NULL);
+ 	free_irq(ipc_ctrl.irq_int_no,NULL);
+-	return MDRV_OK;
+ }
+ /*lint -restore +e550*/
+ void ipc_modem_reset_cb(DRV_RESET_CB_MOMENT_E stage, int userdata)
+--- a/drivers/hisi/modem/drv/ipc/ipc_balong.h
++++ b/drivers/hisi/modem/drv/ipc/ipc_balong.h
+@@ -49,6 +49,7 @@
+ #ifndef _IPC_BALONG_H_
+ #define _IPC_BALONG_H_
+ #include <bsp_ipc.h>
++#include <bsp_reset.h>
+ #include <osl_irq.h>
+ #include <osl_types.h>
+ #include <osl_sem.h>
+@@ -57,6 +58,16 @@
+ #ifdef __cplusplus
+ extern "C" {
+ #endif
++void bsp_ipc_int_mask_status_dump(void);
++phys_addr_t bsp_get_ipc_base_addr(void);
++void ipc_modem_reset_cb(DRV_RESET_CB_MOMENT_E stage, int userdata);
++void disable_ipc_irq(void);
++void enable_ipc_irq(void);
++void ccore_ipc_disable(void);
++void ccore_ipc_enable(void);
++int hi_ipc_init(void);
++void bsp_ipc_debug_show(void);
++
+ #define  ipc_print_error(fmt, ...)    (bsp_err(fmt, ##__VA_ARGS__))
+ #define  ipc_print_info(fmt, ...)     (bsp_info(fmt, ##__VA_ARGS__))
+ #define BSP_IPC_CPU_RAW_INT(i)		(0x400 + (i * 0x10))

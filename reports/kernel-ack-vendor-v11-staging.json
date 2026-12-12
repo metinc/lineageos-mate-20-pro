@@ -1,0 +1,42 @@
+{
+  "status": "reference_policy_read_confirmed_encrypted_upload_and_verified_fresh_unencrypted_vendor_inode",
+  "reference_boot_id": "8ad661a7-9d5f-4414-91b1-a6859ec4f71b",
+  "image_sha256": "4e4ac2d25de58fe6cd6655f994eaa3acdd925e89fa4cbd20665123f72225c08b",
+  "fixed_readonly_ioctl": "0x400c6615 FS_IOC_GET_ENCRYPTION_POLICY",
+  "policy_before_system_vendor_candidate": [
+    -61,
+    0,
+    -2
+  ],
+  "policy_after_copy_system_vendor_candidate": [
+    -61,
+    0,
+    -61
+  ],
+  "policy_after_install_system_vendor_candidate": [
+    -61,
+    -61,
+    -2
+  ],
+  "meaning_enodata": "-61 means no encryption policy; -2 means candidate no longer exists",
+  "legacy_getflags_did_not_report_encryption": true,
+  "native_loop_mount_retest_pending": false,
+  "inputs": {
+    "work/ack-stage-flags/policy-after-copy.bin": "d486581fc5c5ff81ae5aa4e7d63a6f03521e7411d12e2a074f538a2ac6b2a640",
+    "work/ack-stage-flags/read-policy": "4cc1442739119b44ec1f2c62538ce71135d5eed05a33b48f6a3deff5cd49494a",
+    "work/ack-stage-flags/create-plain-vendor.sh": "5cd44263d3847960e558908be91eac3e1e914a6e82136a1cfce9237d2b687fb6",
+    "work/ack-stage-flags/before.bin": "bd1397bd3c24c8edc9ca66c607cfcdc98eeaa7cede8bdf109424750230180592",
+    "work/ack-stage-flags/policy-after-install.bin": "207439f4d559d5828853396f5988ebf423466f415cedf4225e5aeed1351c0809",
+    "work/ack-stage-flags/policy-before.bin": "51547d06072219d20873859e51c4fef2a0e4d6a58818324b506e8860c517ff56",
+    "work/ack-stage-flags/read-flags": "e5b14f9b5b2146d8a3cf7de0d18f6f910b46ad09ee51f59619397d392dd9c312",
+    "work/ack-stage-flags/install-plain-vendor.sh": "71d061129e42231a727fd9b8d8f3cfe3b7ba839e0d911144dc77ccfbcb5eff63",
+    "work/ack-stage-flags/read-flags.S": "033fe04905fdd1742d71e6a1046ed9bf65854e89d75c8e225cd5cdb687844b09",
+    "work/kernel-screen-log/kernel/source/include/uapi/linux/fs.h": "87a7c43abb3c6e1d8fc1405de900dc673dbf1549b4e02e7627a47906c2ff390d",
+    "work/kernel-screen-log/kernel/source/fs/crypto/policy.c": "24cfd0705ae417d7204d411298e973c150a7fb8cdc6335135737a9bb24828f0c",
+    "work/kernel-ack-6.18/keymint-test-v40-device/mount-preparation-debug.log": "4ee5b5425f1fa86518c6c6406e167c4ec5aa7a56417ca89b1cab981f9afe7864",
+    "work/kernel-ack-6.18/keymint-test-v40-device/mount-failure-dmesg.txt": "35ae52aed1db851dbb8792a88c420d08c1fbd70e88d2d1d31261d8f3157f334b",
+    "work/kernel-ack-6.18/keymint-test-v41-device/mount-preparation.log": "e44007a8daf94be5bf1a8e4a693caed46e322ea2c5bed3d195dfd13dcea40240"
+  },
+  "native_vendor_loop_mount_and_control_hashes_verified": true,
+  "native_test_boot_id": "fe4fb425-de7d-4d5e-b3a9-2e7945779a22"
+}

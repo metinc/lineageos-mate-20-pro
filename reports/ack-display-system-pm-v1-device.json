@@ -1,0 +1,131 @@
+{
+  "status": "display_system_pm_snapshot_restore_and_abort_recovery_device_verified_usb_blocks_full_sleep",
+  "boot_report": "reports/user-android17-261117184602484500.json",
+  "boot_id": "473758c0-c7db-4dfb-b486-2ef369696e92",
+  "kernel_build_id": "4396977f2d9fd1f4c440c3362ab98c8ff032cc12",
+  "kernel_sha256": "138038d6f3eb266f5b954b476d82b34b4c0eb71e346a596a82c02ab02b4f93fb",
+  "build_jobs": 24,
+  "build_manifest": {
+    "path": "work/lya-wifi-private-build/user-261117184602484500-manifest.json",
+    "sha256": "4863c95058c78323bec3945878a819b4ad309862c992a80f1f90e72deb2cf01e"
+  },
+  "evidence": {
+    "system-pm-start.log": {
+      "path": "work/display-reliability/system-pm-start.log",
+      "sha256": "d74dc19b11cf33b801fce6bae91b8986d1827331f14e4f196a010be8bef405ab"
+    },
+    "system-pm-initial.txt": {
+      "path": "work/display-reliability/system-pm-initial.txt",
+      "sha256": "98dd983a67e49ac326eee6e40e871f6d37ea856b4b31bb6eb691ef46ce9be622"
+    },
+    "system-pm-notes.bin": {
+      "path": "work/display-reliability/system-pm-notes.bin",
+      "sha256": "3a2b023e029de6905305c30b716fe6bc3361bd5dbd7dccb09a20307e646fb3da"
+    },
+    "system-pm-test.sh": {
+      "path": "work/display-reliability/system-pm-test.sh",
+      "sha256": "03feb3171fd38c4f51b9baa01424681b09aae57a98543a8cc0a689cc7b91ca95"
+    },
+    "system-pm-android.txt": {
+      "path": "work/display-reliability/system-pm-android.txt",
+      "sha256": "4e563ab32f06448518176fab5d941227206ad5bb3ccccac2dc140db3801a9a22"
+    },
+    "system-pm-android-times.json": {
+      "path": "work/display-reliability/system-pm-android-times.json",
+      "sha256": "7200601c183e81710bed5306695c76ada81b03ca6861181724524541d0b21027"
+    },
+    "system-pm-android.mkv": {
+      "path": "work/display-reliability/system-pm-android.mkv",
+      "sha256": "2d3afa73b8faf61d7814400ad791a3bf393703fdb1f33743bd8e3bd782a81de1"
+    },
+    "system-pm-android.mkv.capture.json": {
+      "path": "work/display-reliability/system-pm-android.mkv.capture.json",
+      "sha256": "10733bb2bc6f08d4da1f2898b6b7bb558904c83f06cd699dab325b6c049143ca"
+    },
+    "system-pm-frame-picks.json": {
+      "path": "work/display-reliability/system-pm-frame-picks.json",
+      "sha256": "136b36f3afdd692bf32584700d558a50199d2b2890b1028b03b7b50906f326d1"
+    },
+    "system-pm-postcheck-return.txt": {
+      "path": "work/display-reliability/system-pm-postcheck-return.txt",
+      "sha256": "93297f293014299e6d3763fc2793fa542a63a1646a335ceb2a1cc519d0e6a311"
+    },
+    "system-pm-before.jpg": {
+      "path": "work/display-reliability/system-pm-before.jpg",
+      "sha256": "f44fb5e00701619520bc022c300b8be65b313e927e01f33bda768866b65b435e"
+    },
+    "system-pm-resumed.jpg": {
+      "path": "work/display-reliability/system-pm-resumed.jpg",
+      "sha256": "6f6da850912ff10783fd4f667fcb56821a078eb3d81677bddeefefc5bd3f2658"
+    },
+    "system-pm-scrolled.jpg": {
+      "path": "work/display-reliability/system-pm-scrolled.jpg",
+      "sha256": "3c383ebbd1a1c680b228d2be8835f29fda7327b34316a3dcafa3a6bb76610b3f"
+    },
+    "system-pm-asleep.jpg": {
+      "path": "work/display-reliability/system-pm-asleep.jpg",
+      "sha256": "2eecf3eb853a9d5e807fb67ad000d9460e22d08a90463fb3d6f713579d755c2b"
+    },
+    "system-pm-wake.jpg": {
+      "path": "work/display-reliability/system-pm-wake.jpg",
+      "sha256": "e3390a7ee5cb3841aa70eb4255b525d9b7128c52bbba28adaa2f1fa515387765"
+    },
+    "system-pm-redraw.jpg": {
+      "path": "work/display-reliability/system-pm-redraw.jpg",
+      "sha256": "26604e33533e91be832c96b8a522d8a93ae183d17fc95170433515f32370a384"
+    },
+    "reference_return": {
+      "path": "work/display-reliability/system-pm-reference-return.txt",
+      "sha256": "5989a95ce136e80de13c6e163dcfb7d7fff5fe89b6bb50d7ec2df0ae04f2fecf"
+    }
+  },
+  "source_contract": {
+    "newer_harmony4": {
+      "path": "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_fb.c",
+      "sha256": "4d43d883afa1b1b76e9934e31e311eadb84a2b73e186a076a9e1fd8b07eca52a"
+    },
+    "working_emui9": {
+      "path": "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_fb.c",
+      "sha256": "9652fdbd70c16e169939b0a196a68730614d2293d6f5df3317a4b677ab71219f"
+    },
+    "ack_helper": {
+      "path": "work/kernel-ack-6.18/keymint-kernel/drivers/gpu/drm/drm_modeset_helper.c",
+      "sha256": "3df5e79ec921658caa9c98216600ddeb1cdf3ee71498f0d978987524059f7edb"
+    },
+    "ack_atomic_helper": {
+      "path": "work/kernel-ack-6.18/keymint-kernel/drivers/gpu/drm/drm_atomic_helper.c",
+      "sha256": "9d315f69429af8e35396c3c5ea1c8e8a2e3c17b1cfb1a079979d85dd8efdf1d7"
+    },
+    "findings": [
+      "Both Huawei hisi_fb_suspend_sub functions call hisi_fb_blank_sub(FB_BLANK_POWERDOWN); resume_sub unblanks. Shared fbdev PM registration/error handling is not transplanted into DRM.",
+      "ACK drm_mode_config_helper_suspend owns duplicate atomic state and disables all CRTCs; resume restores and consumes saved state. Helper modeset locks must not be nested under this driver commit mutex.",
+      "Atomic display callbacks return void. The LYA wrapper checks the hardware fault latch in addition to helper return status and refuses a restore after uncertain suspend, retaining snapshot references.",
+      "Current PCIe source already has the powered-off DBI guard from21df860. Existing guarded device evidence passes root-port callbacks and aborts at the explicit USB glue -EBUSY guard. No PCIe change made."
+    ]
+  },
+  "observations": [
+    "Fresh matching calibration, 24-job unified build and protected launcher with LYA_PM_DIAGNOSTIC=1 / LYA_PSTORE_DIAGNOSTIC=1; reference kernel/ramdisk restored/read back before persistent Android handoff.",
+    "Android boot_completed1, unchanged boot UUID473758c0-c7db-4dfb-b486-2ef369696e92, SurfaceFlinger PID3067 before and after test and subsequent off/on, kernel taint0.",
+    "Detached PID5382 ran the one explicitly marked serial pm_test=devices attempt with a1s debug delay after actual wlan_pm_close success. This preserves local result logging across a USB transport interruption.",
+    "Explicit suspend at211.262786s: panel power-off succeeds, display suspend ret0/saved1/faulted0 at211.487715s; USB glue rejects with-16. Panel power-on succeeds, display resume ret0/saved0/faulted0 at211.826043s, sysfs write rc1. No full sleep success claim.",
+    "Additional unmarked attempts appear before and after the explicit marker; all six captured display suspend/resume pairs return0 and balance saved1 to saved0. Their origin is not attributed by this report.",
+    "Individually inspected camera frames after PM return show Settings, changed Settings rows after scroll, dark normal screen-off and top rows after subsequent wake/redraw. No obvious stale UI or corrupt blocks in inspected frames.",
+    "Test and postcheck confirm original brightness0.39763778, automatic mode1, Wi-Fi enabled, pm_test none, pm_async1, pm_print_times1, pm_test_delay5 and console_suspendY restored. No graphics service interruption or PC recovery during exercise.",
+    "Final full reference kernel/ramdisk hashes match before controlled return; actual ACK battery100%,32.7C.",
+    "Returned reference Android: root, boot_completed1, both full partition hashes match; real battery capacity/temperature captured."
+  ],
+  "captured_display_pm_pairs": {
+    "suspend_success_count": 6,
+    "resume_success_count": 6
+  },
+  "host_validation": [
+    "test_ack_display_pm.py compiles actual callbacks; duplicate snapshot rejection, helper suspend failure, hardware fault after void callback, pinned state/refusal to resume, missing state and resume failure propagation.",
+    "test_ack_unified_display_overlay.py passed; PM include is staged/restored with unified sources. Unified kernel built successfully; diff check passed."
+  ],
+  "limitations": [
+    "Whole devices-stage attempt aborted at intentional USB guard; no actual s2idle residency, wake-source or complete device/system resume acceptance.",
+    "Native cold host PHY/DSS/DSC initialization remains inherited; panel rail-off initialization is separately verified.",
+    "Earlier visual bands and full stutter/corruption acceptance remain unresolved. Limited steady frames cannot prove all normal UI use.",
+    "PM_DEBUG/pstore are opt-in diagnostics, with permissive SELinux, ART skip and watchdog; no daily-use installation claim."
+  ]
+}

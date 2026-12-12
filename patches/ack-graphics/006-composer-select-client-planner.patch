@@ -1,0 +1,13 @@
+diff --git a/backend/GenericBackend.cpp b/backend/GenericBackend.cpp
+--- a/backend/GenericBackend.cpp
++++ b/backend/GenericBackend.cpp
+@@ -61,7 +61,8 @@
+ }
+ 
+ std::unique_ptr<CompositionPlanner> GenericBackend::CreateCompositionPlanner() {
+-  if (Properties::ForcedHolePunchingEnabled()) {
++  if (Properties::ForceClientComposition() ||
++      Properties::ForcedHolePunchingEnabled()) {
+     return std::make_unique<GenericLayerMapperCompositionPlanner>();
+   }
+ 

@@ -1,0 +1,627 @@
+--- a/drivers/hisi/modem/drv/balong_timer/hardtimer_core.c
++++ b/drivers/hisi/modem/drv/balong_timer/hardtimer_core.c
+@@ -47,6 +47,9 @@
+  */
+ 
+ /*lint --e{438,537,666,713}*/
++#include <linux/delay.h>
++#include <linux/io.h>
++#include <linux/ioport.h>
+ #include <linux/of.h>
+ #include <linux/of_address.h>
+ #include <linux/of_irq.h>
+@@ -74,16 +77,24 @@
+ 	struct wakeup_timer_ctrl_s wakeup_timer;
+ 	spinlock_t list_lock;
+ }core_timer_control;
+-static inline u32 check_timer_valid(u32 timer_id) {
+-	if(core_timer_control.timer[timer_id].clk)
+-		return 1;
+-	else
+-		return 0;
++static bool hardtimer_ready;
++
++bool bsp_hardtimer_ready(void)
++{
++	return smp_load_acquire(&hardtimer_ready);
++}
++
++static bool check_timer_valid(u32 timer_id)
++{
++	return timer_id < TIMER_ID_MAX && bsp_hardtimer_ready() &&
++	       core_timer_control.timer[timer_id].driver;
+ }
+ 
+ void bsp_hardtimer_load_value(u32 timer_id, u32 value)
+ {
+ 	unsigned long flags = 0;
++	if (!check_timer_valid(timer_id))
++		return;
+ 	spin_lock_irqsave(&core_timer_control.timer[timer_id].lock,flags);
+ 	if(value < 1)
+ 		value = 1;
+@@ -96,6 +107,8 @@
+ {
+ 	u32 ret = 0;
+ 	unsigned long flags = 0;
++	if (!check_timer_valid(timer_id))
++		return 0;
+ 	spin_lock_irqsave(&core_timer_control.timer[timer_id].lock,flags);
+ 	ret = core_timer_control.timer[timer_id].driver->ops->timer_get_cur_value((struct timer_device *)(uintptr_t)&core_timer_control.timer[timer_id]);
+ 	spin_unlock_irqrestore(&core_timer_control.timer[timer_id].lock,flags);
+@@ -134,6 +147,8 @@
+ void bsp_hardtimer_int_unmask(u32 timer_id)
+ {
+ 	unsigned long flags = 0;
++	if (!check_timer_valid(timer_id))
++		return;
+ 	spin_lock_irqsave(&core_timer_control.timer[timer_id].lock,flags);
+ 	core_timer_control.timer[timer_id].driver->ops->timer_unmask((struct timer_device *)(uintptr_t)&core_timer_control.timer[timer_id]);
+ 	spin_unlock_irqrestore(&core_timer_control.timer[timer_id].lock,flags);
+@@ -142,17 +157,23 @@
+ void bsp_hardtimer_int_mask(u32 timer_id)
+ {
+ 	unsigned long flags = 0;
++	if (!check_timer_valid(timer_id))
++		return;
+ 	spin_lock_irqsave(&core_timer_control.timer[timer_id].lock,flags);
+ 	core_timer_control.timer[timer_id].driver->ops->timer_mask((struct timer_device *)(uintptr_t)&core_timer_control.timer[timer_id]);
+ 	spin_unlock_irqrestore(&core_timer_control.timer[timer_id].lock,flags);
+ }
+ u32 bsp_hardtimer_int_status(u32 timer_id)
+ {
++	if (!check_timer_valid(timer_id))
++		return 0;
+ 	return core_timer_control.timer[timer_id].driver->ops->timer_int_status((struct timer_device *)(uintptr_t)&core_timer_control.timer[timer_id]);
+ }
+ 
+ void bsp_hardtimer_int_clear(u32 timer_id)
+ {
++	if (!check_timer_valid(timer_id))
++		return;
+ 	core_timer_control.timer[timer_id].driver->ops->timer_int_clear((struct timer_device *)(uintptr_t)&core_timer_control.timer[timer_id]);
+ }
+ s32 bsp_hardtimer_disable(u32 timer_id)
+@@ -172,13 +193,15 @@
+ {
+ 	s32 ret = 0;
+ 	unsigned long flags = 0;
+-	if(!check_timer_valid(timer_ctrl->timerId)){
++	if(!timer_ctrl || !check_timer_valid(timer_ctrl->timerId)){
+ 		return BSP_ERROR;
+ 	}
+ 	spin_lock_irqsave(&core_timer_control.timer[timer_ctrl->timerId].lock,flags);
+ 	memcpy_s((void*)&core_timer_control.timer[timer_ctrl->timerId].timer_ctrl,(size_t)sizeof(struct bsp_hardtimer_control),(const void*)timer_ctrl,(size_t)sizeof(struct bsp_hardtimer_control));
+ 	ret = core_timer_control.timer[timer_ctrl->timerId].driver->ops->timer_init((struct timer_device *)(uintptr_t)&core_timer_control.timer[timer_ctrl->timerId]);
+ 	spin_unlock_irqrestore(&core_timer_control.timer[timer_ctrl->timerId].lock,flags);
++	if (ret)
++		return ret;
+ 	if(timer_ctrl->func)
+ 	{
+ 		ret = request_irq(core_timer_control.timer[timer_ctrl->timerId].irq, (irq_handler_t)timer_ctrl->func, timer_ctrl->irq_flags, core_timer_control.timer[timer_ctrl->timerId].name,(void *)(timer_ctrl->para));
+@@ -254,8 +277,8 @@
+ s32 bsp_hardtimer_start(struct bsp_hardtimer_control  *timer_ctrl)
+ {
+ 	s32 ret = 0;
+-	if(NULL == timer_ctrl){
+-		hardtimer_print_error("timer_ctrl is NULL \n");
++	if (!timer_ctrl || !check_timer_valid(timer_ctrl->timerId)) {
++		hardtimer_print_error("timer unavailable\n");
+ 		return BSP_ERROR;
+ 	}
+ 	/*直接操作寄存器*/
+@@ -306,6 +329,8 @@
+ u32 get_next_schedule_time(u32 *min_timer_id)
+ {
+ 	u32 i=0,min = 0xffffffff,ret = 0,request_id = 0,tmp = 0;/*lint !e123*/
++	if (!bsp_hardtimer_ready())
++		return U32_MAX;
+ 	for(i=0;i<core_timer_control.wakeup_timer.count;i++)
+ 	{
+ 		request_id = core_timer_control.wakeup_timer.request_id[i];
+@@ -323,7 +348,8 @@
+ 			tmp = request_id;
+ 		}
+ 	}
+-	*min_timer_id = tmp;
++	if (min_timer_id)
++		*min_timer_id = tmp;
+  	return min;/*lint !e123*/
+ }
+ 
+@@ -353,103 +379,103 @@
+ 
+     return NULL;
+ }
+-/*ESL+EMU, osa timer use emu timer*/
+-static inline int hybird_timer_init(void)
+-{
+-    struct device_node *node = NULL;
+-    if(!bsp_get_version_info() && bsp_get_version_info()->cses_type == TYPE_ESL_EMU)/*ESL+EMU osa timer & om tcxo timer*/
+-	{
+-        node = of_find_compatible_node(NULL, NULL, "hisilicon,esl_emu_osatimer");
+-        if(node)
+-        {
+-            core_timer_control.timer[TIMER_ACPU_OSA_ID].base_addr = of_iomap(node, 0);
+-            if(!core_timer_control.timer[TIMER_ACPU_OSA_ID].base_addr)
+-                return BSP_ERROR;
+-        }
+-        node = of_find_compatible_node(NULL, NULL, "hisilicon,esl_emu_omtcxotimer");
+-        if(node)
+-        {
+-            core_timer_control.timer[TIMER_ACPU_OM_TCXO_ID].base_addr = of_iomap(node, 0);
+-            if(!core_timer_control.timer[TIMER_ACPU_OM_TCXO_ID].base_addr)
+-                return BSP_ERROR;
+-        }
+-	}
+-	return BSP_OK;
+-}
+-
+-static int timer_device_init(void){
+-	struct device_node *node = NULL, *child_node=NULL;
+-	u32 index = 0,wake_flag = 0;
+-	int ret_value = 0;
+-	struct timer_driver *drv=NULL;
+-	node = of_find_compatible_node(NULL, NULL, "hisilicon,timer_device");
+-	if(node)
+-	{
+-		for_each_available_child_of_node(node, child_node){
+-			ret_value = of_property_read_u32(child_node, "request_id", &index) ;
+-			if(ret_value)
+-			{
+-				hardtimer_print_error("request_id get failed.\n");
+-				return BSP_ERROR;
+-			}
+-			/*1.judge is wake timer or not*/
+-			if(of_property_read_u32(child_node,"wakesrc",&wake_flag)){
+-				hardtimer_print_error("wakesrc get failed.\n");
+-				return BSP_ERROR;
+-			}
+-			if(wake_flag)
+-			{
+-				core_timer_control.wakeup_timer.request_id[core_timer_control.wakeup_timer.count] = index;
+-				core_timer_control.wakeup_timer.count++;
+-			}
+-			/*2. get timer base info,include baseaddr\irq\clk\sr_flag\name\periphid*/
+-			core_timer_control.timer[index].base_addr = of_iomap(child_node, 0);
+-			if(!core_timer_control.timer[index].base_addr ){
+-				hardtimer_print_error("timer request_id %d iomap failed.\n",index);
+-				return BSP_ERROR;
+-			}
+-
+-			core_timer_control.timer[index].irq = irq_of_parse_and_map(child_node, 0);
+-			ret_value = of_property_read_u32(child_node, "clock-frequency", &core_timer_control.timer[index].clk);
+-			ret_value |= of_property_read_u32(child_node, "sr_flag", &core_timer_control.timer[index].sr_flag);
+-			ret_value |= of_property_read_string(child_node, "timer_name", (const char**)&core_timer_control.timer[index].name);
+-			ret_value |= of_property_read_u32(child_node, "periphid", &core_timer_control.timer[index].periphid);
+-			if(ret_value){
+-				hardtimer_print_error("timer %d get properity failed.\n",index);
+-				return BSP_ERROR;
+-			}
+-			drv = get_timer_driver(&core_timer_control.timer[index]);
+-			if(drv){
+-				core_timer_control.timer[index].driver = drv;
+-			}
+-			else{
+-				hardtimer_print_error("timer %d drv get failed.\n",index);
+-				return BSP_ERROR;
+-			}
+-			spin_lock_init(&core_timer_control.timer[index].lock);
+-		}
+-
+-		return hybird_timer_init();
+-	}
+-	else
+-		return BSP_ERROR;
+-}
+-
+-static int bsp_timer_probe(struct platform_device *dev){
+-	s32 ret = 0;
+-	(void)memset_s((void*)(uintptr_t)&core_timer_control,sizeof(struct timercore_ctrl_s),0x0,sizeof(struct timercore_ctrl_s));
++#define TIMER_REGISTER_BYTES 0x20
++
++static int timer_device_init(struct device *dev)
++{
++	struct device_node *parent;
++	int ret = -ENODEV;
++
++	parent = of_find_compatible_node(NULL, NULL, "hisilicon,timer_device");
++	if (!parent)
++		return ret;
++	if (!of_device_is_available(parent))
++		goto out;
++
++	for_each_available_child_of_node_scoped(parent, child) {
++		struct timer_device *timer;
++		struct resource registers;
++		u32 index, wake, adp_irq;
++		int irq;
++
++		ret = -EINVAL;
++		if (of_property_read_u32(child, "request_id", &index) || index >= TIMER_ID_MAX)
++			goto out;
++		timer = &core_timer_control.timer[index];
++		if (timer->driver ||
++		    of_property_read_u32(child, "wakesrc", &wake) || wake > 1 ||
++		    of_property_read_u32(child, "need_adp_connect_isr", &adp_irq) || adp_irq > 1 ||
++		    of_property_read_u32(child, "clock-frequency", &timer->clk) || timer->clk < 1000 ||
++		    of_property_read_u32(child, "sr_flag", &timer->sr_flag) || timer->sr_flag > 1 ||
++		    of_property_read_string(child, "timer_name", &timer->name) ||
++		    of_property_read_u32(child, "periphid", &timer->periphid))
++			goto out;
++
++		timer->driver = get_timer_driver(timer);
++		if (!timer->driver) {
++			ret = -ENODEV;
++			goto out;
++		}
++		irq = of_irq_get(child, 0);
++		if (irq <= 0) {
++			ret = irq ?: -EINVAL;
++			goto out;
++		}
++		timer->irq = irq;
++		ret = of_address_to_resource(child, 0, &registers);
++		if (ret)
++			goto out;
++		if (resource_size(&registers) < TIMER_REGISTER_BYTES ||
++		    !IS_ALIGNED(registers.start, TIMER_REGISTER_BYTES)) {
++			ret = -EINVAL;
++			goto out;
++		}
++		/* The stock DT windows overlap; claim only this timer's registers. */
++		registers.end = registers.start + TIMER_REGISTER_BYTES - 1;
++		timer->base_addr = devm_ioremap_resource(dev, &registers);
++		if (IS_ERR(timer->base_addr)) {
++			ret = PTR_ERR(timer->base_addr);
++			goto out;
++		}
++
++		spin_lock_init(&timer->lock);
++		timer->adapter_irq = adp_irq;
++		timer->wake = wake;
++		if (wake)
++			core_timer_control.wakeup_timer.request_id[core_timer_control.wakeup_timer.count++] = index;
++		ret = 0;
++	}
++out:
++	of_node_put(parent);
++	return ret;
++}
++
++static int bsp_timer_probe(struct platform_device *pdev)
++{
++	unsigned int index;
++	int ret;
++
++	memset(&core_timer_control, 0, sizeof(core_timer_control));
++	INIT_LIST_HEAD(&timer_drivers_head);
+ 	spin_lock_init(&core_timer_control.list_lock);
+ 	arm_timer_drviver_init();
+-	ret = timer_device_init();
+-	ret |= set_adp_timer_isr_and_pm();
+-	if(ret){
+-		hardtimer_print_error("err\n");
+-		return -1;
+-	}
+-	else{
+-		hardtimer_print_error("ok\n");
+-		return 0;
+-	}
++
++	ret = timer_device_init(&pdev->dev);
++	if (ret)
++		return ret;
++
++	for (index = 0; index < TIMER_ID_MAX; index++) {
++		struct timer_device *timer = &core_timer_control.timer[index];
++
++		if (!timer->adapter_irq)
++			continue;
++		ret = bsp_adp_timer_request_irq(&pdev->dev, index, timer);
++		if (ret)
++			return ret;
++	}
++	smp_store_release(&hardtimer_ready, true);
++	bsp_adp_timer_publish();
++	return 0;
+ }
+ 
+ #ifdef CONFIG_PM
+@@ -457,7 +483,6 @@
+ static s32 timer_suspend_noirq(struct device *dev)
+ {
+ 	int i=0;
+-	u32 stamp = 0;
+ 	pr_info("%s +\n", __func__);
+ 	/*遍历timer，保存sr_flag为1，即为掉电区timer的sysctrl reg和load reg 寄存器值*/
+ 	for(i=0;i<TIMER_ID_MAX;i++){
+@@ -467,8 +492,8 @@
+ 		else
+ 			continue;
+ 	}/*FOR*/
+-	stamp = bsp_get_slice_value();
+-	while(get_timer_slice_delta(stamp,bsp_get_slice_value())< 2){}
++	/* Two periods of the installed 32,764 Hz clock, even if the counter stalls. */
++	udelay(62);
+ 	pr_info("%s -\n", __func__);
+ 	return BSP_OK;
+ }
+@@ -495,35 +520,25 @@
+ #define BALONG_DEV_PM_OPS NULL
+ #endif
+ static struct platform_driver balong_timer_driver = {
+-	.probe = bsp_timer_probe,
+ 	.driver = {
+ 		.name = DRIVER_NAME,
+ 		.owner  = THIS_MODULE,
+ 		.pm     = BALONG_DEV_PM_OPS,
+ 	},
+ };
+-static struct platform_device balong_timer_device =
+-{
+-    .name = DRIVER_NAME,
+-    .id       = -1,
+-    .num_resources = 0,
+-};
+ int __init hi_timer_init(void)
+ {
+-	s32 ret = 0;
+-	ret = platform_device_register(&balong_timer_device);
+-	if(ret)
+-	{
+-		hardtimer_print_error("balong_timer_driver device register is failed!\n");
+-        return ret;
+-	}
+-	ret = platform_driver_register(&balong_timer_driver);
++	struct platform_device *pdev;
++	int ret;
++
++	if (bsp_hardtimer_ready())
++		return 0;
++	pdev = platform_device_register_simple(DRIVER_NAME, PLATFORM_DEVID_NONE, NULL, 0);
++	if (IS_ERR(pdev))
++		return PTR_ERR(pdev);
++	ret = platform_driver_probe(&balong_timer_driver, bsp_timer_probe);
+ 	if (ret)
+-	{
+-		hardtimer_print_error("balong_timer_driver deriver register is failed!\n");
+-		platform_device_unregister(&balong_timer_device);
+-		return ret;
+-	}
++		platform_device_unregister(pdev);
+ 	return ret;
+ }
+ #ifndef CONFIG_HISI_BALONG_MODEM_MODULE
+--- a/drivers/hisi/modem/drv/balong_timer/hardtimer_core.h
++++ b/drivers/hisi/modem/drv/balong_timer/hardtimer_core.h
+@@ -102,11 +102,13 @@
+     struct list_head timer_drivers;
+ };
+ struct timer_device {
+-	char*			name;
++	const char *name;
+     void*        base_addr;		
+     unsigned int        irq;			/* irq number */
+     unsigned int        clk;	    
+     unsigned int        periphid;
++    bool                adapter_irq;
++    bool                wake;
+ 	unsigned int 		sr_flag;/*timer suspend flag*/
+ 	spinlock_t 			lock;
+ 	unsigned int 		lp_timer_valuereg;
+@@ -118,6 +120,11 @@
+ void bsp_timer_driver_register(struct timer_driver  *timer_driver);
+ void synopsis_timer_drviver_init(void);
+ void arm_timer_drviver_init(void);
+-extern int set_adp_timer_isr_and_pm(void);
++struct device;
++int hi_timer_init(void);
++void bsp_timer_show(void);
++bool bsp_hardtimer_ready(void);
++int bsp_adp_timer_request_irq(struct device *dev, u32 id, const struct timer_device *timer);
++void bsp_adp_timer_publish(void);
+ 
+ #endif
+--- a/drivers/hisi/modem/drv/adp/adp_timer.c
++++ b/drivers/hisi/modem/drv/adp/adp_timer.c
+@@ -47,6 +47,7 @@
+  */
+ 
+ /*lint --e{537,648 }*/
++#include <linux/device.h>
+ #include <linux/syscore_ops.h>
+ #include <linux/of.h>
+ #include <linux/of_address.h>
+@@ -64,6 +65,7 @@
+ #include <bsp_slice.h>
+ #include <bsp_version.h>
+ #include <securec.h>
++#include "../balong_timer/hardtimer_core.h"
+ 
+ #undef THIS_MODU
+ #define THIS_MODU mod_hardtimer
+@@ -90,7 +92,6 @@
+ 	u32  get_times[ADP_TIMER_GET_TIMES][2];
+ };
+ struct adp_timer_control{
+-	char* name;
+ 	FUNCPTR_1 routine;
+ 	int       args;
+ 	u32       irq_num;
+@@ -106,14 +107,14 @@
+ 
+ struct adp_timer_control  adp_timer_ctrl[TIMER_ID_MAX];
+ 
+-void timer_enable_stamp_dbg(u32 clkid, u32 init_time)
++static void timer_enable_stamp_dbg(u32 clkid, u32 init_time)
+ {
+       struct adp_timer_enable_dbg *pstEnable_dbg = &adp_timer_ctrl[clkid].stEnable;
+       pstEnable_dbg->enable_slice[pstEnable_dbg->enable_cnt] = bsp_get_slice_value();
+       pstEnable_dbg->init_time[pstEnable_dbg->enable_cnt] = init_time;
+ 	  pstEnable_dbg->expect_cb_slice[pstEnable_dbg->enable_cnt] = init_time+pstEnable_dbg->enable_slice[pstEnable_dbg->enable_cnt];
+ }
+-void timer_disable_stamp_dbg(u32 clkid)
++static void timer_disable_stamp_dbg(u32 clkid)
+ {
+ 	struct adp_timer_enable_dbg *pstEnable_dbg = &adp_timer_ctrl[clkid].stEnable;
+ 	pstEnable_dbg->disable_slice[pstEnable_dbg->enable_cnt] = bsp_get_slice_value();
+@@ -132,7 +133,7 @@
+ 		pstCallback_dbg->callback_slice_cnt = 0;
+ 	}
+ }
+-void timer_get_stamp_dbg(u32 clkid, u32 curtime)
++static void timer_get_stamp_dbg(u32 clkid, u32 curtime)
+ {
+ 	struct adp_timer_get_dbg *pstGet_dbg = &adp_timer_ctrl[clkid].stGet;
+ 	pstGet_dbg->get_times[pstGet_dbg->get_cnt][0]= bsp_get_slice_value();
+@@ -148,7 +149,7 @@
+ 	u32 ret_value = 0;
+ 	u32 timer_id;
+ 	int ret;
+-	timer_id = (u32)(uintptr_t)para;
++	timer_id = (struct adp_timer_control *)para - adp_timer_ctrl;
+ 	timer_callback_stamp_dbg(timer_id);
+ 	ret_value = bsp_hardtimer_int_status(timer_id);
+ 	if(0x0 !=ret_value)
+@@ -251,12 +252,13 @@
+ int mdrv_timer_get_rest_time(unsigned int usrClkId,unsigned int unitType,unsigned int * pRestTime)
+ {
+     int ret=0;
+-    if(usrClkId>=TIMER_ID_MAX)
++    if (usrClkId >= TIMER_ID_MAX || !pRestTime)
+     {
+           return MDRV_ERROR;
+ 	}
+     ret = bsp_get_timer_rest_time(usrClkId,(DRV_TIMER_UNIT_E)unitType,pRestTime);
+-    timer_get_stamp_dbg(usrClkId,*pRestTime);
++    if (!ret)
++        timer_get_stamp_dbg(usrClkId,*pRestTime);
+     return ret;
+ 
+ }
+@@ -297,92 +299,39 @@
+ 	.resume = get_timer_int_stat,
+ 	};
+ 
+-static void timer_handler_connect(DRV_TIMER_ID timer_id,const char* timer_name,unsigned long flags)
+-{
+-	s32 ret = 0;
+-	ret = request_irq(adp_timer_ctrl[timer_id].irq_num, (irq_handler_t)adp_timer_handler,flags,timer_name,(void*)timer_id);
+-	if(ret)
+-	{
+-		hardtimer_print_error("timer_emun_id=%d  , timer name %s request_irq failed\n",timer_id,timer_name);
+-		return;
+-	}
+-}
+-static int connect_timer_isr(void){
+-	struct device_node *node = NULL, *child_node=NULL;
+-	u32 request_id = 0,wake_flag = 0,flag=0;
+-	int ret_value = 0;
+-	node = of_find_compatible_node(NULL, NULL, "hisilicon,timer_device");
+-	if(node)
+-	{
+-		for_each_available_child_of_node(node, child_node)
+-		{
+-			ret_value = of_property_read_u32(child_node, "request_id", &request_id) ;
+-			if(ret_value)
+-			{
+-				hardtimer_print_error("request_id get failed.\n");
+-				return BSP_ERROR;
+-			}
+-			ret_value=of_property_read_u32(child_node, "need_adp_connect_isr", &flag);
+-			if(!ret_value){
+-				if(flag)
+-				{
+-					if(of_property_read_u32(child_node,"wakesrc",&wake_flag))
+-					{
+-						return BSP_ERROR;
+-					}
+-					if(of_property_read_string(child_node, "timer_name", (const char**)&adp_timer_ctrl[request_id].name))
+-			    	{
+-			        	hardtimer_print_error("timer request_id %d of_property_read_string failed.\n",request_id);
+-						return BSP_ERROR;
+-			    	}
+-					adp_timer_ctrl[request_id].irq_num=irq_of_parse_and_map(child_node, 0);
+-					if(wake_flag)
+-							timer_handler_connect((DRV_TIMER_ID)request_id,adp_timer_ctrl[request_id].name,IRQF_NO_SUSPEND);
+-						else
+-							timer_handler_connect((DRV_TIMER_ID)request_id,adp_timer_ctrl[request_id].name,0);
+-				}
+-			}
+-			else
+-			{
+-				hardtimer_print_error("timer %d need_adp_connect_isr get failed.\n",request_id);
+-				return BSP_ERROR;
+-			}
+-		}/*for_each_available_child_of_node*/
+-	}/*if(node)*/
+-	if(!bsp_get_version_info() && bsp_get_version_info()->cses_type == TYPE_ESL_EMU)/*ESL+EMU osa timer & om tcxo timer*/
+-	{
+-        node = of_find_compatible_node(NULL, NULL, "hisilicon,esl_emu_osatimer");
+-        if(node)
+-        {
+-            adp_timer_ctrl[TIMER_ACPU_OSA_ID].irq_num = irq_of_parse_and_map(node, 0);
+-            timer_handler_connect((DRV_TIMER_ID)TIMER_ACPU_OSA_ID,adp_timer_ctrl[TIMER_ACPU_OSA_ID].name,IRQF_NO_SUSPEND);
+-        }
+-        node = of_find_compatible_node(NULL, NULL, "hisilicon,esl_emu_omtcxotimer");
+-        if(node)
+-        {
+-            adp_timer_ctrl[TIMER_ACPU_OM_TCXO_ID].irq_num = irq_of_parse_and_map(node, 0);
+-            timer_handler_connect((DRV_TIMER_ID)TIMER_ACPU_OM_TCXO_ID,adp_timer_ctrl[TIMER_ACPU_OM_TCXO_ID].name,0);
+-        }
+-	}
+-	return BSP_OK;
+-}
+-int set_adp_timer_isr_and_pm(void)
+-{
+-	(void)memset_s((void*)adp_timer_ctrl,sizeof(struct adp_timer_control)*TIMER_ID_MAX,0x0,sizeof(struct adp_timer_control)*TIMER_ID_MAX);
+-	if(connect_timer_isr()){
+-		hardtimer_print_error("get dts failed,set_adp_timer_isr_and_pm failed\n");
+-		return BSP_ERROR;
+-	}
++static void bsp_adp_timer_clear_irq(void *data)
++{
++	struct adp_timer_control *timer = data;
++
++	timer->irq_num = 0;
++}
++
++int bsp_adp_timer_request_irq(struct device *dev, u32 id, const struct timer_device *timer)
++{
++	unsigned long flags = IRQF_NO_AUTOEN;
++	int ret;
++
++	if (timer->wake)
++		flags |= IRQF_NO_SUSPEND;
++	ret = devm_request_irq(dev, timer->irq, adp_timer_handler, flags, timer->name,
++			       &adp_timer_ctrl[id]);
++	if (ret)
++		return ret;
++	adp_timer_ctrl[id].irq_num = timer->irq;
++	return devm_add_action_or_reset(dev, bsp_adp_timer_clear_irq, &adp_timer_ctrl[id]);
++}
++
++void bsp_adp_timer_publish(void)
++{
++	unsigned int i;
++
+ 	register_syscore_ops(&debug_timer_dpm_ops);
+-	hardtimer_print_error(" ok\n");
+-	return BSP_OK;
+-}
+-void adp_timer_show(void){
+-	u32 i = 0;
+-	hardtimer_print_error("name\n");
+-	for(i=0;i<TIMER_ID_MAX;i++)
+-		hardtimer_print_error("%s\n",adp_timer_ctrl[i].name);
+-}
++	for (i = 0; i < TIMER_ID_MAX; i++) {
++		if (adp_timer_ctrl[i].irq_num)
++			enable_irq(adp_timer_ctrl[i].irq_num);
++	}
++}
++
+ EXPORT_SYMBOL(mdrv_timer_start);
+ EXPORT_SYMBOL(mdrv_timer_stop);
+ EXPORT_SYMBOL(mdrv_timer_get_accuracy_timestamp);

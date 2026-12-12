@@ -1,0 +1,31 @@
+{
+  "status": "passed_sanitized_page_table_model",
+  "result": "PASS: 16130 diagnostic pages, neighbors, NX/device attributes, 4-page bound, budget rejection, preserved kernel mappings",
+  "target": "lya_keymint_test",
+  "geometry": {
+    "kernel_va_bits": 39,
+    "identity_va_bits": 39,
+    "kernel_root_level": 1,
+    "identity_root_level": 1,
+    "kimage_vaddr": 18446743800979128320,
+    "page_offset": 18446743523953737728
+  },
+  "exact_image_layout": {
+    "TEST_TEXT": 589824,
+    "TEST_INITDATA": 18874368,
+    "TEST_END": 40828928,
+    "TEST_TABLE_PAGES": 14
+  },
+  "exact_layout_result": "PASS: 16130 diagnostic pages, neighbors, NX/device attributes, 4-page bound, budget rejection, preserved kernel mappings",
+  "image_sha256": "998f36bb365449d1b07984f8406587cb116e10eb842d53befdf554c1820443fc",
+  "source_hashes": {
+    "map_range.c": "ab94c912b90b2c6130b44f7d49a7fda08a879c221d16a3965f6502ba2b31df29",
+    "lya-idmap.h": "0b0b4f4d0d92a78b050b55fd92d39adf678bf1ca6042b6c6e88707e6a098293a",
+    "ack-idmap-test.c": "e578d4267c32896137348a589a0dd8f3e215705b8f07b593eb060932134eefc3",
+    "ack_geometry.py": "0136ff5a7b9f7d098b9d50e8ac2c28578b971534b027d8a3d0a259f79906c30e",
+    "verify_ack_idmap.py": "09729da58ac9052d1603e4fb56fba32283c64d8f1636a4274eb763f3b9655f9a"
+  },
+  "limitations": [
+    "4 KiB descriptor model with compiled 39/48-bit geometry; does not execute MMU or firmware."
+  ]
+}

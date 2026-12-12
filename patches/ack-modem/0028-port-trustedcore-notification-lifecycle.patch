@@ -1,0 +1,254 @@
+--- a/drivers/hisi/tzdriver/core/tz_spi_notify.c
++++ b/drivers/hisi/tzdriver/core/tz_spi_notify.c
+@@ -33,6 +33,8 @@
+ #include <linux/of_reserved_mem.h>
+ #include <linux/atomic.h>
+ #include <linux/interrupt.h>
++#include <linux/irq.h>
++#include <linux/workqueue.h>
+ #include <securec.h>
+ #include "teek_client_constants.h"
+ #include "tc_ns_client.h"
+@@ -137,8 +139,17 @@
+ 	struct notify_data_entry meta;
+ };
+ 
++static_assert(PAGE_SIZE == SZ_4K);
++#ifndef CONFIG_TA_AFFINITY
++static_assert(sizeof(struct notify_data_entry) == 56);
++static_assert(offsetof(struct notify_data_entry, context) == 8);
++static_assert(offsetof(struct notify_data_struct, meta.context.meta.missed) == 4056);
++static_assert(sizeof(struct notify_data_struct) == 4088);
++#endif
++
+ static struct notify_data_struct *g_notify_data;
+-static struct notify_data_entry *g_notify_data_entry_shadow;
++static bool g_notify_published;
++static int g_notify_irq = -1;
+ 
+ enum notify_data_type {
+ 	NOTIFY_DATA_ENTRY_UNUSED,
+@@ -168,7 +179,10 @@
+ };
+ 
+ static void tc_notify_fn(struct work_struct *dummy);
+-static struct tc_ns_callback_list g_ta_callback_func_list;
++static struct tc_ns_callback_list g_ta_callback_func_list = {
++	.callback_list_lock = __MUTEX_INITIALIZER(g_ta_callback_func_list.callback_list_lock),
++	.callback_list = LIST_HEAD_INIT(g_ta_callback_func_list.callback_list),
++};
+ static DECLARE_WORK(tc_notify_work, tc_notify_fn);
+ static struct workqueue_struct *g_tz_spi_wq;
+ 
+@@ -419,7 +433,6 @@
+ }
+ #endif
+ 
+-#define MISSED_COUNT 4
+ static void spi_broadcast_notifications(void)
+ {
+ 	uint32_t missed;
+@@ -431,8 +444,7 @@
+ 		return;
+ 	}
+ 
+-	missed = __xchg(0, &g_notify_data->meta.context.meta.missed,
+-		MISSED_COUNT);
++	missed = xchg(&g_notify_data->meta.context.meta.missed, 0);
+ 	if (!missed)
+ 		return;
+ 	if (missed & (1U << NOTIFY_DATA_ENTRY_WAKEUP)) {
+@@ -485,26 +497,12 @@
+ 
+ static irqreturn_t tc_secure_notify(int irq, void *dev_id)
+ {
+-#define N_WORK  8
+-	int i;
+-	static struct work_struct tc_notify_works[N_WORK];
+-	static int init;
+-
+-	if (!init) {
+-		for (i = 0; i < N_WORK; i++)
+-			INIT_WORK(&tc_notify_works[i], tc_notify_fn);
+-		init = 1;
+-	}
+-	for (i = 0; i < N_WORK; i++) {
+-		if (queue_work(g_tz_spi_wq, &tc_notify_works[i]))
+-			break;
+-	}
+-#undef N_WORK
++	queue_work(g_tz_spi_wq, &tc_notify_work);
+ 
+ 	return IRQ_HANDLED;
+ }
+ 
+-int tc_ns_register_service_call_back_func(const char *uuid, void *func,
++static int tc_ns_register_service_call_back_func(const char *uuid, void *func,
+ 	const void *private_data)
+ {
+ 	struct tc_ns_callback *callback_func = NULL;
+@@ -574,7 +572,7 @@
+ }
+ 
+ 
+-static int tc_ns_register_notify_data_memery(void)
++static int tc_ns_register_notify_data_memory(void)
+ {
+ 	struct tc_ns_smc_cmd smc_cmd = { {0}, 0 };
+ 	int ret = 0;
+@@ -599,6 +597,8 @@
+ 	smc_cmd.operation_h_phys =
+ 		virt_to_phys(&mb_pack->operation) >> ADDR_TRANS_NUM;
+ 
++	/* A failed command may still have made the physical page visible. */
++	g_notify_published = true;
+ 	if (tc_ns_smc(&smc_cmd)) {
+ 		ret = -EPERM;
+ 		tloge("register notify mem failed\n");
+@@ -641,73 +641,46 @@
+ 	return ret;
+ }
+ 
+-static int config_spi_context(struct device *class_dev, struct device_node *np)
+-{
+-	unsigned int irq;
+-	int ret;
+-
+-	if (!np) {
+-		tloge("device node not found\n");
++int tz_spi_init(struct device *class_dev, struct device_node *np)
++{
++	int irq, ret;
++
++	if (!class_dev || !np)
+ 		return -EINVAL;
+-	}
+-
+-	/* Map IRQ 0 from the OF interrupts list */
+-	irq = irq_of_parse_and_map(np, 0);
+-	ret = devm_request_irq(class_dev, irq, tc_secure_notify,
+-		IRQF_NO_SUSPEND, TC_NS_CLIENT_DEV, NULL);
+-	if (ret < 0) {
+-		tloge("device irq %u request failed %u", irq, ret);
+-		return ret;
+-	}
+-
+-	g_ta_callback_func_list.callback_count = 0;
+-	INIT_LIST_HEAD(&g_ta_callback_func_list.callback_list);
+-	mutex_init(&g_ta_callback_func_list.callback_list_lock);
+-
+-	return 0;
+-}
+-
+-int tz_spi_init(struct device *class_dev, struct device_node *np)
+-{
+-	int ret;
+-
+-	if (!class_dev) /* here np can be NULL */
++	if (g_notify_data || g_tz_spi_wq)
++		return -EBUSY;
++
++	irq = of_irq_get(np, 0);
++	if (irq < 0)
++		return irq;
++	if (!irq || irq_get_trigger_type(irq) != IRQ_TYPE_LEVEL_HIGH)
+ 		return -EINVAL;
+ 
+ 	g_tz_spi_wq = alloc_ordered_workqueue("g_tz_spi_wq", WQ_HIGHPRI);
+-	if (!g_tz_spi_wq) {
+-		tloge("it failed to create workqueue g_tz_spi_wq\n");
++	if (!g_tz_spi_wq)
+ 		return -ENOMEM;
+-	}
+-
+-	ret = config_spi_context(class_dev, np);
++
++	ret = request_irq(irq, tc_secure_notify, IRQF_NO_AUTOEN | IRQF_NO_SUSPEND,
++		TC_NS_CLIENT_DEV, &g_notify_irq);
+ 	if (ret)
+ 		goto clean;
+-
++	g_notify_irq = irq;
++
++	g_notify_data = (void *)__get_free_page(GFP_KERNEL | __GFP_ZERO);
+ 	if (!g_notify_data) {
+-		g_notify_data = (struct notify_data_struct *)
+-			(uintptr_t)__get_free_page(GFP_KERNEL | __GFP_ZERO);
+-		if (!g_notify_data) {
+-			tloge("get free page failed for notification data\n");
+-			ret = -ENOMEM;
+-			goto clean;
+-		}
+-
+-		ret = tc_ns_register_notify_data_memery();
+-		if (ret) {
+-			tloge("shared memory failed ret is 0x%x\n", ret);
+-			ret = -EFAULT;
+-			free_page((unsigned long)(uintptr_t)g_notify_data);
+-			g_notify_data = NULL;
+-			goto clean;
+-		}
+-
+-		g_notify_data_entry_shadow =
+-			&g_notify_data->entry[NOTIFY_DATA_ENTRY_SHADOW - 1];
+-		tlogi("target is: %llx\n",
+-		      g_notify_data_entry_shadow->context.shadow.target_tcb);
+-	}
++		ret = -ENOMEM;
++		goto clean;
++	}
++
++	ret = tc_ns_register_notify_data_memory();
++	if (ret)
++		goto clean;
++
++	enable_irq(g_notify_irq);
++	/* Process records posted by firmware while the IRQ was masked. */
++	queue_work(g_tz_spi_wq, &tc_notify_work);
+ 	return 0;
++
+ clean:
+ 	tz_spi_exit();
+ 	return ret;
+@@ -715,16 +688,23 @@
+ 
+ void tz_spi_exit(void)
+ {
+-	if (g_notify_data) {
+-		if (tc_ns_unregister_notify_data_memory())
+-			tloge("unregister notify data mem failed\n");
+-		free_page((unsigned long)(uintptr_t)g_notify_data);
+-		g_notify_data = NULL;
++	if (g_notify_irq >= 0) {
++		free_irq(g_notify_irq, &g_notify_irq);
++		g_notify_irq = -1;
+ 	}
+ 
+ 	if (g_tz_spi_wq) {
+-		flush_workqueue(g_tz_spi_wq);
+ 		destroy_workqueue(g_tz_spi_wq);
+ 		g_tz_spi_wq = NULL;
+ 	}
+-}
++
++	if (!g_notify_data)
++		return;
++	if (g_notify_published && tc_ns_unregister_notify_data_memory()) {
++		tloge("firmware may retain notify data; keeping the page until reboot\n");
++		return;
++	}
++	g_notify_published = false;
++	free_page((unsigned long)g_notify_data);
++	g_notify_data = NULL;
++}
+--- a/drivers/hisi/tzdriver/core/tz_spi_notify.h
++++ b/drivers/hisi/tzdriver/core/tz_spi_notify.h
+@@ -22,6 +22,8 @@
+ 
+ int tz_spi_init(struct device *class_dev, struct device_node *np);
+ void tz_spi_exit(void);
++int TC_NS_RegisterServiceCallbackFunc(const char *uuid, void *func,
++	const void *private_data);
+ int tc_ns_tst_cmd(void *argp);
+ 
+ #endif

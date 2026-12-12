@@ -1,0 +1,19 @@
+From: Mate20Pro bring-up <local@localhost>
+Subject: [PATCH] media: keep AudioHalVersionInfo in sync with the HIDL 4 client
+
+Pair with the libaudiohal HIDL4 restoration. HIDL_4_0 already exists;
+restore it to the supported versions list so framework comparisons and
+native discovery describe the same set. Runtime unverified.
+
+diff --git a/media/java/android/media/AudioHalVersionInfo.java b/media/java/android/media/AudioHalVersionInfo.java
+--- a/media/java/android/media/AudioHalVersionInfo.java
++++ b/media/java/android/media/AudioHalVersionInfo.java
+@@ -84,7 +84,7 @@
+      * there is a change to supported versions.
+      */
+     public static final @NonNull List<AudioHalVersionInfo> VERSIONS =
+-            List.of(AIDL_1_0, HIDL_7_1, HIDL_7_0, HIDL_6_0);
++            List.of(AIDL_1_0, HIDL_7_1, HIDL_7_0, HIDL_6_0, HIDL_4_0);
+ 
+     private static final String TAG = "AudioHalVersionInfo";
+     private AudioHalVersion mHalVersion = new AudioHalVersion();

@@ -1,0 +1,226 @@
+{
+  "status": "passed_reference_capture_emulation",
+  "tables_enabled": true,
+  "image_sha256": "a3555b30d76fd9f7ea5750818095efdb7c784310b5cb2f28761d5689da3807fd",
+  "vmlinux_sha256": "a9ef81b8cb9e3ab5e89c5ec56ef362c205bf443069ecec4f5a1d3ef48d1c89f4",
+  "cases": [
+    {
+      "status": "passed",
+      "case": "real_boot",
+      "cpu": "cortex-a55",
+      "details": {
+        "kaslr_delta_injected": 0,
+        "actual_mmu_transitions": 1,
+        "bss_and_relocation_survival": true,
+        "stop_before_start_kernel": 18446743524120015712,
+        "requested_sctlr": 888527133
+      },
+      "snapshot_checks": 4,
+      "recorded_slots": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "all_fields_match_cpu_and_loaded_code": true,
+      "bounded_stores_and_canaries": true,
+      "committed_slot_replays": 0,
+      "independent_descriptor_reads": 6
+    },
+    {
+      "status": "passed",
+      "case": "real_boot",
+      "cpu": "cortex-a55",
+      "details": {
+        "kaslr_delta_injected": 33554432,
+        "actual_mmu_transitions": 2,
+        "bss_and_relocation_survival": true,
+        "stop_before_start_kernel": 18446743524153570144,
+        "requested_sctlr": 888527133
+      },
+      "snapshot_checks": 6,
+      "recorded_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "all_fields_match_cpu_and_loaded_code": true,
+      "bounded_stores_and_canaries": true,
+      "committed_slot_replays": 0,
+      "independent_descriptor_reads": 12
+    },
+    {
+      "status": "passed",
+      "case": "sentinel_replays",
+      "cpu": "cortex-a55",
+      "details": {
+        "replays": 22,
+        "cache_bit_variants": [
+          0,
+          1
+        ],
+        "nonzero_distinct_gpr_sentinels": true,
+        "unmapped_stack": "0xfeed000000000000",
+        "nzcv_variants": [
+          "0xa",
+          "0x5"
+        ],
+        "committed_records_not_overwritten": true
+      },
+      "snapshot_checks": 22,
+      "recorded_slots": [
+        "0",
+        "1",
+        "2",
+        "4",
+        "3",
+        "5"
+      ],
+      "all_fields_match_cpu_and_loaded_code": false,
+      "bounded_stores_and_canaries": true,
+      "committed_slot_replays": 10,
+      "independent_descriptor_reads": 0
+    },
+    {
+      "status": "passed",
+      "case": "real_boot",
+      "cpu": "cortex-a76",
+      "details": {
+        "kaslr_delta_injected": 0,
+        "actual_mmu_transitions": 1,
+        "bss_and_relocation_survival": true,
+        "stop_before_start_kernel": 18446743524120015712,
+        "requested_sctlr": 888527133
+      },
+      "snapshot_checks": 4,
+      "recorded_slots": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "all_fields_match_cpu_and_loaded_code": true,
+      "bounded_stores_and_canaries": true,
+      "committed_slot_replays": 0,
+      "independent_descriptor_reads": 6
+    },
+    {
+      "status": "passed",
+      "case": "real_boot",
+      "cpu": "cortex-a76",
+      "details": {
+        "kaslr_delta_injected": 33554432,
+        "actual_mmu_transitions": 2,
+        "bss_and_relocation_survival": true,
+        "stop_before_start_kernel": 18446743524153570144,
+        "requested_sctlr": 888527133
+      },
+      "snapshot_checks": 6,
+      "recorded_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "all_fields_match_cpu_and_loaded_code": true,
+      "bounded_stores_and_canaries": true,
+      "committed_slot_replays": 0,
+      "independent_descriptor_reads": 12
+    },
+    {
+      "status": "passed",
+      "case": "sentinel_replays",
+      "cpu": "cortex-a76",
+      "details": {
+        "replays": 22,
+        "cache_bit_variants": [
+          0,
+          1
+        ],
+        "nonzero_distinct_gpr_sentinels": true,
+        "unmapped_stack": "0xfeed000000000000",
+        "nzcv_variants": [
+          "0xa",
+          "0x5"
+        ],
+        "committed_records_not_overwritten": true
+      },
+      "snapshot_checks": 22,
+      "recorded_slots": [
+        "0",
+        "1",
+        "2",
+        "4",
+        "3",
+        "5"
+      ],
+      "all_fields_match_cpu_and_loaded_code": false,
+      "bounded_stores_and_canaries": true,
+      "committed_slot_replays": 10,
+      "independent_descriptor_reads": 0
+    }
+  ],
+  "storage_section": ".mmuoff.data.write",
+  "source_hashes": {
+    "scripts/verify_reference_boot_capture.py": "07a87f85f0a72849d29dc7133975330ec8768e89f061ebb1226c7720596d27f9",
+    "scripts/tests/reference-boot-capture-gdb.py": "761cb5cfb54694506e3a34cefaf11b549b77199a7a9d9066f806f003cc92316b",
+    "scripts/tests/ack-mmu-bootstrap.S": "a5248cade7dc1a41e724492d335b2d7c48f9a89d8678dbebb49993c804a817ff",
+    "scripts/tests/reference-boot-capture-ident.S": "299f7b570e9bc9958a7cb19bf1bfef6936c08ea8eac959be350079b0fcfa8ff3",
+    "scripts/tests/reference-boot-capture-tables.py": "22725229dc023c9694d80d80b5513a5f464d21ddb3459e42ec7f5e5fc779393f",
+    "device/huawei/lya/boot-capture/lya-boot-capture-layout.h": "0f0d76e41e00db76f3110408448da84ef3138b8ad71db5911dbb1a097556636b",
+    "device/huawei/lya/boot-capture/lya-boot-capture-asm.h": "7d9d1baa647012551d9071f85a4b3396e8115e7c007d9228423b26af7e1ab1c5",
+    "device/huawei/lya/boot-capture/lya-boot-capture-dump.h": "7822d1b48f8147ced8ee5e40bb8932c86fa61a1da05f07686b18490a57b4ee2c",
+    "device/huawei/lya/boot-capture/lya-boot-capture-tables.h": "173edb43b8fa86a43468e031c217f0da3d6dab6a5807710984b226b669ae3c2a"
+  },
+  "qemu_version": "QEMU emulator version 11.1.3",
+  "limitations": [
+    "Flat RAM QEMU A55/A76; no Kirin devices, secure monitor, HHEE, caches or power behavior modeled.",
+    "EL1 entry only. The bootstrap supplies no DTB; kaslr_early_init alone is skipped and its result injected.",
+    "Before kernel execution a separate MRS fixture reads immutable MIDR/MPIDR, which QEMU omits from its GDB register export.",
+    "Actual page-table rebuild, both MMU transitions, relocations and BSS clearing execute; stop before start_kernel.",
+    "Sentinel cases replay capture macros in MMU-off EL1 RAM; they do not model hardware cache coherency.",
+    "No hardware boot, Android startup or firmware compatibility is established by these tests.",
+    "Historical fixture requested cache-bit variants through GDB writes that QEMU ignored; those variants were not actually established here. The final eight-case harness uses real MSRs and verifies readback."
+  ],
+  "full_report": {
+    "path": "work/kernel-reference-capture/report-archives/kernel-reference-capture-v1-host-tests.json",
+    "sha256": "dddd9aa61a44634fcaf47589d6494fa6329f7f17058b8e814d222a45c681de26"
+  },
+  "preserved_registers": [
+    "x0",
+    "x1",
+    "x2",
+    "x3",
+    "x4",
+    "x5",
+    "x6",
+    "x7",
+    "x8",
+    "x12",
+    "x13",
+    "x14",
+    "x15",
+    "x16",
+    "x17",
+    "x18",
+    "x19",
+    "x20",
+    "x21",
+    "x22",
+    "x23",
+    "x24",
+    "x25",
+    "x26",
+    "x27",
+    "x28",
+    "x29",
+    "x30",
+    "sp",
+    "cpsr"
+  ]
+}

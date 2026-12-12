@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/ {
+	lya_camera_iovdd: camera-iovdd {
+		compatible = "huawei,lya-camera-iovdd";
+		hisilicon,pmic = <&{/spmi/pmic@9}>;
+		regulator-name = "hi6421v700-camera-ldo21";
+		regulator-min-microvolt = <1500000>;
+		regulator-max-microvolt = <2000000>;
+	};
+
+	lya_camera_tele_dvdd: camera-tele-dvdd {
+		compatible = "huawei,lya-camera-tele-dvdd";
+		hisilicon,pmic = <&{/spmi/pmic@9}>;
+		regulator-name = "hi6421v700-camera-ldo38";
+		regulator-min-microvolt = <1100000>;
+		regulator-max-microvolt = <1325000>;
+	};
+};
+
+&{/i2c@fdf0d000/vibrator@20} {
+	huawei,enable-camera-rails;
+
+	regulators {
+		lya_camera_ldo1: ldo1 {
+			regulator-name = "rt5112-camera-ldo1";
+		};
+		lya_camera_ldo2: ldo2 {
+			regulator-name = "rt5112-camera-ldo2";
+		};
+		lya_camera_ldo3: ldo3 {
+			regulator-name = "rt5112-camera-ldo3";
+		};
+		lya_camera_ldo4: ldo4 {
+			regulator-name = "rt5112-camera-ldo4";
+		};
+		lya_camera_buck1: buck1 {
+			regulator-name = "rt5112-camera-buck1";
+		};
+	};
+};

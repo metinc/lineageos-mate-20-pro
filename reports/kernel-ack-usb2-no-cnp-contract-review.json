@@ -1,0 +1,132 @@
+{
+  "status": "passed_independent_no_cnp_preflash_contract_review",
+  "scope": "static_exact_candidate_and_saved_isolated_system_evidence",
+  "no_device_actions": true,
+  "no_new_guest_execution": true,
+  "no_host_fixture_rerun": true,
+  "compiled_proof": {
+    "path": "work/kernel-ack-6.18/usb2-no-cnp/compiled-tests/report.json",
+    "sha256": "5df4429f197a53df902de38d3356932678a5dbd93432e8b7f8a3134fcf08717a"
+  },
+  "system_proof": {
+    "path": "work/kernel-ack-6.18/usb2-no-cnp-system/report.json",
+    "sha256": "c35064ca1e397d3262ebdfae57a5e947adcf2ac328324833311a459569321472"
+  },
+  "preparer": {
+    "path": "work/kernel-ack-6.18/usb2-no-cnp-preparation/prepare_ack_usb_startup_test.py",
+    "sha256": "6eeb272d0a7ad5972c8a458cc80782a62833e62be6d6da83dc9dc2bbeb10e0de"
+  },
+  "preparation_tests": {
+    "path": "work/kernel-ack-6.18/usb2-no-cnp-preparation/test-report.json",
+    "sha256": "e6ccfed742f57de586d1048087b16a0de2b3abc0e128fd9b155d3930457e3615"
+  },
+  "preparation_test_source": {
+    "path": "work/kernel-ack-6.18/usb2-no-cnp-preparation/test_preparation.py",
+    "sha256": "c536e492b123df340ac9ac05e43a6f2627c62295b7b57f34c04db6352d993adf"
+  },
+  "direct_fastboot_client": {
+    "path": "work/kernel-ack-6.18/usb2-no-cnp-device/flash-fastboot.py",
+    "sha256": "1c8a63c72b95be76d9d25c6b36831f712d92c664037280a06a8388f8a6386149"
+  },
+  "source_hashes": {
+    "arch/arm64/mm/Makefile": "cc1c19b46d246481dd80080dedc8aa5f4636957e5d67c2eecc95a0b7877a843f",
+    "arch/arm64/mm/context.c": "b5bc5c16d9a0c1bdf4bd1fc1e40cb8cd9b6b98c2c00c83feb4196f142d791ace",
+    "arch/arm64/mm/fault.c": "e0d1efb3ce8cfb8ff471c0e907899d4a248f91b5244ab0227b5859236536d009",
+    "arch/arm64/mm/lya-mm-isolation.c": "923d76a7d9b3d3ef63e7d4a508794c1a0f51de519421e1014aa8b49b80624b0b",
+    "include/linux/lya-mm-isolation.h": "ee4c246997af5b2b244871f9a5765c3303456c63d9c9fdbd8660b3e8f4a2ffcc",
+    "kernel/fork.c": "907c3da20cf3f7561fefac8c331cff8b46cf6dfb195094641278cad3724b08df",
+    "mm/memory.c": "6c596b65a5a3e56204f2880f04300dd32bd7c7cd825a88250d2cbecc479e0625",
+    "mm/mmap.c": "0ebf2404a5547f5bb80ddf097a61d6e86592f90385c1b0b56da0e87319c14c1e"
+  },
+  "system": {
+    "checks_passed": 26,
+    "committed_records": 16,
+    "dropped_records": 4,
+    "config_delta_only_cnp": true,
+    "fixture_unchanged": true,
+    "command_unchanged_except_kernel": true,
+    "independently_reparsed_all_scalar_records_match_report": true,
+    "after_switch": [
+      {
+        "slot": 5,
+        "sequence": 13,
+        "stage": 7,
+        "pid": 29,
+        "role": 0,
+        "values": [
+          4309524480,
+          65538,
+          4309524480,
+          562951035596800,
+          4309524480,
+          562951035596800
+        ]
+      },
+      {
+        "slot": 7,
+        "sequence": 6,
+        "stage": 7,
+        "pid": 1,
+        "role": 1,
+        "values": [
+          4309581824,
+          65540,
+          4309581824,
+          1125900989018112,
+          4309581824,
+          1125900989018112
+        ]
+      }
+    ],
+    "live_snapshots": {
+      "parent": {
+        "status": 0,
+        "word_status": 0,
+        "pte": 65302202099486531,
+        "pgd_pa": 4309524480,
+        "context_id": 65538,
+        "words": [
+          1234605616436508552,
+          9833440827789222417
+        ]
+      },
+      "child": {
+        "status": 0,
+        "word_status": 0,
+        "pte": 65302202099470147,
+        "pgd_pa": 4309581824,
+        "context_id": 65540,
+        "words": [
+          11609153941046886401,
+          13906834175935971330
+        ]
+      }
+    },
+    "actual_isolated_switch_sequence": [
+      "TTBR0",
+      "ISB",
+      "TTBR1",
+      "ISB",
+      "TTBR0",
+      "ISB"
+    ],
+    "isolated_disassembly": {
+      "path": "work/kernel-ack-6.18/usb2-no-cnp/compiled-tests/isolated-system-switch.txt",
+      "sha256": "49294c44e7a2fe315c95bbda4d3c1fbb84951a9c61548e86b97c71549e774d7c"
+    },
+    "clean_exit": true
+  },
+  "findings": [
+    "No blocker found in the no-CnP preparation delta or direct Fastboot write client.",
+    "Historical CnP-enabled context/core proofs retain their source and configuration scope; new exact-candidate static proof and fresh isolated-system execution are separate.",
+    "Exact candidate computes TTBR0 from PGD with no CnP insertion, preserves TTBR1 ASID insertion and three ISBs; source capability guards suppress TTBR1 CnP enable and compiled callback is absent.",
+    "New preparation gate requires same20 patches/73 covered files/runtime and identical DT; actual config delta is CNP y to n only.",
+    "Direct follow-up client explicitly reports Fastboot acknowledgment only, inherits prior ramdisk evidence, and does not claim a new complete partition readback or reference boot."
+  ],
+  "limits": [
+    "This review does not execute or predict the physical Kirin/HHEE behavior.",
+    "The 26 checks execute a separate virt kernel and test-only first-fork CPIO, not the packaged board Image.",
+    "Four dropped/repeated trace events are reported by this bounded system fixture; committed slots contain both required roles and complete child-copy/parent-reuse sequences.",
+    "Prepared board artifact manifest is handled by parent; the new config experiment has not been independently observed on physical hardware at this review time."
+  ]
+}

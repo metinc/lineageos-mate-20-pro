@@ -1,0 +1,146 @@
+{
+  "boot_id": "4031bad1-8d5a-4709-8d12-470e6a755749",
+  "kernel_build_id": "fa067d93bb13365cc8b72a41b8396b504ef5756f",
+  "kernel_sha256": "94a710aa34091e160876d82f9ec9b1e2e544c373702cca47a40af2f92c8faecc",
+  "status": "handoff_and_diagnostic_profile_verified",
+  "maintained_bringup_profile": {
+    "applied_utc": "2026-11-20T21:44:04.675808+00:00",
+    "builder": {
+      "path": "scripts/apply_ack_android_bringup_profile.py",
+      "sha256": "c214d073c1e5c375f8320899116342aa28fae1d363495abfcd447d6b401bb8a5"
+    },
+    "evidence": {
+      "path": "work/user-android17-261120214054769725/maintained-bringup-profile.txt",
+      "sha256": "2969f56869b9d0686484ff9967891407ad7310f02c4817933a7af595f8e1c1b1"
+    },
+    "net_key_probe_build_report_sha256": "c096764442098121b0b1c55a305a8b9a76670d0dda761a568c87babe4311be29",
+    "optional_perfetto_vm_relay_cleared_or_absent": true,
+    "usb_rebind_after_suspend": true,
+    "automatic_system_suspend": {
+      "enabled": true,
+      "helper_sha256": "89de013390580110543b0d6c7f44ce500839dfba7db3f80b3ea3cbcaa4492b17",
+      "evidence": {
+        "path": "work/user-android17-261120214054769725/automatic-system-pm.txt",
+        "sha256": "69797a25a271cc1ed38843d75fc72b6cd3be7d8406328d453a033f731687a712"
+      }
+    },
+    "selinux_mode": "Permissive",
+    "kernel_build_id_verified": true,
+    "net_key_probe_passed": true,
+    "primary_drm_app_import_mode": "0666",
+    "primary_drm_node": "/dev/dri/card0",
+    "display_node_selector_sha256": "dc619b93c0857880049c219c4426fb8168b32c524b85a0f2af863cc2c9fd78c1",
+    "app_zygote_preload_timeout_ms": 300000,
+    "does_not_prove_android_ui": true,
+    "touch_ui_test_profile": null
+  },
+  "mtp_system_profile": {
+    "system_name": "system-mtp-v1.img",
+    "system_sha256": "6b3db8a11b2066160275b46237df997b847fec94440b52271804bb4bcfef9447",
+    "vendor_name": "vendor-gnss-v2.img",
+    "vendor_sha256": "fd9cec824a83cbb51937f3cd17e4912a53c5d8006f19e3a4ab5f7fc86eeeeeb1",
+    "handoff_sha256": "0009c5e9fbf77dfa2e6c9b02ad819981a47799c1ef6ae6aba17e3d91c4adf605",
+    "mounts_sha256": "033e92ba3e22f1fed392bc1260e7454565faa6071ba7f640a85c7fbd38c88a81",
+    "configfs_rc_sha256": "897422203d640f18400d0c15a190e8556b6f93a8a9ee7503dac034c3e2c25a22"
+  },
+  "thermal_hal_image_profile": {
+    "vendor_name": "vendor-thermal-v4.img",
+    "vendor_sha256": "466cee1b0dde4457e6ed2ae76a90705416fe61c0403fe55cbc92bfe4d6f1509e",
+    "handoff_sha256": "2957748490397eda65cc7610b1885e11a24f22c322bae31b9c493f15630949c1",
+    "mounts_sha256": "0a88132d2dc0ed50cf45b8c74057dd67236992dc1133ee9059f3ca6dea0e734c"
+  },
+  "framework_speaker_profile": {
+    "inputs": {
+      "vendor": "fd9cec824a83cbb51937f3cd17e4912a53c5d8006f19e3a4ab5f7fc86eeeeeb1",
+      "handoff": "0009c5e9fbf77dfa2e6c9b02ad819981a47799c1ef6ae6aba17e3d91c4adf605",
+      "mounts": "033e92ba3e22f1fed392bc1260e7454565faa6071ba7f640a85c7fbd38c88a81"
+    },
+    "files": {
+      "v-aud-9b32dc4e1752.img": "27925bd58e9f2515d28e9d128cb8b91e526a5c0b8876b3553b78916e0f4d845b",
+      "speaker-handoff.cpio": "22084a3fa75454d6ac72377851d91acbd6708a5fe80d41d7c05b04056c6cc327",
+      "mounts.sh": "7d3e8b047b51c4f316fb3e2a1bdd946e7f8fb5ee9f383920bb66cb02dfedffeb"
+    },
+    "apex_sha256": "ec05982bb4e4ed874eca9d6319db91677c8039736355c217d617ddb3142b796d",
+    "broker_sha256": "7f94da47f616b5efb067abef601f563080d4d7dfc2adf63070f76cca4b25a5f0",
+    "stage": {
+      "boot_id": "1ded0e45-af82-4996-af1f-3366b4e92df3",
+      "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+      "images": [
+        {
+          "path": "/data/unencrypted/lya-ack/v-aud-9b32dc4e1752.img",
+          "sha256": "27925bd58e9f2515d28e9d128cb8b91e526a5c0b8876b3553b78916e0f4d845b",
+          "fscrypt_probe": "FSCRYPT_POLICY_ENODATA"
+        }
+      ]
+    }
+  },
+  "camera_profile": {
+    "inputs": {
+      "vendor": "27925bd58e9f2515d28e9d128cb8b91e526a5c0b8876b3553b78916e0f4d845b",
+      "handoff": "22084a3fa75454d6ac72377851d91acbd6708a5fe80d41d7c05b04056c6cc327",
+      "mounts": "7d3e8b047b51c4f316fb3e2a1bdd946e7f8fb5ee9f383920bb66cb02dfedffeb"
+    },
+    "payload": {
+      "android.hardware.camera.provider-V4-service": "5c1bc70da2faf7f556f04ce8e81dd7b9807e5241d2757cfd8bce92d83c40f6d2",
+      "torch-lya.xml": "edc29b51570d6b59a235356f4263d78ed745bd50fd4ed65271ffd6582bc72466",
+      "android.hardware.camera.flash.xml": "9287a4b69eb8521f68c3d7fc4622c211c8ca26b1c09b8299974cda62aeb41366",
+      "capture-lya.rc": "1649a83763a5205cea6e6cdc7e26f17e70511b0c7b5c2f824b8b8ad9014a43f8",
+      "android.hardware.camera.xml": "3509a5d9fc98ee040b254619a3849035ab9dac07722562e2e51e8c9631905f94",
+      "android.hardware.camera.common-V1-ndk.so": "d4fd9f5c9b66004b513e30eddc7aa522cb5f0f63c0d328548f440fb8ea45ac62",
+      "android.hardware.camera.device-V4-ndk.so": "8129e1460232c669f22628c5fc5b8b25c453336bce16fcf32649c1a39c93bccd",
+      "android.hardware.camera.metadata-V3-ndk.so": "abcac11fc097b70f540a0c34a1431c41c39b4d57e81a30c8de6b4b49fc3f5b0c",
+      "android.hardware.camera.provider-V4-ndk.so": "2f636787e078ccd67f36cb46d2ea78ffd63cf9e09474425231679ae7a03981dc",
+      "android.hardware.common-V2-ndk.so": "e4fec87af636f974eb52b5c65264512c6b553d49d19d7e938bf802b025d9983d",
+      "android.hardware.common.fmq-V1-ndk.so": "7fb5e1f19d583ea72628353849b6f8f613b81428ddfe04ba4c4c11241062c5a3",
+      "android.hardware.graphics.allocator-V2-ndk.so": "5bb6607285bd0329e4d8ac5021bb4b5430cb4ac84b4df1529fabbb46575c8a2b",
+      "android.hardware.graphics.common-V7-ndk.so": "7b7c9753a8754478ac4f8e11542c22d3dfd1fd0527ed56a0af7e5ae83fdaab02",
+      "android.hardware.graphics.mapper@2.0.so": "ba82d64bdb517b17d1ea6741232365af2194d22bc3f1acb66b09d186a79bca1f",
+      "android.hardware.graphics.common@1.0.so": "bf2b89115edd1e2ae45ab095add7863d8114a5b599a1809abcdea9f6ab8e8229",
+      "android.hardware.graphics.mapper@3.0.so": "3244d8f2205a542d9db571185414f4f72afbf2e76080e0c806a47f75393b7042",
+      "android.hardware.graphics.common@1.1.so": "b354942fa372308b8f29e4bc65258d037a345bbe140c3c39d73272ac1ceca487",
+      "android.hardware.graphics.common@1.2.so": "8fe9de1a1f47441ead0a8f1c61ace042a48efe0be65c8de46751f448353cc68f",
+      "android.hardware.graphics.mapper@4.0.so": "79de2befd12dbda4516b408ee78e75810dfb0fef29bcec86badc1382d331f85d",
+      "android.hidl.allocator@1.0.so": "eb44b5ec9104c2fd2b394c17bff0df138669593ac3ad4ecc0d2d376bf011cd11",
+      "android.hidl.memory@1.0.so": "080fea38afb00be05eace6484a7678e2343f2d49683e5c33ff48201c8c151173",
+      "libc++.so": "b3f9261acf0dc87a012eb19a1d632dab5a78a0991aa3c0ff7af351b28eb38953",
+      "libcamera_metadata.so": "d69ab7ed6feab02c0c969c9e5d63ebb029cf7b54d805a50b26373858f877267a",
+      "libcutils.so": "fc480e792bf7261af1dc42fb929e618b338551fffed1436443100febbe37cb07",
+      "libbase.so": "5431d4eef61c82ac233f47e94abe0e7f0124213e57f72c94bb3a7a8338f30c1b",
+      "libexif.so": "04d72f4c71adb89b03079079fbd7cf5b98fd0db425c141f18b79e08a53ba0734",
+      "libfmq.so": "95312cfe7f6af7fa27aa5c718ebfed4297daaf13567042ff93c75a3857f04970",
+      "libgralloctypes.so": "917486506b3416dfd9934a1516e4c7d42c2d31818b91932a14fc3e718eb1df2a",
+      "libhardware.so": "dc5ca9c12d7efd9f085bcd38f510a4ccd5896874e46249a71ae18bef5d8e1d56",
+      "libhidlbase.so": "90fe8f57cf143eb2ba3e00518803224e02e9bbadb0ee72a9f65351b9cb80f232",
+      "libhidlmemory.so": "8900338da0cee61a4f18d768207340689b1bb86c1c74d110c0d8353f1a38efeb",
+      "android.hidl.memory.token@1.0.so": "c27bb095d0c9600b10fe14955591ad0b36d620c0c48ab80f7060609dadfc31b6",
+      "libjpeg.so": "cfe7c81ac1b54604206a22320011a0ccfd77a70e0f1881403deb028c3343782a",
+      "libtinyxml2.so": "939100bcf2fd30717916f233f4c2722185eadb96228372b5a58d48a65e38ee1c",
+      "libui.so": "bfe728f0b457fe820f4bcc61d03ff377b675c9038e78889e2deaf07124ca86e3",
+      "android.hardware.graphics.allocator@2.0.so": "5dd9a9b406d37a4f1e80c94835ceb013cba40f2c3cd6e129730ea3b710213db4",
+      "android.hardware.graphics.allocator@3.0.so": "60c1de4eb3732356d299df15488ec4743666a75c6472d82c466d84403ae42db6",
+      "android.hardware.graphics.allocator@4.0.so": "aaea3c68bf339b5badb8b4f11737bb604f0a3fe9b6f635cfe0617487514b0a0a",
+      "android.hardware.graphics.mapper@2.1.so": "66d39624e6d2397cec5a789797dd8433cfb3ecd98c8c763f301a453aad8855f3",
+      "libaconfig_storage_read_api_cc.so": "ec6ce5b8faea008cf9c55f06428f44f0443a2f7c59c8cc450492fd94e6f06e28",
+      "libutils.so": "965548212b46e88cebe2031f0c49c6388fde5192ef6c147e627325b4dc813cc4",
+      "libyuv.so": "4487e09d57ec17fa2aad4a56131cda5c0450690f21b8fc6eb31cd32e88bbc518",
+      "isp_firmware.bin": "596ae1c9dc09abc532fc52eb8187fa7d9a62b8021f0baabc59f614d313a048b3",
+      "imx600-liteon-preview.bin": "455839da26dbad7650908c0929aa194659fdc66bb4d4ab21c550bfc84920a34d"
+    },
+    "files": {
+      "v-cam-8e9c7e522d06.img": "e07f519ee7f5bbb4411caf883f31a222031c954ad59b2b94e756a94455265338",
+      "camera-handoff.cpio": "f195d98aa5e360b3d671690b9032807f9972574cc256e56dced6834433023be3",
+      "mounts.sh": "31714b73059faf8788e62880be3912b93cbb7de89583c95070aa638ee2256035"
+    },
+    "stage": {
+      "boot_id": "1ded0e45-af82-4996-af1f-3366b4e92df3",
+      "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+      "images": [
+        {
+          "path": "/data/unencrypted/lya-ack/v-cam-8e9c7e522d06.img",
+          "sha256": "e07f519ee7f5bbb4411caf883f31a222031c954ad59b2b94e756a94455265338",
+          "fscrypt_probe": "FSCRYPT_POLICY_ENODATA"
+        }
+      ]
+    }
+  }
+}

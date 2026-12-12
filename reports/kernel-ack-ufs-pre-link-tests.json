@@ -1,0 +1,12 @@
+{
+  "status": "passed_actual_ack_link_function_with_host_stubs",
+  "case_count": 15,
+  "scope": "Original and patched function bodies, mocked hardware/dependencies; not a running kernel.",
+  "inputs": {
+    "work/kernel-ack-6.18/common/drivers/ufs/core/ufshcd.c": "515dc6d390c1f8941ec5fed962bad4a31ab389c2ae6512b26cc7e24fc62b7e58",
+    "work/kernel-ack-6.18/ufs-kernel/drivers/ufs/core/ufshcd.c": "9aa83d6cada5d521c445810acdb72cf17a206ea5949554894d53516be4a77e7f",
+    "work/kernel-ack-6.18/ufs-port/pre-link-test/test.c": "6d6deca991cbf3c957eaf8aac57037bebbb38c4f7a3f3f42f1182e8754c359ad"
+  },
+  "stdout": "ACTUAL_ACK_PRE_LINK_TEST_PASS 15 cases\n",
+  "hardware_tested": false
+}

@@ -1,0 +1,14 @@
+diff --git a/libs/hwui/pipeline/skia/SkiaOpenGLPipeline.cpp b/libs/hwui/pipeline/skia/SkiaOpenGLPipeline.cpp
+--- a/libs/hwui/pipeline/skia/SkiaOpenGLPipeline.cpp
++++ b/libs/hwui/pipeline/skia/SkiaOpenGLPipeline.cpp
+@@ -63,7 +63,9 @@
+     if (mHardwareBuffer) {
+         mRenderThread.requireGlContext();
+     } else if (!isSurfaceReady() && mNativeWindow) {
+-        setSurface(mNativeWindow.get(), mSwapBehavior);
++        if (!setSurface(mNativeWindow.get(), mSwapBehavior)) {
++            return MakeCurrentResult::Failed;
++        }
+     }
+ 
+     EGLint error = 0;

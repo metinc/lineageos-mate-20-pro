@@ -1,0 +1,93 @@
+{
+  "status": "paused_battery_empty_rebuilt_pre_mmu_reached",
+  "reason": "Ramoops unavailable after the tested manual Fastboot path; investigate observable early milestones",
+  "device_tree": "work/kernel-boot-test/early-diag/stock-live.dtb",
+  "device_tree_sha256": "3fdf4489eef448375d607c4e65f35262d6134d565f939cc4089ba0923ac953bb",
+  "selected_panel": "/huawei,lcd_config/lcd_kit_laya_tugl_boe_r66451_6p39_1440plus_cmd",
+  "panel_properties_hex_except_name": {
+    "lcd-kit,panel-name": "BOE_R66451 6.39' CMD TFT 1440 x 3120",
+    "lcd-kit,panel-type": "2",
+    "lcd-kit,panel-cmd-type": "10",
+    "lcd-kit,panel-xres": "5a0",
+    "lcd-kit,panel-yres": "c30",
+    "lcd-kit,panel-bpp": "0",
+    "lcd-kit,panel-ifbc-type": "9",
+    "lcd-kit,panel-pxl-clk-div": "3"
+  },
+  "reserved_logo_region_hex": "0 36500000 0 3f00000",
+  "framebuffer_mmio_regions_hex": "0 e8600000 0 c0000 0 fff35000 0 1000 0 fff0a000 0 1000 0 e8a09000 0 1000 0 e87a0000 0 10000 0 fff02000 0 1000 0 fff31000 0 1000 0 e87ff000 0 1000 0 e8820000 0 1000 0 ff340000 0 20000 0 e8700000 0 c0000",
+  "firmware_evidence": "work/kernel-early-diag/recovery-control-20261108T115149Z/boot-logs/early/balong-fastboot_log",
+  "firmware_logo_base": "0x36500000",
+  "firmware_lcd_resolution": [
+    1440,
+    3120
+  ],
+  "kernel_source": "work/kernel-early-diag/kernel/source/drivers/video/fbdev/hisi/dss/hisi_dpe_utils_dssv501.c",
+  "source_observation": "single_frame_update writes LDI_FRM_MSK_UP and LDI_CTRL for a command-mode panel; RAM writes alone are not a validated visible diagnostic",
+  "open_requirements": [
+    "After charging, verify restored stock boot and partition/module hashes",
+    "Then prepare and stock-calibrate a later checkpoint"
+  ],
+  "kernel_images_changed": true,
+  "prepared_image": "artifacts/kernel-visual-stock-control-20261108-v2/kernel.img",
+  "firmware_binary_sha256": "d026aec64e2831480727ccd2a40e1aad5abebae6fbdf4ba60b1d39052675372b",
+  "firmware_analysis": {
+    "load_base": "0x3a400000",
+    "hisi_pan_display": "0x3a445e74",
+    "normal_call": "0x3a446200..0x3a44621c: channel 6, uncompressed, nonsecure",
+    "fb_pan_display": "0x3a444018",
+    "rdma_table_pointer": "[0x3a741e28] = 0x3a6d6e98",
+    "rdma_table_row_6_field_8": "0x50000 (DSS_RCHN_D0)",
+    "uncompressed_path": "0x3a444814..0x3a444930: addr at DMA+0x60, stride at +0x64 in 16-byte units; 4-byte pixels select ctrl format 5 at bits 3..7",
+    "frame_bytes": "0x1123800: runtime canvas_buf - lcd_dispbuf = 1440*3120*4",
+    "single_frame_update": "0x3a43e270; command panel writes base+0x7d048 then base+0x7d024, bit0=1",
+    "set_reg": "0x3a43ebdc: 32-bit read-modify-write",
+    "evidence_files": [
+      "work/kernel-visual-diag/display-region.asm",
+      "work/kernel-visual-diag/single-frame-update.asm",
+      "work/kernel-visual-diag/entry-disassembly.txt"
+    ]
+  },
+  "stock_control_evidence": {
+    "v1": "reports/kernel-visual-stock-control-v1-device-test.json",
+    "v2": "reports/kernel-visual-stock-control-v2-device-test.json",
+    "entry_executed": true,
+    "ramoops_record_survived_to_early_fs": true,
+    "mmio_reads_succeeded": true,
+    "v1_guard_rejected_ch_ctl": "0xf001 instead of expected 1",
+    "v2_exact_ch_ctl_guard": "0xf001",
+    "v2_status": "U",
+    "v2_android_boot_completed": true,
+    "active_buffer": "0x37623800",
+    "stride_bytes": 5760,
+    "geometry": [
+      1440,
+      3120
+    ],
+    "green_marker_observed": true
+  },
+  "rebuilt_kernel_evidence": {
+    "report": "reports/kernel-visual-candidate-device-test.json",
+    "green_marker_observed": true,
+    "android_started": false,
+    "interpretation": "Image entry executed; failing later initialization stage remains unknown"
+  },
+  "stock_control_proven_mmio_writes": 2,
+  "stock_control_memory_write_evidence": "V1/V2 ramoops entry records; V2 bounded 1120x128 ARGB rectangle",
+  "pre_mmu_control": {
+    "preparation": "reports/kernel-visual-pre-mmu-control.json",
+    "device_test": "reports/kernel-visual-pre-mmu-stock-device-test.json",
+    "boot_id": "c76e51c0-d308-4f4a-9208-6c7fcfa3131c",
+    "android_boot_completed": true,
+    "entry_record": "LYA_VISUAL_S2 status=U",
+    "visual_confirmation_pending": false,
+    "green_and_white_observed": true
+  },
+  "pre_mmu_candidate_report": "reports/kernel-visual-pre-mmu-candidate-device-test.json",
+  "pre_mmu_candidate_evidence": {
+    "report": "reports/kernel-visual-pre-mmu-candidate-device-test.json",
+    "green_and_white_observed": true,
+    "camera_image": "work/kernel-visual-diag/camera/pre-mmu-candidate-stalled.jpg",
+    "interpretation": "Initial CPU/page-table preparation reached; later failing stage unresolved"
+  }
+}

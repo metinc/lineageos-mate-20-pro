@@ -1,0 +1,51 @@
+From: Mate20Pro Linux port
+Subject: [PATCH] Detect EMUI9 split-policy VNDK and Kirin980 Huawei identity
+
+diff --git a/vndk-detect b/vndk-detect
+--- a/vndk-detect
++++ b/vndk-detect
+@@ -1,13 +1,22 @@
+ #!/system/bin/sh
+ 
+-grep -oE 'init_[0-9_]+' /vendor/etc/selinux/nonplat_sepolicy.cil | \
+-	uniq | \
+-	sort -n | \
+-	head -n 1 | \
+-	sed -E 's/.*init_([0-9]+).*/\1/g' | \
+-while read version;do
+-	setprop persist.sys.vndk $version
+-done
++# Android 9 vendors can use split policy without nonplat_sepolicy.cil.
++# Prefer the vendor's declared ABI version; policy version is only a fallback.
++version="$(getprop ro.vndk.version)"
++case "$version" in
++    ''|*[!0-9]*)
++        version="$(sed -nE 's/^([0-9]+)\.[0-9]+$/\1/p' /vendor/etc/selinux/plat_sepolicy_vers.txt 2>/dev/null)"
++        ;;
++esac
++case "$version" in
++    ''|*[!0-9]*)
++        version="$(grep -oE 'init_[0-9_]+' /vendor/etc/selinux/nonplat_sepolicy.cil 2>/dev/null | sort -u | head -n 1 | sed -E 's/.*init_([0-9]+).*/\1/g')"
++        ;;
++esac
++case "$version" in
++    ''|*[!0-9]*) ;;
++    *) setprop persist.sys.vndk "$version" ;;
++esac
+ 
+ if [ -d /sys/module/five ];then
+ 	if mount -o bind /mnt/phh/empty /sbin/adbd;then
+@@ -16,11 +25,11 @@
+ elif [ -f /sbin/adbd ];then
+ 	mount -o bind /system/bin/adbd /sbin/adbd
+ fi
+-if ( getprop ro.hardware | grep -qE '(kirin710|kirin970|hi3660|hi6250|hi3670)' );then
++if ( getprop ro.hardware | grep -qE '(kirin710|kirin970|kirin980|hi3660|hi6250|hi3670)' );then
+ 	FOUND_HUAWEI=1
+ fi
+ 
+-if getprop ro.vendor.build.fingerprint |grep -qiE '(huawei|honor|kirin710|kirin970|hi3660|hi6250|hi3670)';then
++if getprop ro.vendor.build.fingerprint |grep -qiE '(huawei|honor|kirin710|kirin970|kirin980|hi3660|hi6250|hi3670)';then
+ 	FOUND_HUAWEI=1
+ fi
+ 

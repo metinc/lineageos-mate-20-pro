@@ -1,0 +1,393 @@
+--- a/drivers/hisi/modem/tafnew/acore/rnic/driver/NetMgrCtrlVcom.h
++++ b/drivers/hisi/modem/tafnew/acore/rnic/driver/NetMgrCtrlVcom.h
+@@ -48,6 +48,10 @@
+ 
+ #ifndef _NET_MGR_CTRL_VCOM_H_
+ #define _NET_MGR_CTRL_VCOM_H_
++
++/* Private kernel objects must stay native even inside a packed caller. */
++#pragma pack(push)
++#pragma pack()
+ 
+ /*****************************************************************************
+   1 其他头文件包含
+@@ -91,7 +95,7 @@
+ #pragma warning(disable:4200) /* zero-sized array in struct/union */
+ #endif
+ 
+-#pragma pack(4)
++#pragma pack()
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -179,17 +183,13 @@
+ extern unsigned int NM_CTRL_Poll(struct file* filp, poll_table *wait);
+ extern ssize_t NM_CTRL_Read(struct file *filp, char __user *buf, size_t size, loff_t *ppos);
+ extern int NM_CTRL_Release(struct inode *node, struct file *filp);
+-extern void NM_CTRL_Setup(struct cdev * dev);
++extern int nm_bind_pid_init(void);
+ 
+ extern void NM_CTRL_SendMsg(void* pDataBuffer, unsigned int len);
+ #define NM_CTRL_SEND_MSG(pData,uslength) NM_CTRL_SendMsg(pData,uslength)
+ 
+ 
+-#if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
+-#else
+-#pragma pack(0)
+-#endif
++#pragma pack(pop)
+ 
+ 
+ #ifdef __cplusplus
+--- a/drivers/hisi/modem/tafnew/acore/rnic/driver/NetMgrCtrlVcom.c
++++ b/drivers/hisi/modem/tafnew/acore/rnic/driver/NetMgrCtrlVcom.c
+@@ -64,6 +64,10 @@
+ *****************************************************************************/
+ NM_CTRL_CTX_STRU    g_stNmCtrlCtx = {0};
+ STATIC unsigned int nm_bind_pid = 0;
++/* Boot-lifetime publication; failed startup cannot retry with VFS users pending. */
++static DEFINE_MUTEX(nm_ctrl_init_lock);
++static bool nm_ctrl_attempted;
++static bool nm_ctrl_ready;
+ 
+ STATIC const struct file_operations g_stNmCtrlCdevFops =
+ {
+@@ -85,6 +89,10 @@
+     NM_CTRL_CDEV_DATA_STRU             *pstListEntry    = VOS_NULL_PTR;
+     NM_CTRL_CDEV_DATA_STRU             *pstCurEntry     = VOS_NULL_PTR;
+     NM_MSG_STRU                        *pstRnicNmMsg    = VOS_NULL_PTR;
++
++    if (!smp_load_acquire(&nm_ctrl_ready) || !pDataBuffer ||
++        len < offsetof(NM_MSG_STRU, unMsgInfo) || len > NM_MSG_BUFFER_SIZE)
++        return;
+ 
+     pstRnicNmMsg = (NM_MSG_STRU *)pDataBuffer;
+ 
+@@ -140,7 +148,7 @@
+         }
+     }
+ 
+-    g_stNmCtrlCtx.ulDataFlg = true;
++    WRITE_ONCE(g_stNmCtrlCtx.ulDataFlg, true);
+ 
+     /* 释放信号量 */
+     mutex_unlock(&(g_stNmCtrlCtx.stListLock));
+@@ -151,7 +159,7 @@
+ }
+ 
+ 
+-VOS_VOID NM_CTRL_SendBindPidCfgInd(unsigned int ulBindPid)
++static VOS_VOID NM_CTRL_SendBindPidCfgInd(unsigned int ulBindPid)
+ {
+     NM_MSG_STRU                         stRnicNmMsg;
+ 
+@@ -171,6 +179,8 @@
+ {
+     int                                 ret = 0;
+ 
++    if (!smp_load_acquire(&nm_ctrl_ready))
++        return -ENODEV;
+     filp->private_data = g_stNmCtrlCtx.pstNmCtrlDev;
+ 
+     NM_CTRL_LOGI("Enter.");
+@@ -203,7 +213,7 @@
+         kfree(pstCurEntry);
+     }
+ 
+-    g_stNmCtrlCtx.ulDataFlg = false;
++    WRITE_ONCE(g_stNmCtrlCtx.ulDataFlg, false);
+ 
+     /* 释放信号量 */
+     mutex_unlock(&(g_stNmCtrlCtx.stListLock));
+@@ -214,7 +224,7 @@
+ }
+ 
+ 
+-int NM_CTRL_Read_List_Entry(LIST_HEAD_STRU *pstCurPtr, char __user *buf, size_t size)
++static int NM_CTRL_Read_List_Entry(LIST_HEAD_STRU *pstCurPtr, char __user *buf, size_t size)
+ {
+     NM_CTRL_CDEV_DATA_STRU             *pstCurEntry = VOS_NULL_PTR;
+     int                                 ret         = 0;
+@@ -223,7 +233,7 @@
+ 
+     if (size < pstCurEntry->ulLen)
+     {
+-        NM_CTRL_LOGE("size is less than the send len");
++        return -EMSGSIZE;
+     }
+ 
+     if (size > pstCurEntry->ulLen)
+@@ -257,51 +267,34 @@
+ 
+ ssize_t NM_CTRL_Read(struct file *filp, char __user *buf, size_t size, loff_t *ppos)
+ {
+-    int ret = 0;
+-
+-    NM_CTRL_LOGI("Enter size_t(%lu).", (unsigned long)size);
+-
+-    if (filp->f_flags & O_NONBLOCK)
+-    {
+-        NM_CTRL_LOGI("NONBLOCK");
+-        return -EAGAIN;
+-    }
+-
+-    if (wait_event_interruptible(g_stNmCtrlCtx.stReadInq, g_stNmCtrlCtx.ulDataFlg))
+-    {
+-        NM_CTRL_LOGE("wait_event_interruptible error");
+-        return -ERESTARTSYS;
+-    }
+-
+-    /* 获取信号量 */
+-     mutex_lock(&(g_stNmCtrlCtx.stListLock));
+-
+-    /* 读取数据链表，读空stListHead之后，再读stLowPriListHead */
+-    if (!list_empty(&(g_stNmCtrlCtx.stListHead)))/*lint !e64 */
+-    {
+-        ret = NM_CTRL_Read_List_Entry(&(g_stNmCtrlCtx.stListHead), buf, size);
+-    }
++    int ret;
++
++    if (!size)
++        return 0;
++    for (;;) {
++        ret = mutex_lock_interruptible(&g_stNmCtrlCtx.stListLock);
++        if (ret)
++            return ret;
++        if (!list_empty(&g_stNmCtrlCtx.stListHead) ||
++            !list_empty(&g_stNmCtrlCtx.stLowPriListHead))
++            break;
++        mutex_unlock(&g_stNmCtrlCtx.stListLock);
++        if (filp->f_flags & O_NONBLOCK)
++            return -EAGAIN;
++        ret = wait_event_interruptible(g_stNmCtrlCtx.stReadInq,
++                                      READ_ONCE(g_stNmCtrlCtx.ulDataFlg));
++        if (ret)
++            return ret;
++    }
++
++    if (!list_empty(&g_stNmCtrlCtx.stListHead))
++        ret = NM_CTRL_Read_List_Entry(&g_stNmCtrlCtx.stListHead, buf, size);
+     else
+-    {
+-        if(!list_empty(&(g_stNmCtrlCtx.stLowPriListHead)))/*lint !e64 */
+-        {
+-            ret = NM_CTRL_Read_List_Entry(&(g_stNmCtrlCtx.stLowPriListHead), buf, size);
+-        }
+-    }
+-
+-    /* 判断链表是否为空 list_empty(g_stNmCtrlCdevp->data)；如果是空，false；如果非空，true; */
+-    if (list_empty(&(g_stNmCtrlCtx.stListHead)) && list_empty(&(g_stNmCtrlCtx.stLowPriListHead)))/*lint !e64 */
+-    {
+-        g_stNmCtrlCtx.ulDataFlg = false;
+-    }
+-    else
+-    {
+-        g_stNmCtrlCtx.ulDataFlg = true;
+-    }
+-
+-    /* 释放信号量 */
+-    mutex_unlock(&(g_stNmCtrlCtx.stListLock));
+-
++        ret = NM_CTRL_Read_List_Entry(&g_stNmCtrlCtx.stLowPriListHead, buf, size);
++    WRITE_ONCE(g_stNmCtrlCtx.ulDataFlg,
++               !list_empty(&g_stNmCtrlCtx.stListHead) ||
++               !list_empty(&g_stNmCtrlCtx.stLowPriListHead));
++    mutex_unlock(&g_stNmCtrlCtx.stListLock);
+     return ret;
+ }
+ 
+@@ -315,7 +308,7 @@
+     /*put the queue into poll_table */
+     poll_wait(filp, &(g_stNmCtrlCtx.stReadInq), wait);
+ 
+-    if (true == g_stNmCtrlCtx.ulDataFlg)
++    if (true == READ_ONCE(g_stNmCtrlCtx.ulDataFlg))
+     {
+        mask |= POLLIN | POLLRDNORM;
+        NM_CTRL_LOGI("notify read  process.");
+@@ -325,90 +318,68 @@
+ }
+ 
+ 
+-void NM_CTRL_Setup(struct cdev * dev)
+-{
+-    int                                 err = 0;
+-    dev_t                               devno;
+-
+-    NM_CTRL_LOGI("Enter.");
+-
+-    devno = MKDEV(g_stNmCtrlCtx.ulMajorNum, 0);
+-
+-    /* Init the device */
+-    cdev_init( dev, &g_stNmCtrlCdevFops );
+-    dev->owner = THIS_MODULE;
+-    dev->ops = &g_stNmCtrlCdevFops;
+-
+-    /* add the device into devices list */
+-    err = cdev_add( dev, devno, 1 );
+-
+-    if (err)
+-    {
+-        NM_CTRL_LOGE("Error %d adding ACT Device Failed", err);
+-        return;
+-    }
+-}
+-
+-
+ int __init NM_CTRL_Init(VOS_VOID)
+ {
+-    static struct class                *pstNmCtrlClass;/*lint !e565*/
+-    int                                 ret = 0;
+-    dev_t                               devno;
+-
+-    NM_CTRL_LOGI("Enter.");
+-
+-    /* 屏蔽告警 */
+-    memset(&g_stNmCtrlCtx, 0, sizeof(NM_CTRL_CTX_STRU)); /* unsafe_function_ignore: memset */
++    struct class *class;
++    struct device *device;
++    struct cdev *cdev;
++    dev_t devno;
++    int ret;
++
++    mutex_lock(&nm_ctrl_init_lock);
++    if (nm_ctrl_attempted) {
++        ret = nm_ctrl_ready ? 0 : -ENODEV;
++        goto unlock;
++    }
++    nm_ctrl_attempted = true;
++    memset(&g_stNmCtrlCtx, 0, sizeof(g_stNmCtrlCtx));
++    INIT_LIST_HEAD(&g_stNmCtrlCtx.stListHead);
++    INIT_LIST_HEAD(&g_stNmCtrlCtx.stLowPriListHead);
++    mutex_init(&g_stNmCtrlCtx.stListLock);
++    init_waitqueue_head(&g_stNmCtrlCtx.stReadInq);
+ 
+     ret = alloc_chrdev_region(&devno, 0, 1, NM_CTRL_DEVICE_NAME);
+-
+-    NM_CTRL_LOGI("alloc_chrdev_region ret (%d) devno (%d).", ret, devno);
+-
+-    if (ret < 0)
+-    {
+-        return ret;
+-    }
+-
++    if (ret)
++        goto unlock;
+     g_stNmCtrlCtx.ulMajorNum = MAJOR(devno);
+-
+-    /* alloc the reource */
+-    g_stNmCtrlCtx.pstNmCtrlDev = (struct cdev *)kmalloc(sizeof(struct cdev), GFP_KERNEL);
+-
+-    if (!g_stNmCtrlCtx.pstNmCtrlDev)
+-    {
++    cdev = cdev_alloc();
++    if (!cdev) {
+         ret = -ENOMEM;
+-        NM_CTRL_LOGE("kmalloc failed.");
+-        unregister_chrdev_region(devno, 1);
+-        return ret;
+-    }
+-
+-    NM_CTRL_Setup(g_stNmCtrlCtx.pstNmCtrlDev);
+-
+-    /* create the device node */
+-    pstNmCtrlClass = class_create(THIS_MODULE, NM_CTRL_DEVICE_NAME);
+-
+-    if (IS_ERR(pstNmCtrlClass))
+-    {
+-       NM_CTRL_LOGE("failed to create class.");
+-       ret = -EFAULT;
+-    }
+-    else
+-    {
+-       device_create(pstNmCtrlClass, NULL, MKDEV(g_stNmCtrlCtx.ulMajorNum, 0), NULL, NM_CTRL_DEVICE_NAME);
+-    }
+-
+-    /* 初始化 */
+-    INIT_LIST_HEAD(&(g_stNmCtrlCtx.stListHead));/*lint !e64 */
+-    INIT_LIST_HEAD(&(g_stNmCtrlCtx.stLowPriListHead));/*lint !e64 */
+-
+-    mutex_init(&(g_stNmCtrlCtx.stListLock));
+-
+-    /* init wait queue */
+-    init_waitqueue_head(&(g_stNmCtrlCtx.stReadInq));
+-
+-    NM_CTRL_LOGI("Exit.");
+-
++        goto unregister;
++    }
++    cdev->owner = THIS_MODULE;
++    cdev->ops = &g_stNmCtrlCdevFops;
++    g_stNmCtrlCtx.pstNmCtrlDev = cdev;
++    class = class_create(NM_CTRL_DEVICE_NAME);
++    if (IS_ERR(class)) {
++        ret = PTR_ERR(class);
++        goto put_cdev;
++    }
++    ret = cdev_add(cdev, devno, 1);
++    if (ret)
++        goto destroy_class;
++    device = device_create(class, NULL, devno, NULL, NM_CTRL_DEVICE_NAME);
++    if (IS_ERR(device)) {
++        ret = PTR_ERR(device);
++        cdev_del(cdev);
++        goto destroy_class_added;
++    }
++    smp_store_release(&nm_ctrl_ready, true);
++    ret = 0;
++    goto unlock;
++
++destroy_class:
++    class_destroy(class);
++put_cdev:
++    kobject_put(&cdev->kobj);
++    goto unregister;
++destroy_class_added:
++    class_destroy(class);
++unregister:
++    g_stNmCtrlCtx.pstNmCtrlDev = NULL;
++    unregister_chrdev_region(devno, 1);
++unlock:
++    mutex_unlock(&nm_ctrl_init_lock);
+     return ret;
+ }
+ 
+@@ -498,10 +469,9 @@
+ 	return bytes_written;
+ }
+ 
+-STATIC const struct file_operations nm_bind_pid_ops = {
+-	.owner = THIS_MODULE,
+-	.read  = nm_bind_pid_read,
+-	.write = nm_bind_pid_write,
++STATIC const struct proc_ops nm_bind_pid_ops = {
++	.proc_read  = nm_bind_pid_read,
++	.proc_write = nm_bind_pid_write,
+ };
+ 
+ #if (FEATURE_ON == FEATURE_DELAY_MODEM_INIT)
+--- a/drivers/hisi/modem/include/taf/acore/NetMgrCtrlInterface.h
++++ b/drivers/hisi/modem/include/taf/acore/NetMgrCtrlInterface.h
+@@ -61,7 +61,7 @@
+ #endif
+ 
+ 
+-#pragma pack(4)
++#pragma pack(push, 4)
+ 
+ /*****************************************************************************
+   2 宏定义
+@@ -258,11 +258,7 @@
+   10 函数声明
+ *****************************************************************************/
+ 
+-#if (VOS_OS_VER == VOS_WIN32)
+-#pragma pack()
+-#else
+-#pragma pack(0)
+-#endif
++#pragma pack(pop)
+ 
+ #ifdef __cplusplus
+     #if __cplusplus

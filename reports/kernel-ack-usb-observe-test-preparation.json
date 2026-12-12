@@ -1,0 +1,92 @@
+{
+  "status": "host_verified_usb_observation_test_prepared",
+  "report_scope": "Local packaging and host evidence only; hardware state is recorded separately.",
+  "target": "//devices/huawei/lya:lya_usb",
+  "artifacts": {
+    "kernel.img": {
+      "path": "artifacts/kernel-ack-usb-test-7b604aa7f574/kernel.img",
+      "sha256": "7b604aa7f5743ada780f3b3b2ad27fb0a37be0581aabf94a1e7ca531e6364be0",
+      "bytes": 25165824
+    }
+  },
+  "build_artifacts": {
+    "Image": {
+      "path": "artifacts/kernel-ack-usb-observe-94f6d970aad4/Image",
+      "sha256": "94f6d970aad457261194da74c9e2feb1fad0522916d1bccc0e5e04c133409a03",
+      "bytes": 8996872
+    },
+    "Image.gz": {
+      "path": "artifacts/kernel-ack-usb-observe-94f6d970aad4/Image.gz",
+      "sha256": "3a8e11ebf2bbc6db2121473365b73f6cded7b90c6469ecba26040a87afbf4f09",
+      "bytes": 2303496
+    },
+    "vmlinux": {
+      "path": "artifacts/kernel-ack-usb-observe-94f6d970aad4/vmlinux",
+      "sha256": "d77b45a84bf032aadbda50b682a13c4a4b17246908a020468c7f9f618d6d0787",
+      "bytes": 62572856
+    },
+    "System.map": {
+      "path": "artifacts/kernel-ack-usb-observe-94f6d970aad4/System.map",
+      "sha256": "f1f42eb2c3d5783d7c984a0a39b558f9b6df55d519d98dc422d852ee1a940514",
+      "bytes": 856117
+    }
+  },
+  "image_sha256": "94f6d970aad457261194da74c9e2feb1fad0522916d1bccc0e5e04c133409a03",
+  "vmlinux_sha256": "d77b45a84bf032aadbda50b682a13c4a4b17246908a020468c7f9f618d6d0787",
+  "stock_partition_sha256": "464ec8778cc6ea0736dafd82a38f1fc1096e56c544328b85b2ced91e61576bd6",
+  "build_report": "reports/kernel-ack-usb-observe-build.json",
+  "build_report_sha256": "870fbf8c798db9aca8d3c4fe7926978890b04ff3a769ae8de3a5eb4e2a181ecf",
+  "host_reports": {
+    "idmap-host-tests": {
+      "path": "reports/kernel-ack-usb-observe-idmap-host-tests.json",
+      "sha256": "e729fe6d722c0e289ffcfc56d9538afe0369ba4fbbdb144a00671d458454a212"
+    },
+    "boot-map-host-tests": {
+      "path": "reports/kernel-ack-usb-observe-boot-map-host-tests.json",
+      "sha256": "771e1f8f38309cf07e153b2e24daa5b319c9fadada30e0a351baee0b9d68c3e2"
+    },
+    "checkpoint-placement": {
+      "path": "reports/kernel-ack-usb-observe-checkpoint-placement.json",
+      "sha256": "7ec7a0aa8c248048e013a9b705ed1ea48ea922a0f4d09084adc428b287dad3f4"
+    },
+    "mmu-system-tests": {
+      "path": "reports/kernel-ack-usb-observe-mmu-system-tests.json",
+      "sha256": "82b2f1e2a1718af8d3ec5e9f19bd9037b033c0876d7c22f7fe1a0a8f04aae3cd"
+    }
+  },
+  "source_hashes": {
+    "scripts/prepare_ack_usb_observe_test.py": "df30161c6232745aa37d3f17f39fe1f2eddc22cf4f0ae9e12fb3b9c40c4e2cfa",
+    "scripts/verify_ack_usb_observe.py": "e1deff624ad48f939e0c5d58638baed33e8365a261d9c319a45ab9a1be245b9a",
+    "scripts/verify_ack_checkpoint_placement.py": "507a9b6e720c55c55f7e0267aa6573ebcd8bb5498ef3832f9f70ebdbb529ff2f",
+    "scripts/ack_geometry.py": "ccca35bcc8d66b9ebb15df16fe2297f808600e7531f3bdbb0d7f45b899a796ec"
+  },
+  "series_sha256": "251cc2e3e2ed47617e1866ab8c9c25f88af175fb161a59de0ddc1fdb9e21908f",
+  "kernel_commit": "ecdaacc9a0ee87eaf9544e1836d86bd9d590312e",
+  "host_coverage": {
+    "mmu_cases": 22,
+    "paged_framebuffers": 105,
+    "warm_resume_cases": 2,
+    "capture_checks": 112,
+    "renderer_failure_guards": 13,
+    "legacy_cpu_state_contract": true,
+    "permanent_lifetime_checked": true
+  },
+  "observation_only": true,
+  "spmi_writes_enabled": false,
+  "regulator_registration_requested": false,
+  "dwc3_instantiated": false,
+  "known_good_diagnostic_initramfs_preserved": true,
+  "oem_metadata_preserved": true,
+  "stock_header_except_size_and_boot_id_preserved": true,
+  "partition_size_preserved": true,
+  "oem_signature_regenerated": false,
+  "device_flash_performed": false,
+  "hardware_boot_verified": false,
+  "limitations": [
+    "QEMU checks early execution and display fixtures; it does not emulate Kirin/HHEE or USB hardware.",
+    "SMC/MMIO observation on ACK still needs the planned hardware test.",
+    "No USB controller is instantiated; USB enumeration, ADB and Android userspace are not provided.",
+    "Hardware recovery may require the manual Fastboot cable/key procedure.",
+    "The underlying build-only report predates the host-suite gate; this report records that added verification."
+  ]
+}

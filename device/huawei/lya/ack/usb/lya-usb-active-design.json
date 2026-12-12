@@ -1,0 +1,167 @@
+{
+  "schema": 1,
+  "status": "verified_shared_abb_slice_implemented_full_usb2_enable_not_implemented",
+  "implementation": {
+    "driver": "lya-usb-active-abb.c",
+    "transaction_core": "lya-usb-active-abb.h",
+    "test": "lya-usb-active-test.py",
+    "function": "CCF provider for the shared38.4MHz ABB source, corresponding to vendor clk_abb_192. This is not the downstream PCTRL USB TCXO gate and is not a USB PHY/clock bundle.",
+    "activation": "Registration/probe does not acquire the ABB source. Only a real CCF consumer preparing this clock can enter the transaction. The parent integration must not attach an incomplete DWC3/PHY consumer.",
+    "hardware_write_allowlist": [
+      {
+        "domain": "SPMI",
+        "sid": 9,
+        "register": "0x3c",
+        "mask": "0x01"
+      },
+      {
+        "domain": "SCTRL",
+        "physical": "0xfff0a43c",
+        "offset": "0x43c",
+        "mask": "0x00000001"
+      }
+    ],
+    "hardware_lock": "All source/vote reads and writes in an acquisition/release transaction run under hardware spinlock9, timeout1000ms as in the selected vendor code. PMIC writes are checked by byte readback; AP vote writes are checked by readback of bit0.",
+    "no_operations": [
+      "No mailbox request",
+      "No voltage or LDO write",
+      "No PLL/sysbus rate or mux change",
+      "No downstream USB clock gate write",
+      "No isolation/reset/PHY/TCA/VBUS write",
+      "No DWC3 child population"
+    ],
+    "lifetime": "Built-in driver with userspace bind/unbind disabled. CCF serializes prepare/unprepare. The unprepare callback cannot return errors; it logs retained ownership or faulted state rather than falsely claiming cleanup. A later prepare verifies retained hardware ownership before success."
+  },
+  "integration": {
+    "config": "CONFIG_HUAWEI_LYA_USB_ACTIVE",
+    "config_type": "bool",
+    "depends_on": [
+      "OF",
+      "HAS_IOMEM",
+      "COMMON_CLK",
+      "SPMI",
+      "HWSPINLOCK"
+    ],
+    "object": "lya-usb-active-abb.o",
+    "header_required": "lya-usb-active-abb.h",
+    "compatible": "hisilicon,kirin980-usb-abb-clock",
+    "#clock-cells": 0,
+    "clock_input": {
+      "name": "parent",
+      "provider": "The measured real clkin_sys oscillator",
+      "rate_hz": 38400000
+    },
+    "phandles": {
+      "hisilicon,sctrl-syscon": {
+        "base": "0xfff0a000",
+        "size": "0x1000"
+      },
+      "hisilicon,pmic": "The existing secure-SPMI SID9 device, not a second competing SID9 device",
+      "hwlocks": "<&kirin980_hwspinlock 9>"
+    },
+    "secure_spmi_requirement": "Controller must expose hisilicon,allow-writes; otherwise probe fails-EPERM. Firmware transfer failures remain errors. No direct private SMC bypass is introduced.",
+    "dependency_order": "Hardware-spinlock provider and secure-SPMI SID9 must exist first; parent oscillator must be present and report38.4MHz. Missing suppliers defer; invalid SID/lock/window/rate is rejected."
+  },
+  "ownership_policy": [
+    "APbit0 already set on first acquire returns-EBUSY without any register write. Its previous owner is unknown; there is no automatic handoff or clearing of firmware state.",
+    "LPM3bit1 is preserved on every AP update. If LPM3 owns the source, PMIC bit0 must already be set; inconsistent state returns-EIO without trying to repair another owner.",
+    "If no owner and the source is off, set only PMIC bit0, verify it, then set APbit0. If source was already on without owner, take AP vote but preserve that inherited source state on final release.",
+    "If the source belonged to LPM3 when acquired, it becomes the remaining AP owner\u2019s responsibility after LPM3 releases its vote. Final AP release then disables the source if no LPM3 vote remains.",
+    "An uncertain acquisition write is rolled back under the same lock. Failed release restores/retains AP vote and power where possible. Failure to establish a known state marks the instance faulted; later operations return-EIO without more hardware mutations.",
+    "Unrelated bits in the PMIC byte and SCTRL vote word are preserved; tests check this on every mock write."
+  ],
+  "source_evidence": [
+    {
+      "source": "drivers/clk/hisi/clk-kirin-common.c",
+      "symbols": [
+        "hi3xxx_multicore_abb_clkgate_prepare",
+        "hi3xxx_multicore_abb_clkgate_unprepare",
+        "hi3xxx_pmu_clkgate_setup"
+      ],
+      "facts": "clk_abb_192 selects ABB-specific ops, not ordinary PMIC-gate ops. Lock9 covers PMIC gate/AP-LPM3 state. SCBAKDATA12=0x43c, AP0/LPM3bit1. Required settling delay1ms after unlock."
+    },
+    {
+      "source": "arch/arm64/boot/dts/auto-generate/config/kirin980/kirin980_clock_cs.dtsi",
+      "symbols": [
+        "clk_gate_abb_192",
+        "clk_gate_usb_tcxo_en",
+        "clk_gate_abb_usb"
+      ],
+      "facts": "clkin_sys38.4MHz -> shared PMIC0x3c bit0 -> PCTRL0x10 bit1 hiword -> fixed-factor1:1 clk_abb_usb. The new provider covers the shared PMIC source only."
+    },
+    {
+      "source": "drivers/clk/hisi/hisi-kirin-ppll.c",
+      "symbols": [
+        "kirin_ppll_setup",
+        "kirin_ppll_ops",
+        "kirin_multicore_ppll_enable",
+        "kirin_multicore_ppll_disable"
+      ],
+      "facts": "Selected hisilicon,kirin-ppll-ctrl returns without hardware action for PPLL0 enable/disable. Its command-shaped DT tuples do not imply a PLL0 mailbox transaction in this path. Earlier preliminary suggestion of an additional PLL0 mailbox requirement is withdrawn."
+    },
+    {
+      "source": "drivers/clk/hisi/clk_dvfs.c",
+      "symbols": [
+        "hisi_peri_dvfs_prepare",
+        "peri_dvfs_clk_prepare"
+      ],
+      "facts": "USB ACLK still has a real voltage/AVS prerequisite. Production config with DEBUG_FS=n and volt-user-high1 selects PERI_VOLT_3 even at lower requested rates."
+    }
+  ],
+  "full_phy_enable_blocked_on": [
+    {
+      "dependency": "USB DVFS/AVS",
+      "owner": "separate lya-usb-voltage provider",
+      "api": "devm_lya_usb_voltage_get(consumer), lya_usb_voltage_enable, lya_usb_voltage_disable; DT hisilicon,usb-voltage=<&provider>",
+      "requirement": "Enable before functional bus clocks and disable only after those clocks stop; no mailbox13 acquisition by ABB or future USB manager."
+    },
+    {
+      "dependency": "Common clock graph",
+      "requirement": "Remaining downstream USB gates and the real shared parent graph must be represented with CCF ownership. Do not replace aclk_usb3otg voltage wrapper or shared sysbus/divider/autodiv parents with five fake fixed clocks; no shared sysbus rate changes."
+    },
+    {
+      "dependency": "USB analog power",
+      "requirement": "LDO23 board3.2V via regulator framework must be enabled before SCTRL0xfff0a60c bit12 VREGBYPASS clear, before PHY/controller release."
+    },
+    {
+      "dependency": "Misc/DP/ASP ownership",
+      "requirement": "A single resource manager must own the USB/COMBOPHY misc reset and clock references. Live DP support1 and SCTRL ASP ownership forbid unconditional reset/owner reassignment. Do not assert CRG resets6/7 while another legitimate user exists."
+    },
+    {
+      "dependency": "USB2-only PHY sequence",
+      "requirement": "Verify the minimum no-USB3/DP firmware path rather than copying the entire mar initialization. Vendor highspeed_only is TCA mux==DP4, not a consequence of maximum-speed=high-speed. TCA power/firmware/VBOOST steps have not been proved safely removable."
+    },
+    {
+      "dependency": "Type-C/VBUS",
+      "requirement": "A recorded UFP/device/sink role belongs to the reference driver. ACK must have a valid peripheral cable/role contract and routing before forced VBUS overrides/controller start; no host or DP reset is inferred from that historical sample."
+    }
+  ],
+  "future_order_after_prerequisites": [
+    "Acquire validated USB-only/shared resource ownership, real voltage request, board3.2V analog supply and required CCF parents.",
+    "Take ABB/PCTRL reference path as selected by SCTRL0x08, then the bounded misc/controller/USB2 gates and resets in vendor order. Never alter shared sysbus rate.",
+    "Clear VREGBYPASS at SCTRL0x60c bit12; SIDDQ is SCTRL0x608 bit0, not USB_MISC.",
+    "Only after validated PHY ownership/release and delay sequence, let the unchanged DWC3 core bind peripheral/high-speed; userspace FunctionFS/adbd follows."
+  ],
+  "validation": {
+    "command": "python3 device/huawei/lya/ack/usb/lya-usb-active-test.py --report work/kernel-ack-6.18/usb-active/abb-host-tests.json",
+    "transaction_cases": 446,
+    "checkpatch": "passed for C and header",
+    "independent_review": "boot_contract_review reviewed ownership/uncertain-write containment; no blocker found",
+    "limit": "The actual production transaction header is compiled under mocks. Platform adapter still requires the parent ACK compile and independent integration review. No device action or hardware claim."
+  },
+  "source_hashes": {
+    "device/huawei/lya/ack/usb/lya-usb-active-abb.c": "31580b191d91e319abb30a248dc0a305aa41ed192faad5686647bab8cd10d43e",
+    "device/huawei/lya/ack/usb/lya-usb-active-abb.h": "1ff48d3fc617d3876b0bba7b647474c6bbd3da5a8c6658b551bf98b88eaf7c0e",
+    "device/huawei/lya/ack/usb/lya-usb-active-test.py": "98cd7ffebd288c29ef2440eda538f6ed334e2dafbc4e491ce21f0945ae176617",
+    "work/kernel-screen-log/kernel/source/drivers/clk/hisi/clk-kirin-common.c": "63baf4c1822581db722b90ec84c139c74d67ffb226d0fadafe8ad24e7cf5440e",
+    "work/kernel-screen-log/kernel/source/drivers/clk/hisi/hisi-kirin-ppll.c": "aad068e1ecfb76cc42246ceb71f86f89f2a411938d7d29e02238f3adf068c77d",
+    "work/kernel-screen-log/kernel/source/drivers/clk/hisi/clk_dvfs.c": "32663f8b1a4358df3d9810cb6c68deaf64bbc764666391bd8a22f794e5ad9b5b",
+    "work/kernel-screen-log/kernel/source/drivers/usb/dwc3/hisi/dwc3-mar.c": "1f815924424ecc68b30684ade06f871df0394e1a21f01d4d34f97815a98a5bda",
+    "work/kernel-screen-log/kernel/source/drivers/usb/dwc3/hisi/hisi_usb3_misctrl.c": "415de968dc2ac8bd54ae04d8a1c530d0243cb63ecdb08541ff142922f871054e",
+    "work/kernel-screen-log/kernel/source/drivers/usb/dwc3/hisi/pd.c": "4b163a1286f419ff329ea01aca4a36c93c30bc56d77ef170867f424865ef3c08",
+    "work/kernel-screen-log/kernel/source/arch/arm64/boot/dts/auto-generate/config/kirin980/kirin980_clock_cs.dtsi": "e1a449fe718a5a9e90e87fe3161b0a8590097aa841f6028bbcda3e8316bef197",
+    "work/kernel-screen-log/kernel/source/arch/arm64/boot/dts/auto-generate/config/kirin980/kirin980_peri_dvfs_cs.dtsi": "4caa38f24fe47577f619f85e95b6ef6ae6d31cf5fa94d66cfa0f93f58a1f8056",
+    "artifacts/kernel-bpf-query-20261109/.config": "aee9f910330a5d15ada2c06642b7849b6391730dbecea05922c03ac1e4d4787d",
+    "work/kernel-ack-6.18/usb-bringup/reference-20261110/live.dtb": "98c48e73e01ee4c5eadee94e223210da982eb2fab4a879a0330b255c445ceca6"
+  }
+}

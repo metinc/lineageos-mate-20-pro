@@ -1,0 +1,38 @@
+diff --git a/bpf/progs/clatd.c b/bpf/progs/clatd.c
+index 803fb3d..1ccc4b9 100644
+--- a/bpf/progs/clatd.c
++++ b/bpf/progs/clatd.c
+@@ -156,11 +156,13 @@ function int nat64(struct __sk_buff* skb,
+     sum4 = (sum4 & 0xFFFF) + (sum4 >> 16);  // collapse any potential carry into u16
+     ip.check = (__u16)~sum4;                // sum4 cannot be zero, so this is never 0xFFFF
+ 
+-    // Calculate the *negative* IPv6 16-bit one's complement checksum of the IPv6 header.
++    // change_proto removes and accounts for the first 20 IPv6 header bytes.
++    // Subtract only the remaining bytes that the new IPv4 header will overwrite.
+     __wsum sum6 = 0;
+-    // We'll end up with a non-zero sum due to ip6->version == 6 (which has '0' bits)
+-    for (unsigned i = 0; i < sizeof(*ip6) / sizeof(__u16); ++i) {
+-        sum6 += ~((__u16*)ip6)[i];  // note the bitwise negation
++    for (unsigned i = (sizeof(*ip6) - sizeof(ip)) / sizeof(__u16);
++         i < sizeof(*ip6) / sizeof(__u16); ++i) {
++        // Narrow after integer promotion: ten u16 complements cannot overflow sum6.
++        sum6 += (__u16)~((__u16*)ip6)[i];
+     }
+ 
+     // Note that there is no L4 checksum update: we are relying on the checksum neutrality
+@@ -178,11 +180,10 @@ function int nat64(struct __sk_buff* skb,
+ 
+     // This takes care of updating the skb->csum field for a CHECKSUM_COMPLETE packet.
+     //
+-    // In such a case, skb->csum is a 16-bit one's complement sum of the entire payload,
+-    // thus we need to subtract out the ipv6 header's sum, and add in the ipv4 header's sum.
+-    // However, by construction of ip.check above the checksum of an ipv4 header is zero.
+-    // Thus we only need to subtract the ipv6 header's sum, which is the same as adding
+-    // in the sum of the bitwise negation of the ipv6 header.
++    // change_proto has already subtracted the removed IPv6 prefix from skb->csum.
++    // Subtract the remaining IPv6 header bytes before overwriting them. The new IPv4
++    // header contributes zero by construction of ip.check above. If a Fragment header
++    // follows, adjust_room below accounts for its removal separately.
+     //
+     // bpf_csum_update() always succeeds if the skb is CHECKSUM_COMPLETE and returns an error
+     // (-ENOTSUPP) if it isn't.  So we just ignore the return code.

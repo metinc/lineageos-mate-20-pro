@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/ {
+    lya_dss_power: dss-power {
+        compatible = "huawei,lya-dss-power";
+        reg = <0 0xfff0a000 0 0x1000>, <0 0xe87ff000 0 0x1000>;
+        reg-names = "sctrl", "media1";
+        hwlocks = <&usb_audit_pctrl 29>;
+        clocks = <&usb_clocks 5>;
+        clock-names = "ppll0";
+        hisilicon,ldi-voltage = <&usb_voltage>;
+    };
+};
+&{/boot-display@e8650000} { huawei,dss-power = <&lya_dss_power>; };

@@ -1,0 +1,39 @@
+diff --git a/keystore2/src/km_compat/km_compat.cpp b/keystore2/src/km_compat/km_compat.cpp
+--- a/keystore2/src/km_compat/km_compat.cpp
++++ b/keystore2/src/km_compat/km_compat.cpp
+@@ -1512,6 +1512,35 @@
+     static sp<Keymaster> teeDevice;
+     static sp<Keymaster> sbDevice;
+     std::lock_guard<std::mutex> lock(mutex);
++    if (!teeDevice && securityLevel == KeyMintSecurityLevel::STRONGBOX) {
++        if (sbDevice) return sbDevice;
++        // An optional StrongBox lookup must not wait for an unrelated default
++        // Keymaster. Keymaster3 cannot provide StrongBox. Enumerating v4.0 also
++        // covers v4.1; that provider uses the designated "strongbox" instance.
++        auto serviceManager = IServiceManager::getService();
++        if (!serviceManager) return {};
++        bool declared = false;
++        auto status = serviceManager->listManifestByInterface(
++                Keymaster4::WrappedIKeymasterDevice::descriptor,
++                [&](const hidl_vec<hidl_string>& names) {
++                    for (const auto& name : names) {
++                        if (name == "strongbox") declared = true;
++                    }
++                });
++        if (!status.isOk() || !declared) {
++            LOG(INFO) << "No declared legacy StrongBox; skipping default Keymaster lookup";
++            return {};
++        }
++        auto device = Keymaster4::WrappedIKeymasterDevice::getService("strongbox");
++        if (!device) return {};
++        sp<Keymaster> candidate(new Keymaster4(device, "strongbox"));
++        if (candidate->halVersion().securityLevel != SecurityLevel::STRONGBOX) {
++            LOG(ERROR) << "StrongBox instance reports a different security level";
++            return {};
++        }
++        sbDevice = candidate;
++        return sbDevice;
++    }
+     if (!teeDevice) {
+         auto devices = initializeKeymasters();
+         teeDevice = devices[V4_0::SecurityLevel::TRUSTED_ENVIRONMENT];

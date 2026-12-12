@@ -1,0 +1,65 @@
+{
+  "status": "ppll2_state_observed_reference_returned",
+  "before_boot_id": "df27f31d-156a-4054-9f9d-d82872a620c7",
+  "battery_capacity": 100,
+  "battery_temperature": 260,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "02e2cb220584f23acb2613dec066ecc0e3b5c7ce75c3f742474553012e4eca3e",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-b52fb7e5fc26/kernel.img",
+  "kernel_sha256": "b52fb7e5fc2699e5d92f55e2c5319b7a6d4d0cb1dd4713f8f15299e37cff716f",
+  "kernel_build_id": "aa1d19239e221277df42de686c286c85a3f17674",
+  "system_image": {
+    "path": "work/ack-mali-three-buffer-v1/system.img",
+    "sha256": "b26e25a1d3f8b564369a7bcb7dd68e22563d294d8341fe43bfe1c0f3dc9cf7a5",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "b24b1310581e56bf20c3de6f2ac3ace2f73f953db53df9d1d7f26d579f0df1c7",
+  "graphics_vendor_image": {
+    "path": "work/ack-mali-vendor-v5/vendor.img",
+    "sha256": "106c2fdcee9903095d60864d89419a47fed9f88a80a92a88568d8072c8c9c7c4",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-15T01:49:57.165535+00:00",
+  "flash_returncode": 0,
+  "flash_output": "df27f31d-156a-4054-9f9d-d82872a620c7\n100\n260\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.146 secs (172368657 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "5a4aab98-4cb5-40d8-880e-b9ee82aca8d7",
+  "reference_restored": true,
+  "ppll2_snapshot": {
+    "path": "work/kernel-ack-6.18/keymint-test-v122d-device/ldi-ppll2.json",
+    "sha256": "68eef18780f5cefddb39bd6b4c9c32773da653a426109d1650a5b5d9cf3269ec",
+    "registers": {
+      "media1_ldi0_mux_div": "0x4885",
+      "ppll2_enable": "0x420",
+      "ppll2_gate": "0x7fff",
+      "ppll2_bypass": "0x7bdf",
+      "ppll2_ctrl0": "0xe73fd65c",
+      "ppll2_media_gate_status": "0x3e013e6a"
+    },
+    "enable_bit5": true,
+    "gate_bit5": true,
+    "bypass_bit5": false,
+    "lock_bit26": null,
+    "media_gate_bit27": true,
+    "limitations": [
+      "Two sequential samples establish only momentary register state.",
+      "Neither continuous PLL ownership nor safe switching is established.",
+      "The PLL rate was not electrically measured or derived from full PPLL2 configuration.",
+      "No clock register was written.",
+      "PPLL2 lock was not measured: ctrl0 was read from the wrong block."
+    ],
+    "correction": "The saved ctrl0 reading used 0xfff35508 (CRG). Huawei maps PPLL2CTRL0 to PMCTRL 0xfff31508, so the saved value does not establish PLL lock."
+  },
+  "reference_return": {
+    "boot_id": "93bcc1dc-0fc8-459c-a8f2-93ef3b7c9d84",
+    "boot_completed": true,
+    "uid": 0,
+    "battery_level": 100,
+    "battery_temperature_tenths_c": 260,
+    "kernel_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+    "ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25"
+  }
+}

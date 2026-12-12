@@ -1,0 +1,318 @@
+--- a/drivers/hisi/modem/drv/dump/mdmap/dump_area.c
++++ b/drivers/hisi/modem/drv/dump/mdmap/dump_area.c
+@@ -47,49 +47,273 @@
+  */
+ 
+ 
++#include <linux/init.h>
++#include <linux/io.h>
++#include <linux/ioport.h>
++#include <linux/mm.h>
++#include <linux/module.h>
++#include <linux/mutex.h>
++#include <linux/of.h>
++#include <linux/of_reserved_mem.h>
++#include <linux/spinlock.h>
++#include <linux/string.h>
++
+ #include <product_config.h>
+ #include <bsp_ddr.h>
+-#include "bsp_version.h"
+ #include "bsp_dump_mem.h"
+ #include "dump_area.h"
+ #include "dump_config.h"
+ 
+-#undef	THIS_MODU
+-#define THIS_MODU mod_dump
+-u8 * bsp_dump_register_field(u32 field_id, char * name, void * virt_addr, void * phy_addr, u32 length, u16 version_id)
+-{
+-    return NULL;
+-}
+-u8 * bsp_dump_get_field_addr(u32 field_id)
+-{
+-    return NULL;
+-}
++#define DUMP_MDMAP_OFFSET (MNTN_AREA_MDMAP_ADDR - MNTN_BASE_ADDR)
++#define DUMP_LR_OFFSET (MNTN_AREA_LR_ADDR - MNTN_BASE_ADDR)
++#define DUMP_DATA_OFFSET sizeof(dump_area_t)
++
++static_assert(MNTN_BASE_ADDR == 0x10b00000 && MNTN_BASE_SIZE == 0x100000);
++static_assert(DUMP_MDMAP_OFFSET == 0x200);
++static_assert(MNTN_AREA_MDMAP_SIZE == 0x28000);
++static_assert(DUMP_LR_OFFSET == 0x28200);
++static_assert(MNTN_AREA_LR_SIZE == 0xd1c00);
++static_assert(DUMP_AREA_MDMAP == 0 && DUMP_AREA_LR == 1 && DUMP_AREA_NR == 2);
++static_assert(offsetof(struct dump_global_struct_s, area_info) == 0x114);
++static_assert(offsetof(dump_area_t, fields) == 0x20);
++static_assert(sizeof(dump_field_map_t) == 0x20);
++static_assert(DUMP_DATA_OFFSET == 0xa24);
++static_assert(sizeof(struct dump_field_self_info_s) == 0x18);
++
++static DEFINE_MUTEX(dump_init_lock);
++static DEFINE_SPINLOCK(dump_field_lock);
++static u8 *dump_base;
++static u32 dump_next_offset = DUMP_DATA_OFFSET;
++static u32 dump_ap_count;
++
++void dump_show_field(void);
++
++static bool dump_reservation_matches(void)
++{
++	struct device_node *node;
++	struct reserved_mem *region;
++	bool matches = false;
++
++	node = of_find_node_by_path("/reserved-memory/modem-mntn@10b00000");
++	if (node && of_device_is_available(node) && of_property_read_bool(node, "no-map")) {
++		region = of_reserved_mem_lookup(node);
++		matches = region && region->base == MNTN_BASE_ADDR && region->size == MNTN_BASE_SIZE;
++	}
++	of_node_put(node);
++	return matches;
++}
++
++s32 bsp_dump_mem_init(void)
++{
++	struct dump_global_struct_s *global;
++	void __iomem *mapping;
++	dump_area_t *ap;
++	u8 *base;
++	int ret = 0;
++
++	mutex_lock(&dump_init_lock);
++	if (dump_base)
++		goto out;
++	if (!dump_reservation_matches() ||
++	    region_intersects(MNTN_BASE_ADDR, MNTN_BASE_SIZE, IORESOURCE_SYSTEM_RAM,
++			      IORES_DESC_NONE) != REGION_DISJOINT) {
++		ret = -EINVAL;
++		goto out;
++	}
++	mapping = ioremap_wc(MNTN_BASE_ADDR, MNTN_BASE_SIZE);
++	if (!mapping) {
++		ret = -ENOMEM;
++		goto out;
++	}
++
++	/* Write-combining maps the reserved DDR as normal, non-cacheable memory. */
++	base = (__force u8 *)mapping;
++	global = (void *)base;
++	ap = (void *)(base + DUMP_MDMAP_OFFSET);
++	WRITE_ONCE(global->top_head.magic, 0);
++	WRITE_ONCE(ap->area_head.magic_num, 0);
++	dma_wmb();
++	memset(base, 0, MNTN_BASEINFO_SIZE);
++	memset(ap, 0, DUMP_DATA_OFFSET);
++	memcpy(ap->area_head.name, "MDMAP", sizeof("MDMAP"));
++	global->top_head.area_number = DUMP_AREA_BUTT;
++	global->area_info[DUMP_AREA_MDMAP].offset = DUMP_MDMAP_OFFSET;
++	global->area_info[DUMP_AREA_MDMAP].length = MNTN_AREA_MDMAP_SIZE;
++	global->area_info[DUMP_AREA_LR].offset = DUMP_LR_OFFSET;
++	global->area_info[DUMP_AREA_LR].length = MNTN_AREA_LR_SIZE;
++	dma_wmb();
++	WRITE_ONCE(ap->area_head.magic_num, DUMP_LEVEL1_AREA_MAGICNUM);
++	WRITE_ONCE(global->top_head.magic, DUMP_GLOBALE_TOP_HEAD_MAGIC);
++	dma_wmb();
++	smp_store_release(&dump_base, base);
++out:
++	mutex_unlock(&dump_init_lock);
++	return ret;
++}
++
++static dump_field_map_t *dump_lookup(dump_area_t *area, u32 area_size, u32 id,
++				     u32 count, u32 *field_offset)
++{
++	u32 i, offset, length;
++	dump_field_map_t *field;
++
++	if (count > ARRAY_SIZE(area->fields))
++		return NULL;
++
++	for (i = 0; i < count; i++) {
++		field = &area->fields[i];
++		if (READ_ONCE(field->field_id) != id || READ_ONCE(field->status) != DUMP_FIELD_USED)
++			continue;
++
++		offset = READ_ONCE(field->offset_addr);
++		length = READ_ONCE(field->length);
++		if (offset < DUMP_DATA_OFFSET || offset >= area_size ||
++		    !length || length > area_size - offset)
++			return NULL;
++
++		*field_offset = offset;
++		return field;
++	}
++	return NULL;
++}
++
++u8 *bsp_dump_register_field(u32 id, char *name, void *virt_addr, void *phy_addr,
++			    u32 length, u16 version)
++{
++	u8 *base = smp_load_acquire(&dump_base);
++	struct dump_field_self_info_s self = {
++		.magic_num = DUMP_FIELD_SELF_MAGICNUM,
++		.phy_addr = phy_addr,
++		.virt_addr = virt_addr,
++	};
++	bool external = virt_addr || phy_addr;
++	dump_field_map_t *field;
++	unsigned long flags;
++	dump_area_t *area;
++	u32 offset;
++	u8 *data = NULL;
++
++	if (!base || !name || id < DUMP_MODEMAP_FIELD_BEGIN || id > DUMP_MODEMAP_FIELD_END ||
++	    !length || (external && length < sizeof(self)))
++		return NULL;
++	area = (void *)(base + DUMP_MDMAP_OFFSET);
++
++	spin_lock_irqsave(&dump_field_lock, flags);
++	field = dump_lookup(area, MNTN_AREA_MDMAP_SIZE, id, dump_ap_count, &offset);
++	if (field) {
++		if (length <= field->length)
++			data = (u8 *)area + offset;
++		goto out;
++	}
++
++	offset = ALIGN(dump_next_offset, sizeof(u32));
++	if (dump_ap_count == ARRAY_SIZE(area->fields) ||
++	    length > MNTN_AREA_MDMAP_SIZE - offset)
++		goto out;
++
++	data = (u8 *)area + offset;
++	memset(data, 0, length);
++	if (external)
++		memcpy(data, &self, sizeof(self));
++	field = &area->fields[dump_ap_count];
++	field->field_id = id;
++	field->offset_addr = offset;
++	field->length = length;
++	field->version = version;
++	field->status = DUMP_FIELD_USED;
++	memcpy(field->field_name, name, strnlen(name, sizeof(field->field_name)));
++	dump_next_offset = offset + length;
++	dma_wmb();
++	WRITE_ONCE(area->area_head.field_num, ++dump_ap_count);
++out:
++	spin_unlock_irqrestore(&dump_field_lock, flags);
++	return data;
++}
++
++static dump_field_map_t *dump_get_field(u32 id, u8 **address, phys_addr_t *physical)
++{
++	u8 *base = smp_load_acquire(&dump_base);
++	dump_field_map_t *field;
++	dump_area_t *area;
++	u32 area_offset, area_size, offset, count;
++
++	if (!base)
++		return NULL;
++	if (id >= DUMP_MODEMAP_FIELD_BEGIN && id <= DUMP_MODEMAP_FIELD_END) {
++		area_offset = DUMP_MDMAP_OFFSET;
++		area_size = MNTN_AREA_MDMAP_SIZE;
++	} else if (id >= DUMP_LRCCPU_FIELD_BEGIN && id <= DUMP_LRCCPU_FIELD_END) {
++		area_offset = DUMP_LR_OFFSET;
++		area_size = MNTN_AREA_LR_SIZE;
++	} else {
++		return NULL;
++	}
++
++	area = (void *)(base + area_offset);
++	if (READ_ONCE(area->area_head.magic_num) != DUMP_LEVEL1_AREA_MAGICNUM)
++		return NULL;
++	count = READ_ONCE(area->area_head.field_num);
++	dma_rmb();
++	field = dump_lookup(area, area_size, id, count, &offset);
++	if (!field)
++		return NULL;
++	*address = (u8 *)area + offset;
++	*physical = MNTN_BASE_ADDR + area_offset + offset;
++	return field;
++}
++
++u8 *bsp_dump_get_field_addr(u32 id)
++{
++	phys_addr_t physical;
++	u8 *address;
++
++	return dump_get_field(id, &address, &physical) ? address : NULL;
++}
++
++u8 *bsp_dump_get_field_phy_addr(u32 id)
++{
++	phys_addr_t physical;
++	u8 *address;
++
++	return dump_get_field(id, &address, &physical) ? (u8 *)(uintptr_t)physical : NULL;
++}
++
++u8 *bsp_dump_get_field_map(u32 id)
++{
++	phys_addr_t physical;
++	u8 *address;
++
++	return (u8 *)dump_get_field(id, &address, &physical);
++}
++
+ void dump_show_field(void)
+ {
+-    return;
+-}
+-u8 * bsp_dump_get_field_phy_addr(u32 field_id)
+-{
+-    return NULL;
+-}
+-u8 * bsp_dump_get_field_map(u32 field_id)
+-{
+-    return NULL;
+-}
++	u8 *base = smp_load_acquire(&dump_base);
++	dump_area_t *area;
++	u32 count, i;
++
++	if (!base)
++		return;
++	area = (void *)(base + DUMP_MDMAP_OFFSET);
++	count = min_t(u32, READ_ONCE(area->area_head.field_num), ARRAY_SIZE(area->fields));
++	dma_rmb();
++	for (i = 0; i < count; i++) {
++		const dump_field_map_t *field = &area->fields[i];
++
++		pr_info("balong dump: id %08x %.*s offset %x size %x\n", field->field_id,
++			(int)sizeof(field->field_name), field->field_name,
++			field->offset_addr, field->length);
++	}
++}
++
+ u32 dump_get_mdm_voice_status(void)
+ {
+-    u32 flag = DUMP_OUT_VOICE;
+-    return flag;
+-}
+-s32 bsp_dump_mem_init(void)
+-{
+-    return BSP_OK;
+-}
++	return DUMP_OUT_VOICE;
++}
++
+ #ifndef CONFIG_HISI_BALONG_MODEM_MODULE
+ arch_initcall(bsp_dump_mem_init);
+ #endif
+ EXPORT_SYMBOL_GPL(bsp_dump_register_field);
+ EXPORT_SYMBOL_GPL(bsp_dump_get_field_addr);
+ EXPORT_SYMBOL(dump_show_field);
+-
+-
+--- a/drivers/hisi/modem/include/drv/acore/mdrv_module_init_soc_modem.h
++++ b/drivers/hisi/modem/include/drv/acore/mdrv_module_init_soc_modem.h
+@@ -136,8 +136,8 @@
+     fiq_init,
+     hi_timer_init,
+     bsp_softtimer_init,
++    bsp_dump_mem_init,
+     bsp_icc_init,
+-    bsp_dump_mem_init,
+     bsp_udi_init,
+ 
+     /* arch_initcall_sync */

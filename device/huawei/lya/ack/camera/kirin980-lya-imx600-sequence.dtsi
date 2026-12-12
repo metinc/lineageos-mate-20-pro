@@ -1,0 +1,159 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/ {
+	lya_camera_gpio2: gpio@e8a0d000 {
+		compatible = "arm,pl061", "arm,primecell";
+		reg = <0 0xe8a0d000 0 0x1000>;
+		interrupts = <0 86 4>;
+		gpio-controller;
+		#gpio-cells = <2>;
+		clocks = <&lya_panel_gpio_clocks 5>;
+		clock-names = "apb_pclk";
+	};
+
+	lya_camera_gpio4: gpio@e8a0f000 {
+		compatible = "arm,pl061", "arm,primecell";
+		reg = <0 0xe8a0f000 0 0x1000>;
+		interrupts = <0 88 4>;
+		gpio-controller;
+		#gpio-cells = <2>;
+		clocks = <&lya_panel_gpio_clocks 3>;
+		clock-names = "apb_pclk";
+	};
+
+	lya_camera_gpio17: gpio@e8a1c000 {
+		compatible = "arm,pl061", "arm,primecell";
+		reg = <0 0xe8a1c000 0 0x1000>;
+		interrupts = <0 101 4>;
+		gpio-controller;
+		#gpio-cells = <2>;
+		clocks = <&lya_panel_gpio_clocks 4>;
+		clock-names = "apb_pclk";
+	};
+
+	pinctrl@e896c01c {
+		compatible = "pinctrl-single";
+		reg = <0 0xe896c01c 0 0x24>;
+		pinctrl-single,register-width = <32>;
+		pinctrl-single,function-mask = <7>;
+		#pinctrl-cells = <1>;
+		lya_camera_isp_mux: isp-pins {
+			pinctrl-single,pins = <0 1 4 1 8 1 0xc 1 0x10 1
+					       0x14 1 0x18 1 0x1c 1 0x20 1>;
+		};
+	};
+
+	pinctrl@e896c820 {
+		compatible = "pinconf-single";
+		reg = <0 0xe896c820 0 0x24>;
+		pinctrl-single,register-width = <32>;
+		#pinctrl-cells = <1>;
+		lya_camera_isp_mclk_pads: isp-mclk-pads {
+			pinctrl-single,pins = <0 0 4 0 8 0>;
+			pinctrl-single,bias-pulldown = <0 2 0 2>;
+			pinctrl-single,bias-pullup = <0 1 0 1>;
+			pinctrl-single,drive-strength = <0x20 0x70>;
+			pinctrl-single,slew-rate = <0 0x80>;
+		};
+		lya_camera_isp_i2c_pads: isp-i2c-pads {
+			pinctrl-single,pins = <0xc 0 0x10 0 0x14 0 0x18 0 0x1c 0 0x20 0>;
+			pinctrl-single,bias-pulldown = <0 2 0 2>;
+			pinctrl-single,bias-pullup = <0 1 0 1>;
+			pinctrl-single,drive-strength = <0x10 0x70>;
+			pinctrl-single,slew-rate = <0 0x80>;
+		};
+	};
+
+	pinctrl@e896c058 {
+		compatible = "pinctrl-single";
+		reg = <0 0xe896c058 0 4>;
+		pinctrl-single,register-width = <32>;
+		pinctrl-single,function-mask = <7>;
+		#pinctrl-cells = <1>;
+		lya_camera_xshut_mux: xshut-pins { pinctrl-single,pins = <0 0>; };
+	};
+
+	pinctrl@e896c700 {
+		compatible = "pinctrl-single";
+		reg = <0 0xe896c700 0 0x18>;
+		pinctrl-single,register-width = <32>;
+		pinctrl-single,function-mask = <7>;
+		#pinctrl-cells = <1>;
+		lya_camera_reset_mux: reset-pins { pinctrl-single,pins = <0 0 0x14 0>; };
+	};
+
+	pinctrl@e896c728 {
+		compatible = "pinctrl-single";
+		reg = <0 0xe896c728 0 4>;
+		pinctrl-single,register-width = <32>;
+		pinctrl-single,function-mask = <7>;
+		#pinctrl-cells = <1>;
+		lya_camera_front_reset_mux: front-reset-pins { pinctrl-single,pins = <0 0>; };
+	};
+
+	pinctrl@e896c71c {
+		compatible = "pinctrl-single";
+		reg = <0 0xe896c71c 0 4>;
+		pinctrl-single,register-width = <32>;
+		pinctrl-single,function-mask = <7>;
+		#pinctrl-cells = <1>;
+		lya_camera_tele_reset_mux: tele-reset-pins { pinctrl-single,pins = <0 0>; };
+	};
+
+	pinctrl@fc182020 {
+		compatible = "pinctrl-single";
+		reg = <0 0xfc182020 0 4>;
+		pinctrl-single,register-width = <32>;
+		pinctrl-single,function-mask = <7>;
+		#pinctrl-cells = <1>;
+		lya_camera_vcm_mux: vcm-pins { pinctrl-single,pins = <0 0>; };
+	};
+};
+
+&lya_panel_gpio_clocks {
+	huawei,camera-gpio-clocks;
+};
+
+&lya_dss_power {
+	hwlocks = <&usb_audit_pctrl 29>, <&usb_audit_pctrl 1>;
+	pinctrl-names = "camera", "camera-front", "camera-tele";
+	pinctrl-0 = <&lya_camera_xshut_mux>, <&lya_camera_reset_mux>, <&lya_camera_vcm_mux>,
+		    <&lya_camera_isp_mux>, <&lya_camera_isp_mclk_pads>, <&lya_camera_isp_i2c_pads>;
+	pinctrl-1 = <&lya_camera_front_reset_mux>, <&lya_camera_isp_mux>,
+		    <&lya_camera_isp_mclk_pads>, <&lya_camera_isp_i2c_pads>;
+	pinctrl-2 = <&lya_camera_tele_reset_mux>, <&lya_camera_vcm_mux>, <&lya_camera_isp_mux>,
+		    <&lya_camera_isp_mclk_pads>, <&lya_camera_isp_i2c_pads>;
+	camera-reset-gpios = <&lya_touch_reset_gpio 4 0>;
+	camera-front-reset-gpios = <&lya_camera_gpio2 1 0>;
+	camera-tele-reset-gpios = <&lya_touch_reset_gpio 6 0>;
+	camera-reset2-gpios = <&lya_panel_gpio0 7 0>;
+	camera-vcm-gpios = <&lya_camera_gpio17 0 0>;
+	camera-xshut-gpios = <&lya_camera_gpio4 3 0>;
+	camera-iovdd-supply = <&lya_camera_iovdd>;
+	camera-ldo1-supply = <&lya_camera_ldo1>;
+	camera-ldo2-supply = <&lya_camera_ldo2>;
+	camera-ldo3-supply = <&lya_camera_ldo3>;
+	camera-ldo4-supply = <&lya_camera_ldo4>;
+	camera-buck1-supply = <&lya_camera_buck1>;
+	camera-tele-dvdd-supply = <&lya_camera_tele_dvdd>;
+};
+
+&lya_camera_ldo1 {
+	regulator-min-microvolt = <600000>;
+	regulator-max-microvolt = <3775000>;
+};
+&lya_camera_ldo2 {
+	regulator-min-microvolt = <600000>;
+	regulator-max-microvolt = <3775000>;
+};
+&lya_camera_ldo3 {
+	regulator-min-microvolt = <600000>;
+	regulator-max-microvolt = <3775000>;
+};
+&lya_camera_ldo4 {
+	regulator-min-microvolt = <600000>;
+	regulator-max-microvolt = <3775000>;
+};
+&lya_camera_buck1 {
+	regulator-min-microvolt = <600000>;
+	regulator-max-microvolt = <3300000>;
+};

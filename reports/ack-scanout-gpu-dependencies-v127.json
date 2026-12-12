@@ -1,0 +1,115 @@
+{
+  "status": "recorded_display_fence_gpu_dependencies_analyzed",
+  "inputs": [
+    {
+      "path": "work/kernel-ack-6.18/keymint-test-v127-device/four-buffer-trace.txt",
+      "sha256": "a1daaa2a0f99b9d924c0550709560315ad56981f541b2732bf6c2d246a5a7e91"
+    },
+    {
+      "path": "work/kernel-ack-6.18/keymint-test-v127-device/four-buffer-clock.txt",
+      "sha256": "f540e4c5a5dd1a65fe5965b5dd0ad6b6f40bd8366f6b46534b4c1185667de80f"
+    },
+    {
+      "path": "scripts/analyze_ack_scanout_gpu_dependencies.py",
+      "sha256": "4891fb171331c22ffdabc40160f3c2f59004b52992023ab4da6af3118e51cb9f"
+    },
+    {
+      "path": "scripts/analyze_ack_dss_fence_timeline.py",
+      "sha256": "70e0c775be32acc451af68c153264a259092419efc4822cbf8fdb5d21466d905"
+    },
+    {
+      "path": "scripts/analyze_ack_gpu_jobs.py",
+      "sha256": "8ff215cef4e69b816073c90f225026d0c7f27349a709f3cd3ba32840ac5495cb"
+    },
+    {
+      "path": "work/kernel-ack-6.18/common/drivers/gpu/drm/scheduler/sched_entity.c",
+      "sha256": "121407affa81f18ae28166786ac3231ae37e54bf138cfbf81f35e4dedbe65a46"
+    },
+    {
+      "path": "work/kernel-ack-6.18/common/drivers/gpu/drm/panfrost/panfrost_job.c",
+      "sha256": "4a50f3e41edaf3c586a7729949b374af7bff1c3aa625cacc6682fa0253946cf6"
+    }
+  ],
+  "matched_dependencies": {
+    "signal_before_dependency_observed": 100
+  },
+  "examples": [
+    {
+      "job": [
+        1516,
+        5331
+      ],
+      "display_fence": [
+        6717,
+        1
+      ],
+      "dependency_observed_s": 506.796045,
+      "signal_s": 506.791674,
+      "job_run_s": 506.796073,
+      "ordering": "signal_before_dependency_observed"
+    },
+    {
+      "job": [
+        1516,
+        5332
+      ],
+      "display_fence": [
+        6718,
+        1
+      ],
+      "dependency_observed_s": 506.828223,
+      "signal_s": 506.82393,
+      "job_run_s": 506.828249,
+      "ordering": "signal_before_dependency_observed"
+    },
+    {
+      "job": [
+        1514,
+        5339
+      ],
+      "display_fence": [
+        6718,
+        1
+      ],
+      "dependency_observed_s": 506.828275,
+      "signal_s": 506.82393,
+      "job_run_s": 506.829362,
+      "ordering": "signal_before_dependency_observed"
+    },
+    {
+      "job": [
+        1516,
+        5333
+      ],
+      "display_fence": [
+        6721,
+        1
+      ],
+      "dependency_observed_s": 506.861519,
+      "signal_s": 506.856245,
+      "job_run_s": 506.861547,
+      "ordering": "signal_before_dependency_observed"
+    },
+    {
+      "job": [
+        1516,
+        5334
+      ],
+      "display_fence": [
+        6722,
+        1
+      ],
+      "dependency_observed_s": 506.907381,
+      "signal_s": 506.888562,
+      "job_run_s": 506.907404,
+      "ordering": "signal_before_dependency_observed"
+    }
+  ],
+  "limitations": [
+    "Only jobs and fence signals visible in this trace can be joined; missing matches do not prove absence of a dependency.",
+    "The scheduler dependency trace is emitted at job push, not necessarily when the dependency was originally added.",
+    "Trace fence IDs are truncated to 32 bits and might collide; duplicate signal identities are excluded.",
+    "A dependency match does not identify the physical buffer or prove a physical DMA retirement point.",
+    "This short trace covers one synthetic workload, not every Android producer or CPU write path."
+  ]
+}

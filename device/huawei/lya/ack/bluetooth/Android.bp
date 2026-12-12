@@ -1,0 +1,12 @@
+cc_binary {
+    name: "android.hardware.bluetooth-service.lya",
+    vendor: true,
+    compile_multilib: "64",
+    relative_install_path: "hw",
+    srcs: ["BluetoothHci.cpp"],
+    static_libs: ["android.hardware.bluetooth.hci"],
+    shared_libs: ["android.hardware.bluetooth-V1-ndk", "libbinder_ndk", "liblog"],
+    cflags: ["-Wall", "-Wextra", "-Werror"],
+    init_rc: ["bluetooth-lya-user.rc"],
+    vintf_fragments: ["bluetooth-lya.xml"],
+}

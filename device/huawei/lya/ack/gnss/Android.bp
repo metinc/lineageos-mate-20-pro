@@ -1,0 +1,12 @@
+cc_binary {
+    name: "android.hardware.gnss-service.lya",
+    vendor: true,
+    compile_multilib: "64",
+    relative_install_path: "hw",
+    srcs: ["GnssService.cpp"],
+    header_libs: ["libhardware_headers"],
+    shared_libs: ["android.hardware.gnss-V2-ndk", "libbinder_ndk", "libdl", "liblog"],
+    cflags: ["-Wall", "-Wextra"],
+    init_rc: ["gnss-lya-user.rc"],
+    vintf_fragments: ["gnss-lya.xml"],
+}

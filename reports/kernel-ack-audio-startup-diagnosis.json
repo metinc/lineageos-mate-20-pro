@@ -1,0 +1,22 @@
+{
+  "status": "art_noop_passes_audio_hal_missing_blocks_framework_boot",
+  "boot_id": "8e778ec3-d82e-4d8c-8dc1-54a990ca642d",
+  "kernel_build_id": "9d3574f0103177f97a76b39e9f9ba6389f8dfc7d",
+  "firstboot_art_milliseconds": 1718,
+  "failure": "AudioFlinger::onFirstRef()+712 NULL HAL; AudioService main thread waiting in AudioSystem.setLowRamDevice",
+  "planned_correction": "Official non-updatable vendor com.android.hardware.audio APEX with AOSP reference policy; simulated input/ignored output, not a Huawei audio driver",
+  "correction_device_tested": true,
+  "real_huawei_audio_verified": false,
+  "inputs": {
+    "work/kernel-ack-6.18/keymint-test-v28-device/audioserver-tombstone.txt": "8d3b4c8afe58c57f6a3bdfe352f6450d32e8c7ad36ea5031132bf762c1bc796f",
+    "work/kernel-ack-6.18/keymint-test-v28-device/android-logcat-stream.txt": "054ffcf712be25a6d95be62a24836dba8c629212d5a601e370a3f55ee8ff19ff",
+    "work/kernel-ack-6.18/keymint-test-v28-device/after-firstboot-art.txt": "f1fb904be42db8b81e451ac974b2bfaf77629cb4f8dc622ad9bb3b68d1b52c0a",
+    "work/android/frameworks/av/services/audioflinger/AudioFlinger.cpp": "4906b0655b008b9fdb5584bca19128ecbe0beee3ec1105a103f17b4ce06e1a76",
+    "work/android/frameworks/base/services/core/java/com/android/server/audio/AudioService.java": "4e61b4b577044fd13b45725be92a738f12ae64ba6495f96545aded3e0958f2a9"
+  },
+  "correction_result": "V29 AIDL Audio core/effect registered under Enforcing; media.audio_flinger/media.audio_policy registered and AudioService starts1328ms",
+  "correction_evidence": {
+    "path": "reports/kernel-ack-keymint-test-v29-device.json",
+    "sha256": "ed49da338ad57cb108c342a8abface45424e3e00e6af47958fa87a23ae0b58ae"
+  }
+}

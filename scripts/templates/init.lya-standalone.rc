@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# The current userdebug vendor needs permissive SELinux for Mali and shared
+# memory. Keep the normal first-stage policy load, then match the tested
+# development profile before the graphics and HAL classes start.
+on early-boot && property:ro.debuggable=1
+    exec u:r:su:s0 root root -- /system/bin/setenforce 0

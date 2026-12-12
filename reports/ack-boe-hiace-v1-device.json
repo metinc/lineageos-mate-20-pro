@@ -1,0 +1,92 @@
+{
+  "status": "native_hiace_bypassed_initialization_device_verified",
+  "boot_id": "c350f7f7-7dce-4153-a05f-05aee072e05d",
+  "kernel_build_id": "00767e02d0888012d96040efb80a88b7cb120eae",
+  "kernel_sha256": "0e48368dc0dc1b2c5f6bd96673dd05c510d2701fea27027096d0ffebc371b3a2",
+  "kernel_notes_sha256": "66187eca40c091f653fb113f0ad5118b10f26103ccdcecdc069e87a6d42cfb25",
+  "boot_report": "reports/user-android17-261118111411631029.json",
+  "default": "LYA_HIACE follows LYA_DPP_DBUF default1; 0 disables. Accepted trial explicitly selected1. Default and invalid-option error text changed afterward, without changing runtime C or valid-option behavior.",
+  "source_comparison": [
+    "Actual HarmonyOS4 and EMUI9 init_hiace/init_noisereduction/get_fixed_point_offset and newer hiace_size_config compile against their own register headers. Both traces contain45 writes for either AB-work seed0 or1.",
+    "Newer geometry helper writes image1440x3120, half-block120x260 and XY weights earlier; local histogram shift changes2->3. All final masks/values otherwise match the old initializer.",
+    "Maximum local histogram bin count499200 becomes62400 at shift3, fitting16 bits. Old shift2 produces124800 and can overflow. Carry the corrected newer threshold calculation via the checked panel-specific profile.",
+    "Installed DT hiace-support1. LCDkit explicitly zero-initializes panel info and has no noisereduction_support assignment in its C sources; use the source NR-bypass path. ACE also remains bypassed. Source init_hdr10_lut only allocates/copies software tables and emits no MMIO; no dynamic HDR tables are added."
+  ],
+  "ownership_and_behavior": [
+    "Restricted DSS+0x6f000 mapping uses the existing stopped/drained LDI, IRQ gate, commit mutex and power/clock/voltage leases. Source-order45-write profile plus initial local interrupt mask; no arbitrary userspace MMIO or second resource owner.",
+    "Keep DPE_INT_UNMASK bit0 clear before initialization and instead of the Huawei unmask1: ACK has no histogram worker/interrupt consumer. Global IRQ ownership remains with the existing LDI handler.",
+    "The source gamma-init request has a500ms bounded sleeping poll; timeout faults and stops rather than logging and continuing. AB-shadow values derive from work registers after readiness, in source order.",
+    "Check stable masked controls during initialization and after completed frame plus fresh successful NoC drain. Self-clearing requests/W1C status are excluded from stable comparisons; gamma completion is checked explicitly. Stable failures remain sticky and retain buffers/resources.",
+    "No sleep-time clearing, effects enablement, new rate change, clock release or full DSS reset."
+  ],
+  "host_validation": [
+    "Native45 table rows match the actual modern trace except deliberate interrupt mask0; source-order differences from old are explicit, with only the histogram shift differing in final values. Both AB seeds pass.",
+    "Nonredundant stable dropped writes, initial mask failure, every stable active-field corruption, gamma timeout, readiness refusal and sticky no-replay pass. Self-clearing requests and repeated identical bypass writes are not claimed independently observable.",
+    "Installed HIACE flag, LCDkit zero initialization/no NR assignment, actual round/partition macros and software-only HDR allocation checked. Existing pipeline guard, ULPS, overlay staging/restoration, shell syntax and diff checks pass.",
+    "Calibrated24-job unified build passed; preflash calibration comparison, full image readback, reference-image restoration and protected persistent handoff passed."
+  ],
+  "device_validation": [
+    "Startup and two explicit wakes each passed HIACE/NR bypass, geometry, gamma readiness and completed-frame/fresh-drain profile checks, alongside native color, scaler, DSC/PHY/DSI/LDI and resource checks.",
+    "Inspected camera recording/contact sheet shows two dark intervals, Settings return and changed rows after scrolling. Brightness1003->0->1003 twice. SurfaceFlinger PID3064 unchanged, kernel taint0 and no captured HIACE/DRM/kernel-fault signatures.",
+    "Android boot_completed1, root and UUID/kernel identities rechecked. Wi-Fi192.168.5.108; ping1.1.1.1 returned1/1 with0% loss."
+  ],
+  "limitations": [
+    "ACE/NR remain source-bypassed. Dynamic contrast, noise reduction, histogram consumers/interrupts and HDR effects are not implemented or validated.",
+    "NR bypass choice follows the installed LCDkit source configuration, not a separate live reference NR register capture.",
+    "Routing, full cold DSS reset/releasable resources, integrated suspend and final corruption/stutter acceptance remain open. Existing USB/UFS PM guards remain; the whole display goal is not claimed complete."
+  ],
+  "inputs": {
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_display_effect.c": "214e451c772f0fa8850937119e1305698c7243c6e4e56f98007ddd69ef81908a",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_display_effect_dssv501.c": "2932e27ef30bd57cfae64ffebb4c9505e657b38201980f235a2bb764ed8a8456",
+    "work/reference/huawei-lya-harmony4/dfc-selected/Code_Opensource/kernel/drivers/hisi/ap/platform/kirin980/soc_dss_interface.h": "51eedcfdc744d98ffe71649a8f8555e7f38d7e39bd8ed5b37d09adb7c0c3a09e",
+    "work/kernel/source/drivers/video/fbdev/hisi/dss/hisi_display_effect_dssv501.c": "7a530297dce1b457ce766cb5166df92fe7faf132dd09a20ce0f50f12ab8e4e13",
+    "work/kernel/source/drivers/hisi/ap/platform/kirin980/soc_dss_interface.h": "c6462025bf21cdf6d2abc5b0d000cb36a567336f93b8e4d3a820555f3a02776d",
+    "device/huawei/lya/ack/display/lya-boe-hiace.h": "7fdd16835cf726b211a3a603685c568e33bfffd67cc9a49fffc722fcfd436e3d",
+    "device/huawei/lya/ack/display/lya-dss-panel.inc": "23dd87d02760ef242eb5d9aa876fe5c0095af4f74b2f218f5ee546bf3b041631",
+    "scripts/analyze_ack_hiace_init.py": "917083513bbb7bf1d56e824cc28862c5a4535045120abba688797d6709685afc",
+    "scripts/test_ack_boe_hiace.py": "b5994c4b0f6231848e76a77e1d70f60380462fb03f709591594b2602a82860e3",
+    "scripts/ack_unified_display_overlay.py": "1f3b881fe8a57e4dcd76028d650507f30b3f27e02900b8f39a995a5c95f10d4e",
+    "scripts/build_ack_unified_kernel.sh": "4340be31446027b91af6b331cc9b0c4176c3b11a14a6239df889df104049cc3d",
+    "scripts/build_ack_wifi_kbuild_check.sh": "83067b9d21b226ff5a9c45196d1c7186f50225dfed6b350900eb067345932763",
+    "scripts/test_ack_unified_display_overlay.py": "23ae48cb6b448944b45563e5f91672770948e6e2723017324996a9b53d605ad8",
+    "work/root-recovery-20261111/ufs-reference/live.dtb": "b104acf970c633d53634bad116d8bde3bda5ec35835b0a86bd6bf35e863a1e9d",
+    "work/kernel/source/drivers/devkit/lcdkit/lcdkit3.0/kernel/hisi/src/lcd_kit_disp.c": "7e6df06abe46315575bd0d841aa27a03f5f3a7963e4c037eb4bc636224bc68de",
+    "work/reference/huawei-lya-harmony4/dss-full-selected/Code_Opensource/kernel/drivers/video/fbdev/hisi/dss/hisi_display_effect.h": "a10ee98727d78ee5c3ef53c7c89b07dfb23f7d77a7d41fca146ca1d453df518c"
+  },
+  "reference_return": {
+    "status": "verified_without_physical_assistance_or_host_reset",
+    "boot_id": "12ec4e7e-0f34-46d4-94d2-f7d1c7bbd8fa",
+    "root_uid": 0,
+    "boot_completed": 1,
+    "kernel_build_id": "ca2af5b7bcf5abfad4c633551c2e56d20d0793f2",
+    "full_kernel_ramdisk_hashes": "matched",
+    "battery_capacity_percent": 100,
+    "battery_temperature_c": 33.0
+  },
+  "evidence": {
+    "reports/user-android17-261118111411631029.json": "fd0dc378a4a0f382f13025a1432978411bf008b5d4608b1eb1380e931105dddb",
+    "work/lya-wifi-private-build/user-261118111411631029-manifest.json": "894fa728c6e37457c9841290fc1ba0b97187d97e841f6561e7b0527b99f887ac",
+    "work/display-reliability/hiace/android-start.log": "869db4ba0a5677e4df164902e61262dd577173ca53edb70958c9a130b8ffe1fd",
+    "work/display-reliability/hiace/contact.jpg": "148c83f1099eb1c9b7d67cf6043cbbbc95a6e328e3a1ac302bb4777032ba818f",
+    "work/display-reliability/hiace/cycles.mkv": "dae52ebec99e855d60da293a0532f660207368aec360dfb6986f8e210e15281a",
+    "work/display-reliability/hiace/cycles.mkv.capture.json": "23dd05d5ea3b86fbdffaaef4f6a6aee84021d6f5afbfb76ca6fd775c385772a2",
+    "work/display-reliability/hiace/cycles.mkv.helper.log": "126c1af68078024ea84ff885df17c9c0a11d33ce53c377b8996bb2d52ef4e6f4",
+    "work/display-reliability/hiace/cycles.mkv.supervisor.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "work/display-reliability/hiace/cycles.sh": "fa5537bbd7b1f41562e97a9ea6a37b4c1fa9ad7a583cdf5220b703e467a4e6fd",
+    "work/display-reliability/hiace/cycles.txt": "a76869e153ec9351e6e798164254f329b4619a92cbff18bd981153555c8b9d10",
+    "work/display-reliability/hiace/host-tests.txt": "e63c9e41b4f14180f08a2ce01547042cbafe01adca0f06a0a7a594a5889c14e4",
+    "work/display-reliability/hiace/initial-android-dmesg.txt": "ec8fb11d4fa416efbe1d0f17cb4575f93cafb2174169ee68a89ae02b729f843e",
+    "work/display-reliability/hiace/native-dmesg.txt": "0bd18b99387c8783ef8983de7f451a281edd3a0f8928859446c48e92475bb100",
+    "work/display-reliability/hiace/native-notes.bin": "66187eca40c091f653fb113f0ad5118b10f26103ccdcecdc069e87a6d42cfb25",
+    "work/display-reliability/hiace/post-dmesg.txt": "137873824bf6617ec8f8fc5bfc64e6ddeec67e32d3814794b49e4b98a2658410",
+    "work/display-reliability/hiace/post.sh": "2025f4b4a8038488a1aaede6da12b33e10d2784eb695bed1cef53079cb87f5de",
+    "work/display-reliability/hiace/post.txt": "d0d1ad990d98f97f248299d51f7b3c27f3fc4cc62826676e4f10675b74f59645",
+    "work/display-reliability/hiace/prepare.sh": "11724bd6d70513584d24a9011fa3c34907759b18bdd5f2ae3d278f35fc5a1450",
+    "work/display-reliability/hiace/reference-before.txt": "6cc66f4def56271a49448680f160db401f4d5675e4ebbcd9495acc0c9502a271",
+    "work/display-reliability/hiace/reference-return-early.txt": "767f0b70842a26320ab2917f97ebae6894ca983f3b78d48ec5182ea17eaa7528",
+    "work/display-reliability/hiace/reference-return.txt": "0f8c4b71759ebb62e7ca416b101e959de5ccd217cbab0364d7c565de9952dbe4",
+    "work/display-reliability/hiace/return.sh": "474343c8a9489255f0adbc61fe9d1ac7ab7dc29ab8a1b73cac9928c3d178abab",
+    "work/display-reliability/hiace/return.txt": "8bc6b3bbd462ce9e13c8bcb1e7bdd7190a4116393b50fbce7cf39b93139a81aa",
+    "work/display-reliability/hiace/source-traces.json": "455e5dc3c8e72361c81e852b751cdd098ceac199b98d90f89ee2bc03a01d642b"
+  }
+}

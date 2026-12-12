@@ -1,0 +1,58 @@
+{
+  "status": "two_buffer_recycling_and_guarded_unified_boot_verified_panel_pending",
+  "initial_trial": "reports/user-android17-261117160120716269.json",
+  "guarded_trial": "reports/user-android17-261117161940014019.json",
+  "build_jobs": 24,
+  "evidence": {
+    "bus-drain-gpu-v2-test.txt": {
+      "path": "work/display-reliability/bus-drain-gpu-v2-test.txt",
+      "sha256": "00a46d5f099c8eb3011a5820870dbe48b820049e55b8d50ea76badfb263a362a"
+    },
+    "bus-drain-gpu-v2-trace.txt": {
+      "path": "work/display-reliability/bus-drain-gpu-v2-trace.txt",
+      "sha256": "498699b4c1085fde5fdeff71940e08b461d8cf4b0c17cf707cc63cd1102ae764"
+    },
+    "bus-drain-colors-test.txt": {
+      "path": "work/display-reliability/bus-drain-colors-test.txt",
+      "sha256": "9b3a7154c2c64592d15a3995e0824b651230f5d75193012d3bf1d9b7f1a7b69a"
+    },
+    "bus-drain-colors.mkv": {
+      "path": "work/display-reliability/bus-drain-colors.mkv",
+      "sha256": "92d8a8b61ca64223bdfb772bd658711804c8860f25dc6f29c1a424e71af2d30e"
+    },
+    "bus-drain-guarded-initial.txt": {
+      "path": "work/display-reliability/bus-drain-guarded-initial.txt",
+      "sha256": "82ab3f6e0c53546af60ffdbb628b063d04f7575dfede73f566657bdfb806c69e"
+    },
+    "bus-drain-guarded-ui-v2.txt": {
+      "path": "work/display-reliability/bus-drain-guarded-ui-v2.txt",
+      "sha256": "190e503e681a5f48ba4356ebefa5faf02e67a7786f71b612c51ea1ccf76a5400"
+    },
+    "bus-drain-guarded-settings-v2.jpg": {
+      "path": "work/display-reliability/bus-drain-guarded-settings-v2.jpg",
+      "sha256": "6751ea29f100e320f7fd5e4274122076656c344277adc2cb9ee80c10308a15e9"
+    },
+    "bus-drain-reference-return-v2.txt": {
+      "path": "work/display-reliability/bus-drain-reference-return-v2.txt",
+      "sha256": "8f86fada819c8b09ab8dd487bb917018fba2f63070744fd95fd8c84bad010a0e"
+    },
+    "guarded_reference_return": {
+      "path": "work/display-reliability/bus-drain-guarded-reference-return-v4.txt",
+      "sha256": "5b93aa828eb1dc24d01c329ab147b8efff8e774e8233283c08766eee2ab2c86e"
+    }
+  },
+  "observations": [
+    "Native Panfrost two-buffer recycle test passed six redraws with the old buffer fence ready and current buffer fence pending; GPU and CPU pixel readback passed.",
+    "Complete trace: 14361/14361 events, 16 completed drains preceding 16 DSS fence signals. See ack-dss-bus-drain-trace-v1.json.",
+    "PMCTRL request/ack/status idle 0x7e30 and active 0x5e30 differ only in DSS bit 13.",
+    "Latest normal launcher boot verifies build a0ac9c4a63c435e3021a024fd61c822568202ecf, root, boot completion, bus-drain DT property and zero taint. Settings visibly inspected.",
+    "Overlay now preserves the generated GPU diagnostic IRQ probe gate; an earlier overlay had omitted this IRQ guard while retaining GPU gate/watchdog. Focused staging test covers the correction.",
+    "Initial trial returned to reference: root, boot completion, full kernel/ramdisk hashes, battery100%,35.0C verified.",
+    "Guarded trial returned to reference Android: root, boot completion, full kernel/ramdisk hashes, battery100%,35.0C verified."
+  ],
+  "limitations": [
+    "The vendor image still requires runtime composer bind mount and release-sync property; permanent matched image integration pending.",
+    "Low-exposure camera captures show color changes and dark diagonal bands. Optical aliasing versus display corruption has not been established.",
+    "Panel initialization/off/on, retained-buffer resubmission and suspend/resume acceptance remain open."
+  ]
+}

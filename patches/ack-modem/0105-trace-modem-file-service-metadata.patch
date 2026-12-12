@@ -1,0 +1,72 @@
+--- a/drivers/hisi/modem/drv/rfile/rfile_balong.c
++++ b/drivers/hisi/modem/drv/rfile/rfile_balong.c
+@@ -48,6 +48,7 @@
+ 
+ #include <linux/module.h>
+ #include <linux/freezer.h>
++#include <linux/ratelimit.h>
+ 
+ #include <product_config.h>
+ 
+@@ -72,6 +73,24 @@
+ struct rfile_mntn_stru g_stRfileMntnInfo;
+ 
+ static u32 rfile_dispatch_channel;
++static bool rfile_trace;
++static bool rfile_trace_missing_paths;
++static DEFINE_RATELIMIT_STATE(rfile_trace_limit, HZ, 64);
++module_param(rfile_trace, bool, 0600);
++MODULE_PARM_DESC(rfile_trace, "Trace bounded RFILE operation metadata");
++module_param(rfile_trace_missing_paths, bool, 0600);
++MODULE_PARM_DESC(rfile_trace_missing_paths, "Include missing RFILE open paths in enabled trace");
++
++static void rfile_trace_reply(const struct bsp_rfile_common_cnf *reply, u32 len,
++                             u32 channel, s32 sent)
++{
++    if (!READ_ONCE(rfile_trace) || len < sizeof(*reply) ||
++        !__ratelimit(&rfile_trace_limit))
++        return;
++
++    pr_info("Balong RFILE reply: channel=%#x op=%u result=%d error=%d bytes=%u sent=%d\n",
++            channel, reply->opType, reply->ret, reply->errorno, len, sent);
++}
+ 
+ static s8 *rfileerror = (s8*)"error";
+ 
+@@ -336,6 +355,8 @@
+ 
+         ret = bsp_icc_send(((RFILE_CCORE_ICC_WR_CHAN == ulId)?ICC_CPU_MODEM:ICC_CPU_MCU), ulId, (u8*)pdata, len);
+ 
++        if (ret != ICC_INVALID_NO_FIFO_SPACE)
++            rfile_trace_reply(pdata, len, ulId, ret);
+         if(ICC_INVALID_NO_FIFO_SPACE == ret)
+         {
+             /* buffer满，延时后重发 */
+@@ -404,6 +425,17 @@
+     RFILE_LPM_PRINT_PATH(EN_RFILE_OP_OPEN, pcName);
+ 
+     stRfileCnf.ret = bsp_open(pcName, pstRfileReq->flags, pstRfileReq->mode);
++    if (stRfileCnf.ret < 0 && READ_ONCE(rfile_trace) && __ratelimit(&rfile_trace_limit)) {
++        if (stRfileCnf.ret == -ENOENT && READ_ONCE(rfile_trace_missing_paths)) {
++            int len = strnlen(pcName, 192);
++
++            pr_info("Balong RFILE missing: channel=%#x flags=%#x path=%*pE%s\n",
++                    ulId, pstRfileReq->flags, len, pcName, len == 192 ? " [truncated]" : "");
++        } else {
++            pr_info("Balong RFILE open failure: channel=%#x flags=%#x result=%d\n",
++                    ulId, pstRfileReq->flags, stRfileCnf.ret);
++        }
++    }
+ 
+     if(stRfileCnf.ret >= 0)
+     {
+@@ -1258,6 +1290,9 @@
+ 			if (op >= 0) {
+ 				rfile_dispatch_channel = channel;
+ 				rfile_AcoreReqFunc_part1(op, channel);
++			} else if (READ_ONCE(rfile_trace) && __ratelimit(&rfile_trace_limit)) {
++				pr_info("Balong RFILE rejected request: channel=%#x bytes=%d result=%d\n",
++					channel, len, op);
+ 			}
+ 			atomic_or(BIT(i), &rfile_pending);
+ 		}

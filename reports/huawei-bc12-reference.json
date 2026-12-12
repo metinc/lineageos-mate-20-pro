@@ -1,0 +1,46 @@
+{
+  "status": "kirin980_bc12_board_routing_and_detector_sequence_compared",
+  "hardware_tested": false,
+  "sources": [
+    {
+      "path": "work/reference/huawei-lya-harmony4/selected/Code_Opensource/kernel/drivers/usb/dwc3/hisi/dwc3-mar.c",
+      "sha256": "d6c5c935bcde0bdf9b06e53d2bf105fb157360f2907f73cf0cb9b31f83321059"
+    },
+    {
+      "path": "work/reference/huawei-lya-harmony4/selected/Code_Opensource/kernel/drivers/usb/dwc3/hisi/hisi_usb3_bc.c",
+      "sha256": "ef93a4e3ac8d7ea849cc71c91709d11902bdffd8a5994214b2099dc2b59deee8"
+    },
+    {
+      "path": "work/reference/huawei-lya-harmony4/selected/Code_Opensource/kernel/drivers/usb/dwc3/hisi/hisi_usb_bc12.h",
+      "sha256": "25bd7b00d9c7934aa300e5b31fdfb691ebcce37897223e30ddedb7b2d3d55aad"
+    },
+    {
+      "path": "work/kernel/source/drivers/usb/dwc3/hisi/dwc3-mar.c",
+      "sha256": "1f815924424ecc68b30684ade06f871df0394e1a21f01d4d34f97815a98a5bda"
+    },
+    {
+      "path": "work/kernel/source/drivers/usb/dwc3/hisi/hisi_usb3_bc.c",
+      "sha256": "7091d85d53b3f17555637a15f9060b4eeb9bef36668e501236daf366e2ea089e"
+    },
+    {
+      "path": "work/kernel/source/arch/arm64/boot/dts/auto-generate/config/kirin980/kirin980_usb.dtsi",
+      "sha256": "cabc3abb6939412a9e9295c2203aa3ada87af200d5700d348a642be5ede7f772"
+    }
+  ],
+  "register_route": {
+    "ctrl0": "OTG 0xff200000 + 0x30",
+    "ctrl1": "OTG 0xff200000 + 0x34",
+    "status0": "OTG 0xff200000 + 0x3c",
+    "ctrl2": "SCTRL 0xfff0a000 + 0x610",
+    "generic_otg_plus_0x38_applicable": false
+  },
+  "newer_functions": [
+    "mar_get_bc_ctrl_reg",
+    "usb3_bc_dcd",
+    "usb3_bc_primary_detect",
+    "usb3_bc_second_detect",
+    "usb3_bc_detect_exit"
+  ],
+  "comparison": "Both board drivers redirect BC_CTRL2 to SCTRL+0x610; both detectors require ten low DCD samples after 50 ms, bounded near 900 ms, then 40 ms primary/secondary detection. Both retain DCP VDP_SRC and enable it for CDP. The ACK boot diagnostic instead always removes bias and grants no source allowance; live DCP/CDP charging still requires controller/cable ownership and matching VDP_SRC lifetime.",
+  "ack_changes": "Existing PHY MMIO owner, masked writes/readback, sleepable bounded detection and independent PMIC presence. Cold diagnostic always cleans bias. Live source ownership additionally withdraws charge permission and removes DWC3, verifies controller halt and exclusive PHY references, then classifies. DCP alone retains VDP_SRC until checked release before data or PHY shutdown; SDP/CDP use conservative configured USB allowance with no analog bias in the active data path."
+}

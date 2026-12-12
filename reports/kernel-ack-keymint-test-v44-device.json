@@ -1,0 +1,60 @@
+{
+  "status": "eight_cpus_online_android_init_running",
+  "before_boot_id": "6b7ffa7b-c072-4527-8817-3abd0088d1e6",
+  "battery_capacity": 100,
+  "battery_temperature": 280,
+  "fallback_image": "artifacts/kernel-reference-capture-8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689/kernel.img",
+  "fallback_sha256": "8a541816a60aa78303e3351284b20371c2662b997d2be3dd24ddd6e043248689",
+  "required_ramdisk_sha256": "47f221caf4cab1a2dfbe9fd77a22a5545735fd46a0564631eae9cb1a291fbf25",
+  "preparation_report_sha256": "4270a7d4c8aa21d5d759a098edd4281a32f1fc8a1698fec88062e66e8b4949bd",
+  "kernel_image": "artifacts/kernel-ack-keymint-test-9d345caa9ccc/kernel.img",
+  "kernel_sha256": "9d345caa9ccc49097824cf5555cc5fab0e3d4998bb2a9ab851a88d6007df8fc8",
+  "kernel_build_id": "2fd21e0935a818f3215dbe83461fc659e8ababd5",
+  "system_image": {
+    "path": "artifacts/android17-ack-graphics-system-8f57c7619366/system.img",
+    "sha256": "8f57c76193667dc932bac9cda3e487d6dcc98f7537018e09674f11c69ce5de72",
+    "bytes": 3741319168
+  },
+  "system_image_report_sha256": "e2ae683acf3edca557e7df94e42a7c1d3c3034c2d686b0c592a69f7a4bd83207",
+  "battery_nv_preflight": {
+    "boot_id": "6b7ffa7b-c072-4527-8817-3abd0088d1e6",
+    "cycle_hundredths": 53,
+    "learned_full_uah": 3897301,
+    "helper_sha256": "f8cb4b6d6a6db2e475308d92bd3552194312e021ca7b9408677fcd2520488387",
+    "raw_sha256": "335a65cc72a074e250419dd956c6461ada527d929e018fba61c4f183bb8a7007",
+    "path": "work/kernel-ack-6.18/keymint-test-v44-device/preflight-battery-nv.bin"
+  },
+  "graphics_vendor_image": {
+    "path": "artifacts/android17-ack-graphics-vendor-4e4ac2d25de5/vendor.img",
+    "sha256": "4e4ac2d25de58fe6cd6655f994eaa3acdd925e89fa4cbd20665123f72225c08b",
+    "bytes": 268435456
+  },
+  "flash_started_utc": "2026-11-13T19:04:12.529384+00:00",
+  "flash_returncode": 0,
+  "flash_output": "6b7ffa7b-c072-4527-8817-3abd0088d1e6\n100\n280\nACK_NATIVE_WRITE_AND_UNCHANGED_RAMDISK_VERIFIED\n24+0 records in\n24+0 records out\n25165824 bytes transferred in 0.148 secs (170039351 bytes/sec)\n",
+  "full_partition_readback_verified": true,
+  "ramdisk_partition_unchanged_verified": true,
+  "boot_id": "02bba861-a082-4faa-86b5-2b20dfef1981",
+  "online_cpus": "0-7",
+  "taint": 0,
+  "reference_kernel_restored_before_handoff": true,
+  "reference_partitions_readback_verified": true,
+  "android_adb_online": true,
+  "android_boot_completed": false,
+  "ufs_hs_tested": false,
+  "cpu_frequency_tested": false,
+  "dmesg_evidence": {
+    "path": "work/kernel-ack-6.18/keymint-test-v44-device/full-dmesg.txt",
+    "sha256": "2fb7580307a64cd81eebff3fd2082bf03672a5d7ef17a3901981832f5b69dec7"
+  },
+  "hardware_vote_result": {
+    "register": "0xfff312dc",
+    "raw": "0x68286490",
+    "ratio_mhz": 16,
+    "little_mhz": 1600,
+    "middle_mhz": 1664,
+    "big_mhz": 2304,
+    "interpretation": "Huawei hardware-vote result, not an independently measured CPU clock",
+    "reference_source": "work/reference/huawei-lya-harmony4/selected/Code_Opensource/kernel/drivers/hisi/hw_vote/hw_vote.c"
+  }
+}

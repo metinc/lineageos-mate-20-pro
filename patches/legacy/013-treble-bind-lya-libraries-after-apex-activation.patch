@@ -1,0 +1,139 @@
+diff --git a/phh-on-boot.sh b/phh-on-boot.sh
+index b1b613f..53825b5 100644
+--- a/phh-on-boot.sh
++++ b/phh-on-boot.sh
+@@ -50,20 +50,23 @@ setprop ctl.stop storageproxyd
+ 
+ sleep 10
+ 
+-minijailSrc=/system/system_ext/apex/com.android.vndk.v28/lib/libminijail.so
+-minijailSrc64=/system/system_ext/apex/com.android.vndk.v28/lib64/libminijail.so
+-if [ "$vndk" = 27 ];then
+-    mount $minijailSrc64 /vendor/lib64/libminijail_vendor.so
+-    mount $minijailSrc /vendor/lib/libminijail_vendor.so
+-fi
++# LYA minijail bindings are already applied by the APEX-ready hook.
++if [ "$phh_lya_vendor" != true ]; then
++    minijailSrc=/system/system_ext/apex/com.android.vndk.v28/lib/libminijail.so
++    minijailSrc64=/system/system_ext/apex/com.android.vndk.v28/lib64/libminijail.so
++    if [ "$vndk" = 27 ];then
++        mount $minijailSrc64 /vendor/lib64/libminijail_vendor.so
++        mount $minijailSrc /vendor/lib/libminijail_vendor.so
++    fi
+ 
+-if [ "$vndk" = 28 ];then
+-    mount $minijailSrc64 /vendor/lib64/libminijail_vendor.so
+-    mount $minijailSrc /vendor/lib/libminijail_vendor.so
+-    mount $minijailSrc64 /system/lib64/vndk-28/libminijail.so
+-    mount $minijailSrc /system/lib/vndk-28/libminijail.so
+-    mount $minijailSrc64 /vendor/lib64/libminijail.so
+-    mount $minijailSrc /vendor/lib/libminijail.so
++    if [ "$vndk" = 28 ];then
++        mount $minijailSrc64 /vendor/lib64/libminijail_vendor.so
++        mount $minijailSrc /vendor/lib/libminijail_vendor.so
++        mount $minijailSrc64 /system/lib64/vndk-28/libminijail.so
++        mount $minijailSrc /system/lib/vndk-28/libminijail.so
++        mount $minijailSrc64 /vendor/lib64/libminijail.so
++        mount $minijailSrc /vendor/lib/libminijail.so
++    fi
+ fi
+ 
+ # LYA bring-up needs init's retries and crash evidence, not blanket stops.
+diff --git a/rw-system.sh b/rw-system.sh
+index 4e9c9cb..2ac861e 100644
+--- a/rw-system.sh
++++ b/rw-system.sh
+@@ -14,6 +14,54 @@ phh_lya_vendor=false
+ phh_is_lya_vendor && phh_lya_vendor=true
+ # LYA_RUNTIME_GUARD_END
+ 
++# LYA_APEX_BINDINGS_BEGIN
++# Called only after apexd has activated packaged APEXes in the default
++# namespace. A post-fs overlay in the bootstrap namespace would be lost.
++lya_vndk_bindings() {
++    [ "$phh_lya_vendor" = true ] || return 0
++    local version
++    version="$(getprop ro.vndk.version)"
++    [ -n "$version" ] || version="$(getprop persist.sys.vndk)"
++    [ "$version" = 28 ] || return 0
++    local abi src dst failed=0
++    for abi in "" 64; do
++        src="/apex/com.android.vndk.v28/lib$abi/libminijail.so"
++        if [ ! -f "$src" ]; then
++            log -p e -t lya-vndk "Required VNDK28 minijail library missing: $src"
++            failed=1
++            continue
++        fi
++        # /system/lib*/vndk-28 already links into this APEX. Do not bind a
++        # library over its own alias; only override existing vendor copies.
++        for dst in "/vendor/lib$abi/libminijail_vendor.so" "/vendor/lib$abi/libminijail.so"; do
++            [ -f "$dst" ] || continue
++            if ! mount -o bind "$src" "$dst"; then
++                log -p e -t lya-vndk "Bind failed: $src -> $dst"
++                failed=1
++            fi
++        done
++        src="/vendor/lib$abi/libstagefright_foundation.so"
++        dst="/apex/com.android.vndk.v28/lib$abi/libstagefright_foundation.so"
++        if [ -f "$src" ]; then
++            if [ -f "$dst" ]; then
++                if ! mount -o bind "$src" "$dst"; then
++                    log -p e -t lya-vndk "Bind failed: $src -> $dst"
++                    failed=1
++                fi
++            else
++                log -p e -t lya-vndk "Required VNDK28 stagefright target missing: $dst"
++                failed=1
++            fi
++        fi
++    done
++    return "$failed"
++}
++if [ "${1:-}" = --lya-vndk-bindings ]; then
++    lya_vndk_bindings
++    exit $?
++fi
++# LYA_APEX_BINDINGS_END
++
+ if [ -z "$debug" ] && [ -f /cache/phh-log ];then
+ 	mkdir -p /cache/phh
+ 	debug=1 exec sh -x "$(readlink -f -- "$0")" > /cache/phh/logs 2>&1
+@@ -885,14 +933,17 @@ else
+     mount -o bind /mnt/phh/xbin /system/xbin
+ fi
+ 
+-for abi in "" 64;do
+-    f=/vendor/lib$abi/libstagefright_foundation.so
+-    if [ -f "$f" ];then
+-        for compat_vndk in 26 27 28 29;do
+-            mount "$f" /system/system_ext/apex/com.android.vndk.v$compat_vndk/lib$abi/libstagefright_foundation.so
+-        done
+-    fi
+-done
++# LYA applies this after APEX activation, using mounted /apex paths.
++if [ "$phh_lya_vendor" != true ]; then
++    for abi in "" 64;do
++        f=/vendor/lib$abi/libstagefright_foundation.so
++        if [ -f "$f" ];then
++            for compat_vndk in 26 27 28 29;do
++                mount "$f" /system/system_ext/apex/com.android.vndk.v$compat_vndk/lib$abi/libstagefright_foundation.so
++            done
++        fi
++    done
++fi
+ 
+ setprop ro.product.first_api_level "$vndk"
+ 
+diff --git a/vndk.rc b/vndk.rc
+index 2f56680..8d61e52 100644
+--- a/vndk.rc
++++ b/vndk.rc
+@@ -115,3 +115,8 @@ service watchdogd-gsi /system/bin/watchdogd 10 20
+ on property:persist.sys.phh.adb_secure=1
+     exec u:r:phhsu_daemon:s0 root -- /system/bin/resetprop_phh ro.adb.secure 1
+     restart adbd
++
++# Imported after the platform post-fs-data action: APEX activation and
++# default-namespace configuration have finished, but boot classes have not.
++on post-fs-data && property:ro.mate20pro.legacy_vendor=1
++    exec - root -- /system/bin/rw-system.sh --lya-vndk-bindings

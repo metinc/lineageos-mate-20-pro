@@ -1,0 +1,93 @@
+{
+  "serial": "LYA-ACK-ANDROID17",
+  "boot_id": "6d8e8bf3-4d11-4adb-b62c-118c2d24f99a",
+  "kernel_build_id": "08fe8e387497b8a2444139eaaf0c593d672ba8dc",
+  "image_sha256": "36fc170734020582c15c994b088aad66e941ec7c52a69a3066eb82ea350c6050",
+  "firmware_sha256": "596ae1c9dc09abc532fc52eb8187fa7d9a62b8021f0baabc59f614d313a048b3",
+  "launcher_report": "reports/user-android17-261120194204899549.json",
+  "snapshot_restored": true,
+  "registers_before": {
+    "power": "0007fc20",
+    "votes": "00000415",
+    "pericrg_41c": "3e313e6a",
+    "sctrl_1bc": "003fe34f",
+    "pericrg_048": "0060e86b",
+    "pericrg_04c": "48612863",
+    "media1_008": "080dc040",
+    "media1_00c": "0b8dc040",
+    "media1_018": "00660002",
+    "media1_01c": "00666802",
+    "media1_038": "05ffff3f",
+    "media1_044": "0000000c",
+    "media1_060": "00004905",
+    "media1_06c": "0000088f",
+    "media1_070": "0000094f",
+    "media1_074": "00003e01",
+    "media1_078": "00000413",
+    "media1_084": "0000c388",
+    "media1_088": "00003cf2",
+    "media1_164": "07e0283f"
+  },
+  "registers_after": {
+    "power": "0007fc20",
+    "votes": "00000415",
+    "pericrg_41c": "3e313e6a",
+    "sctrl_1bc": "003fe34f",
+    "pericrg_048": "0060e86b",
+    "pericrg_04c": "48612863",
+    "media1_008": "080dc040",
+    "media1_00c": "0b8dc040",
+    "media1_018": "00660002",
+    "media1_01c": "00666802",
+    "media1_038": "05ffff3f",
+    "media1_044": "0000000c",
+    "media1_060": "00004905",
+    "media1_06c": "0000088f",
+    "media1_070": "0000094f",
+    "media1_074": "00003e01",
+    "media1_078": "00000413",
+    "media1_084": "0000c388",
+    "media1_088": "00003cf2",
+    "media1_164": "07e0283f"
+  },
+  "reset_release": [
+    "0",
+    "0x8000789f"
+  ],
+  "firmware_wait": [
+    "0",
+    "0x0",
+    "0xf7",
+    "1",
+    "0x0"
+  ],
+  "request_result": [
+    "0",
+    "0",
+    "0"
+  ],
+  "shell_result": 0,
+  "kernel_log": [
+    "[   91.048049] lya-dss-power fff0a000.dss-power: HISP200 firmware clock commands issued read=0x0",
+    "[   91.048091] lya-dss-power fff0a000.dss-power: HISP200 firmware reset release ret=0 remap=0x8000789f",
+    "[   91.056120] lya-dss-power fff0a000.dss-power: HISP200 firmware wait ret=0 bw=0x0 fw=0xf7 mailbox_count=1 last=0x0",
+    "[   91.056237] lya-dss-power fff0a000.dss-power: HISP200 firmware capability kick ret=0",
+    "[   91.058226] lya-dss-power fff0a000.dss-power: HISP200 firmware capability wait ret=0 status=-3 mailbox_count=1 last=0x0",
+    "[   91.058328] lya-dss-power fff0a000.dss-power: HISP200 firmware trace reset before=05fff73f after=05ffff3f expected=05ffff3f",
+    "[   91.058342] lya-dss-power fff0a000.dss-power: HISP200 power pulse CPU gate status before=0b8dd040 after=0b8dc040 ret=0",
+    "[   91.058356] lya-dss-power fff0a000.dss-power: HISP200 power pulse clockdep=0x0007fc21 core=0x0107fc21 top=0x0387fc21 final=0x0007fc20 ret=0 restore=0",
+    "[   91.058361] lya-dss-power fff0a000.dss-power: HISP200 power pulse stage=firmware monitor=1e7f8212/1e7fea12 tcxo=0060e86b/48612863 leaves=086dfa60/0bedfa60 shutdown_leaves=0b8dd040",
+    "[   91.058592] lya-dss-power fff0a000.dss-power: HISP200 firmware log flush=1 header=56 write=677 exception=0x0",
+    "[   91.059168] lya-dss-power fff0a000.dss-power: HISP200 firmware request ret=0 restore_fault=0 retained=0"
+  ],
+  "capability_kick": 0,
+  "capability_wait": [
+    "0",
+    "-3",
+    "1",
+    "0x0"
+  ],
+  "firmware_log_sha256": "703dbef9208ebfd3664f6705608b66bd8609f01ab7b9c44c22084c3cae6dbba4",
+  "firmware_log_bytes": 262144,
+  "firmware_log_nonzero": 18380
+}

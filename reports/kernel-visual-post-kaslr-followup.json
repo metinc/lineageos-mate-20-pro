@@ -1,0 +1,73 @@
+{
+  "status": "mapped_setup_arch_checkpoint_implemented_and_reached_on_candidate",
+  "created_utc": "2026-11-08T16:21:40.596320+00:00",
+  "evidence": "reports/kernel-visual-kaslr-candidate-device-test.json",
+  "proven_path": [
+    "__enable_mmu initial call",
+    "__relocate_kernel initial call",
+    "__primary_switched first call including BSS clearing",
+    "kaslr_early_init nonzero return",
+    "__create_page_tables with KASLR displacement",
+    "TLBI VMALLE1 followed by diagnostic replay of DSB NSH"
+  ],
+  "source_files": [
+    "work/kernel-early-diag/kernel/source/arch/arm64/kernel/head.S",
+    "work/kernel-early-diag/kernel/source/arch/arm64/kernel/setup.c",
+    "work/kernel-early-diag/kernel/source/arch/arm64/mm/mmu.c",
+    "work/kernel-early-diag/kernel/source/arch/arm64/include/asm/fixmap.h",
+    "work/kernel-early-diag/kernel/source/mm/early_ioremap.c"
+  ],
+  "updated_utc": "2026-11-08T16:53:35.535703+00:00",
+  "implementation_report": "reports/kernel-visual-mapped-control.json",
+  "candidate_evidence": "reports/kernel-visual-mapped-candidate-device-test.json",
+  "remaining_path_after_cyan": [
+    "Return and mapping cleanup from cyan checkpoint",
+    "fixmap_remap_fdt and early_init_dt_scan in setup_machine_fdt",
+    "lya_early_console_init",
+    "parse_early_param and subsequent setup_arch initialization"
+  ],
+  "interpretation_limit": "Cyan proves reaching early setup_arch. It does not identify which later operation hangs.",
+  "previous_yellow_stage_plan": {
+    "remaining_path": [
+      "SCTLR_EL1 re-enable at Image+0x138f2f0",
+      "__relocate_kernel second call",
+      "__primary_switched randomized mapping",
+      "start_kernel",
+      "setup_arch early_fixmap_init / early_ioremap_init",
+      "setup_machine_fdt / existing early RAM console"
+    ],
+    "possible_next_checkpoint": {
+      "location": "setup_arch immediately after early_ioremap_init, before setup_machine_fdt",
+      "method": "Short-lived early_ioremap mappings for pinned RDMA, refresh registers and bounded logo rectangle",
+      "constraints": [
+        "Do not call against logo RAM from running Android; it is freed and reused later.",
+        "Retain exact format/channel/range guards already validated on stock.",
+        "Map framebuffer in chunks: early_ioremap supports at most 256 KiB per slot; 128 full-stride rows exceed this.",
+        "Unmap every temporary mapping before return.",
+        "MMU/page table or early-ioremap behavior requires separate validation; this is not yet an implemented or tested checkpoint."
+      ],
+      "limitation": "Absence would not distinguish earlier C initialization, second MMU transition, or a marker mapping failure."
+    }
+  },
+  "proven_path_after_cyan": [
+    "Second MMU activation and second relocation",
+    "__primary_switched under randomized mapping",
+    "Entry into start_kernel and call of setup_arch",
+    "early_fixmap_init and early_ioremap_init",
+    "Temporary Device mappings and visible cyan rectangle"
+  ],
+  "next_checkpoint_plan": {
+    "status": "offline_only_not_built",
+    "location": "After FDT setup and early parameter parsing, before local_async_enable in setup_arch",
+    "stock_original_call_offset": "0x1ea437c",
+    "candidate_original_call_offset": "0x1e13ff8",
+    "original_function": "parse_early_param",
+    "requirements": [
+      "Preserve and execute the displaced parse_early_param call exactly once.",
+      "Do not replay early_ioremap_init a second time.",
+      "Check temporary mapping availability and validate on stock before candidate use.",
+      "Do not use this early-ioremap method after early_ioremap_reset later in setup_arch."
+    ],
+    "limitation": "The current evidence does not prove a FDT error; it establishes only that the failure is after the cyan writes."
+  }
+}

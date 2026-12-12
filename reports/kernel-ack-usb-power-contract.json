@@ -1,0 +1,56 @@
+{
+  "status": "implemented_host_validated_not_hardware_validated",
+  "scope": "USB poll28 voltage vote and single owned AVS mailbox13; generic hwspinlock provider for measured64-lock bank.",
+  "selected_reference_config": {
+    "HISI_PERIDVFS": true,
+    "HISI_PERI_AVS_IPC_NOTIFY": true,
+    "HISI_PERI_FAST_AVS": false,
+    "HISI_PERI_VOLT_HW_VOTE": false,
+    "HISI_CLK_LOW_TEMPERATURE_JUDGE_BY_VOLT": false,
+    "HISI_DEBUG_FS": false,
+    "HISI_MAILBOX": true,
+    "HISI_HWSPINLOCK": true
+  },
+  "evidence_sha256": {
+    "work/kernel-ack-6.18/usb-runtime/reference.config": "aee9f910330a5d15ada2c06642b7849b6391730dbecea05922c03ac1e4d4787d",
+    "work/kernel-ack-6.18/usb-bringup/reference-20261110/live.dtb": "98c48e73e01ee4c5eadee94e223210da982eb2fab4a879a0330b255c445ceca6",
+    "work/kernel-reference-capture/kernel/source/drivers/clk/hisi/dvfs/hisi_peri_dvfs_volt.c": "2a43556fe8833bd0ee82a8888f5a8c58e034983f894d835b046cc16ee43098ec",
+    "work/kernel-reference-capture/kernel/source/drivers/clk/hisi/clk_dvfs.c": "32663f8b1a4358df3d9810cb6c68deaf64bbc764666391bd8a22f794e5ad9b5b",
+    "work/kernel-reference-capture/kernel/source/drivers/clk/hisi/hisi-clk-mailbox.c": "57d008a1761c999987e2a0f11abcd4bf084d09fef8018b74156cf78fcf32738f",
+    "work/kernel-reference-capture/kernel/source/drivers/clk/hisi/hisi-kirin-ppll.c": "aad068e1ecfb76cc42246ceb71f86f89f2a411938d7d29e02238f3adf068c77d",
+    "work/kernel-reference-capture/kernel/source/drivers/hisi/mailbox/hisi_mailbox/hisi_mailbox_dev.c": "98af4c422eb6ad8cf2eea2a7190f07f3aeeb070d6310e23777fc25cc14f4c8c8",
+    "work/kernel-reference-capture/kernel/source/drivers/hisi/mailbox/hisi_mailbox/hisi_rproc.c": "80a2021f04a94dfb4cbddf574e098ebd83bf9e4854587d51a71cbd0800559550",
+    "work/kernel-reference-capture/kernel/source/drivers/hwspinlock/hisi_hwspinlock.c": "10ef6bfef263a71a3aa47ef20dae225bb6929131c9c56d5d97811870db8ebc08",
+    "work/kernel-ack-6.18/lya-kernel/drivers/hwspinlock/hwspinlock_core.c": "cc12b787cd313af37bbd8bc2af66e17e3c553cab8ba3feff32d7ea549d4afcb8",
+    "work/kernel-ack-6.18/lya-kernel/drivers/hwspinlock/Kconfig": "9a9358f904e15660e201fb39f7aea4f0b2cf43633f4d7e6828f6b155de8e981b",
+    "work/kernel-ack-6.18/lya-kernel/drivers/mailbox/hi3660-mailbox.c": "3226a0b596dda842a82ad2cb661b776a19112f70f4cde4ffeecb735bfe6a42f4"
+  },
+  "implementation_sha256": {
+    "lya-usb-voltage-contract.txt": "0f581a746404962517305d750e2c0eec76f28955ddb0851232ea4d235c8801d7",
+    "lya-usb-voltage-core.h": "8a8282e7ebdbacf4ce001f9a870783f023e1339653fd6f5aaec22d80345fbe94",
+    "lya-usb-voltage-hwspin.c": "65ce29d98ab8bb56aeb3fda0f8b1c5bd10eddb5950b22daa87639edfcb20c8c3",
+    "lya-usb-voltage-test.c": "4b103ae5a965d46f77ac71f2c9742530a4e42f20a51bd717a06c6a23ab2d5299",
+    "lya-usb-voltage-test.py": "4b35f6b3d422b29bb60e4b7357213682b9b9dd48fc176b67b8caf09145c5473b",
+    "lya-usb-voltage.c": "b1f9fb899d012cb200ecde13e80cfaeef1567c443f5e53bb8fa6fb79fc79475c",
+    "lya-usb-voltage.h": "f1e5ecddac89bfdd2a777604c3aba5f97708d77839ec1b074355cba68406d090"
+  },
+  "dt_extraction": "work/kernel-ack-6.18/usb-power/live-contract.json",
+  "host_tests": "work/kernel-ack-6.18/usb-power/host-tests.json",
+  "contract_note": "device/huawei/lya/ack/usb/lya-usb-voltage-contract.txt",
+  "hardware_actions_performed": false,
+  "kernel_build_performed": false,
+  "proof_limits": [
+    "Mocked host IO does not verify firmware response or actual voltage.",
+    "No active PHY/clock/reset consumer is enabled by this provider.",
+    "LPM3 implementation opaque; transport reproduces exact selected working vendor path.",
+    "An inherited nonzero USB field is restored rather than claiming bootloader ownership.",
+    "Exclusive IPC mapping intentionally prevents a second mailbox13 client; future services must share this owner."
+  ],
+  "original_review": {
+    "path": "work/kernel-ack-6.18/usb-power/audit.json",
+    "sha256": "24b7dc816e07b31090aa730d30055f3075d61488c81c40535af6942681aa83fd"
+  },
+  "associated_kernel_build": "reports/kernel-ack-usb-power-build.json",
+  "abb_contract": "device/huawei/lya/ack/usb/lya-usb-active-design.json",
+  "abb_host_tests": "reports/kernel-ack-usb-abb-host-tests.json"
+}

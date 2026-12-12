@@ -1,0 +1,58 @@
+{
+  "status": "bootstrap_wire_and_cfc_sequence_passed_original_comparison_and_sanitizers",
+  "results": {
+    "bootstrap": {
+      "output": "TRUSTEDCORE_BOOTSTRAP_PASS fixtures=64 corruptions=26624 flags=192 invalid=20",
+      "returncode": 0
+    },
+    "sequence": {
+      "output": "TRUSTEDCORE_SEQUENCE_PASS original_traces=48 fault_cases=7 invalid_cases=4",
+      "returncode": 0
+    }
+  },
+  "synthetic_root_fixtures": 64,
+  "rejected_single_bit_corruptions": 26624,
+  "rejected_disabled_or_unknown_cfc_flags": 192,
+  "metadata_and_phase_invalid_cases": 20,
+  "original_active_cfc_sequence_traces": 48,
+  "sequence_fault_cases": 7,
+  "sanitizers": [
+    "address",
+    "undefined",
+    "leak"
+  ],
+  "original_host_normalization": "Only the original unaligned u32 response-flag load is changed to memcpy for host execution.",
+  "inputs": {
+    "scripts/verify_ack_trustedcore_bootstrap.py": "258fbbfb247a54f723c32e1194ad2459519a56eb755c47ad722accd29ce49113",
+    "work/kernel/source-restored/drivers/hisi/tzdriver/smc_smp.c": "b2cb98aa2beb90fc3ece3e912b4dc1ba56897323b658bed0967845210b101aad",
+    "work/kernel/source-restored/drivers/hisi/tzdriver/cfc.h": "d5151a40663cedd6c5e947c57efda13341d53e5290ca995ec4dbc6609827a98f",
+    "work/kernel/source-restored/drivers/hisi/tzdriver/teek_ns_client.h": "42c66d200c586f21b04d1b8814da5daf88c464cb8a9bd38ae0d99d9fa770cdeb",
+    "device/huawei/lya/ack/tee/lya-trustedcore-bootstrap.c": "bd0f1f9a07b7217a7f9805140346851e8470d21cda6f06f8c23fd57d5715222d",
+    "device/huawei/lya/ack/tee/lya-trustedcore-bootstrap.h": "d5d169c9ab729c8eb27df9ff037652e99e94441cae0e03f34c7261ba9a7ff5e9",
+    "device/huawei/lya/ack/tee/lya-trustedcore-abi.h": "24f472423a5b745510c259b5efe9ebfb72df3bd6bb23bb0a09adff912cb310e6",
+    "device/huawei/lya/ack/tee/lya-trustedcore-cfc-sequence.c": "c5ea1159aae72f15539b0470422e524da74ec25c1e372b3ac7c1ce6059f42150",
+    "device/huawei/lya/ack/tee/lya-trustedcore-cfc-sequence.h": "be293eef38ba6552104ce99749323b1a930666450037f7fbab8a6b6e5d3a5ac8",
+    "scripts/tests/ack-trustedcore-bootstrap-test.c": "97eb8664de81b4812d8c58229dd22d6c5f8370fafac89a87cb97b9b2a3774fa8",
+    "scripts/tests/ack-trustedcore-sequence-test.c": "b19ab3919a115231d977d2c2a1ce9bc3f669b733c38628ad17bda13537c83a46",
+    "work/kernel-ack-6.18/tee-port/bootstrap-tests/legacy-bootstrap.h": "946be3f9a7c9ff6bc9e086eb33a12cf7a86eb51744d0b31920b0ad46030575a2",
+    "work/kernel-ack-6.18/tee-port/bootstrap-tests/legacy-cfc-wrapper.h": "d5151a40663cedd6c5e947c57efda13341d53e5290ca995ec4dbc6609827a98f",
+    "work/kernel-ack-6.18/tee-port/bootstrap-tests/bootstrap-fixtures.h": "9573d28fb9b77c1ebb926fa06e94b90677438a3ddfa2c59e7dacecac49c22aad",
+    "reports/kernel-ack-trustedcore-abi-tests.json": "e009a8549c083b2310cec3245241bde977572d8c79b3600274d3c8e16f8aca12",
+    "work/kernel-ack-6.18/tee-port/bootstrap-tests/include/linux/crc32.h": "2e3a0f6e8910a865910c99ecbda63a126196b08ab5c1190595a3c75a06535e05",
+    "work/kernel-ack-6.18/tee-port/bootstrap-tests/include/linux/errno.h": "4ee384515a4325315992e61dd957f0fa91f3858fe7c079de59f56edded51de86",
+    "work/kernel-ack-6.18/tee-port/bootstrap-tests/include/linux/spinlock.h": "22d544f4ca51ba2f5b81d72441c0583b2867f90804db0b3d4d2c9d4b0044a983",
+    "work/kernel-ack-6.18/tee-port/bootstrap-tests/include/linux/string.h": "306d80adea0cf3e88e60c759836487904972534dfc7344a290d71851ccde06e0",
+    "work/kernel-ack-6.18/tee-port/bootstrap-tests/include/linux/types.h": "b85afeb5cec5d6ac5d515b8acee9e07f8bf3b9c4c03706bb9436545ba46c8bf7"
+  },
+  "phone_contacted": false,
+  "firmware_calls_made": false,
+  "hardware_tested": false,
+  "limits": [
+    "Bootstrap preparation and response parsing make no SMC/cache maintenance or physical registration.",
+    "The shared page must remain pinned after publication, including on failed or timed-out registration.",
+    "Reference requires explicit CFC-enabled flag; disabled/unknown replies fail closed instead of skipping markers.",
+    "Sequence execution requires future binding to the registered firmware seqlock and real client markers.",
+    "Retry budgets apply to all retries and return failure; original active success ordering is retained.",
+    "Actual clients/rules/DMSS/cache synchronization, ring transport, session crypto and Keymaster remain incomplete."
+  ]
+}

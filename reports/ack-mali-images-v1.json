@@ -1,0 +1,27 @@
+{
+  "status": "mali_images_host_built_not_flashed_or_device_tested",
+  "system": {
+    "path": "work/ack-mali-images-v1/system.img",
+    "sha256": "39c5b205a2d1c22162f5a8f975ec5200a85ed7df883962a0010dcc52cfeef658",
+    "bytes": 3741319168
+  },
+  "vendor": {
+    "path": "work/ack-mali-images-v1/vendor.img",
+    "sha256": "b86801c729e3fe6b2cbca38ca9aa2a67fb2da91eb896f2447b99707724cde526",
+    "bytes": 268435456
+  },
+  "base_system": {
+    "path": "artifacts/android17-ack-graphics-system-8f57c7619366/system.img",
+    "sha256": "8f57c76193667dc932bac9cda3e487d6dcc98f7537018e09674f11c69ce5de72",
+    "bytes": 3741319168
+  },
+  "stage_report_sha256": "84a51e8eb88c8177f30dc5e8c4af60920c7f8ff9c019be7a176c9e93d1620c71",
+  "system_file_hashes_sha256": "27d94ccc269435513f21dc8334fd4dcf20273ad0a1c8f69481ea140dd5938f0b",
+  "vendor_file_hashes_sha256": "48a8bb3d8a43473a19a531307ac16cabe555baf65654bb5d815fa2fdbede451f",
+  "vendor_files_checked": 105,
+  "limits": [
+    "Not flashed or booted.",
+    "System EGL choice, linker namespaces, GPU execution and direct scanout are not hardware verified.",
+    "Existing diagnostic handoff and watchdog must be adapted and checked before use."
+  ]
+}
