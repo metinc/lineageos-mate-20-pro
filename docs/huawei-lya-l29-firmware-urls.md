@@ -51,6 +51,12 @@ client on the paired C432 handset running 12.0.0.132.
 | `ota-recovery-check` with the 11.0.0.200 selectors below | Full 12.0.0.132 base plus its CUST and preload |
 | `ota-recovery-check` with 12.0.0.142 selectors | Same 12.0.0.170 offer as the current-build recovery query |
 
+A later native HiSuite query on the handset actually running
+`12.0.0.142(C432E3R1P2)` also returned the full `11.0.0.200` rollback set.
+It offered base `11.0.0.200`, CUST `11.0.0.4(C432)` and preload
+`11.0.0.4(C432R1)`, using the three CDN roots listed above. The query did
+not establish a direct rollback to EMUI 9.
+
 Supply the exact base, CUST and preload versions from an archive or captured
 device. In the native client, `ota-recovery-check <selectors.json>` uses
 those versions as server selectors for the paired model and region.

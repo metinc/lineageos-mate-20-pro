@@ -640,8 +640,9 @@ factory calibration.
 [Build guide](build.md)
 
 Qualify the shortest install path from stock LYA-L29 C432 without the
-prototype's private backup. Record the official HiSuite rollback offer for
-EMUI 12.0.0.142 before choosing a stock baseline. The installation trial
+prototype's private backup. Huawei's official HiSuite rollback from
+EMUI 12.0.0.142 offers 11.0.0.200. The remaining return to EMUI 9 needs
+qualification before choosing a stock baseline. The installation trial
 must reach the LineageOS setup wizard with a confirmed normal bootloader
 unlock. Use the same release package per variant for each matching handset.
 Read the required factory records from the handset's NVME partition and
@@ -651,6 +652,7 @@ read-only NVME path. An offline reader check matched the 19 WLAN records
 from four archived NVME images to the verified EMUI capture. Boot and
 hardware qualification on a handset remain open.
 [Reference preflight](ack-alpha-preview.md#reference-for-the-first-install-trial)
+[Verified rollback offer](huawei-lya-l29-firmware-urls.md#query-older-releases)
 
 Remove the ISP readback requirement by adapting the HISP200 reset window
 and shared parameters to the EMUI 12.0.0.170 download. Require ISP startup,
