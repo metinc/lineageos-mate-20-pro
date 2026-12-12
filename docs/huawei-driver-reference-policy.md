@@ -363,8 +363,9 @@ during this check.
 The operator then reported that the hardware test-point pad had torn off.
 The LYA-L29 regulatory test unit uses `HL2LAYAM`. Public `HL1LAYAM`
 boardviews do not establish an equivalent pad on this handset. An LYA
-replacement drawing is listed behind a login. The alternate contact and
-the physical recovery path remain unverified.
+replacement drawing is listed behind a login. The host subsequently saw
+Huawei USB SER `12d1:3609` and created `/dev/ttyUSB0`, confirming test-point
+mode. The contact used and the full recovery path remain unverified.
 [LYA-L29 hardware identification](https://fcc.report/FCC-ID/QISLYA-LX9/4011068.pdf#page=5) ·
 [Replacement drawing listing](https://support.halabtech.com/index.php?a=downloads&b=file&id=738291)
 
