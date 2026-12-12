@@ -347,6 +347,19 @@ was captured in Factory Fastboot. Live rooted EMUI 9 reported
 `ro.boot.flash.locked=0`, and full Fastboot and VRL readbacks matched the
 USB-repaired EMUI 9 backup.
 
+The current stock boot matches the archived `.142` Huawei display version,
+the generic `10.1.0.289` Android build label and green verified boot. All
+51 archived image hashes and sizes verified. ADB matched the 24 pinned
+camera files in `hw_product` and four pinned `vendor` libraries to the
+`.142` reference. Normal Fastboot rejected `fetch` and `dump-storage`.
+Android shell lacked access to the raw partitions. Its bootloader-reported
+AVB SHA-256 digest was
+`bef50b013f3dc3b897fb3f3b94e9d5bf7c8edcbfaececaf3afe4346b071816a4`.
+Several chained AVB images are absent from the `.142` capture. Using their
+`.132` counterparts produced a different digest and leaves the full `.142`
+comparison unresolved. The USB host observed normal Fastboot and Android
+during this check.
+
 Across `9.1.0.358`, `12.0.0.132` and `12.0.0.142`, the manifest-verified
 OEMINFO images carry the same USER unlock payload selected by the EMUI 9
 reader. The seven CRC-valid NVME FBLOCK records also match in all three
