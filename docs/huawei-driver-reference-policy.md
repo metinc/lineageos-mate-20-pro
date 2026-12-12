@@ -370,7 +370,9 @@ mode. The contact used and the full recovery path remain unverified.
 [Replacement drawing listing](https://support.halabtech.com/index.php?a=downloads&b=file&id=738291)
 
 The archived `restore-from-12` service set targets USB-repaired EMUI
-`9.1.0.358`. Its validation is offline, and it retains the `.142` Xloader.
+`9.1.0.358`. The partition table and all 43 firmware images matched their
+archived SHA-256 values. The set retains the `.142` Xloader and remains
+unverified on the handset.
 The supplied partition table specifies 4 GiB of userdata. A booted restore
 must be checked against the 108 GiB geometry expected by the prototype.
 The restored kernel and recovery ramdisk in that set come from an earlier
