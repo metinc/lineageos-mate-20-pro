@@ -330,6 +330,16 @@ Fastboot listed no device after the Huawei WinUSB setup attempt, while
 Linux listed the handset but failed the boot-state request. The original
 partition table and all 47 EMUI 11 restore images matched the archive hashes.
 
+The native Kirin Tool Linux port listed the LYA-L29 and read device
+information while Fastboot reported `12.0.0.142(C432E3R1P2)` and `unlocked`.
+Fastboot rejected `getvar ptable` and the `kernel` and `super` size queries.
+The port uses standard Fastboot to flash individual images or an image list
+from `flash.xml`. The verified `.170` Base, CUST and Preload ZIPs contain
+no such manifest. The port parsed their `UPDATE.APP` files and found two
+`super` records in Base. Its Linux extractor saves them separately. The
+Linux port lacks HiSuite recovery, USB Update and the ability to enter
+Factory Fastboot. A full `.170` flash with this port was not attempted.
+
 Rooted EMUI 9 was the boot and recovery base for these captures. The `.142` ordinary
 Android capture reports `ro.boot.flash.locked=1`, verified boot `green` and no root
 (`adb-preflight.json`). The `UNLOCKED` result in `super-preflight-lock.json`
