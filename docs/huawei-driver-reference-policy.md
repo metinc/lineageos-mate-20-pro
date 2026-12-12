@@ -369,6 +369,15 @@ mode. The contact used and the full recovery path remain unverified.
 [LYA-L29 hardware identification](https://fcc.report/FCC-ID/QISLYA-LX9/4011068.pdf#page=5) ·
 [Replacement drawing listing](https://support.halabtech.com/index.php?a=downloads&b=file&id=738291)
 
+The archived `restore-from-12` service set targets USB-repaired EMUI
+`9.1.0.358`. Its validation is offline, and it retains the `.142` Xloader.
+The supplied partition table specifies 4 GiB of userdata. A booted restore
+must be checked against the 108 GiB geometry expected by the prototype.
+The restored kernel and recovery ramdisk in that set come from an earlier
+reference. The later same-handset `android17-install/stock-backup` copies
+match both digests required by the current Android 17 reference preflight.
+[Installation preflight](ack-alpha-preview.md#reference-for-the-first-install-trial)
+
 Across `9.1.0.358`, `12.0.0.132` and `12.0.0.142`, the manifest-verified
 OEMINFO images carry the same USER unlock payload selected by the EMUI 9
 reader. The seven CRC-valid NVME FBLOCK records also match in all three
