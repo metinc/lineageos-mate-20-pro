@@ -222,15 +222,15 @@ selector returned the same `.170` offer. No installation was requested.
 | CUST | `LYA-L29-CUST 102.0.0.3(C432)` | 51,733 | [ZIP](https://update.dbankcdn.com/download/data/pub_13/HWHOTA_hota_900_9/87/v3/mAYohBUgQ2OkZRkbtrtHNA/full/update_full_cust_LYA-L29_hw_eu.zip) · [Manifest](https://update.dbankcdn.com/download/data/pub_13/HWHOTA_hota_900_9/87/v3/mAYohBUgQ2OkZRkbtrtHNA/full/filelist.xml) |
 | Preload | `LYA-L29-PRELOAD 102.0.0.2(C432R1)` | 198,210,248 | [ZIP](https://update.dbankcdn.com/download/data/pub_13/HWHOTA_hota_900_9/59/v3/hEw2Jt3dS2qrk7MNEJdjyg/full/update_full_preload_LYA-L29_hw_eu_R1.zip) · [Manifest](https://update.dbankcdn.com/download/data/pub_13/HWHOTA_hota_900_9/59/v3/hEw2Jt3dS2qrk7MNEJdjyg/full/filelist.xml) |
 
-The three `G4.0` manifests returned HTTP 200 over HTTPS. First and last ZIP
-range requests returned HTTP 206 with manifest-matching lengths. The full
-CUST ZIP matched the manifest SHA-256. The initial base and preload checks
-used HTTPS ranges. The live query did not recover exact download links for
-`.132` or `.142`.
+The three `G4.0` manifests are reachable over HTTPS. All three full ZIPs
+matched their Huawei SHA-256 values and the offered versions in
+`VERSION.mbn`. The `.170` base contains `PTABLE.APP` and carries `XLOADER`
+and `FASTBOOT` records in `UPDATE.APP`. The effective lock state and return
+to the rooted reference after a full `.170` installation remain unverified.
+The live query did not recover exact download links for `.132` or `.142`.
 
-The full `.170` base ZIP matched Huawei's manifest SHA-256. Its `VERSION.mbn`
-identifies `LYA-LGRP2-OVS 102.0.0.170`. Extraction confirmed the 24 camera
-APKs and four other pinned EMUI 12 files. `UPDATE.APP` contains an
+Extraction of the `.170` base confirmed the 24 camera APKs and four other
+pinned EMUI 12 files. `UPDATE.APP` contains an
 11,469,952-byte `ISP_FIRMWARE` entry. Its SHA-256 is
 `b9ca2395f1fa6a01f883a63016eec06ab4a5de6f7498c8cca9fc48cd7926048a`.
 After removing the 4 KiB package prefix and padding to the raw partition
