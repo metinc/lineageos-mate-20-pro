@@ -66,10 +66,14 @@ python3 scripts/check_ack_alpha_reference.py YOUR_USB_ADB_SERIAL
 ### 3. Flash the Android 17 images
 
 1. Prepare the matching signed kernel, vendor and system images and their
-   handoff manifest for Vanilla or GApps. Prepare the handset's factory
-   calibration, modem inputs, and verified rollback images before starting
-   the install. [Image preparation and signing](docs/build.md) ·
-   [Handset inputs and preflight](docs/ack-alpha-preview.md#reference-for-the-first-install-trial)
+   handoff manifest for Vanilla or GApps. With `--device-calibration`, the
+   kernel reads the handset's existing WLAN, battery and sensor calibration
+   directly from its NVME partition. The installer checks for valid records
+   in recovery before flashing. Builds with embedded calibration use a capture
+   from the target handset. Prepare the handset's private modem NV working
+   files on rooted EMUI for cellular service. [Image preparation and signing](docs/build.md) ·
+   [Calibration options](docs/ack-persistent-data.md#system-suspend-in-the-signed-user-trials) ·
+   [Modem NV preparation](scripts/stage_ack_modem_nv_seeds.py)
 2. Boot the project's USB recovery to run the installer. The repo contains
    the recovery source and build scripts. Build the initramfs with your
    host's ADB public key and package it with the matching recovery kernel.
@@ -84,8 +88,10 @@ python3 scripts/check_ack_alpha_reference.py YOUR_USB_ADB_SERIAL
    [Image staging](scripts/stage_ack_signed_user.py)
 4. Run `install_ack_signed_user.py` with the recovery manifest and rollback
    inventory. For the `install` action, pass the same handoff, kernel image,
-   and kernel manifest used for staging. The installer verifies the recovery
-   and staged files, then writes `vendor`, `system`, and `kernel` to the phone's
+   and kernel manifest used for staging. The installer needs the modem NV
+   working files and verified rollback images of the previous kernel, vendor
+   and system. It aborts before flashing if those checks fail. After
+   verification it writes `vendor`, `system`, and `kernel` to the phone's
    internal partitions with the kernel written last. After a successful
    install, reboot normally and confirm that LineageOS reaches setup.
    [Installer and rollback](scripts/install_ack_signed_user.py) ·
