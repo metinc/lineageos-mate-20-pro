@@ -641,8 +641,9 @@ factory calibration.
 
 Qualify the shortest install path from stock LYA-L29 C432 without the
 prototype's private backup. Huawei's official HiSuite rollback from
-EMUI 12.0.0.142 offers 11.0.0.200. The remaining return to EMUI 9 needs
-qualification before choosing a stock baseline. The installation trial
+EMUI 12.0.0.142 offers 11.0.0.200. Windows HiSuite downloaded and verified the
+package set. Its log ended during archive preparation. The return to EMUI 9
+needs qualification before choosing a stock baseline. The installation trial
 must reach the LineageOS setup wizard with a confirmed normal bootloader
 unlock. Use the same release package per variant for each matching handset.
 Read the required factory records from the handset's NVME partition and

@@ -397,7 +397,10 @@ TrustFirmware changed. Xloader B and the main vbmeta image match. The
 `.142` capture establishes the locked outcome, and the exact branch in
 its Fastboot binary remains unverified. A persistent unlocked boot route
 for `.142` and its compatibility with a version-matched rooted ramdisk
-remain unverified.
+remain unverified. Later Windows Kirin Tool sessions ended with USB COM 1.0
+timeouts or Win32 error 31 during transfer. The subsequent `.142` boot
+reported the same AVB digest and locked state. A byte-for-byte comparison
+of the current Fastboot image still requires a raw read.
 
 [Huawei ended unlock-code issuance](https://consumer.huawei.com/en/community/details/topicId-147114/).
 [HCU's Kirin 980 feature table](https://hcu-client.com/hcu-features-by-tp-xloader/)

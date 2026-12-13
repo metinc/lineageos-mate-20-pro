@@ -54,8 +54,12 @@ client on the paired C432 handset running 12.0.0.132.
 A later native HiSuite query on the handset actually running
 `12.0.0.142(C432E3R1P2)` also returned the full `11.0.0.200` rollback set.
 It offered base `11.0.0.200`, CUST `11.0.0.4(C432)` and preload
-`11.0.0.4(C432R1)`, using the three CDN roots listed above. The query did
-not establish a direct rollback to EMUI 9.
+`11.0.0.4(C432R1)`, using the three CDN roots listed above. Windows HiSuite
+downloaded all three components, and their sizes, SHA-256 digests and
+embedded versions matched the Huawei manifests and offer. The last update
+log entry was `UpZipUpdateFile module == nullptr` after archive verification.
+ADB still reported a boot-complete `12.0.0.142`. Installation of the rollback
+set and a direct rollback to EMUI 9 remain unverified.
 
 Supply the exact base, CUST and preload versions from an archive or captured
 device. In the native client, `ota-recovery-check <selectors.json>` uses
