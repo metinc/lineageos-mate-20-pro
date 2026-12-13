@@ -71,7 +71,9 @@ matched ZIPs and verified their hashes on the handset. The Huawei updater
 accepted the request to reboot into recovery. The handset reached the Huawei
 setup wizard, and ADB then confirmed boot-complete
 `11.0.0.200(C432E4R1P4)` with verified boot green and the bootloader locked.
-A direct rollback to EMUI 9 remains unverified.
+A fresh HiSuite rollback query on `11.0.0.200` returned status `1` with zero
+package entries and no authorization. The Huawei service offered no further
+rollback for that installed build.
 
 Supply the exact base, CUST and preload versions from an archive or captured
 device. In the native client, `ota-recovery-check <selectors.json>` uses
