@@ -42,7 +42,8 @@ The [AndroidFileHost 9.1.0.301 C432 archive](https://androidfilehost.com/?fid=60
 matched its published MD5. 7-Zip extracted the ZIP64 archive and verified all
 three `dload` ZIPs. Their SD update tags identify the base, CUST and preload
 components. The CUST image reports `LYA-L29-CUST 9.0.0.10(C432)`, and each
-ZIP fits FAT32. Installation from EMUI 12 remains unverified.
+ZIP fits FAT32. The operator reported that eRecovery on `12.0.0.142`
+rejected the USB package with `Incompatibility with the current version`.
 
 ## Query older releases
 
@@ -64,8 +65,13 @@ It offered base `11.0.0.200`, CUST `11.0.0.4(C432)` and preload
 downloaded all three components, and their sizes, SHA-256 digests and
 embedded versions matched the Huawei manifests and offer. The last update
 log entry was `UpZipUpdateFile module == nullptr` after archive verification.
-ADB still reported a boot-complete `12.0.0.142`. Installation of the rollback
-set and a direct rollback to EMUI 9 remain unverified.
+ADB still reported a boot-complete `12.0.0.142` after the Windows attempts.
+The Linux client obtained fresh Huawei authorization, staged all three
+matched ZIPs and verified their hashes on the handset. The Huawei updater
+accepted the request to reboot into recovery. The handset reached the Huawei
+setup wizard, and ADB then confirmed boot-complete
+`11.0.0.200(C432E4R1P4)` with verified boot green and the bootloader locked.
+A direct rollback to EMUI 9 remains unverified.
 
 Supply the exact base, CUST and preload versions from an archive or captured
 device. In the native client, `ota-recovery-check <selectors.json>` uses
