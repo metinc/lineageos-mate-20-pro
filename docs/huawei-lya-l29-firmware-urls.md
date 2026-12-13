@@ -38,6 +38,12 @@ SHA-256 values. The 12.0.0.132 base is the 4,601,615,435-byte full package.
 The earlier 1,897,742,896-byte incremental OTA is a separate file.
 [Earlier package verification](huawei-driver-reference-policy.md#stock-packages-for-local-extraction)
 
+The [AndroidFileHost 9.1.0.301 C432 archive](https://androidfilehost.com/?fid=6006931924117911305)
+matched its published MD5. 7-Zip extracted the ZIP64 archive and verified all
+three `dload` ZIPs. Their SD update tags identify the base, CUST and preload
+components. The CUST image reports `LYA-L29-CUST 9.0.0.10(C432)`, and each
+ZIP fits FAT32. Installation from EMUI 12 remains unverified.
+
 ## Query older releases
 
 The table records metadata-only requests made with the native HiSuite
